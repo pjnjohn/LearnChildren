@@ -274,17 +274,29 @@ function startPaint(stage){
   });
   setMode('fill');
 
+  let gcat=null;
   function gallery(){
-    const p=el('div','pop'), c=el('div','card'), g=el('div','grid pics');
-    PICS.forEach((pc,i)=>{
-      const t=document.createElement('canvas'); t.width=t.height=160; const x=t.getContext('2d');
-      x.fillStyle='#fff'; x.fillRect(0,0,160,160); x.scale(0.2,0.2); x.lineWidth=14; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#2d2d3a'; pc.draw(x);
-      t.style.cssText='width:70%;border-radius:12px';
-      const b=el('button','cell'); b.append(t, el('span','pn',tr(pc.vi,pc.en)));
-      b.onclick=()=>{ p.remove(); sfx.whoosh(); pi=i; load(); };
-      g.appendChild(b);
-    });
-    c.append(el('div','word','🖼️ '+tr('Chọn tranh','Choose a picture')), g); p.appendChild(c);
+    const p=el('div','pop'), c=el('div','card gallery'), chips=el('div','chips gcats'), g=el('div','grid pics');
+    if(!gcat) gcat=PICS[pi].cat||PIC_CATS[0].id;
+    const pick=i=>{ p.remove(); sfx.whoosh(); pi=i; load(); };
+    const blank=el('button','chip','📄 '+tr('Trang trắng','Blank page')); blank.onclick=()=>pick(PICS.findIndex(x=>x.blank));
+    function show(){
+      chips.querySelectorAll('.chip[data-c]').forEach(b=>b.classList.toggle('on', b.dataset.c===gcat));
+      g.innerHTML=''; g.scrollTop=0;
+      PICS.forEach((pc,i)=>{ if(pc.cat!==gcat) return;
+        const t=document.createElement('canvas'); t.width=t.height=160; const x=t.getContext('2d');
+        x.fillStyle='#fff'; x.fillRect(0,0,160,160); x.scale(0.2,0.2); x.lineWidth=14; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#2d2d3a'; pc.draw(x);
+        t.style.cssText='width:70%;border-radius:12px';
+        const b=el('button','cell'+(i===pi?' cur':'')); b.append(t, el('span','pn',tr(pc.vi,pc.en)));
+        b.onclick=()=>pick(i); g.appendChild(b);
+      });
+    }
+    PIC_CATS.forEach(k=>{ const n=PICS.filter(x=>x.cat===k.id).length;
+      const b=el('button','chip',`${k.ic} ${tr(k.vi,k.en)} <small>${n}</small>`); b.dataset.c=k.id;
+      b.onclick=()=>{ gcat=k.id; sfx.tap(); show(); say(tr(k.vi,k.en)); }; chips.appendChild(b); });
+    chips.appendChild(blank);
+    show();
+    c.append(el('div','word','🖼️ '+tr('Chọn tranh','Choose a picture')), chips, g); p.appendChild(c);
     p.onclick=e=>{ if(e.target===p) p.remove(); };
     c.style.width='min(92vw,900px)';
     document.body.appendChild(p);

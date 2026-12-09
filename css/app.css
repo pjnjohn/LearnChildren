@@ -125,6 +125,15 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .sw.on{transform:scale(1.15);border-color:var(--text)}
 .tool{width:var(--sw,64px);height:var(--sw,64px);border-radius:20px;background:var(--card);font-size:calc(var(--sw,64px)*.46);box-shadow:0 4px 0 var(--sh)}
 
+/* ===== chọn tranh ===== */
+.card.gallery{display:flex;flex-direction:column;max-height:92vh;gap:12px}
+.gcats{justify-content:center}
+.gcats .chip{font-size:clamp(14px,1.9vw,18px);padding:7px 12px}
+.gcats .chip small{opacity:.6;font-size:.75em}
+.gcats .chip.on{background:var(--acc);color:#3a3a5a;transform:scale(1.06)}
+.card.gallery .grid.pics{overflow:auto;flex:1;min-height:0;padding:4px}
+.grid.pics .cell.cur{outline:4px solid var(--acc)}
+
 /* ===== nghe nhạc ===== */
 .area.listen{justify-content:flex-start;gap:12px;overflow:auto}
 .lcats{justify-content:center}
