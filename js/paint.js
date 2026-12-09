@@ -276,7 +276,7 @@ function startPaint(stage){
 
   let gcat=null;
   function gallery(){
-    const p=el('div','pop'), c=el('div','card gallery'), chips=el('div','chips gcats'), g=el('div','grid pics');
+    const p=el('div','pop'), c=el('div','card gallery'), groups=el('div','ggroups'), chips=el('div','chips gcats'), g=el('div','grid pics');
     if(!gcat) gcat=PICS[pi].cat||PIC_CATS[0].id;
     const pick=i=>{ p.remove(); sfx.whoosh(); pi=i; load(); };
     const blank=el('button','chip','📄 '+tr('Trang trắng','Blank page')); blank.onclick=()=>pick(PICS.findIndex(x=>x.blank));
@@ -291,12 +291,20 @@ function startPaint(stage){
         b.onclick=()=>pick(i); g.appendChild(b);
       });
     }
-    PIC_CATS.forEach(k=>{ const n=PICS.filter(x=>x.cat===k.id).length;
-      const b=el('button','chip',`${k.ic} ${tr(k.vi,k.en)} <small>${n}</small>`); b.dataset.c=k.id;
-      b.onclick=()=>{ gcat=k.id; sfx.tap(); show(); say(tr(k.vi,k.en)); }; chips.appendChild(b); });
-    chips.appendChild(blank);
-    show();
-    c.append(el('div','word','🖼️ '+tr('Chọn tranh','Choose a picture')), chips, g); p.appendChild(c);
+    const grpOf=cid=>PIC_GROUPS.find(G=>G.cats.includes(cid))||PIC_GROUPS[0];
+    function renderChips(){
+      const G=grpOf(gcat);
+      groups.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('on', b.dataset.g===G.id));
+      chips.innerHTML='';
+      PIC_CATS.filter(k=>G.cats.includes(k.id)).forEach(k=>{ const n=PICS.filter(x=>x.cat===k.id).length;
+        const b=el('button','chip',`${k.ic} ${tr(k.vi,k.en)} <small>${n}</small>`); b.dataset.c=k.id;
+        b.onclick=()=>{ gcat=k.id; sfx.tap(); show(); say(tr(k.vi,k.en)); }; chips.appendChild(b); });
+      chips.appendChild(blank); show();
+    }
+    PIC_GROUPS.forEach(G=>{ const b=el('button','gbtn',`${G.ic} ${tr(G.vi,G.en)}`); b.dataset.g=G.id;
+      b.onclick=()=>{ gcat=G.cats[0]; sfx.tap(); renderChips(); say(tr(G.vi,G.en)); }; groups.appendChild(b); });
+    renderChips();
+    c.append(el('div','word','🖼️ '+tr('Chọn tranh','Choose a picture')), groups, chips, g); p.appendChild(c);
     p.onclick=e=>{ if(e.target===p) p.remove(); };
     c.style.width='min(92vw,900px)';
     document.body.appendChild(p);

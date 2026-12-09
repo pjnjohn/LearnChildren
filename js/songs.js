@@ -183,11 +183,22 @@ const Player = {
 };
 
 /* ---- màn nghe nhạc ---- */
+const SONG_GROUPS = [
+  {id:'vn',    ic:'🇻🇳', vi:'Việt Nam',  en:'Vietnam', cats:['vn']},
+  {id:'kids',  ic:'🧸', vi:'Thiếu nhi', en:'Kids',    cats:['kids','animal','learn','move','fun','party']},
+  {id:'relax', ic:'🌙', vi:'Thư giãn',  en:'Relax',   cats:['sleep','class','ballet','world']}
+];
 function listenView(area){
   area.classList.add('listen');
-  const cats=el('div','chips lcats'), list=el('div','llist'), now=el('div','lnow');
-  area.append(cats, list, now);
-  let cat='kids', cur=-1, loop='all';
+  const groups=el('div','ggroups'), cats=el('div','chips lcats'), list=el('div','llist'), now=el('div','lnow');
+  area.append(groups, cats, list, now);
+  let cat=store.get('songCat', SONG_CATS[0].id), cur=-1, loop='all';
+  if(!SONG_CATS.some(c=>c.id===cat)) cat=SONG_CATS[0].id;
+  const grpOf=cid=>SONG_GROUPS.find(G=>G.cats.includes(cid))||SONG_GROUPS[SONG_GROUPS.length-1];
+  SONG_GROUPS.forEach(G=>{ if(!SONG_CATS.some(c=>G.cats.includes(c.id))) return;
+    const b=el('button','gbtn',`${G.ic} ${tr(G.vi,G.en)}`); b.dataset.g=G.id;
+    b.onclick=()=>{ cat=SONG_CATS.find(c=>G.cats.includes(c.id)).id; sfx.tap(); renderCats(); renderList(); say(tr(G.vi,G.en)); };
+    groups.appendChild(b); });
   const songsOf = c => SONG_LIB.filter(s=>s.cat===c);
   const dancer=el('div','ldancer','🎵'), title=el('div','ltitle',tr('Chọn một bài nhé!','Pick a song!'));
   const bars=el('div','lbars'), barEls=Array.from({length:8},(_,i)=>{ const b=el('span'); b.style.background=NOTES[i].c; bars.appendChild(b); return b; });
@@ -198,8 +209,9 @@ function listenView(area){
   const setLoop=()=>{ bLoop.textContent = loop==='one' ? '🔂' : '🔁'; bLoop.title = loop==='one' ? tr('Lặp lại bài này','Repeat this song') : tr('Phát cả danh sách','Play the whole list'); };
   bLoop.onclick=()=>{ loop = loop==='one' ? 'all' : 'one'; setLoop(); sfx.tap(); }; setLoop();
   function renderCats(){
-    cats.innerHTML='';
-    SONG_CATS.forEach(c=>{ const b=el('button','chip'+(c.id===cat?' on':''), `${c.ic} ${tr(c.vi,c.en)}`); b.onclick=()=>{ cat=c.id; sfx.tap(); renderCats(); renderList(); }; cats.appendChild(b); });
+    cats.innerHTML=''; store.set('songCat', cat);
+    const G=grpOf(cat); groups.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('on', b.dataset.g===G.id));
+    SONG_CATS.filter(c=>grpOf(c.id)===G).forEach(c=>{ const b=el('button','chip'+(c.id===cat?' on':''), `${c.ic} ${tr(c.vi,c.en)}`); b.onclick=()=>{ cat=c.id; sfx.tap(); renderCats(); renderList(); }; cats.appendChild(b); });
   }
   function renderList(){
     list.innerHTML='';

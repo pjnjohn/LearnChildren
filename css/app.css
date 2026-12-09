@@ -39,8 +39,17 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none;padding
 .langbtn{font-size:18px;font-weight:900}
 
 /* ===== màn hình chính ===== */
-.tiles{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,21vw,250px),1fr));
-  gap:clamp(12px,2.2vw,26px);padding:clamp(10px,2.5vw,30px);align-content:start;-webkit-overflow-scrolling:touch}
+.tiles{flex:1;min-height:0;overflow-y:auto;padding:clamp(6px,1.5vw,20px) clamp(10px,2.5vw,30px) 30px;-webkit-overflow-scrolling:touch;padding-bottom:140px}
+.hsec{margin-bottom:clamp(14px,2.5vh,28px)}
+.htitle{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 18px;border-radius:999px;font-size:clamp(20px,2.6vw,28px);font-weight:900;color:#fff;background:var(--hc,#ffb300);box-shadow:0 4px 0 rgba(0,0,0,.15);cursor:pointer}
+.today-sec .htitle{--hc:#ffb300;color:#4a3500}
+.hcount{font-size:.7em;background:rgba(255,255,255,.6);border-radius:999px;padding:1px 10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,19vw,230px),1fr));gap:clamp(12px,2vw,24px)}
+.trow{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,24px)}
+.tile.today{min-height:clamp(110px,16vh,170px);position:relative;outline:5px solid #ffd54f;outline-offset:-5px}
+.tile.today.done{opacity:.75}
+.tile .tick{position:absolute;top:8px;right:10px;font-size:28px}
+.tile .tn{line-height:1.15;text-align:center}
 .tile{border-radius:30px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   font-size:clamp(19px,2.6vw,30px);font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2);box-shadow:0 8px 0 rgba(0,0,0,.18);
   min-height:clamp(130px,19vh,210px);filter:var(--tile-f);animation:popin .4s backwards}
@@ -128,6 +137,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* ===== chọn tranh ===== */
 .card.gallery{display:flex;flex-direction:column;max-height:92vh;gap:12px}
 .gcats{justify-content:center}
+.ggroups{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ggroups .gbtn{font-size:clamp(17px,2.4vw,24px);font-weight:900;padding:10px 20px;border-radius:20px;background:var(--bg1);box-shadow:0 4px 0 var(--sh)}
+.ggroups .gbtn.on{background:var(--acc);color:#3a3a5a;transform:translateY(2px);box-shadow:0 2px 0 var(--sh)}
 .gcats .chip{font-size:clamp(14px,1.9vw,18px);padding:7px 12px}
 .gcats .chip small{opacity:.6;font-size:.75em}
 .gcats .chip.on{background:var(--acc);color:#3a3a5a;transform:scale(1.06)}

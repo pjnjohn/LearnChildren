@@ -26,3 +26,9 @@
     {id:'halloween', ic:'🎃', vi:'Halloween',  en:'Halloween'},
     {id:'bday',      ic:'🎂', vi:'Sinh nhật & tiệc', en:'Birthday & party'});
 })();
+const PIC_GROUPS = [
+  {id:'pr',    ic:'👸', vi:'Công chúa', en:'Princess', cats:['princess','dress','jewel','shoes','beauty','fairy']},
+  {id:'fest',  ic:'🎉', vi:'Lễ hội',    en:'Holidays', cats:['xmas','tet','mid','halloween','bday']},
+  {id:'world', ic:'🌍', vi:'Thế giới quanh bé', en:'World around me', cats:[]}
+];
+PIC_GROUPS[2].cats = PIC_CATS.map(k=>k.id).filter(id=>!PIC_GROUPS.some(g=>g.cats.includes(id)));
