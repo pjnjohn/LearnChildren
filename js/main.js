@@ -2,7 +2,7 @@
 /* =========================================================
    MÀN HÌNH CHÍNH & ĐIỀU HƯỚNG
    ========================================================= */
-const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories'];
+const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories','numpaint','dots'];
 const levelNum = () => settings.level==='mn' ? 0 : (+settings.level||0);
 const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Preschool') : tr('🎓 Lớp ','🎓 Grade ')+settings.level;
 let cleanup=null;
@@ -50,7 +50,7 @@ function renderHome(){
 }
 const HOME_GROUPS = [
   {id:'learn',  ic:'📚', vi:'Học',      en:'Learn',  c:'#42a5f5', ids:['math','viet','english','science','count','letters','animals','trace']},
-  {id:'create', ic:'🎨', vi:'Sáng tạo', en:'Create', c:'#ab47bc', ids:['color','music','stories']},
+  {id:'create', ic:'🎨', vi:'Sáng tạo', en:'Create', c:'#ab47bc', ids:['color','numpaint','music','stories']},
   {id:'play',   ic:'🧩', vi:'Trò chơi', en:'Games',  c:'#66bb6a', ids:[]}
 ];
 const dayKey = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };

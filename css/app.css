@@ -422,3 +422,26 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .stktools{display:flex;gap:10px}
 .stktray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .stktray .stk{width:62px;height:62px;font-size:38px}
+
+/* ===== tô theo số & nối điểm ===== */
+.shake1{animation:shake .4s}
+.nppanel{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.npcol{width:clamp(58px,8vw,78px);height:clamp(58px,8vw,78px);border-radius:50%;font-size:clamp(26px,3.6vw,36px);font-weight:900;color:#2d2d3a;box-shadow:0 4px 0 rgba(0,0,0,.18);border:4px solid #fff}
+.npcol.on{border-color:#2d2d3a;transform:scale(1.12)}
+.npcol.fin{opacity:.55}
+@media (orientation:portrait){.nppanel{flex-direction:row;flex-wrap:wrap}}
+.dotbox{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
+.dotsvg{height:min(100%,92vw);max-height:calc(100vh - 120px);aspect-ratio:1;background:#fff;border-radius:28px;box-shadow:0 8px 0 rgba(0,0,0,.12);touch-action:none}
+.dotsvg .dotfill{opacity:0;transition:opacity .8s}
+.dotsvg.complete .dotfill{opacity:.85}
+.dotsvg .dotline{fill:none;stroke:#2d2d3a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dotsvg .dot circle{fill:#2d2d3a}
+.dotsvg .dot circle.hit{fill:transparent}
+.dotsvg .dot text{font:900 5.5px system-ui,sans-serif;fill:#5a5a7a}
+.dotsvg .dot.next circle:first-child{fill:#ff5252;animation:dotpulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.dotsvg .dot.next text{fill:#ff5252;font-size:7px}
+.dotsvg .dot.done circle:first-child{fill:#4caf50}
+.dotsvg.complete .dot{opacity:0;transition:opacity .6s}
+@keyframes dotpulse{50%{transform:scale(1.7)}}
+.dotreveal{position:absolute;font-size:min(30vh,30vw);animation:popin .7s, bob 2.5s ease-in-out infinite;pointer-events:none}
+.dotnew{position:absolute;right:16px;bottom:16px}
