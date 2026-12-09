@@ -13,7 +13,7 @@ const SONG_CATS = [
 ];
 const TWINKLE='C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2';
 const SILENT_NIGHT='G:1.5 A:.5 G E:3 G:1.5 A:.5 G E:3 D5:2 D5 B:3 C5:2 C5 G:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3 D5:2 D5 F5:1.5 D5:.5 B C5:3 E5:3 C5 G E G:1.5 F:.5 D C:3';
-const OLD_MAC='C C C G3 A3 A3 G3:2 E E D D C:3 G3 C C C G3 A3 A3 G3:2 E E D D C:3 G3:.5 G3:.5 C C C:2 G3:.5 G3:.5 C C C:2 C:.5 C:.5 C C:.5 C:.5 C C:.5 C:.5 C:.5 C:.5 C C C C C G3 A3 A3 G3:2 E E D D C:4';
+const OLD_MAC='C C C G3 A3 A3 G3:2 E E D D C:3 G3 C C C G3 A3 A3 G3:2 E E D D C:3 G3:.5 G3:.5 C C C:2 G3:.5 G3:.5 C C C:2 C:.5 C:.5 C C:.5 C:.5 C C:.5 C:.5 C:.5 C:.5 C C C C C G3 A3 A3 G3:2 E E D D C:3';
 const TURKISH='B:.25 A:.25 G#:.25 A:.25 C5:1 D5:.25 C5:.25 B:.25 C5:.25 E5:1 F5:.25 E5:.25 D#5:.25 E5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 C6:2';
 const SONG_LIB = [
   /* 🧸 thiếu nhi */
@@ -31,7 +31,7 @@ const SONG_LIB = [
    n:'E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2'},
   /* 🌙 ru ngủ */
   {cat:'sleep', ic:'🌙', vi:'Ru ngủ Brahms', en:'Brahms\' Lullaby', key:'C', meter:3, pickup:1, bpm:66, inst:'box',
-   n:'E:.5 E:.5 G:2 E:.5 E:.5 G:2 E:.5 G:.5 C5 B:1.5 A:.5 A G D:.5 E:.5 F D D:.5 E:.5 F:2 D:.5 F:.5 B:.5 A:.5 G B C5:2 C:.5 C:.5 C5:2 A:.5 F:.5 G:2 E:.5 C:.5 F G A G:2 C:.5 C:.5 C5:2 A:.5 F:.5 G:2 E:.5 C:.5 F E:.5 D:.5 C:3'},
+   n:'E:.5 E:.5 G:2 E:.5 E:.5 G:2 E:.5 G:.5 C5 B:1.5 A:.5 A G D:.5 E:.5 F D D:.5 E:.5 F:2 D:.5 F:.5 B:.5 A:.5 G B C5:2 C:.5 C:.5 C5:2 A:.5 F:.5 G:2 E:.5 C:.5 F G A G:2 C:.5 C:.5 C5:2 A:.5 F:.5 G:2 E:.5 C:.5 F E:.5 D:.5 C:4'},
   {cat:'sleep', ic:'🕯️', vi:'Đêm yên lặng', en:'Silent Night', key:'C', meter:3, bpm:66, inst:'box', n:SILENT_NIGHT},
   {cat:'sleep', ic:'🌕', vi:'Dưới trăng sáng', en:'Au Clair de la Lune', key:'C', meter:4, bpm:76, inst:'box',
    n:'C C C D E:2 D:2 C E D D C:4 C C C D E:2 D:2 C E D D C:4 D D D D A3:2 A3:2 D C B3 A3 G3:4 C C C D E:2 D:2 C E D D C:4'},
@@ -47,19 +47,19 @@ const SONG_LIB = [
   {cat:'class', ic:'💃', vi:'Điệu Minuet (Bach)', en:'Minuet in G', key:'G', meter:3, bpm:112, inst:'piano',
    n:'D5 G:.5 A:.5 B:.5 C5:.5 D5 G G E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G G C5 D5:.5 C5:.5 B:.5 A:.5 B C5:.5 B:.5 A:.5 G:.5 F# G:.5 A:.5 B:.5 G:.5 A:3'},
   {cat:'class', ic:'🌸', vi:'Mùa xuân (Vivaldi)', en:'Spring (Vivaldi)', key:'C', meter:4, pickup:1, bpm:100, inst:'flute',
-   n:'C E E E D:.5 C:.5 G:3 G:.5 F:.5 E E E D:.5 C:.5 G:3 G:.5 F:.5 E F:.5 G:.5 F E D:2'},
+   n:'C E E E D:.5 C:.5 G:3 G:.5 F:.5 E E E D:.5 C:.5 G:3 G:.5 F:.5 E F:.5 G:.5 F E D:4'},
   /* 🎉 vui nhộn */
   {cat:'fun', ic:'💃', vi:'Điệu Can-can', en:'Can-can', key:'C', meter:2, bpm:140, inst:'piano', drums:true,
-   n:'C:1 D:.5 F:.5 E:.5 D:.5 G:.5 G:.5 G:.5 A:.5 E:.5 F:.5 D:.5 D:.5 D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5 C:2'},
+   n:'C:1 D:.5 F:.5 E:.5 D:.5 G:.5 G:.5 G:.5 A:.5 E:.5 F:.5 D:.5 D:.5 D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5 C:3'},
   {cat:'fun', ic:'🐎', vi:'Phi ngựa (William Tell)', en:'William Tell Gallop', key:'C', meter:2, bpm:132, inst:'marimba', drums:true,
    n:'G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 E5:.25 E5:.25 D5:.5 B:.5 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 C5:.5 E5:.5 D5:.5 B:.5 C5:2'},
   {cat:'fun', ic:'🪳', vi:'Điệu nhảy Mexico', en:'La Cucaracha', key:'C', meter:4, pickup:1.5, bpm:132, inst:'marimba', drums:true,
-   n:'G3:.5 G3:.5 G3:.5 C:1 E:3 G3:.5 G3:.5 G3:.5 C:1 E:3 C:.5 C:.5 B3:.5 B3:.5 A3:.5 A3:.5 G3:3'},
+   n:'G3:.5 G3:.5 G3:.5 C:1 E:3 G3:.5 G3:.5 G3:.5 C:1 E:3 C:.5 C:.5 B3:.5 B3:.5 A3:.5 A3:.5 G3:3.5'},
   {cat:'fun', ic:'🐷', vi:'Ông Mác có trang trại (nhanh)', en:'Old MacDonald (fast)', key:'C', meter:4, bpm:150, inst:'marimba', drums:true, n:OLD_MAC},
   {cat:'fun', ic:'🎺', vi:'Hành khúc vui', en:'Happy March', key:'Am', meter:2, pickup:1, bpm:126, inst:'marimba', drums:true, n:TURKISH},
   /* 🎂 lễ hội */
   {cat:'party', ic:'🎂', vi:'Chúc mừng sinh nhật', en:'Happy Birthday', key:'C', meter:3, pickup:1, bpm:100, inst:'piano',
-   n:'G:.75 G:.25 A G C5 B:2 G:.75 G:.25 A G D5 C5:2 G:.75 G:.25 G5 E5 C5 B A:2 F5:.75 F5:.25 E5 C5 D5 C5:3'},
+   n:'G:.75 G:.25 A G C5 B:2 G:.75 G:.25 A G D5 C5:2 G:.75 G:.25 G5 E5 C5 B A:2 F5:.75 F5:.25 E5 C5 D5 C5:2'},
   {cat:'party', ic:'🔔', vi:'Chuông ngân vang', en:'Jingle Bells', key:'C', meter:4, bpm:126, inst:'bell', drums:true,
    n:'E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 E D D E D:2 G:2 E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 G G F D C:4'},
   {cat:'party', ic:'🎄', vi:'Chúc Giáng sinh vui', en:'We Wish You a Merry Christmas', key:'C', meter:3, pickup:1, bpm:120, inst:'bell',

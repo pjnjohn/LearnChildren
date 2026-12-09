@@ -158,7 +158,7 @@ function startPaint(stage){
   cc.width=cc.height=lc.width=lc.height=N; lc.className='lines';
   box.append(cc, lc); wrap.append(box, panel); stage.appendChild(wrap);
   const cctx=cc.getContext('2d'), lctx=lc.getContext('2d');
-  let pi=1, color=PAINT[0][0], lineData=null, mode='fill', bsize=24, sticker='⭐', hue=0;
+  let pi=Math.max(0,PICS.findIndex(p=>p.cat==='princess')), color=PAINT[0][0], lineData=null, mode='fill', bsize=24, sticker='⭐', hue=0;
   const undo=[];
   const pname = () => tr(PICS[pi].vi, PICS[pi].en);
 
