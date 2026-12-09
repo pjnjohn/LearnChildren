@@ -23,7 +23,7 @@ function colorQ(){ const c=pick(EN_COLORS); const others=shuffle(EN_COLORS.filte
   return {topic:'Colors|Colors', q:`<span class="emo" style="color:${c[0]}">●</span><br>What color is it?`, a:c[1], opts:[c[1],...others], sayEn:'What color is it?', ansEn:c[1]}; }
 function countEn(max){ return () => { const n=randInt(1,max), e=pick(['🍎','⭐','🐟','🎈','🌸','🚗']);
   return {topic:'Numbers|Numbers', q:`<span class="emo" style="font-size:.8em">${e.repeat(n)}</span><br>How many?`, a:NUMW[n], opts:[n,n+1,n-1,n+2].filter(x=>x>=1&&x<=20).map(x=>NUMW[x]), sayEn:'How many?', ansEn:NUMW[n]}; }; }
-function numWord(){ const n=randInt(11,20); return {topic:'Numbers 11–20|Numbers 11–20', q:`<b>${n}</b>`, a:NUMW[n], opts:[n,n-1,n+1,n-10>0?n-10:n+2].map(x=>NUMW[x]), ansEn:NUMW[n]}; }
+function numWord(){ const n=randInt(11,20); return {topic:'Numbers 11–20|Numbers 11–20', q:`<b>${n}</b>`, a:NUMW[n], opts:[n,n-1,n+1,n-10,n===20?18:n+2].filter(x=>x>=1&&x<=20).map(x=>NUMW[x]), ansEn:NUMW[n]}; }
 function dayAfter(){ const i=rnd(7); return {topic:'Days of the week|Days of the week', q:`What day comes after <b>${DAYS[i]}</b>?`, a:DAYS[(i+1)%7], opts:[DAYS[(i+1)%7],DAYS[(i+2)%7],DAYS[(i+6)%7],DAYS[(i+3)%7]], sayEn:`What day comes after ${DAYS[i]}?`, ansEn:DAYS[(i+1)%7]}; }
 function monthAfter(){ const i=rnd(12); return {topic:'Months|Months', q:`What month comes after <b>${MONTHS[i]}</b>?`, a:MONTHS[(i+1)%12], opts:[MONTHS[(i+1)%12],MONTHS[(i+2)%12],MONTHS[(i+11)%12],MONTHS[(i+5)%12]], ansEn:MONTHS[(i+1)%12]}; }
 function clockQ(){ const h=randInt(1,12), cl=String.fromCodePoint(0x1F550+h-1);
@@ -60,8 +60,8 @@ function presentPerfect(){ const v=pick(VERBS), [s,h]=pick([['I','have'],['She',
   return {topic:'Present perfect|Present perfect', q:`${s} ${h} just ___ (${v[0]}).`, a:v[4], opts:vOpts(v,v[4]), ex:`${v[0]} → ${v[3]} → ${v[4]}`}; }
 function irregular(col){ return () => { const v=pick(VERBS.filter(x=>!REGULAR(x))), ans=v[col];
   return {topic:(col===3?'Irregular verbs: past (V2)':'Irregular verbs: past participle (V3)')+'|'+(col===3?'Irregular verbs: past (V2)':'Irregular verbs: past participle (V3)'),
-    q:`<b>${v[0]}</b> (${v[5]}) → ?`, a:ans, opts:vOpts(v,ans), ex:`${v[0]} – ${v[3]} – ${v[4]}`}; }; }
-function verbMeaning(){ const v=pick(VERBS); return {topic:'Vocabulary: verbs|Vocabulary: verbs', q:`<b>${v[0]}</b> nghĩa là gì?|What does <b>${v[0]}</b> mean in Vietnamese?`, a:v[5], opts:[v[5],...shuffle(VERBS.filter(x=>x[5]!==v[5]).map(x=>x[5])).slice(0,3)]}; }
+    q:`<b>${v[0]}</b>${LANG==='vi'?` (${v[5]})`:''} → ?`, a:ans, opts:vOpts(v,ans), ex:`${v[0]} – ${v[3]} – ${v[4]}`}; }; }
+function verbMeaning(){ const v=pick(VERBS); return {topic:'Vocabulary: verbs|Vocabulary: verbs', q:T(`<b>${v[0]}</b> nghĩa là gì?|What does <b>${v[0]}</b> mean in Vietnamese?`), a:v[5], opts:[v[5],...shuffle(VERBS.filter(x=>x[5]!==v[5]).map(x=>x[5])).slice(0,3)]}; }
 const ADJ=[['tall','taller','tallest'],['big','bigger','biggest'],['happy','happier','happiest'],['good','better','best'],['bad','worse','worst'],['beautiful','more beautiful','most beautiful'],
   ['interesting','more interesting','most interesting'],['fast','faster','fastest'],['hot','hotter','hottest'],['far','farther','farthest'],['expensive','more expensive','most expensive'],['easy','easier','easiest'],['small','smaller','smallest']];
 function comparative(){ const a=pick(ADJ), wrong=[a[0]+'er', 'more '+a[0], a[2], a[0]].filter(x=>x!==a[1]);
@@ -73,10 +73,13 @@ const PREP = bank('Prepositions|Prepositions', [
   ['The cat is ___ the box. 📦🐱 (inside)','in',['on','under','behind']],['The book is ___ the table. (on top)','on',['in','under','between']],
   ['I get up ___ 6 o\'clock.','at',['in','on','by']],['My birthday is ___ May.','in',['at','on','by']],['We have English ___ Monday.','on',['in','at','by']],
   ['The ball is ___ the chair. (below)','under',['on','in','at']],['The bank is ___ the school and the park.','between',['under','on','at']]]);
-const PASSIVE = () => { const v=pick(VERBS.filter(x=>['write','make','build','eat','take','give','break','choose','teach','catch','visit','wash','watch','play','read','buy'].includes(x[0])));
-  const past=Math.random()<0.5, plural=Math.random()<0.5, obj=plural?'These letters':'This letter', be=past?(plural?'were':'was'):(plural?'are':'is');
-  const a=`${be} ${v[4]}`; return {topic:'Passive voice|Passive voice', q:`${obj} ___ (${v[0]}) ${past?'yesterday':'every day'}.`, a,
-    opts:[a, `${past?(plural?'was':'were'):(plural?'is':'are')} ${v[4]}`, `${be} ${v[0]}`, v[3]], ex:'be + V3'}; };
+const PASS_T=[['write','wrote','written','letter','letters'],['make','made','made','cake','cakes'],['build','built','built','house','houses'],['clean','cleaned','cleaned','room','rooms'],
+  ['wash','washed','washed','car','cars'],['eat','ate','eaten','sandwich','sandwiches'],['break','broke','broken','window','windows'],['buy','bought','bought','book','books'],
+  ['watch','watched','watched','film','films'],['visit','visited','visited','museum','museums'],['paint','painted','painted','wall','walls'],['sell','sold','sold','ticket','tickets']];
+const PASSIVE = () => { const [b,v2,v3,one,many]=pick(PASS_T), past=Math.random()<0.5, plural=Math.random()<0.5;
+  const be=past?(plural?'were':'was'):(plural?'are':'is'), wbe=past?(plural?'was':'were'):(plural?'is':'are'), a=`${be} ${v3}`;
+  return {topic:'Passive voice|Passive voice', q:`${plural?'These '+many:'This '+one} ___ (${b}) ${past?'yesterday':'every week'}.`, a,
+    opts:[a, `${wbe} ${v3}`, `${be} ${b}`, v2===v3?`${plural?"have":"has"} ${v3}`:v2], ex:'be + V3'}; };
 const COND = bank('Conditional sentences|Conditional sentences', [
   ['If it rains, we ___ at home.','will stay',['stayed','would stay','stay']],['If I ___ a bird, I would fly.','were',['am','will be','had been']],
   ['If she had studied, she ___ the exam.','would have passed',['will pass','would pass','passed']],['If you heat ice, it ___.','melts',['melted','would melt','had melted']],

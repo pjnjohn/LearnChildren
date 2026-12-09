@@ -60,8 +60,7 @@ const FRUITS = [
   ['🍇','chùm nho','','grapes',''],['🍉','dưa hấu','','watermelon',''],['🍓','quả dâu','','strawberry',''],
   ['🍍','quả dứa','','pineapple',''],['🥭','quả xoài','','mango',''],['🍐','quả lê','','pear',''],
   ['🍑','quả đào','','peach',''],['🍒','quả anh đào','','cherries',''],['🥥','quả dừa','','coconut',''],
-  ['🥝','quả kiwi','','kiwi',''],['🍋','quả chanh','','lemon',''],['🍈','dưa lưới','','melon',''],
-  ['🫐','quả việt quất','','blueberries','']
+  ['🥝','quả kiwi','','kiwi',''],['🍋','quả chanh','','lemon',''],['🍈','dưa lưới','','melon','']
 ];
 const VEGGIES = [
   ['🥕','củ cà rốt','','carrot',''],['🌽','bắp ngô','','corn',''],['🍅','quả cà chua','','tomato',''],
@@ -85,7 +84,7 @@ const THINGS2 = [
   ['📚','quyển sách','','books',''],['✏️','cái bút chì','','pencil',''],['✂️','cái kéo','','scissors',''],
   ['⏰','đồng hồ','tích tắc','clock','tick tock'],['🧸','gấu bông','','teddy bear',''],['⚽','quả bóng','','ball',''],
   ['🎈','bóng bay','','balloon',''],['☂️','cái ô','','umbrella',''],['👟','đôi giày','','shoes',''],
-  ['👕','cái áo','','T-shirt',''],['🧢','cái mũ','','cap',''],['🪥','bàn chải đánh răng','','toothbrush',''],
+  ['👕','cái áo','','T-shirt',''],['🧢','cái mũ','','cap',''],
   ['🥄','cái thìa','','spoon',''],['🥣','cái bát','','bowl',''],['📱','điện thoại','reng reng','phone','ring ring'],
   ['📺','ti vi','','TV',''],['💡','bóng đèn','','light bulb',''],['🔑','chìa khoá','','key',''],
   ['🧦','đôi tất','','socks',''],['👓','cái kính','','glasses',''],['🛁','bồn tắm','','bathtub',''],

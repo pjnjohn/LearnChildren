@@ -37,12 +37,12 @@ function gradeGame(stage, o){
   function run(){
     session++; stopSpeech(); area.innerHTML='';
     const gens=o.bank[grade]; let tries=0;
-    const make=()=>{ let q; do{ q=pick(gens)(); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
+    const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
     quiz(area, {
       choiceClass:'choice wide',
       pickTarget: make,
       key: q => plain(q.q), label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
-      options: q => shuffle(q.opts.slice(0,4)),
+      options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
       same: (x,q) => x===String(q.a),
       renderChoice: x => isEmo(x) ? `<span class="emo">${x}</span>` : x,
       renderPrompt: (box,q) => { box.append(el('div','mtopic',q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); },

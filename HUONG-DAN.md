@@ -6,7 +6,11 @@ Có **tiếng Việt và tiếng Anh**, giao diện **sáng/tối tự động**
 ## Các trò chơi
 Chọn cấp độ bằng nút 🎓 trên màn hình chính:
 - **Mầm non (3–5 tuổi):** Đếm số · Chữ cái · Nhận biết (con vật, trái cây, rau củ, đồ ăn, đồ vật, xe cộ) · Màu & hình · To nhỏ, nhiều ít · Phân loại · Tập tô chữ & số
-- **Lớp 1 → 12:** ➗ Toán theo lớp (chương trình GDPT 2018), đề tự sinh, có lời giải ngắn
+- **Học theo lớp (chương trình GDPT 2018):** đề tự sinh hoặc lấy từ ngân hàng câu hỏi, đổi lớp ngay trong trò chơi
+  - ➗ **Toán** Lớp 1–12: từ phép cộng trong phạm vi 10 đến tích phân và xác suất
+  - 📖 **Tiếng Việt / Ngữ văn** Lớp 1–12: chính tả, dấu thanh, từ loại, câu, thành ngữ, biện pháp tu từ, tác giả – tác phẩm, phương thức biểu đạt
+  - 🌍 **Tiếng Anh** Mầm non–Lớp 12: nghe chọn hình, từ vựng, ngữ pháp (thì, so sánh, bị động, câu điều kiện), động từ bất quy tắc, dạng từ
+  - 🔬 **Khoa học** Mầm non–Lớp 12: con vật, cơ thể, thực vật, nước, không khí → KHTN (đơn vị, tế bào, hoá học, tốc độ, khối lượng riêng, định luật Ohm, di truyền) → Lí, Hoá, Sinh THPT
 - **Mọi lứa tuổi:** 🎨 Phòng vẽ (tranh tô màu, vẽ tự do, cọ, dán hình, tải tranh về) · 🃏 Lật thẻ · 🧩 Ghép hình · 🎹 Âm nhạc
 
 ## Trang bố mẹ (nút 👨‍👩‍👧, mở bằng một phép cộng)
@@ -22,10 +26,25 @@ Chọn cấp độ bằng nút 🎓 trên màn hình chính:
 - **Windows + Chrome:** Chrome không có giọng Việt riêng. Cần thêm ngôn ngữ Tiếng Việt kèm Giọng nói trong Cài đặt Windows, rồi khởi động lại Chrome.
 - Nếu máy không có giọng tiếng Việt, game sẽ không đọc to và hiện chữ trong bong bóng của bạn Gấu 🐻, để không đọc sai bằng giọng nước ngoài.
 
-## Chơi OFFLINE trên iPad: đưa lên web có HTTPS một lần (miễn phí)
-1. Vào https://app.netlify.com/drop và kéo cả thư mục `LearnChildren` vào. Netlify sẽ cho một địa chỉ `https://...`.
-2. Trên iPad, mở địa chỉ đó bằng Safari, bấm **Chia sẻ** rồi chọn **Thêm vào MH chính**.
-3. Mở game một lần khi có mạng. Từ lần sau, game chơi được khi không có mạng.
+## Đưa game lên web miễn phí bằng GitHub Pages (tự động cập nhật)
+Thư mục đã có sẵn file `.github/workflows/deploy.yml`. Mỗi lần push lên nhánh `main`, GitHub tự đưa bản mới lên web.
+
+**Làm một lần:**
+1. Đăng nhập https://github.com, bấm **New repository**, đặt tên (VD `be-hoc-vui`), chọn **Public** (gói miễn phí chỉ cho Pages với repo public), **không** tick thêm README, rồi bấm **Create repository**.
+2. Mở Git Bash trong thư mục `LearnChildren` và chạy (thay `TEN-BAN` bằng tên tài khoản GitHub):
+   ```
+   git remote add origin https://github.com/TEN-BAN/be-hoc-vui.git
+   git push -u origin main
+   ```
+   Lần đầu, Windows sẽ mở cửa sổ đăng nhập GitHub.
+3. Trên GitHub, vào repo → **Settings** → **Pages** → mục **Source** chọn **GitHub Actions**.
+4. Vào tab **Actions** và chờ khoảng 1 phút đến khi thấy dấu ✅. Địa chỉ web sẽ là `https://TEN-BAN.github.io/be-hoc-vui/`.
+
+**Những lần sau:** sau khi sửa, chạy `git add -A`, rồi `git commit -m "cập nhật"`, rồi `git push`. Web tự cập nhật, và iPad tự nhận bản mới khi mở game lúc có mạng.
+
+## Chơi OFFLINE trên iPad
+1. Mở địa chỉ `https://...github.io/...` bằng Safari, bấm **Chia sẻ** rồi chọn **Thêm vào MH chính**.
+2. Mở game một lần khi có mạng. Từ lần sau, game chơi được khi không có mạng.
 (Thu âm giọng bố mẹ cũng cần địa chỉ https://.)
 
 ## Chơi thử qua Wi-Fi nhà (không chơi offline được)
@@ -35,4 +54,4 @@ Nhấp đúp `chay-tren-may-tinh.bat`, rồi gõ địa chỉ hiện ra vào Saf
 Trong Phòng vẽ, bấm 💾. Trên iPad, bảng Chia sẻ sẽ hiện ra: chọn **Lưu hình ảnh** để lưu vào ứng dụng Ảnh (từ đó có thể in). Trên máy tính, tranh tải về dạng file PNG.
 
 ## Khi sửa game
-Sửa file trong `js/` hoặc `css/`, tăng số phiên bản `CACHE` trong `sw.js`, rồi đưa lên lại.
+Sửa file trong `js/` hoặc `css/` rồi push lên GitHub. Phiên bản bộ nhớ đệm được tự đổi khi deploy, nên không cần sửa `sw.js` bằng tay.
