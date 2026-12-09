@@ -75,6 +75,116 @@ const NEW_PICS = [
     shape(c, poly(400,450, 320,410, 320,500)); shape(c, poly(400,450, 480,410, 480,500)); shape(c, circ(400,450,22));
     shape(c, heart(280,600,30)); shape(c, heart(520,600,30)); shape(c, starP(400,610,34,14));
   }},
+  {cat:'princess', vi:'chân dung công chúa', en:'the princess portrait', draw(c){
+    shape(c, ell(400,430,250,310));
+    shape(c, c=>{ c.moveTo(170,800); c.bezierCurveTo(180,630,300,590,400,590); c.bezierCurveTo(500,590,620,630,630,800); c.closePath(); });
+    shape(c, rect(365,490,70,110));
+    shape(c, circ(400,370,145));
+    shape(c, c=>{ c.moveTo(255,370); c.bezierCurveTo(255,190,545,190,545,370); c.quadraticCurveTo(470,270,400,300); c.quadraticCurveTo(330,270,255,370); c.closePath(); });
+    shape(c, poly(320,245, 335,165, 365,212, 400,140, 435,212, 465,165, 480,245)); shape(c, circ(400,200,14));
+    eyes(c,400,390,55,14); line(c,330,375,318,362); line(c,470,375,482,362); smile(c,400,420,45);
+    shape(c, circ(318,440,22)); shape(c, circ(482,440,22));
+    curve(c,330,600,400,660,470,600); shape(c, heart(400,690,26));
+    shape(c, circ(255,455,14)); shape(c, circ(545,455,14));
+  }},
+  {cat:'princess', vi:'công chúa tóc dài', en:'the long-haired princess', draw(c){
+    grass(c,740);
+    shape(c, rect(430,300,250,460));
+    shape(c, poly(405,310, 555,110, 705,310)); shape(c, poly(555,110, 600,80, 555,95));
+    for(let y=560;y<760;y+=50) line(c,430,y,680,y);
+    shape(c, c=>{ c.moveTo(480,490); c.lineTo(480,410); c.arc(555,410,75,Math.PI,0); c.lineTo(630,490); c.closePath(); });
+    shape(c, circ(555,420,42)); eyes(c,555,418,15,7); smile(c,555,428,16);
+    shape(c, poly(525,385, 530,350, 545,370, 555,340, 565,370, 580,350, 585,385));
+    for(let i=0;i<11;i++){ const t=i/10, x=500-t*260+Math.sin(t*6)*30, y=470+t*270; shape(c, ell(x,y,34,22,-0.6)); }
+    shape(c, poly(240,740, 215,780, 265,780)); flower5(c,140,700,26); flower5(c,320,720,22);
+  }},
+  {cat:'princess', vi:'nàng tiên cá', en:'the mermaid', draw(c){
+    shape(c, ell(400,300,150,200));
+    shape(c, c=>{ c.moveTo(405,660); c.bezierCurveTo(300,690,250,780,330,780); c.quadraticCurveTo(390,745,405,700); c.quadraticCurveTo(420,745,480,780); c.bezierCurveTo(560,780,510,690,405,660); c.closePath(); });
+    shape(c, c=>{ c.moveTo(320,440); c.lineTo(480,440); c.bezierCurveTo(495,560,470,630,425,675); c.lineTo(385,675); c.bezierCurveTo(335,620,305,560,320,440); c.closePath(); });
+    [[370,500],[430,500],[400,550],[370,600],[430,600]].forEach(([x,y])=>arcLine(x,y,22,0.1*Math.PI,0.9*Math.PI)(c));
+    shape(c, poly(350,330, 450,330, 480,445, 320,445));
+    shape(c, circ(372,375,24)); shape(c, circ(428,375,24));
+    shape(c, circ(400,255,80));
+    shape(c, c=>{ c.moveTo(320,260); c.bezierCurveTo(320,150,480,150,480,260); c.quadraticCurveTo(440,200,400,215); c.quadraticCurveTo(360,200,320,260); c.closePath(); });
+    eyes(c,400,268,28,11); smile(c,400,285,28); shape(c, starP(470,180,34,14));
+    shape(c, circ(150,250,26)); shape(c, circ(200,170,18)); shape(c, circ(640,380,24)); shape(c, circ(670,300,15));
+    waves(c,770,12,6);
+  }},
+  {cat:'princess', vi:'cô tiên nhỏ', en:'the fairy', draw(c){
+    shape(c, ell(275,320,125,80,-0.5)); shape(c, ell(525,320,125,80,0.5));
+    shape(c, ell(295,470,90,55,0.5)); shape(c, ell(505,470,90,55,-0.5));
+    line(c,375,640,370,740); line(c,425,640,430,740); shape(c, ell(360,745,26,14)); shape(c, ell(440,745,26,14));
+    line(c,450,420,600,330);
+    shape(c, c=>{ c.moveTo(355,350); c.lineTo(445,350); c.lineTo(560,640); for(let i=0;i<5;i++){ const x=560-i*64; c.quadraticCurveTo(x-32,680,x-64,640); } c.closePath(); });
+    shape(c, circ(400,180,38));
+    shape(c, circ(400,265,78));
+    eyes(c,400,270,28,11); smile(c,400,285,28); shape(c, circ(352,300,15)); shape(c, circ(448,300,15));
+    shape(c, starP(620,315,50,21));
+    shape(c, starP(160,600,26,11)); shape(c, starP(650,560,30,13)); shape(c, starP(170,140,22,9)); shape(c, heart(400,470,30));
+  }},
+  {cat:'princess', vi:'cô bé múa ba lê', en:'the ballerina', draw(c){
+    curve(c,378,245,280,200,330,90); curve(c,422,245,520,200,470,90);
+    shape(c, rect(372,420,24,280)); shape(c, rect(404,420,24,280));
+    shape(c, ell(380,712,30,15)); shape(c, ell(420,712,30,15));
+    shape(c, poly(365,225, 435,225, 450,390, 350,390));
+    shape(c, c=>{ for(let i=0;i<=28;i++){ const a=i/28*Math.PI*2, r=i%2?165:205, x=400+Math.cos(a)*r, y=405+Math.sin(a)*r*0.28; i?c.lineTo(x,y):c.moveTo(x,y); } c.closePath(); });
+    shape(c, circ(400,105,30));
+    shape(c, circ(400,165,62));
+    eyes(c,400,168,22,10); smile(c,400,182,22);
+    shape(c, heart(400,300,26));
+    grass(c,740);
+    shape(c, starP(170,200,34,14)); shape(c, starP(640,240,28,12)); shape(c, heart(180,520,26)); shape(c, heart(630,520,26));
+  }},
+  {cat:'princess', vi:'cỗ xe bí ngô', en:'the pumpkin carriage', draw(c){
+    shape(c, circ(250,600,85)); shape(c, circ(610,600,85));
+    shape(c, rrect(220,540,420,34,17));
+    shape(c, ell(430,390,240,190));
+    curve(c,330,215,250,390,330,565); curve(c,530,215,610,390,530,565);
+    shape(c, c=>{ c.moveTo(370,500); c.lineTo(370,390); c.arc(430,390,60,Math.PI,0); c.lineTo(490,500); c.closePath(); });
+    shape(c, circ(475,450,10));
+    shape(c, poly(380,215, 385,150, 410,185, 430,130, 450,185, 475,150, 480,215));
+    [250,610].forEach(x=>{ shape(c, circ(x,600,22)); for(let i=0;i<4;i++){ const a=i*Math.PI/4; line(c,x+Math.cos(a)*22,600+Math.sin(a)*22,x+Math.cos(a)*80,600+Math.sin(a)*80); line(c,x-Math.cos(a)*22,600-Math.sin(a)*22,x-Math.cos(a)*80,600-Math.sin(a)*80); } });
+    shape(c, starP(130,170,34,14)); shape(c, starP(700,150,40,17)); shape(c, starP(720,420,24,10));
+    line(c,0,690,800,690);
+  }},
+  {cat:'princess', vi:'ngai vàng', en:'the throne', draw(c){
+    shape(c, rect(215,590,50,180)); shape(c, rect(535,590,50,180));
+    shape(c, c=>{ c.moveTo(230,560); c.lineTo(230,260); c.bezierCurveTo(230,130,570,130,570,260); c.lineTo(570,560); c.closePath(); });
+    shape(c, c=>{ c.moveTo(285,520); c.lineTo(285,280); c.bezierCurveTo(285,190,515,190,515,280); c.lineTo(515,520); c.closePath(); });
+    shape(c, heart(400,350,60));
+    shape(c, poly(330,170, 340,90, 372,130, 400,70, 428,130, 460,90, 470,170));
+    shape(c, rrect(150,420,95,150,30)); shape(c, rrect(555,420,95,150,30));
+    shape(c, rrect(180,520,440,90,22));
+    shape(c, circ(197,435,22)); shape(c, circ(603,435,22));
+    [300,400,500].forEach(x=>shape(c, circ(x,565,14)));
+  }},
+  {cat:'princess', vi:'ếch hoàng tử', en:'the frog prince', draw(c){
+    shape(c, ell(400,700,330,75)); shape(c, poly(400,700, 560,640, 600,670));
+    shape(c, ell(400,620,180,90));
+    shape(c, poly(330,320, 325,180, 365,235, 400,160, 435,235, 475,180, 470,320));
+    shape(c, ell(400,450,250,160));
+    shape(c, circ(270,300,78)); shape(c, circ(530,300,78)); shape(c, circ(270,300,38)); shape(c, circ(530,300,38)); dot(c,270,300,17); dot(c,530,300,17);
+    shape(c, circ(400,215,16));
+    smile(c,400,410,170); shape(c, circ(225,510,24)); shape(c, circ(575,510,24));
+    shape(c, heart(400,620,34));
+  }},
+  {cat:'princess', vi:'vòng cổ trái tim', en:'the heart necklace', draw(c){
+    for(let i=0;i<=22;i++){ const t=i/22, x=(1-t)*(1-t)*150+2*(1-t)*t*400+t*t*650, y=(1-t)*(1-t)*100+2*(1-t)*t*900+t*t*100; if(Math.abs(t-0.5)>0.03) shape(c, circ(x,y,i%3?14:22)); }
+    shape(c, circ(400,525,24)); shape(c, circ(400,525,9));
+    shape(c, heart(400,600,105)); shape(c, heart(400,590,46));
+    shape(c, starP(170,560,40,17)); shape(c, starP(640,560,40,17)); shape(c, starP(400,170,30,13));
+  }},
+  {cat:'princess', vi:'bông hồng', en:'the rose', draw(c){
+    shape(c, rect(388,420,24,340));
+    shape(c, ell(490,580,85,32,-0.5)); shape(c, ell(310,650,85,32,0.5));
+    shape(c, poly(412,500, 445,485, 412,475)); shape(c, poly(388,700, 355,690, 388,675));
+    shape(c, c=>{ c.moveTo(220,240); c.bezierCurveTo(210,480,590,480,580,240); c.quadraticCurveTo(520,300,490,210); c.quadraticCurveTo(440,290,400,190); c.quadraticCurveTo(360,290,310,210); c.quadraticCurveTo(280,300,220,240); c.closePath(); });
+    shape(c, ell(400,280,90,60));
+    c.beginPath(); for(let i=0;i<=120;i++){ const t=i/120*Math.PI*4, r=6+t*5.5; i?c.lineTo(400+Math.cos(t)*r*1.4,280+Math.sin(t)*r):c.moveTo(406,280); } c.stroke();
+    curve(c,260,330,330,400,400,410); curve(c,540,330,470,400,400,410);
+  }},
+
   /* 🐶 động vật */
   {cat:'animal', vi:'chú chó', en:'the dog', draw(c){
     shape(c, ell(245,330,62,135,0.35)); shape(c, ell(555,330,62,135,-0.35));

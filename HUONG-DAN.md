@@ -11,7 +11,7 @@ Chọn cấp độ bằng nút 🎓 trên màn hình chính:
   - 📖 **Tiếng Việt / Ngữ văn** Lớp 1–12: chính tả, dấu thanh, từ loại, câu, thành ngữ, biện pháp tu từ, tác giả – tác phẩm, phương thức biểu đạt
   - 🌍 **Tiếng Anh** Mầm non–Lớp 12: nghe chọn hình, từ vựng, ngữ pháp (thì, so sánh, bị động, câu điều kiện), động từ bất quy tắc, dạng từ
   - 🔬 **Khoa học** Mầm non–Lớp 12: con vật, cơ thể, thực vật, nước, không khí → KHTN (đơn vị, tế bào, hoá học, tốc độ, khối lượng riêng, định luật Ohm, di truyền) → Lí, Hoá, Sinh THPT
-- **Mọi lứa tuổi:** 🎨 Phòng vẽ (86 tranh tô màu chia 9 thể loại: công chúa, động vật, dưới biển, khủng long, xe cộ, đồ ăn, thiên nhiên, đồ chơi, lễ hội; vẽ tự do, cọ, dán hình, tải tranh về) · 🃏 Lật thẻ · 🧩 Ghép hình · 🎹 Âm nhạc (🎧 nghe 27 bài chia 5 thể loại: Thiếu nhi, Ru ngủ, Cổ điển, Vui nhộn, Lễ hội; đàn, trống) — trên iPhone/iPad vẫn có tiếng khi gạt công tắc im lặng
+- **Mọi lứa tuổi:** 🎨 Phòng vẽ (186 tranh tô màu chia 9 thể loại (mỗi loại 20–25 tranh): công chúa, động vật, dưới biển, khủng long, xe cộ, đồ ăn, thiên nhiên, đồ chơi, lễ hội; vẽ tự do, cọ, dán hình, tải tranh về) · 🃏 Lật thẻ · 🧩 Ghép hình · 🎹 Âm nhạc (🎧 nghe 27 bài chia 5 thể loại: Thiếu nhi, Ru ngủ, Cổ điển, Vui nhộn, Lễ hội; đàn, trống) — trên iPhone/iPad vẫn có tiếng khi gạt công tắc im lặng
 
 ## Trang bố mẹ (nút 👨‍👩‍👧, mở bằng một phép cộng)
 - Hẹn giờ chơi mỗi ngày, xem số phút chơi trong 7 ngày gần nhất
