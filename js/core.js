@@ -1,0 +1,385 @@
+'use strict';
+/* =========================================================
+   CORE: tiện ích, âm thanh, giọng đọc, linh vật, hiệu ứng,
+   cài đặt, thống kê, ảnh & giọng thu của bố mẹ, khung đố vui
+   ========================================================= */
+const $ = s => document.querySelector(s);
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+const rnd = n => Math.floor(Math.random()*n);
+const randInt = (a,b) => a + rnd(b-a+1);
+const pick = a => a[rnd(a.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
+
+/* ---------- lưu trữ ---------- */
+const store = {
+  get(k, def){ try{ const v=localStorage.getItem(k); return v==null ? def : JSON.parse(v); }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn'}, store.get('settings', {}));
+function saveSettings(){ store.set('settings', settings); }
+/* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
+let LANG = settings.lang==='en' ? 'en' : 'vi';
+const tr = (vi, en) => LANG==='en' ? en : vi;
+function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
+applyTheme();
+const stats = Object.assign({days:{}, bonus:{}, games:{}, known:{}}, store.get('stats', {}));
+let statsTimer=null;
+function saveStats(){ clearTimeout(statsTimer); statsTimer=setTimeout(()=>store.set('stats', stats), 300); }
+function todayKey(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+let currentGame = null;
+/* ghi lại kết quả học: ok=true/false, key = mục đang hỏi */
+function track(ok, key, label, emo){
+  if(!currentGame) return;
+  const g = stats.games[currentGame] || (stats.games[currentGame]={right:0, wrong:0});
+  ok ? g.right++ : g.wrong++;
+  if(key!=null){
+    const k=currentGame+':'+key;
+    const r = stats.known[k] || (stats.known[k]={ok:0, bad:0, label:label||String(key), e:emo||''});
+    ok ? r.ok++ : r.bad++;
+  }
+  saveStats();
+}
+
+/* ---------- session (chặn callback cũ khi đổi màn) ---------- */
+let session = 0;
+function later(fn, ms){ const s=session; setTimeout(()=>{ if(s===session) fn(); }, ms); }
+
+/* ---------- âm thanh tổng hợp (không cần file) ---------- */
+let actx = null, noiseBuffer = null;
+function unlockAudio(){
+  try{
+    if(!actx){ const AC = window.AudioContext||window.webkitAudioContext; if(AC) actx = new AC(); }
+    if(actx && actx.state==='suspended') actx.resume();
+  }catch(e){}
+  if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
+}
+function getNoise(){
+  if(!noiseBuffer && actx){
+    noiseBuffer = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d=noiseBuffer.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }
+  return noiseBuffer;
+}
+function env(g, t, vol, dur, attack=0.01){
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+attack); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+}
+function tone(freq, dur=0.15, type='sine', when=0, vol=0.22, force=false){
+  if(!actx || (!settings.sfx && !force)) return;
+  const t=actx.currentTime+when, o=actx.createOscillator(), g=actx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t); env(g,t,vol,dur,0.015);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function slide(f1, f2, dur=0.2, type='sine', when=0, vol=0.2, force=false){
+  if(!actx || (!settings.sfx && !force)) return;
+  const t=actx.currentTime+when, o=actx.createOscillator(), g=actx.createGain();
+  o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur); env(g,t,vol,dur);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function noise(dur=0.2, ftype='highpass', freq=1000, vol=0.2, when=0, force=false, q=1){
+  if(!actx || (!settings.sfx && !force)) return;
+  const t=actx.currentTime+when, s=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+  s.buffer=getNoise(); f.type=ftype; f.frequency.value=freq; f.Q.value=q; env(g,t,vol,dur,0.005);
+  s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t); s.stop(t+dur+0.05);
+}
+const sfx = {
+  tap(){ tone(660,0.07,'triangle',0,0.15); },
+  pop(){ tone(880,0.07,'sine'); tone(1320,0.08,'sine',0.06); },
+  good(){ [523,659,784,1047].forEach((f,i)=>tone(f,0.18,'triangle',i*0.08)); },
+  bad(){ slide(400,200,0.25,'triangle',0,0.18); },
+  win(){ [523,659,784,659,784,1047].forEach((f,i)=>tone(f,0.2,'triangle',i*0.11)); },
+  boing(){ slide(220,880,0.18,'sine',0,0.2); slide(880,440,0.15,'sine',0.17,0.12); },
+  whoosh(){ noise(0.35,'bandpass',900,0.18,0,false,0.8); },
+  sparkle(){ for(let i=0;i<5;i++) tone(1400+rnd(1400),0.09,'sine',i*0.05,0.07); },
+  flip(){ slide(500,900,0.08,'triangle',0,0.12); },
+  drop(){ slide(900,250,0.2,'sine',0,0.2); tone(1200,0.1,'sine',0.18,0.1); },
+  giggle(){ [0,0.12,0.24,0.36].forEach((w,i)=>slide(700+i*60,1000+i*80,0.09,'sine',w,0.12)); }
+};
+
+/* ---------- nhạc nền nhẹ (ngũ cung, tự sinh) ---------- */
+const Music = {
+  timer:null, step:0, note:0, paused:false,
+  start(){
+    if(this.timer || !actx) return;
+    const pent=[0,2,4,7,9,12,14,16];
+    this.timer=setInterval(()=>{
+      if(document.hidden || this.paused || !settings.bgm) return;
+      const i=this.step++;
+      if(i%2===0 || Math.random()<0.4){
+        this.note=Math.max(0,Math.min(pent.length-1,this.note+pick([-2,-1,-1,0,1,1,2])));
+        tone(261.63*Math.pow(2,pent[this.note]/12), 0.5, 'sine', 0, 0.035, true);
+      }
+      if(i%8===0) tone(130.81*Math.pow(2,pick([0,5,7])/12), 1.4, 'triangle', 0, 0.045, true);
+    }, 330);
+  },
+  stop(){ clearInterval(this.timer); this.timer=null; }
+};
+
+/* ---------- giọng đọc + giọng thu của bố mẹ ----------
+   Chỉ dùng giọng ĐÚNG ngôn ngữ. Máy không có giọng tiếng Việt thì KHÔNG đọc
+   (tránh giọng tiếng Anh đọc sai chữ Việt) và báo cho bố mẹ cách cài. */
+const Voices = {
+  list:[], ready:false,
+  load(){
+    if(!('speechSynthesis' in window)) { this.ready=true; return; }
+    this.list = speechSynthesis.getVoices() || [];
+    if(this.list.length) this.ready=true;
+    document.dispatchEvent(new Event('voiceschanged'));
+  },
+  score(v, lang){
+    let s=0;
+    if(/enhanced|premium|natural|neural|nâng cao/i.test(v.name)) s+=4;
+    if(lang==='vi' && /linh|hoaimy|hoài my|namminh|nam minh|an \(|google tiếng việt/i.test(v.name)) s+=2;
+    if(lang==='en' && /^en[-_]US/i.test(v.lang)) s+=2;
+    if(lang==='en' && /samantha|aria|jenny|ava|allison|google us english|karen|moira/i.test(v.name)) s+=2;
+    if(!v.localService && !navigator.onLine) s-=20;    // giọng online không dùng được khi offline
+    if(v.localService) s+=1;
+    return s;
+  },
+  best(lang){
+    const c=this.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang));
+    if(!c.length) return null;
+    return c.sort((a,b)=>this.score(b,lang)-this.score(a,lang))[0];
+  },
+  has(lang=LANG){ return !this.ready || !('speechSynthesis' in window) ? null : !!this.best(lang); }
+};
+if('speechSynthesis' in window){ Voices.load(); speechSynthesis.onvoiceschanged = ()=>Voices.load(); setTimeout(()=>{ Voices.load(); Voices.ready=true; document.dispatchEvent(new Event('voiceschanged')); }, 2500); }
+let speakGen=0, curAudio=null;
+function stopSpeech(){
+  speakGen++;
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio=null; }
+}
+function speakRaw(text, lang=LANG){
+  if(!('speechSynthesis' in window) || !text) return Promise.resolve();
+  return new Promise(res=>{
+    let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    const v=Voices.best(lang);
+    if(!v && Voices.ready){ setTimeout(fin, 500 + text.length*45); return; }   // không có giọng đúng → im lặng, chỉ hiện chữ
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v) u.voice=v; u.rate=settings.rate; u.pitch=1.1;
+    u.onend=fin; u.onerror=fin;
+    speechSynthesis.speak(u);
+    setTimeout(fin, 1500 + text.length*110/settings.rate);   // phòng khi trình duyệt không báo đọc xong
+  });
+}
+const vkey = k => LANG+'|'+k;      // giọng thu theo từng ngôn ngữ
+function playVoice(key){
+  const u=Media.voice(vkey(key)); if(!u) return Promise.resolve();
+  return new Promise(res=>{
+    let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    const a=new Audio(u); curAudio=a; a.onended=fin; a.onerror=fin;
+    a.play().catch(fin); setTimeout(fin, 10000);
+  });
+}
+/* say("chữ") hoặc say(["Đúng rồi!", {rec:"🐱", text:"con mèo"}, "kêu meo meo"])
+   {rec} = dùng giọng bố mẹ đã thu cho mục đó, nếu chưa thu thì đọc text */
+async function say(x){
+  stopSpeech(); const g=speakGen;
+  const raw = (Array.isArray(x) ? x : [x]).filter(Boolean);
+  const parts=[];               // gộp các đoạn liền nhau để đọc liền mạch
+  for(const p of raw){
+    if(p.lang){ parts.push(p); continue; }      // {lang:'en', text} = đọc bằng giọng của ngôn ngữ khác
+    const txt = typeof p==='string' ? p : (Media.voice(vkey(p.rec)) ? null : p.text);
+    if(txt!=null){ if(typeof parts[parts.length-1]==='string') parts[parts.length-1]+=' '+txt; else parts.push(txt); }
+    else parts.push(p);
+  }
+  const tidy = t => t.replace(/\s+([?.!,])/g,'$1').replace(/\.\s*\./g,'.');
+  for(let i=0;i<parts.length;i++) if(typeof parts[i]==='string') parts[i]=tidy(parts[i]);
+  const shown = tidy(raw.map(p=>typeof p==='string'?p:p.text).join(' '))
+    .replace(/(^|[.!?]\s+)(\p{Ll})/gu, (m,a,b)=>a+b.toUpperCase());
+  if(shown) Mascot.talk(shown);
+  for(const p of parts){
+    if(g!==speakGen) return;
+    if(typeof p==='string') await speakRaw(p); else if(p.lang) await speakRaw(p.text, p.lang); else await playVoice(p.rec);
+  }
+  if(g===speakGen) Mascot.quiet();
+}
+function afterSay(x, fn){ const s=session; say(x).then(()=>{ if(s===session) fn(); }); }
+const PRAISE = {vi:['Giỏi quá!','Đúng rồi!','Tuyệt vời!','Bé giỏi lắm!','Hoan hô!','Chính xác!','Siêu quá!'],
+                en:['Great job!','Well done!','Awesome!','You got it!','Hooray!','Super!','Yes, that\'s right!']};
+const praise = () => pick(PRAISE[LANG]);
+
+/* ---------- ảnh & giọng thu của bố mẹ (IndexedDB, dùng offline) ---------- */
+const Media = {
+  db:null, urls:new Map(),
+  init(){
+    return new Promise(res=>{
+      if(!window.indexedDB) return res();
+      const rq=indexedDB.open('behocvui-media', 1);
+      rq.onupgradeneeded=()=>rq.result.createObjectStore('media', {keyPath:'key'});
+      rq.onerror=()=>res();
+      rq.onsuccess=()=>{
+        this.db=rq.result;
+        const all=this.db.transaction('media').objectStore('media').getAll();
+        all.onsuccess=()=>{ (all.result||[]).forEach(r=>this._cache(r)); res(); };
+        all.onerror=()=>res();
+      };
+    });
+  },
+  _cache(r){
+    const old=this.urls.get(r.key); if(old){ old.photo&&URL.revokeObjectURL(old.photo); old.voice&&URL.revokeObjectURL(old.voice); }
+    this.urls.set(r.key, {photo:r.photo?URL.createObjectURL(r.photo):null, voice:r.voice?URL.createObjectURL(r.voice):null});
+  },
+  photo(k){ const u=this.urls.get(k); return u&&u.photo; },
+  voice(k){ const u=this.urls.get(k); return u&&u.voice; },
+  _get(k){ return new Promise(res=>{ const q=this.db.transaction('media').objectStore('media').get(k); q.onsuccess=()=>res(q.result||{key:k}); q.onerror=()=>res({key:k}); }); },
+  async set(k, kind, blob){
+    if(!this.db) throw new Error('no-db');
+    const r=await this._get(k); if(blob) r[kind]=blob; else delete r[kind];
+    await new Promise((res,rej)=>{ const tx=this.db.transaction('media','readwrite'); tx.objectStore('media').put(r); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+    this._cache(r);
+  }
+};
+/* hiển thị hình của một mục: ảnh bố mẹ chụp nếu có, không thì emoji */
+function pic(e){ const p=Media.photo(e); return p ? `<img class="ph" src="${p}" alt="">` : e; }
+
+/* ---------- linh vật bạn Gấu ---------- */
+const Mascot = {
+  root:null, body:null, bub:null, t:null,
+  init(){
+    this.root=$('#mascot'); this.body=this.root.querySelector('.mbody'); this.bub=this.root.querySelector('.bubble');
+    this.body.onclick=()=>{ this.anim('jump'); sfx.giggle(); say(pick(tr(['Hi hi, nhột quá!','Bé ơi, chơi tiếp nào!','Gấu yêu bé lắm!','Bé giỏi quá!'],['Hee hee, that tickles!','Let\'s play more!','I love you!','You are so smart!']))); };
+  },
+  show(on){ if(this.root) this.root.hidden = !(on && settings.mascot); },
+  talk(text){
+    if(!this.bub) return;
+    this.bub.textContent=text; this.bub.classList.add('on'); this.body.classList.add('talk');
+    clearTimeout(this.t); this.t=setTimeout(()=>this.quiet(), 2000+text.length*90);
+  },
+  quiet(){ if(!this.bub) return; this.bub.classList.remove('on'); this.body.classList.remove('talk'); },
+  anim(name){
+    if(!this.body) return;
+    this.body.classList.remove('jump','sad','dance'); void this.body.offsetWidth;
+    this.body.classList.add(name); setTimeout(()=>this.body.classList.remove(name), 1100);
+  },
+  cheer(){ this.anim(pick(['jump','dance'])); },
+  oops(){ this.anim('sad'); }
+};
+
+/* ---------- hình động ---------- */
+const ANIM = {
+  fly:  ['🐦','🦋','🐝','✈️','🚁','🚀','🎈','🪁'],
+  swim: ['🐟','🐬','🐳','🐙','🦀','⛵','🚢'],
+  hop:  ['🐸','🐰','🐒','🦘','🐥','⚽'],
+  drive:['🚗','🚌','🚲','🛵','🚒','🚑','🚓','🚜','🚂','🚚','🚛'],
+  spin: ['⏰','🪀','🍩','🍪','⭐','🌻','🌸']
+};
+function animOf(e, def='a-jelly'){
+  for(const k in ANIM) if(ANIM[k].includes(e)) return 'a-'+k;
+  return def;
+}
+/* tia lấp lánh bung ra tại 1 điểm */
+function burst(x, y, n=10, chars=['✨','⭐','💫','🌟']){
+  const box=$('#fx');
+  for(let i=0;i<n;i++){
+    const s=el('span','spark',pick(chars)), a=Math.random()*Math.PI*2, d=60+Math.random()*90;
+    s.style.left=x+'px'; s.style.top=y+'px';
+    s.style.setProperty('--dx', Math.cos(a)*d+'px'); s.style.setProperty('--dy', Math.sin(a)*d+'px');
+    s.style.fontSize=(16+Math.random()*18)+'px';
+    box.appendChild(s); setTimeout(()=>s.remove(), 900);
+  }
+}
+function burstAt(node, n, chars){ const r=node.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2, n, chars); }
+function animateOnce(node, cls){ node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); setTimeout(()=>node.classList.remove(cls), 900); }
+
+/* ---------- sao thưởng & pháo hoa ---------- */
+let stars = +store.get('stars', 0) || 0;
+function showStars(){ document.querySelectorAll('.stars').forEach(s=>{ s.textContent=stars; animateOnce(s.parentNode,'pulse1'); }); }
+function addStar(){ stars++; store.set('stars', stars); showStars(); confetti(); Mascot.cheer(); }
+function confetti(){
+  const box=$('#fx'), em=['⭐','🎉','🌟','✨','🎈','💖'];
+  for(let i=0;i<18;i++){
+    const s=el('span','conf',pick(em));
+    s.style.left=Math.random()*100+'vw'; s.style.animationDelay=(Math.random()*0.35)+'s'; s.style.fontSize=(26+Math.random()*30)+'px';
+    box.appendChild(s); setTimeout(()=>s.remove(), 2300);
+  }
+}
+function popup(html, speak){
+  const p=el('div','pop'), c=el('div','card',html); p.appendChild(c); document.body.appendChild(p);
+  p.onclick=()=>{ p.remove(); };
+  sfx.boing(); burstAt(c, 12); if(speak) say(speak);
+  return p;
+}
+
+/* ---------- khung đố vui dùng chung ---------- */
+function quiz(area, o){
+  let right=0, busy=false, last=null;
+  const prompt=el('div','prompt'), choices=el('div','choices'), rep=el('button','repeat','🔊');
+  area.append(prompt, choices, rep);
+  function round(){
+    busy=false;
+    let target, tries=0;
+    do { target=o.pickTarget(right); } while(o.key(target)===last && ++tries<20);
+    last=o.key(target);
+    const opts=o.options(target, right);
+    prompt.innerHTML=''; o.renderPrompt(prompt, target);
+    choices.innerHTML='';
+    opts.forEach((it,i)=>{
+      const b=el('button', o.choiceClass||'choice', o.renderChoice(it, target));
+      b.style.animationDelay=(i*0.09)+'s';
+      later(()=>sfx.pop(), 120+i*90);
+      b.onclick=()=>{
+        if(busy) return;
+        if(o.same(it,target)){
+          busy=true; right++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
+          track(true, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
+          if(o.onRight) o.onRight(prompt, target, b);
+          afterSay(o.rightText(target), ()=>later(round, 600));
+        } else {
+          b.classList.add('wrong'); sfx.bad(); Mascot.oops();
+          track(false, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
+          say(o.wrongText(it, target));
+          setTimeout(()=>b.classList.remove('wrong'), 600);
+        }
+      };
+      choices.appendChild(b);
+    });
+    rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(o.askText(target)); };
+    later(()=>say(o.askText(target)), 450);
+  }
+  round();
+}
+function tabbed(stage, tabs){
+  const bar=el('div','tabs'), area=el('div','area');
+  stage.append(bar, area);
+  const btns = tabs.map(([label, fn])=>{
+    const b=el('button','tab',label);
+    b.onclick=()=>{
+      session++; stopSpeech(); sfx.tap();
+      btns.forEach(x=>x.classList.toggle('on', x===b));
+      if(area._cleanup){ area._cleanup(); area._cleanup=null; }
+      area.innerHTML=''; area.className='area';
+      area._cleanup = fn(area) || null;
+    };
+    bar.appendChild(b); return b;
+  });
+  btns[0].click();
+  return ()=>{ if(area._cleanup){ area._cleanup(); area._cleanup=null; } };
+}
+function pickOptions(pool, target, n, ok){
+  const others = shuffle(pool.filter(x=>x!==target && (!ok || ok(x)))).slice(0, n-1);
+  return shuffle([target, ...others]);
+}
+/* nút "Tiếp" to giữa màn hình */
+function nextButton(stage, label, fn){
+  const o=el('div','overlay-center'), b=el('button','nextbtn',label);
+  b.onclick=()=>{ sfx.whoosh(); o.remove(); fn(); };
+  o.appendChild(b); stage.appendChild(o); return o;
+}
+/* kéo-thả bằng ngón tay, dùng chung cho ghép hình & phân loại */
+function draggable(node, {onStart, onMove, onDrop}){
+  node.addEventListener('pointerdown', e=>{
+    if(node.locked) return;
+    e.preventDefault();
+    try{ node.setPointerCapture(e.pointerId); }catch(_){}
+    const sx=e.clientX, sy=e.clientY;
+    onStart && onStart(e);
+    const move=ev=>onMove(ev.clientX-sx, ev.clientY-sy, ev);
+    const up=ev=>{
+      node.removeEventListener('pointermove',move); node.removeEventListener('pointerup',up); node.removeEventListener('pointercancel',up);
+      onDrop(ev.clientX, ev.clientY, ev);
+    };
+    node.addEventListener('pointermove',move); node.addEventListener('pointerup',up); node.addEventListener('pointercancel',up);
+  });
+}

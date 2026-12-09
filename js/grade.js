@@ -1,0 +1,57 @@
+'use strict';
+/* =========================================================
+   BỘ MÁY "HỌC THEO LỚP" dùng chung cho Toán, Tiếng Việt, Tiếng Anh, Khoa học
+   Mỗi môn: BANK[grade] = mảng hàm sinh câu hỏi → {topic, q, a, opts, ex?, say?, sayLang?}
+   ========================================================= */
+/* "tiếng Việt|English" → chọn theo ngôn ngữ đang dùng */
+const T = x => typeof x==='string' && x.includes('|') ? x.split('|')[LANG==='en'?1:0] : x;
+const plain = h => String(h).replace(/<br\s*\/?>/g,'. ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+
+/* câu hỏi soạn sẵn: [câu hỏi, đáp án đúng, [3 đáp án sai], giải thích?] */
+const bank = (topic, items) => () => { const it=pick(items);
+  return {topic:T(topic), q:T(it[0]), a:T(it[1]), opts:[it[1],...it[2]].map(T), ex:it[3]?T(it[3]):null}; };
+/* chọn cái đúng giữa các cái sai: "Con nào sống dưới nước?" */
+const oneOf = (topic, q, rights, wrongs) => () => { const a=T(pick(rights));
+  return {topic:T(topic), q:T(q), a, opts:[a, ...shuffle(wrongs.map(T)).slice(0,3)]}; };
+/* xếp loại: groups = [[tên nhóm, [mục...]], ...]; q(mục) → câu hỏi */
+const classify = (topic, q, groups) => () => { const g=pick(groups), it=T(pick(g[1]));
+  return {topic:T(topic), q:q(it), a:T(g[0]), opts:groups.map(x=>T(x[0]))}; };
+/* ghép cặp: list = [[x, y], ...]; hỏi x → đáp y (rev: hỏi y → đáp x) */
+const pairs = (topic, q, list, rev=false) => () => {
+  const P=list.map(p=>rev?[p[1],p[0]]:p), it=pick(P), a=T(it[1]);
+  const others=shuffle([...new Set(P.map(p=>T(p[1])).filter(y=>y!==a))]).slice(0,3);
+  return {topic:T(topic), q:q(T(it[0])), a, opts:[a,...others]}; };
+
+const isEmo = s => /^\s*(\p{Extended_Pictographic}|\p{Regional_Indicator})/u.test(s) && plain(s).length<=8;
+
+/* màn chơi theo lớp. o = {bank, grades, say:(q,grade)→parts|'', sayRight:(q,grade)→parts|''} */
+function gradeGame(stage, o){
+  const grades=o.grades.filter(g=>o.bank[g]);
+  const want = settings.level==='mn' ? 'mn' : +settings.level;
+  const nums=grades.filter(g=>g!=='mn');
+  let grade = grades.includes(want) ? want : want==='mn' ? grades[0] : nums.reduce((b,g)=>Math.abs(g-want)<Math.abs(b-want)?g:b);
+  const top=el('div','tabs'), area=el('div','area');
+  const sel=el('select','gradesel');
+  grades.forEach(g=>{ const op=el('option',null, g==='mn'?tr('Mầm non','Preschool'):tr(`Lớp ${g}`,`Grade ${g}`)); op.value=g; if(g===grade) op.selected=true; sel.appendChild(op); });
+  top.append(el('span','tab on','🎓'), sel); stage.append(top, area);
+  function run(){
+    session++; stopSpeech(); area.innerHTML='';
+    const gens=o.bank[grade]; let tries=0;
+    const make=()=>{ let q; do{ q=pick(gens)(); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
+    quiz(area, {
+      choiceClass:'choice wide',
+      pickTarget: make,
+      key: q => plain(q.q), label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
+      options: q => shuffle(q.opts.slice(0,4)),
+      same: (x,q) => x===String(q.a),
+      renderChoice: x => isEmo(x) ? `<span class="emo">${x}</span>` : x,
+      renderPrompt: (box,q) => { box.append(el('div','mtopic',q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); },
+      onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); },
+      askText: q => (o.say && o.say(q,grade)) || '',
+      rightText: q => [praise(), ...((o.sayRight && o.sayRight(q,grade)) || [])],
+      wrongText: () => tr('Chưa đúng, bé thử lại nhé!','Not quite, try again!')
+    });
+  }
+  sel.onchange=()=>{ grade = sel.value==='mn' ? 'mn' : +sel.value; sfx.whoosh(); run(); };
+  run();
+}
