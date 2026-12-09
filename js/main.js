@@ -86,6 +86,7 @@ document.addEventListener('gesturestart', e=>e.preventDefault());   // chặn ph
 document.addEventListener('voiceschanged', ()=>{ if(!$('#home').hidden) renderVoiceNotice(); });
 document.documentElement.lang=LANG;
 Mascot.init(); Mascot.show(false);
+Pack.load();
 Media.init().then(()=>{ if(!$('#home').hidden) renderHome(); });
 renderHome();
 setInterval(timeTick, 10000);

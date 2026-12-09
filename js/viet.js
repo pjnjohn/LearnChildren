@@ -148,7 +148,7 @@ const VIET = {
 };
 function startViet(stage){
   gradeGame(stage, {bank:VIET, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => g<=2 ? [{lang:'vi', text:plain(q.q.replace(/<u>.*?<\/u>/g,'gì'))}] : '',
+    say: (q,g) => g<=2 ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
     sayRight: (q,g) => g<=2 && q.a.length>2 ? [{lang:'vi', text:q.a}] : ''});
 }
 GAMES.viet = {ic:'📖', vi:'Tiếng Việt', en:'Vietnamese', bg:'#ef5350', start:startViet, minLevel:1};

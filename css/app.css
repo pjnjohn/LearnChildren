@@ -125,6 +125,29 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .sw.on{transform:scale(1.15);border-color:var(--text)}
 .tool{width:var(--sw,64px);height:var(--sw,64px);border-radius:20px;background:var(--card);font-size:calc(var(--sw,64px)*.46);box-shadow:0 4px 0 var(--sh)}
 
+/* ===== nghe nhạc ===== */
+.area.listen{justify-content:flex-start;gap:12px;overflow:auto}
+.lcats{justify-content:center}
+.lcats .chip{font-size:clamp(15px,2vw,19px);padding:8px 14px;transition:transform .15s}
+.lcats .chip.on{background:var(--acc);color:#3a3a5a;transform:scale(1.08);box-shadow:0 3px 0 var(--sh)}
+.llist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44vw,200px),1fr));gap:10px;width:min(96vw,980px)}
+.lsong{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--sh);font-weight:800;font-size:clamp(14px,1.8vw,18px);text-align:left;animation:popin .35s both}
+.lsong .lic{font-size:1.9em;line-height:1}
+.lsong.on{background:var(--acc);color:#3a3a5a}
+.lnow{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"d t" "d b" "d p" "c c";gap:6px 16px;align-items:center;width:min(96vw,760px);padding:12px 18px;border-radius:24px;background:var(--card);box-shadow:0 6px 0 var(--sh);margin-top:auto}
+.ldancer{grid-area:d;font-size:clamp(54px,9vw,88px);line-height:1}
+.ldancer.hop{animation:dhop .28s ease-out}
+@keyframes dhop{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg) scale(1.08)}100%{transform:translateY(0) rotate(0)}}
+.ltitle{grid-area:t;font-weight:900;font-size:clamp(17px,2.4vw,24px)}
+.lbars{grid-area:b;display:flex;gap:5px;height:44px;align-items:flex-end}
+.lbars span{flex:1;height:18%;border-radius:6px 6px 3px 3px;transition:height .18s ease-out}
+.lprog{grid-area:p;height:8px;border-radius:8px;background:var(--sh);overflow:hidden}
+.lprog span{display:block;height:100%;width:0;background:var(--ok);transition:width .2s linear}
+.lctr{grid-area:c;display:flex;justify-content:center;gap:12px}
+.lctr .pbtn{font-size:24px;min-width:64px}
+.lctr .pbtn.big{font-size:30px;min-width:84px;background:var(--acc)}
+@media (max-height:520px){.lnow{grid-template-areas:"d t c" "d b c" "d p c";grid-template-columns:auto 1fr auto}.ldancer{font-size:48px}.lbars{height:28px}}
+
 /* ===== cấp độ & toán ===== */
 #levelBtn{white-space:nowrap;flex:none}
 .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;width:min(80vw,640px);margin-top:12px}

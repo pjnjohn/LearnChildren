@@ -11,7 +11,7 @@ Chọn cấp độ bằng nút 🎓 trên màn hình chính:
   - 📖 **Tiếng Việt / Ngữ văn** Lớp 1–12: chính tả, dấu thanh, từ loại, câu, thành ngữ, biện pháp tu từ, tác giả – tác phẩm, phương thức biểu đạt
   - 🌍 **Tiếng Anh** Mầm non–Lớp 12: nghe chọn hình, từ vựng, ngữ pháp (thì, so sánh, bị động, câu điều kiện), động từ bất quy tắc, dạng từ
   - 🔬 **Khoa học** Mầm non–Lớp 12: con vật, cơ thể, thực vật, nước, không khí → KHTN (đơn vị, tế bào, hoá học, tốc độ, khối lượng riêng, định luật Ohm, di truyền) → Lí, Hoá, Sinh THPT
-- **Mọi lứa tuổi:** 🎨 Phòng vẽ (tranh tô màu, vẽ tự do, cọ, dán hình, tải tranh về) · 🃏 Lật thẻ · 🧩 Ghép hình · 🎹 Âm nhạc
+- **Mọi lứa tuổi:** 🎨 Phòng vẽ (tranh tô màu, vẽ tự do, cọ, dán hình, tải tranh về) · 🃏 Lật thẻ · 🧩 Ghép hình · 🎹 Âm nhạc (🎧 nghe 27 bài chia 5 thể loại: Thiếu nhi, Ru ngủ, Cổ điển, Vui nhộn, Lễ hội; đàn, trống) — trên iPhone/iPad vẫn có tiếng khi gạt công tắc im lặng
 
 ## Trang bố mẹ (nút 👨‍👩‍👧, mở bằng một phép cộng)
 - Hẹn giờ chơi mỗi ngày, xem số phút chơi trong 7 ngày gần nhất
@@ -24,6 +24,8 @@ Chọn cấp độ bằng nút 🎓 trên màn hình chính:
 - **iPad/iPhone:** có sẵn giọng Linh. Muốn hay hơn: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải bản Nâng cao.
 - **Windows + Edge:** có sẵn giọng HoaiMy/NamMinh khi có mạng.
 - **Windows + Chrome:** Chrome không có giọng Việt riêng. Cần thêm ngôn ngữ Tiếng Việt kèm Giọng nói trong Cài đặt Windows, rồi khởi động lại Chrome.
+- **Giọng đọc sẵn — Nữ HoaiMy (mặc định) hoặc Nam NamMinh:** khoảng 3.400 câu bạn Gấu hay nói đã được đọc sẵn thành file âm thanh (thư mục `voice/hoaimy` và `voice/namminh`), nên đọc chuẩn dấu trên mọi máy, kể cả iPhone. Câu nào chưa có sẵn (VD phép tính với số ngẫu nhiên) thì dùng giọng của máy. Chọn Nữ / Nam / Giọng của máy trong trang bố mẹ → mục 🔊; bấm **⬇️ Tải về để chơi offline** để lưu hết giọng vào máy. Máy chỉ tải câu nào được đọc tới, không tải hết một lúc.
+- **Gọi bé là:** giọng Linh trên iPhone đọc "bé" thành "bớ", nên mặc định bạn Gấu gọi bé là "con". Đổi trong trang bố mẹ (gõ tên ở nhà của bé, hoặc "bé").
 - Nếu máy không có giọng tiếng Việt, game sẽ không đọc to và hiện chữ trong bong bóng của bạn Gấu 🐻, để không đọc sai bằng giọng nước ngoài.
 
 ## Đưa game lên web miễn phí bằng GitHub Pages (tự động cập nhật)
@@ -52,6 +54,9 @@ Nhấp đúp `chay-tren-may-tinh.bat`, rồi gõ địa chỉ hiện ra vào Saf
 
 ## Tải tranh vẽ về
 Trong Phòng vẽ, bấm 💾. Trên iPad, bảng Chia sẻ sẽ hiện ra: chọn **Lưu hình ảnh** để lưu vào ứng dụng Ảnh (từ đó có thể in). Trên máy tính, tranh tải về dạng file PNG.
+
+## Khi thêm câu nói mới
+Sau khi thêm câu mới vào game, tạo giọng cho các câu mới bằng lệnh `python tools/make_voice.py sentences.json hoaimy` (và `... namminh` cho giọng nam). Lệnh này cần `pip install edge-tts` và ffmpeg, và chỉ tạo những câu còn thiếu. File `sentences.json` là danh sách câu, được tạo bằng script chạy thử game.
 
 ## Khi sửa game
 Sửa file trong `js/` hoặc `css/` rồi push lên GitHub. Phiên bản bộ nhớ đệm được tự đổi khi deploy, nên không cần sửa `sw.js` bằng tay.

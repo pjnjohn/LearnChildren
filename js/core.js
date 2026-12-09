@@ -20,7 +20,7 @@ const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rat
 function saveSettings(){ store.set('settings', settings); }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 7';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 10';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -48,13 +48,29 @@ function later(fn, ms){ const s=session; setTimeout(()=>{ if(s===session) fn(); 
 
 /* ---------- âm thanh tổng hợp (không cần file) ---------- */
 let actx = null, noiseBuffer = null;
+/* iPhone/iPad: khi gạt công tắc im lặng, Safari tắt tiếng Web Audio (đàn, trống, hiệu ứng, giọng thu sẵn).
+   Chuyển phiên âm thanh sang kiểu "phát nhạc" để vẫn nghe được: iOS 17+ có navigator.audioSession,
+   máy cũ hơn thì phát lặp một đoạn âm thanh im lặng bằng thẻ <audio>. */
+let silentEl=null;
+const SILENT_MP3='data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAxAAAAAAAAAAAAAAD/4zjAAAAAAAAAAAAASW5mbwAAAA8AAAAJAAADYABVVVVVVVVVVVVVVWpqampqampqampqgICAgICAgICAgICVlZWVlZWVlZWVlaqqqqqqqqqqqqqqwMDAwMDAwMDAwMDV1dXV1dXV1dXV1erq6urq6urq6urq//////////////8AAAAATGF2YzYzLjEuAAAAAAAAAAAAAAAAJAJgAAAAAAAAA2BQ32evAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4xjEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEOwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEdgAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEsQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+function mediaSession(){
+  try{ if(navigator.audioSession){ navigator.audioSession.type='playback'; return; } }catch(e){}
+  if(!silentEl && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document){
+    silentEl=new Audio(SILENT_MP3); silentEl.loop=true; silentEl.setAttribute('playsinline','');
+  }
+  if(silentEl && silentEl.paused) silentEl.play().catch(()=>{});
+}
 function unlockAudio(){
+  mediaSession();
   try{
     if(!actx){ const AC = window.AudioContext||window.webkitAudioContext; if(AC) actx = new AC(); }
     if(actx && actx.state==='suspended') actx.resume();
   }catch(e){}
   if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
 }
+// iPhone hay "treo" âm thanh khi mở lại app từ nền → chạm vào màn hình là bật lại
+['pointerdown','touchend'].forEach(ev=>document.addEventListener(ev, ()=>{ if(actx && actx.state!=='running'){ unlockAudio(); } else if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); }, {passive:true}));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && actx && actx.state!=='running') actx.resume().catch(()=>{}); });
 function getNoise(){
   if(!noiseBuffer && actx){
     noiseBuffer = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
@@ -148,8 +164,10 @@ const Voices = {
 };
 if('speechSynthesis' in window){ Voices.load(); speechSynthesis.onvoiceschanged = ()=>Voices.load(); setTimeout(()=>{ Voices.load(); Voices.ready=true; document.dispatchEvent(new Event('voiceschanged')); }, 2500); }
 let speakGen=0, curAudio=null;
+let curClip=null;
 function stopSpeech(){
   speakGen++;
+  if(curClip){ try{ curClip.stop(); }catch(e){} curClip=null; }
   if('speechSynthesis' in window) speechSynthesis.cancel();
   if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio=null; }
 }
@@ -175,6 +193,49 @@ function playVoice(key){
     a.play().catch(fin); setTimeout(fin, 10000);
   });
 }
+/* ---- GIỌNG NAM NamMinh THU SẴN ----
+   voice/<giọng>/index.json: {câu đã chuẩn hoá: tên file mp3}. Câu nào có file thì phát file, không có thì đọc bằng giọng máy.
+   settings.voicePack: 'hoaimy' (nữ) | 'namminh' (nam) | 'off' (giọng của máy) */
+const normKey = t => t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const splitSent = t => (t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>normKey(s));
+const PACKS = {hoaimy:'Nữ — HoaiMy', namminh:'Nam — NamMinh'};
+const Pack = {
+  name:null, base:'', map:null, avail:{},
+  choice(){ const v=settings.voicePack; return v===false||v==='off' ? 'off' : (PACKS[v] ? v : 'hoaimy'); },
+  async load(){
+    for(const n of Object.keys(PACKS)) if(!(n in this.avail)){
+      try{ const r=await fetch(`voice/${n}/index.json`); this.avail[n] = r.ok ? await r.json() : null; }catch(e){ this.avail[n]=null; } }
+    let want=this.choice(); if(want!=='off' && !this.avail[want]) want=Object.keys(PACKS).find(n=>this.avail[n])||'off';
+    this.name=want==='off'?null:want; this.map=this.name?this.avail[this.name]:null; this.base=this.name?`voice/${this.name}/`:'';
+  },
+  on(){ return !!this.map; },
+  file(s){ return this.map ? this.map[normKey(s)] : null; },
+  files(){ return this.map ? [...new Set(Object.values(this.map))] : []; }
+};
+const clipBuf = new Map();
+function playClip(url){
+  unlockAudio(); if(!actx) return Promise.reject(new Error('no audio'));
+  const get = clipBuf.has(url) ? Promise.resolve(clipBuf.get(url))
+    : fetch(url).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(ab=>new Promise((ok,err)=>actx.decodeAudioData(ab,ok,err)))
+        .then(b=>{ if(clipBuf.size>120) clipBuf.clear(); clipBuf.set(url,b); return b; });
+  return get.then(buf=>new Promise(res=>{
+    const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
+    let done=false; const fin=()=>{ if(!done){ done=true; if(curClip===src) curClip=null; res(); } };
+    src.onended=fin; curClip=src; src.start(); setTimeout(fin, buf.duration*1000+400);
+  }));
+}
+/* đọc một đoạn: tiếng Việt thì ưu tiên từng câu NamMinh */
+async function speakText(t, lang, g){
+  if(lang!=='vi' || !Pack.on()) return speakRaw(t, lang);
+  for(const s of splitSent(t)){
+    if(g!==speakGen) return;
+    const f=Pack.file(s);
+    if(f){ try{ await playClip(Pack.base+f); continue; }catch(e){} }
+    await speakRaw(s, 'vi');
+  }
+}
+
 /* say("chữ") hoặc say(["Đúng rồi!", {rec:"🐱", text:"con mèo"}, "kêu meo meo"])
    {rec} = dùng giọng bố mẹ đã thu cho mục đó, nếu chưa thu thì đọc text */
 /* Giọng Linh trên iPhone đọc "bé" thành "bớ" → khi nói với bé, thay "bé" bằng cách gọi bố mẹ chọn (mặc định "con").
@@ -203,7 +264,7 @@ async function say(x){
   if(shown) Mascot.talk(shown);
   for(const p of parts){
     if(g!==speakGen) return;
-    if(typeof p==='string') await speakRaw(p); else if(p.lang) await speakRaw(p.text, p.lang); else await playVoice(p.rec);
+    if(typeof p==='string') await speakText(p, LANG, g); else if(p.lang) await speakText(p.text, p.lang, g); else await playVoice(p.rec);
   }
   if(g===speakGen) Mascot.quiet();
 }

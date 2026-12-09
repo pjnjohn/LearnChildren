@@ -109,4 +109,4 @@ function animalKeysView(area){
   area.appendChild(g);
 }
 GAMES.music = {ic:'🎹', vi:'Âm nhạc', en:'Music', bg:'#ff7043', mascot:false, bgm:false,
-  start:s=>tabbed(s,[[tr('🎹 Đàn','🎹 Piano'),pianoView],[tr('🥁 Trống','🥁 Drums'),drumView],[tr('🐾 Tiếng kêu','🐾 Animal sounds'),animalKeysView]])};
+  start:s=>tabbed(s,[[tr('🎧 Nghe nhạc','🎧 Listen'),listenView],[tr('🎹 Đàn','🎹 Piano'),pianoView],[tr('🥁 Trống','🥁 Drums'),drumView],[tr('🐾 Tiếng kêu','🐾 Animal sounds'),animalKeysView]])};

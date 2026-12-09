@@ -1,9 +1,10 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
-const CACHE = 'be-hoc-vui-v12';
+const CACHE = 'be-hoc-vui-v14';
+const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css',
   './js/core.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/memory.js', './js/compare.js',
-  './js/sort.js', './js/trace.js', './js/music.js', './js/paint.js', './js/grade.js', './js/math.js', './js/viet.js', './js/english.js', './js/science.js', './js/parent.js', './js/main.js'];
+  './js/sort.js', './js/trace.js', './js/music.js', './js/songs.js', './js/paint.js', './js/grade.js', './js/math.js', './js/viet.js', './js/english.js', './js/science.js', './js/parent.js', './js/main.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
@@ -11,13 +12,17 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
 // Lấy từ bộ nhớ trước (chạy được khi offline), đồng thời cập nhật ngầm khi có mạng.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (/\/voice\/[^/]+\/[^/]+\.mp3$/.test(new URL(e.request.url).pathname)) {   // file giọng: không đổi nội dung → lấy từ bộ nhớ, thiếu thì tải và lưu
+    e.respondWith(caches.open(VOICE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(cached => {
       const net = fetch(e.request).then(res => {
