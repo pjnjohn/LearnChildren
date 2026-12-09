@@ -49,6 +49,7 @@ function goHome(){
   stopAll(); currentGame=null; Music.paused=false;
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();
+  setTimeout(reloadIfIdle, 600);
 }
 function setLang(l, fromParent){
   settings.lang=l; saveSettings(); LANG=l;
@@ -90,6 +91,16 @@ renderHome();
 setInterval(timeTick, 10000);
 
 /* ---------- chơi offline ---------- */
+/* Tự cập nhật: mỗi lần app được mở lại (kể cả mở từ nền trên iPhone) thì hỏi xem có bản mới không.
+   Có bản mới → tải lại ngay nếu đang ở màn hình chính, còn đang chơi thì đợi bé quay về màn hình chính. */
+let pendingReload=false;
+function reloadIfIdle(){ if(pendingReload && !$('#home').hidden && document.visibilityState==='visible') location.reload(); }
 if('serviceWorker' in navigator && window.isSecureContext){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const check=()=>{ if(navigator.onLine) reg.update().catch(()=>{}); };
+    document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ check(); reloadIfIdle(); } });
+    setInterval(check, 30*60*1000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(!hadController) return; pendingReload=true; reloadIfIdle(); });
 }
