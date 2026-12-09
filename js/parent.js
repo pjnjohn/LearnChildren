@@ -85,6 +85,11 @@ function renderParent(){
   const vv=Voices.best(LANG);
   const test=el('button','pbtn','▶ '+tr('Nghe thử','Test'));
   test.onclick=()=>{ unlockAudio(); say(tr('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.','Hello! One, two, three. The cat says meow.')); };
+  const mine=Voices.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(LANG));
+  if(mine.length>1){
+    const opts=[['',tr('Tự chọn giọng tốt nhất','Pick the best automatically')], ...mine.map(v=>[v.name, v.name+(v.localService?'':tr(' (cần mạng)',' (online)'))])];
+    sa.append(row(tr('Giọng đọc','Voice'), selectEl(opts, (settings.voices||{})[LANG]||'', v=>{ settings.voices=Object.assign({},settings.voices,{[LANG]:v}); saveSettings(); unlockAudio(); say(tr('Bé ơi, con mèo kêu meo meo.','Hello! The cat says meow.')); renderParent(); })));
+  }
   sa.append(row(tr('Giọng đọc đang dùng: ','Voice in use: ')+`<b>${vv?vv.name:tr('⚠️ Chưa có giọng phù hợp','⚠️ No matching voice')}</b>`, test));
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
 

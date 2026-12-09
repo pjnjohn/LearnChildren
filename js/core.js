@@ -139,6 +139,8 @@ const Voices = {
   best(lang){
     const c=this.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang));
     if(!c.length) return null;
+    const want=(settings.voices||{})[lang], chosen=want && c.find(v=>v.name===want);   // bố mẹ tự chọn giọng
+    if(chosen && (chosen.localService || navigator.onLine)) return chosen;
     return c.sort((a,b)=>this.score(b,lang)-this.score(a,lang))[0];
   },
   has(lang=LANG){ return !this.ready || !('speechSynthesis' in window) ? null : !!this.best(lang); }
@@ -157,7 +159,7 @@ function speakRaw(text, lang=LANG){
     const v=Voices.best(lang);
     if(!v && Voices.ready){ setTimeout(fin, 500 + text.length*45); return; }   // không có giọng đúng → im lặng, chỉ hiện chữ
     const u=new SpeechSynthesisUtterance(text);
-    u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v) u.voice=v; u.rate=settings.rate; u.pitch=1.1;
+    u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v) u.voice=v; u.rate=settings.rate; u.pitch = lang==='vi' ? 1 : 1.1;   // tiếng Việt giữ cao độ gốc để không méo thanh điệu
     u.onend=fin; u.onerror=fin;
     speechSynthesis.speak(u);
     setTimeout(fin, 1500 + text.length*110/settings.rate);   // phòng khi trình duyệt không báo đọc xong
