@@ -275,7 +275,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .prow select{padding:8px 12px;border-radius:12px;border:2px solid var(--sh);background:var(--bg1);font-weight:700}
 .switch{width:58px;height:34px;border-radius:999px;background:#c7c7d6;position:relative;transition:background .2s;flex:none}
 .switch::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 3px rgba(0,0,0,.2)}
-.switch.on{background:#4cd964}.switch.on::after{left:28px}
+.switch.on{background:#7cc896}.switch.on::after{left:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:6px 12px;border-radius:999px;background:var(--bg1);font-weight:700;font-size:15px}
 .chip.weak{background:var(--bad)}

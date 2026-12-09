@@ -45,8 +45,8 @@
 .gtog .gti{font-size:22px}.gtog .gtn{flex:1;line-height:1.2}
 .gtog .gts{width:34px;height:20px;border-radius:999px;background:#c7c7d6;position:relative;flex:none}
 .gtog .gts::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
-.gtog.on{opacity:1;border-color:#4cd964}
-.gtog.on .gts{background:#4cd964}.gtog.on .gts::after{left:17px}
+.gtog.on{opacity:1;border-color:#7cc896}
+.gtog.on .gts{background:#7cc896}.gtog.on .gts::after{left:17px}
 .padv{margin-top:10px}
 .padv summary{cursor:pointer;font-weight:700;opacity:.75;padding:6px 0}
 .padv .chips{margin-top:8px}

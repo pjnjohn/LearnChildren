@@ -58,9 +58,10 @@ function closeParent(){ $('#parent').hidden=true; renderHome(); $('#home').hidde
 const PTABS = [
   {id:'prog',  ic:'📊', vi:'Tiến bộ',        en:'Progress'},
   {id:'time',  ic:'⏱️', vi:'Thời gian & trò', en:'Time & games'},
-  {id:'sound', ic:'🔊', vi:'Âm thanh & giọng', en:'Sound & voice'},
+  {id:'sound', ic:'🗣️', vi:'Giọng đọc', en:'Voice'},
   {id:'media', ic:'📷', vi:'Ảnh & giọng thu', en:'Photos & recordings'},
-  {id:'data',  ic:'💾', vi:'Sao lưu & dữ liệu', en:'Backup & data'}
+  {id:'data',  ic:'💾', vi:'Sao lưu & dữ liệu', en:'Backup & data'},
+  {id:'sys',   ic:'⚙️', vi:'Hệ thống', en:'System'}
 ];
 let ptab='prog';
 function renderParent(){
@@ -114,12 +115,13 @@ function renderParent(){
   });
 
   /* âm thanh & giao diện */
-  const sa=sec('🔊 '+tr('Âm thanh, giọng đọc & giao diện','Sound, voice & display'),'sound');
-  sa.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
-  sa.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
-  sa.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); })));
-  sa.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
-  sa.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
+  const sy=sec('⚙️ '+tr('Cài đặt hệ thống','System settings'),'sys');
+  sy.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
+  sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
+  sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); })));
+  sy.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
+  sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
+  const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');
   sa.append(row(tr('Tốc độ đọc','Speech speed'), selectEl([[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],[1,tr('Nhanh','Fast')]], settings.rate, v=>{ settings.rate=+v; saveSettings(); say(tr('Xin chào bé!','Hello there!')); })));
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
@@ -213,10 +215,10 @@ function renderParent(){
   fill(0);
 
   /* xoá */
-  const si=sec('ℹ️ '+tr('Thông tin','About'),'data');
+  const si=sec('ℹ️ '+tr('Thông tin','About'),'sys');
   si.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
   si.append(row(tr('Bé đang chơi','Current kid'), el('span',null,`${kidCur().av} ${kidCur().name||tr('Bé','Kid')}`)));
-  const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'),'data');
+  const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'),'sys');
   const rb=el('button','pbtn','🗑️ '+tr('Xoá sao và thống kê học tập','Clear stars and progress'));
   rb.onclick=()=>{ if(!confirm(tr('Xoá hết sao và thống kê?','Clear all stars and progress?'))) return;
     stars=0; store.set('stars',0); stats.games={}; stats.known={}; store.set('stats',stats); showStars(); renderParent(); };
