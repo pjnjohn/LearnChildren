@@ -11,7 +11,7 @@
    ---------------------------------------------------------
    Chỉ gửi: trang/trò được mở, phiên bản app, cỡ màn hình, lỗi kỹ thuật.
    KHÔNG gửi tên bé, ảnh, giọng thu, sao, hay bất kỳ nội dung nào bé làm.
-   GoatCounter không dùng cookie. Bố mẹ tắt được trong ⚙️ Cài đặt chung.
+   GoatCounter không dùng cookie. Luôn bật (không có công tắc tắt trong app).
    ========================================================= */
 const TELEMETRY = {
   goat: 'trungnguyen',
@@ -23,7 +23,7 @@ const Tele = {
   QKEY: 'teleQueue',
   // không đếm khi chạy thử trên máy tính (localhost, mạng nội bộ) để số liệu chỉ là người dùng thật
   local: /^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname) || location.protocol==='file:',
-  on(){ return !!TELEMETRY.goat && settings.telemetry !== false && (!this.local || TELEMETRY.test===true); },
+  on(){ return !!TELEMETRY.goat && (!this.local || TELEMETRY.test===true); },
   /* gửi 1 lượt: path = '/' (mở app) hoặc 'game/math', 'error/…' (sự kiện) */
   hit(p, title='', event=true){
     if(!this.on()) return;
@@ -114,7 +114,5 @@ function feedbackSection(box){
   cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(Tele.info()); cp.textContent='✅ '+tr('Đã chép','Copied'); }catch(e){ prompt(tr('Chép dòng này:','Copy this:'), Tele.info()); } };
   w.appendChild(cp); box.appendChild(w);
   box.appendChild(el('p','phint',Tele.info()));
-  box.appendChild(row(tr('Gửi thống kê & lỗi ẩn danh <small>(giúp biết trò nào bé thích, lỗi nào cần sửa)</small>','Send anonymous usage & error reports'),
-    switchEl(settings.telemetry!==false, on=>{ settings.telemetry=on; saveSettings(); if(on) Tele.start(); })));
-  if(!TELEMETRY.goat) box.appendChild(el('p','phint',tr('ℹ️ Chưa cài đặt trang thống kê, hiện không gửi gì.','ℹ️ Analytics not configured; nothing is sent.')));
+  box.appendChild(el('p','phint',tr('App gửi thống kê ẩn danh (trò được chơi, lỗi kỹ thuật) để cải thiện app; không gửi tên, ảnh hay giọng của bé.','The app sends anonymous usage and error reports; no child data.')));
 }
