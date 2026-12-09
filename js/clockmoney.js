@@ -116,6 +116,7 @@
      1. XEM GIỜ
      ========================================================= */
   function readClock(area){
+    area.classList.add('cmarea');
     const l=lv(), n = l<=0 ? 3 : 4;
     quiz(area, {
       choiceClass:'choice wide cmtime',
@@ -150,6 +151,7 @@
      2. CHỈNH GIỜ (kéo kim)
      ========================================================= */
   function setClock(area){
+    area.classList.add('cmarea');
     const l=lv(), snap = l<=0 ? 30 : 5, tol = l<=0 ? 16 : 12;
     const wrap=el('div','cmset'), side=el('div','cmside');
     const target=el('div','cmtarget'), done=el('button','cmbtn',tr('✅ Xong','✅ Done')), rep=el('button','repeat','🔊');
@@ -233,6 +235,7 @@
      3. NHẬN BIẾT TIỀN
      ========================================================= */
   function knowMoney(area){
+    area.classList.add('cmarea');
     const D=denoms(), n = lv()<=0 ? 3 : 4;
     quiz(area, {
       choiceClass:'choice cmch',
@@ -277,7 +280,7 @@
     return {price:()=>500*randInt(20,200), tray:[500,1000,2000,5000,10000,20000,50000,100000]};
   }
   function shopping(area){
-    area.classList.add('cmshoparea');
+    area.classList.add('cmarea','cmshoparea');
     const l=lv(), S=shopSetup();
     const shop=el('div','cmshop'), item=el('div','cmitem'), paid=el('div','cmpaid');
     const totalEl=el('div','cmtotal'), chips=el('div','cmchips'), btns=el('div','cmrow');

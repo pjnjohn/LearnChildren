@@ -536,10 +536,12 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .cmrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .cmtray{display:flex;flex-wrap:wrap;gap:clamp(8px,1.6vw,16px);justify-content:center;max-width:min(96vw,1100px)}
 .cmnotebtn{padding:0;border-radius:14px;background:none}
-.cmnotebtn .cmnote{--w:clamp(104px,13vw,150px)}
+.cmnotebtn .cmnote{--w:clamp(100px,12vw,150px)}
 .cmnotebtn:active{transform:translateY(3px)}
 .cmchange{max-width:min(94vw,900px)}
 .cmchtitle{font-size:clamp(24px,3.6vw,38px);font-weight:900}
 .cmchq{font-size:clamp(22px,3.2vw,34px);font-weight:800;color:var(--sub)}
-@media (max-height:620px){.cmclock{--cs:min(52vh,56vw,300px)}.cmclock.ro{--cs:min(46vh,50vw,260px)}.cmemo{font-size:min(14vh,70px)}.cmtarget{font-size:min(5vw,7vh)}}
+@media (max-height:620px){.area.cmarea{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+  .cmclock{--cs:min(60vh,50vw,300px)}.cmclock.ro{--cs:min(44vh,40vw,260px)}.cmemo{font-size:min(14vh,70px)}.cmtarget{font-size:min(5vw,8vh)}
+  .choice.cmtime{min-width:0;min-height:56px;font-size:min(3.2vw,6vh)}.cmnote.big{--w:min(34vw,44vh)}}
 @media (orientation:portrait){.cmclock{--cs:min(40vh,78vw,420px)}.cmclock.ro{--cs:min(34vh,70vw,380px)}.cmnotebtn .cmnote{--w:clamp(96px,22vw,160px)}}
