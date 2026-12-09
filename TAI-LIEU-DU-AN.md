@@ -1,0 +1,214 @@
+# Bé Học Vui: tài liệu dự án (dành cho chủ dự án)
+
+Tài liệu này giúp bạn tự làm chủ toàn bộ dự án: cài đặt, chạy thử, đưa lên web, giọng đọc, kiểm thử, xem số người dùng và đọc góp ý.
+Hướng dẫn cách dùng app cho phụ huynh nằm ở `HUONG-DAN.md`.
+
+---
+
+## 1. Tổng quan
+
+| | |
+|---|---|
+| App | Web app học tập song ngữ Việt / Anh cho trẻ mầm non đến lớp 12, chơi **offline** trên iPad/điện thoại, **không cần cài từ App Store** |
+| Địa chỉ web | https://pjnjohn.github.io/LearnChildren/ |
+| Mã nguồn | https://github.com/pjnjohn/LearnChildren (nhánh `main`) |
+| Đưa lên web | Tự động: mỗi lần `git push` lên `main`, GitHub Actions đưa bản mới lên GitHub Pages (khoảng 1–2 phút) |
+| Thống kê người dùng | https://trungnguyen.goatcounter.com |
+| Góp ý | Google Form "Góp ý app Bé Học Vui". Câu trả lời nằm trong Google Sheets "Góp ý Bé Học Vui - câu trả lời" (Google Drive của bạn) |
+| Công nghệ | HTML + CSS + JavaScript thuần, không framework, không cần build. Service worker để chơi offline. Âm thanh tự sinh bằng Web Audio. Giọng đọc tiếng Việt thu sẵn bằng Edge TTS |
+
+---
+
+## 2. Cài đặt máy để làm việc (làm 1 lần)
+
+| Cần | Để làm gì | Cài |
+|---|---|---|
+| **Git** | Lưu và đẩy code lên GitHub | https://git-scm.com (cài cả Git Bash) |
+| **Google Chrome** | Chạy kiểm thử tự động, gom câu | có sẵn |
+| **Node.js 22+** | Chạy kiểm thử, gom câu | https://nodejs.org (bản LTS) |
+| **Python 3.10+** | Tạo giọng đọc, chạy máy chủ thử | https://python.org (tick "Add to PATH") |
+| edge-tts, ffmpeg | Tạo giọng đọc | `pip install edge-tts` và ffmpeg (https://ffmpeg.org, thêm vào PATH) |
+
+Lấy mã nguồn về máy mới:
+```
+git clone https://github.com/pjnjohn/LearnChildren.git
+cd LearnChildren
+```
+Lần đầu push, Windows sẽ mở cửa sổ đăng nhập GitHub.
+
+---
+
+## 3. Cấu trúc thư mục
+
+```
+index.html            trang chính (nạp tất cả file js theo thứ tự)
+manifest.json         thông tin để "Thêm vào màn hình chính"
+sw.js                 service worker: lưu app để chơi offline. FILES = danh sách file phải lưu
+css/app.css           giao diện chung + từng trò; css/report.css: báo cáo, truyện, trang bố mẹ
+js/core.js            nền tảng: lưu trữ (nhiều bé), âm thanh, giọng đọc, sao, quiz chung, APP_VERSION
+js/telemetry.js       thống kê GoatCounter + tự báo lỗi + nút góp ý (cấu hình ở đầu file)
+js/main.js            màn hình chính, mở trò (ORDER, HOME_GROUPS), cập nhật bản mới
+js/parent.js          trang bố mẹ (7 tab), báo cáo tuần, sao lưu/khôi phục
+js/profiles.js        nhiều bé; js/stickers.js: sổ sticker
+js/<trò>.js           từng trò: math, viet, english, science, basic (đếm, chữ, ghép hình…), paint, numpaint,
+                      songs*, stories*, lifeskills, clockmoney…
+voice/hoaimy/         giọng nữ thu sẵn: *.mp3 + index.json {câu đã chuẩn hoá: tên file}
+voice/namminh/        giọng nam thu sẵn
+tools/make_voice.py         tạo giọng đọc
+tools/collect_sentences.mjs gom mọi câu tiếng Việt app sẽ đọc → tools/sentences.json
+tools/voice_commit.py       commit giọng đọc từng phần
+tests/integration.mjs       kiểm thử tích hợp (chay-test.bat)
+.github/workflows/deploy.yml  tự đưa lên GitHub Pages
+HUONG-DAN.md          hướng dẫn cho phụ huynh;  TAI-LIEU-DU-AN.md: tài liệu này
+```
+
+---
+
+## 4. Chạy thử trên máy
+
+- **Trên máy tính:** nhấp đúp `chay-tren-may-tinh.bat`, rồi mở http://localhost:8000.
+- **Trên iPad cùng Wi-Fi:** gõ địa chỉ `http://192.168.x.x:8000` mà cửa sổ bat hiện ra.
+  Cách này không chơi offline được và không thu âm được (cần https).
+- Khi chạy trên máy (localhost, mạng nội bộ), app **không gửi thống kê**, nên số liệu GoatCounter chỉ là người dùng thật.
+
+---
+
+## 5. Quy trình sửa app và đưa lên web
+
+1. Sửa file trong `js/` hoặc `css/`.
+2. **Thêm file js/css mới:** thêm thẻ `<script>` vào `index.html` **và** thêm tên file vào `FILES` trong `sw.js`. Nếu quên, iPad offline sẽ thiếu file; bộ test sẽ báo lỗi này.
+3. **Tăng phiên bản:** `APP_VERSION` trong `js/core.js` (ví dụ `'2026-12-10 · 36'`) và `CACHE` trong `sw.js` (`be-hoc-vui-v39`).
+   GitHub Actions cũng tự đổi `CACHE` khi deploy, nhưng nên tăng để dễ thấy bản mới trong *Cài đặt chung → Thông tin*.
+4. Chạy kiểm thử: `chay-test.bat` (khoảng 3 phút, phải ✅ hết).
+5. Đưa lên:
+   ```
+   git add -A
+   git commit -m "mô tả thay đổi"
+   git push
+   ```
+   Nếu `git push` treo lâu (mạng chậm, nhiều file mp3), dừng lại rồi đẩy từng commit:
+   `git push origin <mã-commit>:main`.
+6. Kiểm tra trên GitHub → tab **Actions**: thấy ✅ là xong. iPad tự nhận bản mới vào lần mở app kế tiếp khi có mạng.
+
+---
+
+## 6. Giọng đọc thu sẵn (HoaiMy nữ, NamMinh nam)
+
+App ưu tiên phát file mp3 thu sẵn. Câu nào chưa có file thì dùng giọng của máy.
+Bố mẹ chọn giọng trong tab **🗣️ Giọng đọc**.
+
+**Khi thêm câu nói mới vào app:**
+```
+node tools/collect_sentences.mjs                      # gom câu → tools/sentences.json (giữ câu cũ)
+python tools/make_voice.py tools/sentences.json hoaimy
+python tools/make_voice.py tools/sentences.json namminh
+```
+- `make_voice.py` chỉ tạo câu còn thiếu. Chạy lại được bất cứ lúc nào. Máy chủ Microsoft đôi khi từ chối vài câu ("FAIL"): chỉ cần chạy lại lệnh để tạo bù.
+- Mỗi giọng mất vài giờ cho vài nghìn câu. Có thể commit dần trong lúc đang chạy:
+  `python tools/voice_commit.py hoaimy "thêm câu mới"` (và `namminh`). Lệnh này tự dựng `index.json`, commit và push, thử lại 3 lần nếu mạng chậm.
+- Lưu ý: `make_voice.py` **xoá các mp3 không còn trong danh sách câu**. Vì vậy luôn dùng `tools/sentences.json` (đã gộp câu cũ), đừng dùng một danh sách nhỏ hơn.
+
+---
+
+## 7. Kiểm thử tự động
+
+```
+chay-test.bat              (hoặc: node tests/integration.mjs)
+node tests/integration.mjs games     # chỉ chạy bài có tên chứa "games"
+```
+Bộ test kiểm tra:
+- Mọi trò mở được ở 4 cỡ màn hình (iPad ngang/dọc, điện thoại dọc/ngang): không lỗi, không trang trắng, không có nút bị cắt khỏi màn hình.
+- Trả lời đúng/sai: cộng sao, có tiếng và hiệu ứng.
+- Âm thanh tự chạy lại khi bị ngắt.
+- Nhiều bé không lẫn dữ liệu.
+- Trang bố mẹ hiện đủ, sao lưu/khôi phục chạy đúng.
+- Truyện có câu hỏi, sổ sticker không đầy quá nhanh.
+- Thống kê ẩn danh và tự báo lỗi hoạt động.
+- Đủ file offline, giọng đọc không thiếu mp3.
+
+Bài lỗi lưu ảnh màn hình vào `tests/out/`.
+
+---
+
+## 8. Thống kê người dùng: GoatCounter
+
+**Trang xem số liệu:** https://trungnguyen.goatcounter.com (đăng nhập bằng tài khoản đã đăng ký).
+Cấu hình nằm ở `js/telemetry.js`, dòng `goat: 'trungnguyen'`. Thống kê **luôn bật** và không có công tắc tắt trong app.
+
+| Dòng trong GoatCounter | Ý nghĩa |
+|---|---|
+| `/` (Mở app) | Số lượt mở app. Mỗi máy được đếm **1 lần/ngày**. Cột *Visitors* ≈ số máy dùng app |
+| `game/math`, `game/stories`… | Trò nào được mở bao nhiêu lần: biết bé thích gì để phát triển tiếp |
+| `version/2026-12-10 · 35` | Máy đang chạy phiên bản nào: biết bao nhiêu máy chưa cập nhật |
+| `device/ipad`, `device/iphone`, `device/android-phone`… | Loại máy |
+| `installed` | Máy đã "Thêm vào màn hình chính" (dùng như app) |
+| `feedback/form` | Số lần bố mẹ bấm nút góp ý |
+| `error/…` | **Lỗi tự báo** (xem mục 9) |
+
+- Bấm vào từng dòng để xem biểu đồ theo ngày. Chọn khoảng thời gian ở góc trên.
+- Mục *Sizes* là cỡ màn hình. *Locations* là quốc gia.
+- Khi máy không có mạng, lượt đếm được giữ lại (tối đa 40) và gửi khi có mạng. Số liệu có thể đến trễ.
+- **Không gửi:** tên bé, ảnh, giọng thu, số sao, nội dung bé làm. GoatCounter không dùng cookie.
+
+---
+
+## 9. Tự báo lỗi (crash, lỗi code)
+
+Khi app gặp lỗi trên máy người dùng, `js/telemetry.js` tự gửi một sự kiện `error/<tên lỗi>` lên GoatCounter.
+Phần tiêu đề ghi `phiên bản · trò đang chơi · vị trí trong code · loại máy`. Mỗi loại lỗi chỉ gửi 1 lần mỗi lần mở app, tối đa 8 lỗi.
+
+**Cách xử lý một lỗi:**
+1. Trong GoatCounter, lọc các dòng bắt đầu bằng `error/`. Bấm vào để xem tiêu đề, ví dụ `2026-12-10 · 35 · clock · clockmoney.js:120 · ipad iOS 17.5`.
+2. Mở file và dòng tương ứng, sửa lỗi, chạy `chay-test.bat`, rồi push.
+3. Theo dõi: nếu sau khi lên bản mới, lỗi đó không còn xuất hiện với `version/` mới, thì lỗi đã được sửa.
+
+Loại `error/load xxx.js` nghĩa là máy không tải được file. Thường do mạng chập chờn lúc cập nhật, hoặc quên thêm file vào `sw.js`.
+
+---
+
+## 10. Góp ý của phụ huynh: Google Form
+
+- Trong app: **Trang bố mẹ → ⚙️ Cài đặt chung → 💬 Góp ý & báo lỗi**:
+  - **Góp ý / Báo lỗi**: mở Google Form, ô *Thông tin máy* được điền sẵn (phiên bản, loại máy, iOS, ngôn ngữ, giọng đọc).
+  - **Báo lỗi trên GitHub**: mở trang tạo issue, cần tài khoản GitHub, dành cho người rành công nghệ.
+  - **Chép thông tin máy**: để dán khi nhắn tin hoặc gửi email.
+- **Xem góp ý:** mở form tại https://forms.google.com, tab **Câu trả lời**, hoặc mở Google Sheets "Góp ý Bé Học Vui - câu trả lời" trong Google Drive.
+  Mỗi góp ý là một dòng, gồm thời gian, nội dung, loại, thông tin máy và email (nếu có).
+- **Nhận email khi có góp ý mới:** trong form, tab *Câu trả lời* → **⋮** → *Nhận thông báo qua email về câu trả lời mới*.
+- **Đổi sang form khác:** tạo form có ô "Thông tin máy". Chọn ⋮ → *Lấy đường liên kết điền sẵn*, gõ `INFO` vào ô đó → *Lấy đường liên kết*.
+  Dán link vào `form: '…'` trong `js/telemetry.js`, rồi push. App sẽ thay chữ `INFO` bằng thông tin máy.
+  (Có thể dùng lại script `taoFormGopY` tại https://script.google.com để tạo form mới trong 1 phút.)
+- **Issues trên GitHub:** https://github.com/pjnjohn/LearnChildren/issues
+
+---
+
+## 11. Dữ liệu của bé và sao lưu
+
+- Mọi dữ liệu nằm **trên máy của bé** (localStorage + IndexedDB). Không có máy chủ, không có tài khoản.
+- **Nhiều bé:** mỗi bé có sao, sticker, tranh, truyện đã đọc, báo cáo, cấp độ và cách gọi riêng.
+  Bé đầu tiên dùng khoá gốc (`stars`); các bé sau dùng khoá có hậu tố (`stars@p1`).
+- **Sao lưu:** *Trang bố mẹ → 💾 Sao lưu & chuyển máy*. Toàn bộ được lưu vào 1 file `.json` (gồm cả tranh, ảnh và giọng bố mẹ thu).
+  Cất file vào iCloud Drive, Zalo hoặc AirDrop. Máy mới chỉ cần bấm **Khôi phục**.
+- App nhắc sao lưu nếu quá 7 ngày chưa sao lưu.
+
+---
+
+## 12. Xử lý sự cố thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| iPad chưa nhận bản mới | Mở app lúc có mạng, đợi vài giây, đóng hẳn rồi mở lại. Xem phiên bản trong *Cài đặt chung → Thông tin* |
+| Không có tiếng | Tăng âm lượng. Kiểm tra *Cài đặt chung → Hiệu ứng âm thanh*. Chạm vào màn hình một lần (iPad cần chạm để bật âm thanh) |
+| Giọng đọc là giọng máy, không phải HoaiMy/NamMinh | Câu đó chưa có file thu sẵn, xem mục 6 để tạo bù. Hoặc máy chưa tải xong: *Giọng đọc → Tải về để chơi offline* |
+| `git push` treo | Mạng chậm hoặc quá nhiều mp3. Dừng (Ctrl+C), đẩy từng commit: `git push origin <mã>:main` |
+| GitHub Actions ❌ | Mở tab Actions, xem bước lỗi. Thường do repo quá 1 GB: xoá bớt file thừa |
+| Test báo lỗi | Xem ảnh trong `tests/out/` và dòng mô tả. Sửa rồi chạy lại |
+
+---
+
+## 13. Ghi nhớ quan trọng
+
+- Repo phải để **Public** để GitHub Pages miễn phí hoạt động. Không đưa mật khẩu hay khoá bí mật vào code.
+- GitHub Pages giới hạn **1 GB**. Thư mục `voice/` hiện khoảng 240 MB.
+- App phải chạy được trên **Safari iPad, không cần cài đặt** (mở web rồi *Thêm vào MH chính*). Mọi tính năng mới cần thử trên cỡ iPad và điện thoại (bộ test đã làm việc này).
+- Màu sắc dịu mắt, nút to cho bé. Tránh màu chói.

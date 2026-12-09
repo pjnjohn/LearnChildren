@@ -1,5 +1,7 @@
 # Bé Học Vui: hướng dẫn cho bố mẹ
 
+> Tài liệu kỹ thuật đầy đủ (cài đặt, đưa lên web, giọng đọc, kiểm thử, thống kê GoatCounter, góp ý Google Form, tự báo lỗi): xem **`TAI-LIEU-DU-AN.md`**.
+
 Game chạy trong **Safari** (iPad, iPhone) hoặc trình duyệt bất kỳ (máy tính, Android), không cần cài ứng dụng.
 Có **tiếng Việt và tiếng Anh**, giao diện **sáng/tối tự động** theo máy.
 
@@ -56,7 +58,7 @@ Nhấp đúp `chay-tren-may-tinh.bat`, rồi gõ địa chỉ hiện ra vào Saf
 Trong Phòng vẽ, bấm 💾. Trên iPad, bảng Chia sẻ sẽ hiện ra: chọn **Lưu hình ảnh** để lưu vào ứng dụng Ảnh (từ đó có thể in). Trên máy tính, tranh tải về dạng file PNG.
 
 ## Khi thêm câu nói mới
-Sau khi thêm câu mới vào game, tạo giọng cho các câu mới bằng lệnh `python tools/make_voice.py sentences.json hoaimy` (và `... namminh` cho giọng nam). Lệnh này cần `pip install edge-tts` và ffmpeg, và chỉ tạo những câu còn thiếu. File `sentences.json` là danh sách câu, được tạo bằng script chạy thử game.
+Chạy `node tools/collect_sentences.mjs`, rồi `python tools/make_voice.py tools/sentences.json hoaimy` (và `namminh`). Chi tiết ở `TAI-LIEU-DU-AN.md`, mục 6.
 
 ## Khi sửa game
 Sửa file trong `js/` hoặc `css/` rồi push lên GitHub. Phiên bản bộ nhớ đệm được tự đổi khi deploy, nên không cần sửa `sw.js` bằng tay.
@@ -90,5 +92,5 @@ Mở file `js/telemetry.js`, điền 2 dòng ở đầu file rồi đưa lên Gi
    Chọn ⋮ → *Lấy đường liên kết điền sẵn*, gõ `INFO` vào ô "Thông tin máy" → *Lấy đường liên kết* → dán vào `form: '...'`.
    Câu trả lời tự về Google Sheets (tab *Câu trả lời* → biểu tượng Sheets).
 
-Bố mẹ thấy nút **💬 Góp ý / Báo lỗi** và công tắc **Gửi thống kê & lỗi ẩn danh** trong *⚙️ Cài đặt chung*.
+Bố mẹ thấy nút **💬 Góp ý / Báo lỗi** trong *⚙️ Cài đặt chung*. Thống kê ẩn danh luôn bật.
 App **không** gửi tên bé, ảnh, giọng thu, sao hay nội dung bé làm. Khi mất mạng, lượt đếm được giữ lại và gửi sau.
