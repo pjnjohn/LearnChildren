@@ -161,18 +161,31 @@ function startPaint(stage){
   let pi=Math.max(0,PICS.findIndex(p=>p.cat==='princess')), color=PAINT[0][0], lineData=null, mode='fill', bsize=24, sticker='⭐', hue=0;
   const undo=[];
   const pname = () => tr(PICS[pi].vi, PICS[pi].en);
+  /* ----- tự lưu vào bộ sưu tập ----- */
+  let artId=null, saveT=null, dirtyFlag=false;
+  function saveNow(){
+    clearTimeout(saveT); if(!dirtyFlag || !artId) return; dirtyFlag=false;
+    const a=document.createElement('canvas'), b=document.createElement('canvas'); a.width=a.height=b.width=b.height=N;
+    a.getContext('2d').drawImage(cc,0,0); b.getContext('2d').drawImage(lc,0,0);
+    Art.save(artId, PICS[pi].blank?'':PICS[pi].en, a, b);
+  }
+  function dirty(){ dirtyFlag=true; clearTimeout(saveT); saveT=setTimeout(saveNow, 1500); }
 
-  function load(){
+  function load(id){
+    saveNow();
     cctx.fillStyle='#fff'; cctx.fillRect(0,0,N,N); undo.length=0;
     lctx.clearRect(0,0,N,N);
     lctx.lineWidth=9; lctx.lineCap='round'; lctx.lineJoin='round'; lctx.strokeStyle='#2d2d3a';
     PICS[pi].draw(lctx);
     lineData=lctx.getImageData(0,0,N,N).data;
     animateOnce(box,'pulse1');
+    artId = id || (PICS[pi].blank ? 'free-'+Date.now() : PICS[pi].en); dirtyFlag=false;
+    const myId=artId;
+    Art.get(myId).then(r=>{ if(r && artId===myId && !undo.length) Art.restore(r, cctx); });
     if(PICS[pi].blank){ setMode('brush'); say(tr('Trang trắng! Bé vẽ gì cũng được nhé!','A blank page! Draw anything you like!')); }
     else say(tr(`Bé tô màu ${pname()} nhé!`, `Let's color ${pname()}!`));
   }
-  function snapshot(){ undo.push(cctx.getImageData(0,0,N,N)); if(undo.length>8) undo.shift(); }
+  function snapshot(){ undo.push(cctx.getImageData(0,0,N,N)); if(undo.length>8) undo.shift(); dirty(); }
   function fill(x,y){
     x|=0; y|=0; if(x<0||y<0||x>=N||y>=N) return false;
     const L=lineData; if(L[(y*N+x)*4+3]>=100) return false;
@@ -228,7 +241,7 @@ function startPaint(stage){
     const [x,y]=pos(e); dab(lx,ly,x,y); lx=x; ly=y;
     const now=performance.now(); if(now-lastSnd>90){ lastSnd=now; tone(mode==='eraser'?200:350+(1-y/N)*600,0.06,'sine',0,0.05); }
   });
-  const end=()=>{ drawing=false; };
+  const end=()=>{ if(drawing) dirty(); drawing=false; };
   cc.addEventListener('pointerup', end); cc.addEventListener('pointercancel', end);
 
   /* ----- thanh công cụ ----- */
@@ -259,7 +272,7 @@ function startPaint(stage){
     c.append(el('div','word','⭐ '+tr('Chọn hình dán','Pick a sticker')), g); p.appendChild(c); p.onclick=e=>{ if(e.target===p) p.remove(); };
     document.body.appendChild(p);
   }
-  [['↩️',tr('Hoàn tác','Undo'),()=>{ const im=undo.pop(); if(im){ cctx.putImageData(im,0,0); sfx.whoosh(); } }],
+  [['↩️',tr('Hoàn tác','Undo'),()=>{ const im=undo.pop(); if(im){ cctx.putImageData(im,0,0); sfx.whoosh(); dirty(); } }],
    ['🖼️',tr('Chọn tranh','Pictures'),()=>gallery()],
    ['💾',tr('Tải tranh về','Save picture'),()=>download()],
    ['🗑️',tr('Xoá hết','Clear'),()=>{ snapshot(); cctx.fillStyle='#fff'; cctx.fillRect(0,0,N,N); sfx.whoosh(); }],
@@ -278,9 +291,24 @@ function startPaint(stage){
   function gallery(){
     const p=el('div','pop'), c=el('div','card gallery'), groups=el('div','ggroups'), chips=el('div','chips gcats'), g=el('div','grid pics');
     if(!gcat) gcat=PICS[pi].cat||PIC_CATS[0].id;
-    const pick=i=>{ p.remove(); sfx.whoosh(); pi=i; load(); };
+    const pick=(i,id)=>{ p.remove(); sfx.whoosh(); saveNow(); pi=i; load(id); };
     const blank=el('button','chip','📄 '+tr('Trang trắng','Blank page')); blank.onclick=()=>pick(PICS.findIndex(x=>x.blank));
+    async function showMine(){
+      g.innerHTML=''; chips.innerHTML='';
+      const recs=await Art.list();
+      if(!recs.length){ g.appendChild(el('div','empty',tr('Bé chưa có tranh nào. Tô màu xong, tranh sẽ tự lưu ở đây!','No pictures yet. Your colored pictures are saved here automatically!'))); return; }
+      recs.forEach(r=>{
+        const i = r.pic ? PICS.findIndex(x=>x.en===r.pic) : PICS.findIndex(x=>x.blank); if(i<0) return;
+        const im=new Image(); im.src=URL.createObjectURL(r.thumb); im.style.cssText='width:80%;border-radius:12px'; im.onload=()=>URL.revokeObjectURL(im.src);
+        const d=new Date(r.ts), b=el('button','cell mine');
+        b.append(im, el('span','pn', r.pic ? tr(PICS[i].vi,PICS[i].en) : tr('Tranh tự vẽ','Free drawing')), el('small','pdate', d.getDate()+'/'+(d.getMonth()+1)));
+        const x=el('span','pdel','✕'); x.title=tr('Xoá tranh','Delete');
+        x.onclick=async e=>{ e.stopPropagation(); if(!confirm(tr('Xoá tranh này?','Delete this picture?'))) return; await Art.del(r.id); if(r.id===artId){ artId=null; } showMine(); };
+        b.appendChild(x); b.onclick=()=>pick(i, r.id); g.appendChild(b);
+      });
+    }
     function show(){
+      if(gcat==='__mine') return showMine();
       chips.querySelectorAll('.chip[data-c]').forEach(b=>b.classList.toggle('on', b.dataset.c===gcat));
       g.innerHTML=''; g.scrollTop=0;
       PICS.forEach((pc,i)=>{ if(pc.cat!==gcat) return;
@@ -293,6 +321,7 @@ function startPaint(stage){
     }
     const grpOf=cid=>PIC_GROUPS.find(G=>G.cats.includes(cid))||PIC_GROUPS[0];
     function renderChips(){
+      if(gcat==='__mine'){ groups.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('on', b.dataset.g==='__mine')); return showMine(); }
       const G=grpOf(gcat);
       groups.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('on', b.dataset.g===G.id));
       chips.innerHTML='';
@@ -301,6 +330,8 @@ function startPaint(stage){
         b.onclick=()=>{ gcat=k.id; sfx.tap(); show(); say(tr(k.vi,k.en)); }; chips.appendChild(b); });
       chips.appendChild(blank); show();
     }
+    { const b=el('button','gbtn mine',`⭐ ${tr('Tranh của bé','My pictures')}`); b.dataset.g='__mine';
+      b.onclick=()=>{ saveNow(); gcat='__mine'; sfx.tap(); renderChips(); say(tr('Tranh của bé','My pictures')); }; groups.appendChild(b); }
     PIC_GROUPS.forEach(G=>{ const b=el('button','gbtn',`${G.ic} ${tr(G.vi,G.en)}`); b.dataset.g=G.id;
       b.onclick=()=>{ gcat=G.cats[0]; sfx.tap(); renderChips(); say(tr(G.vi,G.en)); }; groups.appendChild(b); });
     renderChips();
@@ -341,6 +372,6 @@ function startPaint(stage){
   }
   window.addEventListener('resize', size);
   size(); load();
-  return ()=>window.removeEventListener('resize', size);
+  return ()=>{ window.removeEventListener('resize', size); saveNow(); };
 }
 GAMES.color = {ic:'🎨', vi:'Phòng vẽ', en:'Art Studio', bg:'#ba68c8', start:startPaint, mascot:false};

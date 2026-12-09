@@ -145,6 +145,12 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .gcats .chip.on{background:var(--acc);color:#3a3a5a;transform:scale(1.06)}
 .card.gallery .grid.pics{overflow:auto;flex:1;min-height:0;padding:4px}
 .grid.pics .cell.cur{outline:4px solid var(--acc)}
+.grid.pics .cell.mine{position:relative}
+.grid.pics .pdate{opacity:.6;font-weight:700;font-size:13px;margin-top:-6px}
+.grid.pics .pdel{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:#ff5252;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.ggroups .gbtn.mine{background:#fff3c4}
+.ggroups .gbtn.mine.on{background:var(--acc)}
+.card.gallery .empty{grid-column:1/-1;text-align:center;padding:40px 10px;font-weight:800;font-size:20px;opacity:.75}
 
 /* ===== nghe nhạc ===== */
 .area.listen{justify-content:flex-start;gap:12px;overflow:auto}
