@@ -96,6 +96,12 @@ function renderParent(){
     const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;
     sa.append(row(tr('Giọng này là bản rút gọn, đọc thanh điệu chưa chuẩn lắm','This is a compact voice and may mispronounce tones'), h)); }
   sa.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
+  if(LANG==='vi'){   // thử các cách đọc để tìm cách giọng máy đọc đúng
+    const lab=el('div','chips');
+    [['A','bé',{}],['B','Bé',{}],['C','bé',{rate:1}],['D','bé',{noVoice:true}],['E','em bé',{}],['F','Bé giỏi lắm!',{}],['G','bé ơi',{}],['H','bé.',{rate:0.7}]].forEach(([k,t,o])=>{
+      const b=el('button','pbtn',`${k} · ${t}`); b.onclick=()=>{ unlockAudio(); stopSpeech(); speakRaw(t,'vi',o); }; lab.appendChild(b); });
+    sa.append(row(tr('🧪 Thử cách đọc (bấm từng nút, xem nút nào đọc đúng)','Speech test'), lab));
+  }
 
   /* thống kê */
   const ss=sec('📊 '+tr('Bé đã học được gì','Learning progress'));
