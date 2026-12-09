@@ -2,7 +2,7 @@
 /* Truyện: vn */
 (()=>{
 STORIES.push(
-{id:'cay-khe', ic:'🌳', vi:"Cây khế", en:"The Star Fruit Tree", color:'#66bb6a',
+{grp:'vn', id:'cay-khe', ic:'🌳', vi:"Cây khế", en:"The Star Fruit Tree", color:'#66bb6a',
  pages:[
   {bg:'field', pic:[['👨',25,60,1.4],['👦',70,62,1.2],['🏡',50,40,1.5]], vi:"Ngày xưa, có hai anh em. Người anh tham lam, còn người em thì hiền lành, chăm chỉ.", en:"Once upon a time, there were two brothers. The older one was greedy, and the younger one was kind and hard-working."},
   {bg:'home', pic:[['👨',22,60,1.4],['🏡',30,35,1.4],['💰',12,75,0.8],['👦',72,62,1.2],['🌱',85,75,0.8]], vi:"Khi chia nhà, người anh lấy hết nhà cửa và ruộng vườn. Người em chỉ được một cây khế nhỏ.", en:"When they split the family home, the older brother took the house and the fields. The younger brother only got a little star fruit tree."},
@@ -18,7 +18,7 @@ STORIES.push(
   {bg:'home', pic:[['👨',35,60,1.4],['👦',60,62,1.2],['🌳',85,40,1.6],['💛',48,35,0.9]], vi:"Từ đó, người anh biết chia sẻ, hai anh em sống vui vẻ. Bé nhớ nhé: đừng tham lam, hãy biết chia sẻ với mọi người!", en:"From then on, the older brother learned to share, and the two brothers lived happily. Remember: don't be greedy, always share with others!"}
  ]},
 
-{id:'so-dua', ic:'🥥', vi:"Sọ Dừa", en:"The Coconut Boy", color:'#a1887f',
+{grp:'vn', id:'so-dua', ic:'🥥', vi:"Sọ Dừa", en:"The Coconut Boy", color:'#a1887f',
  pages:[
   {bg:'home', pic:[['👴',30,60,1.3],['👵',50,60,1.3],['🥥',75,70,1],['🏠',15,35,1.2]], vi:"Ngày xưa, có hai vợ chồng già nghèo mà chưa có con. Một hôm, bà uống nước trong một cái sọ dừa.", en:"Once upon a time, a poor old couple had no children. One day, the old woman drank water from a coconut shell."},
   {bg:'home', pic:[['👵',35,58,1.4],['🥥',62,70,1.2],['😊',62,62,0.5],['💕',48,35,0.8]], vi:"Sau đó, bà sinh ra một cậu bé tròn tròn như quả dừa. Bà đặt tên cậu là Sọ Dừa.", en:"Later, she had a baby boy who was round like a coconut. She named him Coconut Boy."},
@@ -34,7 +34,7 @@ STORIES.push(
   {bg:'home', pic:[['🤴',38,58,1.4],['👸',62,58,1.4],['🥥',50,78,0.8],['💛',50,30,0.9]], vi:"Hai vợ chồng sống hạnh phúc mãi mãi. Bé nhớ nhé: đừng chê ai vì vẻ bề ngoài, tấm lòng tốt mới là quý nhất!", en:"They lived happily ever after. Remember: never judge anyone by how they look, a kind heart is what matters most!"}
  ]},
 
-{id:'thanh-giong', ic:'🐎', vi:"Thánh Gióng", en:"Saint Giong", color:'#ff8a65',
+{grp:'vn', id:'thanh-giong', ic:'🐎', vi:"Thánh Gióng", en:"Saint Giong", color:'#ff8a65',
  pages:[
   {bg:'home', pic:[['👶',50,65,1.3],['👩',25,58,1.4],['🏠',80,38,1.4]], vi:"Ngày xưa, ở làng Gióng có một cậu bé lên ba. Cậu chưa biết nói, cũng chưa biết cười.", en:"Long ago, in Giong village, there was a three-year-old boy. He could not talk or laugh yet."},
   {bg:'palace', pic:[['🤴',30,58,1.4],['📯',55,45,0.9],['🐎',78,62,1.3]], vi:"Một hôm, giặc đến quấy phá đất nước. Nhà vua cho sứ giả đi khắp nơi tìm người tài giỏi.", en:"One day, invaders came to trouble the land. The king sent messengers everywhere to find a brave hero."},
@@ -48,7 +48,7 @@ STORIES.push(
   {bg:'field', pic:[['🏯',50,40,1.8],['👦',25,65,1.1],['👧',75,65,1.1],['🌸',50,75,0.8]], vi:"Người dân lập đền thờ để nhớ ơn Gióng. Bé nhớ nhé: dù còn nhỏ, bé cũng có thể làm việc tốt giúp quê hương!", en:"The people built a temple to thank Giong. Remember: even when you are little, you can do good things for your homeland!"}
  ]},
 
-{id:'su-tich-dua-hau', ic:'🍉', vi:"Sự tích dưa hấu", en:"The Legend of the Watermelon", color:'#ef5350',
+{grp:'vn', id:'su-tich-dua-hau', ic:'🍉', vi:"Sự tích dưa hấu", en:"The Legend of the Watermelon", color:'#ef5350',
  pages:[
   {bg:'palace', pic:[['🤴',30,58,1.4],['👨',65,60,1.3],['🏯',80,35,1.4]], vi:"Ngày xưa, vua Hùng có một người con nuôi tên là Mai An Tiêm. Chàng rất thông minh và chăm chỉ.", en:"Long ago, King Hung had an adopted son named Mai An Tiem. He was clever and hard-working."},
   {bg:'palace', pic:[['🤴',30,58,1.4],['👨',65,60,1.3],['💬',72,38,0.9]], vi:"Một hôm, An Tiêm nói: Của cải là do tự tay mình làm ra. Nhà vua nghe vậy thì không vui.", en:"One day, An Tiem said: What we have comes from our own hard work. The king was not happy to hear that."},
@@ -62,7 +62,7 @@ STORIES.push(
   {bg:'garden', pic:[['🍉',30,70,1.3],['🍉',50,72,1.3],['🍉',70,70,1.3],['👦',15,58,1.1],['👧',85,58,1.1]], vi:"Từ đó, người dân khắp nơi đều trồng dưa hấu. Bé nhớ nhé: chăm chỉ làm việc thì sẽ có thành quả ngọt ngào!", en:"Since then, people everywhere grow watermelons. Remember: if you work hard, you will enjoy sweet rewards!"}
  ]},
 
-{id:'tam-cam', ic:'👡', vi:"Tấm Cám", en:"Tam and Cam", color:'#f48fb1',
+{grp:'vn', id:'tam-cam', ic:'👡', vi:"Tấm Cám", en:"Tam and Cam", color:'#f48fb1',
  pages:[
   {bg:'home', pic:[['👧',25,62,1.3],['🧹',38,70,0.9],['👩',65,58,1.4],['👧',85,62,1.1]], vi:"Ngày xưa, có cô Tấm hiền lành sống với dì ghẻ và em Cám. Tấm phải làm việc suốt ngày.", en:"Once upon a time, kind Tam lived with her stepmother and her stepsister Cam. Tam had to work all day long."},
   {bg:'river', pic:[['👧',25,60,1.3],['🧺',40,72,0.9],['🦐',55,78,0.7],['👧',78,60,1.1]], vi:"Một hôm, dì bảo hai chị em đi bắt tép, ai bắt nhiều sẽ được thưởng yếm đỏ. Tấm chăm chỉ bắt được đầy giỏ.", en:"One day, the stepmother sent the girls to catch shrimp, and the one who caught more would get a red bodice. Tam worked hard and filled her basket."},
@@ -77,7 +77,7 @@ STORIES.push(
   {bg:'palace', pic:[['👸',50,55,1.6],['🐦',25,35,0.8],['🐟',78,75,0.8],['💛',50,22,0.8]], vi:"Tấm vẫn hiền lành và thương mọi người như xưa. Bé nhớ nhé: sống hiền lành, chăm chỉ thì sẽ gặp điều tốt lành!", en:"Tam stayed kind and loving just as before. Remember: be kind and hard-working, and good things will come to you!"}
  ]},
 
-{id:'con-rong-chau-tien', ic:'🐉', vi:"Con Rồng cháu Tiên", en:"Children of the Dragon and the Fairy", color:'#4fc3f7',
+{grp:'vn', id:'con-rong-chau-tien', ic:'🐉', vi:"Con Rồng cháu Tiên", en:"Children of the Dragon and the Fairy", color:'#4fc3f7',
  pages:[
   {bg:'sea', pic:[['🐉',45,55,2],['🌊',20,80,1.3],['🌊',80,80,1.3]], vi:"Ngày xưa, dưới biển sâu có chàng Lạc Long Quân. Chàng thuộc dòng Rồng, rất khỏe mạnh và tốt bụng.", en:"Long ago, deep in the sea lived Lac Long Quan. He was from the Dragon family, strong and kind."},
   {bg:'mountain', pic:[['🧚',50,45,1.8],['🌸',25,72,0.9],['🌸',75,72,0.9],['⛰️',85,40,1.4]], vi:"Trên núi cao có nàng Âu Cơ. Nàng thuộc dòng Tiên, xinh đẹp và hiền dịu.", en:"High in the mountains lived Au Co. She was from the Fairy family, beautiful and gentle."},

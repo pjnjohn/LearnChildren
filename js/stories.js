@@ -17,23 +17,33 @@ const STORY_BG = {
   mountain:'linear-gradient(#a7d8ff,#e0f2ff 50%,#9bb48f 50%,#6f8f62)',
   river:   'linear-gradient(#9ad8ff,#e2f5ff 50%,#8fce6a 50%,#8fce6a 62%,#4aa8e0 62%,#2f86c8)'
 };
+const STORY_GROUPS = [
+  {id:'vn',       ic:'🇻🇳', vi:'Truyện Việt Nam', en:'Vietnamese tales'},
+  {id:'princess', ic:'👸', vi:'Công chúa',       en:'Princess tales'},
+  {id:'world',    ic:'🌍', vi:'Truyện thế giới', en:'World tales'}
+];
 const storyDone = () => store.get('storiesRead', {});
 
 function startStories(stage){
   stage.innerHTML='';
-  let cur=null, pg=0, auto=store.get('storyAuto', true), gen=0;
+  let sgrp=store.get('storyGrp','vn'), cur=null, pg=0, auto=store.get('storyAuto', true), gen=0;
   const root=el('div','stories'); stage.appendChild(root);
 
   function shelf(){
     gen++; stopSpeech(); cur=null; root.innerHTML='';
-    const done=storyDone(), grid=el('div','sgrid');
-    STORIES.forEach(s=>{
+    const done=storyDone(), grid=el('div','sgrid'), tabs=el('div','ggroups');
+    const grps=STORY_GROUPS.filter(G=>STORIES.some(s=>(s.grp||'world')===G.id));
+    if(!grps.some(G=>G.id===sgrp)) sgrp=grps.length?grps[0].id:'world';
+    grps.forEach(G=>{ const n=STORIES.filter(s=>(s.grp||'world')===G.id).length;
+      const b=el('button','gbtn'+(G.id===sgrp?' on':''),`${G.ic} ${tr(G.vi,G.en)} <small>${n}</small>`);
+      b.onclick=()=>{ sgrp=G.id; store.set('storyGrp',sgrp); sfx.tap(); say(tr(G.vi,G.en)); shelf(); }; tabs.appendChild(b); });
+    STORIES.filter(s=>(s.grp||'world')===sgrp).forEach(s=>{
       const b=el('button','scard',`<span class="sic">${s.ic}</span><span class="sn">${tr(s.vi,s.en)}</span><small>${s.pages.length} ${tr('trang','pages')}</small>${done[s.id]?'<span class="sdone">⭐</span>':''}`);
       b.style.background=s.color||'#90caf9';
       b.onclick=()=>{ sfx.boing(); open(s); };
       grid.appendChild(b);
     });
-    root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), grid);
+    root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), tabs, grid);
   }
 
   function open(s){ cur=s; pg=0; root.innerHTML=''; build(); show(); }
