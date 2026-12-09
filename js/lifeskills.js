@@ -1,0 +1,302 @@
+'use strict';
+/* =========================================================
+   KỸ NĂNG SỐNG — thứ tự việc làm, cảm xúc, nên/không nên, an toàn
+   Chỉ thêm 2 biến toàn cục: startLife và GAMES.life
+   ========================================================= */
+const startLife = (()=>{
+
+  /* ---------- 1. THỨ TỰ: các bước trong một việc hằng ngày ---------- */
+  // [emoji, vi, en] — đúng thứ tự
+  const ROUTINES = [
+    {k:'teeth', e:'🦷', vi:'Đánh răng', en:'Brushing teeth', steps:[
+      ['🥛','Lấy cốc nước.','Get a cup of water.'],
+      ['🧴','Bóp kem lên bàn chải.','Put toothpaste on the brush.'],
+      ['🦷','Chải răng thật kỹ.','Brush your teeth well.'],
+      ['💦','Súc miệng sạch sẽ.','Rinse your mouth.']]},
+    {k:'hands', e:'🧼', vi:'Rửa tay', en:'Washing hands', steps:[
+      ['🚰','Làm ướt tay.','Wet your hands.'],
+      ['🧼','Xoa xà phòng.','Rub on some soap.'],
+      ['💦','Rửa sạch xà phòng.','Rinse off the soap.'],
+      ['🧻','Lau khô tay.','Dry your hands.']]},
+    {k:'morning', e:'☀️', vi:'Buổi sáng thức dậy', en:'Waking up', steps:[
+      ['⏰','Đồng hồ reo, bé thức dậy.','The alarm rings. Wake up!'],
+      ['🛏️','Gấp chăn gọn gàng.','Fold your blanket.'],
+      ['🚿','Đánh răng, rửa mặt.','Brush your teeth and wash your face.'],
+      ['🥣','Ăn sáng thật ngon.','Eat a yummy breakfast.']]},
+    {k:'bed', e:'🌙', vi:'Đi ngủ', en:'Bedtime', steps:[
+      ['👕','Thay đồ ngủ.','Put on your pajamas.'],
+      ['🦷','Đánh răng.','Brush your teeth.'],
+      ['📖','Nghe kể chuyện.','Listen to a story.'],
+      ['😴','Nhắm mắt ngủ ngon.','Close your eyes and sleep.']]},
+    {k:'bath', e:'🛁', vi:'Tắm', en:'Bath time', steps:[
+      ['🚿','Làm ướt người.','Get wet all over.'],
+      ['🧴','Xoa sữa tắm.','Rub on body wash.'],
+      ['💦','Xả nước cho sạch.','Rinse it all off.'],
+      ['👕','Lau khô rồi mặc quần áo.','Dry off and get dressed.']]},
+    {k:'meal', e:'🍚', vi:'Ăn cơm', en:'Mealtime', steps:[
+      ['🧼','Rửa tay sạch.','Wash your hands.'],
+      ['🙏','Mời cả nhà ăn cơm.','Invite everyone to eat.'],
+      ['🍚','Ăn cơm ngon miệng.','Enjoy your meal.'],
+      ['🧽','Dọn bát đũa.','Clear your bowl.']]},
+    {k:'plant', e:'🌱', vi:'Trồng cây', en:'Planting a seed', steps:[
+      ['🕳️','Đào một cái hố nhỏ.','Dig a small hole.'],
+      ['🌰','Gieo hạt xuống đất.','Put the seed in.'],
+      ['💧','Tưới nước cho cây.','Water it.'],
+      ['🌱','Cây nảy mầm xanh.','A little sprout grows!']]},
+    {k:'cross', e:'🚸', vi:'Qua đường', en:'Crossing the road', steps:[
+      ['🤝','Nắm tay người lớn.','Hold a grown-up\'s hand.'],
+      ['🚦','Chờ đèn xanh.','Wait for the green light.'],
+      ['👀','Nhìn trái, nhìn phải.','Look left and right.'],
+      ['🚶','Đi qua đường.','Walk across.']]}
+  ];
+  // bé mầm non: 3 bước đầu cho dễ, lớn hơn: đủ 4 bước
+  const lifeStepCount = () => settings.level==='mn' ? 3 : 4;
+
+  function lifeSequence(area){
+    area.classList.add('life-seq');
+    const title=el('div','life-title'), slots=el('div','life-slots'), cards=el('div','life-cards');
+    const rep=el('button','repeat','🔊');
+    area.append(title, slots, cards, rep);
+    let deck=[], cur=null, steps=[], next=0, miss=0, busy=false;
+
+    function askText(){
+      return next===0
+        ? [tr(cur.vi+'.', cur.en+'.'), tr('Bé xếp các bước theo đúng thứ tự nhé! Bước đầu tiên là gì?','Put the steps in order! What comes first?')]
+        : tr(`Bước ${next+1} là gì nhỉ?`, `What is step ${next+1}?`);
+    }
+    function round(){
+      if(!deck.length) deck=shuffle(ROUTINES.slice());
+      cur=deck.pop();
+      steps=cur.steps.slice(0, lifeStepCount());
+      next=0; miss=0; busy=false;
+      title.innerHTML=`<span class="life-tic">${cur.e}</span><span>${tr(cur.vi, cur.en)}</span>`;
+      animateOnce(title,'pulse1');
+      slots.innerHTML=''; slots.classList.remove('done'); cards.innerHTML='';
+      slots.style.setProperty('--n', steps.length); cards.style.setProperty('--n', steps.length);
+      steps.forEach((_,i)=>slots.appendChild(el('div','life-slot',`<span class="life-num">${i+1}</span>`)));
+      let order;
+      do { order=shuffle(steps.map((_,i)=>i)); } while(order.every((v,i)=>v===i));
+      order.forEach((idx,i)=>{
+        const s=steps[idx];
+        const b=el('button','life-card',`<span class="life-em">${s[0]}</span><span class="life-cap">${tr(s[1],s[2])}</span>`);
+        b.dataset.i=idx; b.style.animationDelay=(i*0.09)+'s';
+        later(()=>sfx.pop(), 120+i*90);
+        b.onclick=()=>tapCard(b, idx);
+        cards.appendChild(b);
+      });
+      later(()=>say(askText()), 450);
+    }
+    function tapCard(b, idx){
+      if(busy || b.classList.contains('used')) return;
+      const s=steps[idx];
+      if(idx===next){
+        sfx.good(); burstAt(b, 10);
+        b.classList.add('used'); b.classList.remove('glow');
+        const slot=slots.children[next];
+        slot.classList.add('on');
+        slot.insertAdjacentHTML('beforeend', `<span class="life-em">${s[0]}</span><span class="life-cap">${tr(s[1],s[2])}</span>`);
+        next++; miss=0;
+        if(next===steps.length){
+          busy=true; slots.classList.add('done');
+          track(true, cur.k, tr(cur.vi, cur.en), cur.e);
+          addStar();
+          afterSay([tr(s[1],s[2]), praise(), tr('Bé đã xếp đúng hết các bước rồi!','You put every step in order!')],
+            ()=>later(round, 900));
+        } else say(tr(s[1],s[2]));
+      } else {
+        miss++;
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        setTimeout(()=>b.classList.remove('wrong'), 600);
+        sfx.bad(); Mascot.oops();
+        track(false, cur.k, tr(cur.vi, cur.en), cur.e);
+        if(miss>=2){
+          const good=cards.querySelector(`.life-card[data-i="${next}"]`);
+          if(good){ good.classList.add('glow'); later(()=>good.classList.remove('glow'), 2500); }
+          say(tr('Gợi ý nè: bé thử chạm vào thẻ đang sáng nhé!','Here is a hint: try the glowing card!'));
+        } else {
+          say(tr(`Chưa phải bước này. Bé nghĩ xem bước ${next+1} là gì nhé!`, `Not this one yet. What is step ${next+1}?`));
+        }
+      }
+    }
+    rep.onclick=()=>{ animateOnce(rep,'pulse1'); if(cur && !busy) say(askText()); };
+    round();
+  }
+
+  /* ---------- 2. CẢM XÚC ---------- */
+  // faces[0] = mặt dùng trên nút chọn; các mặt còn lại dùng để đố
+  const EMOS = [
+    {k:'happy', faces:['😄','😊','😁','😃'], vi:'vui', en:'happy',
+      tip:['Khi vui, bé cười thật tươi!','When we are happy, we smile big!'],
+      sits:[['🎁','Bé được tặng quà.','You get a present.'], ['🎡','Bé được đi công viên chơi.','You go to the park to play.']]},
+    {k:'sad', faces:['😢','😔','😥'], vi:'buồn', en:'sad',
+      tip:['Khi buồn, bé có thể tìm mẹ để được ôm nhé.','When we are sad, a big hug can help.'],
+      sits:[['🍦','Cây kem của bé bị rơi xuống đất.','Your ice cream falls on the ground.'], ['👋','Bé phải chào tạm biệt bạn thân.','You say goodbye to your best friend.']]},
+    {k:'angry', faces:['😠','😡','😤'], vi:'giận', en:'angry',
+      tip:['Khi giận, bé hít thở thật sâu nhé.','When we are angry, we take a deep breath.'],
+      sits:[['🧸','Bạn giật đồ chơi của bé.','A friend grabs your toy.'], ['🧱','Bạn làm đổ tháp đồ chơi bé vừa xếp.','A friend knocks down your block tower.']]},
+    {k:'scared', faces:['😨','😰'], vi:'sợ', en:'scared',
+      tip:['Khi sợ, bé nói với người lớn nhé.','When we are scared, we tell a grown-up.'],
+      sits:[['⛈️','Trời có sấm to quá.','There is loud thunder.'], ['🐕','Một chú chó lạ sủa to.','A big dog you do not know barks loudly.']]},
+    {k:'surprised', faces:['😲','😮','😯'], vi:'ngạc nhiên', en:'surprised',
+      tip:['Ồ, thật là bất ngờ!','Wow, what a surprise!'],
+      sits:[['🌈','Bỗng có cầu vồng trên trời.','A rainbow suddenly appears.'], ['🎩','Chú thỏ nhảy ra từ chiếc mũ.','A bunny pops out of a hat.']]},
+    {k:'tired', faces:['😫','😩','🥱'], vi:'mệt', en:'tired',
+      tip:['Khi mệt, bé nghỉ ngơi một chút nhé.','When we are tired, we take a rest.'],
+      sits:[['🏃','Bé chạy chơi rất lâu.','You run and play for a long time.'], ['⛰️','Bé leo lên một ngọn đồi cao.','You climb up a big hill.']]},
+    {k:'shy', faces:['😳'], vi:'xấu hổ', en:'embarrassed',
+      tip:['Không sao đâu, ai cũng có lúc xấu hổ.','It is okay. Everyone feels embarrassed sometimes.'],
+      sits:[['🥛','Bé lỡ làm đổ sữa trước mọi người.','You spill your milk in front of everyone.'], ['🎤','Bé quên lời khi hát trước lớp.','You forget the words when singing to the class.']]}
+  ];
+  const lifeEmoName = m => tr(m.vi, m.en);
+  const lifeCap = s => s[0].toUpperCase()+s.slice(1);
+
+  function lifeEmotions(area){
+    quiz(area, {
+      choiceClass:'choice wide life-emo',
+      pickTarget: r => {
+        const emo=pick(EMOS), kind = r<3 ? 'face' : pick(['face','sit','sit']);
+        const face = emo.faces.length>1 ? pick(emo.faces.slice(1)) : emo.faces[0];
+        return {kind, emo, face, sit:pick(emo.sits)};
+      },
+      key: t => t.kind==='face' ? 'f-'+t.emo.k : 's-'+t.sit[0],
+      label: t => tr('Cảm xúc: ','Feeling: ')+lifeEmoName(t.emo),
+      emo: t => t.emo.faces[0],
+      options: (t, r) => pickOptions(EMOS, t.emo, r<4 ? 3 : 4),
+      same: (o,t) => o.k===t.emo.k,
+      renderChoice: o => `<span class="emo">${o.faces[0]}</span>${lifeCap(lifeEmoName(o))}`,
+      renderPrompt: (box,t) => {
+        if(t.kind==='face'){
+          box.append(el('div','hint life-face',t.face), el('div','ask',tr('Bạn này đang cảm thấy thế nào?','How is this friend feeling?')));
+        } else {
+          box.append(el('div','hint',t.sit[0]), el('div','ask life-ask',tr(t.sit[1]+' Bé thấy thế nào?', t.sit[2]+' How do you feel?')));
+        }
+      },
+      askText: t => t.kind==='face'
+        ? tr('Bạn này đang cảm thấy thế nào?','How is this friend feeling?')
+        : tr(t.sit[1]+' Bé thấy thế nào?', t.sit[2]+' How do you feel?'),
+      rightText: t => [praise(),
+        t.kind==='face' ? tr(`Bạn ấy đang thấy ${t.emo.vi}.`, `This friend feels ${t.emo.en}.`)
+                        : tr(`Bé thấy ${t.emo.vi}.`, `You feel ${t.emo.en}.`),
+        tr(t.emo.tip[0], t.emo.tip[1])],
+      wrongText: (o,t) => t.kind==='face'
+        ? tr('Chưa đúng rồi. Bé nhìn kỹ khuôn mặt bạn ấy nhé!','Not quite. Look closely at the face!')
+        : tr('Chưa đúng rồi. Bé thử nghĩ lại xem nhé!','Not quite. Think again!')
+    });
+  }
+
+  /* ---------- 3. NÊN HAY KHÔNG NÊN ---------- */
+  // [emoji, nên?, vi, en, lý do vi, lý do en]
+  const DOS = [
+    // vệ sinh
+    ['🧼',1,'Rửa tay trước khi ăn.','Wash your hands before eating.','Tay sạch thì bụng khỏe.','Clean hands keep your tummy healthy.'],
+    ['🦷',1,'Đánh răng buổi sáng và buổi tối.','Brush your teeth morning and night.','Răng sẽ trắng và khỏe.','Your teeth stay strong and white.'],
+    ['🤧',1,'Che miệng khi hắt hơi.','Cover your mouth when you sneeze.','Như vậy vi khuẩn không bay sang bạn.','That way germs do not spread.'],
+    ['✋',0,'Cắn móng tay.','Bite your nails.','Móng tay có nhiều vi khuẩn lắm.','Nails have lots of germs.'],
+    ['🍭',0,'Ăn thật nhiều kẹo.','Eat lots and lots of candy.','Ăn nhiều kẹo dễ bị sâu răng.','Too much candy is bad for your teeth.'],
+    ['🥦',1,'Ăn rau xanh.','Eat your vegetables.','Rau xanh giúp bé mau lớn.','Veggies help you grow big.'],
+    // tử tế
+    ['🤝',1,'Chia sẻ đồ chơi với bạn.','Share toys with friends.','Chơi cùng nhau vui hơn.','Playing together is more fun.'],
+    ['🧸',0,'Giật đồ chơi của bạn.','Grab a friend\'s toy.','Bé hãy hỏi mượn bạn thật lễ phép nhé.','Ask nicely to borrow it.'],
+    ['🙏',1,'Nói cảm ơn khi được giúp đỡ.','Say thank you when someone helps you.','Cảm ơn là lời nói thật đẹp.','Thank you is a kind word.'],
+    ['👵',1,'Giúp bà xách đồ.','Help Grandma carry things.','Bé thật ngoan và biết yêu thương.','That is very kind of you.'],
+    ['👊',0,'Đánh bạn.','Hit a friend.','Đánh bạn làm bạn đau. Bé hãy nói nhẹ nhàng nhé.','Hitting hurts. Use gentle words instead.'],
+    ['🐱',0,'Kéo đuôi con mèo.','Pull the cat\'s tail.','Mèo sẽ đau đấy. Bé vuốt ve nhẹ nhàng nhé.','That hurts the cat. Pet it gently.'],
+    ['🙋',1,'Giơ tay khi muốn phát biểu.','Raise your hand when you want to talk in class.','Như vậy mọi người cùng nghe được.','Then everyone can hear you.'],
+    ['🗣️',0,'La hét trong thư viện.','Shout in the library.','Thư viện cần yên lặng để mọi người đọc sách.','The library is a quiet place for reading.'],
+    // an toàn
+    ['🚗',0,'Chạy ra đường một mình.','Run into the street alone.','Ngoài đường có nhiều xe. Bé luôn đi cùng người lớn nhé.','There are cars there. Always go with a grown-up.'],
+    ['🔌',0,'Chọc tay vào ổ điện.','Poke your finger in a power outlet.','Điện có thể làm bé đau. Bé tránh xa nhé.','Electricity can hurt you. Stay away.'],
+    ['💊',0,'Tự lấy thuốc uống.','Take medicine by yourself.','Bé chỉ uống thuốc khi người lớn đưa cho nhé.','Only take medicine from a grown-up.'],
+    ['⛑️',1,'Đội mũ bảo hiểm khi đi xe.','Wear a helmet when you ride.','Mũ bảo hiểm bảo vệ cái đầu của bé.','A helmet keeps your head safe.'],
+    ['🔪',0,'Lấy dao ra chơi.','Play with a knife.','Dao rất sắc, có thể làm đứt tay.','Knives are sharp and can cut you.'],
+    ['🏊',0,'Đi bơi khi không có người lớn.','Go swimming without a grown-up.','Bé chỉ xuống nước khi có người lớn trông nhé.','Only swim when a grown-up is watching.'],
+    // gọn gàng
+    ['🧺',1,'Cất đồ chơi sau khi chơi xong.','Put your toys away after playing.','Nhà gọn gàng thì dễ tìm đồ.','A tidy room makes things easy to find.'],
+    ['🗑️',1,'Bỏ rác vào thùng.','Put trash in the bin.','Giữ cho nhà mình sạch đẹp.','It keeps our home clean.'],
+    ['🍌',0,'Vứt vỏ chuối ra sàn nhà.','Throw a banana peel on the floor.','Người khác có thể bị trượt ngã đấy.','Someone could slip on it.'],
+    ['👟',1,'Xếp giày dép gọn gàng.','Line up your shoes neatly.','Gọn gàng thì không ai bị vấp.','Then nobody trips.'],
+    ['🛏️',1,'Tự gấp chăn khi ngủ dậy.','Fold your blanket when you wake up.','Bé thật giỏi và tự lập.','Great job helping out.'],
+    ['✏️',0,'Vẽ lên tường nhà.','Draw on the walls.','Bé vẽ lên giấy nhé.','Draw on paper instead.']
+  ];
+
+  function lifeDoDont(area){
+    let deck=[];
+    quiz(area, {
+      choiceClass:'choice wide life-yn',
+      pickTarget: () => { if(!deck.length) deck=shuffle(DOS.slice()); return deck.pop(); },
+      key: t => t[2], label: t => tr(t[2], t[3]), emo: t => t[0],
+      options: () => [1, 0],
+      same: (o,t) => o===t[1],
+      renderChoice: o => o ? `<span class="emo">👍</span>${tr('Nên','Good')}` : `<span class="emo">👎</span>${tr('Không nên','Not good')}`,
+      renderPrompt: (box,t) => box.append(el('div','hint',t[0]), el('div','ask life-ask',tr(t[2], t[3]))),
+      askText: t => [tr(t[2], t[3]), tr('Nên hay không nên?','Good idea or not?')],
+      rightText: t => [praise(), t[1] ? tr('Việc này nên làm.','Yes, that is a good thing to do.') : tr('Việc này không nên làm.','No, we should not do that.'), tr(t[4], t[5])],
+      wrongText: () => tr('Ồ, bé nghĩ lại xem nhé!','Hmm, think again!')
+    });
+  }
+
+  /* ---------- 4. AN TOÀN ---------- */
+  const lifeDot = c => `<span class="life-dot" style="background:${c}"></span>`;
+  const RED=[lifeDot('#e53935'),'Đèn đỏ','Red light'], GREEN=[lifeDot('#43a047'),'Đèn xanh','Green light'], YELLOW=[lifeDot('#fdd835'),'Đèn vàng','Yellow light'];
+  // opts[0] là đáp án đúng; old:true = chỉ hỏi bé từ lớp 1
+  const SAFE = [
+    {e:'🚦', vi:'Đèn nào bảo mình dừng lại?', en:'Which light means stop?', opts:[RED,GREEN,YELLOW],
+      why:['Đèn đỏ thì dừng lại.','Red means stop.']},
+    {e:'🚦', vi:'Đèn nào bảo mình được đi?', en:'Which light means go?', opts:[GREEN,RED,YELLOW],
+      why:['Đèn xanh thì được đi.','Green means go.']},
+    {e:'🚦', vi:'Đèn nào bảo mình đi chậm lại?', en:'Which light means slow down?', opts:[YELLOW,RED,GREEN],
+      why:['Đèn vàng thì đi chậm lại và chuẩn bị dừng.','Yellow means slow down and get ready to stop.']},
+    {e:'🛵', vi:'Ngồi xe máy, bé phải đội gì?', en:'On a motorbike, what do you wear?', opts:[['⛑️','Mũ bảo hiểm','A helmet'],['👑','Vương miện','A crown'],['🎩','Mũ ảo thuật','A magic hat']],
+      why:['Mũ bảo hiểm bảo vệ cái đầu của bé.','A helmet keeps your head safe.']},
+    {e:'🔌', vi:'Thấy ổ điện, bé làm gì?', en:'You see a power outlet. What do you do?', opts:[['🙅','Không chạm vào','Do not touch it'],['👆','Chạm thử xem','Touch it']],
+      why:['Điện có thể làm bé đau, bé tránh xa nhé.','Electricity can hurt you. Stay away.']},
+    {e:'🔥', vi:'Mẹ đang nấu ăn. Bé chơi ở đâu?', en:'Mom is cooking. Where do you play?', opts:[['🧸','Chơi xa bếp','Away from the stove'],['🍳','Sát cạnh bếp','Right next to the stove']],
+      why:['Bếp rất nóng, bé chơi xa bếp nhé.','The stove is hot. Play far away from it.']},
+    {e:'🚸', vi:'Khi qua đường, bé làm gì?', en:'How do you cross the road?', opts:[['🤝','Nắm tay người lớn','Hold a grown-up\'s hand'],['🏃','Chạy qua một mình','Run across alone'],['📱','Vừa đi vừa xem điện thoại','Look at a phone while walking']],
+      why:['Nắm tay người lớn thì an toàn nhất.','Holding a grown-up\'s hand is the safest.']},
+    {e:'🍬', vi:'Người lạ cho bé kẹo và rủ đi chơi. Bé làm gì?', en:'A stranger offers you candy and asks you to come along. What do you do?',
+      opts:[['🙅','Nói không và tìm bố mẹ','Say no and find Mom or Dad'],['😋','Lấy kẹo và đi theo','Take it and go along']],
+      why:['Bé không nhận quà và không đi theo người lạ nhé.','Never take gifts from or go with a stranger.']},
+    {e:'🚗', vi:'Ngồi trên ô tô, bé làm gì?', en:'In the car, what do you do?', opts:[['💺','Thắt dây an toàn','Buckle your seat belt'],['🤸','Đứng nhảy trên ghế','Jump on the seat']],
+      why:['Dây an toàn giữ bé ngồi thật chắc.','A seat belt keeps you safe in your seat.']},
+    {e:'🏡', vi:'Bé chơi ở đâu thì an toàn?', en:'Where is a safe place to play?', opts:[['🏡','Trong sân nhà','In the yard'],['🚗','Dưới lòng đường','In the street']],
+      why:['Bé chơi trong sân, không chơi dưới lòng đường nhé.','Play in the yard, never in the street.']},
+    {e:'🛒', vi:'Ở siêu thị, bé không thấy mẹ đâu. Bé làm gì?', en:'At the store, you cannot see Mom. What do you do?',
+      opts:[['🙋','Đứng yên, nhờ cô bán hàng giúp','Stay put and ask a store worker'],['🏃','Chạy ra ngoài tìm','Run outside to look']],
+      why:['Đứng yên một chỗ thì mẹ sẽ tìm thấy bé.','Stay in one place so Mom can find you.']},
+    {e:'🚒', old:true, vi:'Khi có cháy, mình gọi số nào?', en:'In Vietnam, which number do we call for a fire?', opts:[['','114','114'],['','113','113'],['','115','115']],
+      why:['Cháy thì gọi 114, chú lính cứu hỏa sẽ đến.','Call 114 and the firefighters will come.']},
+    {e:'🚓', old:true, vi:'Cần chú công an giúp, mình gọi số nào?', en:'In Vietnam, which number do we call for the police?', opts:[['','113','113'],['','114','114'],['','115','115']],
+      why:['Gọi 113 để nhờ chú công an giúp.','Call 113 for the police.']},
+    {e:'🚑', old:true, vi:'Có người bị ốm cần xe cứu thương, mình gọi số nào?', en:'In Vietnam, which number do we call for an ambulance?', opts:[['','115','115'],['','113','113'],['','114','114']],
+      why:['Gọi 115 để xe cứu thương đến.','Call 115 for an ambulance.']}
+  ];
+
+  function lifeSafety(area){
+    const pool = SAFE.filter(q => !q.old || settings.level!=='mn');
+    let deck=[];
+    quiz(area, {
+      choiceClass:'choice wide life-safe',
+      pickTarget: () => { if(!deck.length) deck=shuffle(pool.slice()); return deck.pop(); },
+      key: t => t.vi, label: t => tr(t.vi, t.en), emo: t => t.e,
+      options: t => shuffle(t.opts.map((o,i)=>({o, i}))),
+      same: (c) => c.i===0,
+      renderChoice: c => c.o[0] ? `<span class="emo">${c.o[0]}</span>${tr(c.o[1], c.o[2])}` : `<span class="life-num-big">${c.o[1]}</span>`,
+      renderPrompt: (box,t) => box.append(el('div','hint',t.e), el('div','ask life-ask',tr(t.vi, t.en))),
+      askText: t => tr(t.vi, t.en),
+      rightText: t => [praise(), tr(t.why[0], t.why[1])],
+      wrongText: () => tr('Ồ, chưa đúng rồi. Bé thử lại nhé!','Oops, not quite. Try again!')
+    });
+  }
+
+  /* ---------- vào trò chơi ---------- */
+  return function(stage){
+    return tabbed(stage, [
+      [tr('🦷 Thứ tự','🦷 Steps'), lifeSequence],
+      [tr('😊 Cảm xúc','😊 Feelings'), lifeEmotions],
+      [tr('✅ Nên hay không nên','✅ Good or not'), lifeDoDont],
+      [tr('🚦 An toàn','🚦 Safety'), lifeSafety]
+    ]);
+  };
+})();
+GAMES.life = {ic:'🧼', vi:'Kỹ năng sống', en:'Life skills', bg:'#29b6f6', start:startLife};

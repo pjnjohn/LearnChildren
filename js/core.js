@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 21';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 22';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -45,10 +45,18 @@ function track(ok, key, label, emo){
   if(!currentGame) return;
   const g = stats.games[currentGame] || (stats.games[currentGame]={right:0, wrong:0});
   ok ? g.right++ : g.wrong++;
+  // kết quả theo ngày + theo trò (cho báo cáo tuần)
+  const dk=todayKey(); stats.res=stats.res||{};
+  const dr=stats.res[dk]||(stats.res[dk]={}), gr=dr[currentGame]||(dr[currentGame]=[0,0]); gr[ok?0:1]++;
   if(key!=null){
     const k=currentGame+':'+key;
     const r = stats.known[k] || (stats.known[k]={ok:0, bad:0, label:label||String(key), e:emo||''});
     ok ? r.ok++ : r.bad++;
+    // ôn tập ngắt quãng: đúng thì hẹn lâu hơn (0,1,2,4,7,14 ngày), sai thì về hộp 0 và hỏi lại sớm
+    const DAYS=[0,1,2,4,7,14]; r.t=Date.now();
+    if(ok){ if(!r.due || r.due<=Date.now()+3600e3) r.box=Math.min(5,(r.box||0)+1); }
+    else r.box=0;
+    r.due=Date.now()+DAYS[r.box||0]*86400e3;
   }
   saveStats();
 }
@@ -387,16 +395,29 @@ function popup(html, speak){
 }
 
 /* ---------- khung đố vui dùng chung ---------- */
+/* chọn câu hỏi thông minh: ưu tiên câu bé hay sai / đến hạn ôn, ít hỏi câu đã thuộc */
+function smartPick(o, lvl, last, retry){
+  if(retry.length && retry[0].wait<=0){ const r=retry.shift(); if(o.key(r.t)!==last) return r.t; }
+  const now=Date.now(), cands=[];
+  for(let i=0;i<6;i++){ const t=o.pickTarget(lvl); if(o.key(t)===last) continue;
+    const r=stats.known[currentGame+':'+o.key(t)];
+    let w = !r ? 2 : (r.due && r.due<=now ? (r.bad>r.ok?5:3) : (r.box>=3 ? 0.4 : 1));
+    cands.push([t,w]); }
+  if(!cands.length) return o.pickTarget(lvl);
+  let s=cands.reduce((a,c)=>a+c[1],0)*Math.random();
+  for(const [t,w] of cands){ s-=w; if(s<=0) return t; }
+  return cands[0][0];
+}
 function quiz(area, o){
-  let right=0, busy=false, last=null;
+  let right=0, lvl=0, miss=0, busy=false, last=null; const retry=[];
   const prompt=el('div','prompt'), choices=el('div','choices'), rep=el('button','repeat','🔊');
   area.append(prompt, choices, rep);
   function round(){
     busy=false;
-    let target, tries=0;
-    do { target=o.pickTarget(right); } while(o.key(target)===last && ++tries<20);
-    last=o.key(target);
-    const opts=o.options(target, right);
+    retry.forEach(r=>r.wait--);
+    const target=smartPick(o, lvl, last, retry);
+    last=o.key(target); miss=0;
+    const opts=o.options(target, lvl);
     prompt.innerHTML=''; o.renderPrompt(prompt, target);
     choices.innerHTML='';
     opts.forEach((it,i)=>{
@@ -406,12 +427,15 @@ function quiz(area, o){
       b.onclick=()=>{
         if(busy) return;
         if(o.same(it,target)){
-          busy=true; right++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
+          busy=true; right++; if(!miss) lvl++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
           track(true, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
           if(o.onRight) o.onRight(prompt, target, b);
           afterSay(o.rightText(target), ()=>later(round, 600));
         } else {
           b.classList.add('wrong'); sfx.bad(); Mascot.oops();
+          // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
+          if(++miss===2) lvl=Math.max(0, lvl-2);
+          if(miss===1 && !retry.some(r=>o.key(r.t)===o.key(target))) retry.push({t:target, wait:2});
           track(false, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
           say(o.wrongText(it, target));
           setTimeout(()=>b.classList.remove('wrong'), 600);

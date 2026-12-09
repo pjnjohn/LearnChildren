@@ -24,10 +24,11 @@ const STORY_GROUPS = [
 ];
 const storyDone = () => store.get('storiesRead', {});
 
-function startStories(stage){
+function startStories(stage, opt={}){
   stage.innerHTML='';
-  let sgrp=store.get('storyGrp','vn'), cur=null, pg=0, auto=store.get('storyAuto', true), gen=0;
-  const root=el('div','stories'); stage.appendChild(root);
+  const bed=!!opt.bedtime;
+  let sgrp=store.get('storyGrp','vn'), cur=null, pg=0, auto=bed||store.get('storyAuto', true), gen=0;
+  const root=el('div','stories'+(bed?' bedtime':'')); stage.appendChild(root);
 
   function shelf(){
     gen++; stopSpeech(); cur=null; root.innerHTML='';
@@ -43,7 +44,11 @@ function startStories(stage){
       b.onclick=()=>{ sfx.boing(); open(s); };
       grid.appendChild(b);
     });
-    root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), tabs, grid);
+    if(bed){
+      const rnd=el('button','gbtn bedrnd','🎲 '+tr('Chọn giúp bé','Pick one for me'));
+      rnd.onclick=()=>{ sfx.boing(); open(pick(STORIES.filter(s=>(s.grp||'world')===sgrp))); };
+      root.append(el('div','word','🌙 '+tr('Chọn một truyện trước khi ngủ','Pick a bedtime story')), tabs, rnd, grid);
+    } else root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), tabs, grid);
   }
 
   function open(s){ cur=s; pg=0; root.innerHTML=''; build(); show(); }
@@ -80,7 +85,35 @@ function startStories(stage){
     if(typeof addStar==='function') addStar();
     if(typeof markToday==='function') markToday('stories');
     const s=cur;
-    const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>`);
+    if(bed){ // giờ đi ngủ: hết truyện → chúc ngủ ngon → nhạc ru có hẹn giờ
+      cur=null;
+      afterSay(tr('Hết truyện rồi. Giờ mình nghe nhạc ru và ngủ ngon nhé!','The end. Now let\'s listen to a lullaby and go to sleep!'), ()=>{ window.__bedtimeMusic=true; openGame('music'); });
+      return;
+    }
+    const qs=(typeof STORY_QUIZ!=='undefined' && STORY_QUIZ[s.id])||[];
+    if(qs.length && !opt.noQuiz) return storyQuiz(s, qs, 0, 0);
+    endPop(s);
+  }
+  /* câu hỏi sau truyện: chọn hình */
+  function storyQuiz(s, qs, i, ok){
+    if(i>=qs.length){ return endPop(s, ok, qs.length); }
+    const q=qs[i];
+    const ov=el('div','pop squiz'), c=el('div','card send');
+    c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word',tr(q.vi,q.en)));
+    const ch=el('div','sqch'); let tried=false;
+    q.a.forEach((a,j)=>{ const b=el('button','choice sqa',a);
+      b.onclick=()=>{
+        if(j===q.ok){ sfx.good(); burstAt(b,12); b.classList.add('right'); track(!tried, s.id+':'+i, tr(s.vi,s.en)+' – '+tr(q.vi,q.en), s.ic);
+          if(!tried){ ok++; addStar(); }
+          afterSay(praise(), ()=>{ ov.remove(); storyQuiz(s, qs, i+1, ok); });
+        } else { tried=true; sfx.bad(); b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); say(tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); }
+      }; ch.appendChild(b); });
+    const rep=el('button','pbtn','🔊'); rep.onclick=()=>say(tr(q.vi,q.en));
+    c.append(ch, rep); ov.appendChild(c); document.body.appendChild(ov);
+    say((i===0?tr('Bé trả lời câu hỏi nhé! ','Let\'s answer some questions! '):'')+tr(q.vi,q.en));
+  }
+  function endPop(s, ok, n){
+    const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>${n?`<div class="sqres">${'⭐'.repeat(ok)}${'☆'.repeat(n-ok)}</div>`:''}`);
     const again=el('button','btn',tr('🔁 Đọc lại','🔁 Read again')), back=el('button','btn',tr('📚 Truyện khác','📚 Another story'));
     again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); shelf(); };
     c.append(again,back); ov.appendChild(c); document.body.appendChild(ov);
@@ -96,7 +129,13 @@ function startStories(stage){
       const s=el('span','sp',e); s.style.left=x+'%'; s.style.top=y+'%'; s.style.fontSize=`calc(var(--sh) * ${0.18*(k||1)})`;
       s.style.animationDelay=(i*0.12)+'s'; scene.appendChild(s);
     });
-    text.textContent=tr(p.vi,p.en);
+    // chữ chia theo câu để sáng lên khi đọc; chạm vào một từ để nghe từ đó
+    text.innerHTML='';
+    splitSent(tr(p.vi,p.en)).forEach(sn=>{ const sp=el('span','ssent');
+      sn.split(/\s+/).forEach((w,i)=>{ if(i) sp.append(' '); const ws=el('span','swd',w);
+        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); animateOnce(ws,'pulse1'); speakRaw(w.replace(/[.,!?:;"“”]/g,''), LANG); };
+        sp.appendChild(ws); });
+      text.append(sp,' '); });
     num.textContent=(pg+1)+' / '+cur.pages.length;
     animateOnce(scene,'pulse1');
     read();
@@ -105,7 +144,13 @@ function startStories(stage){
   async function read(){
     const my=++gen, p=cur && cur.pages[pg]; if(!p) return;
     text.classList.add('reading');
-    await say(tr(p.vi,p.en));
+    const ss=[...text.querySelectorAll('.ssent')];
+    for(const sp of ss){
+      if(my!==gen) break;
+      ss.forEach(x=>x.classList.toggle('on', x===sp));
+      await say(sp.textContent);
+    }
+    ss.forEach(x=>x.classList.remove('on'));
     if(my!==gen) return;
     text.classList.remove('reading');
     if(auto){ await new Promise(r=>setTimeout(r,1400)); if(my===gen && cur) next(); }
@@ -114,4 +159,5 @@ function startStories(stage){
   shelf();
   return ()=>{ gen++; stopSpeech(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
+GAMES.bedtime = {ic:'🌙', vi:'Giờ đi ngủ', en:'Bedtime', bg:'#3949ab', start:s=>startStories(s,{bedtime:true}), mascot:false, bgm:false};
 GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

@@ -272,5 +272,6 @@ function listenView(area){
   bPrev.onclick=()=>{ if(cur<0) return bPlay.onclick(); const L=songsOf(cat), j=L.indexOf(SONG_LIB[cur]); playSong(SONG_LIB.indexOf(L[(j-1+L.length)%L.length])); };
   renderCats(); renderList();
   later(()=>say(tr('Bé chọn bài hát nhé!','Pick a song!')), 300);
+  if(window.__bedtimeMusic){ window.__bedtimeMusic=false; setTimeout(()=>{ bTimer.onclick(); bTimer.onclick(); }, 400); }   // từ "Giờ đi ngủ": nhạc ru, tắt sau 20 phút
   return ()=>{ Player.stop(); clearInterval(progT); stopTimer(); };
 }

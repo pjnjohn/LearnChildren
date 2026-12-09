@@ -23,7 +23,9 @@ const usedToday = () => stats.days[todayKey()]||0;               // giây
 const limitToday = () => settings.limitMin ? (settings.limitMin + (stats.bonus[todayKey()]||0))*60 : 0;
 function timeTick(){
   if(document.hidden || $('#start') || !$('#parent').hidden || $('.timeup')) return;
-  const k=todayKey(); stats.days[k]=(stats.days[k]||0)+10; saveStats();
+  const k=todayKey(); stats.days[k]=(stats.days[k]||0)+10;
+  if(currentGame){ stats.play=stats.play||{}; const d=stats.play[k]||(stats.play[k]={}); d[currentGame]=(d[currentGame]||0)+10; }
+  saveStats();
   checkTimeUp();
 }
 function checkTimeUp(){
@@ -56,6 +58,9 @@ function renderParent(){
   const box=$('#pscroll'); box.innerHTML='';
   const sec=(title)=>{ const s=el('div','psec'); s.appendChild(el('h2',null,title)); box.appendChild(s); return s; };
 
+  /* báo cáo tuần */
+  weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
+
   /* thời gian */
   const st=sec('⏱️ '+tr('Thời gian chơi','Play time'));
   st.append(row(tr(`Hôm nay bé đã chơi: <b>${Math.round(usedToday()/60)} phút</b>`, `Played today: <b>${Math.round(usedToday()/60)} min</b>`)));
@@ -69,6 +74,9 @@ function renderParent(){
   const mx=Math.max(60, ...days.map(d=>stats.days[todayKey(d)]||0));
   days.forEach(d=>{ const v=stats.days[todayKey(d)]||0; const c=el('div','barc',`<span>${Math.round(v/60)}′</span><i style="height:${Math.max(3,v/mx*100)}px"></i><span>${d.getDate()}/${d.getMonth()+1}</span>`); bars.appendChild(c); });
   st.append(bars);
+
+  /* sao lưu & khôi phục */
+  backupSection(sec('💾 '+tr('Sao lưu & chuyển máy','Backup & move to another device')));
 
   /* trò chơi */
   const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'));
@@ -130,13 +138,15 @@ function renderParent(){
   }
 
   /* thống kê */
-  const ss=sec('📊 '+tr('Bé đã học được gì','Learning progress'));
+  const ss=sec('🧠 '+tr('Bé đã học được gì (từ trước tới nay)','Learning progress (all time)'));
   ss.append(row(tr(`Tổng số sao: <b>⭐ ${stars}</b>`, `Total stars: <b>⭐ ${stars}</b>`)));
   Object.entries(GAMES).forEach(([id,g])=>{
     const r=stats.games[id]; if(!r) return;
     const tot=r.right+r.wrong, pct=tot?Math.round(r.right/tot*100):0;
     ss.append(row(`${g.ic} ${tr(g.vi,g.en)}`, el('div',null,`✅ ${r.right} · ❌ ${r.wrong} · <b>${pct}%</b>`)));
   });
+  const due=Object.values(stats.known).filter(v=>v.due && v.due<=Date.now() && v.bad>0).length;
+  if(due) ss.append(row(tr(`📅 Hôm nay có <b>${due}</b> mục đến hạn ôn — game sẽ tự hỏi lại khi bé chơi.`, `📅 <b>${due}</b> items are due for review — the games will ask them again.`)));
   const known=Object.entries(stats.known);
   const good=known.filter(([,v])=>v.ok>=2 && v.ok>v.bad), weak=known.filter(([,v])=>v.bad>=2 && v.bad>=v.ok);
   ss.append(el('h3',null,'🌟 '+tr('Bé đã biết','Knows well')));
@@ -224,4 +234,136 @@ function showVoiceHelp(){
     <b>Windows:</b> use <b>Microsoft Edge</b>, or Settings → Time & language → Speech → Add voices.<br><br>
     <b>Android:</b> Settings → Accessibility → Text-to-speech → Google → install voice data.`)}</p>`);
   p.querySelector('.card').onclick=e=>e.stopPropagation();
+}
+
+/* ---------- báo cáo tuần: thời gian, trò chơi, đúng/sai, so với tuần trước, gợi ý ---------- */
+function weeklyReport(box){
+  const dayList=(off)=>[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6-off+i); return todayKey(d); });
+  const wk=dayList(0), prev=dayList(7);
+  const sum=(keys,f)=>keys.reduce((a,k)=>a+f(k),0);
+  const mins=sum(wk,k=>stats.days[k]||0)/60, minsPrev=sum(prev,k=>stats.days[k]||0)/60;
+  const active=wk.filter(k=>(stats.days[k]||0)>=60).length;
+  const res=(keys)=>{ const o={}; keys.forEach(k=>{ const d=(stats.res||{})[k]; if(d) Object.entries(d).forEach(([g,[r,w]])=>{ const x=o[g]||(o[g]=[0,0]); x[0]+=r; x[1]+=w; }); }); return o; };
+  const R=res(wk), RP=res(prev);
+  const play={}; wk.forEach(k=>{ const d=(stats.play||{})[k]; if(d) Object.entries(d).forEach(([g,s])=>play[g]=(play[g]||0)+s); });
+  const tot=Object.values(R).reduce((a,[r,w])=>[a[0]+r,a[1]+w],[0,0]);
+  const pct=tot[0]+tot[1] ? Math.round(tot[0]/(tot[0]+tot[1])*100) : null;
+  const arrow=(a,b)=> b==null||a==null ? '' : a>b+3 ? ' <span class="up">▲</span>' : a<b-3 ? ' <span class="down">▼</span>' : ' <span class="eq">●</span>';
+  const cards=el('div','rcards');
+  const card=(ic,big,lab)=>cards.appendChild(el('div','rcard',`<div class="ric">${ic}</div><div class="rbig">${big}</div><div class="rlab">${lab}</div>`));
+  card('⏱️', Math.round(mins)+tr(' phút',' min')+arrow(mins,minsPrev), tr('tuần này','this week'));
+  card('📅', active+'/7', tr('ngày có chơi','days played'));
+  card('🎯', pct==null?'—':pct+'%', tr('trả lời đúng','correct answers'));
+  card('📖', Object.keys(storyDone? storyDone():{}).length, tr('truyện đã đọc','stories read'));
+  const artC=card('🖼️', '…', tr('tranh đã tô','pictures colored'));
+  card('📒', (typeof stickerCount==='function'?stickerCount():0)+'', tr('sticker','stickers'));
+  if(typeof Art!=='undefined') Art.list().then(l=>{ const b=cards.querySelectorAll('.rcard')[4]; if(b) b.querySelector('.rbig').textContent=l.length; });
+  box.appendChild(cards);
+  // thời gian theo trò
+  const ent=Object.entries(play).filter(([g])=>GAMES[g]).sort((a,b)=>b[1]-a[1]);
+  if(ent.length){
+    box.appendChild(el('h3',null,'🎮 '+tr('Bé chơi gì nhiều nhất','Most played')));
+    const mx=ent[0][1], list=el('div','rbars');
+    ent.slice(0,8).forEach(([g,s])=>{ const G=GAMES[g], r=R[g], p=r&&(r[0]+r[1])?Math.round(r[0]/(r[0]+r[1])*100):null, rp=RP[g], pp=rp&&(rp[0]+rp[1])?Math.round(rp[0]/(rp[0]+rp[1])*100):null;
+      list.appendChild(el('div','rbar',`<span class="rn">${G.ic} ${tr(G.vi,G.en)}</span><span class="rt"><i style="width:${Math.max(4,s/mx*100)}%"></i></span><span class="rv">${Math.max(1,Math.round(s/60))}′${p!=null?' · '+p+'%'+arrow(p,pp):''}</span>`)); });
+    box.appendChild(list);
+  }
+  // gợi ý cho bố mẹ
+  const tips=[];
+  const weakG=Object.entries(R).filter(([g,[r,w]])=>GAMES[g] && r+w>=8 && r/(r+w)<0.7).sort((a,b)=>a[1][0]/(a[1][0]+a[1][1])-b[1][0]/(b[1][0]+b[1][1]))[0];
+  if(weakG){ const G=GAMES[weakG[0]]; tips.push(tr(`Bé còn hay nhầm ở <b>${G.ic} ${G.vi}</b>. Bố mẹ ngồi chơi cùng bé vài lượt nhé.`, `Your child still struggles with <b>${G.ic} ${G.en}</b>. Try playing it together.`)); }
+  const weakItems=Object.values(stats.known).filter(v=>v.bad>=2 && v.bad>=v.ok).sort((a,b)=>b.bad-a.bad).slice(0,6);
+  if(weakItems.length) tips.push(tr('Những mục bé hay sai: ','Often missed: ')+weakItems.map(v=>`${v.e} ${v.label}`).join(', ')+'.');
+  const learnIds=(HOME_GROUPS.find(g=>g.id==='learn')||{ids:[]}).ids, learnT=learnIds.reduce((a,g)=>a+(play[g]||0),0), allT=Object.values(play).reduce((a,b)=>a+b,0);
+  if(allT>600 && learnT/allT<0.25) tips.push(tr('Tuần này bé chủ yếu chơi vẽ, nhạc và trò chơi. Thử gợi ý bé chơi thêm các trò trong khu 📚 Học.', 'Mostly creative play this week. Encourage a few 📚 Learn games too.'));
+  if(mins>0 && active<=2) tips.push(tr('Chơi đều mỗi ngày 10–15 phút sẽ nhớ lâu hơn chơi dồn một lúc.', 'Short daily sessions (10–15 min) help more than one long session.'));
+  if(pct!=null && pct>=90 && tot[0]+tot[1]>=30) tips.push(tr('Bé làm đúng rất nhiều 🎉. Có thể nâng cấp độ cho bé ở nút 🎓.', 'Very high accuracy 🎉. Consider raising the level with the 🎓 button.'));
+  if(!mins) tips.push(tr('Tuần này bé chưa chơi. Báo cáo sẽ có khi bé chơi.', 'No play this week yet.'));
+  if(tips.length){ box.appendChild(el('h3',null,'💡 '+tr('Gợi ý cho bố mẹ','Tips'))); const ul=el('ul','rtips'); tips.forEach(t=>ul.appendChild(el('li',null,t))); box.appendChild(ul); }
+}
+
+/* ---------- SAO LƯU: gom mọi dữ liệu của app vào 1 file .json (không gửi đi đâu) ---------- */
+const blob2url = b => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(b); });
+const url2blob = u => fetch(u).then(r=>r.blob());
+function idbAll(name, storeName){
+  return new Promise(res=>{ if(!window.indexedDB) return res([]);
+    const rq=indexedDB.open(name); rq.onerror=()=>res([]);
+    rq.onupgradeneeded=()=>{ try{ rq.transaction.abort(); }catch(e){} res([]); };
+    rq.onsuccess=()=>{ const db=rq.result; if(!db.objectStoreNames.contains(storeName)){ db.close(); return res([]); }
+      const q=db.transaction(storeName).objectStore(storeName).getAll(); q.onsuccess=()=>{ res(q.result||[]); db.close(); }; q.onerror=()=>{ res([]); db.close(); }; };
+  });
+}
+function idbPutAll(name, storeName, keyPath, recs){
+  return new Promise(res=>{ if(!window.indexedDB) return res();
+    const rq=indexedDB.open(name, 1);
+    rq.onupgradeneeded=()=>{ if(!rq.result.objectStoreNames.contains(storeName)) rq.result.createObjectStore(storeName,{keyPath}); };
+    rq.onerror=()=>res();
+    rq.onsuccess=()=>{ const db=rq.result, t=db.transaction(storeName,'readwrite'), os=t.objectStore(storeName); os.clear(); recs.forEach(r=>os.put(r)); t.oncomplete=()=>{ db.close(); res(); }; t.onerror=()=>{ db.close(); res(); }; };
+  });
+}
+async function packBlobs(recs, fields){
+  const out=[];
+  for(const r of recs){ const o={...r}; for(const f of fields) if(o[f] instanceof Blob) o[f]={__blob:await blob2url(o[f])}; out.push(o); }
+  return out;
+}
+async function unpackBlobs(recs){
+  for(const r of recs) for(const k of Object.keys(r)) if(r[k] && r[k].__blob) r[k]=await url2blob(r[k].__blob);
+  return recs;
+}
+async function makeBackup(){
+  const ls={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k!=='lastBackup') ls[k]=localStorage.getItem(k); }
+  const art=await packBlobs(await idbAll('behocvui-art','art'), ['img','thumb']);
+  const media=await packBlobs(await idbAll('behocvui-media','media'), ['photo','voice']);
+  return {app:'be-hoc-vui', v:1, at:new Date().toISOString(), version:APP_VERSION, localStorage:ls, art, media};
+}
+async function restoreBackup(data){
+  if(!data || data.app!=='be-hoc-vui' || !data.localStorage) throw new Error('bad');
+  localStorage.clear();
+  Object.entries(data.localStorage).forEach(([k,v])=>{ try{ localStorage.setItem(k,v); }catch(e){} });
+  await idbPutAll('behocvui-art','art','id', await unpackBlobs(data.art||[]));
+  await idbPutAll('behocvui-media','media','key', await unpackBlobs(data.media||[]));
+}
+function backupSection(box){
+  const last=+localStorage.getItem('lastBackup')||0, days=last?Math.floor((Date.now()-last)/86400e3):null;
+  box.appendChild(el('p',null,tr('Lưu toàn bộ dữ liệu của các bé (hồ sơ, sao, sticker, tranh đã tô, truyện đã đọc, báo cáo, ảnh & giọng bố mẹ thu, cài đặt) vào <b>1 file</b>. Cất file vào iCloud Drive / Tệp, hoặc gửi qua Zalo, AirDrop. Sang máy khác, hoặc lỡ xoá app, chỉ cần bấm <b>Khôi phục</b> và chọn file đó.',
+    'Save all data (profiles, stars, stickers, colored pictures, stories, report, your photos & recordings, settings) into <b>one file</b>. Keep it in iCloud Drive/Files or send it via chat/AirDrop. On another device, tap <b>Restore</b> and pick that file.')));
+  box.appendChild(el('p',null, last ? tr(`Lần sao lưu gần nhất: <b>${new Date(last).toLocaleDateString('vi-VN')}</b>`+(days>=7?` — ⚠️ đã ${days} ngày, nên sao lưu lại.`:''), `Last backup: <b>${new Date(last).toLocaleDateString()}</b>`+(days>=7?` — ⚠️ ${days} days ago.`:''))
+                                    : '⚠️ '+tr('Chưa sao lưu lần nào.','Never backed up.')));
+  const bSave=el('button','pbtn','💾 '+tr('Sao lưu','Back up')), bLoad=el('button','pbtn','📂 '+tr('Khôi phục','Restore'));
+  const msg=el('div','bkmsg');
+  const fi=document.createElement('input'); fi.type='file'; fi.accept='.json,application/json'; fi.hidden=true;
+  bSave.onclick=async()=>{
+    bSave.disabled=true; msg.textContent='⏳ '+tr('Đang gom dữ liệu…','Collecting…');
+    try{
+      const data=await makeBackup(), txt=JSON.stringify(data);
+      const d=new Date(), name=`be-hoc-vui-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+      const file=new File([txt], name, {type:'application/json'});
+      let shared=false;
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file], title:name}); shared=true; }catch(e){ if(e && e.name==='AbortError'){ msg.textContent=tr('Đã huỷ.','Cancelled.'); bSave.disabled=false; return; } }
+      }
+      if(!shared){ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+      localStorage.setItem('lastBackup', Date.now());
+      msg.textContent='✅ '+tr(`Đã tạo file ${name} (${Math.max(1,Math.round(txt.length/1024))} KB).`, `Created ${name} (${Math.max(1,Math.round(txt.length/1024))} KB).`);
+    }catch(e){ msg.textContent='❌ '+tr('Không sao lưu được: ','Backup failed: ')+(e&&e.message||e); }
+    bSave.disabled=false;
+  };
+  bLoad.onclick=()=>fi.click();
+  fi.onchange=async()=>{
+    const f=fi.files[0]; fi.value=''; if(!f) return;
+    try{
+      const data=JSON.parse(await f.text());
+      if(data.app!=='be-hoc-vui') throw new Error(tr('Đây không phải file sao lưu của Bé Học Vui','Not a backup file'));
+      const kids=(()=>{ try{ return JSON.parse(data.localStorage.profiles||'null'); }catch(e){ return null; } })();
+      const who=kids&&kids.length ? kids.map(k=>k.av+' '+(k.name||'bé')).join(', ') : '';
+      if(!confirm(tr(`Khôi phục bản sao lưu ngày ${new Date(data.at).toLocaleString('vi-VN')}${who?' ('+who+')':''}?\n\nDữ liệu hiện tại trên máy này sẽ được thay bằng dữ liệu trong file.`,
+                     `Restore the backup from ${new Date(data.at).toLocaleString()}${who?' ('+who+')':''}?\n\nCurrent data on this device will be replaced.`))) return;
+      msg.textContent='⏳ '+tr('Đang khôi phục…','Restoring…');
+      await restoreBackup(data);
+      localStorage.setItem('lastBackup', Date.parse(data.at)||Date.now());
+      msg.textContent='✅ '+tr('Xong! App sẽ mở lại…','Done! Reloading…');
+      setTimeout(()=>location.reload(), 900);
+    }catch(e){ msg.textContent='❌ '+tr('Không khôi phục được: ','Restore failed: ')+(e&&e.message||e); }
+  };
+  const r=el('div','kidrow'); r.append(bSave,bLoad); box.append(r, msg, fi);
 }
