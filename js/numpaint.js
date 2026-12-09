@@ -125,7 +125,7 @@ const DOTS = [
   {e:'🐱', vi:'chú mèo', en:'a cat', c:'#ffcc80', p:[[18,10],[38,30],[62,30],[82,10],[86,50],[74,80],[50,90],[26,80],[14,50]]},
   {e:'☂️', vi:'cái ô', en:'an umbrella', c:'#ce93d8', p:[[50,10],[78,20],[94,48],[76,44],[52,48],[52,84],[42,90],[36,82],[48,82],[48,48],[24,44],[6,48],[22,20]]},
   {e:'👑', vi:'vương miện', en:'a crown', c:'#ffd54f', p:[[10,30],[30,55],[50,20],[70,55],[90,30],[82,85],[18,85]]},
-  {e:'🍎', vi:'quả táo', en:'an apple', c:'#ef5350', p:[[50,28],[58,8],[64,10],[56,28],[76,22],[92,42],[86,74],[66,92],[50,86],[34,92],[14,74],[8,42],[24,22]]}
+  {e:'🍎', vi:'quả táo', en:'an apple', c:'#ef5350', p:[[50,24],[76,16],[92,38],[86,72],[66,92],[50,86],[34,92],[14,72],[8,38],[24,16]]}
 ];
 function startDots(stage){
   stage.innerHTML='';
@@ -147,9 +147,17 @@ function startDots(stage){
       t.setAttribute('text-anchor','middle');
       g.append(c,t,hit); g.addEventListener('pointerdown',ev=>{ ev.preventDefault(); tap(i); }); svg.appendChild(g);
     });
-    box.appendChild(svg); mark();
+    svg.setAttribute('width','100'); svg.setAttribute('height','100');   // Safari cũ không hiểu aspect-ratio → tự đặt cỡ
+    box.appendChild(svg); fit(); mark();
     say(tr('Bé nối các điểm theo số từ một nhé!','Connect the dots, starting from one!'));
   }
+  function fit(){
+    const svg=box.querySelector('svg'); if(!svg || !box.isConnected) return;
+    const r=stage.getBoundingClientRect(), z=Math.max(200, Math.floor(Math.min(r.width-24, r.height-24)));
+    svg.style.width=svg.style.height=z+'px';
+  }
+  const onRs=()=>fit(); window.addEventListener('resize', onRs);
+  new MutationObserver((m,o)=>{ if(!box.isConnected){ window.removeEventListener('resize', onRs); o.disconnect(); } }).observe(stage,{childList:true});
   function mark(){ box.querySelectorAll('.dot').forEach(g=>{ const i=+g.dataset.i; g.classList.toggle('next', i===nextI); g.classList.toggle('done', i<nextI); }); }
   function tap(i){
     if(i!==nextI){ if(i>nextI){ sfx.tap(); say(tr(`Tìm số ${numW(nextI+1)} trước nhé!`, `Find number ${nextI+1} first!`)); } return; }
