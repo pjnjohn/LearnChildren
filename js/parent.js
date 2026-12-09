@@ -54,15 +54,35 @@ function openParent(){
 }
 function closeParent(){ $('#parent').hidden=true; renderHome(); $('#home').hidden=false; Mascot.show(true); }
 
+/* trang bố mẹ chia tab: bên trái (màn ngang) hoặc trên cùng (màn dọc) */
+const PTABS = [
+  {id:'prog',  ic:'📊', vi:'Tiến bộ',        en:'Progress'},
+  {id:'time',  ic:'⏱️', vi:'Thời gian & trò', en:'Time & games'},
+  {id:'sound', ic:'🔊', vi:'Âm thanh & giọng', en:'Sound & voice'},
+  {id:'media', ic:'📷', vi:'Ảnh & giọng thu', en:'Photos & recordings'},
+  {id:'data',  ic:'💾', vi:'Sao lưu & dữ liệu', en:'Backup & data'}
+];
+let ptab='prog';
 function renderParent(){
-  const box=$('#pscroll'); box.innerHTML='';
-  const sec=(title)=>{ const s=el('div','psec'); s.appendChild(el('h2',null,title)); box.appendChild(s); return s; };
+  const root=$('#pscroll'); const keepY={}; root.querySelectorAll('.ppane').forEach(p=>keepY[p.dataset.t]=p.scrollTop);
+  root.innerHTML=''; root.classList.add('ptabbed');
+  const nav=el('nav','pnav'), panes=el('div','ppanes'), P={};
+  PTABS.forEach(t=>{
+    const b=el('button','pnavb'+(t.id===ptab?' on':''),`<span class="pni">${t.ic}</span><span class="pnl">${tr(t.vi,t.en)}</span>`);
+    b.onclick=()=>{ ptab=t.id; sfx.tap(); nav.querySelectorAll('.pnavb').forEach(x=>x.classList.toggle('on',x===b)); Object.values(P).forEach(p=>p.hidden=p.dataset.t!==ptab); P[ptab].scrollTop=0; };
+    nav.appendChild(b);
+    const p=el('div','ppane'); p.dataset.t=t.id; p.hidden=t.id!==ptab; P[t.id]=p; panes.appendChild(p);
+  });
+  root.append(nav, panes);
+  let cur='prog';
+  const sec=(title, tab)=>{ if(tab) cur=tab; const s=el('div','psec'); s.appendChild(el('h2',null,title)); P[cur].appendChild(s); return s; };
+  setTimeout(()=>Object.values(P).forEach(p=>{ if(keepY[p.dataset.t]) p.scrollTop=keepY[p.dataset.t]; }),0);
 
   /* báo cáo tuần */
   weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
 
   /* thời gian */
-  const st=sec('⏱️ '+tr('Thời gian chơi','Play time'));
+  const st=sec('⏱️ '+tr('Thời gian chơi','Play time'),'time');
   st.append(row(tr(`Hôm nay bé đã chơi: <b>${Math.round(usedToday()/60)} phút</b>`, `Played today: <b>${Math.round(usedToday()/60)} min</b>`)));
   st.append(row(tr('Giới hạn mỗi ngày','Daily limit'), selectEl([[0,tr('Không giới hạn','No limit')],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60'],[90,'90']].map(([v,t])=>[v, v?t+tr(' phút',' min'):t]),
     settings.limitMin, v=>{ settings.limitMin=+v; saveSettings(); })));
@@ -76,14 +96,25 @@ function renderParent(){
   st.append(bars);
 
   /* sao lưu & khôi phục */
-  backupSection(sec('💾 '+tr('Sao lưu & chuyển máy','Backup & move to another device')));
+  backupSection(sec('💾 '+tr('Sao lưu & chuyển máy','Backup & move to another device'),'data'));
 
   /* trò chơi */
-  const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'));
-  Object.entries(GAMES).forEach(([id,g])=>sg.append(row(`${g.ic} ${tr(g.vi,g.en)}`, switchEl(settings.enabled[id]!==false, on=>{ settings.enabled[id]=on; saveSettings(); }))));
+  const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'),'time');
+  sg.appendChild(el('p','phint',tr('Chạm để bật / tắt. Trò bị tắt sẽ không hiện ở màn hình chính.','Tap to show / hide a game on the home screen.')));
+  HOME_GROUPS.forEach(G=>{
+    const ids=ORDER.filter(id=>GAMES[id] && (G.ids.includes(id) || (G.id==='play' && !HOME_GROUPS.some(H=>H.ids.includes(id)))));
+    if(!ids.length) return;
+    sg.appendChild(el('h3',null,`${G.ic} ${tr(G.vi,G.en)}`));
+    const grid=el('div','gtoggles');
+    ids.forEach(id=>{ const g=GAMES[id], on=settings.enabled[id]!==false;
+      const b=el('button','gtog'+(on?' on':''),`<span class="gti">${g.ic}</span><span class="gtn">${tr(g.vi,g.en)}</span><span class="gts"></span>`);
+      b.onclick=()=>{ const v=!(settings.enabled[id]!==false); settings.enabled[id]=v; saveSettings(); b.classList.toggle('on',v); sfx.tap(); };
+      grid.appendChild(b); });
+    sg.appendChild(grid);
+  });
 
   /* âm thanh & giao diện */
-  const sa=sec('🔊 '+tr('Âm thanh, giọng đọc & giao diện','Sound, voice & display'));
+  const sa=sec('🔊 '+tr('Âm thanh, giọng đọc & giao diện','Sound, voice & display'),'sound');
   sa.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
   sa.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
   sa.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); })));
@@ -129,16 +160,16 @@ function renderParent(){
     const w=el('span'); w.append(inp,' ',tb);
     sa.append(row(`Gọi ${kidCur().av} ${kidCur().name||'bé'} là <small>(chỉ cho bé này; bé khác đổi ở nút hình đại diện ngoài màn hình chính)</small>`, w));
   }
-  sa.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
   if(LANG==='vi'){   // thử các cách đọc để tìm cách giọng máy đọc đúng
     const lab=el('div','chips');
     [['A','bé',{}],['B','Bé',{}],['C','bé',{rate:1}],['D','bé',{noVoice:true}],['E','em bé',{}],['F','Bé giỏi lắm!',{}],['G','bé ơi',{}],['H','bé.',{rate:0.7}]].forEach(([k,t,o])=>{
       const b=el('button','pbtn',`${k} · ${t}`); b.onclick=()=>{ unlockAudio(); stopSpeech(); speakRaw(t,'vi',o); }; lab.appendChild(b); });
-    sa.append(row(tr('🧪 Thử cách đọc (bấm từng nút, xem nút nào đọc đúng)','Speech test'), lab));
+    const det=el('details','padv'); det.appendChild(el('summary',null,tr('🧪 Nâng cao: thử cách đọc của giọng máy','Advanced: speech test')));
+    det.appendChild(lab); sa.appendChild(det);
   }
 
   /* thống kê */
-  const ss=sec('🧠 '+tr('Bé đã học được gì (từ trước tới nay)','Learning progress (all time)'));
+  const ss=sec('🧠 '+tr('Bé đã học được gì (từ trước tới nay)','Learning progress (all time)'),'prog');
   ss.append(row(tr(`Tổng số sao: <b>⭐ ${stars}</b>`, `Total stars: <b>⭐ ${stars}</b>`)));
   Object.entries(GAMES).forEach(([id,g])=>{
     const r=stats.games[id]; if(!r) return;
@@ -155,7 +186,7 @@ function renderParent(){
   const c2=el('div','chips'); weak.slice(0,80).forEach(([,v])=>c2.appendChild(el('span','chip weak',`${v.e} ${v.label}`))); if(!weak.length) c2.textContent='👍'; ss.append(c2);
 
   /* ảnh & giọng */
-  const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'));
+  const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'),'media');
   sm.append(el('p',null,tr('Chụp ảnh đồ vật thật trong nhà (con mèo, quả táo…) và thu giọng bố mẹ đọc tên. Game sẽ dùng ảnh và giọng này thay cho hình vẽ và giọng máy. Mọi thứ chỉ lưu trên máy này, chơi offline được.',
     'Take photos of real things at home and record your own voice saying their names. The game will use them instead of the drawings and computer voice. Everything stays on this device and works offline.')));
   if(!window.isSecureContext) sm.append(el('p',null,'⚠️ '+tr('Thu âm cần mở game bằng địa chỉ https:// (ví dụ Netlify). Ảnh thì dùng được ngay.','Recording needs the game opened via https://. Photos work anyway.')));
@@ -182,7 +213,10 @@ function renderParent(){
   fill(0);
 
   /* xoá */
-  const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'));
+  const si=sec('ℹ️ '+tr('Thông tin','About'),'data');
+  si.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
+  si.append(row(tr('Bé đang chơi','Current kid'), el('span',null,`${kidCur().av} ${kidCur().name||tr('Bé','Kid')}`)));
+  const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'),'data');
   const rb=el('button','pbtn','🗑️ '+tr('Xoá sao và thống kê học tập','Clear stars and progress'));
   rb.onclick=()=>{ if(!confirm(tr('Xoá hết sao và thống kê?','Clear all stars and progress?'))) return;
     stars=0; store.set('stars',0); stats.games={}; stats.known={}; store.set('stats',stats); showStars(); renderParent(); };
