@@ -20,7 +20,7 @@ const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rat
 function saveSettings(){ store.set('settings', settings); }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 6';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 7';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -160,7 +160,7 @@ function speakRaw(text, lang=LANG, opt={}){
     const v=Voices.best(lang);
     if(!v && Voices.ready){ setTimeout(fin, 500 + text.length*45); return; }   // không có giọng đúng → im lặng, chỉ hiện chữ
     const u=new SpeechSynthesisUtterance(text);
-    u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v && !opt.noVoice) u.voice=v; u.rate=opt.rate||settings.rate; u.pitch = lang==='vi' ? 1 : 1.1;   // tiếng Việt giữ cao độ gốc để không méo thanh điệu
+    u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v && !opt.noVoice) u.voice=v; u.rate=opt.rate||settings.rate; u.pitch = settings.pitch ? +settings.pitch : (lang==='vi' ? 1 : 1.1);   // tiếng Việt giữ cao độ gốc để không méo thanh điệu
     u.onend=fin; u.onerror=fin;
     speechSynthesis.speak(u);
     setTimeout(fin, 1500 + text.length*110/settings.rate);   // phòng khi trình duyệt không báo đọc xong
