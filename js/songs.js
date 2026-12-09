@@ -204,7 +204,33 @@ function listenView(area){
   const bars=el('div','lbars'), barEls=Array.from({length:8},(_,i)=>{ const b=el('span'); b.style.background=NOTES[i].c; bars.appendChild(b); return b; });
   const prog=el('div','lprog',''), fill=el('span'); prog.appendChild(fill);
   const bPrev=el('button','pbtn','⏮'), bPlay=el('button','pbtn big','▶'), bNext=el('button','pbtn','⏭'), bLoop=el('button','pbtn','🔁');
-  const ctr=el('div','lctr'); ctr.append(bPrev,bPlay,bNext,bLoop);
+  const bTimer=el('button','pbtn ltimer','🌙');
+  const ctr=el('div','lctr'); ctr.append(bPrev,bPlay,bNext,bLoop,bTimer);
+  /* ----- hẹn giờ ngủ: nhạc nhỏ dần rồi tắt, màn hình tối dần ----- */
+  const TIMES=[0,10,20,30]; let ti=0, endAt=0, tmr=null, dim=null;
+  const dimEl=()=>dim||(dim=(()=>{ const d=el('div','sleepdim'); document.body.appendChild(d); return d; })());
+  function stopTimer(){ clearInterval(tmr); tmr=null; endAt=0; ti=0; bTimer.textContent='🌙'; bTimer.classList.remove('on'); if(dim){ dim.remove(); dim=null; } }
+  function sleepNow(){
+    Player.stop(); clearInterval(progT); bPlay.textContent='▶'; stopTimer();
+    const ov=el('div','sleepov',`<div class="moon">🌙</div><div>${tr('Chúc bé ngủ ngon!','Good night!')}</div><small>${tr('Chạm để mở lại','Tap to wake up')}</small>`);
+    ov.onclick=()=>ov.remove(); document.body.appendChild(ov);
+  }
+  bTimer.onclick=()=>{
+    ti=(ti+1)%TIMES.length; const m=TIMES[ti]; sfx.tap();
+    if(!m){ stopTimer(); say(tr('Tắt hẹn giờ','Timer off')); return; }
+    endAt=Date.now()+m*60000; bTimer.classList.add('on'); bTimer.textContent='🌙 '+m+"'"; loop='all'; setLoop();
+    if(!Player.timer){ cat = SONG_CATS.some(c=>c.id==='sleep') ? 'sleep' : cat; renderCats(); renderList(); playSong(SONG_LIB.indexOf(songsOf(cat)[0])); }
+    say(tr(`Nhạc sẽ tắt sau ${m} phút`, `Music stops in ${m} minutes`));
+    clearInterval(tmr); tmr=setInterval(()=>{
+      const left=endAt-Date.now();
+      bTimer.textContent='🌙 '+Math.max(1,Math.ceil(left/60000))+"'";
+      // phút cuối: màn hình tối dần, nhạc nhỏ dần
+      const k=Math.max(0,Math.min(1,1-left/60000));
+      dimEl().style.opacity=(k*0.8).toFixed(2);
+      if(Player.bus && actx) Player.bus.gain.setTargetAtTime(0.9*(1-k*0.9), actx.currentTime, 0.5);
+      if(left<=0) sleepNow();
+    }, 1000);
+  };
   now.append(dancer, title, bars, prog, ctr);
   const setLoop=()=>{ bLoop.textContent = loop==='one' ? '🔂' : '🔁'; bLoop.title = loop==='one' ? tr('Lặp lại bài này','Repeat this song') : tr('Phát cả danh sách','Play the whole list'); };
   bLoop.onclick=()=>{ loop = loop==='one' ? 'all' : 'one'; setLoop(); sfx.tap(); }; setLoop();
@@ -246,5 +272,5 @@ function listenView(area){
   bPrev.onclick=()=>{ if(cur<0) return bPlay.onclick(); const L=songsOf(cat), j=L.indexOf(SONG_LIB[cur]); playSong(SONG_LIB.indexOf(L[(j-1+L.length)%L.length])); };
   renderCats(); renderList();
   later(()=>say(tr('Bé chọn bài hát nhé!','Pick a song!')), 300);
-  return ()=>{ Player.stop(); clearInterval(progT); };
+  return ()=>{ Player.stop(); clearInterval(progT); stopTimer(); };
 }

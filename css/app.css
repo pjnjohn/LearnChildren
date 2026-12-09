@@ -173,6 +173,12 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .lctr{grid-area:c;display:flex;justify-content:center;gap:12px}
 .lctr .pbtn{font-size:24px;min-width:64px}
 .lctr .pbtn.big{font-size:30px;min-width:84px;background:var(--acc)}
+.lctr .ltimer{min-width:64px;font-size:22px}
+.lctr .ltimer.on{background:#3949ab;color:#fff}
+.sleepdim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:150;transition:opacity 1s linear}
+.sleepov{position:fixed;inset:0;z-index:160;background:#0b0f2a;color:#c5cae9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:30px;font-weight:900}
+.sleepov .moon{font-size:120px;animation:bob 4s ease-in-out infinite}
+.sleepov small{font-size:16px;opacity:.6}
 @media (max-height:520px){.lnow{grid-template-areas:"d t c" "d b c" "d p c";grid-template-columns:auto 1fr auto}.ldancer{font-size:48px}.lbars{height:28px}}
 
 /* ===== cấp độ & toán ===== */
