@@ -303,6 +303,9 @@ test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng 
   assert(r.offWorks, 'Tắt thống kê mà vẫn gửi');
   await ev(`$('#home').hidden=true; $('#parent').hidden=false; renderParent(); [...document.querySelectorAll('.pnavb')].pop().click()`); await sleep(300);
   assert(await ev(`[...document.querySelectorAll('.psec h2')].some(h=>/Góp ý/.test(h.textContent)) && !!document.querySelector('.fbrow .pbtn')`), 'Thiếu mục Góp ý trong Cài đặt chung');
+  const fu = await ev(`Tele.formUrl()`);
+  assert(/^https:\/\/docs\.google\.com\/forms\//.test(fu) && !fu.includes('=INFO') && /entry\.\d+=Phi%C3%AAn/.test(fu), 'Link Google Form phải tự điền thông tin máy: '+fu);
+  assert(await ev(`[...document.querySelectorAll('.fbrow .pbtn')].some(b=>/Góp ý/.test(b.textContent))`), 'Thiếu nút Góp ý / Báo lỗi');
 });
 
 /* ===================== CHẠY ===================== */
