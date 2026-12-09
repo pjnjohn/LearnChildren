@@ -265,6 +265,18 @@ test('ui: nút "Xem sổ / Chơi tiếp" đủ to cho bé bấm', async () => {
   }
 });
 
+test('stickers: sổ không đầy quá nhanh, sticker sau đắt hơn, không mất sticker cũ', async () => {
+  await viewport('ipad'); await boot();
+  const r = await ev(`(()=>{ const out={n:REWARD_STK.length, uniq:new Set(REWARD_STK).size, total:starsForStickers(REWARD_STK.length)};
+    store.set('stickerSeen',0); stars=4; out.at4=stickerCount(); stars=39; out.at39=stickerCount(); stars=40; out.at40=stickerCount();
+    stars=0; store.set('stickerSeen',12); out.keep=stickerCount(); return out; })()`);
+  eq(r.uniq, r.n, 'Sticker bị trùng');
+  assert(r.n >= 80, `Chỉ có ${r.n} sticker`);
+  assert(r.total >= 800, `Chỉ cần ${r.total} sao là đầy sổ — quá nhanh`);
+  eq(r.at4, 1, 'Sticker đầu tiên ở 4 sao'); eq(r.at39, 9, '39 sao'); eq(r.at40, 10, '40 sao = 10 sticker');
+  eq(r.keep, 12, 'Sticker đã nhận trước đây phải được giữ');
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {
