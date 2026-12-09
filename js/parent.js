@@ -92,6 +92,10 @@ function renderParent(){
   }
   sa.append(row(tr('Giọng đọc đang dùng: ','Voice in use: ')+`<b>${vv?vv.name:tr('⚠️ Chưa có giọng phù hợp','⚠️ No matching voice')}</b>`, test));
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
+  else if(LANG==='vi' && !/enhanced|premium|nâng cao|natural|neural|hoaimy|namminh/i.test(vv.name)) {
+    const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;
+    sa.append(row(tr('Giọng này là bản rút gọn, đọc thanh điệu chưa chuẩn lắm','This is a compact voice and may mispronounce tones'), h)); }
+  sa.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
 
   /* thống kê */
   const ss=sec('📊 '+tr('Bé đã học được gì','Learning progress'));

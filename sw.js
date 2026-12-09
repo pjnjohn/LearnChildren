@@ -1,6 +1,6 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới.
-const CACHE = 'be-hoc-vui-v7';
+const CACHE = 'be-hoc-vui-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css',
   './js/core.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/memory.js', './js/compare.js',
   './js/sort.js', './js/trace.js', './js/music.js', './js/paint.js', './js/grade.js', './js/math.js', './js/viet.js', './js/english.js', './js/science.js', './js/parent.js', './js/main.js'];
