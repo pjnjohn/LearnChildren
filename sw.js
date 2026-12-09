@@ -1,10 +1,10 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
-const CACHE = 'be-hoc-vui-v19';
+const CACHE = 'be-hoc-vui-v20';
 const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css',
   './js/core.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/memory.js', './js/compare.js',
-  './js/sort.js', './js/trace.js', './js/music.js', './js/songs.js', './js/songs-vn.js', './js/songs-world.js', './js/songs-kids2.js', './js/artbook.js', './js/paint.js', './js/pics.js', './js/pics-dino.js', './js/pics-sea-animal.js', './js/pics-vehicle-toy.js', './js/pics-food-nature.js', './js/pics-fest-princess.js', './js/pics-pr-figures.js', './js/pics-pr-dress.js', './js/pics-pr-jewel.js', './js/pics-pr-shoes.js', './js/pics-pr-beauty.js', './js/pics-fe-xmas-halloween.js', './js/pics-fe-tet-mid.js', './js/pics-fe-bday.js', './js/pics-remap.js', './js/grade.js', './js/math.js', './js/viet.js', './js/english.js', './js/science.js', './js/parent.js', './js/main.js'];
+  './js/sort.js', './js/trace.js', './js/music.js', './js/songs.js', './js/songs-vn.js', './js/songs-world.js', './js/songs-kids2.js', './js/artbook.js', './js/paint.js', './js/stickers.js', './js/stories.js', './js/stories-vn.js', './js/stories-world.js', './js/pics.js', './js/pics-dino.js', './js/pics-sea-animal.js', './js/pics-vehicle-toy.js', './js/pics-food-nature.js', './js/pics-fest-princess.js', './js/pics-pr-figures.js', './js/pics-pr-dress.js', './js/pics-pr-jewel.js', './js/pics-pr-shoes.js', './js/pics-pr-beauty.js', './js/pics-fe-xmas-halloween.js', './js/pics-fe-tet-mid.js', './js/pics-fe-bday.js', './js/pics-remap.js', './js/grade.js', './js/math.js', './js/viet.js', './js/english.js', './js/science.js', './js/parent.js', './js/main.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));

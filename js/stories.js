@@ -1,0 +1,107 @@
+'use strict';
+/* =========================================================
+   TRUYỆN CỔ TÍCH CÓ GIỌNG ĐỌC
+   STORIES: {id, ic, vi, en, color, pages:[{bg, pic:[[emoji,x%,y%,scale]], vi, en}]}
+   Nội dung nằm ở js/stories-vn.js, js/stories-world.js
+   ========================================================= */
+const STORIES = [];
+const STORY_BG = {
+  sky:     'linear-gradient(#8fd3ff,#d8f1ff 70%,#bfe8a8 70%)',
+  field:   'linear-gradient(#9ad8ff,#e2f5ff 55%,#9ed36a 55%,#7cbf4b)',
+  forest:  'linear-gradient(#a6dcb0,#d9f2d0 55%,#5f9e4f 55%,#3f7d3a)',
+  sea:     'linear-gradient(#8fd3ff,#d6f0ff 45%,#4fb3e8 45%,#1f78c1)',
+  night:   'linear-gradient(#1a2350,#3a3f8f 70%,#2b4a3a 70%)',
+  palace:  'linear-gradient(#ffd6e8,#fff0f6 60%,#f3c58a 60%,#e3a85f)',
+  home:    'linear-gradient(#ffe8c4,#fff6e6 62%,#c9965c 62%,#a87542)',
+  garden:  'linear-gradient(#bde8ff,#eaf8ff 55%,#a8e08a 55%,#7cc35a)',
+  mountain:'linear-gradient(#a7d8ff,#e0f2ff 50%,#9bb48f 50%,#6f8f62)',
+  river:   'linear-gradient(#9ad8ff,#e2f5ff 50%,#8fce6a 50%,#8fce6a 62%,#4aa8e0 62%,#2f86c8)'
+};
+const storyDone = () => store.get('storiesRead', {});
+
+function startStories(stage){
+  stage.innerHTML='';
+  let cur=null, pg=0, auto=store.get('storyAuto', true), gen=0;
+  const root=el('div','stories'); stage.appendChild(root);
+
+  function shelf(){
+    gen++; stopSpeech(); cur=null; root.innerHTML='';
+    const done=storyDone(), grid=el('div','sgrid');
+    STORIES.forEach(s=>{
+      const b=el('button','scard',`<span class="sic">${s.ic}</span><span class="sn">${tr(s.vi,s.en)}</span><small>${s.pages.length} ${tr('trang','pages')}</small>${done[s.id]?'<span class="sdone">⭐</span>':''}`);
+      b.style.background=s.color||'#90caf9';
+      b.onclick=()=>{ sfx.boing(); open(s); };
+      grid.appendChild(b);
+    });
+    root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), grid);
+  }
+
+  function open(s){ cur=s; pg=0; root.innerHTML=''; build(); show(); }
+
+  let scene, text, num, bPlay, bAuto;
+  function build(){
+    const book=el('div','sbook'); scene=el('div','sscene'); text=el('div','stext'); num=el('span','snum');
+    const bar=el('div','sbar');
+    const bBack=el('button','pbtn','📚'), bPrev=el('button','pbtn','⬅️'), bNext=el('button','pbtn','➡️');
+    bPlay=el('button','pbtn','🔊'); bAuto=el('button','pbtn sauto','');
+    const setAuto=()=>{ bAuto.textContent = auto ? '▶️ '+tr('Tự lật','Auto') : '✋ '+tr('Tự bấm','Manual'); bAuto.classList.toggle('on',auto); };
+    bAuto.onclick=()=>{ auto=!auto; store.set('storyAuto',auto); setAuto(); sfx.tap(); if(auto) read(); }; setAuto();
+    bBack.onclick=()=>{ sfx.tap(); shelf(); };
+    bPrev.onclick=()=>{ if(pg>0){ pg--; sfx.whoosh(); show(); } };
+    bNext.onclick=()=>next();
+    bPlay.onclick=()=>read();
+    scene.onclick=()=>read();
+    // vuốt trái/phải để lật trang
+    let sx=null; scene.addEventListener('pointerdown',e=>{ sx=e.clientX; });
+    scene.addEventListener('pointerup',e=>{ if(sx==null) return; const dx=e.clientX-sx; sx=null;
+      if(dx<-60) next(); else if(dx>60 && pg>0){ pg--; sfx.whoosh(); show(); } });
+    bar.append(bBack,bPrev,num,bNext,bPlay,bAuto);
+    book.append(scene,text); root.append(book,bar);
+  }
+
+  function fit(){ if(scene) scene.style.setProperty('--sh', scene.clientHeight+'px'); }
+  window.addEventListener('resize', fit);
+  function next(){
+    if(pg<cur.pages.length-1){ pg++; sfx.whoosh(); show(); }
+    else finish();
+  }
+  function finish(){
+    gen++; const d=storyDone(); d[cur.id]=(d[cur.id]||0)+1; store.set('storiesRead',d);
+    if(typeof addStar==='function') addStar();
+    if(typeof markToday==='function') markToday('stories');
+    const s=cur;
+    const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>`);
+    const again=el('button','btn',tr('🔁 Đọc lại','🔁 Read again')), back=el('button','btn',tr('📚 Truyện khác','📚 Another story'));
+    again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); shelf(); };
+    c.append(again,back); ov.appendChild(c); document.body.appendChild(ov);
+    say(tr('Hết truyện rồi! Bé giỏi quá!','The end! Well done!'));
+  }
+
+  function show(){
+    const p=cur.pages[pg]; fit();
+    scene.style.background=STORY_BG[p.bg]||STORY_BG.sky;
+    scene.innerHTML='';
+    if(p.bg==='night') for(let i=0;i<14;i++){ const s=el('span','sstar','✦'); s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*55)+'%'; s.style.animationDelay=(Math.random()*2)+'s'; scene.appendChild(s); }
+    (p.pic||[]).forEach(([e,x,y,k],i)=>{
+      const s=el('span','sp',e); s.style.left=x+'%'; s.style.top=y+'%'; s.style.fontSize=`calc(var(--sh) * ${0.18*(k||1)})`;
+      s.style.animationDelay=(i*0.12)+'s'; scene.appendChild(s);
+    });
+    text.textContent=tr(p.vi,p.en);
+    num.textContent=(pg+1)+' / '+cur.pages.length;
+    animateOnce(scene,'pulse1');
+    read();
+  }
+
+  async function read(){
+    const my=++gen, p=cur && cur.pages[pg]; if(!p) return;
+    text.classList.add('reading');
+    await say(tr(p.vi,p.en));
+    if(my!==gen) return;
+    text.classList.remove('reading');
+    if(auto){ await new Promise(r=>setTimeout(r,1400)); if(my===gen && cur) next(); }
+  }
+
+  shelf();
+  return ()=>{ gen++; stopSpeech(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
+}
+GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

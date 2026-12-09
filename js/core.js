@@ -20,7 +20,7 @@ const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rat
 function saveSettings(){ store.set('settings', settings); }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 16';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 17';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -359,7 +359,7 @@ function animateOnce(node, cls){ node.classList.remove(cls); void node.offsetWid
 /* ---------- sao thưởng & pháo hoa ---------- */
 let stars = +store.get('stars', 0) || 0;
 function showStars(){ document.querySelectorAll('.stars').forEach(s=>{ s.textContent=stars; animateOnce(s.parentNode,'pulse1'); }); }
-function addStar(){ stars++; store.set('stars', stars); showStars(); confetti(); Mascot.cheer(); }
+function addStar(){ stars++; store.set('stars', stars); showStars(); confetti(); Mascot.cheer(); if(typeof checkSticker==='function') checkSticker(); }
 function confetti(){
   const box=$('#fx'), em=['⭐','🎉','🌟','✨','🎈','💖'];
   for(let i=0;i<18;i++){
