@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 24';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 25';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -79,17 +79,36 @@ function mediaSession(){
   }
   if(silentEl && silentEl.paused) silentEl.play().catch(()=>{});
 }
+/* iPad/iPhone: AudioContext hay bị chuyển sang "interrupted" (khi giọng máy đọc, có cuộc gọi, khoá màn hình…)
+   và KHÔNG tự chạy lại → im bặt nhạc & tiếng "đúng rồi". Hễ chưa "running" là gọi resume(),
+   kẹt quá lâu thì tạo AudioContext mới. */
+let ttsPrimed=false, actxStuck=0;
+function makeCtx(){
+  const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+  try{ if(actx && actx.close) actx.close().catch(()=>{}); }catch(e){}
+  actx = new AC(); noiseBuffer=null; actxStuck=0;
+  if(typeof clipBuf!=='undefined') clipBuf.clear();
+  actx.onstatechange=()=>{ if(actx && actx.state!=='running' && actx.state!=='closed') actx.resume().catch(()=>{}); };
+  return actx;
+}
+function wakeAudio(){
+  if(!actx) return;
+  if(actx.state==='closed'){ makeCtx(); return; }
+  if(actx.state!=='running'){
+    actx.resume().catch(()=>{});
+    if(++actxStuck>3) makeCtx();          // chạm 4 lần vẫn không chạy → làm mới
+    if(actx.state==='suspended') actx.resume().catch(()=>{});
+  } else actxStuck=0;
+}
 function unlockAudio(){
   mediaSession();
-  try{
-    if(!actx){ const AC = window.AudioContext||window.webkitAudioContext; if(AC) actx = new AC(); }
-    if(actx && actx.state==='suspended') actx.resume();
-  }catch(e){}
-  if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
+  try{ if(!actx) makeCtx(); wakeAudio(); }catch(e){}
+  if(!ttsPrimed && 'speechSynthesis' in window){ ttsPrimed=true; const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
 }
-// iPhone hay "treo" âm thanh khi mở lại app từ nền → chạm vào màn hình là bật lại
-['pointerdown','touchend'].forEach(ev=>document.addEventListener(ev, ()=>{ if(actx && actx.state!=='running'){ unlockAudio(); } else if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); }, {passive:true}));
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && actx && actx.state!=='running') actx.resume().catch(()=>{}); });
+// chạm vào màn hình là đánh thức âm thanh (cần cử chỉ của người dùng thì iPad mới cho phát)
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ if(!actx || actx.state!=='running') unlockAudio(); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); } }, {passive:true, capture:true}));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') wakeAudio(); });
+window.addEventListener('pageshow', ()=>wakeAudio());
 function getNoise(){
   if(!noiseBuffer && actx){
     noiseBuffer = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
@@ -101,6 +120,7 @@ function env(g, t, vol, dur, attack=0.01){
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+attack); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
 }
 function tone(freq, dur=0.15, type='sine', when=0, vol=0.22, force=false){
+  if(actx && actx.state!=='running') actx.resume().catch(()=>{});
   if(!actx || (!settings.sfx && !force)) return;
   const t=actx.currentTime+when, o=actx.createOscillator(), g=actx.createGain();
   o.type=type; o.frequency.setValueAtTime(freq,t); env(g,t,vol,dur,0.015);
