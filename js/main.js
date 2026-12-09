@@ -17,6 +17,7 @@ function renderHome(){
   $('#bgmBtn').textContent = settings.bgm ? '🎵' : '🔇';
   const box=$('#tiles'); box.innerHTML='';
   $('#levelBtn').textContent = levelShort();
+  renderKidBtn();
   const lv=levelNum();
   const avail=ORDER.filter(id=>GAMES[id] && settings.enabled[id]!==false && lv>=(GAMES[id].minLevel||0) && lv<=(GAMES[id].maxLevel??99));
   const groupOf=id=>(HOME_GROUPS.find(g=>g.ids.includes(id))||HOME_GROUPS[HOME_GROUPS.length-1]).id;

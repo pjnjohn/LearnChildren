@@ -12,15 +12,23 @@ function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]
 const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
+/* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','storiesRead','today','songCat'];
+let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
-  get(k, def){ try{ const v=localStorage.getItem(k); return v==null ? def : JSON.parse(v); }catch(e){ return def; } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
+  get(k, def){ try{ const v=localStorage.getItem(this._k(k)); return v==null ? def : JSON.parse(v); }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem(this._k(k), JSON.stringify(v)); }catch(e){} }
 };
+const kidList = () => store.get('profiles', null) || [{id:'p0', name:'', av:'🧒'}];
+const kidCur = () => kidList().find(p=>p.id===KID) || kidList()[0];
 const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn', callName:'con'}, store.get('settings', {}));
-function saveSettings(){ store.set('settings', settings); }
+if(kidCur().level) settings.level = kidCur().level;          // mỗi bé có cấp độ riêng
+function saveSettings(){ store.set('settings', settings);
+  const L=kidList(), p=L.find(x=>x.id===KID); if(p && p.level!==settings.level){ p.level=settings.level; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 18';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 19';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();

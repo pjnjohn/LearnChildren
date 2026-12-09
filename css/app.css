@@ -445,3 +445,19 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 @keyframes dotpulse{50%{transform:scale(1.7)}}
 .dotreveal{position:absolute;font-size:min(30vh,30vw);animation:popin .7s, bob 2.5s ease-in-out infinite;pointer-events:none}
 .dotnew{position:absolute;right:16px;bottom:16px}
+
+/* ===== hồ sơ bé ===== */
+.kidbtn{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.kidcard{width:min(92vw,620px);display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.kidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.kid{position:relative;border-radius:22px;padding:14px 6px;background:var(--bg1,#fff8e1);box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:19px}
+.kid.on{outline:4px solid var(--acc)}
+.kid .kav{font-size:56px;line-height:1}
+.kid .kedit{position:absolute;top:6px;right:8px;font-size:18px;opacity:.7}
+.kidname,.kidlv{font:inherit;font-size:22px;font-weight:800;padding:10px 14px;border-radius:14px;border:3px solid #ddd}
+.kidavs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.kav1{font-size:34px;width:54px;height:54px;border-radius:14px;background:var(--bg1,#fff8e1)}
+.kav1.on{outline:3px solid var(--acc);background:var(--acc)}
+.klab{font-weight:800;opacity:.7;margin-top:4px}
+.kidrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.kdel{background:#ff8a80}

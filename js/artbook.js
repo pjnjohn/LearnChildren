@@ -14,15 +14,17 @@ const Art = {
       rq.onerror=()=>res(); rq.onsuccess=()=>{ this.db=rq.result; res(); };
     }));
   },
+  key(id){ return (KID==='p0' || /^p\d+:/.test(id)) ? id : KID+':'+id; },
+  mine(id){ return KID==='p0' ? !/^p\d+:/.test(id) : id.startsWith(KID+':'); },
   _tx(mode){ return this.db.transaction('art', mode).objectStore('art'); },
   async get(id){ await this.init(); if(!this.db) return null;
-    return new Promise(res=>{ const q=this._tx('readonly').get(id); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); },
+    return new Promise(res=>{ const q=this._tx('readonly').get(this.key(id)); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); },
   async list(){ await this.init(); if(!this.db) return [];
-    return new Promise(res=>{ const q=this._tx('readonly').getAll(); q.onsuccess=()=>res((q.result||[]).sort((a,b)=>b.ts-a.ts)); q.onerror=()=>res([]); }); },
+    return new Promise(res=>{ const q=this._tx('readonly').getAll(); q.onsuccess=()=>res((q.result||[]).filter(r=>this.mine(r.id)).sort((a,b)=>b.ts-a.ts)); q.onerror=()=>res([]); }); },
   async put(rec){ await this.init(); if(!this.db) return;
     return new Promise(res=>{ const t=this.db.transaction('art','readwrite'); t.objectStore('art').put(rec); t.oncomplete=res; t.onerror=res; }); },
   async del(id){ await this.init(); if(!this.db) return;
-    return new Promise(res=>{ const t=this.db.transaction('art','readwrite'); t.objectStore('art').delete(id); t.oncomplete=res; t.onerror=res; }); },
+    return new Promise(res=>{ const t=this.db.transaction('art','readwrite'); t.objectStore('art').delete(this.key(id)); t.oncomplete=res; t.onerror=res; }); },
   toBlob(cv){ return new Promise(res=>cv.toBlob(b=>res(b),'image/png')); },
   /* lưu lớp màu + ảnh nhỏ (màu + nét) */
   async save(id, pic, colorCanvas, lineCanvas){
@@ -32,7 +34,7 @@ const Art = {
     const th=document.createElement('canvas'); th.width=th.height=240; const t=th.getContext('2d');
     t.fillStyle='#fff'; t.fillRect(0,0,240,240); t.drawImage(colorCanvas,0,0,240,240); t.drawImage(lineCanvas,0,0,240,240);
     const [img, thumb]=await Promise.all([this.toBlob(colorCanvas), this.toBlob(th)]);
-    await this.put({id, pic, img, thumb, ts:Date.now()});
+    await this.put({id:this.key(id), pic, img, thumb, ts:Date.now()});
   },
   /* vẽ lớp màu đã lưu lên canvas */
   async restore(rec, ctx){
