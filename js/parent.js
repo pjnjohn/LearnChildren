@@ -95,6 +95,13 @@ function renderParent(){
   else if(LANG==='vi' && !/enhanced|premium|nâng cao|natural|neural|hoaimy|namminh/i.test(vv.name)) {
     const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;
     sa.append(row(tr('Giọng này là bản rút gọn, đọc thanh điệu chưa chuẩn lắm','This is a compact voice and may mispronounce tones'), h)); }
+  if(LANG==='vi'){
+    const inp=el('input'); inp.type='text'; inp.value=settings.callName||'bé'; inp.maxLength=16; inp.placeholder='con'; inp.style.cssText='width:9em;padding:8px 12px;border-radius:12px;border:2px solid var(--sh);font:inherit;background:var(--card);color:var(--text)';
+    const tb=el('button','pbtn','▶'); const apply=()=>{ settings.callName=inp.value.trim()||'con'; saveSettings(); };
+    inp.onchange=apply; tb.onclick=()=>{ apply(); unlockAudio(); say('Chào bé! Bé muốn chơi trò gì nào?'); };
+    const w=el('span'); w.append(inp,' ',tb);
+    sa.append(row('Gọi bé là <small>(VD: con, Bin, Na… — gõ "bé" để giữ nguyên)</small>', w));
+  }
   sa.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
   if(LANG==='vi'){   // thử các cách đọc để tìm cách giọng máy đọc đúng
     const lab=el('div','chips');

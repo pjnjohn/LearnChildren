@@ -16,11 +16,11 @@ const store = {
   get(k, def){ try{ const v=localStorage.getItem(k); return v==null ? def : JSON.parse(v); }catch(e){ return def; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn'}, store.get('settings', {}));
+const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn', callName:'con'}, store.get('settings', {}));
 function saveSettings(){ store.set('settings', settings); }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 5';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 6';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -177,9 +177,18 @@ function playVoice(key){
 }
 /* say("chữ") hoặc say(["Đúng rồi!", {rec:"🐱", text:"con mèo"}, "kêu meo meo"])
    {rec} = dùng giọng bố mẹ đã thu cho mục đó, nếu chưa thu thì đọc text */
+/* Giọng Linh trên iPhone đọc "bé" thành "bớ" → khi nói với bé, thay "bé" bằng cách gọi bố mẹ chọn (mặc định "con").
+   Giữ nguyên "em bé", "con bé", "nhỏ bé"… */
+function callBe(t){
+  const n=(settings.callName||'').trim();
+  if(LANG!=='vi' || !n || n.toLowerCase()==='bé') return t;
+  const isName = n.toLowerCase()!=='con';
+  return t.replace(/(^|[^\p{L}])(em |con |nhỏ |cái |thằng )?([Bb])é(?![\p{L}])/gu, (m,pre,keep,B)=> keep ? m
+    : pre + (isName || B==='B' ? n[0].toUpperCase()+n.slice(1) : n));
+}
 async function say(x){
   stopSpeech(); const g=speakGen;
-  const raw = (Array.isArray(x) ? x : [x]).filter(Boolean);
+  const raw = (Array.isArray(x) ? x : [x]).filter(Boolean).map(p=>typeof p==='string' ? callBe(p) : p);
   const parts=[];               // gộp các đoạn liền nhau để đọc liền mạch
   for(const p of raw){
     if(p.lang){ parts.push(p); continue; }      // {lang:'en', text} = đọc bằng giọng của ngôn ngữ khác
