@@ -2,7 +2,7 @@
 :root{
   --bg1:#fff7d6; --bg2:#ffe1ec; --bg3:#dff3ff;
   --card:#ffffff; --text:#3a3a5a; --sub:#8a8aa8; --sh:#cfd3e6; --acc:#ffd54f; --acc-sh:#e0b42a;
-  --popbg:rgba(40,30,60,.35); --ok:#b9f6ca; --ok-sh:#4cd964; --bad:#ffd0d0; --paper:#ffffff; --tile-f:none;
+  --popbg:rgba(40,30,60,.35); --ok:#b9f6ca; --ok-sh:#7cc896; --bad:#ffd0d0; --paper:#ffffff; --tile-f:none;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -545,3 +545,20 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
   .cmclock{--cs:min(60vh,50vw,300px)}.cmclock.ro{--cs:min(44vh,40vw,260px)}.cmemo{font-size:min(14vh,70px)}.cmtarget{font-size:min(5vw,8vh)}
   .choice.cmtime{min-width:0;min-height:56px;font-size:min(3.2vw,6vh)}.cmnote.big{--w:min(34vw,44vh)}}
 @media (orientation:portrait){.cmclock{--cs:min(40vh,78vw,420px)}.cmclock.ro{--cs:min(34vh,70vw,380px)}.cmnotebtn .cmnote{--w:clamp(96px,22vw,160px)}}
+
+/* ===== Nút to, dễ bấm cho bé + màu dịu mắt (không chói) ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:68px;min-width:180px;margin:14px 8px 0;padding:14px 32px;
+  border-radius:999px;background:#8fcfa5;color:#1f3b2b;font-size:clamp(22px,3vw,30px);font-weight:900;box-shadow:0 6px 0 #6aa883;transition:transform .1s}
+.btn + .btn{background:var(--bg1);color:var(--text);box-shadow:0 6px 0 var(--sh)}
+.btn:active,.pbtn:active,.nextbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sh)}
+.pbtn{min-height:56px;min-width:56px;padding:12px 22px;font-size:clamp(18px,2.4vw,24px)}
+.nextbtn{padding:18px 42px;font-size:clamp(30px,4.4vw,40px);background:#8fcfa5;color:#1f3b2b;box-shadow:0 7px 0 #6aa883}
+.cmbtn{min-height:72px;background:#8fcfa5;color:#1f3b2b;box-shadow:0 6px 0 #6aa883}
+.cmbtn:active{box-shadow:0 2px 0 #6aa883}
+.iconbtn.sm{width:60px;height:60px;font-size:28px}
+.repeat{width:84px;height:84px;font-size:40px}
+.ggroups .gbtn{min-height:54px;padding:12px 24px}
+.lsong{min-height:60px}
+.chip{padding:9px 16px;font-size:17px}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .btn{background:#5e9c76;color:#f3fff7;box-shadow:0 6px 0 #3f6e52} }
+:root[data-theme=dark] .btn{background:#5e9c76;color:#f3fff7;box-shadow:0 6px 0 #3f6e52}
