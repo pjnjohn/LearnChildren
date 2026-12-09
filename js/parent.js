@@ -56,13 +56,14 @@ function closeParent(){ $('#parent').hidden=true; renderHome(); $('#home').hidde
 
 /* trang bố mẹ chia tab: bên trái (màn ngang) hoặc trên cùng (màn dọc) */
 const PTABS = [
-  {id:'prog',  ic:'📊', vi:'Tiến bộ',        en:'Progress'},
-  {id:'time',  ic:'⏱️', vi:'Thời gian & trò', en:'Time & games'},
-  {id:'sound', ic:'🗣️', vi:'Giọng đọc', en:'Voice'},
-  {id:'media', ic:'📷', vi:'Ảnh & giọng thu', en:'Photos & recordings'},
-  {id:'data',  ic:'💾', vi:'Sao lưu & dữ liệu', en:'Backup & data'},
-  {id:'sys',   ic:'⚙️', vi:'Hệ thống', en:'System'}
-];
+  {id:'prog',  ic:'📊', vi:'Bé học thế nào',      en:'Progress'},
+  {id:'time',  ic:'⏱️', vi:'Giới hạn giờ chơi',   en:'Screen time'},
+  {id:'games', ic:'🎮', vi:'Chọn trò cho bé',     en:'Choose games'},
+  {id:'sound', ic:'🗣️', vi:'Giọng đọc',           en:'Voice'},
+  {id:'media', ic:'📷', vi:'Ảnh & giọng bố mẹ',   en:'Your photos & voice'},
+  {id:'data',  ic:'💾', vi:'Sao lưu & chuyển máy', en:'Backup & transfer'},
+  {id:'sys',   ic:'⚙️', vi:'Cài đặt chung',        en:'General settings'}
+]
 let ptab='prog';
 function renderParent(){
   const root=$('#pscroll'); const keepY={}; root.querySelectorAll('.ppane').forEach(p=>keepY[p.dataset.t]=p.scrollTop);
@@ -83,7 +84,7 @@ function renderParent(){
   weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
 
   /* thời gian */
-  const st=sec('⏱️ '+tr('Thời gian chơi','Play time'),'time');
+  const st=sec('⏱️ '+tr('Giới hạn giờ chơi mỗi ngày','Daily screen time'),'time');
   st.append(row(tr(`Hôm nay bé đã chơi: <b>${Math.round(usedToday()/60)} phút</b>`, `Played today: <b>${Math.round(usedToday()/60)} min</b>`)));
   st.append(row(tr('Giới hạn mỗi ngày','Daily limit'), selectEl([[0,tr('Không giới hạn','No limit')],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60'],[90,'90']].map(([v,t])=>[v, v?t+tr(' phút',' min'):t]),
     settings.limitMin, v=>{ settings.limitMin=+v; saveSettings(); })));
@@ -100,7 +101,7 @@ function renderParent(){
   backupSection(sec('💾 '+tr('Sao lưu & chuyển máy','Backup & move to another device'),'data'));
 
   /* trò chơi */
-  const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'),'time');
+  const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'),'games');
   sg.appendChild(el('p','phint',tr('Chạm để bật / tắt. Trò bị tắt sẽ không hiện ở màn hình chính.','Tap to show / hide a game on the home screen.')));
   HOME_GROUPS.forEach(G=>{
     const ids=ORDER.filter(id=>GAMES[id] && (G.ids.includes(id) || (G.id==='play' && !HOME_GROUPS.some(H=>H.ids.includes(id)))));
@@ -115,7 +116,7 @@ function renderParent(){
   });
 
   /* âm thanh & giao diện */
-  const sy=sec('⚙️ '+tr('Cài đặt hệ thống','System settings'),'sys');
+  const sy=sec('⚙️ '+tr('Cài đặt chung','General settings'),'sys');
   sy.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
   sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
   sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); })));
