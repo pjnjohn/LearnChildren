@@ -1,0 +1,278 @@
+#!/usr/bin/env node
+/* =========================================================
+   KIỂM THỬ TÍCH HỢP — Bé Học Vui
+   Chạy:  node tests/integration.mjs            (tất cả)
+          node tests/integration.mjs games      (chỉ các bài có tên chứa "games")
+   Cần:   Node 22+ (có sẵn WebSocket) và Google Chrome / Edge / Chromium.
+          Đường dẫn trình duyệt khác thì đặt biến môi trường CHROME=...
+   Không cần cài thêm thư viện. Tự bật máy chủ tĩnh trên cổng ngẫu nhiên,
+   mở Chrome không giao diện, điều khiển qua DevTools Protocol.
+   ========================================================= */
+import { spawn } from 'node:child_process';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FILTER = process.argv[2] || '';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- máy chủ tĩnh ---------- */
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
+  '.json':'application/json', '.png':'image/png', '.mp3':'audio/mpeg', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('404'); }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+/* ---------- Chrome ---------- */
+const CANDIDATES = [process.env.CHROME,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
+const CHROME = CANDIDATES.find(p => fs.existsSync(p));
+if (!CHROME) { console.error('❌ Không tìm thấy Chrome. Đặt biến CHROME=<đường dẫn trình duyệt>.'); process.exit(2); }
+const PORT = 9300 + Math.floor(Math.random() * 600);
+const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'bhv-test-'));
+const chrome = spawn(CHROME, ['--headless=new', '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--no-default-browser-check',
+  `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
+let tabs;
+for (let i = 0; i < 60 && !tabs; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); } catch (e) { await sleep(300); } }
+const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let msgId = 0; const pend = {}; let pageErrors = [];
+ws.onmessage = m => {
+  const d = JSON.parse(m.data);
+  if (d.id && pend[d.id]) { pend[d.id](d); delete pend[d.id]; }
+  if (d.method === 'Runtime.exceptionThrown') pageErrors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+  if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error' && !/favicon|net::ERR_ABORTED/.test(d.params.entry.text)) pageErrors.push('log: ' + d.params.entry.text + ' ' + (d.params.entry.url || ''));
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++msgId; pend[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async expr => {
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.result?.exceptionDetails) throw new Error('JS: ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
+  return r.result?.result?.value;
+};
+await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+
+const VIEWPORTS = { ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390] };
+async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
+/* mở app sạch (xoá dữ liệu nếu cần) và bấm nút ▶ bắt đầu */
+async function boot({ clear = true, setup = '' } = {}) {
+  await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
+  if (clear || setup) {
+    await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' : ''} ${setup} })()`);
+    await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
+  }
+  await waitFor(`typeof GAMES==='object' && !!document.getElementById('play')`);
+  await ev(`document.getElementById('play').click()`); await sleep(400);
+}
+async function waitFor(expr, ms = 6000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { try { if (await ev(expr)) return true; } catch (e) {} await sleep(120); }
+  throw new Error('Hết giờ chờ: ' + expr);
+}
+async function shot(name) {
+  const dir = path.join(ROOT, 'tests', 'out'); fs.mkdirSync(dir, { recursive: true });
+  const s = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(dir, name + '.png'), Buffer.from(s.result.data, 'base64'));
+}
+
+/* ---------- bộ chạy test ---------- */
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+const eq = (a, b, msg) => assert(a === b, `${msg}: mong đợi ${JSON.stringify(b)}, nhận ${JSON.stringify(a)}`);
+
+/* ===================== CÁC BÀI KIỂM THỬ ===================== */
+
+test('files: mọi script trong index.html đều có thật và nằm trong danh sách offline của sw.js', async () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const files = [...sw.match(/const FILES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1].replace(/^\.\//, ''));
+  for (const f of files) if (f) assert(fs.existsSync(path.join(ROOT, f)), `sw.js liệt kê file không tồn tại: ${f}`);
+  const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+  const css = [...html.matchAll(/<link[^>]+href="(css\/[^"]+)"/g)].map(m => m[1]);
+  for (const s of [...scripts, ...css]) {
+    assert(fs.existsSync(path.join(ROOT, s)), `index.html gọi file không tồn tại: ${s}`);
+    assert(files.includes(s), `${s} chưa có trong FILES của sw.js → iPad offline sẽ thiếu file`);
+  }
+});
+
+test('files: số phiên bản trong core.js và tên bộ nhớ đệm sw.js hợp lệ', async () => {
+  const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(/const APP_VERSION = '\d{4}-\d\d-\d\d · \d+'/.test(core), 'APP_VERSION sai định dạng');
+  assert(/const CACHE = 'be-hoc-vui-v\d+'/.test(sw), 'CACHE sai định dạng');
+});
+
+test('voice: mọi câu trong index.json của từng giọng đều có file mp3', async () => {
+  for (const v of ['hoaimy', 'namminh']) {
+    const ix = path.join(ROOT, 'voice', v, 'index.json'); if (!fs.existsSync(ix)) continue;
+    const map = JSON.parse(fs.readFileSync(ix, 'utf8')); const miss = Object.values(map).filter(f => !fs.existsSync(path.join(ROOT, 'voice', v, f)));
+    assert(Object.keys(map).length > 100, `${v}: index.json quá ít câu`);
+    eq(miss.length, 0, `${v}: số file mp3 bị thiếu (ví dụ ${miss.slice(0, 3).join(', ')})`);
+  }
+});
+
+test('boot: app mở không lỗi, đủ trò chơi, nạp được giọng đọc', async () => {
+  await viewport('ipad'); await boot();
+  const r = await ev(`({games:ORDER.filter(g=>GAMES[g]).length, order:ORDER.length, tiles:document.querySelectorAll('#home .tile').length, pack:Pack.name, ver:APP_VERSION})`);
+  eq(r.games, r.order, 'Trò trong ORDER phải có trong GAMES');
+  assert(r.tiles >= r.order, `Màn hình chính chỉ có ${r.tiles} ô trò chơi`);
+  await waitFor(`Pack.name!==null || Object.keys(Pack.avail).length>=2`);
+});
+
+for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+  test(`games@${vp}: mở từng trò không lỗi, có nội dung, không tràn ngang`, async () => {
+    await viewport(vp); await boot();
+    const games = await ev(`ORDER.filter(g=>GAMES[g])`);
+    const bad = [];
+    for (const g of games) {
+      pageErrors = [];
+      await ev(`openGame('${g}')`); await sleep(900);
+      const r = await ev(`(()=>{ const st=document.getElementById('stage'), W=innerWidth;
+        const vis=[...st.querySelectorAll('*')].filter(e=>{ const b=e.getBoundingClientRect(); return b.width>4&&b.height>4; });
+        const pageScroll=document.documentElement.scrollWidth>W+2 || document.body.scrollWidth>W+2;
+        const stR=st.getBoundingClientRect();
+        // nút bị cắt khỏi màn hình mà không vuốt tới được → bé không bấm được
+        const H=innerHeight, cut=[];
+        const hScroller=e=>e.matches('.tabs,.ggroups,.lcats,.chips');
+        const vScroller=e=>{ const cs=getComputedStyle(e); return /auto|scroll/.test(cs.overflowY) && e.scrollHeight>e.clientHeight+2; };
+        for(const b of st.querySelectorAll('button')){
+          const r=b.getBoundingClientRect(); if(r.width<4||r.height<4||getComputedStyle(b).visibility==='hidden') continue;
+          const outX=r.right>W+2||r.left<-2, outY=r.bottom>H+2||r.top<-2; if(!outX&&!outY) continue;
+          let okX=!outX, okY=!outY;
+          for(let a=b.parentElement;a&&a!==document.body;a=a.parentElement){ if(outX&&hScroller(a)) okX=true; if(outY&&vScroller(a)) okY=true; }
+          if(!okX||!okY) cut.push((b.className||'button')+' "'+b.textContent.trim().slice(0,14)+'"');
+        }
+        return {vis:vis.length, pageScroll, cut:[...new Set(cut)].slice(0,4), stageOut: stR.right>W+2 || stR.bottom>innerHeight+2,
+                svg:[...st.querySelectorAll('svg.dotsvg,canvas')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
+      if (r.vis < 3) bad.push(`${g}: màn trống (${r.vis} phần tử)`);
+      if (r.pageScroll) bad.push(`${g}: trang bị tràn ngang`);
+      if (r.stageOut) bad.push(`${g}: khung trò chơi vượt màn hình`);
+      if (r.cut.length) bad.push(`${g}: nút bị cắt khỏi màn hình: ${r.cut.join(', ')}`);
+      if (r.svg.some(w => w < 100)) bad.push(`${g}: khung vẽ quá nhỏ ${r.svg}`);
+      if (pageErrors.length) bad.push(`${g}: lỗi JS ${pageErrors[0]}`);
+      if (bad.some(b => b.startsWith(g + ':'))) await shot(`fail-${vp}-${g}`);
+      await ev(`stopSpeech(); document.querySelectorAll('.pop').forEach(p=>p.remove()); goHome()`); await sleep(250);
+    }
+    assert(!bad.length, bad.join('\n      '));
+  });
+}
+
+test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn sai → tiếng "sai"', async () => {
+  await viewport('ipad'); await boot();
+  await ev(`window.__burst=0; const _b=burstAt; burstAt=(...a)=>{ window.__burst++; return _b(...a); };
+            window.__sfx=[]; for(const k of ['good','bad','win']){ const f=sfx[k]; sfx[k]=(...a)=>{ window.__sfx.push(k); return f(...a); }; }`);
+  await ev(`openGame('count')`); await sleep(1200);
+  const s0 = await ev(`stars`);
+  // bấm lần lượt các lựa chọn tới khi đúng; lặp vài câu cho tới khi đã gặp cả đúng lẫn sai
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let rounds=0, goods=0;
+    while(rounds<8 && !(window.__sfx.includes('bad') && goods>0)){
+      const bs=[...document.querySelectorAll('#stage .choice')]; if(!bs.length){ await w(300); continue; }
+      rounds++; if(rounds%2===0) bs.reverse();
+      for(const b of bs){ b.click(); await w(350); if(b.classList.contains('right')){ goods++; break; } }
+      await w(2600);   // chờ sang câu mới
+    }
+    return {goods, stars, sfx:window.__sfx, burst:window.__burst, wav:!!(SFX_WAV.good && SFX_WAV.good.pool.length), wavBad:!!(SFX_WAV.bad && SFX_WAV.bad.pool.length)}; })()`);
+  assert(r.goods > 0, 'Không tìm thấy đáp án đúng');
+  eq(r.stars, s0 + r.goods, 'Số sao phải tăng đúng bằng số câu trả lời đúng');
+  assert(r.sfx.includes('bad') && r.wavBad, 'Chọn sai phải phát tiếng "sai"');
+  assert(r.sfx.includes('good'), 'Không phát tiếng "đúng"');
+  assert(r.burst > 0, 'Không có hiệu ứng pháo sáng');
+  assert(r.wav, 'Tiếng "đúng" phải phát bằng <audio> (WAV) để không mất tiếng trên iPad');
+  eq(await ev(`store.get('stars',0)`), s0 + r.goods, 'Sao phải được lưu');
+});
+
+test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
+  await viewport('ipad'); await boot();
+  eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
+  await ev(`actx.suspend()`); await sleep(100);
+  await ev(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(400);
+  eq(await ev(`actx.state`), 'running', 'Sau khi bị tạm dừng + chạm');
+  await ev(`actx.close()`); await sleep(100);
+  await ev(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(400);
+  eq(await ev(`actx.state`), 'running', 'Sau khi bị đóng + chạm');
+});
+
+test('kids: mỗi bé có sao, cách gọi và cấp độ riêng', async () => {
+  await viewport('ipad');
+  await boot({ setup: `localStorage.setItem('profiles', JSON.stringify([{id:'p0',name:'An',av:'👦',callName:'An',level:'mn'},{id:'p1',name:'Bông',av:'👧',callName:'Bông',level:'l1'}])); localStorage.setItem('stars','5'); localStorage.setItem('stars@p1','2');` });
+  let r = await ev(`({kid:KID, stars, call:settings.callName, lvl:settings.level})`);
+  eq(r.kid, 'p0', 'Bé mặc định'); eq(r.stars, 5, 'Sao của bé An'); eq(r.call, 'An', 'Cách gọi bé An'); eq(r.lvl, 'mn', 'Cấp độ bé An');
+  await ev(`addStar()`); await sleep(200);
+  await boot({ clear: false, setup: `localStorage.setItem('kid','p1')` });
+  r = await ev(`({kid:KID, stars, call:settings.callName, lvl:settings.level})`);
+  eq(r.kid, 'p1', 'Đã đổi sang bé Bông'); eq(r.stars, 2, 'Sao của bé Bông không bị lẫn'); eq(r.call, 'Bông', 'Gọi đúng tên bé Bông'); eq(r.lvl, 'l1', 'Cấp độ bé Bông');
+  eq(await ev(`+localStorage.getItem('stars')`), 6, 'Sao của bé An vẫn giữ nguyên (5 + 1)');
+});
+
+test('parent: mọi tab trang bố mẹ đều hiện nội dung, không lỗi', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`$('#home').hidden=true; $('#parent').hidden=false; renderParent()`); await sleep(400);
+    const n = await ev(`document.querySelectorAll('.pnavb').length`);
+    eq(n, await ev(`PTABS.length`), 'Số nút tab');
+    for (let i = 0; i < n; i++) {
+      await ev(`document.querySelectorAll('.pnavb')[${i}].click()`); await sleep(250);
+      const r = await ev(`(()=>{ const p=[...document.querySelectorAll('.ppane')].find(x=>!x.hidden); return {id:p.dataset.t, secs:p.querySelectorAll('.psec').length, h:p.scrollHeight}; })()`);
+      assert(r.secs > 0 && r.h > 80, `Tab "${r.id}" (${vp}) trống`);
+    }
+    assert(!pageErrors.length, `Lỗi JS ở trang bố mẹ (${vp}): ${pageErrors[0]}`);
+  }
+});
+
+test('backup: sao lưu rồi khôi phục giữ nguyên hồ sơ, sao và tranh đã tô', async () => {
+  await viewport('ipad');
+  await boot({ setup: `localStorage.setItem('profiles', JSON.stringify([{id:'p0',name:'An',av:'👦'}])); localStorage.setItem('stars','7');` });
+  const ok = await ev(`(async()=>{
+    await Art.put({id:'test-pic', img:new Blob(['xin chao'],{type:'image/png'}), at:Date.now()});
+    const data=JSON.parse(JSON.stringify(await makeBackup()));
+    localStorage.clear(); await Art.del('test-pic');
+    if(await Art.get('test-pic')) return {err:'chưa xoá được tranh'};
+    await restoreBackup(data);
+    const rec=await Art.get('test-pic');
+    return { stars:localStorage.getItem('stars'), prof:JSON.parse(localStorage.getItem('profiles'))[0].name,
+             art: rec ? await rec.img.text() : null, size: JSON.stringify(data).length };
+  })()`);
+  eq(ok.stars, '7', 'Sao sau khôi phục'); eq(ok.prof, 'An', 'Hồ sơ sau khôi phục'); eq(ok.art, 'xin chao', 'Tranh sau khôi phục');
+});
+
+test('stories: đủ truyện, mở truyện đọc được, mỗi truyện có câu hỏi', async () => {
+  await viewport('ipad'); await boot();
+  const r = await ev(`({n:STORIES.length, noQuiz:STORIES.filter(s=>!(STORY_QUIZ[s.id]||[]).length).map(s=>s.id)})`);
+  assert(r.n >= 30, `Chỉ có ${r.n} truyện`);
+  eq(r.noQuiz.length, 0, `Truyện thiếu câu hỏi: ${r.noQuiz.join(', ')}`);
+  await ev(`openGame('stories')`); await sleep(800);
+  await ev(`document.querySelector('.scard').click()`); await sleep(1200);
+  assert(await ev(`!!document.querySelector('.stext, .sscene')`), 'Không mở được trang truyện');
+});
+
+test('ui: nút "Xem sổ / Chơi tiếp" đủ to cho bé bấm', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot();
+    await ev(`store.set('stickerSeen',0); stars=STICKER_COST; checkSticker()`); await sleep(1500);
+    const hs = await ev(`[...document.querySelectorAll('.pop .btn')].map(b=>Math.round(b.getBoundingClientRect().height))`);
+    eq(hs.length, 2, 'Số nút trong thông báo sticker');
+    assert(hs.every(h => h >= 52), `Nút quá nhỏ trên ${vp}: ${hs}`);
+  }
+});
+
+/* ===================== CHẠY ===================== */
+let pass = 0, fail = 0; const t0 = Date.now();
+for (const t of tests) {
+  if (FILTER && !t.name.includes(FILTER)) continue;
+  const s = Date.now();
+  try { pageErrors = []; await t.fn(); pass++; console.log(`✅ ${t.name}  (${((Date.now() - s) / 1000).toFixed(1)}s)`); }
+  catch (e) { fail++; console.log(`❌ ${t.name}\n      ${e.message}`); }
+}
+console.log(`\n${fail ? '❌' : '✅'} ${pass} đạt, ${fail} lỗi — ${((Date.now() - t0) / 1000).toFixed(0)} giây${fail ? '  (ảnh màn hình lỗi: tests/out/)' : ''}`);
+chrome.kill(); server.close();
+setTimeout(() => { try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) {} process.exit(fail ? 1 : 0); }, 500);

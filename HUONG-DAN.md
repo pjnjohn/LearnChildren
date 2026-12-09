@@ -60,3 +60,17 @@ Sau khi thêm câu mới vào game, tạo giọng cho các câu mới bằng l�
 
 ## Khi sửa game
 Sửa file trong `js/` hoặc `css/` rồi push lên GitHub. Phiên bản bộ nhớ đệm được tự đổi khi deploy, nên không cần sửa `sw.js` bằng tay.
+
+## Kiểm thử tự động (dành cho người sửa code)
+
+Trước khi đưa bản mới lên, chạy `chay-test.bat` (hoặc `node tests/integration.mjs`).
+Cần Node 22+ và Google Chrome, không cần cài thêm thư viện. Mất khoảng 3 phút. Bộ test sẽ:
+
+- kiểm tra mọi file js/css đều có trong danh sách chơi offline (sw.js) và mọi câu giọng đọc đều có file mp3;
+- mở **từng trò** ở 4 cỡ màn hình (iPad ngang/dọc, điện thoại dọc/ngang): không lỗi, không trang trắng, không có nút bị cắt khỏi màn hình;
+- trả lời đúng/sai: cộng sao, có tiếng "đúng"/"sai", có hiệu ứng;
+- âm thanh tự chạy lại khi iPad tạm dừng;
+- mỗi bé có sao, cách gọi, cấp độ riêng;
+- mọi tab trang bố mẹ; sao lưu rồi khôi phục; truyện và câu hỏi sau truyện; nút đủ to.
+
+Chỉ chạy một phần: `node tests/integration.mjs games` (lọc theo tên). Bài lỗi sẽ lưu ảnh màn hình vào `tests/out/`.
