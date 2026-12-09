@@ -562,3 +562,53 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .chip{padding:9px 16px;font-size:17px}
 @media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .btn{background:#5e9c76;color:#f3fff7;box-shadow:0 6px 0 #3f6e52} }
 :root[data-theme=dark] .btn{background:#5e9c76;color:#f3fff7;box-shadow:0 6px 0 #3f6e52}
+
+/* ===== điện thoại (màn nhỏ): đặt cuối file để thắng các quy tắc nút to ở trên ===== */
+@media (max-width:520px), (max-height:520px){
+  .nextbtn{font-size:26px;padding:12px 26px}
+  .btn{min-height:56px;min-width:130px;font-size:20px;padding:10px 22px;margin:12px 5px 0}
+  .pbtn{min-height:46px;min-width:46px;padding:9px 15px;font-size:17px}
+  .iconbtn.sm{width:44px;height:44px;font-size:20px}
+  .repeat{width:56px;height:56px;font-size:28px}
+  /* hàng nút nhóm / thể loại: một hàng, vuốt ngang thay vì xuống nhiều dòng */
+  .tabs,.ggroups,.lcats{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start;padding:2px 6px 8px;flex:none;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar,.ggroups::-webkit-scrollbar,.lcats::-webkit-scrollbar{display:none}
+  .tabs>*,.ggroups>*,.lcats>*{flex:none;white-space:nowrap}
+  .tabs>:first-child,.ggroups>:first-child,.lcats>:first-child{margin-left:auto}
+  .tabs>:last-child,.ggroups>:last-child,.lcats>:last-child{margin-right:auto}
+  .ggroups .gbtn{min-height:46px;padding:8px 16px;font-size:17px}
+  /* âm nhạc: thanh phát nhạc gọn lại cho vừa màn điện thoại */
+  .area.listen{gap:8px}
+  .lnow{padding:8px 10px;gap:4px 10px;border-radius:20px;width:100%}
+  .ldancer{font-size:40px}
+  .ltitle{font-size:16px}
+  .lbars{height:24px}
+  .lctr{gap:6px}
+  .lctr .pbtn{min-width:44px;font-size:19px;padding:8px 10px}
+  .lctr .pbtn.big{min-width:58px;font-size:23px}
+  .lctr .ltimer{min-width:44px;font-size:17px}
+  .llist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));width:100%;gap:8px}
+  .lsong{min-height:52px;padding:8px 10px;font-size:14px}
+  /* bé Gấu nói: bong bóng nhỏ lại, không che nút */
+  #mascot .bubble{max-width:min(60vw,280px);font-size:13px}
+}
+@media (max-height:520px){
+  .lnow{grid-template-areas:"d t c" "d b c" "d p c";grid-template-columns:auto 1fr auto}
+  .ldancer{font-size:34px}
+  .area.listen{overflow-y:auto}
+  .life-slot,.life-card{min-height:min(19vh,90px)!important}
+  .life-em{font-size:min(7vh,40px)!important}
+}
+@media (max-width:520px), (max-height:520px){
+  .stories{width:100%;min-width:0}
+  .stories>*{min-width:0;max-width:100%}
+  .sgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .scard{min-height:120px}
+}
+@media (max-height:520px){
+  /* điện thoại xoay ngang: Gấu nhỏ lại, chữ nói không che đáp án (Gấu vẫn đọc to) */
+  #mascot .mbody{font-size:36px}
+  #mascot .bubble{display:none}
+  .life-title{font-size:22px}
+  .area{gap:1.2vh}
+}

@@ -153,7 +153,7 @@ function startPuzzle(stage){
     const r=stage.getBoundingClientRect(), W=r.width, H=r.height;
     let B,bx,by,tray;
     if(W>=H){ B=Math.min(H*0.9, W*0.47); bx=W*0.26-B/2; by=(H-B)/2; tray={x:W*0.52, y:10, w:W*0.48-20, h:H-20}; }
-    else    { B=Math.min(W*0.9, H*0.47); bx=(W-B)/2; by=H*0.26-B/2; tray={x:10, y:H*0.52, w:W-20, h:H*0.48-20}; }
+    else    { B=Math.min(W*0.9, (H-34)*0.5); bx=(W-B)/2; by=8; tray={x:10, y:by+B+14, w:W-20, h:H-(by+B+14)-8}; }   // điện thoại dọc: khay ngay dưới bảng, không tràn
     bx=Math.max(8,bx); by=Math.max(8,by);
     const pw=B/cols, ph=B/rows;
     const board=el('div','board'); Object.assign(board.style,{left:bx+'px',top:by+'px',width:B+'px',height:B+'px'});

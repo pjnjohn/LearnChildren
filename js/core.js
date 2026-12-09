@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 28';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 29';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -138,12 +138,47 @@ function noise(dur=0.2, ftype='highpass', freq=1000, vol=0.2, when=0, force=fals
   s.buffer=getNoise(); f.type=ftype; f.frequency.value=freq; f.Q.value=q; env(g,t,vol,dur,0.005);
   s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t); s.stop(t+dur+0.05);
 }
+/* Tiếng đúng / sai / thắng: tạo sẵn thành file WAV và phát bằng thẻ <audio>.
+   Trên iPad/điện thoại, Web Audio hay bị tắt ngang khi giọng đọc bắt đầu cùng lúc → mất tiếng "ting ting".
+   Thẻ <audio> không bị như vậy. Không phát được thì quay về cách cũ. */
+function wavURL(notes, total){
+  const sr=22050, n=Math.ceil(sr*total), d=new Float32Array(n);
+  notes.forEach(([f,at,dur,type,vol])=>{ const s0=Math.floor(at*sr), len=Math.floor(dur*sr);
+    for(let i=0;i<len && s0+i<n;i++){ const t=i/sr, ph=(f*t)%1;
+      const w = type==='tri' ? 1-4*Math.abs(ph-0.5) : Math.sin(2*Math.PI*ph);
+      const env=Math.min(1,i/(0.012*sr))*Math.exp(-4.2*t/dur); d[s0+i]+=w*env*vol; } });
+  const buf=new ArrayBuffer(44+n*2), v=new DataView(buf), w=(o,str)=>{ for(let i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++) v.setInt16(44+i*2, Math.max(-1,Math.min(1,d[i]))*32767, true);
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+const SFX_WAV={}; let sfxWavOk=typeof Audio!=='undefined' && typeof Blob!=='undefined';
+function sfxWav(name){
+  if(!SFX_WAV[name]){
+    const N={
+      good:[[523,0,.22,'tri',.5],[659,.08,.22,'tri',.5],[784,.16,.22,'tri',.5],[1047,.24,.3,'tri',.5]],
+      win:[523,659,784,659,784,1047].map((f,i)=>[f,i*.11,.26,'tri',.5]),
+      bad:[[392,0,.16,'tri',.4],[294,.12,.24,'tri',.4]]
+    }[name];
+    SFX_WAV[name]={url:wavURL(N, name==='win'?0.95:0.6), pool:[]};
+  }
+  const S=SFX_WAV[name]; let a=S.pool.find(x=>x.paused||x.ended);
+  if(!a){ if(S.pool.length>=3) a=S.pool[0]; else { a=new Audio(S.url); a.setAttribute('playsinline',''); S.pool.push(a); } }
+  try{ a.currentTime=0; }catch(e){}
+  a.volume=0.55; return a.play();
+}
+function sfxPlay(name, fallback){
+  if(!settings.sfx) return;
+  if(sfxWavOk){ try{ const p=sfxWav(name); if(p && p.catch) p.catch(()=>fallback()); return; }catch(e){ sfxWavOk=false; } }
+  fallback();
+}
 const sfx = {
   tap(){ tone(660,0.07,'triangle',0,0.15); },
   pop(){ tone(880,0.07,'sine'); tone(1320,0.08,'sine',0.06); },
-  good(){ [523,659,784,1047].forEach((f,i)=>tone(f,0.18,'triangle',i*0.08)); },
-  bad(){ slide(400,200,0.25,'triangle',0,0.18); },
-  win(){ [523,659,784,659,784,1047].forEach((f,i)=>tone(f,0.2,'triangle',i*0.11)); },
+  good(){ sfxPlay('good', ()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.18,'triangle',i*0.08))); },
+  bad(){ sfxPlay('bad', ()=>slide(400,200,0.25,'triangle',0,0.18)); },
+  win(){ sfxPlay('win', ()=>[523,659,784,659,784,1047].forEach((f,i)=>tone(f,0.2,'triangle',i*0.11))); },
   boing(){ slide(220,880,0.18,'sine',0,0.2); slide(880,440,0.15,'sine',0.17,0.12); },
   whoosh(){ noise(0.35,'bandpass',900,0.18,0,false,0.8); },
   sparkle(){ for(let i=0;i<5;i++) tone(1400+rnd(1400),0.09,'sine',i*0.05,0.07); },
