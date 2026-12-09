@@ -63,3 +63,4 @@
 .stories.bedtime .gbtn.on{background:#ffd54f;color:#3a2a00}
 .stories.bedtime .gbtn.on small{color:#6d5200}
 .stories.bedtime .bedrnd{background:#7e57c2;color:#fff;padding:10px 22px;border-radius:999px;font-weight:900}
+.fbrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}

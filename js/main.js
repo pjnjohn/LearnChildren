@@ -78,6 +78,7 @@ function openGame(id){
   Mascot.show(g.mascot!==false);
   Music.paused = g.bgm===false;
   cleanup = g.start(stage) || null;
+  Tele.game(id);
   const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) markToday(id); }, 20000);
 }
 function goHome(){
@@ -140,3 +141,6 @@ if('serviceWorker' in navigator && window.isSecureContext){
   }).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(!hadController) return; pendingReload=true; reloadIfIdle(); });
 }
+
+/* thống kê ẩn danh (chỉ chạy khi đã điền TELEMETRY.goat trong js/telemetry.js) */
+try{ Tele.start(); }catch(e){}

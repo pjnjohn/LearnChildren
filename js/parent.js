@@ -216,6 +216,7 @@ function renderParent(){
   fill(0);
 
   /* xoá */
+  feedbackSection(sec('💬 '+tr('Góp ý & báo lỗi','Feedback & bug reports'),'sys'));
   const si=sec('ℹ️ '+tr('Thông tin','About'),'sys');
   si.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
   si.append(row(tr('Bé đang chơi','Current kid'), el('span',null,`${kidCur().av} ${kidCur().name||tr('Bé','Kid')}`)));

@@ -277,6 +277,34 @@ test('stickers: sổ không đầy quá nhanh, sticker sau đắt hơn, không m
   eq(r.keep, 12, 'Sticker đã nhận trước đây phải được giữ');
 });
 
+test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng đợi khi mất mạng, tắt được', async () => {
+  await viewport('ipad'); await boot();
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+    out.defaultOff = !Tele.on();                       // chưa điền mã → không gửi gì
+    TELEMETRY.goat='test'; const sent=[]; Tele.send=u=>{ sent.push(decodeURIComponent(u)); return Promise.resolve(); };
+    localStorage.removeItem('teleDay'); localStorage.removeItem('teleQueue'); Tele.start(); await w(100);
+    openGame('math'); await w(300); goHome();
+    setTimeout(()=>{ throw new Error('loi thu nghiem'); }, 0); Promise.reject(new Error('promise thu nghiem')); await w(300);
+    out.sent=sent.slice(); out.noPrivate = !sent.some(u=>/profiles|stars|callName/.test(u));
+    // mất mạng: giữ lại, có mạng thì gửi tiếp
+    Tele.send=()=>Promise.reject(new Error('offline')); Tele.hit('game/test-offline'); await w(100);
+    out.queued=Tele.queue().length;
+    Tele.send=u=>{ sent.push(decodeURIComponent(u)); return Promise.resolve(); }; await Tele.flush();
+    out.afterFlush=Tele.queue().length; out.flushed=sent.some(u=>u.includes('game/test-offline'));
+    // bố mẹ tắt
+    settings.telemetry=false; const n=sent.length; Tele.hit('game/should-not-send'); await w(50); out.offWorks = sent.length===n;
+    settings.telemetry=true; TELEMETRY.goat=''; return out; })()`);
+  assert(r.defaultOff, 'Chưa điền mã GoatCounter thì không được gửi');
+  const has = s => r.sent.some(u => u.includes(s));
+  assert(has('count?p=/&'), 'Thiếu lượt "mở app"'); assert(has('p=version/'), 'Thiếu sự kiện phiên bản');
+  assert(has('p=game/math'), 'Thiếu sự kiện mở trò'); assert(has('loi thu nghiem'), 'Không tự báo lỗi JS: '+r.sent.filter(u=>u.includes('error')).join(' | '));
+  assert(has('error/promise thu nghiem'), 'Không tự báo lỗi promise'); assert(r.noPrivate, 'Không được gửi dữ liệu của bé');
+  eq(r.queued, 1, 'Mất mạng phải giữ lại trong hàng đợi'); eq(r.afterFlush, 0, 'Có mạng phải gửi hết'); assert(r.flushed, 'Lượt đợi chưa được gửi');
+  assert(r.offWorks, 'Tắt thống kê mà vẫn gửi');
+  await ev(`$('#home').hidden=true; $('#parent').hidden=false; renderParent(); [...document.querySelectorAll('.pnavb')].pop().click()`); await sleep(300);
+  assert(await ev(`[...document.querySelectorAll('.psec h2')].some(h=>/Góp ý/.test(h.textContent)) && !!document.querySelector('.fbrow .pbtn')`), 'Thiếu mục Góp ý trong Cài đặt chung');
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {

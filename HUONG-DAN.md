@@ -74,3 +74,21 @@ Cần Node 22+ và Google Chrome, không cần cài thêm thư viện. Mất kho
 - mọi tab trang bố mẹ; sao lưu rồi khôi phục; truyện và câu hỏi sau truyện; nút đủ to.
 
 Chỉ chạy một phần: `node tests/integration.mjs games` (lọc theo tên). Bài lỗi sẽ lưu ảnh màn hình vào `tests/out/`.
+
+## Thống kê người dùng, góp ý và tự báo lỗi
+
+Mở file `js/telemetry.js`, điền 2 dòng ở đầu file rồi đưa lên GitHub:
+
+1. **GoatCounter** (đếm người dùng, miễn phí, không cookie): đăng ký ở https://www.goatcounter.com/signup,
+   đặt tên trang ví dụ `behocvui` → điền `goat: 'behocvui'`.
+   Xem số liệu tại `https://behocvui.goatcounter.com`:
+   - `/` — số lượt mở app mỗi ngày (mỗi máy tính 1 lượt/ngày);
+   - `game/...` — trò nào được chơi nhiều;
+   - `version/...` — máy nào chưa cập nhật bản mới; `device/...` — iPad, iPhone hay Android;
+   - `error/...` — **lỗi tự báo** (kèm phiên bản, trò đang chơi, loại máy).
+2. **Google Form** (góp ý): tạo form có ô "Nội dung", "Loại (lỗi / ý tưởng / khác)", "Thông tin máy", "Email (không bắt buộc)".
+   Chọn ⋮ → *Lấy đường liên kết điền sẵn*, gõ `INFO` vào ô "Thông tin máy" → *Lấy đường liên kết* → dán vào `form: '...'`.
+   Câu trả lời tự về Google Sheets (tab *Câu trả lời* → biểu tượng Sheets).
+
+Bố mẹ thấy nút **💬 Góp ý / Báo lỗi** và công tắc **Gửi thống kê & lỗi ẩn danh** trong *⚙️ Cài đặt chung*.
+App **không** gửi tên bé, ảnh, giọng thu, sao hay nội dung bé làm. Khi mất mạng, lượt đếm được giữ lại và gửi sau.
