@@ -23,12 +23,15 @@ const store = {
 const kidList = () => store.get('profiles', null) || [{id:'p0', name:'', av:'🧒'}];
 const kidCur = () => kidList().find(p=>p.id===KID) || kidList()[0];
 const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn', callName:'con'}, store.get('settings', {}));
-if(kidCur().level) settings.level = kidCur().level;          // mỗi bé có cấp độ riêng
+// mỗi bé có cấp độ và cách gọi riêng (bé đầu tiên chưa đặt tên thì dùng cài đặt chung như trước)
+if(kidCur().level) settings.level = kidCur().level;
+settings.callName = kidCur().callName || kidCur().name || (KID==='p0' ? settings.callName : 'con');
 function saveSettings(){ store.set('settings', settings);
-  const L=kidList(), p=L.find(x=>x.id===KID); if(p && p.level!==settings.level){ p.level=settings.level; store.set('profiles', L); } }
+  const L=kidList(), p=L.find(x=>x.id===KID);
+  if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-09 · 20';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-09 · 21';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();

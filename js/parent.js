@@ -119,7 +119,7 @@ function renderParent(){
     const tb=el('button','pbtn','▶'); const apply=()=>{ settings.callName=inp.value.trim()||'con'; saveSettings(); };
     inp.onchange=apply; tb.onclick=()=>{ apply(); unlockAudio(); say('Chào bé! Bé muốn chơi trò gì nào?'); };
     const w=el('span'); w.append(inp,' ',tb);
-    sa.append(row('Gọi bé là <small>(VD: con, Bin, Na… — gõ "bé" để giữ nguyên)</small>', w));
+    sa.append(row(`Gọi ${kidCur().av} ${kidCur().name||'bé'} là <small>(chỉ cho bé này; bé khác đổi ở nút hình đại diện ngoài màn hình chính)</small>`, w));
   }
   sa.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
   if(LANG==='vi'){   // thử các cách đọc để tìm cách giọng máy đọc đúng

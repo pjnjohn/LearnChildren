@@ -47,12 +47,13 @@ function editKid(k){
   const row=el('div','kidrow');
   const save=el('button','btn',tr('💾 Lưu','💾 Save')), cancel=el('button','btn',tr('Huỷ','Cancel'));
   save.onclick=()=>{
-    d.name=nm.value.trim(); d.level=lv.value;
+    const oldName=d.name; d.name=nm.value.trim(); d.level=lv.value;
+    if(d.name && (d.name!==oldName || !d.callName)) d.callName=d.name;   // đổi tên thì bé được gọi theo tên mới
     const list=kidList(), i=list.findIndex(x=>x.id===d.id);
     if(i>=0) list[i]=d; else list.push(d);
     list.forEach(x=>{ if(x.id===KID && !x.level && x.id!==d.id) x.level=settings.level; });   // giữ cấp độ của bé hiện tại
     store.set('profiles', list); p.remove();
-    if(d.id===KID){ settings.level=d.level; saveSettings(); renderHome(); }
+    if(d.id===KID){ settings.level=d.level; if(d.callName) settings.callName=d.callName; saveSettings(); renderHome(); }
     else if(isNew){ switchKid(d.id); return; }
     sfx.good();
   };
