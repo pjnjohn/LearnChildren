@@ -14,14 +14,16 @@
    GoatCounter không dùng cookie. Bố mẹ tắt được trong ⚙️ Cài đặt chung.
    ========================================================= */
 const TELEMETRY = {
-  goat: '',
+  goat: 'trungnguyen',
   form: '',
   issues: 'https://github.com/pjnjohn/LearnChildren/issues/new'
 };
 
 const Tele = {
   QKEY: 'teleQueue',
-  on(){ return !!TELEMETRY.goat && settings.telemetry !== false; },
+  // không đếm khi chạy thử trên máy tính (localhost, mạng nội bộ) để số liệu chỉ là người dùng thật
+  local: /^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname) || location.protocol==='file:',
+  on(){ return !!TELEMETRY.goat && settings.telemetry !== false && (!this.local || TELEMETRY.test===true); },
   /* gửi 1 lượt: path = '/' (mở app) hoặc 'game/math', 'error/…' (sự kiện) */
   hit(p, title='', event=true){
     if(!this.on()) return;

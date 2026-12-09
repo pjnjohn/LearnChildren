@@ -280,8 +280,8 @@ test('stickers: sổ không đầy quá nhanh, sticker sau đắt hơn, không m
 test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng đợi khi mất mạng, tắt được', async () => {
   await viewport('ipad'); await boot();
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
-    out.defaultOff = !Tele.on();                       // chưa điền mã → không gửi gì
-    TELEMETRY.goat='test'; const sent=[]; Tele.send=u=>{ sent.push(decodeURIComponent(u)); return Promise.resolve(); };
+    out.defaultOff = !Tele.on();                       // chạy trên máy (localhost) → không gửi số liệu thật
+    const realGoat=TELEMETRY.goat; TELEMETRY.goat='test'; TELEMETRY.test=true; const sent=[]; Tele.send=u=>{ sent.push(decodeURIComponent(u)); return Promise.resolve(); };
     localStorage.removeItem('teleDay'); localStorage.removeItem('teleQueue'); Tele.start(); await w(100);
     openGame('math'); await w(300); goHome();
     setTimeout(()=>{ throw new Error('loi thu nghiem'); }, 0); Promise.reject(new Error('promise thu nghiem')); await w(300);
@@ -293,8 +293,8 @@ test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng 
     out.afterFlush=Tele.queue().length; out.flushed=sent.some(u=>u.includes('game/test-offline'));
     // bố mẹ tắt
     settings.telemetry=false; const n=sent.length; Tele.hit('game/should-not-send'); await w(50); out.offWorks = sent.length===n;
-    settings.telemetry=true; TELEMETRY.goat=''; return out; })()`);
-  assert(r.defaultOff, 'Chưa điền mã GoatCounter thì không được gửi');
+    settings.telemetry=true; TELEMETRY.goat=realGoat; TELEMETRY.test=false; return out; })()`);
+  assert(r.defaultOff, 'Chạy thử trên máy (localhost) không được gửi số liệu lên GoatCounter thật');
   const has = s => r.sent.some(u => u.includes(s));
   assert(has('count?p=/&'), 'Thiếu lượt "mở app"'); assert(has('p=version/'), 'Thiếu sự kiện phiên bản');
   assert(has('p=game/math'), 'Thiếu sự kiện mở trò'); assert(has('loi thu nghiem'), 'Không tự báo lỗi JS: '+r.sent.filter(u=>u.includes('error')).join(' | '));
