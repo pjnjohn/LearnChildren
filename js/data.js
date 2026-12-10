@@ -81,7 +81,7 @@ const FOODS = [
 ];
 const THINGS2 = [
   ['🛏️','cái giường','','bed',''],['💺','cái ghế','','seat',''],['🚪','cái cửa','','door',''],
-  ['📚','quyển sách','','books',''],['✏️','cái bút chì','','pencil',''],['✂️','cái kéo','','scissors',''],
+  ['📖','quyển sách','','book',''],['✏️','cái bút chì','','pencil',''],['✂️','cái kéo','','scissors',''],
   ['⏰','đồng hồ','tích tắc','clock','tick tock'],['🧸','gấu bông','','teddy bear',''],['⚽','quả bóng','','ball',''],
   ['🎈','bóng bay','','balloon',''],['☂️','cái ô','','umbrella',''],['👟','đôi giày','','shoes',''],
   ['👕','cái áo','','T-shirt',''],['🧢','cái mũ','','cap',''],

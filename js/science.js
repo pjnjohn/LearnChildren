@@ -30,9 +30,7 @@ const SCI = {
   2: [oneOf('Động vật|Animals','Con vật nào đẻ trứng?|Which animal lays eggs?', EGG, LIVE), oneOf('Động vật|Animals','Con vật nào đẻ con?|Which animal gives birth to live young?', LIVE, EGG),
     bank('Thực vật|Plants', [['Bộ phận nào của cây hút nước từ đất?|Which part of a plant takes in water from the soil?','Rễ|Roots',['Lá|Leaves','Hoa|Flowers','Quả|Fruits']],
       ['Bộ phận nào của cây thường có màu xanh và giúp cây tạo thức ăn?|Which part of a plant is usually green and makes food?','Lá|Leaves',['Rễ|Roots','Thân|Stem','Hoa|Flowers']],
-      ['Bộ phận nào nâng đỡ cây và đưa nước lên lá?|Which part holds the plant up and carries water to the leaves?','Thân|Stem',['Rễ|Roots','Hoa|Flowers','Quả|Fruits']]]),
-    bank('Thời gian|Time', [['Một tuần có mấy ngày?|How many days are in a week?','7',['5','6','10']],['Một năm có mấy tháng?|How many months are in a year?','12',['10','7','24']],
-      ['Một ngày có bao nhiêu giờ?|How many hours are in a day?','24',['12','60','7']],['Một giờ có bao nhiêu phút?|How many minutes are in an hour?','60',['24','100','30']]])],
+      ['Bộ phận nào nâng đỡ cây và đưa nước lên lá?|Which part holds the plant up and carries water to the leaves?','Thân|Stem',['Rễ|Roots','Hoa|Flowers','Quả|Fruits']]])],
   3: [bank('Cơ quan trong cơ thể|Organs', [['Cơ quan nào giúp em thở?|Which organ helps you breathe?','Phổi|Lungs',['Tim|Heart','Dạ dày|Stomach','Thận|Kidneys']],
       ['Cơ quan nào bơm máu đi khắp cơ thể?|Which organ pumps blood around the body?','Tim|Heart',['Phổi|Lungs','Dạ dày|Stomach','Não|Brain']],
       ['Cơ quan nào điều khiển mọi hoạt động của cơ thể?|Which organ controls the whole body?','Não|Brain',['Tim|Heart','Phổi|Lungs','Gan|Liver']],
@@ -699,6 +697,82 @@ const labMagnet = () => { const k=randInt(1,2), iron=shuffle(LAB_IRON.slice()).s
   const items=shuffle([...iron.map(x=>({e:x[0], name:T(x[1]), iron:true})), ...not.map(x=>({e:x[0], name:T(x[1]), iron:false}))]);
   return {fmt:'lab', kind:'magnet', topic:T('Thí nghiệm: Nam châm|Experiment: Magnets'), key:'lab:magnet:'+items.map(x=>x.e).join(''), items,
     ask:tr('Bé chạm chọn những vật nam châm hút được, rồi bấm thử nam châm nhé!', 'Tap the things a magnet will pull, then try the magnet!')}; };
+/* ---------- TN&XH lớp 2 (CT 2018, sửa đổi TT 101/2026): 6 chủ đề ---------- */
+const SCI2 = [
+  // 1. Gia đình: nghề nghiệp, ngộ độc, giữ nhà sạch
+  bank('Nghề nghiệp của người thân|Jobs', [
+    ['Ai chữa bệnh cho mọi người ở bệnh viện?|Who treats sick people at the hospital?','👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor',['👨‍🍳 Đầu bếp|👨‍🍳 Cook','👨‍🌾 Nông dân|👨‍🌾 Farmer','👨‍🚒 Lính cứu hỏa|👨‍🚒 Firefighter']],
+    ['Ai trồng lúa, trồng rau trên cánh đồng?|Who grows rice and vegetables in the fields?','👨‍🌾 Nông dân|👨‍🌾 Farmer',['👩‍🏫 Cô giáo|👩‍🏫 Teacher','👮 Công an|👮 Police officer','👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor']],
+    ['Ai dạy học sinh ở trường?|Who teaches pupils at school?','👩‍🏫 Thầy cô giáo|👩‍🏫 Teacher',['👨‍🍳 Đầu bếp|👨‍🍳 Cook','👨‍🔧 Thợ sửa xe|👨‍🔧 Mechanic','👨‍🌾 Nông dân|👨‍🌾 Farmer']],
+    ['Ai dập lửa khi có cháy?|Who puts out fires?','👨‍🚒 Lính cứu hỏa|👨‍🚒 Firefighter',['👩‍🏫 Cô giáo|👩‍🏫 Teacher','👨‍🍳 Đầu bếp|👨‍🍳 Cook','👨‍🎨 Họa sĩ|👨‍🎨 Painter']],
+    ['Ai nấu những món ăn ngon ở nhà hàng?|Who cooks tasty food at a restaurant?','👨‍🍳 Đầu bếp|👨‍🍳 Cook',['👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor','👮 Công an|👮 Police officer','👨‍🚒 Lính cứu hỏa|👨‍🚒 Firefighter']],
+    ['Ai giữ gìn trật tự và giúp người đi đường?|Who keeps order and helps people on the road?','👮 Chú công an|👮 Police officer',['👨‍🌾 Nông dân|👨‍🌾 Farmer','👨‍🎨 Họa sĩ|👨‍🎨 Painter','👩‍🏫 Cô giáo|👩‍🏫 Teacher']]]),
+  bank('Phòng tránh ngộ độc ở nhà|Stay safe from poisoning', [
+    ['Thấy lọ thuốc trong nhà, em nên làm gì?|You find a bottle of medicine at home. What should you do?','Không tự uống, báo người lớn|Don\'t take it, tell an adult',['Uống thử một viên|Try one pill','Mang ra chơi|Play with it','Chia cho bạn|Share it with a friend']],
+    ['Thức ăn có mùi lạ, bị ôi thiu thì sao?|The food smells bad. What should you do?','Không ăn, báo bố mẹ|Don\'t eat it, tell your parents',['Ăn hết cho khỏi phí|Eat it all','Ăn một ít|Eat a little','Cho bạn ăn|Give it to a friend']],
+    ['Nước tẩy rửa nên để ở đâu?|Where should cleaning liquids be kept?','Chỗ cao, xa tầm tay em nhỏ|Up high, away from small children',['Cạnh bàn ăn|Next to the dining table','Trong tủ lạnh|In the fridge','Trong hộp đồ chơi|In the toy box']],
+    ['Khi bị đau bụng, nôn sau khi ăn, em cần làm gì?|You feel sick after eating. What should you do?','Báo ngay người lớn|Tell an adult right away',['Giấu không nói|Keep it secret','Ăn thêm kẹo|Eat more sweets','Đi chơi tiếp|Keep playing']]]),
+  // 2. Trường học
+  bank('Sự kiện ở trường|School events', [
+    ['Ngày đầu năm học, cả trường cùng dự lễ gì?|What does the whole school celebrate on the first day?','🎉 Lễ khai giảng|🎉 Opening ceremony',['🎂 Sinh nhật bạn|🎂 A birthday','🛒 Đi chợ|🛒 Shopping','🏖️ Đi biển|🏖️ Beach trip']],
+    ['Ngày 20 tháng 11 là ngày gì?|What day is the 20th of November?','💐 Ngày Nhà giáo Việt Nam|💐 Vietnamese Teachers\' Day',['🎄 Giáng sinh|🎄 Christmas','🧧 Tết|🧧 Lunar New Year','🌕 Trung thu|🌕 Mid-Autumn']],
+    ['Khi tham gia sự kiện ở trường, em nên làm gì?|What should you do at a school event?','Trật tự, vui vẻ tham gia|Join in nicely and keep order',['Chạy lung tung|Run around wildly','Xả rác ra sân|Drop litter','Trêu chọc bạn|Tease friends']],
+    ['Sau buổi lao động ở trường, sân trường thế nào?|After the school clean-up, the schoolyard is...','✨ Sạch đẹp hơn|✨ Cleaner and nicer',['Bẩn hơn|Dirtier','Nhiều rác hơn|Full of litter','Không đổi|The same']]]),
+  // 3. Cộng đồng địa phương: mua bán, giao thông
+  bank('Mua bán hàng hóa|Buying and selling', [
+    ['Mẹ đi đâu để mua rau, cá, thịt?|Where does Mum buy vegetables, fish and meat?','🛒 Chợ hoặc siêu thị|🛒 The market or supermarket',['🏥 Bệnh viện|🏥 Hospital','🏫 Trường học|🏫 School','📮 Bưu điện|📮 Post office']],
+    ['Muốn mua hàng, mình cần trả bằng gì?|What do you pay with when you buy things?','💵 Tiền|💵 Money',['🍬 Kẹo|🍬 Sweets','🧸 Đồ chơi|🧸 Toys','✏️ Bút chì|✏️ Pencils']],
+    ['Người bán hàng làm công việc gì?|What does a shop assistant do?','Bán hàng, giúp người mua|Sells things and helps shoppers',['Chữa bệnh|Treats the sick','Dạy học|Teaches','Lái máy bay|Flies planes']]]),
+  bank('An toàn giao thông|Road safety', [
+    ['Đèn giao thông màu gì thì phải dừng lại?|Which traffic light means stop?','Đỏ|Red',['Xanh|Green','Vàng|Yellow','Trắng|White']],
+    ['Đi bộ qua đường, em đi ở đâu?|Where do you cross the road on foot?','🦓 Vạch kẻ đường cho người đi bộ|🦓 The zebra crossing',['Giữa ngã tư|In the middle of a crossroads','Chỗ khúc cua|At a bend','Chỗ nào cũng được|Anywhere']],
+    ['Ngồi sau xe máy, em phải làm gì?|What must you do on the back of a motorbike?','⛑️ Đội mũ bảo hiểm, ngồi yên|⛑️ Wear a helmet and sit still',['Đứng lên ngắm cảnh|Stand up to look around','Buông tay vẫy bạn|Let go to wave','Ngồi quay ngang|Sit sideways']],
+    ['Đi ô tô, em cần làm gì?|What do you need to do in a car?','Thắt dây an toàn|Wear your seat belt',['Thò đầu ra cửa sổ|Put your head out of the window','Mở cửa khi xe chạy|Open the door while moving','Nhảy trên ghế|Jump on the seat']],
+    ['Đi thuyền, đi đò, em phải làm gì?|What must you do on a boat?','Mặc áo phao, ngồi ngay ngắn|Wear a life jacket and sit still',['Thò tay nghịch nước|Play with the water','Đứng ở mép thuyền|Stand at the edge','Chạy quanh thuyền|Run around the boat']],
+    ['Biển báo hình tròn viền đỏ thường báo gì?|A round sign with a red border usually means...','Cấm, không được làm|Not allowed',['Chỉ đường đi|Which way to go','Chỗ vui chơi|A playground','Chỗ bán hàng|A shop']]]),
+  // 4. Thực vật và động vật: môi trường sống
+  bank('Nơi sống của thực vật, động vật|Where living things live', [
+    ['Cây sen sống ở đâu?|Where does a lotus live?','Dưới nước|In water',['Trên sa mạc|In the desert','Trên núi tuyết|On snowy mountains','Trên cây|In a tree']],
+    ['Cây xương rồng sống được ở đâu dù ít nước?|Where can a cactus live with little water?','🌵 Sa mạc|🌵 The desert',['🌊 Dưới biển|🌊 Under the sea','🏞️ Ao hồ|🏞️ A pond','❄️ Băng tuyết|❄️ Ice']],
+    ['Con lạc đà sống ở đâu?|Where does a camel live?','🐫 Sa mạc|🐫 The desert',['🌊 Biển|🌊 The sea','🌳 Rừng mưa|🌳 The rainforest','🏞️ Ao hồ|🏞️ A pond']],
+    ['Chim cánh cụt sống ở đâu?|Where do penguins live?','🐧 Vùng băng giá|🐧 Icy lands',['🌵 Sa mạc|🌵 The desert','🌳 Rừng rậm|🌳 The jungle','🏙️ Thành phố|🏙️ The city']],
+    ['Việc nào giúp bảo vệ cây và con vật?|Which helps protect plants and animals?','🌱 Trồng cây, không bẻ cành|🌱 Plant trees, don\'t break branches',['Bắt chim non|Catch baby birds','Ném đá vào con vật|Throw stones at animals','Hái hoa ở công viên|Pick flowers in the park']]]),
+  // 5. Con người và sức khỏe: vận động, hô hấp, bài tiết
+  bank('Cơ quan vận động|Bones and muscles', [
+    ['Bộ phận nào giúp cơ thể đứng thẳng, có hình dáng?|What gives your body its shape and holds it up?','🦴 Bộ xương|🦴 The skeleton',['Tóc|Hair','Móng tay|Nails','Mắt|Eyes']],
+    ['Xương và cơ giúp em làm gì?|What do bones and muscles help you do?','🏃 Cử động, chạy nhảy|🏃 Move, run and jump',['Nhìn rõ|See clearly','Nghe âm thanh|Hear sounds','Ngửi mùi|Smell']],
+    ['Việc nào giúp xương và cơ khỏe?|What keeps bones and muscles strong?','🥛 Uống sữa, tập thể dục|🥛 Drink milk and exercise',['Ngồi xem ti vi cả ngày|Watch TV all day','Đeo cặp nặng một bên vai|Carry a heavy bag on one shoulder','Ngồi cong lưng|Sit hunched']]]),
+  bank('Cơ quan hô hấp|Breathing', [
+    ['Em thở vào bằng bộ phận nào?|What do you breathe in through?','👃 Mũi|👃 Nose',['👂 Tai|👂 Ears','👁️ Mắt|👁️ Eyes','✋ Tay|✋ Hands']],
+    ['Không khí đi vào đâu khi em hít vào?|Where does air go when you breathe in?','Hai lá phổi|The lungs',['Dạ dày|The stomach','Bàn chân|The feet','Tóc|The hair']],
+    ['Việc nào giúp bảo vệ mũi và phổi?|What helps protect your nose and lungs?','😷 Đeo khẩu trang khi trời bụi|😷 Wear a mask when it is dusty',['Ngửi khói thuốc lá|Breathe cigarette smoke','Ngoáy mũi bằng que|Poke your nose with a stick','Ở trong phòng nhiều bụi|Stay in a dusty room']]]),
+  bank('Cơ quan bài tiết nước tiểu|Wee and kidneys', [
+    ['Cơ quan nào lọc máu, tạo ra nước tiểu?|Which organ cleans the blood and makes wee?','Hai quả thận|The kidneys',['Hai lá phổi|The lungs','Trái tim|The heart','Dạ dày|The stomach']],
+    ['Để thận khỏe, mỗi ngày em nên làm gì?|What should you do every day to keep your kidneys healthy?','💧 Uống đủ nước|💧 Drink enough water',['Nhịn đi vệ sinh|Hold your wee','Uống nhiều nước ngọt|Drink lots of soda','Ăn thật mặn|Eat very salty food']],
+    ['Khi buồn đi vệ sinh, em nên làm gì?|What should you do when you need a wee?','🚻 Đi vệ sinh ngay, không nhịn|🚻 Go to the toilet, don\'t hold it',['Nhịn đến tối|Hold it until night','Uống ít nước đi|Drink less water','Cố chơi tiếp|Keep playing']]]),
+  // 6. Trái đất và bầu trời: mùa, thiên tai, ngày đêm
+  bank('Các mùa trong năm|The seasons', [
+    ['Mùa nào trời nóng nhất, em hay đi tắm biển?|Which is the hottest season, good for the beach?','☀️ Mùa hè|☀️ Summer',['❄️ Mùa đông|❄️ Winter','🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn']],
+    ['Mùa nào trời lạnh, em phải mặc áo ấm?|In which season is it cold, so you wear a warm coat?','❄️ Mùa đông|❄️ Winter',['☀️ Mùa hè|☀️ Summer','🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn']],
+    ['Mùa nào cây cối đâm chồi, có Tết?|In which season do trees bud and Tết come?','🌸 Mùa xuân|🌸 Spring',['🍂 Mùa thu|🍂 Autumn','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
+    ['Ở miền Nam nước ta có hai mùa nào?|Which two seasons does southern Vietnam have?','Mùa mưa và mùa khô|Rainy and dry seasons',['Mùa xuân và mùa đông|Spring and winter','Mùa tuyết và mùa hoa|Snow and flower seasons','Chỉ có mùa hè|Only summer']]]),
+  bank('Thiên tai và thời tiết|Weather and natural disasters', [
+    ['Có sấm sét, em nên làm gì?|There is thunder and lightning. What should you do?','🏠 Vào nhà, tránh xa cây cao|🏠 Go inside, keep away from tall trees',['Đứng dưới gốc cây to|Stand under a big tree','Ra đồng chơi|Play in the field','Tắm ở sông|Swim in the river']],
+    ['Khi có bão, cả nhà nên làm gì?|What should the family do in a storm?','Ở trong nhà chắc chắn, nghe tin thời tiết|Stay in a strong house and listen to the weather news',['Ra biển ngắm sóng|Go to watch the waves','Trèo lên mái nhà|Climb on the roof','Đi chơi xa|Go out on a trip']],
+    ['Nước lũ dâng cao, em không được làm gì?|Floodwater is rising. What must you NOT do?','Lội, bơi qua dòng nước lũ|Wade or swim through floodwater',['Báo người lớn|Tell an adult','Lên chỗ cao|Go somewhere high','Nghe lời người lớn|Listen to adults']],
+    ['Ban đêm, trên bầu trời em thấy gì?|What do you see in the sky at night?','🌙 Mặt Trăng và các vì sao|🌙 The Moon and stars',['☀️ Mặt Trời chói chang|☀️ The bright Sun','🌈 Cầu vồng|🌈 A rainbow','🐦 Đàn chim bay|🐦 Flocks of birds']]])
+];
+/* bài kéo – thả / sắp xếp lớp 2 */
+const SCI2_TASKS = [
+  () => sMatch('Nghề và nơi làm việc|Jobs and workplaces', 'Bé nối mỗi nghề với nơi làm việc nhé!|Match each job with where they work!',
+    [['👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor','🏥 Bệnh viện|🏥 Hospital'],['👩‍🏫 Cô giáo|👩‍🏫 Teacher','🏫 Trường học|🏫 School'],['👨‍🌾 Nông dân|👨‍🌾 Farmer','🌾 Cánh đồng|🌾 Field'],['👨‍🍳 Đầu bếp|👨‍🍳 Cook','🍽️ Nhà hàng|🍽️ Restaurant']]),
+  () => sGroup('Nơi sống|Where they live', 'Bé kéo con vật sống dưới nước, trên cạn vào đúng giỏ nhé!|Sort the water and land animals!',
+    [['Dưới nước|Water', WATER_A, '🌊'], ['Trên cạn|Land', LAND_A, '🌳']]),
+  () => sOrder('Các mùa ở miền Bắc|The seasons', 'Bé chạm theo thứ tự các mùa trong năm nhé: xuân, hạ, thu, đông.|Tap the seasons in order: spring, summer, autumn, winter.',
+    ['🌸 Xuân|🌸 Spring', '☀️ Hạ|☀️ Summer', '🍂 Thu|🍂 Autumn', '❄️ Đông|❄️ Winter'])
+];
+
+SCI[2].push(...SCI2);
 const SCI_TASKS = {
   mn: [
     labFloat, labMix,
@@ -718,7 +792,7 @@ const SCI_TASKS = {
       const nm={'👁️':'Mắt|Eyes','👂':'Tai|Ears','👃':'Mũi|Nose','👅':'Lưỡi|Tongue','✋':'Tay|Hand'}; t.names={}; t.pairs.forEach(([a,b])=>{ t.names[a]=T(nm[a]); t.names[b]=b; }); return t; }
   ],
   2: [
-    labMagnet, labMix,
+    labMix, ...SCI2_TASKS,
     () => sGroup('Đẻ trứng hay đẻ con?|Eggs or babies?', 'Bé kéo con vật đẻ trứng và con vật đẻ con vào đúng giỏ nhé!|Sort the animals that lay eggs and the ones that have babies!',
       [['Đẻ trứng|Lay eggs', EGG, '🥚'], ['Đẻ con|Have babies', LIVE, '🍼']]),
     () => sOrder('Cây lớn lên|How a plant grows', 'Bé chạm theo thứ tự cây lớn lên nhé: từ hạt tới cây lớn.|Tap in order how a plant grows: from seed to big tree.',

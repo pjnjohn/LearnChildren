@@ -1325,6 +1325,27 @@ test('content-viet-2: Tiếng Việt lớp 2 có đọc hiểu, chính tả âm 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-other-2: TN&XH, Tiếng Anh, Đạo đức lớp 2 đủ chủ đề chương trình, câu hợp lệ; việc lớp 2 không hỏi bé lớp 1', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const tops=(B)=>{ const per={}, bad=[]; for(const f of B) for(let i=0;i<120;i++){ const q=f(0), t=T(q.topic); per[t]=(per[t]||new Set()).add(plain(q.q));
+      const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(t+': '+plain(q.q)+' → '+q.a+' / '+o.join(',')); }
+    const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,5)}; };
+    const sci=tops(SCI[2]), eng=tops(ENG[2]); const tasks=SCI_TASKS[2].map(f=>{ const t=f(); const v=validTask(t); return (v==null||v===true) ? T(t.topic) : 'BAD:'+v; });
+    const engA=[]; for(const f of ENG[2]) for(let i=0;i<60;i++){ const q=f(0); if(q.a==='books') engA.push(q.a); }
+    return {sci, eng, tasks, engA:engA.length, dos1:LIFE_DOS_FOR(1).filter(d=>d[6]===2).length, dos2:LIFE_DOS_FOR(2).filter(d=>d[6]===2).length}; })()`);
+  for (const t of ['Nghề nghiệp của người thân', 'Phòng tránh ngộ độc ở nhà', 'Sự kiện ở trường', 'Mua bán hàng hóa', 'An toàn giao thông', 'Nơi sống của thực vật, động vật',
+    'Cơ quan vận động', 'Cơ quan hô hấp', 'Cơ quan bài tiết nước tiểu', 'Các mùa trong năm', 'Thiên tai và thời tiết'])
+    assert((r.sci.out[t] || 0) >= 3, `TN&XH 2 thiếu "${t}": ` + JSON.stringify(r.sci.out));
+  assert(!r.sci.out['Thời gian'], 'TN&XH 2 không còn bài Toán "Thời gian"');
+  for (const t of ['I can…', 'Where is it?', 'I like…', 'How are you?', 'Days of the week', 'Numbers', 'Quần áo', 'Phương tiện'])
+    assert((r.eng.out[t] || 0) >= 3, `Tiếng Anh 2 thiếu "${t}": ` + JSON.stringify(r.eng.out));
+  eq(r.sci.bad.length + r.eng.bad.length, 0, 'Câu lỗi: ' + [...r.sci.bad, ...r.eng.bad].join(' | '));
+  eq(r.engA, 0, 'Đáp án "books" cho hình một quyển sách');
+  assert(!r.tasks.some(t => t.startsWith('BAD')), 'Bài TN&XH 2 lỗi: ' + r.tasks.join(', '));
+  eq(r.dos1, 0, 'Lớp 1 không hỏi việc lớp 2'); assert(r.dos2 >= 14, 'Đạo đức lớp 2 cần ≥ 14 việc: ' + r.dos2);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('voice-lock: mỗi trò chỉ một giọng – đã phải dùng giọng máy thì các câu sau trong trò cũng giọng máy; vào trò mới mới thử lại giọng thu', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;

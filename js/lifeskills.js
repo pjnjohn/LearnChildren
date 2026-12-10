@@ -251,14 +251,34 @@ const startLife = (()=>{
     ['🍌',0,'Vứt vỏ chuối ra sàn nhà.','Throw a banana peel on the floor.','Người khác có thể bị trượt ngã đấy.','Someone could slip on it.'],
     ['👟',1,'Xếp giày dép gọn gàng.','Line up your shoes neatly.','Gọn gàng thì không ai bị vấp.','Then nobody trips.'],
     ['🛏️',1,'Tự gấp chăn khi ngủ dậy.','Fold your blanket when you wake up.','Bé thật giỏi và tự lập.','Great job helping out.'],
-    ['✏️',0,'Vẽ lên tường nhà.','Draw on the walls.','Bé vẽ lên giấy nhé.','Draw on paper instead.']
+    ['✏️',0,'Vẽ lên tường nhà.','Draw on the walls.','Bé vẽ lên giấy nhé.','Draw on paper instead.'],
+    // Đạo đức lớp 2 (phần tử thứ 7 = 2: chỉ hỏi bé từ lớp 2)
+    ['⏰',1,'Làm việc theo thời gian biểu, học xong mới chơi.','Follow your timetable: study first, then play.','Biết quý trọng thời gian, bé làm được nhiều việc.','Using your time well helps you get lots done.',2],
+    ['📺',0,'Xem hoạt hình mãi, quên cả làm bài.','Watch cartoons for hours and forget your homework.','Bé chia thời gian hợp lý: học, chơi, nghỉ nhé.','Share your time between study, play and rest.',2],
+    ['🙇',1,'Nhận lỗi và sửa lỗi khi làm sai.','Say sorry and put things right when you make a mistake.','Biết nhận lỗi, sửa lỗi là bé đáng khen.','Owning up and fixing mistakes is great.',2],
+    ['👉',0,'Đổ lỗi cho bạn khi mình làm sai.','Blame a friend for your own mistake.','Bé dũng cảm nhận lỗi của mình nhé.','Be brave and own up.',2],
+    ['📚',1,'Bọc sách vở, giữ đồ dùng học tập cẩn thận.','Cover your books and look after your school things.','Đồ dùng bền đẹp, dùng được lâu.','Your things stay nice for a long time.',2],
+    ['🧸',0,'Quăng ném đồ chơi, làm hỏng đồ trong nhà.','Throw toys around and break things at home.','Bé giữ gìn đồ đạc trong nhà nhé.','Take care of the things at home.',2],
+    ['💐',1,'Lễ phép, vâng lời thầy cô giáo.','Be polite and listen to your teachers.','Kính trọng thầy cô là trò ngoan.','Respecting teachers is what good pupils do.',2],
+    ['🙈',0,'Làm việc riêng khi cô đang giảng bài.','Play with other things while the teacher is talking.','Bé chú ý nghe cô giảng nhé.','Listen carefully to your teacher.',2],
+    ['🤝',1,'Giúp bạn khi bạn gặp khó khăn.','Help a friend who is having a hard time.','Yêu quý, giúp đỡ bạn bè thật đáng quý.','Caring for friends is wonderful.',2],
+    ['😤',1,'Khi tức giận, hít thở sâu rồi nói ra nhẹ nhàng.','When you are angry, breathe deeply, then talk calmly.','Bé biết kiểm soát cảm xúc rồi đấy.','You can handle your feelings.',2],
+    ['🧭',1,'Bị lạc thì đứng yên, nhờ chú bảo vệ hoặc cô bán hàng giúp.','If you get lost, stay put and ask a guard or shop assistant for help.','Biết tìm người giúp đỡ là rất giỏi.','Asking the right person for help is smart.',2],
+    ['🚗',0,'Đi theo người lạ khi được cho kẹo.','Go with a stranger who offers you sweets.','Không đi theo người lạ. Bé báo ngay cho người lớn nhé.','Never go with strangers. Tell a grown-up.',2],
+    ['🗣️',1,'Bị bạn bắt nạt thì kể với thầy cô, bố mẹ.','Tell a teacher or your parents if someone bullies you.','Người lớn sẽ giúp bé. Bé không phải chịu một mình.','Grown-ups will help. You are not alone.',2],
+    ['🌳',1,'Không bẻ cây, hái hoa ở công viên.','Don\'t break branches or pick flowers in the park.','Nơi công cộng là của mọi người, cùng giữ gìn nhé.','Public places belong to everyone.',2],
+    ['🚌',1,'Nhường ghế cho người già trên xe buýt.','Give your seat to an older person on the bus.','Bé thật lịch sự ở nơi công cộng.','Very polite in public places.',2],
+    ['🔊',0,'Nói to, chạy nhảy trong bệnh viện.','Shout and run in the hospital.','Bệnh viện cần yên tĩnh cho người ốm nghỉ ngơi.','Hospitals need quiet so sick people can rest.',2]
   ];
+  // việc có đánh dấu lớp (phần tử 7) chỉ hỏi bé từ lớp đó
+  const dosFor = lv => DOS.filter(d => !(d[6] > lv));
+  window.LIFE_DOS_FOR = dosFor;
 
   function lifeDoDont(area){
     let deck=[];
     quiz(area, {
       choiceClass:'choice wide life-yn',
-      pickTarget: () => { if(!deck.length) deck=shuffle(DOS.slice()); return deck.pop(); },
+      pickTarget: () => { if(!deck.length) deck=shuffle(dosFor(levelNum())); return deck.pop(); },
       key: t => t[2], label: t => tr(t[2], t[3]), emo: t => t[0],
       options: () => [1, 0],
       same: (o,t) => o===t[1],

@@ -6,7 +6,7 @@ const EN_PICS = [...ANIMALS, ...FRUITS, ...VEGGIES, ...FOODS, ...THINGS2, ...VEH
 const EN_COLORS = SCOLORS.map(c=>[c[0], c[2]]);
 const EN_BODY = [['👁️','eye'],['👃','nose'],['👂','ear'],['👄','mouth'],['✋','hand'],['🦶','foot'],['🦵','leg'],['🦷','tooth']];
 const EN_WEATHER = [['☀️','sunny'],['🌧️','rainy'],['❄️','snowy'],['☁️','cloudy'],['💨','windy']];
-const EN_SCHOOL = [['✏️','pencil'],['📏','ruler'],['📚','books'],['🎒','school bag'],['✂️','scissors'],['🖍️','crayon'],['📓','notebook']];
+const EN_SCHOOL = [['✏️','pencil'],['📏','ruler'],['📖','book'],['🎒','school bag'],['✂️','scissors'],['🖍️','crayon'],['📓','notebook']];
 const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -212,10 +212,34 @@ const letterQ = () => { const L=pick(LETTERS_EN), others=shuffle(LETTERS_EN.filt
   return {topic:'Chữ cái|Letters', q:`<span class="emo">${L[3]}</span> <b>${L[2]}</b><br>${tr('Từ này bắt đầu bằng chữ cái nào?','Which letter does it start with?')}`, a:L[0], opts:[L[0],...others], sayEn:L[2], ansEn:L[0]}; };
 const ENG1_X = [letterQ, letterQ, listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(EN_SCHOOL,'Đồ dùng học tập|School things'), classQ, classQ, patternQ, patternQ, patternQ, ...ENG_MN_X];
 
+/* TIẾNG ANH LỚP 2 (CT làm quen tiếng Anh lớp 1–2): số 1–20, ngày trong tuần, cảm xúc, quần áo, phương tiện, con vật,
+   hoạt động trong lớp, sân chơi; mẫu câu: I can…, Where is…? It's in/on/under…, I like…, Do you like…? */
+const EN_CAN = [['🏊','swim'],['🚴','ride a bike'],['💃','dance'],['🎤','sing'],['🏃','run'],['🧗','climb'],['⚽','play football'],['🎨','draw']];
+const canQ = () => { const [e,v]=pick(EN_CAN), others=shuffle(EN_CAN.filter(x=>x[1]!==v)).slice(0,2).map(x=>`I can ${x[1]}.`);
+  return {topic:'I can…|I can…', q:`<span class="emo">${e}</span><br>What can you do?`, a:`I can ${v}.`, opts:[`I can ${v}.`,...others], sayEn:'What can you do?'}; };
+const whereQ = () => { const [pe,pw]=pick([['🐱','cat'],['🐶','dog'],['⚽','ball'],['🧸','teddy bear']]), [,thing]=pick([['📦','box'],['🛏️','bed'],['🧺','basket'],['🚗','car']]),
+    prep=pick(['in','on','under']);
+  const A=`It's ${prep} the ${thing}.`, opts=['in','on','under'].map(p=>`It's ${p} the ${thing}.`);
+  const hint={in:tr('ở trong','inside'), on:tr('ở trên','on top of'), under:tr('ở dưới','under')}[prep];
+  return {topic:'Where is it?|Where is it?', q:`🔊 <b>Where is the ${pw}?</b><br><span class="emo">${pe}</span> ${tr(`(${hint} cái ${({box:'hộp',bed:'giường',basket:'giỏ',car:'xe'})[thing]})`, `(${hint} the ${thing})`)}`,
+    a:A, opts, sayEn:`Where is the ${pw}?`}; };
+const EN_LIKE = [['🍌','bananas'],['🍎','apples'],['🍦','ice cream'],['🥛','milk'],['🍕','pizza'],['🍪','cookies'],['🍇','grapes'],['🍰','cake']];
+const likeQ = () => { const [e,w]=pick(EN_LIKE), k=rnd(2);
+  if(k===0){ const others=shuffle(EN_LIKE.filter(x=>x[1]!==w)).slice(0,2).map(x=>`I like ${x[1]}.`);
+    return {topic:'I like…|I like…', q:`<span class="emo">${e}</span> 😋<br>What do you like?`, a:`I like ${w}.`, opts:[`I like ${w}.`,...others], sayEn:'What do you like?'}; }
+  return {topic:'Do you like…?|Do you like…?', q:`<span class="emo">${e}</span> 😋<br>🔊 <b>Do you like ${w}?</b>`, a:'Yes, I do.', opts:['Yes, I do.','Yes, it is.','I am six.'], sayEn:`Do you like ${w}?`}; };
+const EN_FEEL2 = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','tired'],['😨','scared'],['🤒','ill'],['😋','hungry'],['🥶','cold']];
+const feelQ = () => { const [e,w]=pick(EN_FEEL2), others=shuffle(EN_FEEL2.filter(x=>x[1]!==w)).slice(0,2).map(x=>`I'm ${x[1]}.`);
+  return {topic:'How are you?|How are you?', q:`<span class="emo">${e}</span><br>How are you?`, a:`I'm ${w}.`, opts:[`I'm ${w}.`,...others], sayEn:'How are you?'}; };
+const dayListen = () => { const i=rnd(7), others=shuffle(DAYS.filter((_,j)=>j!==i)).slice(0,3);
+  return {topic:'Days of the week|Days of the week', q:`🔊 <b>${DAYS[i]}</b><br>${tr('Bé nghe và chọn đúng ngày nhé','Listen and choose the day')}`, a:DAYS[i], opts:[DAYS[i],...others], sayEn:DAYS[i]}; };
+const ENG2_X = [countEn(20), numWord, dayListen, dayAfter, canQ, canQ, whereQ, whereQ, likeQ, likeQ, feelQ,
+  listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(VEHICLES,'Phương tiện|Transport'), listenPick(ANIMALS,'Con vật|Animals'), classQ, patternQ, letterQ];
+
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
-  2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), numWord],
+  2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), ...ENG2_X],
   3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord],
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning],
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning],
