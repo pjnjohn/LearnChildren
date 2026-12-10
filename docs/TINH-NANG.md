@@ -1,0 +1,202 @@
+# Bé Học Vui — tổng hợp tính năng (cập nhật 2026-12-10)
+
+Tài liệu để chủ dự án nắm từng tính năng: **hiện có gì**, **đang ở mức nào**, và **hướng làm sâu** để bé học nhiều hơn.
+Số liệu được đếm từ chính dữ liệu trong app. Phần đánh dấu *(bước 2)* có trên nhánh `feat/kieu-cau`, chưa phát hành.
+
+---
+
+## A. Các hệ thống dùng chung (ảnh hưởng mọi trò)
+
+| Hệ thống | Hiện có | Hướng làm sâu |
+|---|---|---|
+| **Lượt chơi** | Mỗi lượt ngắn: mầm non 5 câu, lớp 1–2 6 câu, lớp 3+ 8 câu. Có con đường 🐻 → 🎁 cho thấy còn mấy câu. | Lượt "thử thách" cuối tuần dài hơn, thưởng gấp đôi. |
+| **Rương & sticker** | Hết lượt thì mở rương. 3 lượt = 1 sticker, tối đa 3 sticker/ngày. Sổ sticker có khoảng 118 sticker và nhiều nền trang để dán. | Sticker theo bộ sưu tập (đủ bộ "Dưới biển" thì mở nền trang mới); sticker hiếm, động. |
+| **Câu bí ẩn ⭐** | Mỗi lượt có 1 câu bí ẩn, đúng ngay lần đầu được thêm 1 sao. | Câu bí ẩn mở "hộp bất ngờ" (con vật nhảy ra, hiệu ứng). |
+| **Chống lặp** | Không lặp câu sát nhau, không lặp chủ đề liên tiếp. Câu sai sẽ được hỏi lại sau 2 câu. | Ôn cách quãng: câu sai hôm qua được hỏi lại hôm nay. |
+| **Độ khó tự điều chỉnh** | Đúng liên tiếp thì khó dần; sai 2 lần thì dễ lại. | Hiện cho bố mẹ thấy bé đang ở mức nào trong từng chủ đề. |
+| **Gợi ý khi lưỡng lự** | Đọc xong câu mà 8 giây bé không chạm thì linh vật nhắc và khung đáp án nháy (tối đa 2 lần). | Gợi ý bậc 2: làm mờ 1 đáp án sai. |
+| **Chạm để qua nhanh** | Trả lời đúng rồi, chạm màn hình là sang câu tiếp ngay. | — |
+| **Kiểu câu mới** *(bước 2)* | Trộn trong lượt: kéo vào ô trống / vào giỏ, ghép cặp, xếp thứ tự, tìm trong cảnh động, phân nhóm. Mỗi lượt có ít nhất 2 kiểu, không có 3 câu liền cùng kiểu. | Thêm kiểu: vẽ nối, nghe – chọn, đố hình bóng, mini-game tính giờ. |
+| **Giọng đọc** | Giọng thu sẵn HoaiMy (nữ) / NamMinh (nam), mỗi giọng khoảng 9.200 câu. Thiếu file thì đọc bằng giọng máy. Bố mẹ thu giọng và chụp ảnh thật cho từng mục. | Ghép mảnh câu (khung câu + từ) để không phải thu từng câu (đã bàn, chờ duyệt). |
+| **Tự tải giọng** (bản 38) | Mở app thì tải ngầm file giọng còn thiếu; file chậm quá 1,2 giây thì đọc giọng máy ngay. | — |
+| **Nhiều bé** | Mỗi bé có hồ sơ riêng: sao, sticker, rương, tiến độ, lớp, cách gọi ("con", tên bé). | Ảnh đại diện riêng; bảng thành tích so với chính mình tuần trước. |
+| **Gợi ý hôm nay** | Màn hình chính gợi ý trò trong ngày, đánh dấu trò đã chơi. | "Nhiệm vụ hôm nay" 3 việc, xong cả 3 thì được rương đặc biệt. |
+| **Linh vật** | Gấu 🐻 nhắc, chỉ tay, phản ứng khi đúng/sai. | Linh vật lớn lên / đổi trang phục theo số ngày học. |
+| **Ngôn ngữ, giao diện** | Song ngữ Việt/Anh; chạy offline (PWA) trên iPad Safari; chủ đề sáng/tối. | — |
+
+---
+
+## B. Nhóm "Học"
+
+### 1. ➗ Toán theo lớp (lớp 1 → 12)
+- **Nội dung:** bám chương trình GDPT 2018, mỗi lớp 4–6 dạng bài:
+  - Lớp 1: cộng/trừ trong 10, cộng không nhớ trong 100, so sánh số.
+  - Lớp 2: cộng/trừ có nhớ trong 100, bảng nhân 2, bảng chia 5, toán lời văn.
+  - Lớp 3: bảng nhân/chia 2–9, nhân với số có 1 chữ số, cộng trong 1000, chu vi hình chữ nhật.
+  - Lớp 4: nhân 2 chữ số, chia 1 chữ số, phân số cùng mẫu, trung bình cộng.
+  - Lớp 5: số thập phân, tỉ số phần trăm, diện tích tam giác/hình thang.
+  - Lớp 6–12: số nguyên, luỹ thừa, phương trình, Pythagore, lượng giác, đạo hàm, tích phân, xác suất…
+- **Kiểu câu mới** *(bước 2)*, lớp 1–5:
+  - kéo số vào ô trống (`3 + ☐ = 5`);
+  - ghép phép tính với kết quả;
+  - xếp số / phân số / số thập phân từ bé đến lớn;
+  - chạm bóng có số lớn hơn N;
+  - phân nhóm chẵn/lẻ, chia hết cho 3.
+- **Hướng làm sâu:**
+  - Toán trực quan cho lớp 1–2: que tính, khối chục – đơn vị kéo thả.
+  - Toán lời văn có hình minh hoạ.
+  - Đồng hồ đếm ngược "tính nhẩm nhanh" cho bé lớn.
+  - Bảng cửu chương dạng bài hát.
+
+### 2. 📖 Tiếng Việt (lớp 1 → 12)
+- **Nội dung:**
+  - Lớp 1: chính tả c/k, g/gh, ng/ngh, dấu thanh, đếm tiếng, tập đọc.
+  - Lớp 2–3: từ chỉ sự vật/hoạt động/đặc điểm, kiểu câu, dấu câu, trái nghĩa, so sánh.
+  - Lớp 4–5: từ loại, thành ngữ – tục ngữ, nhân hoá, chủ ngữ – vị ngữ, đồng nghĩa, quan hệ từ, câu ghép.
+  - Lớp 6–12: tác giả – tác phẩm, tu từ, Hán Việt, thể thơ…
+- **Kiểu câu mới** *(bước 2)*:
+  - kéo c/k vào ô trống của từ có hình;
+  - nối hình với từ;
+  - phân nhóm theo thanh, từ loại, láy/ghép;
+  - xếp tiếng thành câu;
+  - nối từ trái nghĩa / đồng nghĩa, nối tục ngữ với ý nghĩa.
+- **Hướng làm sâu:**
+  - Ghép vần (b + a = ba) có giọng đọc từng âm cho lớp 1.
+  - Bé đọc to, app ghi âm cho bố mẹ nghe lại.
+  - Truyện ngắn theo lớp kèm câu hỏi đọc hiểu.
+
+### 3. 🌍 Tiếng Anh (mầm non → lớp 12)
+- **Nội dung:**
+  - Mầm non – lớp 2: nghe và chọn hình, màu, số, con vật, trái cây, cơ thể, thời tiết, đồ dùng học tập.
+  - Lớp 3–5: a/an, số nhiều, động từ "to be", thứ, tháng, giờ, giới từ, hiện tại đơn/tiếp diễn, quá khứ đơn, so sánh.
+  - Lớp 6–12: hoàn thành, bị động, câu điều kiện, mệnh đề quan hệ, word form…
+  - Đọc bằng giọng tiếng Anh.
+- **Kiểu câu mới** *(bước 2)*:
+  - nghe một từ rồi chạm con vật đang chạy;
+  - phân nhóm con vật / trái cây;
+  - nối hình với từ;
+  - ghép chữ cái thành từ;
+  - phân nhóm a/an, much/many, động từ có quy tắc / bất quy tắc;
+  - xếp thứ, tháng, câu.
+  - Chạm thẻ thì nghe đọc tiếng Anh.
+- **Hướng làm sâu:**
+  - Bài hát / phonics (A is for apple) có hoạt hình.
+  - Hội thoại ngắn nhập vai (chào hỏi, mua hàng).
+  - Bé nói từ tiếng Anh, app nhận giọng (nếu Safari hỗ trợ).
+
+### 4. 🔬 Khoa học (mầm non → lớp 12)
+- **Nội dung:**
+  - Mầm non: con vật quanh em, giác quan, thời tiết, thói quen tốt.
+  - Lớp 1–5: động vật, thực vật, cơ thể, an toàn giao thông, Trái Đất – bầu trời, dinh dưỡng, nước, không khí, điện, năng lượng, sinh sản.
+  - Lớp 6–12: vật lý, hoá, sinh.
+- **Kiểu câu mới** *(bước 2)*:
+  - phân nhóm dưới nước / trên cạn, ăn cỏ / ăn thịt, đẻ trứng / đẻ con, nhóm chất, vật dẫn điện;
+  - tìm con vật biết bay;
+  - nối giác quan, nối cơ quan với chức năng;
+  - xếp cây lớn lên, một ngày, chuyển thể của nước, vòng đời bướm.
+- **Hướng làm sâu:**
+  - Thí nghiệm ảo (pha màu, nổi – chìm, nam châm).
+  - Vòng đời có hoạt hình.
+  - "Hôm nay thời tiết thế nào?" liên kết với thời tiết thật.
+
+### 5. 🧼 Kỹ năng sống
+- **Nội dung:** 4 phần, mỗi lượt 6 câu:
+  - Thứ tự (đánh răng, rửa tay…);
+  - Cảm xúc;
+  - Nên hay không nên;
+  - An toàn.
+- **Hướng làm sâu:**
+  - Truyện tình huống có lựa chọn (bé chọn cách xử lý, xem kết quả).
+  - Lịch thói quen hằng ngày, bố mẹ đánh dấu, bé được sao.
+
+### 6. 🕐 Đồng hồ & tiền
+- **Nội dung:** 4 phần:
+  - Xem giờ;
+  - Chỉnh kim đồng hồ;
+  - Nhận biết tiền Việt Nam;
+  - Đi chợ (trả đúng tiền).
+- **Hướng làm sâu:**
+  - Cửa hàng nhập vai có giỏ hàng, thối tiền.
+  - Đồng hồ gắn với lịch sinh hoạt của bé ("7 giờ: đi học").
+
+### 7. 🔢 Đếm số (mầm non)
+- **Nội dung:** đếm đồ vật (chạm từng cái để đếm, có số hiện lên), tới 5 rồi tới 10.
+- **Kiểu câu mới** *(bước 2)*: bỏ đủ N quả vào giỏ; tìm tất cả một loại đồ vật đang bơi/bay.
+- **Hướng làm sâu:** đếm theo nhạc; so sánh nhiều – ít bằng cân thăng bằng; số 11–20.
+
+### 8. 🔤 Chữ cái
+- **Nội dung:** 29 chữ cái tiếng Việt (bảng chữ tiếng Anh khi chọn tiếng Anh). Có 2 phần:
+  - Học chữ: thẻ chữ kèm hình và từ;
+  - Tìm chữ: nghe rồi chọn.
+- **Kiểu câu mới** *(bước 2)*: nối chữ hoa với chữ thường; chạm tất cả bóng có chữ X.
+- **Hướng làm sâu:** bài hát bảng chữ cái; chữ cái "sống" (chữ B thành con bò…); ghép vần.
+
+### 9. 🦁 Nhận biết
+- **Nội dung:** 6 nhóm:
+  - con vật (32);
+  - trái cây (15);
+  - rau củ (15);
+  - đồ ăn (24);
+  - đồ vật (27);
+  - xe cộ (16).
+  - Có tiếng kêu con vật, ảnh và giọng bố mẹ thu.
+- **Hướng làm sâu:**
+  - Thêm nhóm nghề nghiệp, đồ trong nhà, nhạc cụ.
+  - "Con gì kêu thế?" nghe tiếng rồi đoán.
+  - Ảnh thật thay cho emoji.
+
+### 10. ✍️ Tập tô
+- **Nội dung:** tô số và tô chữ theo nét, 3 chữ = 1 lượt.
+- **Hướng làm sâu:** chấm điểm độ khéo (sao 1–3); tô từ ngắn; tô theo thứ tự nét có mũi tên động.
+
+---
+
+## C. Nhóm "Sáng tạo"
+
+| Trò | Hiện có | Hướng làm sâu |
+|---|---|---|
+| 🎨 **Phòng vẽ** | 308 tranh tô màu, 18 chủ đề (công chúa, khủng long, dưới biển, xe cộ, Tết, Trung thu, Giáng sinh…), trang trắng vẽ tự do, lưu tranh. | Bút lấp lánh, sticker dán vào tranh, "triển lãm" tranh của bé. |
+| 🖍️ **Tô theo số** | Tô từng vùng theo số, có giọng hướng dẫn. | Tranh nhiều cấp; tô xong thì tranh chuyển động. |
+| 🔗 **Nối điểm** | 12 hình, nối theo số từ 1. | Nối theo chữ cái, theo số đếm 2-4-6; thêm hình. |
+| 🎹 **Âm nhạc** | 4 phần: nghe nhạc (11 nhóm: dân ca, thiếu nhi, ru ngủ, cổ điển, lễ hội…), đàn piano, trống, phím tiếng kêu con vật. | Đàn theo bài (phím sáng dẫn đường), thu âm bé hát, hẹn giờ tắt nhạc. |
+| 🧚 **Truyện cổ tích** | 36 truyện (Việt Nam, thế giới, công chúa), đọc từng trang; hết truyện có câu hỏi và rương. | Bé chọn hướng đi của truyện; truyện có hoạt hình; "truyện của bé" có tên bé. |
+| 🌙 **Giờ đi ngủ** | Truyện chế độ êm, không nhạc nền. | Nhạc ru, đèn ngủ, hẹn giờ tắt màn hình. |
+
+---
+
+## D. Nhóm "Trò chơi"
+
+| Trò | Hiện có | Hướng làm sâu |
+|---|---|---|
+| 🃏 **Lật thẻ** | *(bước 2)* Bé chọn 2, 3, 4, 6 hoặc 8 cặp, giữ đúng số đã chọn; lưới tự vừa màn hình. Mỗi bàn = 1 lượt. | Thẻ chữ – hình, thẻ tiếng Anh – hình; chế độ 2 người chơi. |
+| 🧺 **Phân loại** | Kéo đồ vật vào đúng giỏ. Mỗi bàn = 1 lượt. | Phân loại theo màu, theo kích cỡ, theo chất liệu. |
+| 🧩 **Ghép hình** | Ghép tranh từ mảnh. Tự tăng: 4 mảnh (2×2), sau 3 bàn lên 6 mảnh, sau 7 bàn lên 9 mảnh. Mỗi lần mở trò lại bắt đầu từ 4 mảnh. | Bé chọn số mảnh (giống Lật thẻ); ghép ảnh thật của gia đình. |
+| 🔷 **Màu & hình** | Học màu, học hình khối, đố bé. | Ghép hình khối thành con vật / ngôi nhà. |
+| ⚖️ **To nhỏ, nhiều ít** | So sánh kích cỡ và số lượng. | Cân thăng bằng, xếp theo chiều cao. |
+
+---
+
+## E. Trang bố mẹ
+
+- 📊 Báo cáo tuần của từng bé; 🧠 bé đã học được gì (theo chủ đề).
+- ⏱️ Giới hạn giờ chơi mỗi ngày.
+- 🎮 Chọn trò hiện cho bé.
+- 🗣️ Giọng đọc: chọn giọng, tốc độ, cao độ, tải offline, tiến độ tải.
+- 📷 Thu giọng và chụp ảnh thật của bố mẹ cho từng mục.
+- 💾 Sao lưu và chuyển máy.
+- 💬 Góp ý / báo lỗi (Google Form, GitHub).
+- 🧹 Làm lại từ đầu.
+- **Thống kê ẩn danh** (GoatCounter): mở app, mở trò, phiên bản, loại máy, lỗi. Đã sửa ở bản 38.
+- **Hướng làm sâu:**
+  - Báo cáo "điểm yếu" (chủ đề bé hay sai) kèm nút "luyện thêm chủ đề này".
+  - Bố mẹ đặt mục tiêu tuần.
+
+---
+
+## F. Gợi ý thứ tự làm sâu (để bé học nhiều hơn)
+
+1. **Nhiệm vụ hôm nay + chuỗi ngày học:** ngày nào cũng có lý do quay lại (3 việc nhỏ, giữ "lửa" chuỗi ngày).
+2. **Bộ sưu tập sticker theo bộ, có trang thưởng:** mục tiêu dài hạn rõ ràng, thay cho việc chỉ có thêm sticker lẻ.
+3. **Ôn cách quãng theo chủ đề bé hay sai:** học hiệu quả hơn, và bố mẹ thấy được tiến bộ.
+4. **Nội dung có hoạt hình / tương tác sâu cho mầm non – lớp 2:** ghép vần, que tính, thí nghiệm ảo.
+5. **Giọng ghép mảnh** (bước 4): thêm nội dung mà không cần thu thêm hàng nghìn câu.
