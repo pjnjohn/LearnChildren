@@ -485,8 +485,6 @@ function quiz(area, o){
   const RL=o.roundLen||roundLen();
   const hk=currentGame||'_', g0=QHIST[hk]||(QHIST[hk]={keys:[], topics:[]});
   const h={keys:g0.keys, topics:g0.topics, seen:new Set(), seenT:new Set()};
-  const remember=t=>{ h.keys.push(o.key(t)); if(h.keys.length>12) h.keys.shift();
-    if(o.group){ h.topics.push(o.group(t)); if(h.topics.length>4) h.topics.shift(); } };
   const prompt=el('div','prompt'), choices=el('div','choices'), rep=el('button','repeat','🔊');
   /* con đường tiến độ: mỗi câu xong linh vật tiến một bước, cuối đường là rương */
   const trail=el('div','trail'), steps=[];
@@ -505,59 +503,94 @@ function quiz(area, o){
   function endRound(){
     Reward.showChest(area, {again(){ done=0; mysAt=pickMys(); drawTrail(); round(); }, home: goHome});
   }
+  /* kiểu câu trong lượt: 'choice' (4 nút) hoặc các hàm sinh bài o.tasks[i] (js/formats.js) */
+  const tasks=o.tasks||[], keyOf=t=>isTask(t)?t.key:o.key(t), fmtOf=t=>isTask(t)?t.fmt:'choice';
+  const genFmt=tasks.map(g=>{ try{ return g(0).fmt; }catch(e){ return '?'; } });
+  const taskO=tasks.map(g=>({pickTarget:g, key:t=>t.key}));
+  let kinds=[], rk=[];   // kinds: các kiểu gần nhất (nối qua các lượt), rk: các kiểu trong lượt này
+  const kindF=k=>k==='choice'?'choice':genFmt[k];
+  const breaks=f=>{ const n=kinds.length; return (n>=2 && kinds[n-1]===f && kinds[n-2]===f) || (done===RL-1 && rk.length && new Set(rk).size===1 && rk[0]===f); };
+  function pickKind(){
+    if(!tasks.length) return 'choice';
+    const all=['choice', ...tasks.map((_,i)=>i)], ok=all.filter(k=>!breaks(kindF(k)));
+    return pick(ok.length ? ok : all);
+  }
   function round(){
     busy=false;
+    if(done===0) rk=[];
     retry.forEach(r=>r.wait--);
-    const target=smartPick(o, lvl, h, retry);
-    remember(target); miss=0; area.__target=target;
+    let target=null;
+    const last=h.keys[h.keys.length-1];
+    if(retry.length && retry[0].wait<=0 && keyOf(retry[0].t)!==last && !breaks(fmtOf(retry[0].t))) target=retry.shift().t;
+    if(!target){ const k=pickKind(); target = k==='choice' ? smartPick(o, lvl, h, []) : smartPick(taskO[k], lvl, h, []); }
+    const isT=isTask(target), fmt=fmtOf(target);
+    kinds.push(fmt); if(kinds.length>2) kinds.shift(); rk.push(fmt);
+    h.keys.push(keyOf(target)); if(h.keys.length>12) h.keys.shift();
+    if(!isT && o.group){ h.topics.push(o.group(target)); if(h.topics.length>4) h.topics.shift(); }
+    miss=0; area.__target=target;
     const myq=++qid, isMys=done===mysAt; shownAt=Date.now();
-    const opts=o.options(target, lvl);
-    prompt.innerHTML=''; o.renderPrompt(prompt, target);
+    const askText=()=>isT ? target.ask : o.askText(target);
+    const label=()=>isT ? (target.label||target.topic||fmt) : (o.label?o.label(target):null);
+    prompt.innerHTML='';
+    if(isT){ if(target.topic) prompt.appendChild(el('div','mtopic',target.topic)); if(target.show) prompt.appendChild(el('div','mq',target.show)); }
+    else o.renderPrompt(prompt, target);
     prompt.classList.remove('mystery','reveal');
     if(isMys){ void prompt.offsetWidth; prompt.classList.add('mystery','reveal'); prompt.appendChild(el('span','mysbadge','⭐')); }
-    choices.innerHTML='';
-    opts.forEach((it,i)=>{
+    choices.innerHTML=''; choices.className='choices'+(isT?' fbox f-'+fmt:''); delete choices.__auto;
+    /* đúng: dùng chung cho câu chọn và bài kiểu mới */
+    function onRight(b){
+      busy=true; right++; if(!miss) lvl++; if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
+      track(true, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
+      if(!isT && o.onRight) o.onRight(prompt, target, b);
+      if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); }, 450); }
+      done++; drawTrail();
+      // sang câu tiếp: tự động sau lời khen, hoặc bé chạm vào màn hình để qua nhanh
+      const tRight=Date.now(); let gone=false;
+      const go=()=>{ if(gone || myq!==qid) return; gone=true; area.removeEventListener('click', skip, true); if(alive()) (done>=RL ? endRound : round)(); };
+      const skip=e=>{
+        if(!alive()){ area.removeEventListener('click', skip, true); return; }
+        if(Date.now()-tRight<400) return;
+        e.stopPropagation(); e.preventDefault();   // cú chạm này chỉ để qua câu, không được lọt vào nút của câu cũ
+        stopSpeech(); go(); };
+      area.addEventListener('click', skip, true);
+      afterSay(isT ? [praise(), ...(target.rightSay?[].concat(target.rightSay):[])] : o.rightText(target), ()=>later(go, 600));
+    }
+    /* sai: dùng chung */
+    function onWrong(b, text){
+      if(b){ b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 600); }
+      sfx.bad(); Mascot.oops();
+      // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
+      if(++miss===2) lvl=Math.max(0, lvl-2);
+      if(miss===1 && !retry.some(r=>keyOf(r.t)===keyOf(target))) retry.push({t:target, wait:2});
+      track(false, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
+      say(text);
+    }
+    const ready=()=>!busy && myq===qid && alive() && Date.now()-shownAt>=350;
+    if(isT){
+      const api={
+        solve(){ if(ready()) onRight(null); },
+        miss(){ if(ready()) onWrong(null, target.wrongSay || tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); },
+        say:(x,lang)=>say(x,lang)
+      };
+      FORMATS[fmt](choices, target, api);
+    } else o.options(target, lvl).forEach((it,i)=>{
       const b=el('button', o.choiceClass||'choice', o.renderChoice(it, target)); b.__ok=o.same(it,target);
       b.style.animationDelay=(i*0.09)+'s';
       later(()=>sfx.pop(), 120+i*90);
       b.onclick=()=>{
-        if(busy || Date.now()-shownAt<350) return;   // chạm vội (chạm đúp từ màn trước) lúc câu vừa hiện: bỏ qua
-        if(o.same(it,target)){
-          busy=true; right++; if(!miss) lvl++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
-          track(true, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
-          if(o.onRight) o.onRight(prompt, target, b);
-          if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); }, 450); }
-          done++; drawTrail();
-          // sang câu tiếp: tự động sau lời khen, hoặc bé chạm vào màn hình để qua nhanh
-          const tRight=Date.now(); let gone=false;
-          const go=()=>{ if(gone || myq!==qid) return; gone=true; area.removeEventListener('click', skip, true); if(alive()) (done>=RL ? endRound : round)(); };
-          const skip=e=>{
-            if(!alive()){ area.removeEventListener('click', skip, true); return; }
-            if(Date.now()-tRight<400) return;
-            e.stopPropagation(); e.preventDefault();   // cú chạm này chỉ để qua câu, không được lọt vào nút của câu cũ
-            stopSpeech(); go(); };
-          area.addEventListener('click', skip, true);
-          afterSay(o.rightText(target), ()=>later(go, 600));
-        } else {
-          b.classList.add('wrong'); sfx.bad(); Mascot.oops();
-          // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
-          if(++miss===2) lvl=Math.max(0, lvl-2);
-          if(miss===1 && !retry.some(r=>o.key(r.t)===o.key(target))) retry.push({t:target, wait:2});
-          track(false, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
-          say(o.wrongText(it, target));
-          setTimeout(()=>b.classList.remove('wrong'), 600);
-        }
+        if(!ready()) return;   // chạm vội (chạm đúp từ màn trước) lúc câu vừa hiện: bỏ qua
+        if(o.same(it,target)) onRight(b); else onWrong(b, o.wrongText(it, target));
       };
       choices.appendChild(b);
     });
-    rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(o.askText(target)); };
+    rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(askText()); };
     // gợi ý khi bé lưỡng lự: đọc xong câu hỏi mà 8 giây không chạm → linh vật nhắc, khung đáp án nháy (không chỉ đáp án)
     let hints=0;
-    later(()=>{ Promise.resolve(say(o.askText(target))).catch(()=>{}).then(()=>{ if(myq===qid && alive()){ lastTouch=Date.now(); later(checkIdle, 8000); } }); }, 450);
+    later(()=>{ Promise.resolve(say(askText())).catch(()=>{}).then(()=>{ if(myq===qid && alive()){ lastTouch=Date.now(); later(checkIdle, 8000); } }); }, 450);
     const checkIdle=()=>{
       if(myq!==qid || busy) return;
       const idle=Date.now()-lastTouch; if(idle<8000) return later(checkIdle, 8000-idle);
-      hints++; Mascot.point(choices); choices.classList.add('hintpulse'); say(o.askText(target));
+      hints++; Mascot.point(choices); choices.classList.add('hintpulse'); say(askText());
       later(()=>choices.classList.remove('hintpulse'), 3000);
       if(hints<2){ lastTouch=Date.now(); later(checkIdle, 8000); }
     };

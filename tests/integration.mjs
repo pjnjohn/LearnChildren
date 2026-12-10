@@ -365,6 +365,46 @@ test('rewards: truyện chạm đúp chỉ 1 rương, xoay máy không mất rư
   assert(lens.length >= 3, `Thiếu bộ đếm lượt: ${lens}`); assert(lens.every(x => x === 6), `Đồng hồ & kỹ năng phải 6 câu một lượt: ${lens}`);
 });
 
+/* giải câu hiện tại (câu chọn hoặc bài kiểu mới), chờ sang câu mới / rương. Trả về kiểu câu vừa giải. */
+const PLAY_ONE = `window.__playOne = async (area)=>{ const w=ms=>new Promise(r=>setTimeout(r,ms));
+  if(document.querySelector('#stage .chestwrap')){ document.querySelector('#stage .chestwrap .chest').click(); await w(300);
+    [...document.querySelectorAll('#stage .chestwrap .btn')].find(b=>/🔁/.test(b.textContent)).click(); await w(500); }
+  await w(450); const tg=area.__target, kind=(tg&&tg.fmt)||'choice', box=area.querySelector('.choices');
+  if(kind!=='choice'){ await box.__auto(); } else { const b=[...area.querySelectorAll('.choice')].find(x=>x.__ok); b.click(); }
+  const t0=Date.now(); while(Date.now()-t0<15000){ await w(150); if(document.querySelector('#stage .chestwrap') || area.__target!==tg) return kind; } return 'stuck:'+kind; };`;
+const FAKE_FMT = `FORMATS.__t=(box,task,api)=>{ const ok=el('button','ft-ok','✔'), bad=el('button','ft-bad','✘'); ok.onclick=()=>api.solve(); bad.onclick=()=>api.miss(); box.append(ok,bad);
+    box.__auto=async()=>{ await new Promise(r=>setTimeout(r,400)); ok.click(); }; };
+  window.__mkQuiz=(tasks)=>{ const st=$('#stage'); session++; st.innerHTML=''; const area=el('div','area'); st.appendChild(area);
+    quiz(area,{pickTarget:()=>({n:randInt(1,9)}), key:t=>t.n, options:t=>shuffle([t.n,t.n+10,t.n+20]), same:(x,t)=>x===t.n, renderChoice:String,
+      renderPrompt:(b,t)=>b.append(String(t.n)), askText:()=>'thử', rightText:()=>'đúng', wrongText:()=>'sai', tasks}); return area; };`;
+
+test('formats: lượt trộn kiểu câu, không 3 câu liền cùng kiểu, bài tính 1 sao, sai 2 lần thì hỏi lại', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`openGame('count')`); await sleep(600); await ev(PLAY_ONE); await ev(FAKE_FMT);
+  const r = await ev(`(async()=>{ const area=__mkQuiz([()=>({fmt:'__t', key:'t'+rnd(50), ask:'thử'})]); await new Promise(r=>setTimeout(r,600));
+    const s0=stars, seq=[]; for(let i=0;i<20;i++) seq.push(await __playOne(area)); return {seq, stars:stars-s0}; })()`);
+  assert(!r.seq.some(k => k.startsWith('stuck')), 'Bị kẹt: ' + r.seq.join(','));
+  for (let i = 2; i < r.seq.length; i++) assert(!(r.seq[i] === r.seq[i - 1] && r.seq[i] === r.seq[i - 2]), `3 câu liền cùng kiểu: ${r.seq.join(',')}`);
+  for (let k = 0; k < 4; k++) eq(new Set(r.seq.slice(k * 5, k * 5 + 5)).size, 2, `Lượt ${k + 1} phải có 2 kiểu: ${r.seq.join(',')}`);
+  assert(r.stars >= 20 && r.stars <= 24, `Mỗi câu 1 sao (+ câu bí ẩn): ${r.stars}`);
+  // bài kiểu mới: sai 2 lần thì vẫn ở bài đó, ghi 2 lần sai; đúng thì con đường +1
+  const m = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=__mkQuiz([()=>({fmt:'__t', key:'t'+rnd(50), ask:'thử'})]);
+    for(let k=0;k<12 && !area.querySelector('.ft-bad');k++){ await w(500); await __playOne(area); }
+    if(document.querySelector('#stage .chestwrap')) await __playOne(area); await w(500);
+    const tg=area.__target, wr0=(stats.games.count||{}).wrong||0, d0=document.querySelectorAll('.trail .step.done').length;
+    area.querySelector('.ft-bad').click(); await w(200); area.querySelector('.ft-bad').click(); await w(200);
+    const out={same:area.__target===tg, wrong:((stats.games.count||{}).wrong||0)-wr0};
+    area.querySelector('.ft-ok').click(); await w(300); out.step=document.querySelectorAll('.trail .step.done').length-d0;
+    area.querySelector('.ft-ok') && area.querySelector('.ft-ok').click(); await w(300); out.step2=document.querySelectorAll('.trail .step.done').length-d0; return out; })()`);
+  assert(m.same, 'Sai thì vẫn ở bài đó'); eq(m.wrong, 2, 'Ghi 2 lần sai'); eq(m.step, 1, 'Giải đúng: con đường +1'); eq(m.step2, 1, 'Giải lại lần nữa không được tính thêm');
+  // đổi tab giữa lúc bài kiểu mới đang hiện → solve cũ không gây lỗi / rương ma
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=__mkQuiz([()=>({fmt:'__t', key:'t'+rnd(50), ask:'thử'})]);
+    for(let k=0;k<12 && !area.querySelector('.ft-ok');k++){ await w(500); await __playOne(area); } const ok=area.querySelector('.ft-ok');
+    openGame('letters'); await w(500); ok.click(); await w(1500); return {chest:!!document.querySelector('#stage .chestwrap')}; })()`);
+  assert(!g.chest, 'Không được có rương ma');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
