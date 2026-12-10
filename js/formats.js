@@ -316,7 +316,7 @@ FORMATS.lab = function(box, t, api){
           setTimeout(()=>{ cup.classList.add('mixed'); sfx.sparkle && sfx.sparkle(); }, 1100);
           setTimeout(()=>wrap.classList.remove('stirring'), 2200);
           api.say(tr(`${labName(t.a)} pha ${labName(t.b)} ra màu ${labName(t.result)}!`, `${labName(t.a)} and ${labName(t.b)} make ${labName(t.result)}!`));
-          setTimeout(()=>judge(c===t.result), 1200); }; }); }
+          judge(c===t.result); }; }); }
     };
     [t.a, t.b].forEach(c=>{ const b=el('button','fbottle', '🧪'); b.dataset.c=c; b.style.setProperty('--c', col(c));
       b.onclick=()=>pour(b); fdraggable(b, ()=>[cup], ()=>pour(b)); shelf.appendChild(b); });

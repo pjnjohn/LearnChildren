@@ -116,9 +116,19 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .board.win{animation:bounce .6s}
 .ghost{position:absolute;inset:0;opacity:.2;background-size:100% 100%;transition:opacity .5s}
 .slot{position:absolute;border:2px dashed rgba(120,120,160,.45)}
-.piece{position:absolute;touch-action:none;border-radius:10px;box-shadow:inset 0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.28);transition:box-shadow .2s,border-radius .2s;animation:popin .4s backwards}
-.piece.drag{box-shadow:inset 0 0 0 3px #fff,0 10px 24px rgba(0,0,0,.35);transform:scale(1.05)}
-.piece.done{border-radius:0;box-shadow:none}
+.piece{position:absolute;touch-action:none;border-radius:10px;box-shadow:inset 0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.28);
+  transform:rotate(var(--rot,0deg)) scale(var(--s,1));transition:box-shadow .2s,border-radius .2s,transform .2s;animation:popin .4s backwards}
+.piece.drag{box-shadow:inset 0 0 0 3px #fff,0 12px 26px rgba(0,0,0,.35);transform:scale(1.06)}
+.piece.done{border-radius:0;box-shadow:none;transform:none}
+.piece.snap{animation:pzsnap .45s ease-out}
+.piece.wave{animation:pzwave .7s ease-in-out}
+.slot.near{background:rgba(255,235,59,.35);box-shadow:inset 0 0 0 4px #ffd54f}
+.board.win::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);animation:pzshine 1.2s ease-out .2s both;pointer-events:none}
+.pzname{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:6px 18px;border-radius:999px;background:var(--card);color:var(--text);font-weight:900;font-size:clamp(18px,3vw,26px);box-shadow:0 4px 0 var(--sh);z-index:30;animation:popin .5s .3s backwards;white-space:nowrap}
+.pzsize{position:absolute;top:4px;left:0;right:0;margin:0;z-index:2}
+@keyframes pzsnap{0%{transform:scale(1.15);filter:brightness(1.4)}100%{transform:none;filter:none}}
+@keyframes pzwave{0%,100%{transform:none}50%{transform:translateY(-8px) scale(1.04)}}
+@keyframes pzshine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 
 /* ===== tô màu ===== */
 .cwrap{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;height:100%}

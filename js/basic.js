@@ -21,7 +21,7 @@ const COUNT_TASKS = [
   r => { const n=randInt(1, countMax(r)), e=countItem(); return {fmt:'drag', basket:true, item:e, count:n, extra:randInt(1,3), topic:tr('Đếm và bỏ vào giỏ','Count into the basket'),
     key:'n:'+n, rightSay:tr(`Có ${num(n)} ${cName(e)} trong giỏ.`, `${num(n)} in the basket!`),
     ask:tr(`Bé bỏ ${num(n)} ${cName(e)} vào giỏ, rồi bấm nút xanh nhé!`, `Put ${num(n)} ${cName(e)} in the basket, then tap the green button!`)}; },
-  r => { const e=countItem(), others=shuffle(COUNT_ITEMS.filter(x=>x!==e)), k=randInt(1, Math.min(6, countMax(r))), total=k+randInt(3,4);
+  r => { const e=countItem(), others=shuffle(COUNT_ITEMS.filter(x=>x!==e)), k=randInt(1, Math.min(5, countMax(r))), total=Math.min(8, k+randInt(3,4));
     const scene=[...Array(k)].map(()=>({e, ok:true})).concat(others.slice(0,total-k).map(x=>({e:x, ok:false})));
     return {fmt:'find', move:moveOf(e), scene, topic:tr('Tìm và đếm','Find them all'), key:'n:'+k,
       rightSay:tr(`Có ${num(k)} ${cName(e)}.`, `${num(k)} ${cName(e)}!`),
@@ -158,85 +158,126 @@ function categoryView(area, cat){
 
 /* =========================================================
    4. GHÉP HÌNH
+   Bé/bố mẹ chọn số mảnh (4 · 6 · 9 · 12 · 16) như trò Lật thẻ, nhớ riêng từng bé.
+   Tranh là cảnh có nền (trời – cỏ, biển, vũ trụ, tuyết, bàn ăn, đêm) để mỗi mảnh đều có chi tiết, dễ nhận ra chỗ ghép.
    ========================================================= */
-const PUZ = ['🐶','🐱','🦁','🐘','🚗','🏠','🌈','🍉','🦋','🐢','🚀','🌻','🐼','🦄','🍓'];
-const PUZ_NAMES = {'🐶':['con chó','a dog'],'🐱':['con mèo','a cat'],'🦁':['sư tử','a lion'],'🐘':['con voi','an elephant'],
-  '🚗':['ô tô','a car'],'🏠':['ngôi nhà','a house'],'🌈':['cầu vồng','a rainbow'],'🍉':['quả dưa hấu','a watermelon'],
-  '🦋':['con bướm','a butterfly'],'🐢':['con rùa','a turtle'],'🚀':['tên lửa','a rocket'],'🌻':['bông hoa hướng dương','a sunflower'],
-  '🐼':['gấu trúc','a panda'],'🦄':['kỳ lân','a unicorn'],'🍓':['quả dâu','a strawberry']};
-const BG = ['#fff3b0','#ffd6e7','#d4f4ff','#dcfce7','#ede4ff','#ffe4cc'];
-function emojiImage(emo){
-  const photo=Media.photo(emo); if(photo) return photo;
-  const S=600, c=document.createElement('canvas'); c.width=c.height=S;
-  const x=c.getContext('2d');
-  x.fillStyle=pick(BG); x.fillRect(0,0,S,S);
-  x.font='430px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const PUZ_SCENES = [
+  ['🐶','con chó','a dog','sky',['🌳','🦴']], ['🐱','con mèo','a cat','room',['🧶','🐟']], ['🦁','sư tử','a lion','savanna',['🌴','☀️']],
+  ['🐘','con voi','an elephant','savanna',['🌴','💧']], ['🚗','ô tô','a car','road',['🌳','🏠']], ['🏠','ngôi nhà','a house','sky',['🌳','🌷']],
+  ['🌈','cầu vồng','a rainbow','sky',['☁️','🌷']], ['🍉','quả dưa hấu','a watermelon','table',['🍴','🥤']], ['🦋','con bướm','a butterfly','sky',['🌸','🌼']],
+  ['🐢','con rùa','a turtle','sea',['🐚','🐠']], ['🚀','tên lửa','a rocket','space',['🌙','⭐']], ['🌻','hoa hướng dương','a sunflower','sky',['🐝','☁️']],
+  ['🐼','gấu trúc','a panda','forest',['🎋','🍃']], ['🦄','kỳ lân','a unicorn','night',['🌙','✨']], ['🍓','quả dâu','a strawberry','table',['🍰','🥛']],
+  ['🐬','cá heo','a dolphin','sea',['🌊','🐚']], ['🐸','con ếch','a frog','pond',['🌿','🦟']], ['🦒','hươu cao cổ','a giraffe','savanna',['🌴','☁️']],
+  ['🐧','chim cánh cụt','a penguin','snow',['❄️','🐟']], ['⛄','người tuyết','a snowman','snow',['❄️','🎄']], ['🚂','tàu hỏa','a train','road',['☁️','🌳']],
+  ['✈️','máy bay','a plane','sky',['☁️','🌤️']], ['🚢','con tàu','a ship','sea',['☁️','🐦']], ['🐝','con ong','a bee','sky',['🌻','🍯']],
+  ['🐠','con cá','a fish','sea',['🐚','🌿']], ['🦊','con cáo','a fox','forest',['🍄','🍂']], ['🐰','con thỏ','a rabbit','sky',['🥕','🌷']],
+  ['🐯','con hổ','a tiger','forest',['🌿','🍃']], ['🐨','gấu túi','a koala','forest',['🌳','🍃']], ['🦖','khủng long','a dinosaur','savanna',['🌋','🌴']],
+  ['🎂','bánh sinh nhật','a birthday cake','table',['🎈','🎁']], ['🏰','lâu đài','a castle','night',['⭐','🌙']], ['🐞','bọ rùa','a ladybug','sky',['🍀','🌼']],
+  ['🐙','bạch tuộc','an octopus','sea',['🐚','🐠']], ['🚒','xe cứu hỏa','a fire truck','road',['🏠','☁️']], ['🎠','vòng quay ngựa gỗ','a carousel','night',['🎈','⭐']]
+].map(([e,vi,en,th,deco])=>({e,vi,en,th,deco}));
+/* nền theo cảnh: [trên, dưới, mặt đất (null = không có), màu chi tiết nền] */
+const PUZ_THEME = {
+  sky:['#8fd3ff','#d9f2ff','#7cc96b','#ffffffcc'], savanna:['#ffd59a','#fff1d6','#d9b45a','#fff7e0cc'], road:['#a8dcff','#e6f6ff','#8a8f98','#ffffffcc'],
+  room:['#ffe1ec','#fff4f8','#e7b98f','#ffffff99'], table:['#fff3c4','#fffbe8','#f28b82','#ffffffaa'], sea:['#2f8fd8','#9fd8ff',null,'#ffffff55'],
+  space:['#1b1745','#3b2a7a',null,'#ffffffaa'], snow:['#cfe8ff','#f4fbff','#ffffff','#ffffffcc'], forest:['#b7e4a8','#e8f8df','#5fa04e','#ffffffaa'],
+  night:['#2c2a6b','#6a4fb3','#3e6b4a','#ffffff99'], pond:['#bfe9ff','#e8f8ff','#4fa3c7','#ffffffaa']};
+const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+function puzzleImage(sc){
+  const photo=Media.photo(sc.e); if(photo) return photo;
+  const S=600, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
+  const [top,bot,ground,dot]=PUZ_THEME[sc.th]||PUZ_THEME.sky;
+  const g=x.createLinearGradient(0,0,0,S); g.addColorStop(0,top); g.addColorStop(1,bot); x.fillStyle=g; x.fillRect(0,0,S,S);
+  x.fillStyle=dot;   // chấm/bong bóng/sao nhỏ trên nền: mảnh nào cũng có chi tiết
+  for(let i=0;i<26;i++){ const r=sc.th==='space'||sc.th==='night'?randInt(2,5):randInt(6,16); x.beginPath(); x.arc(randInt(10,S-10), randInt(10,S*0.7), r, 0, 7); x.fill(); }
+  if(ground){ x.fillStyle=ground; x.beginPath(); x.moveTo(0,S*0.78); x.quadraticCurveTo(S*0.5,S*0.7,S,S*0.8); x.lineTo(S,S); x.lineTo(0,S); x.fill(); }
+  if(sc.th==='sea'){ x.strokeStyle='#ffffff66'; x.lineWidth=8; for(let k=0;k<4;k++){ x.beginPath(); for(let X=0;X<=S;X+=20) x.lineTo(X, 80+k*140+Math.sin(X/40+k)*10); x.stroke(); } }
   x.textAlign='center'; x.textBaseline='middle';
-  x.fillText(emo, S/2, S/2+25);
+  x.font=`110px ${EMOJI_FONT}`; x.fillText(sc.deco[0], 95, 95); x.fillText(sc.deco[1], S-95, S-80);
+  x.font=`360px ${EMOJI_FONT}`; x.fillText(sc.e, S/2, S/2+30);
   return c.toDataURL('image/png');
 }
 function startPuzzle(stage){
+  const LV=[[4,2,2],[6,3,2],[9,3,3],[12,4,3],[16,4,4]];   // [số mảnh, cột, hàng]
+  const chosen=()=>{ const n=store.get('puzSize', null); return LV.find(l=>l[0]===n) || LV.find(l=>l[0]===(settings.level==='mn'?4:6)); };
   let solved=0, idx=0, z=10;
-  const order=shuffle(PUZ.slice());
+  const order=shuffle(PUZ_SCENES.slice());
   let img=null, curIdx=-1;
   function build(){
     stage.innerHTML='';
-    const emo=order[idx % order.length], name=PUZ_NAMES[emo][LANG==='en'?1:0];
-    if(curIdx!==idx){ img=emojiImage(emo); curIdx=idx; }
-    const [cols,rows] = solved<3 ? [2,2] : solved<7 ? [3,2] : [3,3];
-    const r=stage.getBoundingClientRect(), W=r.width, H=r.height;
+    const [n0,cols0,rows0]=chosen();
+    const bar=el('div','msize pzsize'); stage.appendChild(bar);
+    LV.forEach(([n,c,r])=>{
+      const b=el('button','msz'+(n===n0?' on':''), `<span class="mini" style="grid-template-columns:repeat(${c},1fr)">${'<i></i>'.repeat(c*r)}</span><b>${n}</b>`);
+      b.dataset.n=n; b.setAttribute('aria-label', tr(`${n} mảnh`,`${n} pieces`));
+      b.onclick=()=>{ if(n===n0) return; sfx.tap(); store.set('puzSize', n); session++; stopSpeech(); build(); };
+      bar.appendChild(b);
+    });
+    const sc=order[idx % order.length], name=LANG==='en'?sc.en:sc.vi;
+    if(curIdx!==idx){ img=puzzleImage(sc); curIdx=idx; }
+    const sr=stage.getBoundingClientRect(), top=bar.getBoundingClientRect().bottom-sr.top+8, W=sr.width, H=sr.height-top;
+    let cols=cols0, rows=rows0;
     let B,bx,by,tray;
-    if(W>=H){ B=Math.min(H*0.9, W*0.47); bx=W*0.26-B/2; by=(H-B)/2; tray={x:W*0.52, y:10, w:W*0.48-20, h:H-20}; }
-    else    { B=Math.min(W*0.9, (H-34)*0.5); bx=(W-B)/2; by=8; tray={x:10, y:by+B+14, w:W-20, h:H-(by+B+14)-8}; }   // điện thoại dọc: khay ngay dưới bảng, không tràn
-    bx=Math.max(8,bx); by=Math.max(8,by);
+    if(W>=H){ B=Math.min(H*0.94, W*0.47); bx=W*0.26-B/2; by=(H-B)/2; tray={x:W*0.52, y:6, w:W*0.48-14, h:H-12}; }
+    else    { B=Math.min(W*0.92, (H-30)*0.52); bx=(W-B)/2; by=4; tray={x:8, y:by+B+12, w:W-16, h:H-(by+B+12)-6}; }
+    bx=Math.max(6,bx); by=Math.max(4,by)+top; tray.y+=top;
     const pw=B/cols, ph=B/rows;
     const board=el('div','board'); Object.assign(board.style,{left:bx+'px',top:by+'px',width:B+'px',height:B+'px'});
     const ghost=el('div','ghost'); ghost.style.backgroundImage=`url(${img})`; board.appendChild(ghost);
+    const slots=[];
     for(let rr=0;rr<rows;rr++) for(let cc=0;cc<cols;cc++){
-      const s=el('div','slot'); Object.assign(s.style,{left:cc*pw+'px',top:rr*ph+'px',width:pw+'px',height:ph+'px'}); board.appendChild(s);
+      const s=el('div','slot'); Object.assign(s.style,{left:cc*pw+'px',top:rr*ph+'px',width:pw+'px',height:ph+'px'}); board.appendChild(s); slots.push(s);
     }
     stage.appendChild(board);
-    const n=cols*rows; const tc=Math.max(1,Math.round(Math.sqrt(n*tray.w/tray.h))); const trr=Math.ceil(n/tc);
-    const cellW=tray.w/tc, cellH=tray.h/trr;
+    const n=cols*rows;
+    // mảnh trong khay: thu nhỏ nếu khay chật (16 mảnh trên điện thoại), về đúng cỡ khi cầm lên
+    const tc=Math.max(1,Math.round(Math.sqrt(n*tray.w/tray.h))), trr=Math.ceil(n/tc), cellW=tray.w/tc, cellH=tray.h/trr;
+    const sc0=Math.min(1, (cellW-6)/pw, (cellH-6)/ph);
     const spots=shuffle([...Array(tc*trr).keys()]).slice(0,n);
     let placed=0, k=0;
     for(let rr=0;rr<rows;rr++) for(let cc=0;cc<cols;cc++){
-      const p=el('div','piece');
+      const p=el('div','piece'), slot=slots[rr*cols+cc];
       Object.assign(p.style,{width:pw+'px',height:ph+'px',backgroundImage:`url(${img})`,
-        backgroundSize:`${B}px ${B}px`,backgroundPosition:`${-cc*pw}px ${-rr*ph}px`,animationDelay:(k++*0.1)+'s'});
+        backgroundSize:`${B}px ${B}px`,backgroundPosition:`${-cc*pw}px ${-rr*ph}px`,animationDelay:(k++*0.06)+'s'});
+      p.style.setProperty('--rot', (Math.random()*16-8).toFixed(1)+'deg'); p.style.setProperty('--s', sc0);
       p.tx=bx+cc*pw; p.ty=by+rr*ph;
       const sp=spots.pop(), sx=sp%tc, sy=Math.floor(sp/tc);
-      p.x=tray.x+sx*cellW+Math.max(0,(cellW-pw))*Math.random();
-      p.y=tray.y+sy*cellH+Math.max(0,(cellH-ph))*Math.random();
-      p.x=Math.min(Math.max(0,p.x),W-pw); p.y=Math.min(Math.max(0,p.y),H-ph);
+      // vị trí trong khay tính theo cỡ đã thu nhỏ (tâm ô), rồi kẹp trong màn hình
+      const cx=tray.x+sx*cellW+cellW/2, cy=tray.y+sy*cellH+cellH/2;
+      p.x=cx-pw/2; p.y=cy-ph/2;
+      const minX=-(pw*(1-sc0))/2, minY=top-(ph*(1-sc0))/2;
+      p.x=Math.min(Math.max(minX,p.x), W-pw-minX); p.y=Math.min(Math.max(minY,p.y), sr.height-ph+(ph*(1-sc0))/2);
       const place=()=>{ p.style.left=p.x+'px'; p.style.top=p.y+'px'; };
       place(); p.style.zIndex=++z;
       let ox=0, oy=0;
+      const near=()=>Math.hypot(p.x-p.tx, p.y-p.ty) < Math.min(pw,ph)*0.45;
       draggable(p, {
-        onStart(){ ox=p.x; oy=p.y; p.style.zIndex=++z; p.classList.add('drag'); sfx.tap(); },
-        onMove(dx,dy){ p.x=ox+dx; p.y=oy+dy; place(); },
+        onStart(){ if(p.locked) return; ox=p.x; oy=p.y; p.style.zIndex=++z; p.classList.add('drag'); sfx.tap(); },
+        onMove(dx,dy){ if(p.locked) return; p.x=ox+dx; p.y=oy+dy; place(); slot.classList.toggle('near', near()); },
         onDrop(){
-          p.classList.remove('drag');
-          if(Math.hypot(p.x-p.tx, p.y-p.ty) < Math.min(pw,ph)*0.4){
-            p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done'); p.style.zIndex=5;
-            sfx.pop(); burstAt(p,6);
-            if(++placed===n) finish(board, ghost, name, W, H);
-          }
+          if(p.locked) return;
+          p.classList.remove('drag'); slot.classList.remove('near');
+          if(near()){
+            p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done','snap'); p.style.zIndex=5;
+            tone(520+placed*40,0.12,'triangle'); sfx.pop(); burstAt(p,8);
+            if(++placed===n) finish(board, ghost, name);
+          } else if(p.y+ph*sc0 < by || p.x > W){ /* thả ra ngoài: không sao */ }
         }
       });
       stage.appendChild(p);
     }
     later(()=>say(solved===0 ? tr('Bé ghép hình nhé!','Let\'s do the puzzle!') : tr('Ghép tiếp nào!','Next puzzle!')), 300);
   }
-  function finish(board, ghost, name, W, H){
-    solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 20);
+  function finish(board, ghost, name){
+    solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 30);
+    stage.querySelectorAll('.piece').forEach((p,i)=>{ p.style.animationDelay=(i*0.04)+'s'; p.classList.add('wave'); });
+    const tag=el('div','pzname', name); board.appendChild(tag);
     track(true, null);
     say(tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`));
     chestDue=true;
-    later(()=>Reward.showChest(stage, {again(){ chestDue=false; idx++; build(); }, home: goHome}), 1200);
+    later(()=>Reward.showChest(stage, {again(){ chestDue=false; idx++; build(); }, home: goHome}), 1800);
   }
   let t=null;
-  let chestDue=false;   // ghép xong, đang chờ / đang mở rương: xoay máy không dựng lại bàn (không mất rương)
+  let chestDue=false;
   const onResize=()=>{ if(chestDue) return; clearTimeout(t); t=setTimeout(build, 250); };
   window.addEventListener('resize', onResize);
   requestAnimationFrame(build);
