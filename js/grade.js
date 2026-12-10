@@ -44,7 +44,7 @@ function gradeGame(stage, o){
       key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
       same: (x,q) => x===String(q.a),
-      renderChoice: x => isEmo(x) ? `<span class="emo">${x}</span>` : x,
+      renderChoice: x => isEmo(x) ? `<span class="emo ${animOf(plain(x),'a-jelly')}" style="display:inline-block">${x}</span>` : x,
       renderPrompt: (box,q) => { box.append(el('div','mtopic',q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); },
       onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); },
       askText: q => (o.say && o.say(q,grade)) || '',

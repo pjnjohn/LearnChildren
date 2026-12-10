@@ -183,12 +183,13 @@ test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn
     }
     return {goods, stars, sfx:window.__sfx, burst:window.__burst, wav:!!(SFX_WAV.good && SFX_WAV.good.pool.length), wavBad:!!(SFX_WAV.bad && SFX_WAV.bad.pool.length)}; })()`);
   assert(r.goods > 0, 'Không tìm thấy đáp án đúng');
-  eq(r.stars, s0 + r.goods, 'Số sao phải tăng đúng bằng số câu trả lời đúng');
+  // câu bí ẩn trả lời đúng ngay lần đầu được thêm 1 sao
+  assert(r.stars === s0 + r.goods || r.stars === s0 + r.goods + 1, `Số sao phải tăng bằng số câu đúng (+1 nếu có câu bí ẩn): ${s0}+${r.goods} → ${r.stars}`);
   assert(r.sfx.includes('bad') && r.wavBad, 'Chọn sai phải phát tiếng "sai"');
   assert(r.sfx.includes('good'), 'Không phát tiếng "đúng"');
   assert(r.burst > 0, 'Không có hiệu ứng pháo sáng');
   assert(r.wav, 'Tiếng "đúng" phải phát bằng <audio> (WAV) để không mất tiếng trên iPad');
-  eq(await ev(`store.get('stars',0)`), s0 + r.goods, 'Sao phải được lưu');
+  eq(await ev(`store.get('stars',0)`), await ev(`stars`), 'Sao phải được lưu');
 });
 
 test('quiz: không lặp câu sát nhau, không lặp chủ đề liền nhau', async () => {
@@ -232,6 +233,29 @@ test('quiz: hết lượt mới có rương, không bật bảng giữa lượt'
   assert(await ev(`!document.querySelector('.chestwrap')`), 'Thoát giữa lượt không được có rương');
   await ev(`openGame('count')`); await sleep(1000);
   eq(await ev(`document.querySelectorAll('.trail .step.done').length`), 0, 'Mở lại thì con đường về 0');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('quiz: câu bí ẩn, gợi ý khi lưỡng lự, chạm để qua nhanh', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`openGame('count')`); await sleep(1200);
+  const s0 = await ev(`stars`); let mys = 0;
+  for (let i = 1; i <= 5; i++) { mys += await ev(`!!document.querySelector('#stage .prompt.mystery')`) ? 1 : 0; eq(await ev(ANSWER_RIGHT), true, `Câu ${i}`); }
+  eq(mys, 1, 'Mỗi lượt có đúng 1 câu bí ẩn');
+  eq(await ev(`stars`), s0 + 6, 'Câu bí ẩn đúng được thêm 1 sao (5 + 1)');
+  await ev(`document.querySelector('.chestwrap .chest').click()`); await sleep(400);
+  await ev(`[...document.querySelectorAll('.chestwrap .btn')].find(b=>/🔁/.test(b.textContent)).click()`);
+  await sleep(8800);
+  const h = await ev(`({box:!!document.querySelector('#stage .choices.hintpulse'), btn:!!document.querySelector('#stage .choice.hintpulse')})`);
+  assert(h.box, 'Lưỡng lự 8 giây phải có gợi ý'); assert(!h.btn, 'Gợi ý không được chỉ thẳng vào đáp án');
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=document.querySelector('#stage .area'); const out={};
+    const ok=()=>[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok);
+    let tg=area.__target; ok().click(); await w(500); area.click(); await w(300); out.skipped=area.__target!==tg; const t1=area.__target;
+    await w(4000); out.once=area.__target===t1;
+    tg=area.__target; ok().click(); await w(100); area.click(); await w(250); out.early=area.__target===tg; return out; })()`);
+  assert(r.skipped, 'Chạm sau khi đúng phải sang câu mới ngay');
+  assert(r.once, 'Chỉ được sang 1 câu (lời đọc xong không được sang thêm)');
+  assert(r.early, 'Chạm trong 400ms đầu không được nhảy câu');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

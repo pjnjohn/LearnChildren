@@ -635,3 +635,14 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .trail .goal{position:absolute;right:4px;font-size:30px;animation:chestwobble 1.6s ease-in-out infinite}
 .trail .runner{position:absolute;top:-14px;left:calc(8px + (100% - 64px) * var(--p,0));font-size:30px;transition:left .6s cubic-bezier(.3,1.6,.5,1)}
 @media (prefers-reduced-motion:reduce){ .trail .goal{animation:none} .trail .runner{transition:none} }
+
+/* ---------- câu bí ẩn & gợi ý ---------- */
+.prompt.mystery{position:relative;border-radius:28px;box-shadow:0 0 0 4px #ffd54a,0 0 28px #ffd54a99;padding:8px 18px}
+.prompt .mysbadge{position:absolute;top:-22px;right:-14px;font-size:40px;animation:spinY 2.2s linear infinite}
+.prompt.reveal > :not(.mysbadge){animation:mysreveal 1.2s ease-out both}
+@keyframes mysreveal{0%{opacity:0;transform:scale(.2) rotate(-25deg)}60%{opacity:1;transform:scale(1.12) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.choices.hintpulse{animation:hintpulse .9s ease-in-out 3}
+@keyframes hintpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){
+  .a-jelly,.a-fly,.a-swim,.a-hop,.a-drive,.a-spin,.a-walk,.a-swing,.prompt .mysbadge,.choices.hintpulse,.prompt.reveal > *{animation:none}
+}

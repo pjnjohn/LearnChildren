@@ -401,7 +401,8 @@ const Mascot = {
     this.body.classList.add(name); setTimeout(()=>this.body.classList.remove(name), 1100);
   },
   cheer(){ this.anim(pick(['jump','dance'])); },
-  oops(){ this.anim('sad'); }
+  oops(){ this.anim('sad'); },
+  point(){ this.anim('jump'); this.talk(tr('Bé chọn đi nào!','Your turn!')); }
 };
 
 /* ---------- hình động ---------- */
@@ -490,19 +491,27 @@ function quiz(area, o){
   const trail=el('div','trail'), steps=[];
   for(let i=0;i<RL;i++) steps.push(trail.appendChild(el('span','step')));
   const runner=trail.appendChild(el('span','runner','🐻')); trail.appendChild(el('span','goal','🎁'));
+  /* câu bí ẩn: mỗi lượt 1 câu (không phải câu đầu, không phải câu cuối) */
+  const pickMys=()=>RL>=3 ? randInt(1, RL-2) : -1;
+  let mysAt=pickMys(), qid=0, lastTouch=Date.now();
+  const touched=()=>{ lastTouch=Date.now(); };
+  area.addEventListener('pointerdown', touched, true); area.addEventListener('click', touched, true);
   const drawTrail=()=>{ steps.forEach((s,i)=>s.classList.toggle('done', i<done)); runner.style.setProperty('--p', done/RL); };
   drawTrail();
   area.append(trail, prompt, choices, rep);
   function endRound(){
-    Reward.showChest(area, {again(){ done=0; drawTrail(); round(); }, home: goHome});
+    Reward.showChest(area, {again(){ done=0; mysAt=pickMys(); drawTrail(); round(); }, home: goHome});
   }
   function round(){
     busy=false;
     retry.forEach(r=>r.wait--);
     const target=smartPick(o, lvl, h, retry);
     remember(target); miss=0; area.__target=target;
+    const myq=++qid, isMys=done===mysAt;
     const opts=o.options(target, lvl);
     prompt.innerHTML=''; o.renderPrompt(prompt, target);
+    prompt.classList.remove('mystery','reveal');
+    if(isMys){ void prompt.offsetWidth; prompt.classList.add('mystery','reveal'); prompt.appendChild(el('span','mysbadge','⭐')); }
     choices.innerHTML='';
     opts.forEach((it,i)=>{
       const b=el('button', o.choiceClass||'choice', o.renderChoice(it, target)); b.__ok=o.same(it,target);
@@ -514,8 +523,14 @@ function quiz(area, o){
           busy=true; right++; if(!miss) lvl++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
           track(true, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
           if(o.onRight) o.onRight(prompt, target, b);
+          if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); }, 450); }
           done++; drawTrail();
-          afterSay(o.rightText(target), ()=>later(done>=RL ? endRound : round, 600));
+          // sang câu tiếp: tự động sau lời khen, hoặc bé chạm vào màn hình để qua nhanh
+          const tRight=Date.now(); let gone=false;
+          const go=()=>{ if(gone || myq!==qid) return; gone=true; area.removeEventListener('click', skip, true); (done>=RL ? endRound : round)(); };
+          const skip=()=>{ if(Date.now()-tRight<400) return; stopSpeech(); go(); };
+          area.addEventListener('click', skip, true);
+          afterSay(o.rightText(target), ()=>later(go, 600));
         } else {
           b.classList.add('wrong'); sfx.bad(); Mascot.oops();
           // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
@@ -530,6 +545,16 @@ function quiz(area, o){
     });
     rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(o.askText(target)); };
     later(()=>say(o.askText(target)), 450);
+    // gợi ý khi bé lưỡng lự: 8 giây không chạm → linh vật nhắc, khung đáp án nháy (không chỉ đáp án)
+    lastTouch=Date.now(); let hints=0;
+    const checkIdle=()=>{
+      if(myq!==qid || busy) return;
+      const idle=Date.now()-lastTouch; if(idle<8000) return later(checkIdle, 8000-idle);
+      hints++; Mascot.point(choices); choices.classList.add('hintpulse'); say(o.askText(target));
+      later(()=>choices.classList.remove('hintpulse'), 3000);
+      if(hints<2){ lastTouch=Date.now(); later(checkIdle, 8000); }
+    };
+    later(checkIdle, 8000);
   }
   round();
 }
