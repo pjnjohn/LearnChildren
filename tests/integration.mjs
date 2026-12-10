@@ -171,20 +171,26 @@ test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn
   await viewport('ipad'); await boot();
   await ev(`window.__burst=0; const _b=burstAt; burstAt=(...a)=>{ window.__burst++; return _b(...a); };
             window.__sfx=[]; for(const k of ['good','bad','win']){ const f=sfx[k]; sfx[k]=(...a)=>{ window.__sfx.push(k); return f(...a); }; }`);
+  await ev(`COUNT_TASKS.splice(0)`);   // chỉ câu chọn đáp án (câu kiểu mới có test riêng)
   await ev(`openGame('count')`); await sleep(1200);
   const s0 = await ev(`stars`);
   // bấm lần lượt các lựa chọn tới khi đúng; lặp vài câu cho tới khi đã gặp cả đúng lẫn sai
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let rounds=0, goods=0;
-    while(rounds<8 && !(window.__sfx.includes('bad') && goods>0)){
-      const bs=[...document.querySelectorAll('#stage .choice')]; if(!bs.length || bs.some(b=>b.classList.contains('right'))){ await w(300); continue; }
+    let spins=0, extra=0;
+    while(rounds<8 && spins<200 && !(window.__sfx.includes('bad') && goods>0)){
+      const bs=[...document.querySelectorAll('#stage .choice')];
+      if(!bs.length){ const fb=document.querySelector('#stage .fbox'); spins++;   // câu kiểu mới (tìm, kéo…): tự làm cho qua
+        if(fb && fb.__auto && !fb.__did){ fb.__did=true; const st0=stars; window.__sfx.length=0; await fb.__auto(); await w(2600); window.__sfx.length=0; extra+=stars-st0; } else await w(300); continue; }
+      if(bs.some(b=>b.classList.contains('right'))){ spins++; await w(300); continue; }
       rounds++; if(rounds%2===0) bs.reverse();
       for(const b of bs){ b.click(); await w(350); if(b.classList.contains('right')){ goods++; break; } }
       await w(2600);   // chờ sang câu mới
     }
-    return {goods, stars, sfx:window.__sfx, burst:window.__burst, wav:!!(SFX_WAV.good && SFX_WAV.good.pool.length), wavBad:!!(SFX_WAV.bad && SFX_WAV.bad.pool.length)}; })()`);
+    return {goods, extra, stars, sfx:window.__sfx, burst:window.__burst, wav:!!(SFX_WAV.good && SFX_WAV.good.pool.length), wavBad:!!(SFX_WAV.bad && SFX_WAV.bad.pool.length)}; })()`);
   assert(r.goods > 0, 'Không tìm thấy đáp án đúng');
   // câu bí ẩn trả lời đúng ngay lần đầu được thêm 1 sao
-  assert(r.stars === s0 + r.goods || r.stars === s0 + r.goods + 1, `Số sao phải tăng bằng số câu đúng (+1 nếu có câu bí ẩn): ${s0}+${r.goods} → ${r.stars}`);
+  const base = s0 + r.extra;   // sao của câu kiểu mới tự làm không tính
+  assert(r.stars === base + r.goods || r.stars === base + r.goods + 1, `Số sao phải tăng bằng số câu đúng (+1 nếu có câu bí ẩn): ${base}+${r.goods} → ${r.stars}`);
   assert(r.sfx.includes('bad') && r.wavBad, 'Chọn sai phải phát tiếng "sai"');
   assert(r.sfx.includes('good'), 'Không phát tiếng "đúng"');
   assert(r.burst > 0, 'Không có hiệu ứng pháo sáng');
@@ -1020,6 +1026,19 @@ test('minor-fix2: nhiệm vụ theo trò đang bật, rương vàng qua nửa đ
   const h = await ev(`['>','<','=','7'].map(mathAnswerSay)`);
   eq(JSON.stringify(h), JSON.stringify(['dấu lớn hơn', 'dấu bé hơn', 'dấu bằng', '7']), 'Đọc dấu so sánh bằng chữ');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('audit: đếm số câu khác nhau mỗi môn × lớp (in bảng)', async () => {
+  await viewport('ipad'); await boot();
+  const rows = await ev(`(()=>{ const out=[]; const G={math:MATH, viet:VIET, english:ENG, science:SCI}, TK={math:MATH_TASKS, viet:VIET_TASKS, english:ENG_TASKS, science:SCI_TASKS};
+    for(const lang of ['vi']){ LANG=lang;
+    for(const [g,B] of Object.entries(G)) for(const gr of Object.keys(B)){ const qs=new Set(), qa=new Set(), tk=new Set();
+      for(const f of B[gr]) for(let i=0;i<300;i++){ try{ const q=f(0); qs.add(plain(q.q)); qa.add(plain(q.q)+'→'+q.a); }catch(e){} }
+      for(const f of (TK[g][gr]||[])) for(let i=0;i<200;i++){ try{ const t=f(0); tk.add((t.ask||'')+'|'+t.key); }catch(e){} }
+      out.push([g, gr, B[gr].length, qs.size, qa.size, (TK[g][gr]||[]).length, tk.size]); } }
+    LANG='vi'; return out; })()`);
+  console.log('      môn   lớp  bộ  câu-chữ  câu+đáp  bộ-task  task');
+  for (const r of rows) console.log('      ' + r.map(String).map((x, i) => x.padEnd(i ? 8 : 8)).join(''));
 });
 
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
