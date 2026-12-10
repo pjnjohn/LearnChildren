@@ -33,7 +33,7 @@ const Tele = {
   },
   queue(){ try{ return JSON.parse(localStorage.getItem(this.QKEY))||[]; }catch(e){ return []; } },
   url(h){
-    const s=`${screen.width}x${screen.height},${devicePixelRatio||1}`;
+    const s=`${screen.width},${screen.height},${devicePixelRatio||1}`;   // GoatCounter chỉ nhận dạng rộng,cao,tỉ-lệ — sai dạng thì trả 400 và mất lượt
     return `https://${TELEMETRY.goat}.goatcounter.com/count?p=${encodeURIComponent(h.p)}&t=${encodeURIComponent(h.t)}`
          + `&e=${h.e?'true':'false'}&s=${encodeURIComponent(s)}&r=&q=&rnd=${Math.random().toString(36).slice(2)}`;
   },

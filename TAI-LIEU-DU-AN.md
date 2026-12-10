@@ -98,6 +98,8 @@ HUONG-DAN.md          hướng dẫn cho phụ huynh;  TAI-LIEU-DU-AN.md: tài l
 App ưu tiên phát file mp3 thu sẵn. Câu nào chưa có file thì dùng giọng của máy.
 Bố mẹ chọn giọng trong tab **🗣️ Giọng đọc**.
 
+**Tự tải khi mở app:** mỗi lần mở, app so các file của giọng đang chọn với bộ nhớ của máy. Thiếu file nào thì tải ngầm file đó (câu ngắn trước, 4 file một lúc), đủ rồi thì không tải gì. Mất mạng thì dừng, có mạng lại hoặc lần mở sau thì tải tiếp. Tab **🗣️ Giọng đọc** hiện "đã có X / Y câu". Một giọng khoảng 113 MB. Câu nào file chưa về sau 1,2 giây thì app đọc bằng giọng máy, không để bé chờ trong im lặng. Khi chạy thử trên máy tính (localhost), app không tự tải.
+
 **Khi thêm câu nói mới vào app:**
 ```
 node tools/collect_sentences.mjs                      # gom câu → tools/sentences.json (giữ câu cũ)

@@ -122,7 +122,10 @@ document.addEventListener('gesturestart', e=>e.preventDefault());   // chặn ph
 document.addEventListener('voiceschanged', ()=>{ if(!$('#home').hidden) renderVoiceNotice(); });
 document.documentElement.lang=LANG;
 Mascot.init(); Mascot.show(false);
-Pack.load();
+// mở app: tải ngầm file giọng còn thiếu (chạy thử trên máy tính thì file có sẵn ở máy, không cần tải)
+const autoVoice = () => { if(!Tele.local) VoiceSync.start(); };
+Pack.load().then(autoVoice);
+window.addEventListener('online', autoVoice);
 Media.init().then(()=>{ if(!$('#home').hidden) renderHome(); });
 renderHome();
 setInterval(timeTick, 10000);

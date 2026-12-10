@@ -286,13 +286,42 @@ const Pack = {
   file(s){ return this.map ? this.map[normKey(s)] : null; },
   files(){ return this.map ? [...new Set(Object.values(this.map))] : []; }
 };
+/* ---- TỰ TẢI GIỌNG KHI MỞ APP ----
+   Mỗi lần mở app: so các file của giọng đang chọn với bộ nhớ máy; thiếu file nào thì tải ngầm file đó, đủ rồi thì không tải gì.
+   Câu ngắn (lời khen, số, tên đồ vật) tải trước. Mất mạng / lỗi liên tiếp thì dừng, lần sau tải tiếp. */
+const VoiceSync = {
+  CACHE:'be-hoc-vui-voice', total:0, have:0, running:null, onchange:null,
+  status(){ return {have:this.have, total:this.total, busy:!!this.running}; },
+  emit(){ try{ this.onchange && this.onchange(this.status()); }catch(e){} },
+  async missing(){
+    if(!Pack.map || !('caches' in window)){ this.total=this.have=0; return []; }
+    const c=await caches.open(this.CACHE), got=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
+    const len={}; for(const [k,f] of Object.entries(Pack.map)) if(!(f in len) || k.length<len[f]) len[f]=k.length;
+    const all=Pack.files(), miss=all.filter(f=>!got.has(new URL(Pack.base+f, location.href).pathname));
+    this.total=all.length; this.have=all.length-miss.length;
+    return miss.sort((a,b)=>(len[a]??999)-(len[b]??999));
+  },
+  start(){ if(this.running) return this.running; this.running=this.run().catch(()=>{}).finally(()=>{ this.running=null; this.emit(); }); return this.running; },
+  async run(){
+    const miss=await this.missing(); this.emit(); if(!miss.length) return;
+    const c=await caches.open(this.CACHE), base=Pack.base, name=Pack.name; let fails=0;
+    const work=async()=>{ while(miss.length && fails<8 && Pack.name===name && navigator.onLine!==false){
+      const u=base+miss.shift();
+      try{ const r=await fetch(u, {cache:'no-store'}); if(!r.ok) throw new Error(r.status); await c.put(u, r); this.have++; fails=0; if(this.have%25===0) this.emit(); }
+      catch(e){ fails++; } } };
+    await Promise.all([work(), work(), work(), work()]);
+  }
+};
 const clipBuf = new Map();
+const CLIP_WAIT = 1200;   // file giọng chưa về sau chừng này ms → đọc bằng giọng máy, không để bé chờ trong im lặng
 function playClip(url){
   unlockAudio(); if(!actx) return Promise.reject(new Error('no audio'));
   const get = clipBuf.has(url) ? Promise.resolve(clipBuf.get(url))
-    : fetch(url).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(ab=>new Promise((ok,err)=>actx.decodeAudioData(ab,ok,err)))
-        .then(b=>{ if(clipBuf.size>120) clipBuf.clear(); clipBuf.set(url,b); return b; });
+    : Promise.race([
+        fetch(url).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+          .then(ab=>new Promise((ok,err)=>actx.decodeAudioData(ab,ok,err)))
+          .then(b=>{ if(clipBuf.size>120) clipBuf.clear(); clipBuf.set(url,b); return b; }),   // về muộn vẫn giữ lại cho lần sau
+        new Promise((_,no)=>setTimeout(()=>no(new Error('slow')), CLIP_WAIT)) ]);
   return get.then(buf=>new Promise(res=>{
     const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
     let done=false; const fin=()=>{ if(!done){ done=true; if(curClip===src) curClip=null; res(); } };
