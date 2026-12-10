@@ -9,9 +9,22 @@ const COUNT_NAMES = {
   '🦋':['con bướm','butterflies'],'🍓':['quả dâu','strawberries'],'🐞':['con bọ rùa','ladybugs'],'🍦':['cây kem','ice creams']
 };
 const cName = e => COUNT_NAMES[e][LANG==='en'?1:0];
+/* kiểu câu mới cho Đếm số: bỏ đủ số đồ vào giỏ, tìm tất cả một loại đồ vật đang chuyển động */
+const moveOf = e => ({'🐟':'swim','🦋':'fly','🐞':'walk','🐥':'walk','🚗':'walk','🎈':'fly'})[e] || 'float';
+const COUNT_TASKS = [
+  r => { const n=randInt(1, r<6?5:10), e=pick(COUNT_ITEMS); return {fmt:'drag', basket:true, item:e, count:n, extra:randInt(1,3), topic:tr('Đếm và bỏ vào giỏ','Count into the basket'),
+    key:'basket:'+n, rightSay:tr(`Có ${num(n)} ${cName(e)} trong giỏ.`, `${num(n)} in the basket!`),
+    ask:tr(`Bé bỏ ${num(n)} ${cName(e)} vào giỏ, rồi bấm nút xanh nhé!`, `Put ${num(n)} ${cName(e)} in the basket, then tap the green button!`)}; },
+  () => { const [e, ...others]=shuffle(COUNT_ITEMS.slice()), k=randInt(1,4), total=randInt(6,8);
+    const scene=[...Array(k)].map(()=>({e, ok:true})).concat(others.slice(0,total-k).map(x=>({e:x, ok:false})));
+    return {fmt:'find', move:moveOf(e), scene, topic:tr('Tìm và đếm','Find them all'), key:'find:'+e+k,
+      rightSay:tr(`Có ${num(k)} ${cName(e)}.`, `${num(k)} ${cName(e)}!`),
+      ask:tr(`Bé chạm vào tất cả ${cName(e)} nhé!`, `Tap all the ${cName(e)}!`)}; }
+];
 function startCount(stage){
   const area=el('div','area'); stage.appendChild(area);
   quiz(area, {
+    tasks: COUNT_TASKS,
     pickTarget: r => { const max = r<6 ? 5 : 10; return {n:randInt(1,max), e:pick(COUNT_ITEMS), max}; },
     key: t => t.n, label: t => tr('Số ','Number ')+t.n,
     options: t => {
@@ -60,8 +73,23 @@ function learnLetters(area){
   LETTERS().forEach((L,i)=>{ const b=el('button','cell',L[0]); b.style.animationDelay=(i*0.02)+'s'; b.onclick=()=>{ animateOnce(b,'tapjump'); showLetter(L); }; g.appendChild(b); });
   area.appendChild(g);
 }
+/* kiểu câu mới cho Chữ cái: ghép chữ hoa – chữ thường, tìm bóng có chữ */
+const LETTER_TASKS = [
+  () => { const used=new Set(), Ls=shuffle(LETTERS().slice()).filter(L=>{ const b=baseOf(L); if(used.has(b)) return false; used.add(b); return true; }).slice(0,4);
+    const names={}; Ls.forEach(L=>{ names[L[0]]=L[1]; names[L[0].toLowerCase()]=L[1]; });
+    return {fmt:'match', topic:tr('Chữ hoa, chữ thường','Big and small letters'), key:'match:'+Ls.map(L=>L[0]).sort().join(''), names,
+      pairs:Ls.map(L=>[L[0], L[0].toLowerCase()]),
+      ask:tr('Bé nối mỗi chữ hoa với chữ thường của nó nhé!','Match each big letter with its small letter!')}; },
+  () => { const L=pick(LETTERS()), k=randInt(2,3), others=shuffle(LETTERS().filter(x=>baseOf(x)!==baseOf(L))).slice(0,6-k);
+    const ball=x=>`<span class="fball">${x[0]}</span>`;
+    return {fmt:'find', move:'float', topic:tr('Tìm chữ','Find the letter'), key:'find:'+L[0],
+      scene:[...Array(k)].map(()=>({e:ball(L), ok:true, say:L[1]})).concat(others.map(x=>({e:ball(x), ok:false}))),
+      rightSay:LANG==='en' ? `${L[1]} is for ${L[4]}.` : `Chữ ${L[1]}. ${L[4]}.`,
+      ask:tr(`Bé chạm vào tất cả quả bóng có chữ ${L[1]} nhé!`, `Tap every balloon with the letter ${L[1]}!`)}; }
+];
 function quizLetters(area){
   quiz(area, {
+    tasks: LETTER_TASKS,
     pickTarget: () => pick(LETTERS()),
     key: L => L[0], label: L => tr('Chữ ','Letter ')+L[0],
     options: (L, r) => pickOptions(LETTERS(), L, r<6?3:4, x=>baseOf(x)!==baseOf(L)),
