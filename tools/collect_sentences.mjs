@@ -91,6 +91,19 @@ await clickAll('.cpanel .tool:not([data-x])'); await clickAll('.cpanel .sw');
 const nq=await ev(`__Q.length`); console.log('quizzes', nq);
 await ev(`(async()=>{ for(const o of __Q){ for(let i=0;i<500;i++){ let t; try{ t=o.pickTarget(i%8); const opts=o.options(t,i%8);
   await say(o.askText(t)); await say(o.rightText(t)); for(const x of opts) if(!o.same(x,t)) await say(o.wrongText(x,t)); }catch(e){} } } })()`);
+// bài kiểu mới (js/formats.js): lời yêu cầu, lời khen, tên thẻ, tên giỏ, lời khi tìm thấy
+await ev(`(async()=>{ const sp=x=>{ if(!x) return; const s=typeof x==='string' ? fplain(x) : x; if(typeof s==='string' && !s) return; return say(s); };
+  for(const o of __Q) for(const g of (o.tasks||[])) for(let i=0;i<120;i++){ let t; try{ t=g(i%8); }catch(e){ continue; }
+    await say(t.ask); if(t.rightSay) await say([praise(), ...[].concat(t.rightSay)]);
+    if(t.lang) continue;   // bài tiếng Anh: thẻ đọc giọng tiếng Anh
+    for(const v of Object.values(t.names||{})) await sp(v);
+    for(const x of (t.scene||[])) await sp(x.say);
+    for(const g2 of (t.groups||[])) await sp(g2.name);
+    for(const x of (t.items||[])) await sp(typeof x==='object' ? (x.say||x.e) : x);
+    for(const x of (t.tiles||[])) await sp(x);
+    for(const p of (t.pairs||[])) for(const v of p) await sp(v);
+  }
+  await say('Chưa đúng rồi, bé thử lại nhé!'); })()`);
 // liệt kê thêm
 await ev(`(async()=>{
   PRAISE.vi.forEach(__add); for(let n=0;n<=10;n++){ __add(num(n)); __add('Số '+num(n)+'.'); }

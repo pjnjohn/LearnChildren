@@ -50,6 +50,7 @@ js/telemetry.js       thống kê GoatCounter + tự báo lỗi + nút góp ý (
 js/main.js            màn hình chính, mở trò (ORDER, HOME_GROUPS), cập nhật bản mới
 js/parent.js          trang bố mẹ (7 tab), báo cáo tuần, sao lưu/khôi phục
 js/profiles.js        nhiều bé; js/stickers.js: sổ sticker; js/reward.js: rương cuối lượt (phát sticker)
+js/formats.js         các kiểu câu mới trong lượt (kéo vào, ghép cặp, xếp thứ tự, tìm trong cảnh, phân nhóm)
 js/<trò>.js           từng trò: math, viet, english, science, basic (đếm, chữ, ghép hình…), paint, numpaint,
                       songs*, stories*, lifeskills, clockmoney…
 voice/hoaimy/         giọng nữ thu sẵn: *.mp3 + index.json {câu đã chuẩn hoá: tên file}
@@ -188,6 +189,7 @@ Loại `error/load xxx.js` nghĩa là máy không tải được file. Thường
 - Mọi dữ liệu nằm **trên máy của bé** (localStorage + IndexedDB). Không có máy chủ, không có tài khoản.
 - **Nhiều bé:** mỗi bé có sao, sticker, rương, tranh, truyện đã đọc, báo cáo, cấp độ và cách gọi riêng.
 - **Lượt chơi & phần thưởng:** các mục học chia thành lượt ngắn (mầm non 5 câu, lớp 1–2 6 câu, lớp 3 trở lên 8 câu), có con đường tiến độ. Hết lượt bé mở rương: cứ **3 lượt = 1 sticker**, tối đa **3 sticker/ngày** mỗi bé (đủ trong ngày thì rương dừng ở mức đầy, hôm sau lượt đầu ra sticker ngay). Lật thẻ, Phân loại, Ghép hình: mỗi bàn = 1 lượt; Tập tô: 3 chữ = 1 lượt; Đồng hồ & tiền, Kỹ năng sống: theo số câu như trên; câu hỏi cuối truyện = 1 lượt. Vẽ, tô màu, tô theo số, nối điểm, âm nhạc chỉ cộng sao. Mỗi lượt có 1 câu bí ẩn ⭐ (đúng ngay được thêm 1 sao); bé lưỡng lự 8 giây thì linh vật nhắc; trả lời đúng rồi chạm màn hình là qua câu tiếp ngay.
+- **Kiểu câu mới (trộn trong lượt):** ngoài câu chọn đáp án, lượt chơi xen các kiểu: **kéo vào** ô trống / vào giỏ, **ghép cặp**, **xếp thứ tự**, **tìm trong cảnh** (đồ vật chuyển động), **phân nhóm** (kéo vào giỏ). Có ở Toán, Tiếng Việt, Tiếng Anh, Khoa học (mầm non → lớp 5), Đếm số và Chữ cái. Mỗi lượt có ít nhất 2 kiểu, không có 3 câu liền cùng kiểu. Mỗi bài tính 1 câu (1 sao). Bài nằm ở bảng `MATH_TASKS`, `VIET_TASKS`, `ENG_TASKS`, `SCI_TASKS`, `COUNT_TASKS`, `LETTER_TASKS` trong file của từng môn; thêm bài thì viết hàm sinh bài theo mẫu có sẵn, test `formats-<môn>` sẽ kiểm bài hợp lệ.
   Bé đầu tiên dùng khoá gốc (`stars`); các bé sau dùng khoá có hậu tố (`stars@p1`).
 - **Sao lưu:** *Trang bố mẹ → 💾 Sao lưu & chuyển máy*. Toàn bộ được lưu vào 1 file `.json` (gồm cả tranh, ảnh và giọng bố mẹ thu).
   Cất file vào iCloud Drive, Zalo hoặc AirDrop. Máy mới chỉ cần bấm **Khôi phục**.
