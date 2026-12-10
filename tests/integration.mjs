@@ -448,6 +448,24 @@ test('ui: màn rương — nút đủ to, chạm nhiều lần chỉ 1 sticker',
   }
 });
 
+test('ui: nút đáp án học theo lớp đủ to trên iPad, vẫn vừa màn hình', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot();
+   for (const [g, l] of [['math', '3'], ['science', '5']]) {
+    await ev(`settings.level='${l}'; openGame('${g}')`); await sleep(1500);
+    const r = await ev(`(()=>{ const bs=[...document.querySelectorAll('#stage .choice.wide')]; const rs=bs.map(b=>b.getBoundingClientRect());
+      return {n:bs.length, h:Math.min(...rs.map(x=>x.height)), w:Math.min(...rs.map(x=>x.width)), fs:parseFloat(getComputedStyle(bs[0]).fontSize),
+        bottom:Math.max(...rs.map(x=>x.bottom)), vh:innerHeight, over:document.documentElement.scrollWidth>innerWidth,
+        hitRep:(()=>{ const p=document.querySelector('#stage .repeat').getBoundingClientRect(); return rs.some(x=>x.right>p.left+4 && x.bottom>p.top+4 && x.left<p.right && x.top<p.bottom); })()}; })()`);
+    assert(!r.hitRep, `Nút 🔊 che đáp án trên ${vp}`);
+    assert(r.n >= 2, 'Thiếu nút đáp án');
+    if (vp.startsWith('ipad')) { assert(r.h >= 110, `Nút đáp án thấp quá trên ${vp}: ${r.h}px`); assert(r.fs >= 40, `Chữ đáp án nhỏ quá trên ${vp}: ${r.fs}px`); assert(r.w >= 260, `Nút đáp án hẹp quá trên ${vp}: ${r.w}px`); }
+    else { assert(r.h >= 64, `Nút đáp án thấp quá trên ${vp}: ${r.h}px`); }
+    assert(!r.over, `Tràn ngang trên ${vp}`); assert(r.bottom <= r.vh, `Nút đáp án bị khuất dưới màn hình ${vp}: ${r.bottom} > ${r.vh}`);
+   }
+  }
+});
+
 test('stickers: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ, mỗi bé riêng', async () => {
   await viewport('ipad'); await boot();
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={n:REWARD_STK.length, uniq:new Set(REWARD_STK).size};
