@@ -1041,6 +1041,26 @@ test('audit: đếm số câu khác nhau mỗi môn × lớp (in bảng)', async
   for (const r of rows) console.log('      ' + r.map(String).map((x, i) => x.padEnd(i ? 8 : 8)).join(''));
 });
 
+test('content-science: Khoa học mầm non – lớp 5 mỗi lớp ≥ 60 câu khác nhau, đủ 2 thứ tiếng, đáp án nằm trong lựa chọn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const out={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const gr of ['mn','1','2','3','4','5']){ const qs=new Set();
+        for(const f of SCI[gr]) for(let i=0;i<400;i++){ const q=f(0); qs.add(plain(q.q));
+          const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size<o.length || o.length<2) bad.push(lang+' '+gr+': '+plain(q.q));
+          if(/\\|/.test(q.q+q.a+o.join(''))) bad.push(lang+' '+gr+' thiếu dịch: '+plain(q.q)); }
+        out[lang+gr]=qs.size; } }
+    LANG='vi'; return {out, bad:[...new Set(bad)].slice(0,8)}; })()`);
+  for (const gr of ['mn', '1', '2', '3', '4', '5']) assert(r.out['vi' + gr] >= 60, `Khoa học lớp ${gr} chỉ có ${r.out['vi' + gr]} câu khác nhau (cần ≥ 60)`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  // emoji mới (Unicode 13+) hiện ô trống trên iPad cũ
+  const src = fs.readFileSync(path.join(ROOT, 'js/science.js'), 'utf8');
+  const NEW = /[\u{1FA70}-\u{1FAFF}\u{1F6D6}-\u{1F6DF}\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1FAD0}-\u{1FAD9}\u{1F6FB}\u{1F6FC}]/u;
+  const hits = [...src.matchAll(new RegExp(NEW.source, 'gu'))].map(m => m[0]);
+  eq([...new Set(hits)].join(' '), '', 'Không dùng emoji Unicode 13+ trong Khoa học');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

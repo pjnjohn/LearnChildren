@@ -12,7 +12,7 @@ const SCI_MN = [
   oneOf('Con vật quanh em|Animals','Con nào biết bay?|Which one can fly?', FLY_A, [...LAND_A,...WATER_A]),
   bank('Giác quan|Our senses', [['Bé nhìn bằng gì?|What do we see with?','👁️',['👂','👃','👅']],['Bé nghe bằng gì?|What do we hear with?','👂',['👁️','👃','✋']],
     ['Bé ngửi bằng gì?|What do we smell with?','👃',['👂','👁️','✋']],['Bé nếm bằng gì?|What do we taste with?','👅',['👂','👃','✋']]]),
-  bank('Thời tiết|Weather', [['Trời mưa, bé cần mang gì?|It is raining. What do you need?','☂️',['🕶️','👡','🎈']],['Trời lạnh, bé mặc gì?|It is cold. What do you wear?','🧥',['🩳','👙','👡']],
+  bank('Thời tiết|Weather', [['Trời mưa, bé cần mang gì?|It is raining. What do you need?','☂️',['🕶️','👡','🎈']],['Trời lạnh, bé mặc gì?|It is cold. What do you wear?','🧥',['🎽','👙','👡']],
     ['Ban đêm trên trời có gì?|What is in the sky at night?','🌙',['☀️','🌈','🌻']],['Trời nắng to, bé đội gì?|It is very sunny. What do you wear?','🧢',['🧤','🧣','☂️']]]),
   bank('Thói quen tốt|Good habits', [['Trước khi ăn, bé cần làm gì?|What do you do before eating?','🧼',['📺','🎮','🛏️']],['Bé đánh răng mỗi ngày để giữ gìn gì?|We brush every day to keep what healthy?','🦷',['👂','✋','🦶']],
     ['Cây cần gì để lớn?|What do plants need to grow?','💧',['🍬','🧸','📱']]])
@@ -61,6 +61,379 @@ const LIFE5 = bank('Sự sinh sản|Reproduction', [['Cơ quan sinh sản của 
   ['Ếch con mới nở gọi là gì?|What is a baby frog called?','Nòng nọc|Tadpole',['Sâu|Caterpillar','Nhộng|Pupa','Ấu trùng ruồi|Maggot']],
   ['Bướm trải qua giai đoạn nào trước khi thành bướm?|What stage comes right before a butterfly?','Nhộng|Pupa',['Nòng nọc|Tadpole','Phôi|Embryo','Hạt|Seed']]]);
 Object.assign(SCI, {4:[FOODG, WATER, AIR, ...SCI[3].slice(0,1)], 5:[CONDUCT, ENERGY, LIFE5, FOODG, WATER]});
+
+/* ---- Mầm non: thêm (đáp án là hình, câu được đọc to) ---- */
+const SCI_MN_X = [
+  bank('Tiếng kêu con vật|Animal sounds', [
+    ['Con gì kêu meo meo?|Which animal says meow?','🐱',['🐶','🐷','🐔']],
+    ['Con gì kêu gâu gâu?|Which animal says woof woof?','🐶',['🐱','🐄','🦆']],
+    ['Con gì gáy ò ó o vào buổi sáng?|Which animal crows cock-a-doodle-doo in the morning?','🐓',['🐷','🐶','🐟']],
+    ['Con gì kêu ụt ịt?|Which animal says oink oink?','🐷',['🐱','🐔','🐴']],
+    ['Con gì kêu quạc quạc?|Which animal says quack quack?','🦆',['🐶','🐄','🐱']],
+    ['Con gì kêu be be?|Which animal says baa?','🐑',['🐷','🐶','🦆']],
+    ['Con gì kêu ộp ộp?|Which animal says ribbit?','🐸',['🐱','🐄','🐦']],
+    ['Con gì kêu ò ò, cho bé sữa?|Which animal says moo and gives us milk?','🐄',['🐷','🐶','🐔']],
+    ['Con gì gầm rất to, là chúa sơn lâm?|Which animal roars loudly and is king of the jungle?','🦁',['🐰','🐑','🐔']],
+    ['Con gì kêu vo ve và làm ra mật ong?|Which animal buzzes and makes honey?','🐝',['🦋','🐞','🐜']]]),
+  bank('Con vật đáng yêu|Amazing animals', [
+    ['Con gì có cái vòi rất dài?|Which animal has a very long trunk?','🐘',['🦒','🐴','🐄']],
+    ['Con gì có cái cổ cao nhất?|Which animal has the longest neck?','🦒',['🐘','🐷','🐰']],
+    ['Con gì có cái túi trước bụng để địu con?|Which animal carries its baby in a pouch?','🦘',['🐒','🐻','🐶']],
+    ['Con gì bò chậm và có mai cứng?|Which animal moves slowly and has a hard shell?','🐢',['🐰','🐎','🐿️']],
+    ['Con gì thích ăn cà rốt và có tai dài?|Which animal loves carrots and has long ears?','🐰',['🐱','🐷','🐔']],
+    ['Con gì thích ăn chuối và leo cây giỏi?|Which animal loves bananas and climbs trees well?','🐒',['🐄','🐟','🐢']],
+    ['Con gì giăng tơ để bắt muỗi?|Which animal spins a web to catch insects?','🕷️',['🐝','🐌','🐟']],
+    ['Con gì có bộ lông vằn đen trắng?|Which animal has black and white stripes?','🦓',['🐴','🐄','🐷']],
+    ['Con gì sống ở xứ lạnh và đi lạch bạch?|Which animal lives in the cold and waddles?','🐧',['🦁','🐒','🐫']],
+    ['Con gì cõng nhà trên lưng, bò rất chậm?|Which animal carries its house on its back and crawls slowly?','🐌',['🐝','🐰','🐦']]]),
+  bank('Lớn lên thành gì?|What do they grow into?', [
+    ['Con nòng nọc lớn lên thành con gì?|A tadpole grows into…','🐸',['🐟','🐢','🐍']],
+    ['Con sâu lớn lên thành con gì?|A caterpillar grows into…','🦋',['🐝','🐞','🐜']],
+    ['Quả trứng gà nở ra con gì?|What hatches from a hen\'s egg?','🐥',['🐶','🐱','🐟']],
+    ['Hạt giống gieo xuống đất mọc thành gì?|A seed in the soil grows into…','🌱',['🍄','🌙','🎈']],
+    ['Nụ hoa nở ra thành gì?|A flower bud opens into…','🌸',['🍎','🍃','🌰']]]),
+  bank('Rau, củ, quả|Fruits and vegetables', [
+    ['Quả gì màu vàng, cong cong như mặt trăng?|Which fruit is yellow and curved like a moon?','🍌',['🍎','🍇','🍉']],
+    ['Quả gì vỏ xanh, ruột đỏ, có nhiều hạt đen?|Which fruit is green outside, red inside, with black seeds?','🍉',['🍌','🍊','🍐']],
+    ['Củ gì màu cam, thỏ rất thích ăn?|Which orange vegetable do rabbits love?','🥕',['🍆','🌽','🥔']],
+    ['Quả gì màu đỏ, có những hạt nhỏ li ti bên ngoài?|Which red fruit has tiny seeds on the outside?','🍓',['🍌','🍇','🍐']],
+    ['Quả gì mọc thành chùm, tím tím?|Which purple fruit grows in bunches?','🍇',['🍌','🍉','🍋']],
+    ['Quả gì rất chua, màu vàng?|Which yellow fruit is very sour?','🍋',['🍌','🍉','🍓']],
+    ['Hoa gì to, màu vàng, luôn quay về phía Mặt Trời?|Which big yellow flower turns to face the Sun?','🌻',['🌹','🌷','🌸']],
+    ['Quả gì có nước ngọt mát bên trong, mọc trên cây cao?|Which fruit has sweet water inside and grows on tall palms?','🥥',['🍓','🍇','🍋']],
+    ['Bắp gì có nhiều hạt vàng xếp thành hàng?|Which vegetable has rows of yellow kernels?','🌽',['🥕','🥦','🍆']]]),
+  bank('Bầu trời và thời tiết|Sky and weather', [
+    ['Sau cơn mưa, trên trời có gì nhiều màu?|What colourful thing can we see after the rain?','🌈',['🌙','⭐','☁️']],
+    ['Ban ngày, cái gì trên trời sáng chói và ấm áp?|What shines bright and warm in the daytime sky?','☀️',['🌙','⭐','🌈']],
+    ['Ban đêm, trên trời có gì lấp lánh?|What twinkles in the night sky?','⭐',['☀️','🌈','☂️']],
+    ['Mây đen kéo đến thì trời sắp làm sao?|Dark clouds coming means it will soon…','🌧️',['☀️','🌈','⭐']],
+    ['Trời rất lạnh có tuyết, bé làm được gì?|When it snows, what can you build?','⛄',['🏖️','🌻','🍉']],
+    ['Trời nóng, bé ăn gì cho mát?|On a hot day, what cool treat can you eat?','🍦',['🍲','☕','🔥']],
+    ['Đi biển trời nắng, bé đeo gì cho đỡ chói mắt?|At the sunny beach, what do you wear for your eyes?','🕶️',['🧤','🧣','🧥']]]),
+  bank('Giữ an toàn|Staying safe', [
+    ['Cái gì rất nóng, bé không được chạm vào?|What is very hot and must not be touched?','🔥',['🧸','🎈','📚']],
+    ['Vật gì sắc nhọn, bé không được cầm chơi?|Which sharp thing must you never play with?','🔪',['🧸','⚽','🖍️']],
+    ['Đi xe máy với bố mẹ, bé phải đội gì?|On a motorbike with your parents, what must you wear?','⛑️',['👒','🎩','👑']],
+    ['Khi qua đường, bé nắm tay ai?|When crossing the road, whose hand do you hold?','👩',['🐶','🧸','🎈']],
+    ['Khi bị đau, bé cần gặp ai?|When you are hurt or sick, who should you see?','👨‍⚕️',['👨‍🍳','👷','🧑‍🌾']]]),
+  bank('Xe cộ quanh em|Vehicles', [
+    ['Cái gì bay trên trời, chở được nhiều người?|What flies in the sky and carries many people?','✈️',['🚗','🚢','🚲']],
+    ['Cái gì chạy trên đường ray, kêu xình xịch?|What runs on rails and goes choo-choo?','🚂',['🚁','⛵','🚲']],
+    ['Cái gì đi trên biển, chở hàng rất to?|What sails on the sea carrying big loads?','🚢',['🚌','✈️','🚜']],
+    ['Xe gì có còi kêu to, đi chữa cháy?|Which truck goes to put out fires?','🚒',['🚑','🚌','🚜']],
+    ['Xe gì chở người bệnh đến bệnh viện?|Which vehicle takes sick people to hospital?','🚑',['🚒','🚜','🚕']],
+    ['Xe gì bé tự đạp bằng chân?|Which vehicle do you pedal yourself?','🚲',['🚗','🚌','🚂']],
+    ['Xe gì cày ruộng giúp bác nông dân?|Which vehicle helps farmers plough the fields?','🚜',['🚑','🚓','🚲']]]),
+  bank('Bé chăm sóc cơ thể|Looking after my body', [
+    ['Bé dùng gì để tắm cho sạch?|What do you use to wash in the bath?','🧼',['🍭','🖍️','🧸']],
+    ['Ăn gì giúp bé khoẻ mạnh?|What food helps you grow strong?','🥦',['🍭','🍟','🥤']],
+    ['Mỗi tối bé đi ngủ ở đâu?|Where do you sleep at night?','🛏️',['🚿','🚗','🌳']],
+    ['Khát nước, bé uống gì là tốt nhất?|When you are thirsty, what is the best drink?','💧',['🥤','☕','🍺']],
+    ['Bé dùng gì để nói và hát?|What do you use to talk and sing?','👄',['👂','👀','✋']],
+    ['Bé sờ, cầm đồ vật bằng gì?|What do you use to touch and hold things?','✋',['👂','👃','👀']],
+    ['Ăn xong, bé bỏ vỏ bánh vào đâu?|Where do you throw the wrapper after eating?','🗑️',['🛏️','📚','🌳']]])
+];
+
+/* ---- Lớp 1 (Tự nhiên và Xã hội 1) ---- */
+const SCI1_X = [
+  bank('Gia đình|Family', [
+    ['Bố của bố gọi là gì?|What do we call our father\'s father?','Ông nội|Paternal grandfather',['Ông ngoại|Maternal grandfather','Bác|Uncle','Cậu|Uncle (mum\'s side)']],
+    ['Mẹ của mẹ gọi là gì?|What do we call our mother\'s mother?','Bà ngoại|Maternal grandmother',['Bà nội|Paternal grandmother','Dì|Aunt','Cô|Aunt (dad\'s side)']],
+    ['Mẹ của bố gọi là gì?|What do we call our father\'s mother?','Bà nội|Paternal grandmother',['Bà ngoại|Maternal grandmother','Cô|Aunt','Dì|Aunt (mum\'s side)']],
+    ['Bố của mẹ gọi là gì?|What do we call our mother\'s father?','Ông ngoại|Maternal grandfather',['Ông nội|Paternal grandfather','Chú|Uncle','Cậu|Uncle (mum\'s side)']],
+    ['Em trai của bố gọi là gì?|What do we call our father\'s younger brother?','Chú|Uncle',['Cậu|Uncle (mum\'s side)','Ông|Grandfather','Anh|Brother']],
+    ['Em trai của mẹ gọi là gì?|What do we call our mother\'s younger brother?','Cậu|Uncle',['Chú|Uncle (dad\'s side)','Ông|Grandfather','Bác|Older uncle']],
+    ['Em gái của mẹ gọi là gì?|What do we call our mother\'s younger sister?','Dì|Aunt',['Cô|Aunt (dad\'s side)','Bà|Grandmother','Chị|Sister']],
+    ['Bố mẹ đi làm về mệt, em nên làm gì?|Mum and dad come home tired. What should you do?','Lấy nước mời bố mẹ|Bring them a glass of water',['Đòi mua đồ chơi|Ask for a new toy','Bật ti vi thật to|Turn the TV up loud','Chạy nhảy ầm ĩ|Run around noisily']]]),
+  bank('Trường học|School', [
+    ['Ai dạy em học ở trường?|Who teaches you at school?','Thầy cô giáo|The teacher',['Bác bảo vệ|The guard','Cô cấp dưỡng|The cook','Bạn cùng lớp|A classmate']],
+    ['Ở trường, em mượn sách đọc ở đâu?|Where do you borrow books at school?','Thư viện|The library',['Sân trường|The playground','Nhà bếp|The kitchen','Cổng trường|The school gate']],
+    ['Trong giờ học, muốn phát biểu em làm gì?|In class, what do you do when you want to speak?','Giơ tay|Raise your hand',['Nói thật to|Shout out','Đứng lên bàn|Stand on the desk','Gõ bút|Tap your pen']],
+    ['Giờ ra chơi, việc nào KHÔNG nên làm?|At break time, what should you NOT do?','Leo trèo lan can|Climb on the railings',['Nhảy dây|Skip rope','Đọc truyện|Read a story','Chơi đá cầu|Play shuttlecock']],
+    ['Ăn quà xong ở trường, vỏ bánh bỏ vào đâu?|After a snack at school, where does the wrapper go?','Thùng rác|The bin',['Gầm bàn|Under the desk','Sân trường|The playground','Ngăn bàn|Inside the desk']]]),
+  bank('Nghề nghiệp|Jobs', [
+    ['Ai khám và chữa bệnh cho mọi người?|Who treats sick people?','Bác sĩ|A doctor',['Đầu bếp|A cook','Thợ xây|A builder','Phi công|A pilot']],
+    ['Ai trồng lúa để có gạo cho chúng ta ăn?|Who grows rice for us to eat?','Nông dân|A farmer',['Bác sĩ|A doctor','Thợ may|A tailor','Bưu tá|A postman']],
+    ['Ai dập tắt đám cháy?|Who puts out fires?','Lính cứu hoả|A firefighter',['Thợ cắt tóc|A hairdresser','Giáo viên|A teacher','Đầu bếp|A cook']],
+    ['Ai lái máy bay?|Who flies a plane?','Phi công|A pilot',['Thuỷ thủ|A sailor','Tài xế xe buýt|A bus driver','Nông dân|A farmer']],
+    ['Ai xây những ngôi nhà?|Who builds houses?','Thợ xây|A builder',['Thợ may|A tailor','Ca sĩ|A singer','Bác sĩ|A doctor']],
+    ['Ai may quần áo?|Who makes clothes?','Thợ may|A tailor',['Thợ xây|A builder','Lính cứu hoả|A firefighter','Phi công|A pilot']],
+    ['Ai quét dọn, giữ đường phố sạch đẹp?|Who keeps the streets clean?','Công nhân vệ sinh môi trường|A street cleaner',['Ca sĩ|A singer','Phi công|A pilot','Thợ may|A tailor']]]),
+  bank('Cây xanh quanh em|Plants around us', [
+    ['Bộ phận nào của cây thường có màu đẹp và hương thơm?|Which part of a plant is often colourful and sweet-smelling?','Hoa|The flower',['Rễ|The root','Thân|The stem','Lá|The leaf']],
+    ['Ta ăn bộ phận nào của cây cà rốt?|Which part of the carrot plant do we eat?','Rễ (củ)|The root',['Lá|The leaf','Hoa|The flower','Hạt|The seed']],
+    ['Ta ăn bộ phận nào của cây rau muống?|Which part of water spinach do we eat?','Thân và lá|The stem and leaves',['Rễ|The root','Hoa|The flower','Quả|The fruit']],
+    ['Cây cần gì để sống và lớn lên?|What do plants need to live and grow?','Nước, ánh sáng và không khí|Water, light and air',['Kẹo và bánh|Sweets and cake','Bóng tối|Darkness','Đồ chơi|Toys']],
+    ['Cây nào cho ta bóng mát trên sân trường?|Which plant gives us shade in the schoolyard?','Cây bàng|A big shade tree',['Cây lúa|Rice','Cây rau cải|Mustard greens','Cây cỏ|Grass']]]),
+  bank('Con vật quanh em|Animals around us', [
+    ['Con vật nào có lông vũ và có cánh?|Which animal has feathers and wings?','Con gà|A chicken',['Con chó|A dog','Con cá|A fish','Con mèo|A cat']],
+    ['Con vật nào có vảy và bơi dưới nước?|Which animal has scales and swims?','Con cá|A fish',['Con gà|A chicken','Con thỏ|A rabbit','Con bò|A cow']],
+    ['Người ta nuôi con gì để trông nhà?|Which animal do people keep to guard the house?','Con chó|A dog',['Con gà|A chicken','Con cá|A fish','Con thỏ|A rabbit']],
+    ['Người ta nuôi con gì để bắt chuột?|Which animal do people keep to catch mice?','Con mèo|A cat',['Con vịt|A duck','Con bò|A cow','Con cá|A fish']],
+    ['Con vật nào giúp bác nông dân kéo cày?|Which animal helps farmers pull the plough?','Con trâu|A water buffalo',['Con mèo|A cat','Con gà|A chicken','Con thỏ|A rabbit']],
+    ['Con vật nào có 6 chân, sống thành đàn?|Which animal has 6 legs and lives in colonies?','Con kiến|An ant',['Con chó|A dog','Con gà|A chicken','Con cá|A fish']]]),
+  bank('Giữ vệ sinh cơ thể|Keeping clean', [
+    ['Em cần rửa tay khi nào?|When should you wash your hands?','Trước khi ăn và sau khi đi vệ sinh|Before eating and after the toilet',['Chỉ khi tay bẩn nhiều|Only when very dirty','Mỗi tuần một lần|Once a week','Không cần rửa|Never']],
+    ['Mỗi ngày em nên đánh răng ít nhất mấy lần?|How many times a day should you brush your teeth at least?','2 lần|Twice',['1 lần mỗi tuần|Once a week','Không cần|Never','10 lần|10 times']],
+    ['Bộ phận nào giúp em ngửi được mùi?|Which part helps you smell?','Mũi|Nose',['Tai|Ears','Mắt|Eyes','Tay|Hands']],
+    ['Bộ phận nào giúp em biết vị ngọt, mặn?|Which part helps you taste sweet and salty?','Lưỡi|Tongue',['Mũi|Nose','Tai|Ears','Da|Skin']],
+    ['Bộ phận nào giúp em biết nóng, lạnh khi sờ?|Which part lets you feel hot and cold when you touch?','Da|Skin',['Tai|Ears','Mắt|Eyes','Tóc|Hair']],
+    ['Để bảo vệ mắt, khi đọc sách em cần làm gì?|To protect your eyes while reading, you should…','Ngồi thẳng, đủ ánh sáng|Sit up straight in good light',['Đọc trong bóng tối|Read in the dark','Dí sát mắt vào sách|Hold the book very close','Vừa đi vừa đọc|Read while walking']]]),
+  bank('An toàn trên đường|Road safety', [
+    ['Đi bộ trên đường phố, em đi ở đâu?|Walking in town, where should you walk?','Trên vỉa hè|On the pavement',['Giữa lòng đường|In the middle of the road','Trên dải phân cách|On the central divider','Dưới lòng đường|On the road']],
+    ['Em qua đường ở đâu cho an toàn?|Where is it safe to cross the road?','Vạch kẻ cho người đi bộ|At the zebra crossing',['Chỗ khúc cua|At a bend','Giữa hai xe đang đỗ|Between parked cars','Bất cứ chỗ nào|Anywhere']],
+    ['Ngồi sau xe máy, em phải đội gì?|Riding on a motorbike, what must you wear?','Mũ bảo hiểm|A helmet',['Mũ len|A woolly hat','Nón lá|A straw hat','Không cần đội|Nothing']],
+    ['Người lạ cho kẹo và rủ đi chơi, em làm gì?|A stranger offers sweets and asks you to come along. What do you do?','Từ chối và báo bố mẹ|Say no and tell your parents',['Đi theo ngay|Go with them','Nhận kẹo rồi đi|Take the sweets and go','Giữ bí mật|Keep it a secret']]]),
+  bank('Bầu trời và thời tiết|Sky and weather', [
+    ['Mặt Trời chiếu sáng vào lúc nào?|When does the Sun shine on us?','Ban ngày|In the daytime',['Ban đêm|At night','Lúc ngủ|While we sleep','Không bao giờ|Never']],
+    ['Trời sắp mưa thường có dấu hiệu gì?|What is a sign that rain is coming?','Nhiều mây đen|Lots of dark clouds',['Trời xanh trong|A clear blue sky','Mặt Trời chói chang|Bright sunshine','Có cầu vồng|A rainbow']],
+    ['Trời nắng nóng, em cần làm gì?|On a very hot day, you should…','Đội mũ và uống đủ nước|Wear a hat and drink water',['Mặc áo len dày|Wear a thick jumper','Chạy ngoài nắng thật lâu|Run in the sun for hours','Không uống nước|Not drink anything']],
+    ['Khi có sấm sét, em KHÔNG nên làm gì?|During a thunderstorm, what should you NOT do?','Đứng dưới gốc cây to|Stand under a big tree',['Ở trong nhà|Stay indoors','Tránh xa ổ điện|Keep away from sockets','Ngồi cạnh bố mẹ|Sit with your parents']]])
+];
+
+/* ---- Lớp 2 (Tự nhiên và Xã hội 2) ---- */
+const SCI2_X = [
+  bank('Nơi sống của thực vật, động vật|Where plants and animals live', [
+    ['Cây nào sống dưới nước?|Which plant lives in water?','Cây sen|Lotus',['Cây xương rồng|Cactus','Cây bàng|Indian almond','Cây ngô|Corn']],
+    ['Cây xương rồng thường sống ở đâu?|Where do cacti usually live?','Nơi khô hạn, ít nước|In dry places',['Dưới ao hồ|In ponds','Dưới đáy biển|On the seabed','Trong hang tối|In dark caves']],
+    ['Con lạc đà sống ở đâu?|Where do camels live?','Sa mạc|In the desert',['Dưới biển|In the sea','Vùng băng tuyết|In snow and ice','Trong ao|In a pond']],
+    ['Gấu trắng Bắc Cực sống ở đâu?|Where do polar bears live?','Vùng băng tuyết lạnh giá|In icy, snowy lands',['Sa mạc nóng|In hot deserts','Rừng nhiệt đới|In rainforests','Dưới đáy ao|At the bottom of a pond']],
+    ['Con vật nào vừa sống dưới nước vừa sống trên cạn?|Which animal lives both in water and on land?','Con ếch|A frog',['Con cá|A fish','Con gà|A chicken','Con mèo|A cat']],
+    ['Con vật nào sống trên cây?|Which animal lives in trees?','Con sóc|A squirrel',['Con cá|A fish','Con cua|A crab','Con trâu|A water buffalo']]]),
+  bank('Cơ quan vận động|Bones and muscles', [
+    ['Bộ xương và hệ cơ giúp cơ thể làm gì?|What do bones and muscles help the body do?','Cử động, đi lại|Move',['Nghe|Hear','Ngửi|Smell','Nhìn|See']],
+    ['Uống gì giúp xương chắc khoẻ?|Which drink helps keep bones strong?','Sữa|Milk',['Nước ngọt có ga|Fizzy drinks','Cà phê|Coffee','Trà sữa|Bubble tea']],
+    ['Ngồi học sai tư thế lâu ngày dễ bị gì?|Sitting badly for a long time can cause…','Cong vẹo cột sống|A curved spine',['Đau răng|Toothache','Sổ mũi|A runny nose','Gãy tóc|Broken hair']],
+    ['Bộ phận nào bảo vệ não?|Which part protects the brain?','Xương sọ|The skull',['Xương sườn|The ribs','Xương tay|Arm bones','Xương chân|Leg bones']],
+    ['Xương sườn bảo vệ những cơ quan nào?|Which organs do the ribs protect?','Tim và phổi|The heart and lungs',['Mắt và tai|Eyes and ears','Tay và chân|Arms and legs','Răng|Teeth']]]),
+  bank('Cơ quan hô hấp|Breathing', [
+    ['Không khí hít vào đi đến đâu?|Where does the air you breathe in go?','Phổi|The lungs',['Dạ dày|The stomach','Tim|The heart','Thận|The kidneys']],
+    ['Nên thở bằng mũi hay bằng miệng?|Should we breathe through the nose or the mouth?','Bằng mũi|Through the nose',['Bằng miệng|Through the mouth','Bằng tai|Through the ears','Không cần thở|No need to breathe']],
+    ['Lông mũi giúp gì cho chúng ta?|How do nose hairs help us?','Cản bớt bụi bẩn|They trap dust',['Giúp nghe rõ|They help us hear','Giúp nhìn xa|They help us see','Làm mũi đẹp|They look nice']],
+    ['Đi ra đường nhiều khói bụi, em nên làm gì?|On a dusty, smoky street, you should…','Đeo khẩu trang|Wear a face mask',['Hít thật sâu|Breathe in deeply','Chạy thật nhanh|Run very fast','Há miệng thở|Breathe through your mouth']]]),
+  bank('Cơ quan bài tiết nước tiểu|Kidneys and bladder', [
+    ['Cơ quan nào lọc máu và tạo ra nước tiểu?|Which organ filters blood and makes urine?','Thận|The kidneys',['Phổi|The lungs','Tim|The heart','Dạ dày|The stomach']],
+    ['Nước tiểu được chứa ở đâu trước khi thải ra ngoài?|Where is urine stored before it leaves the body?','Bàng quang|The bladder',['Dạ dày|The stomach','Phổi|The lungs','Tim|The heart']],
+    ['Để thận khoẻ mạnh, mỗi ngày em cần làm gì?|To keep your kidneys healthy each day, you should…','Uống đủ nước|Drink enough water',['Nhịn đi vệ sinh|Hold in your wee','Ăn thật mặn|Eat very salty food','Uống nhiều nước ngọt|Drink lots of soda']]]),
+  bank('Địa hình và thiên tai|Landforms and natural disasters', [
+    ['Vùng đất bằng phẳng, rộng lớn, trồng nhiều lúa gọi là gì?|A wide, flat area where rice is grown is called…','Đồng bằng|A plain',['Đồi núi|Hills and mountains','Sa mạc|A desert','Hang động|A cave']],
+    ['Nơi có nhiều núi cao gọi là gì?|An area with many tall mountains is called…','Vùng núi|A mountain region',['Đồng bằng|A plain','Bờ biển|A coast','Sông|A river']],
+    ['Mưa to nhiều ngày làm nước dâng cao, ngập nhà cửa gọi là gì?|Heavy rain for days that floods homes is called…','Lũ lụt|A flood',['Hạn hán|A drought','Động đất|An earthquake','Cầu vồng|A rainbow']],
+    ['Gió rất mạnh kèm mưa to gọi là gì?|Very strong wind with heavy rain is called…','Bão|A storm',['Sương mù|Fog','Nắng|Sunshine','Mưa phùn|Drizzle']],
+    ['Khi có bão, em nên làm gì?|During a storm, what should you do?','Ở trong nhà an toàn|Stay safely indoors',['Ra sông bắt cá|Go fishing in the river','Đi chơi ngoài trời|Play outside','Trèo lên cây cao|Climb a tall tree']],
+    ['Lâu ngày không mưa, đất nứt nẻ, thiếu nước gọi là gì?|No rain for a long time, cracked dry land, is called…','Hạn hán|A drought',['Lũ lụt|A flood','Bão|A storm','Mưa đá|Hail']]]),
+  bank('Các mùa trong năm|Seasons', [
+    ['Miền Bắc nước ta có mấy mùa?|How many seasons does northern Viet Nam have?','4 mùa|4 seasons',['2 mùa|2 seasons','3 mùa|3 seasons','6 mùa|6 seasons']],
+    ['Miền Nam nước ta có hai mùa nào?|Which two seasons does southern Viet Nam have?','Mùa mưa và mùa khô|Rainy and dry',['Mùa xuân và mùa đông|Spring and winter','Mùa hè và mùa thu|Summer and autumn','Mùa tuyết và mùa nắng|Snow and sun']],
+    ['Mùa nào lạnh nhất trong năm?|Which season is the coldest?','Mùa đông|Winter',['Mùa hè|Summer','Mùa xuân|Spring','Mùa thu|Autumn']],
+    ['Tết Nguyên đán thường đến vào mùa nào?|Which season does Lunar New Year usually come in?','Mùa xuân|Spring',['Mùa hè|Summer','Mùa thu|Autumn','Mùa mưa|The rainy season']],
+    ['Mùa nào nóng nhất, học sinh được nghỉ hè?|Which season is the hottest, with summer holidays?','Mùa hè|Summer',['Mùa đông|Winter','Mùa xuân|Spring','Mùa thu|Autumn']]]),
+  bank('An toàn khi ở nhà|Safety at home', [
+    ['Thuốc của người lớn, em có được tự lấy uống không?|May you take grown-ups\' medicine by yourself?','Không, phải hỏi người lớn|No, always ask a grown-up',['Có, uống thoải mái|Yes, any time','Uống khi thấy ngon|Yes, if it tastes nice','Uống thay kẹo|Yes, instead of sweets']],
+    ['Vì sao không được chọc tay vào ổ điện?|Why must you never poke your fingers into a socket?','Vì dễ bị điện giật|You could get an electric shock',['Vì ổ điện bẩn|Because it is dirty','Vì sẽ bị mắng|You will be told off','Vì ổ điện lạnh|Because it is cold']],
+    ['Thức ăn bị ôi thiu, có mùi lạ thì sao?|What about food that smells bad and has gone off?','Không ăn vì dễ ngộ độc|Don\'t eat it, it can make you ill',['Ăn thật nhanh|Eat it quickly','Cho thêm đường rồi ăn|Add sugar and eat it','Ăn một nửa|Eat half']]]),
+  bank('Mua bán hàng hoá|Shopping', [
+    ['Muốn mua rau, thịt, cá, người ta thường đến đâu?|Where do people usually buy vegetables, meat and fish?','Chợ|The market',['Bệnh viện|The hospital','Trường học|The school','Bưu điện|The post office']],
+    ['Khi mua hàng, người mua cần làm gì?|When you buy something, what must you do?','Trả tiền|Pay for it',['Lấy rồi chạy đi|Grab it and run','Đổi lấy đồ chơi|Swap a toy','Không cần làm gì|Nothing']],
+    ['Khi mua đồ ăn, cần xem gì trên bao bì?|When buying packaged food, what should you check?','Hạn sử dụng|The use-by date',['Màu bao bì|The colour of the pack','Hình con vật|The animal picture','Kích thước chữ|The size of the letters']]])
+];
+
+/* ---- Lớp 3 (Tự nhiên và Xã hội 3) ---- */
+const SCI3_X = [
+  bank('Rễ, thân, lá, hoa, quả|Roots, stems, leaves, flowers, fruits', [
+    ['Lá cây giúp cây làm gì dưới ánh sáng Mặt Trời?|What do leaves do in sunlight?','Tạo ra thức ăn cho cây|Make food for the plant',['Hút nước từ đất|Take in water from soil','Giữ cây đứng vững|Hold the plant up','Tạo ra hạt|Make seeds']],
+    ['Hoa giúp cây làm gì?|What does the flower do for the plant?','Tạo ra quả và hạt|Make fruits and seeds',['Hút nước|Take in water','Tạo thức ăn|Make food','Giữ cây đứng vững|Hold the plant up']],
+    ['Quả có vai trò gì?|What is the role of the fruit?','Chứa và bảo vệ hạt|Hold and protect the seeds',['Hút nước từ đất|Take in water','Giúp cây thở|Help the plant breathe','Nâng đỡ cành|Support the branches']],
+    ['Cây lúa có loại rễ gì?|What kind of roots does rice have?','Rễ chùm|Fibrous roots',['Rễ cọc|A taproot','Rễ củ|Storage roots','Không có rễ|No roots']],
+    ['Cây đậu có loại rễ gì?|What kind of root does a bean plant have?','Rễ cọc|A taproot',['Rễ chùm|Fibrous roots','Rễ phụ|Prop roots','Không có rễ|No roots']],
+    ['Củ khoai lang là bộ phận nào của cây?|Which part of the plant is a sweet potato?','Rễ|The root',['Thân|The stem','Lá|The leaf','Quả|The fruit']],
+    ['Củ khoai tây là bộ phận nào của cây?|Which part of the plant is a potato?','Thân|The stem',['Rễ|The root','Lá|The leaf','Hoa|The flower']],
+    ['Cây mướp có loại thân gì?|What kind of stem does a gourd vine have?','Thân leo|A climbing stem',['Thân gỗ|A woody trunk','Thân củ|A tuber','Thân bò|A creeping stem']],
+    ['Cây rau má có loại thân gì?|What kind of stem does pennywort have?','Thân bò|A creeping stem',['Thân gỗ|A woody trunk','Thân leo|A climbing stem','Thân cột|A column stem']]]),
+  bank('Động vật|Animals', [
+    ['Cá di chuyển bằng gì?|How do fish move?','Vây và đuôi|With fins and tail',['Chân|With legs','Cánh|With wings','Bò bằng bụng|By crawling']],
+    ['Con rắn di chuyển bằng cách nào?|How do snakes move?','Bò bằng thân|By sliding on its body',['Bay|By flying','Đi bằng bốn chân|On four legs','Nhảy bằng hai chân|Hopping on two legs']],
+    ['Con vật nào KHÔNG có xương sống?|Which animal has NO backbone?','Con giun|An earthworm',['Con mèo|A cat','Con cá|A fish','Con gà|A chicken']],
+    ['Con vật nào có lông mao (lông thú) bao phủ?|Which animal is covered in fur?','Con thỏ|A rabbit',['Con cá|A fish','Con gà|A chicken','Con rắn|A snake']],
+    ['Con chim bay được nhờ bộ phận nào?|Which body part lets a bird fly?','Đôi cánh|Its wings',['Cái mỏ|Its beak','Cái đuôi|Its tail','Đôi chân|Its legs']],
+    ['Con vật nào là côn trùng?|Which animal is an insect?','Con ong|A bee',['Con cua|A crab','Con nhện|A spider','Con giun|An earthworm']]]),
+  bank('Tiêu hoá, tuần hoàn, thần kinh|Digestion, blood, nerves', [
+    ['Thức ăn đi từ miệng xuống dạ dày qua đâu?|Food goes from the mouth to the stomach through the…','Thực quản|Oesophagus (food pipe)',['Khí quản|Windpipe','Mạch máu|Blood vessels','Thận|Kidneys']],
+    ['Máu được đưa đi khắp cơ thể qua đâu?|Blood travels around the body through…','Mạch máu|Blood vessels',['Thực quản|The food pipe','Khí quản|The windpipe','Dây thần kinh|Nerves']],
+    ['Khi chạy nhảy, tim đập thế nào?|When you run and jump, your heart beats…','Nhanh hơn|Faster',['Chậm hơn|Slower','Ngừng đập|It stops','Không thay đổi|The same']],
+    ['Thứ gì có hại cho cơ quan thần kinh của trẻ em?|What is harmful to a child\'s nervous system?','Rượu, bia, thuốc lá|Alcohol and cigarettes',['Ngủ đủ giấc|Enough sleep','Ăn rau xanh|Eating vegetables','Vui chơi vừa sức|Playing sensibly']],
+    ['Ngủ đủ giấc giúp gì cho cơ thể?|What does enough sleep do for the body?','Giúp não và cơ thể được nghỉ ngơi|Lets the brain and body rest',['Làm mắt yếu đi|Weakens the eyes','Làm em chậm lớn|Slows growth','Không có ích gì|Nothing']],
+    ['Ăn uống thế nào giúp tiêu hoá tốt?|Which habit helps digestion?','Ăn chậm, nhai kĩ|Eat slowly and chew well',['Vừa ăn vừa chạy|Run while eating','Ăn thật nhanh|Eat very fast','Ăn no rồi chạy nhảy ngay|Run right after a big meal']]]),
+  bank('Phương hướng|Directions', [
+    ['Mặt Trời lặn ở hướng nào?|In which direction does the Sun set?','Tây|West',['Đông|East','Nam|South','Bắc|North']],
+    ['Sáng sớm, tay phải chỉ về phía Mặt Trời mọc thì trước mặt em là hướng nào?|In the morning, with your right hand pointing at the sunrise, which way are you facing?','Bắc|North',['Nam|South','Đông|East','Tây|West']],
+    ['Có mấy phương hướng chính?|How many main compass directions are there?','4|4',['2|2','3|3','8|8']],
+    ['Dụng cụ nào giúp xác định phương hướng?|Which tool helps us find directions?','La bàn|A compass',['Nhiệt kế|A thermometer','Cái cân|A scale','Đồng hồ cát|An hourglass']]]),
+  bank('Trái Đất, Mặt Trời, Mặt Trăng|Earth, Sun and Moon', [
+    ['Mặt Trời là gì?|What is the Sun?','Một ngôi sao|A star',['Một hành tinh|A planet','Một vệ tinh|A moon','Một đám mây|A cloud']],
+    ['Mặt Trăng là gì của Trái Đất?|What is the Moon to the Earth?','Vệ tinh|Its natural satellite',['Ngôi sao|A star','Hành tinh|A planet','Mặt Trời nhỏ|A small Sun']],
+    ['Trái Đất tự quay quanh mình nó sinh ra hiện tượng gì?|The Earth spinning on its axis causes…','Ngày và đêm|Day and night',['Các mùa|Seasons','Mưa và gió|Rain and wind','Động đất|Earthquakes']],
+    ['Trái Đất quay một vòng quanh Mặt Trời mất khoảng bao lâu?|About how long does the Earth take to go once around the Sun?','Một năm|One year',['Một ngày|One day','Một tháng|One month','Một tuần|One week']],
+    ['Việt Nam nằm ở châu lục nào?|Which continent is Viet Nam in?','Châu Á|Asia',['Châu Âu|Europe','Châu Phi|Africa','Châu Mỹ|America']],
+    ['Phần lớn bề mặt Trái Đất được bao phủ bởi gì?|Most of the Earth\'s surface is covered by…','Nước|Water',['Cát|Sand','Băng tuyết|Ice and snow','Rừng|Forests']],
+    ['Mô hình thu nhỏ của Trái Đất gọi là gì?|A small model of the Earth is called a…','Quả địa cầu|Globe',['Quả bóng|Ball','Bản đồ|Map','La bàn|Compass']]]),
+  bank('Phòng cháy, gọi trợ giúp|Fire safety and emergency calls', [
+    ['Khi thấy đám cháy, gọi số điện thoại nào?|Which number do you call for a fire in Viet Nam?','114',['113','115','111']],
+    ['Cần xe cấp cứu, gọi số nào?|Which number do you call for an ambulance in Viet Nam?','115',['114','113','118']],
+    ['Cần công an giúp đỡ, gọi số nào?|Which number do you call for the police in Viet Nam?','113',['114','115','119']],
+    ['Khi có cháy và nhiều khói, em nên làm gì?|In a smoky fire, what should you do?','Cúi thấp người, che mũi và thoát ra ngoài|Stay low, cover your nose and get out',['Trốn vào tủ|Hide in a cupboard','Đứng thẳng và hít sâu|Stand up and breathe deeply','Quay lại lấy đồ chơi|Go back for toys']]]),
+  bank('Hoạt động sản xuất|Work and production', [
+    ['Trồng lúa, nuôi lợn, nuôi cá là hoạt động gì?|Growing rice and raising pigs and fish is…','Nông nghiệp|Farming (agriculture)',['Công nghiệp|Industry','Thương mại|Trade','Du lịch|Tourism']],
+    ['Làm ra vải, xe máy, ti vi trong nhà máy là hoạt động gì?|Making cloth, motorbikes and TVs in factories is…','Công nghiệp|Industry',['Nông nghiệp|Farming','Du lịch|Tourism','Giáo dục|Education']],
+    ['Bán hàng ở chợ, siêu thị là hoạt động gì?|Selling goods at markets and supermarkets is…','Thương mại|Trade',['Nông nghiệp|Farming','Công nghiệp|Industry','Thể thao|Sport']]])
+];
+
+/* ---- Lớp 4 (Khoa học 4) ---- */
+const SCI4_X = [
+  bank('Tính chất của nước|Properties of water', [
+    ['Nước tinh khiết có màu, mùi, vị thế nào?|What colour, smell and taste does pure water have?','Không màu, không mùi, không vị|None at all',['Màu xanh, vị ngọt|Blue and sweet','Màu trắng, vị mặn|White and salty','Có mùi thơm|A nice smell']],
+    ['Nước chảy theo hướng nào?|Which way does water flow?','Từ cao xuống thấp|From high to low',['Từ thấp lên cao|From low to high','Đứng yên|It stays still','Theo gió|With the wind']],
+    ['Chất nào hoà tan được trong nước?|Which substance dissolves in water?','Muối|Salt',['Cát|Sand','Dầu ăn|Cooking oil','Sỏi|Pebbles']],
+    ['Nước thấm qua vật nào?|Water soaks through which material?','Vải|Cloth',['Ni lông|Plastic bag','Thuỷ tinh|Glass','Kim loại|Metal']],
+    ['Mây được tạo thành từ đâu?|What are clouds made of?','Những giọt nước rất nhỏ|Tiny water droplets',['Khói|Smoke','Bông|Cotton','Bụi đất|Dust']],
+    ['Vì sao phải đun sôi nước trước khi uống?|Why boil water before drinking it?','Để diệt vi khuẩn gây bệnh|To kill germs',['Để nước ngọt hơn|To make it sweeter','Để nước có màu|To give it colour','Để nước nặng hơn|To make it heavier']],
+    ['Việc nào gây ô nhiễm nguồn nước?|Which action pollutes water?','Vứt rác xuống sông|Throwing rubbish in rivers',['Trồng cây ven sông|Planting trees by rivers','Xử lí nước thải|Treating waste water','Tiết kiệm nước|Saving water']]]),
+  bank('Không khí|Air', [
+    ['Không khí có tính chất gì?|What is air like?','Trong suốt, không màu, không mùi|Clear, colourless, odourless',['Màu xanh|Blue','Có vị mặn|Salty','Màu trắng đục|Cloudy white']],
+    ['Không khí chuyển động tạo thành gì?|Moving air makes…','Gió|Wind',['Mưa|Rain','Sấm|Thunder','Cầu vồng|A rainbow']],
+    ['Úp cốc lên ngọn nến đang cháy, nến tắt vì sao?|Why does a candle go out under a glass?','Hết ô-xi để duy trì sự cháy|It runs out of oxygen',['Cốc quá lạnh|The glass is cold','Nến bị ướt|The candle is wet','Có gió thổi|The wind blows it']],
+    ['Vì sao cần trồng nhiều cây xanh?|Why should we plant more trees?','Cây làm không khí trong lành|Trees clean the air',['Cây làm trời nóng hơn|Trees make it hotter','Cây tạo ra khói|Trees make smoke','Cây hút hết nước|Trees drink all the water']],
+    ['Nguyên nhân nào làm không khí bị ô nhiễm?|What makes air polluted?','Khói xe, khói nhà máy|Car and factory smoke',['Trồng cây xanh|Planting trees','Gió biển|Sea breeze','Mưa nhỏ|Light rain']]]),
+  bank('Ánh sáng|Light', [
+    ['Vật nào tự phát ra ánh sáng?|Which object gives off its own light?','Mặt Trời|The Sun',['Mặt Trăng|The Moon','Cái gương|A mirror','Quyển sách|A book']],
+    ['Ánh sáng truyền qua được vật nào?|Light passes through which object?','Tấm kính trong|Clear glass',['Tấm gỗ|A wooden board','Bức tường|A wall','Tấm sắt|An iron sheet']],
+    ['Bóng tối xuất hiện ở đâu?|Where does a shadow appear?','Phía sau vật cản sáng|Behind an object blocking light',['Phía trước vật|In front of the object','Trên đèn|On the lamp','Khắp nơi|Everywhere']],
+    ['Mắt nhìn thấy vật khi nào?|When can our eyes see an object?','Khi có ánh sáng từ vật đi vào mắt|When light from it enters our eyes',['Khi nhắm mắt|When eyes are shut','Trong bóng tối hoàn toàn|In total darkness','Khi vật phát ra tiếng|When it makes a sound']],
+    ['Vì sao không nhìn thẳng vào Mặt Trời?|Why should you never look straight at the Sun?','Ánh sáng quá mạnh làm hỏng mắt|Strong light damages your eyes',['Vì sẽ bị chóng mặt|You will get dizzy','Vì Mặt Trời quá xa|The Sun is too far','Vì sẽ hắt hơi|You will sneeze']]]),
+  bank('Âm thanh|Sound', [
+    ['Âm thanh do đâu mà có?|What makes sound?','Do các vật rung động|Vibrating objects',['Do ánh sáng|Light','Do nhiệt|Heat','Do màu sắc|Colour']],
+    ['Âm thanh truyền qua được những gì?|Sound can travel through…','Không khí, nước và chất rắn|Air, water and solids',['Chỉ không khí|Only air','Chỉ nước|Only water','Chân không|A vacuum']],
+    ['Càng đi xa nguồn âm, âm thanh nghe thế nào?|The farther you are from a sound, the sound is…','Nhỏ dần|Quieter',['To dần|Louder','Không đổi|The same','Cao hơn|Higher']],
+    ['Việc nào giúp giảm tiếng ồn?|What helps reduce noise?','Trồng cây xanh quanh nhà|Planting trees around the house',['Mở nhạc thật to|Playing music loudly','Bóp còi liên tục|Honking all the time','Đóng cửa thật mạnh|Slamming doors']]]),
+  bank('Nhiệt|Heat', [
+    ['Dụng cụ nào dùng để đo nhiệt độ?|Which tool measures temperature?','Nhiệt kế|A thermometer',['Thước kẻ|A ruler','Cái cân|A scale','La bàn|A compass']],
+    ['Nhiệt độ cơ thể người khoẻ mạnh khoảng bao nhiêu?|About what is a healthy body temperature?','37 °C',['20 °C','45 °C','100 °C']],
+    ['Vật nào dẫn nhiệt tốt?|Which material conducts heat well?','Kim loại|Metal',['Gỗ|Wood','Nhựa|Plastic','Bông|Cotton wool']],
+    ['Vì sao cán xoong nồi thường làm bằng nhựa hoặc gỗ?|Why are pan handles made of plastic or wood?','Vì dẫn nhiệt kém, cầm không bị bỏng|They conduct heat poorly, so they don\'t burn you',['Vì nặng hơn|They are heavier','Vì dẫn nhiệt tốt|They conduct heat well','Vì có màu đẹp|They look nice']],
+    ['Mùa đông mặc áo bông thấy ấm vì sao?|Why does a padded coat keep you warm in winter?','Áo giữ nhiệt của cơ thể|It keeps in body heat',['Áo tự tạo ra nhiệt|It makes its own heat','Áo hút nắng|It soaks up sunlight','Áo rất nặng|It is heavy']]]),
+  bank('Nấm|Fungi', [
+    ['Loại nấm nào dùng để làm bánh mì nở xốp?|Which fungus makes bread rise?','Nấm men|Yeast',['Nấm mốc|Mould','Nấm độc|Poisonous mushrooms','Nấm rơm|Straw mushrooms']],
+    ['Thức ăn để lâu bị lên những đốm xanh, trắng là do gì?|Old food with green or white spots has…','Nấm mốc|Mould',['Nấm men|Yeast','Muối|Salt','Đường|Sugar']],
+    ['Nấm lạ mọc ngoài vườn, em nên làm gì?|You find a strange mushroom in the garden. What should you do?','Không hái ăn vì có thể có độc|Don\'t eat it, it may be poisonous',['Hái về nấu ăn|Cook and eat it','Nếm thử một chút|Taste a little','Cho em bé ăn|Give it to a baby']],
+    ['Cách nào giúp thức ăn lâu bị nấm mốc?|Which helps stop food going mouldy?','Bảo quản lạnh, đậy kín|Keep it cold and covered',['Để ngoài nắng|Leave it in the sun','Để nơi ẩm ướt|Keep it somewhere damp','Mở nắp cả ngày|Leave the lid off']]]),
+  bank('Dinh dưỡng và sức khoẻ|Nutrition and health', [
+    ['Vì sao cần ăn phối hợp nhiều loại thức ăn?|Why should we eat many kinds of food?','Để có đủ các chất dinh dưỡng|To get all the nutrients we need',['Để ăn được nhiều hơn|To eat more','Để đỡ phải nấu|To cook less','Vì thức ăn rẻ|Because food is cheap']],
+    ['Ăn quá nhiều đồ ngọt, đồ chiên rán dễ bị bệnh gì?|Too many sweets and fried foods can lead to…','Béo phì|Obesity',['Cận thị|Short-sightedness','Cảm lạnh|A cold','Gãy xương|Broken bones']],
+    ['Trẻ em ăn thiếu chất lâu ngày dễ bị gì?|Children who lack nutrients for a long time may suffer…','Suy dinh dưỡng|Malnutrition',['Béo phì|Obesity','Sâu răng|Tooth decay','Cận thị|Short-sightedness']],
+    ['Để phòng đuối nước, em cần làm gì?|To stay safe from drowning, you should…','Học bơi, chỉ bơi khi có người lớn|Learn to swim and swim only with an adult',['Tắm sông một mình|Swim in rivers alone','Chơi gần ao hồ|Play near ponds','Nhảy xuống chỗ nước sâu|Jump into deep water']]]),
+  bank('Chuỗi thức ăn|Food chains', [
+    ['Trong chuỗi: Cỏ → Thỏ → Cáo, con nào ăn cỏ?|In Grass → Rabbit → Fox, which animal eats grass?','Thỏ|Rabbit',['Cáo|Fox','Cả hai|Both','Không con nào|Neither']],
+    ['Trong chuỗi: Lúa → Chuột → Rắn, rắn ăn gì?|In Rice → Mouse → Snake, what does the snake eat?','Chuột|The mouse',['Lúa|The rice','Cỏ|Grass','Đất|Soil']],
+    ['Chuỗi thức ăn thường bắt đầu từ đâu?|A food chain usually starts with…','Thực vật|Plants',['Hổ|Tigers','Con người|People','Đá|Rocks']]])
+];
+
+/* ---- Lớp 5 (Khoa học 5) ---- */
+const SCI5_X = [
+  bank('Đất|Soil', [
+    ['Đất có thành phần nào giúp cây tươi tốt?|Which part of soil helps plants grow well?','Mùn và chất khoáng|Humus and minerals',['Nhựa|Plastic','Đá to|Big rocks','Thuỷ tinh|Glass']],
+    ['Việc nào giúp bảo vệ đất?|Which action protects the soil?','Trồng cây gây rừng|Planting forests',['Chặt phá rừng|Cutting down forests','Vứt rác bừa bãi|Littering','Dùng quá nhiều thuốc trừ sâu|Using too much pesticide']],
+    ['Đất bị xói mòn nhiều nhất ở đâu?|Where is soil erosion worst?','Đồi trọc không có cây|Bare hills without trees',['Rừng rậm|Thick forests','Đồng cỏ xanh|Green meadows','Vườn cây|Orchards']]]),
+  bank('Hỗn hợp và dung dịch|Mixtures and solutions', [
+    ['Hoà muối vào nước ta được gì?|Dissolving salt in water makes…','Dung dịch nước muối|A salt solution',['Hỗn hợp cát và nước|A sand mixture','Nước đá|Ice','Hơi nước|Steam']],
+    ['Cách nào tách được muối ra khỏi nước muối?|How can you get the salt back from salt water?','Làm bay hơi nước|Evaporate the water',['Lọc qua giấy|Filter it','Để lạnh|Cool it','Khuấy thật mạnh|Stir hard']],
+    ['Cách nào tách cát ra khỏi nước?|How do you separate sand from water?','Lọc|Filter it',['Đun sôi rồi uống|Boil and drink','Thêm muối|Add salt','Khuấy đều|Stir it']],
+    ['Dầu ăn đổ vào nước thì sao?|What happens when you pour cooking oil into water?','Dầu nổi lên trên mặt nước|The oil floats on top',['Dầu tan hết|It dissolves','Dầu chìm xuống đáy|It sinks','Nước biến mất|The water disappears']]]),
+  bank('Sự biến đổi của chất|Changes of substances', [
+    ['Đốt tờ giấy thành tro là biến đổi gì?|Burning paper to ash is a…','Biến đổi hoá học|Chemical change',['Biến đổi lí học|Physical change','Không biến đổi|No change','Sự nóng chảy|Melting']],
+    ['Nước đá tan thành nước là biến đổi gì?|Ice melting into water is a…','Biến đổi lí học|Physical change',['Biến đổi hoá học|Chemical change','Sự cháy|Burning','Sự lên men|Fermentation']],
+    ['Đinh sắt để ngoài mưa lâu ngày bị gì?|An iron nail left in the rain for a long time…','Bị gỉ|Goes rusty',['Tan thành nước|Turns into water','Mọc rễ|Grows roots','Phát sáng|Glows']],
+    ['Xé nhỏ tờ giấy là biến đổi gì?|Tearing paper into pieces is a…','Biến đổi lí học|Physical change',['Biến đổi hoá học|Chemical change','Sự cháy|Burning','Sự gỉ|Rusting']]]),
+  bank('Năng lượng điện|Electricity', [
+    ['Một mạch điện thắp sáng đèn cần có gì?|A circuit to light a bulb needs…','Pin, dây dẫn và bóng đèn nối kín|A battery, wires and bulb in a closed loop',['Chỉ cần bóng đèn|Only a bulb','Chỉ cần pin|Only a battery','Dây nhựa và giấy|Plastic and paper']],
+    ['Bộ phận nào dùng để bật, tắt dòng điện?|Which part turns the electricity on and off?','Công tắc|A switch',['Bóng đèn|A bulb','Pin|A battery','Dây dẫn|A wire']],
+    ['Tay ướt có nên cắm phích điện không?|Should you plug in something with wet hands?','Không, dễ bị điện giật|No, you could get a shock',['Có, không sao|Yes, it\'s fine','Có, nếu nhanh tay|Yes, if you are quick','Có, vào buổi tối|Yes, at night']],
+    ['Việc nào giúp tiết kiệm điện?|Which action saves electricity?','Tắt đèn khi ra khỏi phòng|Turn off lights when leaving a room',['Bật ti vi khi không xem|Leave the TV on','Mở tủ lạnh lâu|Leave the fridge open','Bật đèn ban ngày|Lights on in daytime']]]),
+  bank('Các nguồn năng lượng|Energy sources', [
+    ['Pin mặt trời biến năng lượng nào thành điện?|Solar panels turn which energy into electricity?','Năng lượng Mặt Trời|Sunlight',['Năng lượng gió|Wind','Than đá|Coal','Xăng|Petrol']],
+    ['Cối xay gió hoạt động nhờ năng lượng gì?|A windmill works using…','Năng lượng gió|Wind energy',['Năng lượng nước|Water energy','Năng lượng điện|Electricity','Năng lượng than|Coal energy']],
+    ['Nhà máy thuỷ điện dùng năng lượng gì để tạo ra điện?|A hydro power plant makes electricity from…','Nước chảy|Flowing water',['Gió|Wind','Than đá|Coal','Ánh trăng|Moonlight']],
+    ['Đốt than, xăng dầu nhiều gây hại gì?|Burning lots of coal and oil causes…','Ô nhiễm không khí|Air pollution',['Không khí sạch hơn|Cleaner air','Nhiều cây hơn|More trees','Nước trong hơn|Clearer water']]]),
+  bank('Sinh sản của thực vật, động vật|How living things reproduce', [
+    ['Côn trùng giúp hoa làm gì?|How do insects help flowers?','Thụ phấn|Pollinate them',['Tưới nước|Water them','Hái quả|Pick the fruit','Che nắng|Shade them']],
+    ['Hạt gồm những phần nào?|What are the parts of a seed?','Vỏ, phôi và chất dinh dưỡng dự trữ|Seed coat, embryo and stored food',['Rễ, thân, lá|Root, stem, leaf','Cánh hoa và nhuỵ|Petals and pistil','Chỉ có vỏ|Only the coat']],
+    ['Cây nào có thể mọc lên từ thân (giâm cành)?|Which plant can grow from a cutting of its stem?','Cây sắn (khoai mì)|Cassava',['Cây lúa|Rice','Cây ngô|Corn','Cây đậu|Bean']],
+    ['Con vật nào đẻ trứng?|Which animal lays eggs?','Con rùa|A turtle',['Con mèo|A cat','Con bò|A cow','Con cá heo|A dolphin']],
+    ['Con vật nào đẻ con và nuôi con bằng sữa?|Which animal gives birth and feeds its young with milk?','Con cá heo|A dolphin',['Con cá chép|A carp','Con gà|A chicken','Con rắn|A snake']]]),
+  bank('Vi khuẩn|Bacteria', [
+    ['Vi khuẩn có lợi được dùng để làm món gì?|Helpful bacteria are used to make…','Sữa chua|Yoghurt',['Kẹo cứng|Hard sweets','Nước đá|Ice','Muối|Salt']],
+    ['Vì sao phải rửa tay bằng xà phòng?|Why wash your hands with soap?','Để loại bỏ vi khuẩn gây bệnh|To remove germs',['Để tay thơm thôi|Just to smell nice','Để tay trắng hơn|To make hands whiter','Không cần thiết|There is no need']],
+    ['Có thể nhìn thấy vi khuẩn bằng mắt thường không?|Can you see bacteria with your eyes alone?','Không, phải dùng kính hiển vi|No, you need a microscope',['Có, rất dễ|Yes, easily','Có, vào ban đêm|Yes, at night','Có, khi trời nắng|Yes, in the sun']]]),
+  bank('Sự lớn lên của con người|Growing up', [
+    ['Tuổi dậy thì là giai đoạn nào?|What is puberty?','Cơ thể thay đổi để trở thành người lớn|When the body changes into an adult',['Lúc mới sinh|When you are born','Lúc về già|Old age','Lúc bị ốm|When you are ill']],
+    ['Ở tuổi dậy thì, em cần làm gì?|During puberty, you should…','Giữ vệ sinh, ăn uống đủ chất, tập thể dục|Keep clean, eat well, exercise',['Thức khuya chơi game|Stay up late gaming','Bỏ bữa sáng|Skip breakfast','Không tắm|Not wash']],
+    ['Khi có người chạm vào em làm em sợ, khó chịu, em nên làm gì?|If someone touches you in a way that scares you, what should you do?','Nói "Không", chạy đi và kể với người lớn tin cậy|Say "No", get away and tell a trusted adult',['Giữ bí mật|Keep it a secret','Im lặng chịu đựng|Stay quiet','Tự trách mình|Blame yourself']]]),
+  bank('Sinh vật và môi trường|Living things and the environment', [
+    ['Môi trường cung cấp cho con người những gì?|What does the environment give people?','Không khí, nước, thức ăn|Air, water and food',['Chỉ đồ chơi|Only toys','Chỉ rác|Only rubbish','Không gì cả|Nothing']],
+    ['Việc nào giúp bảo vệ môi trường?|Which action protects the environment?','Phân loại rác, tái chế|Sorting and recycling rubbish',['Đốt rác bừa bãi|Burning rubbish anywhere','Xả nước thải ra sông|Dumping waste in rivers','Dùng nhiều túi ni lông|Using lots of plastic bags']],
+    ['Phá rừng gây ra hậu quả gì?|What does cutting down forests cause?','Lũ lụt, sạt lở đất|Floods and landslides',['Không khí trong lành hơn|Cleaner air','Nhiều động vật hơn|More animals','Đất màu mỡ hơn|Richer soil']]])
+];
+
+SCI1_X.push(
+  bank('Đồ dùng trong nhà|Things at home', [
+    ['Đồ dùng nào giúp giữ thức ăn tươi lâu?|What keeps food fresh for longer?','Tủ lạnh|A fridge',['Quạt điện|A fan','Ti vi|A TV','Đèn bàn|A desk lamp']],
+    ['Đồ dùng nào dùng để nấu cơm?|What do we use to cook rice?','Nồi cơm điện|A rice cooker',['Máy giặt|A washing machine','Quạt điện|A fan','Bàn là|An iron']],
+    ['Đồ dùng nào làm phẳng quần áo, rất nóng khi dùng?|What smooths clothes and gets very hot?','Bàn là|An iron',['Cái gối|A pillow','Cái chổi|A broom','Cái cốc|A cup']],
+    ['Khi dùng xong đồ điện, em cần làm gì?|After using an electrical device, you should…','Tắt điện|Switch it off',['Để bật cả ngày|Leave it on all day','Đổ nước vào|Pour water on it','Lấy tay sờ dây điện|Touch the wires']],
+    ['Đồ dùng nào giúp quét sạch nhà?|What do we use to sweep the floor?','Cái chổi|A broom',['Cái thìa|A spoon','Cái bút|A pen','Cái gối|A pillow']],
+    ['Phòng nào trong nhà dùng để nấu ăn?|Which room is for cooking?','Nhà bếp|The kitchen',['Phòng ngủ|The bedroom','Phòng tắm|The bathroom','Phòng khách|The living room']]]),
+  bank('Ngày và đêm|Day and night', [
+    ['Ban đêm, trên trời thường thấy gì?|What can we often see in the night sky?','Mặt Trăng và các vì sao|The Moon and stars',['Mặt Trời chói chang|The bright Sun','Cầu vồng|A rainbow','Máy bay giấy|Paper planes']],
+    ['Buổi tối, em nên làm gì trước khi đi ngủ?|In the evening, what should you do before bed?','Đánh răng, rửa mặt|Brush your teeth and wash your face',['Ăn thật nhiều kẹo|Eat lots of sweets','Xem ti vi tới khuya|Watch TV very late','Chạy nhảy ngoài sân|Run around outside']],
+    ['Mặt Trời mọc vào lúc nào?|When does the Sun rise?','Buổi sáng|In the morning',['Buổi tối|In the evening','Nửa đêm|At midnight','Buổi chiều|In the afternoon']],
+    ['Ngủ đủ giấc giúp em thế nào?|How does enough sleep help you?','Khoẻ mạnh, học tốt|Healthy and ready to learn',['Mệt mỏi|Tired','Hay quên|Forgetful','Buồn ngủ cả ngày|Sleepy all day']]]));
+SCI2_X.push(
+  bank('Cây và con vật có ích|Useful plants and animals', [
+    ['Cây nào cho ta gạo?|Which plant gives us rice?','Cây lúa|Rice plant',['Cây tre|Bamboo','Cây xương rồng|Cactus','Cây hoa hồng|Rose']],
+    ['Cây nào cho ta gỗ để làm bàn ghế?|Which plant gives us wood for furniture?','Cây lim, cây gỗ lớn|Big timber trees',['Cây lúa|Rice','Rau cải|Mustard greens','Cây cỏ|Grass']],
+    ['Con vật nào cho ta lông để làm áo len?|Which animal gives us wool for jumpers?','Con cừu|A sheep',['Con cá|A fish','Con gà|A chicken','Con mèo|A cat']],
+    ['Con vật nào cho ta mật ong?|Which animal gives us honey?','Con ong|A bee',['Con kiến|An ant','Con bướm|A butterfly','Con ruồi|A fly']],
+    ['Con vật nào có hại, truyền bệnh sốt xuất huyết?|Which animal spreads dengue fever?','Con muỗi|A mosquito',['Con ong|A bee','Con bướm|A butterfly','Con tằm|A silkworm']],
+    ['Con tằm cho ta thứ gì?|What does the silkworm give us?','Tơ để dệt lụa|Silk thread',['Mật|Honey','Sữa|Milk','Trứng|Eggs']],
+    ['Vì sao cần bảo vệ cây xanh và con vật?|Why should we protect plants and animals?','Vì chúng có ích cho con người và môi trường|They help people and nature',['Vì chúng đẹp thôi|Only because they look nice','Không cần bảo vệ|No need','Để bắt về nuôi hết|To catch them all']],
+    ['Việc nào làm hại động vật hoang dã?|Which action harms wild animals?','Săn bắt, phá rừng|Hunting and cutting forests',['Trồng rừng|Planting forests','Lập khu bảo tồn|Making nature reserves','Nhặt rác ở rừng|Picking up litter']]]),
+  bank('Ăn uống sạch sẽ|Clean eating', [
+    ['Trước khi ăn hoa quả cần làm gì?|What should you do before eating fruit?','Rửa sạch|Wash it',['Để ngoài nắng|Leave it in the sun','Lăn qua đất|Roll it on the ground','Không cần làm gì|Nothing']],
+    ['Vì sao phải đậy kín thức ăn?|Why should food be covered?','Để ruồi, bụi không bám vào|To keep flies and dust off',['Để thức ăn nóng hơn|To make it hotter','Để thức ăn ngon hơn|To make it tastier','Để thức ăn to ra|To make it bigger']],
+    ['Nên uống nước như thế nào?|What water should you drink?','Nước đã đun sôi để nguội|Boiled and cooled water',['Nước ao hồ|Pond water','Nước mưa trong vũng|Puddle water','Nước giếng chưa đun|Unboiled well water']],
+    ['Ăn uống thế nào để khoẻ mạnh?|How should you eat to stay healthy?','Ăn đủ bữa, đủ chất|Regular meals with all food groups',['Chỉ ăn bánh kẹo|Only sweets','Bỏ bữa sáng|Skip breakfast','Ăn thật no rồi chạy ngay|Run straight after a big meal']]]),
+  bank('An toàn ở trường|Safety at school', [
+    ['Khi lên xuống cầu thang, em nên làm gì?|On the stairs, you should…','Đi từ từ, bám tay vịn|Walk slowly and hold the rail',['Chạy thật nhanh|Run fast','Xô đẩy bạn|Push your friends','Trượt tay vịn|Slide down the rail']],
+    ['Bạn bị ngã chảy máu, em nên làm gì?|A friend falls and bleeds. What should you do?','Báo ngay thầy cô|Tell a teacher right away',['Bỏ đi chỗ khác|Walk away','Cười bạn|Laugh','Lấy đất bôi vào|Put mud on it']],
+    ['Trò chơi nào an toàn ở sân trường?|Which game is safe in the schoolyard?','Nhảy dây|Skipping rope',['Leo cây cao|Climbing a tall tree','Ném đá|Throwing stones','Đánh nhau|Fighting']],
+    ['Khi nghe hiệu lệnh báo cháy ở trường, em làm gì?|When the school fire alarm sounds, you…','Xếp hàng theo cô ra chỗ an toàn|Line up and follow the teacher outside',['Trốn dưới gầm bàn|Hide under the desk','Chạy về lấy cặp|Run back for your bag','Đứng xem|Stand and watch']]]));
+SCI3_X.push(
+  bank('Các đới khí hậu|Climate zones', [
+    ['Trái Đất có mấy đới khí hậu chính?|How many main climate zones does the Earth have?','5 đới|5 zones',['2 đới|2 zones','3 đới|3 zones','10 đới|10 zones']],
+    ['Việt Nam nằm ở đới khí hậu nào?|Which climate zone is Viet Nam in?','Nhiệt đới|Tropical',['Hàn đới|Polar','Ôn đới|Temperate','Sa mạc|Desert']],
+    ['Đới khí hậu nào lạnh nhất, quanh năm băng giá?|Which zone is coldest, icy all year?','Hàn đới|Polar',['Nhiệt đới|Tropical','Ôn đới|Temperate','Xích đạo|Equatorial']],
+    ['Ở nhiệt đới, thời tiết thường thế nào?|What is the weather usually like in the tropics?','Nóng quanh năm|Hot all year',['Lạnh quanh năm|Cold all year','Có tuyết quanh năm|Snowy all year','Không có mưa|No rain at all']]]),
+  bank('Bảo vệ các giác quan|Caring for our senses', [
+    ['Việc nào có hại cho mắt?|Which habit is bad for your eyes?','Xem điện thoại quá lâu|Looking at a phone for too long',['Ăn rau xanh|Eating vegetables','Đọc sách đủ sáng|Reading in good light','Nhìn ra xa nghỉ mắt|Resting eyes on far things']],
+    ['Việc nào có hại cho tai?|Which habit is bad for your ears?','Nghe nhạc quá to|Very loud music',['Giữ tai sạch|Keeping ears clean','Nói chuyện nhỏ nhẹ|Talking softly','Đội mũ khi lạnh|Wearing a hat when cold']],
+    ['Khi bụi bay vào mắt, em nên làm gì?|If dust gets in your eye, you should…','Rửa mắt bằng nước sạch|Rinse with clean water',['Dụi thật mạnh|Rub it hard','Nhỏ nước ao vào|Use pond water','Lấy que khều ra|Poke it with a stick']],
+    ['Để da sạch và khoẻ, em cần làm gì?|To keep your skin clean and healthy, you should…','Tắm rửa hằng ngày|Wash every day',['Ít khi tắm|Rarely wash','Mặc quần áo ướt|Wear wet clothes','Ra nắng thật lâu|Stay in the sun for hours']]]),
+  bank('Họ nội, họ ngoại|Our extended family', [
+    ['Anh trai của bố em gọi là gì?|What do you call your father\'s older brother?','Bác|Uncle',['Chú|Younger uncle','Cậu|Uncle (mum\'s side)','Ông|Grandfather']],
+    ['Họ hàng bên bố gọi là họ gì?|Relatives on your father\'s side are called…','Họ nội|Paternal family',['Họ ngoại|Maternal family','Hàng xóm|Neighbours','Bạn bè|Friends']],
+    ['Họ hàng bên mẹ gọi là họ gì?|Relatives on your mother\'s side are called…','Họ ngoại|Maternal family',['Họ nội|Paternal family','Bạn học|Classmates','Thầy cô|Teachers']]]));
+
+/* thêm câu cho mầm non – lớp 5 (mỗi lớp ≥ 60 câu khác nhau, xem test content-science) */
+SCI.mn.push(...SCI_MN_X); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
 
 /* ---- KHTN 6–9 ---- */
 const UNITS = pairs('Đơn vị đo (SI)|SI units', w=>`${T('Đơn vị đo của|SI unit of')} <b>${w}</b>?`, [['khối lượng|mass','kg'],['độ dài|length','m'],['thời gian|time','s'],['lực|force','N'],['nhiệt độ (SI)|temperature (SI)','K'],
@@ -204,7 +577,7 @@ const SCI_TASKS = {
   ],
   3: [
     () => sMatch('Cơ quan trong cơ thể|Organs', 'Bé nối mỗi cơ quan với việc nó làm nhé!|Match each organ with its job!',
-      [['🫁 Phổi|🫁 Lungs','Thở|Breathing'],['🫀 Tim|🫀 Heart','Bơm máu|Pumping blood'],['🧠 Não|🧠 Brain','Điều khiển cơ thể|Controlling the body'],
+      [['Phổi|Lungs','Thở|Breathing'],['❤️ Tim|❤️ Heart','Bơm máu|Pumping blood'],['🧠 Não|🧠 Brain','Điều khiển cơ thể|Controlling the body'],
        ['Dạ dày|Stomach','Tiêu hoá thức ăn|Digesting food'],['Thận|Kidneys','Lọc máu, tạo nước tiểu|Cleaning the blood']]),
     () => sOrder('Một ngày của em|My day', 'Bé chạm theo thứ tự trong một ngày nhé: sáng, trưa, chiều, tối.|Tap the parts of the day in order.',
       ['🌅 Sáng|🌅 Morning', '☀️ Trưa|☀️ Noon', '🌇 Chiều|🌇 Afternoon', '🌙 Tối|🌙 Night'])

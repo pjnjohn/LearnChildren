@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-10 · 41';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-10 · 42';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -685,6 +685,7 @@ function quiz(area, o){
       FORMATS[fmt](choices, target, api);
     } else o.options(target, lvl).forEach((it,i)=>{
       const b=el('button', o.choiceClass||'choice', o.renderChoice(it, target)); b.__ok=o.same(it,target);
+      { const n=plain(b.textContent).length; if(/\bwide\b/.test(b.className) && n>18) b.classList.add(n>30?'xlong':'long'); }   // đáp án dài: chữ nhỏ lại cho vừa 2 dòng
       b.style.animationDelay=(i*0.09)+'s';
       later(()=>sfx.pop(), 120+i*90);
       b.onclick=()=>{
