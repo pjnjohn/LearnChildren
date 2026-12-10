@@ -83,3 +83,58 @@ function __fpd(n, dx, dy, ux, uy){ const [cx,cy]=__fc(n), o={bubbles:true,pointe
   n.dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:cx,clientY:cy}));
   n.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+dx,clientY:cy+dy}));
   n.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:ux,clientY:uy})); }
+
+/* ---------- GHÉP CẶP: chạm 1 thẻ bên này rồi 1 thẻ bên kia ---------- */
+FORMATS.match = function(box, t, api){
+  const wrap=el('div','fmatch'), L=el('div','fcol l'), R=el('div','fcol r');
+  const pairOf=new Map(t.pairs.map(([a,b])=>[a,b])); let sel=null, nDone=0;
+  const speak=v=>{ const s=t.names && t.names[v]; if(s) api.say(s); };
+  const mk=(v, side)=>{ const c=ftile(v, v, 'fcard'+(/^\p{Extended_Pictographic}/u.test(v)?' emo':'')); c.__side=side;
+    c.onclick=()=>{
+      if(c.classList.contains('done')) return;
+      speak(v);
+      if(!sel || sel.__side===side){ if(sel) sel.classList.remove('sel'); sel=c; c.classList.add('sel'); sfx.tap(); return; }
+      const [l, r] = side==='r' ? [sel, c] : [c, sel];
+      sel.classList.remove('sel'); sel=null;
+      if(pairOf.get(l.__v)===r.__v){
+        const k='p'+(nDone%4); l.classList.add('done',k); r.classList.add('done',k); nDone++; sfx.pop(); burstAt(r, 6);
+        if(nDone===t.pairs.length) api.solve();
+      } else { fshake(l); fshake(r); api.miss(); }
+    };
+    return c; };
+  t.pairs.forEach(([a])=>L.appendChild(mk(a,'l')));
+  shuffle(t.pairs.map(p=>p[1])).forEach(b=>R.appendChild(mk(b,'r')));
+  wrap.append(L, R); box.appendChild(wrap);
+  box.__auto=async()=>{ for(const [a,b] of t.pairs){ await fwait(420); [...L.children].find(c=>c.__v===a).click(); await fwait(420); [...R.children].find(c=>c.__v===b).click(); } };
+};
+FORMATS.match.valid = t => {
+  if(!Array.isArray(t.pairs) || t.pairs.length<3 || t.pairs.length>4) return 'cần 3–4 cặp';
+  if(new Set(t.pairs.map(p=>String(p[0]))).size!==t.pairs.length) return 'vế trái trùng';
+  if(new Set(t.pairs.map(p=>String(p[1]))).size!==t.pairs.length) return 'vế phải trùng';
+  return null;
+};
+
+/* ---------- XẾP THỨ TỰ: chạm các thẻ theo đúng thứ tự, thẻ bay vào hàng ---------- */
+FORMATS.order = function(box, t, api){
+  const row=el('div','frow'), tray=el('div','ftray'); let next=0;
+  const slots=t.items.map(()=>row.appendChild(el('span','fslot')));
+  shuffle(t.items.slice()).forEach(v=>{
+    const b=ftile(v);
+    b.onclick=()=>{
+      if(b.__placed) return;
+      if(t.speak!==false) api.say(fplain(v));
+      if(String(v)===String(t.items[next])){
+        b.__placed=true; const s=slots[next++]; s.innerHTML=v; s.classList.add('on'); b.classList.add('gone'); sfx.pop();
+        if(next===t.items.length) api.solve();
+      } else { fshake(b); api.miss(); }
+    };
+    tray.appendChild(b);
+  });
+  box.append(row, tray);
+  box.__auto=async()=>{ for(const v of t.items){ await fwait(420); [...tray.children].find(b=>String(b.__v)===String(v) && !b.__placed).click(); } };
+};
+FORMATS.order.valid = t => {
+  if(!Array.isArray(t.items) || t.items.length<3 || t.items.length>6) return 'cần 3–6 thẻ';
+  if(new Set(t.items.map(String)).size!==t.items.length) return 'thẻ trùng';
+  return null;
+};
