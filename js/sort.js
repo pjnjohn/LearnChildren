@@ -37,7 +37,7 @@ function startSort(stage){
             if(++done===items.length){
               level++; addStar(); sfx.win();
               say([praise(), tr('Bé xếp đúng hết rồi!','Everything is in the right place!')]);
-              later(()=>nextButton(stage, tr('Chơi tiếp ➡️','Next ➡️'), build), 1400);
+              later(()=>Reward.showChest(stage, {again: build, home: goHome}), 1400);
             } else say(LANG==='en' ? [rec(a), `goes in ${catName(c)}!`] : [rec(a), `thuộc nhóm ${catName(c)}!`]);
           } else {
             n.x=ox; n.y=oy; place(n); sfx.bad(); Mascot.oops(); track(false, a[0], nm(a), a[0]);

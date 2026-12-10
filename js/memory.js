@@ -42,7 +42,7 @@ function startMemory(stage){
           if(found===pairs){
             addStar(); sfx.win(); level++;
             say([praise(), tr('Bé tìm được hết rồi!','You found them all!')]);
-            later(()=>nextButton(stage, tr('Chơi tiếp ➡️','Next ➡️'), build), 1500);
+            later(()=>Reward.showChest(stage, {again: build, home: goHome}), 1500);
           } else say([rec(a.item)]);
         }, 350);
       } else {

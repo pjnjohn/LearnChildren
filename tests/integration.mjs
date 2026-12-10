@@ -259,6 +259,55 @@ test('quiz: câu bí ẩn, gợi ý khi lưỡng lự, chạm để qua nhanh', 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* kéo một phần tử bằng sự kiện con trỏ giả (dùng cho phân loại, ghép hình) */
+const DRAG = `window.__drag=(n,dx,dy,ux,uy)=>{ const r=n.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, o={bubbles:true,pointerId:1,isPrimary:true};
+  n.dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:cx,clientY:cy}));
+  n.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+dx,clientY:cy+dy}));
+  n.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:ux??cx+dx,clientY:uy??cy+dy})); };`;
+const hasChest = (ms = 8000) => waitFor(`!!document.querySelector('#stage .chestwrap')`, ms).then(() => true, () => false);
+
+test('rewards: các trò có điểm kết thúc đều ra rương cuối lượt', async () => {
+  await viewport('ipad'); await boot(); pageErrors = []; await ev(DRAG);
+  // bộ đếm lượt dùng cho Đồng hồ & tiền, Kỹ năng sống
+  const t = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openGame('clock'); await w(800); let n=0;
+    const tk=Reward.tracker($('#stage .area')||$('#stage'), 3); tk.step(()=>n++); tk.step(()=>n++); const before=n; tk.step(()=>n++); await w(200);
+    const chest=!!document.querySelector('#stage .chestwrap'); document.querySelector('#stage .chestwrap .chest').click(); await w(300);
+    [...document.querySelectorAll('#stage .chestwrap .btn')].find(b=>/🔁/.test(b.textContent)).click(); await w(100);
+    return {before, chest, after:n}; })()`);
+  eq(t.before, 2, 'Chưa đủ lượt thì đi tiếp'); assert(t.chest, 'Đủ lượt phải có rương'); eq(t.after, 3, 'Chơi lượt nữa phải đi tiếp');
+  // lật thẻ
+  await ev(`openGame('memory')`); await sleep(4500);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<12;k++){ const cs=[...document.querySelectorAll('#stage .mcard:not(.matched)')]; if(!cs.length) break;
+    const a=cs[0], b=cs.find(c=>c!==a && c.item===a.item); a.click(); await w(80); b.click(); await w(900); } })()`);
+  assert(await hasChest(), 'Lật thẻ xong bàn phải có rương');
+  // phân loại
+  await ev(`openGame('sort')`); await sleep(1500);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const n of [...document.querySelectorAll('#stage .sitem')]){
+    const bin=[...document.querySelectorAll('#stage .bin')].find(b=>b.cat===n.cat), br=bin.getBoundingClientRect(), r=n.getBoundingClientRect();
+    const bx=br.left+br.width/2, by=br.top+br.height/2; __drag(n, bx-(r.left+r.width/2), by-(r.top+r.height/2), bx, by); await w(700); } })()`);
+  assert(await hasChest(), 'Phân loại xong bàn phải có rương');
+  // ghép hình
+  await ev(`openGame('puzzle')`); await sleep(1500);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(150); } })()`);
+  assert(await hasChest(), 'Ghép hình xong phải có rương');
+  // tập tô: tô xong 3 chữ
+  await ev(`openGame('trace')`); await sleep(1500);
+  for (let i = 0; i < 3; i++) {
+    const before = await ev(`JSON.stringify(window.__traceT.slice(0,3))`);
+    await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const ic=document.querySelector('#stage .canvasbox canvas:not(.lines)'), r=ic.getBoundingClientRect(), S=600, o={bubbles:true,pointerId:1,isPrimary:true};
+      for(const [x,y] of window.__traceT){ const cx=r.left+x*r.width/S, cy=r.top+y*r.height/S;
+        ic.dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:cx,clientY:cy})); ic.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+1,clientY:cy+1})); ic.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:cx+1,clientY:cy+1})); } })()`);
+    if (i < 2) { await waitFor(`JSON.stringify(window.__traceT.slice(0,3))!==${JSON.stringify(before)}`, 12000); assert(await ev(`!document.querySelector('#stage .chestwrap')`), `Tô ${i + 1} chữ chưa được có rương`); }
+  }
+  assert(await hasChest(12000), 'Tô xong 3 chữ phải có rương');
+  // truyện: đọc hết, trả lời câu hỏi
+  await ev(`openGame('stories')`); await sleep(800); await ev(`document.querySelector('.scard').click()`); await sleep(1000);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<60 && !document.querySelector('.squiz');k++){ const nb=[...document.querySelectorAll('#stage .pbtn')].find(b=>b.textContent==='➡️'); nb && nb.click(); await w(250); }
+    for(let k=0;k<40 && !document.querySelector('#stage .chestwrap');k++){ const b=[...document.querySelectorAll('.squiz .sqa')].find(x=>x.__ok && !x.classList.contains('right')); if(b) b.click(); await w(400); } })()`);
+  assert(await hasChest(15000), 'Trả lời xong câu hỏi cuối truyện phải có rương');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

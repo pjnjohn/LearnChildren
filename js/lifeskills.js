@@ -57,7 +57,7 @@ const startLife = (()=>{
     const title=el('div','life-title'), slots=el('div','life-slots'), cards=el('div','life-cards');
     const rep=el('button','repeat','🔊');
     area.append(title, slots, cards, rep);
-    let deck=[], cur=null, steps=[], next=0, miss=0, busy=false;
+    let deck=[], cur=null, steps=[], next=0, miss=0, busy=false; const trk=Reward.tracker(area);
 
     function askText(){
       return next===0
@@ -101,7 +101,7 @@ const startLife = (()=>{
           track(true, cur.k, tr(cur.vi, cur.en), cur.e);
           addStar();
           afterSay([tr(s[1],s[2]), praise(), tr('Bé đã xếp đúng hết các bước rồi!','You put every step in order!')],
-            ()=>later(round, 900));
+            ()=>later(()=>trk.step(round), 900));
         } else say(tr(s[1],s[2]));
       } else {
         miss++;

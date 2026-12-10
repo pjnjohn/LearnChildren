@@ -158,6 +158,7 @@
     const c=makeClock();
     side.append(target, legend(), done);
     wrap.append(c.box, side); area.append(wrap, rep);
+    const trk=Reward.tracker(area);
     let t, curM=0, curH=0, drag=null, busy=false;
 
     function round(){
@@ -210,7 +211,7 @@
       if(okM && okH){
         busy=true; sfx.good(); addStar(); burstAt(c.box, 16);
         c.set(t); track(true, 's'+tkey(t), timeTxt(t), '🕐');
-        afterSay([praise(), tr(`Đồng hồ chỉ ${timeSay(t)}.`, `The clock shows ${timeSay(t)}.`)], ()=>later(round, 700));
+        afterSay([praise(), tr(`Đồng hồ chỉ ${timeSay(t)}.`, `The clock shows ${timeSay(t)}.`)], ()=>later(()=>trk.step(round), 700));
         return;
       }
       sfx.bad(); Mascot.oops(); animateOnce(c.box,'shake1');
@@ -288,6 +289,7 @@
     const tray=el('div','cmtray'), change=el('div','cmchange'), rep=el('button','repeat','🔊');
     btns.append(undo, pay); paid.append(totalEl, chips, btns); shop.append(item, paid);
     area.append(shop, tray, change, rep);
+    const trk=Reward.tracker(area);
     let it, price, given=[], busy=false;
     const total = () => given.reduce((a,b)=>a+b,0);
     const itName = () => LANG==='en' ? it[2] : it[1];
@@ -325,7 +327,7 @@
     function win(text){
       busy=true; sfx.good(); addStar(); burstAt(item, 16);
       track(true, 'pay', tr('Trả tiền','Paying'), '🛒');
-      afterSay(text, ()=>later(round, 700));
+      afterSay(text, ()=>later(()=>trk.step(round), 700));
     }
     pay.onclick=()=>{
       if(busy) return;

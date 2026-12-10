@@ -198,13 +198,7 @@ function startPuzzle(stage){
     solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 20);
     track(true, null);
     say(tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`));
-    later(()=>{
-      const nb=el('button','nextbtn abs',tr('Tiếp ➡️','Next ➡️'));
-      if(W>=H){ nb.style.left=(W*0.55)+'px'; nb.style.top=(H/2-40)+'px'; }
-      else    { nb.style.left=(W/2-90)+'px'; nb.style.top=(H*0.7)+'px'; }
-      nb.onclick=()=>{ sfx.whoosh(); idx++; build(); };
-      stage.appendChild(nb);
-    }, 1200);
+    later(()=>Reward.showChest(stage, {again(){ idx++; build(); }, home: goHome}), 1200);
   }
   let t=null;
   const onResize=()=>{ clearTimeout(t); t=setTimeout(build, 250); };

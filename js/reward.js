@@ -37,7 +37,7 @@ const Reward = {
 Reward.migrate();
 
 /* màn rương: hiện sau câu cuối của lượt, phủ lên vùng chơi (không bật giữa lượt) */
-Reward.showChest = function(stage, {again, home}){
+Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
   const old = stage.querySelector('.chestwrap'); if(old) old.remove();
   const wrap = el('div','chestwrap'), box = el('div','chestbox');
   const chest = el('button','chest','🎁'), msg = el('div','chestmsg', tr('Bé chạm vào rương nhé!','Tap the chest!'));
@@ -68,9 +68,15 @@ Reward.showChest = function(stage, {again, home}){
       msg.textContent = talk;
     }
     say(talk);
-    const a = el('button','btn',tr('🔁 Chơi lượt nữa','🔁 Play again')), h = el('button','btn',tr('🏠 Về','🏠 Home'));
+    const a = el('button','btn',againLabel||tr('🔁 Chơi lượt nữa','🔁 Play again')), h = el('button','btn',homeLabel||tr('🏠 Về','🏠 Home'));
     a.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); again(); };
     h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
     btns.append(a, h);
   };
+};
+
+/* đếm lượt cho các trò tự làm vòng chơi: step(next) sau mỗi câu đúng, đủ len câu thì mở rương */
+Reward.tracker = function(stage, len){
+  let n = 0;
+  return { step(next){ if(++n >= (len || roundLen())){ n = 0; Reward.showChest(stage, {again: next, home: goHome}); } else next(); } };
 };

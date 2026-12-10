@@ -14,6 +14,7 @@ function traceView(area, kind){
   const ex=el('div','tex'), exw=el('div','texw'), tools=el('div','ttools');
   side.append(ex, exw, tools);
   let targets=[], zone=null, pts=0, outPts=0, done=false, hue=0, lineW=30, reach=60, path=[];
+  const trk=Reward.tracker(area, 3);   // tô xong 3 chữ = 1 lượt
   const font = F => `900 ${F}px ui-rounded,"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif`;
   const talkOf = it => it.L ? (LANG==='en' ? `${it.L[1]}` : `chữ ${it.L[1]}`) : tr(`số ${num(it.n)}`, `number ${num(it.n)}`);
 
@@ -116,7 +117,7 @@ function traceView(area, kind){
       done=true; const it=list[idx];
       addStar(); sfx.win(); animateOnce(box,'win'); burstAt(box,24);
       track(true, it.ch, (it.L?tr('Chữ ','Letter '):tr('Số ','Number '))+it.ch);
-      afterSay(it.L ? [praise(), letterTalk(it.L)] : [praise(), tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`)], ()=>later(()=>{ idx=(idx+1)%list.length; draw(); }, 400));
+      afterSay(it.L ? [praise(), letterTalk(it.L)] : [praise(), tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`)], ()=>later(()=>trk.step(()=>{ idx=(idx+1)%list.length; draw(); }), 400));
     } else if((out>0.25 || much>1) && pts>30){
       say(tr('Bé tô theo nét chấm nhé!','Follow the dotted line!'));
     }

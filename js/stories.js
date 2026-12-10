@@ -96,12 +96,12 @@ function startStories(stage, opt={}){
   }
   /* câu hỏi sau truyện: chọn hình */
   function storyQuiz(s, qs, i, ok){
-    if(i>=qs.length){ return endPop(s, ok, qs.length); }
+    if(i>=qs.length){ return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
     const q=qs[i];
     const ov=el('div','pop squiz'), c=el('div','card send');
     c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word',tr(q.vi,q.en)));
     const ch=el('div','sqch'); let tried=false;
-    q.a.forEach((a,j)=>{ const b=el('button','choice sqa',a);
+    q.a.forEach((a,j)=>{ const b=el('button','choice sqa',a); b.__ok=j===q.ok;
       b.onclick=()=>{
         if(j===q.ok){ sfx.good(); burstAt(b,12); b.classList.add('right'); track(!tried, s.id+':'+i, tr(s.vi,s.en)+' – '+tr(q.vi,q.en), s.ic);
           if(!tried){ ok++; addStar(); }
