@@ -49,7 +49,7 @@ js/core.js            nền tảng: lưu trữ (nhiều bé), âm thanh, giọng
 js/telemetry.js       thống kê GoatCounter + tự báo lỗi + nút góp ý (cấu hình ở đầu file)
 js/main.js            màn hình chính, mở trò (ORDER, HOME_GROUPS), cập nhật bản mới
 js/parent.js          trang bố mẹ (7 tab), báo cáo tuần, sao lưu/khôi phục
-js/profiles.js        nhiều bé; js/stickers.js: sổ sticker
+js/profiles.js        nhiều bé; js/stickers.js: sổ sticker; js/reward.js: rương cuối lượt (phát sticker)
 js/<trò>.js           từng trò: math, viet, english, science, basic (đếm, chữ, ghép hình…), paint, numpaint,
                       songs*, stories*, lifeskills, clockmoney…
 voice/hoaimy/         giọng nữ thu sẵn: *.mp3 + index.json {câu đã chuẩn hoá: tên file}
@@ -122,7 +122,8 @@ Bộ test kiểm tra:
 - Âm thanh tự chạy lại khi bị ngắt.
 - Nhiều bé không lẫn dữ liệu.
 - Trang bố mẹ hiện đủ, sao lưu/khôi phục chạy đúng.
-- Truyện có câu hỏi, sổ sticker không đầy quá nhanh.
+- Truyện có câu hỏi; rương cuối lượt: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ.
+- Học theo lượt: hết lượt mới có rương, không bật bảng giữa lượt; câu bí ẩn, gợi ý khi lưỡng lự, chạm để qua nhanh; không lặp câu sát nhau.
 - Thống kê ẩn danh và tự báo lỗi hoạt động.
 - Đủ file offline, giọng đọc không thiếu mp3.
 
@@ -185,7 +186,8 @@ Loại `error/load xxx.js` nghĩa là máy không tải được file. Thường
 ## 11. Dữ liệu của bé và sao lưu
 
 - Mọi dữ liệu nằm **trên máy của bé** (localStorage + IndexedDB). Không có máy chủ, không có tài khoản.
-- **Nhiều bé:** mỗi bé có sao, sticker, tranh, truyện đã đọc, báo cáo, cấp độ và cách gọi riêng.
+- **Nhiều bé:** mỗi bé có sao, sticker, rương, tranh, truyện đã đọc, báo cáo, cấp độ và cách gọi riêng.
+- **Lượt chơi & phần thưởng:** các mục học chia thành lượt ngắn (mầm non 5 câu, lớp 1–2 6 câu, lớp 3 trở lên 8 câu), có con đường tiến độ. Hết lượt bé mở rương: cứ **3 lượt = 1 sticker**, tối đa **3 sticker/ngày** mỗi bé (đủ trong ngày thì rương dừng ở mức đầy, hôm sau lượt đầu ra sticker ngay). Lật thẻ, Phân loại, Ghép hình: mỗi bàn = 1 lượt; Tập tô: 3 chữ = 1 lượt; Đồng hồ & tiền, Kỹ năng sống: theo số câu như trên; câu hỏi cuối truyện = 1 lượt. Vẽ, tô màu, tô theo số, nối điểm, âm nhạc chỉ cộng sao. Mỗi lượt có 1 câu bí ẩn ⭐ (đúng ngay được thêm 1 sao); bé lưỡng lự 8 giây thì linh vật nhắc; trả lời đúng rồi chạm màn hình là qua câu tiếp ngay.
   Bé đầu tiên dùng khoá gốc (`stars`); các bé sau dùng khoá có hậu tố (`stars@p1`).
 - **Sao lưu:** *Trang bố mẹ → 💾 Sao lưu & chuyển máy*. Toàn bộ được lưu vào 1 file `.json` (gồm cả tranh, ảnh và giọng bố mẹ thu).
   Cất file vào iCloud Drive, Zalo hoặc AirDrop. Máy mới chỉ cần bấm **Khôi phục**.
