@@ -313,7 +313,7 @@ function playVoice(key){
 }
 /* ---- GIỌNG NAM NamMinh THU SẴN ----
    voice/<giọng>/index.json: {câu đã chuẩn hoá: tên file mp3}. Câu nào có file thì phát file, không có thì đọc bằng giọng máy.
-   settings.voicePack: 'hoaimy' (nữ) | 'namminh' (nam) | 'off' (giọng của máy) */
+   settings.voicePack: 'hoaimy' (nữ) | 'namminh' (nam) | 'off' hoặc chưa chọn (giọng của máy) */
 const normKey = t => t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const splitSent = t => (t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>normKey(s));
 /* giọng ghép mảnh: chỉ ghép khi câu không có ký hiệu (+ − × = % ☐… bị chuẩn hoá làm mất) và không có 2 số liền nhau.
@@ -323,7 +323,8 @@ const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s
 const PACKS = {hoaimy:'Nữ — HoaiMy', namminh:'Nam — NamMinh'};
 const Pack = {
   name:null, base:'', map:null, avail:{},
-  choice(){ const v=settings.voicePack; return v===false||v==='off' ? 'off' : (PACKS[v] ? v : 'hoaimy'); },
+  // mặc định giọng của máy (nhẹ, không tải hàng nghìn file); bố mẹ chọn HoaiMy/NamMinh ở trang bố mẹ
+  choice(){ const v=settings.voicePack; return PACKS[v] ? v : 'off'; },
   async load(){
     for(const n of Object.keys(PACKS)) if(!(n in this.avail)){
       try{ const r=await fetch(`voice/${n}/index.json`); this.avail[n] = r.ok ? await r.json() : null; }catch(e){ this.avail[n]=null; } }

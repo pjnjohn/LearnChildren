@@ -661,7 +661,7 @@ test('formats-science: Khoa học mn–5 mỗi lớp ≥2 kiểu câu mới, ch�
 test('voice: mở app tự tải file giọng còn thiếu, đủ rồi thì không tải; file chậm thì đọc giọng máy ngay', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
-    await Pack.load(); out.pack=Pack.name; await caches.delete('be-hoc-vui-voice');
+    settings.voicePack='hoaimy'; await Pack.load(); out.pack=Pack.name; await caches.delete('be-hoc-vui-voice');
     const files=Pack.files().slice(0,8), of=Pack.files; Pack.files=()=>files;
     const rf=window.fetch; let n=0; window.fetch=(u,o)=>{ if(String(u).includes('voice/') && String(u).endsWith('.mp3')) n++; return rf(u,o); };
     await VoiceSync.missing(); out.before=VoiceSync.status();
@@ -1119,6 +1119,21 @@ test('voice-name: gọi bé bằng tên vẫn dùng giọng thu sẵn (file ghi 
   eq(r.test, 'clip:chao.mp3 | clip:mhb.mp3 | clip:meo.mp3', 'Câu nghe thử dùng giọng thu sẵn dù bé được gọi bằng tên');
   eq(r.praise, 'clip:gioi.mp3', 'Lời khen có "bé" vẫn dùng giọng thu sẵn');
   eq(r.none, 'tts:Na ơi, ăn cơm nào.', 'Câu chưa thu: giọng máy đọc tên bé');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('voice-default: mặc định dùng giọng máy, không tự tải file giọng; bố mẹ vẫn chọn được giọng thu sẵn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await waitFor(`Object.keys(Pack.avail).length>=2`);
+  const r = await ev(`(async()=>{ await VoiceSync.running; const out={name:Pack.name, files:Pack.files().length};
+    out.opts=[...document.querySelectorAll('select')].length; return out; })()`);
+  eq(r.name, null, 'Chưa chọn gì thì dùng giọng của máy');
+  eq(r.files, 0, 'Giọng máy thì không có file nào để tải');
+  await ev(`document.querySelector('#parentBtn, .parent-btn, [data-parent]')?.click()`);
+  const o = await ev(`(()=>{ if(typeof openParent==='function' && !document.querySelector('.psec')) openParent(); return [...document.querySelectorAll('select option')].map(x=>x.textContent).join('|'); })()`);
+  assert(/HoaiMy|Hoài My|đọc sẵn/i.test(o), 'Trang bố mẹ phải còn lựa chọn giọng thu sẵn: ' + o.slice(0,200));
+  const r2 = await ev(`(async()=>{ settings.voicePack='hoaimy'; await Pack.load(); return {name:Pack.name, files:Pack.files().length}; })()`);
+  eq(r2.name, 'hoaimy', 'Chọn HoaiMy thì dùng HoaiMy'); assert(r2.files > 1000, 'HoaiMy phải có file giọng');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
