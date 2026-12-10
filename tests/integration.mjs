@@ -494,6 +494,8 @@ test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng 
   const has = s => r.sent.some(u => u.includes(s));
   assert(has('count?p=/&'), 'Thiếu lượt "mở app"'); assert(has('p=version/'), 'Thiếu sự kiện phiên bản');
   assert(has('p=game/math'), 'Thiếu sự kiện mở trò'); assert(has('loi thu nghiem'), 'Không tự báo lỗi JS: '+r.sent.filter(u=>u.includes('error')).join(' | '));
+  // GoatCounter chỉ nhận cỡ màn hình dạng rộng,cao,tỉ-lệ (sai dạng → máy chủ trả 400, mất lượt đếm)
+  assert(r.sent.length && r.sent.every(u => /&s=\d+,\d+,[\d.]+&/.test(u)), 'Tham số s sai dạng: ' + r.sent[0]);
   assert(has('error/promise thu nghiem'), 'Không tự báo lỗi promise'); assert(r.noPrivate, 'Không được gửi dữ liệu của bé');
   eq(r.queued, 1, 'Mất mạng phải giữ lại trong hàng đợi'); eq(r.afterFlush, 0, 'Có mạng phải gửi hết'); assert(r.flushed, 'Lượt đợi chưa được gửi');
 
