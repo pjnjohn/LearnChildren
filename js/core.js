@@ -480,7 +480,8 @@ function smartPick(o, lvl, h, retry){
 /* số câu một lượt: mầm non 5, lớp 1–2 6, lớp 3 trở lên 8 */
 function roundLen(level=settings.level){ return level==='mn' ? 5 : (+level<=2 ? 6 : 8); }
 function quiz(area, o){
-  let right=0, lvl=0, miss=0, busy=false, done=0; const retry=[];
+  let right=0, lvl=0, miss=0, busy=false, done=0, shownAt=0; const retry=[];
+  const sess=session;
   const RL=o.roundLen||roundLen();
   const hk=currentGame||'_', g0=QHIST[hk]||(QHIST[hk]={keys:[], topics:[]});
   const h={keys:g0.keys, topics:g0.topics, seen:new Set(), seenT:new Set()};
@@ -494,7 +495,9 @@ function quiz(area, o){
   /* câu bí ẩn: mỗi lượt 1 câu (không phải câu đầu, không phải câu cuối) */
   const pickMys=()=>RL>=3 ? randInt(1, RL-2) : -1;
   let mysAt=pickMys(), qid=0, lastTouch=Date.now();
-  const touched=()=>{ lastTouch=Date.now(); };
+  // quiz còn sống: chưa đổi màn / đổi tab / đổi lớp (khung area có thể được dùng lại cho quiz khác)
+  const alive=()=>sess===session && prompt.isConnected;
+  const touched=()=>{ if(!alive()){ area.removeEventListener('pointerdown', touched, true); area.removeEventListener('click', touched, true); return; } lastTouch=Date.now(); };
   area.addEventListener('pointerdown', touched, true); area.addEventListener('click', touched, true);
   const drawTrail=()=>{ steps.forEach((s,i)=>s.classList.toggle('done', i<done)); runner.style.setProperty('--p', done/RL); };
   drawTrail();
@@ -507,7 +510,7 @@ function quiz(area, o){
     retry.forEach(r=>r.wait--);
     const target=smartPick(o, lvl, h, retry);
     remember(target); miss=0; area.__target=target;
-    const myq=++qid, isMys=done===mysAt;
+    const myq=++qid, isMys=done===mysAt; shownAt=Date.now();
     const opts=o.options(target, lvl);
     prompt.innerHTML=''; o.renderPrompt(prompt, target);
     prompt.classList.remove('mystery','reveal');
@@ -518,7 +521,7 @@ function quiz(area, o){
       b.style.animationDelay=(i*0.09)+'s';
       later(()=>sfx.pop(), 120+i*90);
       b.onclick=()=>{
-        if(busy) return;
+        if(busy || Date.now()-shownAt<350) return;   // chạm vội (chạm đúp từ màn trước) lúc câu vừa hiện: bỏ qua
         if(o.same(it,target)){
           busy=true; right++; if(!miss) lvl++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
           track(true, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
@@ -527,8 +530,12 @@ function quiz(area, o){
           done++; drawTrail();
           // sang câu tiếp: tự động sau lời khen, hoặc bé chạm vào màn hình để qua nhanh
           const tRight=Date.now(); let gone=false;
-          const go=()=>{ if(gone || myq!==qid) return; gone=true; area.removeEventListener('click', skip, true); (done>=RL ? endRound : round)(); };
-          const skip=()=>{ if(Date.now()-tRight<400) return; stopSpeech(); go(); };
+          const go=()=>{ if(gone || myq!==qid) return; gone=true; area.removeEventListener('click', skip, true); if(alive()) (done>=RL ? endRound : round)(); };
+          const skip=e=>{
+            if(!alive()){ area.removeEventListener('click', skip, true); return; }
+            if(Date.now()-tRight<400) return;
+            e.stopPropagation(); e.preventDefault();   // cú chạm này chỉ để qua câu, không được lọt vào nút của câu cũ
+            stopSpeech(); go(); };
           area.addEventListener('click', skip, true);
           afterSay(o.rightText(target), ()=>later(go, 600));
         } else {
@@ -544,9 +551,9 @@ function quiz(area, o){
       choices.appendChild(b);
     });
     rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(o.askText(target)); };
-    later(()=>say(o.askText(target)), 450);
-    // gợi ý khi bé lưỡng lự: 8 giây không chạm → linh vật nhắc, khung đáp án nháy (không chỉ đáp án)
-    lastTouch=Date.now(); let hints=0;
+    // gợi ý khi bé lưỡng lự: đọc xong câu hỏi mà 8 giây không chạm → linh vật nhắc, khung đáp án nháy (không chỉ đáp án)
+    let hints=0;
+    later(()=>{ Promise.resolve(say(o.askText(target))).catch(()=>{}).then(()=>{ if(myq===qid && alive()){ lastTouch=Date.now(); later(checkIdle, 8000); } }); }, 450);
     const checkIdle=()=>{
       if(myq!==qid || busy) return;
       const idle=Date.now()-lastTouch; if(idle<8000) return later(checkIdle, 8000-idle);
@@ -554,7 +561,6 @@ function quiz(area, o){
       later(()=>choices.classList.remove('hintpulse'), 3000);
       if(hints<2){ lastTouch=Date.now(); later(checkIdle, 8000); }
     };
-    later(checkIdle, 8000);
   }
   round();
 }

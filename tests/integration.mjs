@@ -209,7 +209,7 @@ test('quiz: không lặp câu sát nhau, không lặp chủ đề liền nhau', 
 
 /* trả lời đúng câu đang hỏi rồi chờ sang câu mới (hoặc màn rương) */
 const ANSWER_RIGHT = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=document.querySelector('#stage .area')||document.querySelector('#stage');
-  let t0=Date.now(); while(Date.now()-t0<8000){ const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok && !x.classList.contains('right')); if(b){ const tg=area.__target; b.click();
+  let t0=Date.now(); while(Date.now()-t0<8000){ const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok && !x.classList.contains('right')); if(b){ await w(400); const tg=area.__target; b.click();
     t0=Date.now(); while(Date.now()-t0<12000){ await w(150); if(document.querySelector('.chestwrap') || (area.__target!==tg && !document.querySelector('#stage .choice.right'))) return true; } return 'stuck'; } await w(150); } return 'nochoice'; })()`;
 
 test('quiz: hết lượt mới có rương, không bật bảng giữa lượt', async () => {
@@ -245,7 +245,7 @@ test('quiz: câu bí ẩn, gợi ý khi lưỡng lự, chạm để qua nhanh', 
   eq(await ev(`stars`), s0 + 6, 'Câu bí ẩn đúng được thêm 1 sao (5 + 1)');
   await ev(`document.querySelector('.chestwrap .chest').click()`); await sleep(400);
   await ev(`[...document.querySelectorAll('.chestwrap .btn')].find(b=>/🔁/.test(b.textContent)).click()`);
-  await sleep(8800);
+  await waitFor(`!!document.querySelector('#stage .choices.hintpulse')`, 18000).catch(() => {});   // 8 giây sau khi đọc xong câu hỏi
   const h = await ev(`({box:!!document.querySelector('#stage .choices.hintpulse'), btn:!!document.querySelector('#stage .choice.hintpulse')})`);
   assert(h.box, 'Lưỡng lự 8 giây phải có gợi ý'); assert(!h.btn, 'Gợi ý không được chỉ thẳng vào đáp án');
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=document.querySelector('#stage .area'); const out={};
@@ -306,6 +306,63 @@ test('rewards: các trò có điểm kết thúc đều ra rương cuối lượ
     for(let k=0;k<40 && !document.querySelector('#stage .chestwrap');k++){ const b=[...document.querySelectorAll('.squiz .sqa')].find(x=>x.__ok && !x.classList.contains('right')); if(b) b.click(); await w(400); } })()`);
   assert(await hasChest(15000), 'Trả lời xong câu hỏi cuối truyện phải có rương');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('quiz: chạm để qua nhanh không lọt vào nút cũ, đổi tab không còn quiz ma, chạm vội vào câu mới bị bỏ qua', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`openGame('count')`); await sleep(1200);
+  // chạm lại chính nút đúng để qua nhanh
+  let r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=document.querySelector('#stage .area'); const s0=stars;
+    const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok); b.click(); await w(700); b.click(); await w(400);
+    return {done:document.querySelectorAll('.trail .step.done').length, stars:stars-s0}; })()`);
+  eq(r.done, 1, 'Chạm lại nút đúng để qua nhanh không được tính thêm câu'); eq(r.stars, 1, 'Không được cộng thêm sao');
+  await sleep(500); eq(await ev(ANSWER_RIGHT), true, 'Câu mới vẫn trả lời được');
+  // chạm vào nút sai của câu cũ để qua nhanh
+  r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(600); const wr0=(stats.games.count||{}).wrong||0;
+    const bs=[...document.querySelectorAll('#stage .choice')]; bs.find(x=>x.__ok).click(); await w(700); bs.find(x=>!x.__ok).click(); await w(400);
+    return {wrong:((stats.games.count||{}).wrong||0)-wr0}; })()`);
+  eq(r.wrong, 0, 'Chạm vào nút sai cũ để qua nhanh không được ghi là sai');
+  // chạm vội ngay khi câu mới vừa hiện
+  r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); await w(1500); const area=document.querySelector('#stage .area');
+    const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok); b.click(); await w(700); area.click(); await w(60);
+    const nb=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok); nb.click(); await w(200); return {right:nb.classList.contains('right')}; })()`);
+  assert(!r.right, 'Chạm trong lúc câu mới vừa hiện ra phải bị bỏ qua');
+  // đổi tab giữa lúc khen → không còn quiz ma
+  await ev(`openGame('letters')`); await sleep(800);
+  r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const tabs=[...document.querySelectorAll('#stage .tabs .tab')]; tabs[1].click(); await w(1500);
+    const area=document.querySelector('#stage .area'); const b=[...area.querySelectorAll('.choice')].find(x=>x.__ok); b.click(); await w(300);
+    tabs[0].click(); await w(600); const tg=area.__target; area.click(); await w(1200);
+    return {same:area.__target===tg, chest:!!document.querySelector('#stage .chestwrap')}; })()`);
+  assert(r.same, 'Đổi tab rồi chạm: quiz cũ không được chạy tiếp'); assert(!r.chest, 'Không được có rương ma');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('quiz: gợi ý chỉ đếm 8 giây sau khi đọc xong câu hỏi', async () => {
+  await viewport('ipad'); await boot();
+  await ev(`window.__say=say; say=x=>{ const t=String(Array.isArray(x)?x.join(' '):x); return /bao nhiêu|how many/i.test(t) ? new Promise(r=>setTimeout(r,6000)) : Promise.resolve(); }`);
+  await ev(`openGame('count')`); await sleep(9000);
+  assert(await ev(`!document.querySelector('#stage .choices.hintpulse')`), 'Gợi ý không được ngắt khi câu hỏi còn đang đọc');
+  await sleep(6500);
+  assert(await ev(`!!document.querySelector('#stage .choices.hintpulse')`), 'Đọc xong câu hỏi 8 giây mà chưa chạm thì phải có gợi ý');
+});
+
+test('rewards: truyện chạm đúp chỉ 1 rương, xoay máy không mất rương ghép hình, đồng hồ & kỹ năng 6 câu một lượt', async () => {
+  await viewport('ipad'); await boot(); await ev(DRAG);
+  await ev(`openGame('stories')`); await sleep(800); await ev(`document.querySelector('.scard').click()`); await sleep(1000);
+  const n = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<60 && !document.querySelector('.squiz');k++){ const nb=[...document.querySelectorAll('#stage .pbtn')].find(b=>b.textContent==='➡️'); nb && nb.click(); await w(250); }
+    const s0=stars; let maxQ=0; const b=[...document.querySelectorAll('.squiz .sqa')].find(x=>x.__ok); b.click(); await w(80); b.click();
+    for(let k=0;k<30;k++){ await w(100); maxQ=Math.max(maxQ, document.querySelectorAll('.squiz').length); } return {maxQ, stars:stars-s0}; })()`);
+  assert(n.maxQ <= 1, `Chạm đúp mở ${n.maxQ} chuỗi câu hỏi`); eq(n.stars, 1, 'Chạm đúp chỉ được 1 sao');
+  await ev(`openGame('puzzle')`); await sleep(1500);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(150); } })()`);
+  assert(await hasChest(), 'Ghép xong phải có rương');
+  await ev(`window.dispatchEvent(new Event('resize'))`); await sleep(800);
+  assert(await ev(`!!document.querySelector('#stage .chestwrap')`), 'Xoay máy không được làm mất rương');
+  const lens = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out=[]; settings.level='3';
+    openGame('life'); await w(800); for(const t of [...document.querySelectorAll('#stage .tabs .tab')]){ t.click(); await w(400); const a=document.querySelector('#stage .area'); if(a.__trk) out.push(a.__trk.len); }
+    openGame('clock'); await w(800); for(const t of [...document.querySelectorAll('#stage .tabs .tab')]){ t.click(); await w(400); const a=document.querySelector('#stage .area'); if(a.__trk) out.push(a.__trk.len); }
+    return out; })()`);
+  assert(lens.length >= 3, `Thiếu bộ đếm lượt: ${lens}`); assert(lens.every(x => x === 6), `Đồng hồ & kỹ năng phải 6 câu một lượt: ${lens}`);
 });
 
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {

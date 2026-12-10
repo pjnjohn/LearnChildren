@@ -78,5 +78,5 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
 /* đếm lượt cho các trò tự làm vòng chơi: step(next) sau mỗi câu đúng, đủ len câu thì mở rương */
 Reward.tracker = function(stage, len){
   let n = 0;
-  return { step(next){ if(++n >= (len || roundLen())){ n = 0; Reward.showChest(stage, {again: next, home: goHome}); } else next(); } };
+  return { len: len || roundLen(), step(next){ if(++n >= (len || roundLen())){ n = 0; Reward.showChest(stage, {again: next, home: goHome}); } else next(); } };
 };

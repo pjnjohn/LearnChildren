@@ -198,10 +198,12 @@ function startPuzzle(stage){
     solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 20);
     track(true, null);
     say(tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`));
-    later(()=>Reward.showChest(stage, {again(){ idx++; build(); }, home: goHome}), 1200);
+    chestDue=true;
+    later(()=>Reward.showChest(stage, {again(){ chestDue=false; idx++; build(); }, home: goHome}), 1200);
   }
   let t=null;
-  const onResize=()=>{ clearTimeout(t); t=setTimeout(build, 250); };
+  let chestDue=false;   // ghép xong, đang chờ / đang mở rương: xoay máy không dựng lại bàn (không mất rương)
+  const onResize=()=>{ if(chestDue) return; clearTimeout(t); t=setTimeout(build, 250); };
   window.addEventListener('resize', onResize);
   requestAnimationFrame(build);
   return ()=>{ window.removeEventListener('resize', onResize); clearTimeout(t); };

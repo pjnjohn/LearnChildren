@@ -158,7 +158,7 @@
     const c=makeClock();
     side.append(target, legend(), done);
     wrap.append(c.box, side); area.append(wrap, rep);
-    const trk=Reward.tracker(area);
+    const trk=area.__trk=Reward.tracker(area, 6);
     let t, curM=0, curH=0, drag=null, busy=false;
 
     function round(){
@@ -289,7 +289,7 @@
     const tray=el('div','cmtray'), change=el('div','cmchange'), rep=el('button','repeat','🔊');
     btns.append(undo, pay); paid.append(totalEl, chips, btns); shop.append(item, paid);
     area.append(shop, tray, change, rep);
-    const trk=Reward.tracker(area);
+    const trk=area.__trk=Reward.tracker(area, 6);
     let it, price, given=[], busy=false;
     const total = () => given.reduce((a,b)=>a+b,0);
     const itName = () => LANG==='en' ? it[2] : it[1];

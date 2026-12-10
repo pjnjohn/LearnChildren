@@ -100,10 +100,11 @@ function startStories(stage, opt={}){
     const q=qs[i];
     const ov=el('div','pop squiz'), c=el('div','card send');
     c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word',tr(q.vi,q.en)));
-    const ch=el('div','sqch'); let tried=false;
+    const ch=el('div','sqch'); let tried=false, answered=false;
     q.a.forEach((a,j)=>{ const b=el('button','choice sqa',a); b.__ok=j===q.ok;
       b.onclick=()=>{
-        if(j===q.ok){ sfx.good(); burstAt(b,12); b.classList.add('right'); track(!tried, s.id+':'+i, tr(s.vi,s.en)+' – '+tr(q.vi,q.en), s.ic);
+        if(answered) return;
+        if(j===q.ok){ answered=true; sfx.good(); burstAt(b,12); b.classList.add('right'); track(!tried, s.id+':'+i, tr(s.vi,s.en)+' – '+tr(q.vi,q.en), s.ic);
           if(!tried){ ok++; addStar(); }
           afterSay(praise(), ()=>{ ov.remove(); storyQuiz(s, qs, i+1, ok); });
         } else { tried=true; sfx.bad(); b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); say(tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); }

@@ -57,7 +57,7 @@ const startLife = (()=>{
     const title=el('div','life-title'), slots=el('div','life-slots'), cards=el('div','life-cards');
     const rep=el('button','repeat','🔊');
     area.append(title, slots, cards, rep);
-    let deck=[], cur=null, steps=[], next=0, miss=0, busy=false; const trk=Reward.tracker(area);
+    let deck=[], cur=null, steps=[], next=0, miss=0, busy=false; const trk=area.__trk=Reward.tracker(area, 6);
 
     function askText(){
       return next===0
