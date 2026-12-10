@@ -41,7 +41,7 @@ function gradeGame(stage, o){
     quiz(area, {
       choiceClass:'choice wide',
       pickTarget: make,
-      key: q => plain(q.q), label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
+      key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
       same: (x,q) => x===String(q.a),
       renderChoice: x => isEmo(x) ? `<span class="emo">${x}</span>` : x,

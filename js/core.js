@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-10 · 35';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-10 · 36';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -451,27 +451,43 @@ function popup(html, speak){
 
 /* ---------- khung đố vui dùng chung ---------- */
 /* chọn câu hỏi thông minh: ưu tiên câu bé hay sai / đến hạn ôn, ít hỏi câu đã thuộc */
-function smartPick(o, lvl, last, retry){
+/* chống lặp: nhớ các câu & chủ đề vừa hỏi (theo từng trò, giữ khi đổi tab/đổi lớp) */
+const QHIST={};
+function smartPick(o, lvl, h, retry){
+  const last=h.keys[h.keys.length-1];
   if(retry.length && retry[0].wait<=0){ const r=retry.shift(); if(o.key(r.t)!==last) return r.t; }
-  const now=Date.now(), cands=[];
-  for(let i=0;i<6;i++){ const t=o.pickTarget(lvl); if(o.key(t)===last) continue;
-    const r=stats.known[currentGame+':'+o.key(t)];
+  // cửa sổ chống lặp co giãn theo số câu khác nhau đã thấy: ít câu (vd. 3) chỉ tránh câu vừa rồi, nhiều câu thì tránh tới 10 câu gần nhất
+  const kWin=Math.min(10, Math.max(1, Math.floor(h.seen.size*0.6)));
+  const tWin=Math.min(2, Math.max(0, h.seenT.size-1));
+  const recentK=new Set(h.keys.slice(-kWin)), recentT=new Set(tWin ? h.topics.slice(-tWin) : []);
+  const now=Date.now(), cands=[], soft=[], hard=[];
+  for(let i=0;i<20 && cands.length<6;i++){
+    const t=o.pickTarget(lvl), k=o.key(t), g=o.group?o.group(t):null;
+    h.seen.add(k); if(g!=null) h.seenT.add(g);
+    if(k===last) continue;
+    if(recentK.has(k)){ hard.push(t); continue; }
+    if(g!=null && recentT.has(g)){ soft.push(t); continue; }
+    const r=stats.known[currentGame+':'+k];
     let w = !r ? 2 : (r.due && r.due<=now ? (r.bad>r.ok?5:3) : (r.box>=3 ? 0.4 : 1));
     cands.push([t,w]); }
-  if(!cands.length) return o.pickTarget(lvl);
+  if(!cands.length) return soft.length ? soft[0] : hard.length ? hard[0] : o.pickTarget(lvl);
   let s=cands.reduce((a,c)=>a+c[1],0)*Math.random();
   for(const [t,w] of cands){ s-=w; if(s<=0) return t; }
   return cands[0][0];
 }
 function quiz(area, o){
-  let right=0, lvl=0, miss=0, busy=false, last=null; const retry=[];
+  let right=0, lvl=0, miss=0, busy=false; const retry=[];
+  const hk=currentGame||'_', g0=QHIST[hk]||(QHIST[hk]={keys:[], topics:[]});
+  const h={keys:g0.keys, topics:g0.topics, seen:new Set(), seenT:new Set()};
+  const remember=t=>{ h.keys.push(o.key(t)); if(h.keys.length>12) h.keys.shift();
+    if(o.group){ h.topics.push(o.group(t)); if(h.topics.length>4) h.topics.shift(); } };
   const prompt=el('div','prompt'), choices=el('div','choices'), rep=el('button','repeat','🔊');
   area.append(prompt, choices, rep);
   function round(){
     busy=false;
     retry.forEach(r=>r.wait--);
-    const target=smartPick(o, lvl, last, retry);
-    last=o.key(target); miss=0;
+    const target=smartPick(o, lvl, h, retry);
+    remember(target); miss=0;
     const opts=o.options(target, lvl);
     prompt.innerHTML=''; o.renderPrompt(prompt, target);
     choices.innerHTML='';

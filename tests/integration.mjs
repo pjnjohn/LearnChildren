@@ -191,6 +191,21 @@ test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn
   eq(await ev(`store.get('stars',0)`), s0 + r.goods, 'Sao phải được lưu');
 });
 
+test('quiz: không lặp câu sát nhau, không lặp chủ đề liền nhau', async () => {
+  await viewport('ipad'); await boot();
+  const r = await ev(`(()=>{ currentGame='t'; stats.known={};
+    const run=(N,T)=>{ const o={pickTarget:()=>{ const i=rnd(N); return {k:i, t:i%T}; }, key:t=>t.k}; if(T>1) o.group=t=>t.t;
+      const h={keys:[], topics:[], seen:new Set(), seenT:new Set()}, seq=[];
+      for(let i=0;i<600;i++){ const t=smartPick(o,0,h,[]); seq.push(t); h.keys.push(t.k); if(h.keys.length>12) h.keys.shift();
+        if(o.group){ h.topics.push(t.t); if(h.topics.length>4) h.topics.shift(); } }
+      let rep=0, same=0; seq.forEach((t,i)=>{ if(seq.slice(Math.max(0,i-3),i).some(x=>x.k===t.k)) rep++; if(i && T>1 && seq[i-1].t===t.t) same++; });
+      return {rep, same}; };
+    const a=run(5,1), b=run(120,12); currentGame=null; return {rep5:a.rep, rep120:b.rep, sameTopic:b.same}; })()`);
+  eq(r.rep5, 0, 'Bộ 5 câu: có câu lặp trong 3 lượt gần nhất');
+  eq(r.rep120, 0, 'Bộ 120 câu: có câu lặp trong 3 lượt gần nhất');
+  eq(r.sameTopic, 0, 'Có 2 câu cùng chủ đề liền nhau');
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
