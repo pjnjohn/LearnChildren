@@ -161,8 +161,25 @@ Object.assign(SCI, {
 const sGroup = (topic, ask, groups, per=3) => fGroup(T(topic), T(ask), groups.map(g=>({name:T(g[0]), ic:g[2]||'', words:g[1].map(T)})), per);
 const sOrder = (topic, ask, items) => ({fmt:'order', topic:T(topic), key:'order:'+topic, items:items.map(T), ask:T(ask)});
 const sMatch = (topic, ask, pairs, n=4) => fMatch(T(topic), T(ask), pairs.map(p=>p.map(T)), n);
+/* thí nghiệm ảo */
+const LAB_FLOAT = [['🦆','con vịt nhựa|rubber duck',true],['🔨','cái búa|hammer',false],['🍎','quả táo|apple',true],['🔑','chìa khoá|key',false],['⚽','quả bóng|ball',true],
+  ['🥄','cái thìa|spoon',false],['🍃','chiếc lá|leaf',true],['💍','chiếc nhẫn|ring',false],['🧽','miếng bọt biển|sponge',true],['🔩','con ốc vít|screw',false]];
+const LAB_MIX = [['red','yellow','orange'],['blue','yellow','green'],['red','blue','purple'],['red','white','pink']];
+const LAB_IRON = [['📎','cái kẹp giấy|paper clip'],['🔑','chìa khoá|key'],['🔩','con ốc vít|screw'],['✂️','cái kéo|scissors'],['🔧','cái cờ lê|wrench']];
+const LAB_NOT = [['🧸','gấu bông|teddy bear'],['🍎','quả táo|apple'],['✏️','bút chì|pencil'],['🎈','quả bóng bay|balloon'],['🧦','chiếc tất|sock'],['🧣','khăn len|scarf']];
+const labFloat = () => { const [item, nm, floats]=pick(LAB_FLOAT), name=T(nm);
+  return {fmt:'lab', kind:'float', topic:T('Thí nghiệm: Nổi hay chìm?|Experiment: Float or sink?'), key:'lab:float:'+item, item, name, floats,
+    ask:tr(`Thả ${name} vào nước. Bé đoán xem nổi hay chìm nhé!`, `Let's drop the ${name} in water. Will it float or sink?`)}; };
+const labMix = () => { const [a,b,result]=pick(LAB_MIX), others=shuffle(['orange','green','purple','pink','brown'].filter(c=>c!==result)).slice(0,2);
+  return {fmt:'lab', kind:'mix', topic:T('Thí nghiệm: Pha màu|Experiment: Mixing colors'), key:'lab:mix:'+a+b, a, b, result, opts:[result, ...others],
+    ask:tr(`Bé đổ lọ màu ${labName(a)} và lọ màu ${labName(b)} vào cốc, rồi đoán màu mới nhé!`, `Pour the ${labName(a)} and ${labName(b)} paint into the cup, then guess the new color!`)}; };
+const labMagnet = () => { const k=randInt(1,2), iron=shuffle(LAB_IRON.slice()).slice(0,k), not=shuffle(LAB_NOT.slice()).slice(0,4-k);
+  const items=shuffle([...iron.map(x=>({e:x[0], name:T(x[1]), iron:true})), ...not.map(x=>({e:x[0], name:T(x[1]), iron:false}))]);
+  return {fmt:'lab', kind:'magnet', topic:T('Thí nghiệm: Nam châm|Experiment: Magnets'), key:'lab:magnet:'+items.map(x=>x.e).join(''), items,
+    ask:tr('Bé chạm chọn những vật nam châm hút được, rồi bấm thử nam châm nhé!', 'Tap the things a magnet will pull, then try the magnet!')}; };
 const SCI_TASKS = {
   mn: [
+    labFloat, labMix,
     () => sGroup('Sống ở đâu?|Where do they live?', 'Bé kéo con vật sống dưới nước vào giỏ nước, con vật sống trên cạn vào giỏ trên cạn nhé!|Drag water animals to Water and land animals to Land!',
       [['Dưới nước|Water', WATER_A, '🌊'], ['Trên cạn|Land', LAND_A, '🌳']]),
     () => { const k=randInt(2,3), ok=shuffle(FLY_A.slice()).slice(0,k), no=shuffle([...LAND_A, ...WATER_A]).slice(0,6-k);
@@ -171,6 +188,7 @@ const SCI_TASKS = {
         ask:T('Bé chạm vào tất cả các con vật biết bay nhé!|Tap all the animals that can fly!')}; }
   ],
   1: [
+    labFloat, labMagnet,
     () => sGroup('Ăn cỏ hay ăn thịt?|Plant or meat eaters?', 'Bé kéo con vật ăn cỏ và con vật ăn thịt vào đúng giỏ nhé!|Sort the plant eaters and the meat eaters!',
       [['Ăn cỏ|Plant eaters', HERB, '🌿'], ['Ăn thịt|Meat eaters', CARN, '🍖']]),
     () => { const t=sMatch('Các giác quan|The senses', 'Bé nối mỗi bộ phận với việc nó giúp em làm nhé!|Match each body part with what it does!',
@@ -178,6 +196,7 @@ const SCI_TASKS = {
       const nm={'👁️':'Mắt|Eyes','👂':'Tai|Ears','👃':'Mũi|Nose','👅':'Lưỡi|Tongue','✋':'Tay|Hand'}; t.names={}; t.pairs.forEach(([a,b])=>{ t.names[a]=T(nm[a]); t.names[b]=b; }); return t; }
   ],
   2: [
+    labMagnet, labMix,
     () => sGroup('Đẻ trứng hay đẻ con?|Eggs or babies?', 'Bé kéo con vật đẻ trứng và con vật đẻ con vào đúng giỏ nhé!|Sort the animals that lay eggs and the ones that have babies!',
       [['Đẻ trứng|Lay eggs', EGG, '🥚'], ['Đẻ con|Have babies', LIVE, '🍼']]),
     () => sOrder('Cây lớn lên|How a plant grows', 'Bé chạm theo thứ tự cây lớn lên nhé: từ hạt tới cây lớn.|Tap in order how a plant grows: from seed to big tree.',

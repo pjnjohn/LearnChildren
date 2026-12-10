@@ -734,3 +734,49 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .weakinfo{flex:1;line-height:1.4}
 .btn.small{font-size:16px;padding:10px 14px;min-height:48px;white-space:nowrap}
 .focuschip{background:#fff3e0!important;color:#e65100}
+
+/* ghép vần */
+.fspellhead{display:flex;align-items:center;justify-content:center;gap:18px;min-height:80px}
+.fspellhead .fpic{font-size:clamp(56px,9vw,90px);line-height:1}
+.fword{font-size:clamp(40px,7vw,72px);font-weight:900;color:#2e7d32;opacity:0;transform:scale(.6);transition:all .35s}
+.fword.show{opacity:1;transform:scale(1)}
+.fbox .frow.fspell .fslot{min-width:clamp(70px,11vw,110px);min-height:clamp(64px,9vw,90px)}
+.fbox .frow.fspell .fslot.tone{min-width:clamp(60px,8vw,80px)}
+.fbox .frow.fspell.done .fslot{background:#c8e6c9}
+.fbox .ftile.tone{font-size:clamp(34px,5vw,48px)}
+/* que tính */
+.fgoal{font-size:clamp(40px,7vw,64px);font-weight:900;color:#1565c0;line-height:1}
+.fkhay{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px;min-height:92px;width:min(94%,640px);padding:10px;border:3px dashed #c8a46a;border-radius:20px;background:#fff8ec;box-sizing:border-box}
+.fstick{display:inline-block;width:9px;height:62px;border-radius:5px;background:linear-gradient(90deg,#f6c27a,#e09b40);box-shadow:0 2px 0 #b8762a;cursor:pointer}
+.fbund{display:inline-flex;gap:1px;padding:0 3px;position:relative;cursor:pointer}
+.fbund i{display:block;width:5px;height:62px;border-radius:3px;background:linear-gradient(90deg,#f6c27a,#e09b40)}
+.fbund::after{content:'';position:absolute;left:-2px;right:-2px;top:26px;height:9px;border-radius:4px;background:#e53935}
+.fbund.new{animation:popin .5s}
+.fcount{font-size:clamp(20px,3vw,28px);font-weight:800}
+.fsrcs{display:flex;gap:14px;justify-content:center}
+.fsrc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:96px;min-height:96px;padding:8px 12px;border:0;border-radius:20px;background:#fff;box-shadow:0 5px 0 #d6c3a5;font:inherit;font-weight:800;touch-action:none;cursor:pointer}
+.fsrc small{font-size:15px}
+.fsrc .fbund i,.fsrc .fstick{height:46px}
+.fsrc .fbund::after{top:18px}
+/* thí nghiệm ảo */
+.flab{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(94%,620px)}
+.ftank{position:relative;width:min(80vw,340px);height:clamp(170px,26vh,240px);border:5px solid #90caf9;border-top:0;border-radius:0 0 28px 28px;background:linear-gradient(#ffffff00 30%,#64b5f6aa 30%)}
+.fitem{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-size:clamp(48px,8vw,72px);transition:top 1s cubic-bezier(.3,1.4,.5,1);cursor:pointer}
+.flab.floated .fitem{top:18%}
+.flab.sank .fitem{top:calc(100% - 1.15em);transition-timing-function:ease-in}
+.fguesses{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.fguess{min-height:64px;min-width:130px;padding:8px 18px;border:0;border-radius:20px;background:#fff;box-shadow:0 5px 0 #c5cae9;font:inherit;font-weight:800;font-size:clamp(20px,3vw,26px);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.fswatch{display:inline-block;width:28px;height:28px;border-radius:50%;border:2px solid #0002}
+.fshelf{display:flex;gap:24px;justify-content:center}
+.fbottle{font-size:clamp(48px,8vw,68px);min-width:88px;min-height:88px;border:0;border-radius:22px;background:radial-gradient(circle at 50% 70%,var(--c) 0 34%,#fff 36%);box-shadow:0 5px 0 #0002;touch-action:none;cursor:pointer}
+.fbottle.used{opacity:.3}
+.fcup{--c:#fff;width:120px;height:120px;border:5px solid #b0bec5;border-top:0;border-radius:0 0 40px 40px;background:linear-gradient(#fff0 100%,var(--c) 100%);transition:background .8s}
+.fcup.half{background:linear-gradient(#fff0 55%,var(--c) 55%)}
+.fcup.mixed{background:linear-gradient(#fff0 25%,var(--c) 25%)}
+.fmagic{font-size:clamp(48px,8vw,70px);transition:transform .8s}
+.flab.pull .fmagic{transform:translateY(16px) rotate(-10deg)}
+.fthings{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.fobj{font-size:clamp(40px,6vw,56px);min-width:80px;min-height:80px;border:3px solid transparent;border-radius:20px;background:#fff;box-shadow:0 5px 0 #0001;transition:transform .7s;cursor:pointer}
+.fobj.pick{border-color:#42a5f5;background:#e3f2fd}
+.fobj.stuck{transform:translateY(-70px) scale(.85)}
+.fmagnet{min-height:64px;padding:8px 22px;border:0;border-radius:20px;background:#ef5350;color:#fff;font:inherit;font-weight:800;font-size:clamp(20px,3vw,26px);box-shadow:0 5px 0 #c62828;cursor:pointer}

@@ -142,6 +142,9 @@ const tMatch=(pairs, topic)=>({fmt:'match', topic, key:'match:'+pairs.map(p=>p[0
 const tBlank=(q, ans, others, topic, ask)=>({fmt:'drag', topic, key:'drag:'+q, q, answer:[String(ans)], tiles:nearTiles(ans, others), ask});
 const MATH_TASKS = {
   1: [
+    ()=>{ const n=randInt(11,50); return {fmt:'sticks', topic:tr('Que tính','Counting sticks'), key:'sticks:'+n, n, start:[0,0],
+      ask:tr(`Bé lấy que tính làm số ${n} nhé! Mỗi bó là một chục.`, `Make ${n} with sticks! Each bundle is ten.`),
+      rightSay:tr(`${n} gồm ${Math.floor(n/10)} chục và ${n%10} đơn vị`, `${n} is ${Math.floor(n/10)} tens and ${n%10} ones`)}; },
     ()=>{ const a=randInt(0,9), b=randInt(0,10-a), c=a+b; return tBlank(`${a} + ☐ = ${c}`, b, [b+1,b-1,b+2].filter(x=>x>=0&&x<=10), tr('Điền số còn thiếu','Missing number'),
       tr(`${a} cộng mấy bằng ${c}? Bé kéo số vào ô trống nhé!`,`${a} plus what makes ${c}? Drag the number into the box!`)); },
     ()=>tMatch(distinct(4,()=>randInt(2,10)).map(s=>{ const a=randInt(1,s-1); return [`${a} + ${s-a}`, String(s)]; }), tr('Cộng trong phạm vi 10','Adding within 10')),
@@ -152,6 +155,12 @@ const MATH_TASKS = {
         ask:tr(`Bé chạm vào các quả bóng có số lớn hơn ${N} nhé!`,`Tap the balloons with numbers bigger than ${N}!`)}; }
   ],
   2: [
+    ()=>{ const a=randInt(1,8)*10+randInt(5,9), b=randInt(10-a%10, 9), n=a+b;
+      return {fmt:'sticks', topic:tr('Cộng có nhớ với que tính','Carrying with sticks'), key:'sticks:'+a+'+'+b, n, start:[Math.floor(a/10), a%10], carry:true,
+        ask:tr(`Có ${a} que tính. Bé thêm ${b} que nữa nhé! Đủ mười que lẻ thì bó thành một chục.`, `There are ${a} sticks. Add ${b} more! Ten loose sticks make one bundle.`),
+        rightSay:tr(`${a} cộng ${b} bằng ${n}`, `${a} plus ${b} is ${n}`)}; },
+    ()=>{ const n=randInt(51,99); return {fmt:'sticks', topic:tr('Que tính','Counting sticks'), key:'sticks:'+n, n, start:[0,0],
+      ask:tr(`Bé lấy que tính làm số ${n} nhé!`, `Make ${n} with sticks!`), rightSay:tr(`${n} gồm ${Math.floor(n/10)} chục và ${n%10} đơn vị`, `${n} is ${Math.floor(n/10)} tens and ${n%10} ones`)}; },
     ()=>{ let a,b; do{ a=randInt(11,79); b=randInt(2,99-a); }while((a%10)+(b%10)<10); const c=a+b;
       return tBlank(`${a} + ☐ = ${c}`, b, [b+10,b-10,b+1,b-1].filter(x=>x>0), tr('Điền số còn thiếu','Missing number'),
         tr(`${a} cộng mấy bằng ${c}? Bé kéo số vào ô trống nhé!`,`${a} plus what makes ${c}?`)); },

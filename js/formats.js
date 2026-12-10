@@ -193,6 +193,139 @@ FORMATS.group.valid = t => {
 };
 
 /* dựng bài phân nhóm / ghép cặp từ danh sách có sẵn (không trùng thứ, không trùng vế) */
+/* ---------- GHÉP VẦN: kéo âm đầu + vần + dấu thanh vào 3 ô thành tiếng có hình ---------- */
+/* t = {word, pic, parts:[âm đầu, vần, 'T:<dấu>'?], tiles:[...], disp:{giá trị→chữ hiện}, names:{giá trị→cách đọc}}  (không dùng 'show': quiz hiện t.show làm đề) */
+FORMATS.spell = function(box, t, api){
+  const shown=v=>(t.disp && t.disp[v]) || v, spoken=v=>(t.names && t.names[v]) || shown(v);
+  const head=el('div','fspellhead'), pic=el('div','fpic', t.pic||''), word=el('div','fword','');
+  const row=el('div','frow fspell'), tray=el('div','ftray');
+  const slots=t.parts.map((_,i)=>{ const s=el('div','fslot'+(i===2?' tone':'')); s.__i=i; row.appendChild(s); return s; });
+  head.append(pic, word); box.append(head, row, tray);
+  shuffle(t.tiles.slice()).forEach(v=>{
+    const b=ftile(v, shown(v)); if(String(v).startsWith('T:')) b.classList.add('tone');
+    b.onclick=()=>fsay(api, spoken(v));
+    fdraggable(b, ()=>slots.filter(s=>!s.classList.contains('on')), s=>{
+      if(String(t.parts[s.__i])!==String(v)){ fshake(s); api.miss(); return; }
+      s.textContent=shown(v); s.classList.add('on'); b.remove(); sfx.pop(); fsay(api, spoken(v));
+      if(slots.every(x=>x.classList.contains('on'))){
+        word.textContent=t.word; word.classList.add('show'); row.classList.add('done');
+        setTimeout(()=>{ api.say(t.word); api.solve(); }, 450);
+      }
+    });
+    tray.appendChild(b);
+  });
+  box.__auto=async()=>{ for(const s of slots){ await fwait(420); const b=[...tray.querySelectorAll('.ftile')].find(x=>String(x.__v)===String(t.parts[s.__i])); const [ax,ay]=__fc(b), [bx,by]=__fc(s); __fpd(b, bx-ax, by-ay, bx, by); } await fwait(600); };
+};
+FORMATS.spell.valid = t => {
+  if(!t.word || !Array.isArray(t.parts) || t.parts.length<2 || t.parts.length>3) return 'ghép vần: 2–3 phần';
+  if(!Array.isArray(t.tiles) || new Set(t.tiles.map(String)).size!==t.tiles.length) return 'thẻ trùng';
+  if(t.parts.some(p=>!t.tiles.map(String).includes(String(p)))) return 'phần ghép không có trong thẻ';
+  return null;
+};
+
+/* ---------- QUE TÍNH: làm số n bằng bó chục và que lẻ ---------- */
+/* t = {n, start:[chục, que], carry?} — carry: chỉ thêm que lẻ, đủ 10 que tự bó thành 1 chục */
+FORMATS.sticks = function(box, t, api){
+  let tens=t.start[0], ones=t.start[1];
+  const goal=el('div','fgoal', `<b>${t.n}</b>`), khay=el('div','fkhay'), count=el('div','fcount'), src=el('div','fsrcs');
+  const one=el('button','fsrc one', `<span class="fstick"></span><small>${tr('1 que','1 stick')}</small>`);
+  const ten=t.carry ? null : el('button','fsrc ten', `${bundleHtml()}<small>${tr('1 chục','1 ten')}</small>`);
+  const ok=el('button','fok','✅');
+  function bundleHtml(){ return '<span class="fbund">'+'<i></i>'.repeat(10)+'</span>'; }
+  const label=()=>tr(`${tens} chục ${ones} que`, `${tens} tens ${ones} ones`);
+  function draw(newBund){
+    khay.innerHTML='';
+    for(let i=0;i<tens;i++){ const b=el('span','fbund'+(newBund && i===tens-1?' new':''), '<i></i>'.repeat(10)); b.__k='ten'; khay.appendChild(b); }
+    for(let i=0;i<ones;i++){ const s=el('span','fstick'); s.__k='one'; khay.appendChild(s); }
+    count.textContent=label();
+  }
+  const add=k=>{
+    if(k==='ten'){ if(tens>=9) return; tens++; }
+    else { if(tens*10+ones>=99) return; ones++; }
+    sfx.pop(); let bund=false;
+    if(ones>=10 && t.carry){ ones-=10; tens++; bund=true; sfx.sparkle && sfx.sparkle(); api.say(tr('Đủ mười que, bó thành một chục!','Ten sticks make one ten!')); }
+    else if(ones>9){ ones=9; }
+    draw(bund); if(!bund) api.say(label());
+  };
+  khay.onclick=e=>{ const n=e.target.closest('.fbund, .fstick'); if(!n || !khay.contains(n)) return;
+    if(n.__k==='ten' && tens>(t.carry?t.start[0]:0)) tens--; else if(n.__k==='one' && (!t.carry || tens*10+ones>t.start[0]*10+t.start[1])) ones--; else return;
+    sfx.tap(); draw(); };
+  // kéo thả xong trình duyệt vẫn phát 1 cú bấm lên nút: bỏ cú bấm đó để không cộng 2 lần
+  [ten, one].filter(Boolean).forEach(b=>{ const k=b===ten?'ten':'one';
+    b.onclick=()=>{ if(Date.now()-(b.__dropAt||0)<500) return; add(k); };
+    fdraggable(b, ()=>[khay], ()=>{ b.__dropAt=Date.now(); add(k); }); });
+  ok.onclick=()=>{ if(tens*10+ones===t.n){ api.solve(); return; } fshake(khay); api.say(tr(`Mới có ${tens*10+ones} thôi`, `That's ${tens*10+ones}`)); api.miss(); };
+  src.append(...[ten, one].filter(Boolean));
+  box.append(goal, khay, count, src, ok); draw();
+  box.__auto=async()=>{ while(tens*10+ones<t.n){ await fwait(250); (ten && t.n-(tens*10+ones)>=10 ? ten : one).click(); } await fwait(300); ok.click(); };
+};
+FORMATS.sticks.valid = t => {
+  if(!(t.n>=1 && t.n<=99)) return 'que tính: số 1–99';
+  if(!Array.isArray(t.start) || t.start.length!==2) return 'thiếu số ban đầu';
+  const s=t.start[0]*10+t.start[1];
+  if(t.start[1]>9 || s>t.n) return 'số ban đầu sai hoặc lớn hơn đích';
+  return null;
+};
+
+/* ---------- THÍ NGHIỆM ẢO: đoán trước rồi xem kết quả; đoán sai vẫn xem, tính 1 lần sai ---------- */
+const LAB_COLORS = {red:['#e53935','đỏ','red'], yellow:['#fdd835','vàng','yellow'], blue:['#1e88e5','xanh dương','blue'], white:['#ffffff','trắng','white'],
+  orange:['#fb8c00','cam','orange'], green:['#43a047','xanh lá','green'], purple:['#8e24aa','tím','purple'], pink:['#f48fb1','hồng','pink'], brown:['#795548','nâu','brown']};
+const labName = c => tr(LAB_COLORS[c][1], LAB_COLORS[c][2]);
+FORMATS.lab = function(box, t, api){
+  const stage=el('div','flab k-'+t.kind), btns=el('div','fguesses');
+  box.append(stage, btns);
+  let busy=false;
+  const guessBtn=(v, html)=>{ const b=el('button','fguess', html); b.dataset.v=v; btns.appendChild(b); return b; };
+  const judge=(ok, after)=>setTimeout(()=>{ busy=false; if(ok) api.solve(); else { api.miss(); after && after(); } }, 1200);
+  if(t.kind==='float'){
+    const tank=el('div','ftank'), it=el('div','fitem', t.item); tank.appendChild(it); stage.appendChild(tank);
+    it.onclick=()=>fsay(api, t.name);
+    const go=v=>{ if(busy) return; busy=true; stage.classList.remove('floated','sank'); void stage.offsetWidth;
+      stage.classList.add(t.floats ? 'floated' : 'sank'); sfx.drop && sfx.drop();
+      api.say(t.floats ? tr(`${t.name} nổi!`, `The ${t.name} floats!`) : tr(`${t.name} chìm!`, `The ${t.name} sinks!`));
+      judge((v==='float')===!!t.floats, ()=>setTimeout(()=>stage.classList.remove('floated','sank'), 900)); };
+    guessBtn('float','⬆️ '+tr('Nổi','Float')).onclick=()=>go('float');
+    guessBtn('sink','⬇️ '+tr('Chìm','Sink')).onclick=()=>go('sink');
+    box.__auto=async()=>{ await fwait(300); btns.querySelector(`.fguess[data-v="${t.floats?'float':'sink'}"]`).click(); await fwait(1500); };
+    return;
+  }
+  if(t.kind==='mix'){
+    const shelf=el('div','fshelf'), cup=el('div','fcup'); let poured=[];
+    stage.append(shelf, cup);
+    const pour=b=>{ if(b.classList.contains('used')) return; b.classList.add('used'); poured.push(b.dataset.c); sfx.pop();
+      cup.style.setProperty('--c', LAB_COLORS[b.dataset.c][0]); cup.classList.add('half');
+      api.say(labName(b.dataset.c));
+      if(poured.length===2){ api.say(tr('Hai màu này pha ra màu gì nhỉ?','What color will they make?')); shuffle(t.opts.slice()).forEach(c=>{
+        const g=guessBtn(c, `<span class="fswatch" style="background:${LAB_COLORS[c][0]}"></span>${labName(c)}`);
+        g.onclick=()=>{ if(busy) return; busy=true; cup.dataset.c=t.result; cup.style.setProperty('--c', LAB_COLORS[t.result][0]); cup.classList.add('mixed');
+          api.say(tr(`${labName(t.a)} pha ${labName(t.b)} ra màu ${labName(t.result)}!`, `${labName(t.a)} and ${labName(t.b)} make ${labName(t.result)}!`));
+          judge(c===t.result); }; }); }
+    };
+    [t.a, t.b].forEach(c=>{ const b=el('button','fbottle', '🧪'); b.dataset.c=c; b.style.setProperty('--c', LAB_COLORS[c][0]);
+      b.onclick=()=>pour(b); fdraggable(b, ()=>[cup], ()=>pour(b)); shelf.appendChild(b); });
+    box.__auto=async()=>{ for(const b of shelf.querySelectorAll('.fbottle')){ await fwait(250); b.click(); } await fwait(300); btns.querySelector(`.fguess[data-v="${t.result}"]`).click(); await fwait(1400); };
+    return;
+  }
+  if(t.kind==='magnet'){
+    const row=el('div','fthings'), mag=el('button','fmagnet', '🧲 '+tr('Thử nam châm','Try the magnet'));
+    const things=t.items.map(x=>{ const b=el('button','fobj', x.e); b.__x=x; b.onclick=()=>{ if(busy) return; b.classList.toggle('pick'); sfx.tap(); fsay(api, x.name); }; row.appendChild(b); return b; });
+    stage.append(el('div','fmagic','🧲'), row); btns.appendChild(mag);
+    mag.onclick=()=>{ if(busy) return; busy=true; stage.classList.add('pull'); sfx.whoosh && sfx.whoosh();
+      things.forEach(b=>b.classList.toggle('stuck', !!b.__x.iron));
+      const ok=things.every(b=>b.classList.contains('pick')===!!b.__x.iron);
+      api.say(tr('Nam châm hút đồ bằng sắt!','Magnets pull iron things!'));
+      judge(ok, ()=>setTimeout(()=>{ stage.classList.remove('pull'); things.forEach(b=>b.classList.remove('stuck','pick')); }, 1200)); };
+    box.__auto=async()=>{ for(const b of things) if(b.__x.iron){ await fwait(200); b.click(); } await fwait(200); mag.click(); await fwait(1500); };
+    return;
+  }
+};
+FORMATS.lab.valid = t => {
+  if(t.kind==='float') return (t.item && t.name && typeof t.floats==='boolean') ? null : 'nổi/chìm: thiếu vật';
+  if(t.kind==='mix') return (LAB_COLORS[t.a] && LAB_COLORS[t.b] && LAB_COLORS[t.result] && Array.isArray(t.opts) && t.opts.includes(t.result) && t.opts.every(c=>LAB_COLORS[c])) ? null : 'pha màu: đáp án phải có trong lựa chọn';
+  if(t.kind==='magnet') return (Array.isArray(t.items) && t.items.length>=3 && t.items.some(x=>x.iron) && t.items.some(x=>!x.iron)) ? null : 'nam châm: cần vật sắt và vật không sắt';
+  return 'thí nghiệm lạ: ' + t.kind;
+};
+
 const fGroup=(topic, ask, groups, per)=>{ const items=[]; const used=new Set();
   groups.forEach((g,i)=>{ for(const w of shuffle(g.words.slice())){ if(items.filter(x=>x.g===i).length>=per) break; if(used.has(w)) continue; used.add(w); items.push({e:w, g:i}); } });
   return {fmt:'group', topic, key:'group:'+items.map(x=>x.e).sort().join(','), ask, groups:groups.map(g=>({name:g.name, ic:g.ic})), items}; };

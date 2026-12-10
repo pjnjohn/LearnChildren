@@ -156,8 +156,33 @@ const vOrder=(words, key, ask)=>({fmt:'order', topic:'Sắp xếp thành câu', 
   ask:ask||'Bé chạm các tiếng theo đúng thứ tự để thành câu nhé!'});
 const vSent=(list, max=6)=>()=>{ const s=pick(list.filter(x=>{ const w=vWords(x); return vUniq(w) && w.length>=3 && w.length<=max; })); return vOrder(vWords(s), s); };
 const vGroup=fGroup, vMatch=fMatch;
+
+/* ghép vần lớp 1: [tiếng, hình, âm đầu, vần, dấu ('' = thanh ngang)] */
+const SPELL_WORDS = [
+  ['bà','👵','b','a','huyền'], ['cá','🐟','c','a','sắc'], ['mẹ','👩','m','e','nặng'], ['bé','👶','b','e','sắc'], ['gà','🐔','g','a','huyền'],
+  ['hổ','🐯','h','ô','hỏi'], ['cờ','🚩','c','ơ','huyền'], ['nho','🍇','nh','o',''], ['xe','🚗','x','e',''], ['mũ','🧢','m','u','ngã'],
+  ['bò','🐄','b','o','huyền'], ['lá','🍃','l','a','sắc'], ['cua','🦀','c','ua',''], ['ngô','🌽','ng','ô',''], ['gấu','🐻','g','âu','sắc'],
+  ['dê','🐐','d','ê',''], ['thỏ','🐰','th','o','hỏi'], ['voi','🐘','v','oi',''], ['chó','🐶','ch','o','sắc'], ['mèo','🐱','m','eo','huyền'],
+  ['tôm','🦐','t','ôm',''], ['sao','⭐','s','ao',''], ['rùa','🐢','r','ua','huyền'], ['đũa','🥢','đ','ua','ngã'], ['khỉ','🐒','kh','i','hỏi'],
+  ['trà','🍵','tr','a','huyền'], ['kem','🍦','k','em',''], ['sữa','🥛','s','ưa','ngã'], ['bút','✏️','b','ut','sắc']
+];
+const SPELL_ONSET = {b:'bờ', c:'cờ', m:'mờ', g:'gờ', h:'hờ', nh:'nhờ', x:'xờ', l:'lờ', ng:'ngờ', d:'dờ', th:'thờ', v:'vờ', ch:'chờ', t:'tờ', s:'sờ', r:'rờ', 'đ':'đờ', kh:'khờ', tr:'trờ', k:'ca', n:'nờ', ph:'phờ'};
+const SPELL_TONE = {huyền:'◌̀', sắc:'◌́', hỏi:'◌̉', ngã:'◌̃', nặng:'◌̣'};
+const vSpell = () => {
+  const [word, pic, on, rime, tone] = pick(SPELL_WORDS);
+  const onsets = shuffle(Object.keys(SPELL_ONSET).filter(x=>x!==on)).slice(0,2);
+  const rimes = shuffle([...new Set(SPELL_WORDS.map(w=>w[3]))].filter(x=>x!==rime)).slice(0,1);
+  const parts=[on, rime], tiles=[on, ...onsets, rime, ...rimes], disp={}, names={};
+  [on, ...onsets].forEach(x=>names[x]=SPELL_ONSET[x]);
+  if(tone){ const other=pick(Object.keys(SPELL_TONE).filter(x=>x!==tone));
+    parts.push('T:'+tone); tiles.push('T:'+tone, 'T:'+other);
+    for(const x of [tone, other]){ disp['T:'+x]=SPELL_TONE[x]; names['T:'+x]='dấu '+x; } }
+  return {fmt:'spell', topic:'Ghép vần', key:'spell:'+word, word, pic, parts, tiles, disp, names, rightSay:word,
+    ask:`Đây là ${word}. Bé kéo âm đầu, vần${tone?' và dấu thanh':''} vào ô để ghép thành tiếng ${word} nhé!`};
+};
 const VIET_TASKS = {
   1: [
+    vSpell,
     ()=>{ const [x,y,A,B]=pick(CT_RULES), useB=Math.random()<0.5, [e,w]=pick(useB?B:A), pre=useB?y:x;
       return {fmt:'drag', topic:'Chính tả '+x+' / '+y, key:'drag:'+w, q:`${e} ☐${w.slice(pre.length)}`, tiles:[x,y], answer:[pre], rightSay:w,
         ask:`Đây là ${w}. Bé kéo chữ ${x} hay chữ ${y} vào ô trống nhé!`}; },
