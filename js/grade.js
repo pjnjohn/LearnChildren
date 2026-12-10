@@ -30,16 +30,24 @@ function gradeGame(stage, o){
   const want = settings.level==='mn' ? 'mn' : +settings.level;
   const nums=grades.filter(g=>g!=='mn');
   let grade = grades.includes(want) ? want : want==='mn' ? grades[0] : nums.reduce((b,g)=>Math.abs(g-want)<Math.abs(b-want)?g:b);
+  // bố mẹ bấm "Luyện chủ đề này": mở đúng lớp, chỉ hỏi chủ đề đó (đổi lớp thì thôi)
+  let only=null; const f=Review.focus; Review.focus=null;
+  if(f && String(f.id).startsWith(currentGame+':')){ const fg=String(f.id).split(':')[1], g2=fg==='mn'?'mn':+fg; if(grades.includes(g2)){ grade=g2; only=f.topic; } }
   const top=el('div','tabs'), area=el('div','area');
   const sel=el('select','gradesel');
   grades.forEach(g=>{ const op=el('option',null, g==='mn'?tr('Mầm non','Preschool'):tr(`Lớp ${g}`,`Grade ${g}`)); op.value=g; if(g===grade) op.selected=true; sel.appendChild(op); });
-  top.append(el('span','tab on','🎓'), sel); stage.append(top, area);
+  const chip=el('span','tab on focuschip'); top.append(el('span','tab on','🎓'), sel, chip); stage.append(top, area);
   function run(){
     session++; stopSpeech(); area.innerHTML='';
-    const gens=o.bank[grade]; let tries=0;
+    const topicOf=g=>{ try{ return T(g(0).topic); }catch(e){ return null; } };
+    let gens=o.bank[grade], tks=(o.tasks && o.tasks[grade]) || [];
+    if(only){ const g1=gens.filter(g=>topicOf(g)===only); if(g1.length){ gens=g1; tks=tks.filter(g=>topicOf(g)===only); } else only=null; }
+    chip.hidden=!only; chip.textContent=only?'🎯 '+only:'';
+    let tries=0;
     const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
     quiz(area, {
-      choiceClass:'choice wide', roundLen: roundLen(grade), tasks: (o.tasks && o.tasks[grade]) || [],
+      choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks,
+      review: currentGame+':'+grade, validTarget: q => q && typeof q.q==='string' && q.a!=null && Array.isArray(q.opts) && q.opts.length>=2 && q.opts.map(String).includes(String(q.a)),
       pickTarget: make,
       key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
@@ -52,6 +60,6 @@ function gradeGame(stage, o){
       wrongText: () => tr('Chưa đúng, bé thử lại nhé!','Not quite, try again!')
     });
   }
-  sel.onchange=()=>{ grade = sel.value==='mn' ? 'mn' : +sel.value; sfx.whoosh(); run(); };
+  sel.onchange=()=>{ grade = sel.value==='mn' ? 'mn' : +sel.value; only=null; sfx.whoosh(); run(); };
   run();
 }

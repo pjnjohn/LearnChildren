@@ -729,3 +729,8 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .stkbadges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
 .stkbadge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#ffe082,#ffb300);color:#4a3500;font-weight:800;box-shadow:0 3px 0 #e09b00;cursor:pointer}
 .stkbadge span{font-size:1.5em}
+/* trang bố mẹ: điểm yếu */
+.weakrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:8px 0;border-radius:14px;background:#fff4f0}
+.weakinfo{flex:1;line-height:1.4}
+.btn.small{font-size:16px;padding:10px 14px;min-height:48px;white-space:nowrap}
+.focuschip{background:#fff3e0!important;color:#e65100}

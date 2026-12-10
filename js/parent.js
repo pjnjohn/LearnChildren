@@ -184,6 +184,16 @@ function renderParent(){
   ss.append(el('h3',null,'📌 '+tr('Cần ôn thêm','Needs practice')));
   const c2=el('div','chips'); weak.slice(0,80).forEach(([,v])=>c2.appendChild(el('span','chip weak',`${v.e} ${v.label}`))); if(!weak.length) c2.textContent='👍'; ss.append(c2);
 
+  /* điểm yếu theo chủ đề (14 ngày) — bấm luyện thì mở đúng môn, đúng lớp, chỉ chủ đề đó */
+  const sw=sec('🎯 '+tr('Điểm yếu (14 ngày qua)','Weak spots (last 14 days)'),'prog');
+  const W=Review.weak();
+  if(!W.length) sw.append(el('p',null,tr('Chưa có — bé làm tốt lắm! 👍','Nothing yet — great job! 👍')));
+  W.forEach(w=>{ const G=GAMES[w.game]; if(!G) return;
+    const r=el('div','weakrow'), gl=w.grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp '+w.grade,'Grade '+w.grade);
+    r.append(el('div','weakinfo',`<b>${G.ic} ${tr(G.vi,G.en)} · ${gl}</b><br>${w.topic} — ${tr('sai','missed')} <b>${w.bad}</b> · ${tr('đúng','right')} ${w.ok}`));
+    const b=el('button','btn small',tr('🎯 Luyện chủ đề này','🎯 Practise this')); b.onclick=()=>{ sfx.tap(); closeParent(); Review.practice(w); };
+    r.append(b); sw.append(r); });
+
   /* ảnh & giọng */
   const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'),'media');
   sm.append(el('p',null,tr('Chụp ảnh đồ vật thật trong nhà (con mèo, quả táo…) và thu giọng bố mẹ đọc tên. Game sẽ dùng ảnh và giọng này thay cho hình vẽ và giọng máy. Mọi thứ chỉ lưu trên máy này, chơi offline được.',

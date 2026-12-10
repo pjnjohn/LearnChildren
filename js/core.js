@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -545,9 +545,22 @@ function quiz(area, o){
     const all=['choice', ...tasks.map((_,i)=>i)], ok=all.filter(k=>!breaks(kindF(k)));
     return pick(ok.length ? ok : all);
   }
+  /* sổ ôn (js/review.js): quiz có o.review = mã sổ ôn thì ghi câu sai và chen câu tới hạn vào đầu mỗi lượt */
+  const rid=o.review||null, rTaken=new Set();
+  const okT=t=>{ try{ return isTask(t) ? validTask(t)===null : !!(o.validTarget && o.validTarget(t)); }catch(e){ return false; } };   // validTask: null = hợp lệ
+  function addDue(){
+    if(!rid || typeof Review==='undefined') return;
+    let n=0;
+    for(const it of Review.due(rid)){
+      if(n>=2) break;
+      if(rTaken.has(it.k) || retry.some(r=>keyOf(r.t)===it.k)) continue;
+      if(!okT(it.t)){ Review.drop(rid, it.k); continue; }       // câu hỏng / không còn hợp lệ: bỏ khỏi sổ
+      rTaken.add(it.k); retry.unshift({t:it.t, wait:0}); n++;
+    }
+  }
   function round(){
     busy=false;
-    if(done===0) rk=[];
+    if(done===0){ rk=[]; addDue(); }
     retry.forEach(r=>r.wait--);
     let target=null;
     const last=h.keys[h.keys.length-1];
@@ -572,6 +585,7 @@ function quiz(area, o){
     function onRight(b){
       busy=true; right++; if(!miss) lvl++; if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
       track(true, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
+      if(rid && !miss) Review.hit(rid, String(keyOf(target)), target.topic);
       if(!isT && o.onRight) o.onRight(prompt, target, b);
       if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); }, 450); }
       done++; drawTrail();
@@ -593,6 +607,7 @@ function quiz(area, o){
       // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
       if(++miss===2) lvl=Math.max(0, lvl-2);
       if(miss===1 && !retry.some(r=>keyOf(r.t)===keyOf(target))) retry.push({t:target, wait:2});
+      if(miss===1 && rid) Review.miss(rid, String(keyOf(target)), target, target.topic);
       if(!isT || miss===1) track(false, keyOf(target), label(), !isT && o.emo?o.emo(target):'');   // bài kiểu mới: thả sai nhiều lần vẫn chỉ ghi 1 lần sai
       say(text);
     }

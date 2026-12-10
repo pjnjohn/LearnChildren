@@ -502,6 +502,89 @@ test('formats: phân nhóm', async () => {
   }
 });
 
+test('formats: ghép vần, que tính, thí nghiệm ảo', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await fxBoot(vp);
+    // ghép vần: b + a + dấu huyền = bà
+    const sp = await ev(`(async()=>{ ${W} const T={fmt:'spell', key:'s1', ask:'thử', word:'bà', pic:'👵', parts:['b','a','T:huyền'], tiles:['b','m','a','o','T:huyền','T:sắc'],
+        show:{'T:huyền':'◌̀','T:sắc':'◌́'}, names:{b:'bờ',m:'mờ','T:huyền':'dấu huyền','T:sắc':'dấu sắc'}};
+      let {box,api}=__fx(T); const said=[]; api.say=x=>{ said.push(x); return Promise.resolve(); };
+      const slots=[...box.querySelectorAll('.fslot')], tile=v=>[...box.querySelectorAll('.ftray .ftile')].find(x=>x.__v===v);
+      tile('b').click(); await w(50); const out={slots:slots.length, tapSay:said[0]};
+      __dragTo(tile('m'), slots[0]); await w(300); out.miss=api.n.miss; out.back=!!tile('m');
+      __dragTo(tile('b'), slots[0]); await w(300); __dragTo(tile('a'), slots[1]); await w(300); __dragTo(tile('T:huyền'), slots[2]); await w(600);
+      out.solve=api.n.solve; out.word=(box.querySelector('.fword')||{}).textContent; out.saidWord=said.includes('bà'); out.fit=__fit(box,'.fslot, .ftile');
+      ({box,api}=__fx(T)); await box.__auto(); out.auto=api.n.solve;
+      out.inval=validTask({...T, parts:['b','x','T:huyền']}); out.inval2=validTask({...T, tiles:['b','a','T:huyền','b']}); return out; })()`);
+    eq(sp.slots, 3, 'Ghép vần: 3 ô (âm đầu, vần, dấu)'); eq(sp.tapSay, 'bờ', 'Chạm thẻ thì nghe âm'); eq(sp.miss, 1, 'Kéo sai: 1 lần sai'); assert(sp.back, 'Kéo sai thì thẻ quay về');
+    eq(sp.solve, 1, 'Ghép đủ: giải xong'); eq(sp.word, 'bà', 'Ghép xong hiện cả tiếng'); assert(sp.saidWord, 'Ghép xong đọc cả tiếng'); eq(sp.auto, 1, '__auto');
+    assert(sp.inval && sp.inval2, 'validTask bắt phần không có trong thẻ / thẻ trùng');
+    assert(sp.fit.minH >= 56, `Ô/thẻ ghép vần nhỏ quá trên ${vp}: ${sp.fit.minH}`); assert(!sp.fit.over, `Tràn ngang trên ${vp}`);
+    // que tính: làm số 23; lớp 2 có nhớ: đủ 10 que lẻ tự bó thành 1 chục
+    const st = await ev(`(async()=>{ ${W} const T={fmt:'sticks', key:'k1', ask:'thử', n:23, start:[0,0]};
+      let {box,api}=__fx(T); const ten=box.querySelector('.fsrc.ten'), one=box.querySelector('.fsrc.one'), ok=box.querySelector('.fok'), cnt=()=>box.querySelector('.fcount').textContent;
+      ten.click(); await w(50); ten.click(); one.click(); one.click(); one.click(); one.click(); await w(50); const out={cnt:cnt()};
+      ok.click(); await w(50); out.miss=api.n.miss;
+      box.querySelector('.fkhay .fstick').click(); await w(50); out.cnt2=cnt(); ok.click(); await w(50); out.solve=api.n.solve;
+      { const o1=box.querySelector('.fsrc.one'); __dragTo(o1, box.querySelector('.fkhay')); o1.click(); } await w(300); out.cnt3=cnt();   /* iPad: thả xong còn 1 cú bấm lên nút */ out.fit=__fit(box,'.fsrc, .fok');
+      ({box,api}=__fx({fmt:'sticks', key:'k2', ask:'thử', n:32, start:[2,7], carry:true}));
+      for(let i=0;i<3;i++){ box.querySelector('.fsrc.one').click(); await w(30); }
+      out.bund=box.querySelectorAll('.fkhay .fbund').length; out.loose=box.querySelectorAll('.fkhay .fstick').length; out.cnt4=box.querySelector('.fcount').textContent;
+      out.noTen=!box.querySelector('.fsrc.ten') || box.querySelector('.fsrc.ten').disabled;
+      ({box,api}=__fx({fmt:'sticks', key:'k3', ask:'thử', n:45, start:[0,0]})); await box.__auto(); out.auto=api.n.solve;
+      ({box,api}=__fx({fmt:'sticks', key:'k4', ask:'thử', n:32, start:[2,7], carry:true})); await box.__auto(); out.auto2=api.n.solve;
+      out.inval=validTask({fmt:'sticks', key:'x', ask:'x', n:120, start:[0,0]}); out.inval2=validTask({fmt:'sticks', key:'x', ask:'x', n:20, start:[3,0]}); return out; })()`);
+    eq(st.cnt, '2 chục 4 que', 'Bộ đếm chục / que'); eq(st.miss, 1, 'Sai số thì 1 lần sai'); eq(st.cnt2, '2 chục 3 que', 'Chạm que trong khay thì bỏ ra'); eq(st.solve, 1, 'Đúng số: giải xong');
+    eq(st.cnt3, '2 chục 4 que', 'Kéo que vào khay được, và chỉ cộng 1 que (không tính cú bấm sau khi thả)');
+    eq(st.bund, 3, 'Đủ 10 que lẻ thì tự bó thành 1 chục'); eq(st.loose, 0, 'Bó xong thì hết que lẻ'); eq(st.cnt4, '3 chục 0 que', 'Bộ đếm sau khi bó');
+    assert(st.noTen, 'Bài có nhớ chỉ thêm que lẻ'); eq(st.auto, 1, '__auto'); eq(st.auto2, 1, '__auto có nhớ');
+    assert(st.inval && st.inval2, 'validTask bắt số ngoài 1–99 / số ban đầu lớn hơn đích');
+    assert(st.fit.minH >= 56, `Nút que tính nhỏ quá trên ${vp}: ${st.fit.minH}`); assert(!st.fit.over, `Tràn ngang trên ${vp}`);
+    // thí nghiệm: nổi/chìm (đoán sai vẫn xem kết quả rồi tính sai), pha màu, nam châm
+    const lb = await ev(`(async()=>{ ${W} const out={};
+      let {box,api}=__fx({fmt:'lab', kind:'float', key:'l1', ask:'thử', item:'🪨', name:'hòn đá', floats:false});
+      box.querySelector('.fguess[data-v="float"]').click(); await w(1600); out.res=box.querySelector('.flab').classList.contains('sank'); out.miss=api.n.miss; out.solve0=api.n.solve;
+      box.querySelector('.fguess[data-v="sink"]').click(); await w(1600); out.solve=api.n.solve; out.fit=__fit(box,'.fguess');
+      ({box,api}=__fx({fmt:'lab', kind:'mix', key:'l2', ask:'thử', a:'red', b:'yellow', result:'orange', opts:['orange','green','purple']}));
+      const cup=box.querySelector('.fcup'); __dragTo(box.querySelector('.fbottle[data-c="red"]'), cup); await w(300); out.noGuessYet=!box.querySelector('.fguess');
+      box.querySelector('.fbottle[data-c="yellow"]').click(); await w(400); out.guesses=box.querySelectorAll('.fguess').length;
+      box.querySelector('.fguess[data-v="green"]').click(); await w(1400); out.mixMiss=api.n.miss; out.cupColor=cup.dataset.c;
+      box.querySelector('.fguess[data-v="orange"]').click(); await w(1400); out.mixSolve=api.n.solve;
+      ({box,api}=__fx({fmt:'lab', kind:'magnet', key:'l3', ask:'thử', items:[{e:'📎',name:'kẹp giấy',iron:true},{e:'🧸',name:'gấu bông',iron:false},{e:'🔑',name:'chìa khoá',iron:true},{e:'🍎',name:'quả táo',iron:false}]}));
+      const th=[...box.querySelectorAll('.fobj')], go=box.querySelector('.fmagnet');
+      th[0].click(); go.click(); await w(1800); out.magMiss=api.n.miss; out.stuck=box.querySelectorAll('.fobj.stuck').length;
+      await w(1500); const th2=[...box.querySelectorAll('.fobj')]; th2[0].click(); th2[2].click(); box.querySelector('.fmagnet').click(); await w(1800); out.magSolve=api.n.solve;
+      for(const T of [{fmt:'lab', kind:'float', key:'a', ask:'x', item:'🪵', name:'gỗ', floats:true},{fmt:'lab', kind:'mix', key:'b', ask:'x', a:'blue', b:'yellow', result:'green', opts:['green','orange','purple']},{fmt:'lab', kind:'magnet', key:'c', ask:'x', items:[{e:'📎',name:'k',iron:true},{e:'🧸',name:'g',iron:false},{e:'🍎',name:'t',iron:false}]}]){
+        ({box,api}=__fx(T)); await box.__auto(); out['auto_'+T.kind]=api.n.solve; out['autoMiss_'+T.kind]=api.n.miss; }
+      out.inval=validTask({fmt:'lab', kind:'mix', key:'x', ask:'x', a:'red', b:'yellow', result:'orange', opts:['green','purple']});
+      out.inval2=validTask({fmt:'lab', kind:'magnet', key:'x', ask:'x', items:[{e:'🧸',name:'g',iron:false},{e:'🍎',name:'t',iron:false}]});
+      out.inval3=validTask({fmt:'lab', kind:'boom', key:'x', ask:'x'}); return out; })()`);
+    assert(lb.res, 'Đoán sai vẫn cho xem kết quả (đá chìm)'); eq(lb.miss, 1, 'Đoán sai: 1 lần sai'); eq(lb.solve0, 0, 'Đoán sai chưa giải'); eq(lb.solve, 1, 'Đoán đúng: giải xong');
+    assert(lb.noGuessYet, 'Chưa đủ 2 lọ thì chưa đoán'); eq(lb.guesses, 3, 'Đủ 2 lọ thì có 3 màu để đoán'); eq(lb.mixMiss, 1, 'Đoán màu sai: 1 lần sai');
+    eq(lb.cupColor, 'orange', 'Đoán sai vẫn thấy màu thật'); eq(lb.mixSolve, 1, 'Đoán màu đúng: giải xong');
+    eq(lb.magMiss, 1, 'Chọn thiếu vật bị hút: 1 lần sai'); eq(lb.stuck, 2, 'Nam châm hút đúng các vật bằng sắt'); eq(lb.magSolve, 1, 'Chọn đúng: giải xong');
+    for (const k of ['float', 'mix', 'magnet']) { eq(lb['auto_' + k], 1, '__auto ' + k); eq(lb['autoMiss_' + k], 0, '__auto không đoán sai ' + k); }
+    assert(lb.inval && lb.inval2 && lb.inval3, 'validTask bắt đáp án không có trong lựa chọn / không có vật sắt / kiểu lạ');
+    assert(lb.fit.minH >= 56, `Nút đoán nhỏ quá trên ${vp}: ${lb.fit.minH}`); assert(!lb.fit.over, `Tràn ngang trên ${vp}`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('formats-deep: ghép vần ở Tiếng Việt lớp 1, que tính ở Toán lớp 1–2, thí nghiệm ở Khoa học mầm non – lớp 2', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const has=(T,g,f)=>{ const n=[]; for(const gen of (T[g]||[])) for(let i=0;i<40;i++){ const t=gen(i%9); if(t.fmt===f){ const e=validTask(t); n.push(e||'ok'); } } return n; };
+    const labKinds=new Set(); for(const g of ['mn',1,2]) for(const gen of SCI_TASKS[g]) for(let i=0;i<60;i++){ const t=gen(i); if(t.fmt==='lab') labKinds.add(t.kind); }
+    const words=new Set(); for(const gen of VIET_TASKS[1]) for(let i=0;i<200;i++){ const t=gen(i); if(t.fmt==='spell') words.add(t.word); }
+    const carry=[]; for(const gen of MATH_TASKS[2]) for(let i=0;i<60;i++){ const t=gen(i); if(t.fmt==='sticks') carry.push(!!t.carry); }
+    return {spell:has(VIET_TASKS,1,'spell'), s1:has(MATH_TASKS,1,'sticks'), s2:has(MATH_TASKS,2,'sticks'), lmn:has(SCI_TASKS,'mn','lab'), l1:has(SCI_TASKS,1,'lab'), l2:has(SCI_TASKS,2,'lab'),
+      labKinds:[...labKinds], words:words.size, carry:carry.some(Boolean)}; })()`);
+  for (const [k, n] of [['spell', 'Tiếng Việt lớp 1: ghép vần'], ['s1', 'Toán lớp 1: que tính'], ['s2', 'Toán lớp 2: que tính'], ['lmn', 'Khoa học mầm non: thí nghiệm'], ['l1', 'Khoa học lớp 1: thí nghiệm'], ['l2', 'Khoa học lớp 2: thí nghiệm']]) {
+    assert(r[k].length > 0, n + ' chưa có'); eq(r[k].filter(x => x !== 'ok').length, 0, n + ' không hợp lệ: ' + r[k].filter(x => x !== 'ok').slice(0, 2));
+  }
+  eq(r.labKinds.sort().join(), 'float,magnet,mix', 'Đủ 3 thí nghiệm'); assert(r.words >= 15, `Ghép vần chỉ có ${r.words} tiếng`); assert(r.carry, 'Que tính lớp 2 có bài có nhớ');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* kiểm bài kiểu mới của một môn: mỗi lớp ≥2 kiểu, bài hợp lệ, chơi trọn một lượt */
 async function subjectFormats(game, tasksVar, grades, { phoneGrade, after = '' } = {}) {
   await viewport('ipad'); await boot(); pageErrors = [];
@@ -774,6 +857,81 @@ test('stickers-sets: sticker theo bộ, bé cũ giữ đủ, ưu tiên bộ đan
   eq(b.sets, p.sets, 'Sổ chia đủ các bộ'); assert(b.prog.every(t => /^\d+\/\d+$/.test(t)), 'Mỗi bộ có tiến độ n/m: ' + b.prog);
   eq(b.locked, p.all - b.have, 'Ô chưa có in bóng mờ'); assert(b.lockedEmoji, 'Ô chưa có hiện hình bóng của sticker (không phải ❔)');
   eq(b.badges, b.done, 'Mỗi bộ đã đủ có 1 huy hiệu'); eq(b.bgs, b.base + b.done, 'Mỗi bộ đã đủ mở thêm 1 nền trang');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('review: câu sai hôm nay mai được hỏi lại, chặng 1/3/7 ngày, dữ liệu hỏng không lỗi, Điểm yếu và luyện đúng chủ đề', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(FAKE_DATE); await ev(PLAY_ONE); await ev(`__setDay('2026-12-14'); settings.level='1'; MATH_TASKS[1]=[];`);
+  // sai 1 câu Toán lớp 1
+  const m = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openGame('math'); await w(900); const area=document.querySelector('#stage .area'), t=area.__target;
+    [...area.querySelectorAll('.choice')].find(b=>!b.__ok).click(); await w(300); const it=Review.items().find(x=>x.id==='math:1');
+    return {key:plain(t.q), topic:t.topic, it:it&&{k:it.k, box:it.box, due:it.due}}; })()`);
+  assert(m.it, 'Câu sai phải được ghi vào sổ ôn'); eq(m.it.k, m.key, 'Đúng câu đã sai'); eq(m.it.due, '2026-12-15', 'Hẹn ôn sau 1 ngày');
+  // cùng ngày chơi tiếp: không hỏi lại từ sổ ôn (chưa tới hạn)
+  eq(await ev(`Review.due('math:1').length`), 0, 'Chưa tới hạn thì không có câu ôn');
+  // hôm sau: câu đó được hỏi lại trong lượt đầu
+  const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); __setDay('2026-12-15'); openGame('math'); await w(900); const area=document.querySelector('#stage .area'); const seen=[];
+    for(let i=0;i<4;i++){ seen.push(plain(area.__target.q)); if(seen[i]===${JSON.stringify(m.key)}) { await __playOne(area); break; } await __playOne(area); }
+    const it=Review.items().find(x=>x.k===${JSON.stringify(m.key)}); return {seen, it:it&&{box:it.box, due:it.due}}; })()`);
+  assert(d.seen.includes(m.key), `Hôm sau phải hỏi lại câu đã sai: ${d.seen.join(' | ')}`);
+  eq(JSON.stringify(d.it), JSON.stringify({box:1, due:'2026-12-18'}), 'Trả lời đúng khi ôn → hẹn 3 ngày');
+  // chặng: 3 ngày → 7 ngày → thuộc (xoá); sai thì về chặng đầu; trả lời đúng khi chưa tới hạn không đổi
+  const st = await ev(`(()=>{ const k=${JSON.stringify(m.key)}, get=()=>{ const it=Review.items().find(x=>x.k===k); return it?it.box+'@'+it.due:'gone'; }, out=[];
+    __setDay('2026-12-16'); Review.hit('math:1',k,'x'); out.push(get());
+    __setDay('2026-12-18'); Review.hit('math:1',k,'x'); out.push(get());
+    __setDay('2026-12-25'); Review.hit('math:1',k,'x'); out.push(get());
+    Review.miss('math:1',k,{q:'1 + 1 = ?',a:'2',opts:['2','3'],topic:'x'},'x'); out.push(get()); return out; })()`);
+  eq(st.join(','), '1@2026-12-18,2@2026-12-25,gone,0@2026-12-26', 'Chặng ôn: ' + st);
+  // dữ liệu hỏng / câu không hợp lệ: không lỗi, vẫn chơi được, câu hỏng bị bỏ
+  const bad = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); store.set('review',{items:[{id:'math:1',k:'x',t:{fmt:'drag'},box:0,due:'2000-01-01'},{id:'math:1',k:'y',t:{q:5},box:0,due:'2000-01-01'},'rác',null],topics:5});
+    openGame('math'); await w(900); const area=document.querySelector('#stage .area'); const ok=!!area.__target && !!area.querySelector('.choice'); await __playOne(area); await __playOne(area);
+    goHome(); store.set('review','hỏng'); const a=Review.items().length; return {ok, a}; })()`);
+  assert(bad.ok, 'Sổ ôn có câu hỏng vẫn chơi được'); eq(bad.a, 0, 'Sổ ôn hỏng thì coi như trống');
+  // Điểm yếu: 5 chủ đề sai nhiều nhất trong 14 ngày
+  const wk = await ev(`(()=>{ store.set('review',null); __setDay('2026-12-20');
+    const add=(topic,bad,ok)=>{ for(let i=0;i<bad;i++) Review.miss('math:1','k'+topic+i,{q:'?',a:'1',opts:['1','2']},topic); for(let i=0;i<ok;i++) Review.hit('math:1','z',topic); };
+    add('A',2,5); add('B',5,1); add('C',1,0); add('D',4,0); add('E',3,3); add('F',6,0);
+    __setDay('2026-12-01'); Review.miss('math:1','old',{q:'?',a:'1',opts:['1','2']},'Cũ'); Review.miss('math:1','old2',{q:'?',a:'1',opts:['1','2']},'Cũ'); __setDay('2026-12-20');
+    return Review.weak().map(x=>x.topic+':'+x.bad+'/'+x.ok); })()`);
+  eq(wk.join(','), 'F:6/0,B:5/1,D:4/0,E:3/3,A:2/5', 'Điểm yếu (cũ hơn 14 ngày không tính): ' + wk);
+  // trang bố mẹ hiện Điểm yếu; nút luyện mở đúng môn, đúng lớp, chỉ chủ đề đó
+  const topic = await ev(`(()=>{ const gens=MATH[1]; const t=T(gens[0]().topic); store.set('review',null); Review.miss('math:1','p1',{q:'?',a:'1',opts:['1','2']},t); Review.miss('math:1','p2',{q:'?',a:'1',opts:['1','2']},t); return t; })()`);
+  const pr = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.level='3'; openParent(); await w(300);
+    const rows=[...document.querySelectorAll('#parent .weakrow')]; const out={rows:rows.map(r=>r.textContent)};
+    const b=rows[0] && rows[0].querySelector('button'); out.btn=!!b; b && b.click(); await w(900);
+    out.game=currentGame; out.parentHidden=$('#parent').hidden; const area=document.querySelector('#stage .area'); out.topics=[];
+    for(let i=0;i<3;i++){ out.topics.push(area.__target.topic); await __playOne(area); }
+    out.sel=document.querySelector('#stage .gradesel').value; return out; })()`);
+  assert(pr.rows.length >= 1 && pr.rows[0].includes(topic), 'Trang bố mẹ phải có mục Điểm yếu: ' + pr.rows);
+  assert(pr.btn, 'Có nút Luyện chủ đề này'); eq(pr.game, 'math', 'Mở đúng môn'); assert(pr.parentHidden, 'Đóng trang bố mẹ');
+  eq(pr.sel, '1', 'Mở đúng lớp của chủ đề (dù bé đang chọn lớp 3)'); assert(pr.topics.every(t => t === topic), `Chỉ hỏi chủ đề "${topic}": ${pr.topics}`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('voice-frag: câu không có file thì ghép từ mảnh, thiếu mảnh thì đọc cả câu bằng giọng máy, câu có ký hiệu không ghép', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw;
+    window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=(t,l)=>{ log.push('tts:'+t); return Promise.resolve(); };
+    const om=Pack.map, ob=Pack.base; Pack.map={'37':'n37.mp3','21':'n21.mp3','cộng':'cong.mp3','bằng mấy':'bangmay.mp3','bé giỏi quá':'gioi.mp3','có':'co.mp3','que tính':'que.mp3','3':'n3.mp3','4':'n4.mp3'}; Pack.base='voice/x/';
+    const run=async t=>{ log.length=0; await speakText(t,'vi',speakGen); return log.join(' | '); };
+    const out={ frag:await run('37 cộng 21 bằng mấy?'), whole:await run('Bé giỏi quá!'), miss:await run('37 cộng 22 bằng mấy?'),
+      two:await run('Bé giỏi quá! Có 37 que tính.'), sym:await run('3 + 4 = ?'), split:JSON.stringify(Pack.split('37 cộng 21 bằng mấy?')), none:JSON.stringify(Pack.split('5 - 3')) };
+    Pack.map=om; Pack.base=ob; window.playClip=oc; window.speakRaw=or; return out; })()`);
+  eq(r.frag, 'clip:n37.mp3 | clip:cong.mp3 | clip:n21.mp3 | clip:bangmay.mp3', 'Ghép đủ mảnh theo thứ tự');
+  eq(r.whole, 'clip:gioi.mp3', 'Có file nguyên câu thì dùng file đó');
+  eq(r.miss, 'tts:37 cộng 22 bằng mấy?', 'Thiếu 1 mảnh thì đọc cả câu bằng giọng máy (không trộn)');
+  eq(r.two, 'clip:gioi.mp3 | clip:co.mp3 | clip:n37.mp3 | clip:que.mp3', 'Mỗi câu trong đoạn xử lý riêng');
+  eq(r.sym, 'tts:3 + 4 = ?', 'Câu có ký hiệu (chuẩn hoá làm mất "cộng") không ghép mảnh');
+  eq(r.split, JSON.stringify(['n37.mp3', 'cong.mp3', 'n21.mp3', 'bangmay.mp3']), 'Pack.split'); eq(r.none, 'null', 'Pack.split câu có ký hiệu: null');
+  // công cụ gom mảnh: khung câu + số; đo số file cần thu
+  const { buildFragments, fragSafe } = await import('../tools/fragments.mjs');
+  const b = buildFragments(['37 cộng 21 bằng mấy?', '5 cộng 3 bằng mấy?', 'Bé giỏi quá!', '3 + 4 = ?', 'Có 27 que tính.']);
+  eq(JSON.stringify(b.fragments), JSON.stringify(['21', '27', '3', '37', '5', 'bằng mấy', 'có', 'cộng', 'que tính']), 'Mảnh = khung câu + số');
+  eq(JSON.stringify(b.stats), JSON.stringify({ sentences: 5, withNumbers: 3, filesWithout: 5, filesWith: 11 }), 'Đo số file');
+  // khớp quy tắc giữa app và công cụ
+  const same = await ev(`${JSON.stringify(['3 + 4 = ?', 'Có 27 que tính.', '5 - 3', '12, 13, 14', '5% của 80', 'Số 5.'])}.map(fragSafe)`);
+  eq(JSON.stringify(same), JSON.stringify(['3 + 4 = ?', 'Có 27 que tính.', '5 - 3', '12, 13, 14', '5% của 80', 'Số 5.'].map(fragSafe)), 'fragSafe app = công cụ');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
