@@ -146,8 +146,58 @@ const VIET = {
   11:[worksQ(11), MODE, rhetQ, MAXIM],
   12:[worksQ(12), MODE, rhetQ, worksQ(11)]
 };
+/* =========================================================
+   KIỂU CÂU MỚI CHO TIẾNG VIỆT 1–5 (js/formats.js)
+   ========================================================= */
+const SENT5=['Em tưới cây mỗi buổi sáng.','Bà em kể chuyện rất hay.','Mùa xuân hoa đào nở rộ.','Chú chim nhỏ hót líu lo.','Cả lớp em chăm chỉ học.','Mẹ mua cho em cái áo.'];
+const vWords=s=>s.replace(/[.,!?]/g,'').trim().split(/\s+/);
+const vUniq=a=>new Set(a).size===a.length;
+const vOrder=(words, key, ask)=>({fmt:'order', topic:'Sắp xếp thành câu', key:'order:'+key, items:words,
+  ask:ask||'Bé chạm các tiếng theo đúng thứ tự để thành câu nhé!'});
+const vSent=(list, max=6)=>()=>{ const s=pick(list.filter(x=>{ const w=vWords(x); return vUniq(w) && w.length>=3 && w.length<=max; })); return vOrder(vWords(s), s); };
+const vGroup=(topic, ask, groups, per)=>{ const items=[]; const used=new Set();
+  groups.forEach((g,i)=>{ for(const w of shuffle(g.words.slice())){ if(items.filter(x=>x.g===i).length>=per) break; if(used.has(w)) continue; used.add(w); items.push({e:w, g:i}); } });
+  return {fmt:'group', topic, key:'group:'+items.map(x=>x.e).sort().join(','), ask, groups:groups.map(g=>({name:g.name, ic:g.ic})), items}; };
+const vMatch=(topic, ask, list, n)=>{ const ps=[]; const L=new Set(), R=new Set();
+  for(const [a,b] of shuffle(list.slice())){ if(ps.length>=n) break; if(L.has(a)||R.has(b)||L.has(b)||R.has(a)) continue; L.add(a); R.add(b); ps.push([a,b]); }
+  return {fmt:'match', topic, key:'match:'+ps.map(p=>p[0]).sort().join(','), ask, pairs:ps}; };
+const VIET_TASKS = {
+  1: [
+    ()=>{ const [x,y,A,B]=pick(CT_RULES), useB=Math.random()<0.5, [e,w]=pick(useB?B:A), pre=useB?y:x;
+      return {fmt:'drag', topic:'Chính tả '+x+' / '+y, key:'drag:'+w, q:`${e} ☐${w.slice(pre.length)}`, tiles:[x,y], answer:[pre], rightSay:w,
+        ask:`Đây là ${w}. Bé kéo chữ ${x} hay chữ ${y} vào ô trống nhé!`}; },
+    ()=>{ const all=CT_RULES.flatMap(r=>[...r[2],...r[3]]); return vMatch('Đọc tên hình', 'Bé nối mỗi hình với tên của nó nhé!', all, 3); },
+    ()=>{ const [a,b]=shuffle(TONES.slice()).slice(0,2);
+      return vGroup('Dấu thanh', `Bé kéo các tiếng có thanh ${a[0]} vào giỏ thanh ${a[0]}, tiếng có thanh ${b[0]} vào giỏ thanh ${b[0]} nhé!`,
+        [{name:'Thanh '+a[0], words:a[1]},{name:'Thanh '+b[0], words:b[1]}], 2); },
+    vSent(SENT1, 5)
+  ],
+  2: [
+    vSent(SENT1),
+    ()=>vGroup('Từ chỉ sự vật, hoạt động', 'Bé kéo từ chỉ sự vật và từ chỉ hoạt động vào đúng giỏ nhé!',
+      [{name:'Sự vật', ic:'📦', words:W_SV},{name:'Hoạt động', ic:'🏃', words:W_HD}], 3),
+    ()=>vMatch('Từ trái nghĩa', 'Bé nối mỗi từ với từ trái nghĩa của nó nhé!', ANTONYM, 4)
+  ],
+  3: [
+    ()=>vMatch('Từ trái nghĩa', 'Bé nối mỗi từ với từ trái nghĩa của nó nhé!', ANTONYM, 4),
+    ()=>vGroup('Từ chỉ sự vật, hoạt động, đặc điểm', 'Bé kéo mỗi từ vào đúng giỏ: sự vật, hoạt động hay đặc điểm.',
+      [{name:'Sự vật', ic:'📦', words:W_SV},{name:'Hoạt động', ic:'🏃', words:W_HD},{name:'Đặc điểm', ic:'🎨', words:W_DD}], 2),
+    vSent(SENT1)
+  ],
+  4: [
+    ()=>vGroup('Danh từ, động từ, tính từ', 'Bé kéo mỗi từ vào đúng giỏ: danh từ, động từ hay tính từ.',
+      [{name:'Danh từ', words:W_SV},{name:'Động từ', words:W_HD},{name:'Tính từ', words:W_DD}], 2),
+    ()=>vMatch('Thành ngữ, tục ngữ', 'Bé nối mỗi câu tục ngữ với ý nghĩa của nó nhé!', PROVERB, 3),
+    ()=>{ const [S,P]=pick(SUBJ.filter(([S,P])=>vWords(P).length+1<=6 && vUniq(vWords(P)))); return vOrder([S, ...vWords(P)], S+' '+P, 'Bé chạm các từ theo đúng thứ tự để thành câu nhé!'); }
+  ],
+  5: [
+    ()=>vMatch('Từ đồng nghĩa', 'Bé nối mỗi từ với từ đồng nghĩa của nó nhé!', SYNONYM, 4),
+    ()=>vGroup('Từ ghép và từ láy', 'Bé kéo mỗi từ vào đúng giỏ: từ láy hay từ ghép.', [{name:'Từ láy', words:LAY},{name:'Từ ghép', words:GHEP}], 3),
+    vSent(SENT5)
+  ]
+};
 function startViet(stage){
-  gradeGame(stage, {bank:VIET, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:VIET, tasks:VIET_TASKS, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => g<=2 ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
     sayRight: (q,g) => g<=2 && q.a.length>2 ? [{lang:'vi', text:q.a}] : ''});
 }

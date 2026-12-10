@@ -534,6 +534,10 @@ test('formats-math: Toán 1–5 mỗi lớp ≥2 kiểu câu mới, bài hợp l
   await subjectFormats('math', 'MATH_TASKS', [1, 2, 3, 4, 5]);
 });
 
+test('formats-viet: Tiếng Việt 1–5 mỗi lớp ≥2 kiểu câu mới, bài hợp lệ, chơi được trọn lượt', async () => {
+  await subjectFormats('viet', 'VIET_TASKS', [1, 2, 3, 4, 5]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
