@@ -1061,6 +1061,33 @@ test('content-science: Khoa học mầm non – lớp 5 mỗi lớp ≥ 60 câu 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-math-mn: Toán mầm non đủ chủ đề chương trình (thêm bớt, tách gộp, số, so sánh, quy luật, vị trí, đo lường, thời gian, khối), ≥ 80 câu, mở được ở mức Mầm non', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ const out={}, bad=[], topics=new Set();
+    for(const lang of ['vi','en']){ LANG=lang; const qs=new Set();
+      for(const f of (MATH.mn||[])) for(let i=0;i<300;i++){ const q=f(0); qs.add(plain(q.q)); if(lang==='vi') topics.add(T(q.topic));
+        const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(lang+': '+plain(q.q));
+        if(/\\|/.test(q.q+q.a+o.join('')+(q.say||''))) bad.push(lang+' thiếu dịch: '+plain(q.q)); }
+      out[lang]=qs.size; }
+    LANG='vi'; return {out, topics:[...topics], bad:[...new Set(bad)].slice(0,8), avail:availGames().includes('math')}; })()`);
+  assert(r.avail, 'Mức Mầm non phải có trò Toán');
+  assert(r.out.vi >= 80 && r.out.en >= 80, `Toán mầm non chỉ có ${r.out.vi}/${r.out.en} câu khác nhau (cần ≥ 80)`);
+  for (const t of ['Thêm và gộp', 'Bớt đi', 'Tách và gộp trong phạm vi 10', 'Số liền trước, liền sau', 'So sánh số', 'Nhiều hơn, ít hơn, bằng nhau',
+    'Quy luật sắp xếp', 'Trên, dưới, trái, phải', 'Cao thấp, dài ngắn, nặng nhẹ', 'Buổi sáng, trưa, chiều, tối', 'Hôm qua, hôm nay, ngày mai', 'Các mùa',
+    'Khối cầu, khối trụ, khối vuông, khối chữ nhật']) assert(r.topics.includes(t), 'Thiếu chủ đề: ' + t);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  // mở trò ở mức Mầm non: chọn sẵn "Mầm non", có câu hỏi và được đọc to
+  await ev(`(()=>{ window.__said=[]; const os=window.say; window.say=(x,...a)=>{ window.__said.push(JSON.stringify(x)); return os(x,...a); }; })()`);
+  await ev(`openGame('math')`); await sleep(1500);
+  const g = await ev(`({sel:document.querySelector('.gradesel')?.value, q:!!document.querySelector('.area .mtopic'), said:window.__said.join(' '), html:(document.querySelector('.area')||document.body).innerHTML.slice(0,400)})`);
+  eq(g.sel, 'mn', 'Toán mở ở mức Mầm non');
+  assert(g.q, 'Phải có câu hỏi: ' + g.html); assert(g.said.length > 4, 'Câu hỏi mầm non phải được đọc to');
+  const src = fs.readFileSync(path.join(ROOT, 'js/math.js'), 'utf8');
+  const NEW = /[\u{1FA70}-\u{1FAFF}\u{1F6D6}-\u{1F6DF}\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1FAD0}-\u{1FAD9}\u{1F6FB}\u{1F6FC}]/u;
+  eq([...new Set([...src.matchAll(new RegExp(NEW.source, 'gu'))].map(m => m[0]))].join(' '), '', 'Không dùng emoji Unicode 13+ trong Toán');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out={}, bad=[]; LANG='vi';

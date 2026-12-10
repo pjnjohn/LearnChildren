@@ -1,6 +1,6 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
-const CACHE = 'be-hoc-vui-v46';
+const CACHE = 'be-hoc-vui-v47';
 const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css', './css/report.css',
   './js/core.js', './js/formats.js', './js/telemetry.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/memory.js', './js/compare.js',

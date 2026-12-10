@@ -33,7 +33,107 @@ function strOpts(a, others){
 }
 const Q=(topic, q, ans, extra={})=>Object.assign({topic, q, a:ans.a, opts:ans.opts}, extra);
 
+/* =========================================================
+   TOÁN MẦM NON (mẫu giáo 5–6 tuổi, Chương trình GD Mầm non): thêm – bớt, tách – gộp trong 10,
+   số liền trước / liền sau, so sánh nhiều – ít – bằng nhau, quy luật sắp xếp, định hướng không gian,
+   đo lường (cao/thấp, dài/ngắn, nặng/nhẹ, to/nhỏ), thời gian (buổi, thứ, mùa), khối cầu/trụ/vuông/chữ nhật.
+   Câu được đọc to; đáp án là số hoặc hình.
+   ========================================================= */
+const MN_THINGS = [['🍎','quả táo','apples'],['🐟','con cá','fish'],['⭐','ngôi sao','stars'],['🎈','quả bóng bay','balloons'],
+  ['🐥','chú gà con','chicks'],['🌸','bông hoa','flowers'],['🚗','chiếc ô tô','cars'],['🍌','quả chuối','bananas'],['🐞','con bọ rùa','ladybirds']];
+const mnRow = (e, n) => `<span class="emo" style="font-size:.7em;letter-spacing:2px">${e.repeat(n)}</span>`;
+const mnNums = (a, lo=0, hi=10) => [...new Set([a, a+1, a-1, a+2, a-2].filter(x=>x>=lo && x<=hi))].slice(0,4).map(String);
+/* thêm: có a, thêm b → tất cả */
+const mnAdd = () => { const [e,vi,en]=pick(MN_THINGS), a=randInt(1,6), b=randInt(1,Math.min(4,10-a)), n=a+b;
+  return {topic:T('Thêm và gộp|Adding'), q:`${mnRow(e,a)} <b>+</b> ${mnRow(e,b)}<br>${tr(`Có ${a} ${vi}, thêm ${b} ${vi}. Tất cả có mấy ${vi}?`,`${a} ${en} and ${b} more. How many ${en} altogether?`)}`,
+    a:String(n), opts:mnNums(n,1), say:tr(`Có ${a} ${vi}, thêm ${b} ${vi}. Tất cả có mấy ${vi}?`,`${a} ${en} and ${b} more. How many ${en} altogether?`)}; };
+/* bớt: có a, bớt b → còn lại */
+const mnSub = () => { const [e,vi,en]=pick(MN_THINGS), a=randInt(3,10), b=randInt(1,a-1), n=a-b;
+  return {topic:T('Bớt đi|Taking away'), q:`${mnRow(e,n)}<span style="opacity:.25">${mnRow(e,b)}</span><br>${tr(`Có ${a} ${vi}, bớt đi ${b} ${vi}. Còn lại mấy ${vi}?`,`${a} ${en}, take away ${b}. How many are left?`)}`,
+    a:String(n), opts:mnNums(n,0), say:tr(`Có ${a} ${vi}, bớt đi ${b} ${vi}. Còn lại mấy ${vi}?`,`${a} ${en}, take away ${b}. How many are left?`)}; };
+/* tách – gộp: n gồm a và mấy? */
+const mnBond = () => { const n=randInt(3,10), a=randInt(1,n-1), b=n-a, e=pick(MN_THINGS)[0];
+  return {topic:T('Tách và gộp trong phạm vi 10|Number bonds to 10'), q:`<b>${n}</b> = ${mnRow(e,a)} <b>+</b> ❓<br>${tr(`${n} gồm ${a} và mấy?`,`${n} is ${a} and what?`)}`,
+    a:String(b), opts:mnNums(b,1,9), say:tr(`${n} gồm ${a} và mấy?`,`${n} is ${a} and what?`)}; };
+/* số liền trước / liền sau, số lớn nhất / bé nhất */
+const mnNext = () => { const n=randInt(1,9), after=Math.random()<0.5, a=after?n+1:n-1;
+  if(a<0) return mnNext();
+  return {topic:T('Số liền trước, liền sau|Numbers before and after'), q:tr(`Số nào đứng ngay ${after?'sau':'trước'} số <b>${n}</b>?`,`Which number comes just ${after?'after':'before'} <b>${n}</b>?`),
+    a:String(a), opts:mnNums(a,0,10).concat(String(n)).filter((x,i,s)=>s.indexOf(x)===i).slice(0,4), say:tr(`Số nào đứng ngay ${after?'sau':'trước'} số ${n}?`,`Which number comes just ${after?'after':'before'} ${n}?`)}; };
+const mnBig = () => { const ns=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,3), big=Math.random()<0.5, a=String(big?Math.max(...ns):Math.min(...ns));
+  return {topic:T('So sánh số|Comparing numbers'), q:tr(`Số nào <b>${big?'lớn nhất':'bé nhất'}</b>: ${ns.join(', ')}?`,`Which number is the <b>${big?'biggest':'smallest'}</b>: ${ns.join(', ')}?`),
+    a, opts:ns.map(String), say:tr(`Số nào ${big?'lớn nhất':'bé nhất'}?`,`Which number is the ${big?'biggest':'smallest'}?`)}; };
+/* nhiều hơn – ít hơn – bằng nhau */
+const mnCap = t => t[0].toUpperCase()+t.slice(1);
+const mnMore = () => { const [e,vi,en]=pick(MN_THINGS), [e2,vi2,en2]=pick(MN_THINGS.filter(x=>x[0]!==e)), a=randInt(2,8), b = Math.random()<0.34 ? a : Math.max(1, Math.min(9, a+pick([-2,-1,1,2])));
+  const more=Math.random()<0.5, w=tr(more?'nhiều hơn':'ít hơn', more?'more':'fewer');
+  const o1=tr(`${mnCap(vi)} ${w}`,`More ${en}`.replace('More',more?'More':'Fewer')), o2=tr(`${mnCap(vi2)} ${w}`,`More ${en2}`.replace('More',more?'More':'Fewer')), eqA=tr('Bằng nhau','The same');
+  const ans = a===b ? eqA : (a>b)===more ? o1 : o2;
+  return {topic:T('Nhiều hơn, ít hơn, bằng nhau|More, fewer, the same'), q:`${mnRow(e,a)}<br>${mnRow(e2,b)}<br>${tr(`Nhóm nào <b>${w}</b>?`,`Which group has <b>${w}</b>?`)}`,
+    a:ans, opts:[eqA, o1, o2], say:tr(`Có ${a} ${vi} và ${b} ${vi2}. Nhóm nào ${w}?`,`Which group has ${w}?`)}; };
+/* quy luật sắp xếp */
+const MN_PAT_SETS = [['🍎','🍌','🍇'],['🔴','🔵','⚪'],['⭐','🌙','☀️'],['🐶','🐱','🐰'],['🔺','⚪','⬛'],['🌸','🍀','🍄'],['🚗','🚌','🚲']];
+const MN_PAT = [[0,1],[0,0,1],[0,1,1],[0,1,2]];
+const mnPattern = () => { const set=pick(MN_PAT_SETS), p=pick(MN_PAT), len=p.length*2+randInt(0,p.length-1);
+  const seq=Array.from({length:len},(_,i)=>set[p[i%p.length]]), nx=set[p[len%p.length]];
+  const opts=shuffle([...new Set([nx, ...set])]).slice(0,3); if(!opts.includes(nx)) opts[0]=nx;
+  return {topic:T('Quy luật sắp xếp|Patterns'), q:`<span class="emo" style="font-size:.75em">${seq.join('')}❓</span><br>${tr('Tiếp theo là gì?','What comes next?')}`,
+    a:nx, opts, say:tr('Bé xem quy luật, tiếp theo là hình gì?','Look at the pattern. What comes next?')}; };
+/* định hướng không gian */
+const MN_POS = ['🐻','🐱','🐶','🐰','🐸','🐷','🐵','🦊'];
+const MN_POS_VI = {'🐻':'con gấu','🐱':'con mèo','🐶':'con chó','🐰':'con thỏ','🐸':'con ếch','🐷':'con lợn','🐵':'con khỉ','🦊':'con cáo'};
+const MN_POS_EN = {'🐻':'bear','🐱':'cat','🐶':'dog','🐰':'rabbit','🐸':'frog','🐷':'pig','🐵':'monkey','🦊':'fox'};
+const mnPos = () => { const [l,m,r]=shuffle(MN_POS.slice()).slice(0,3), kind=pick(['left','right','mid','top','bottom']);
+  const vert = kind==='top'||kind==='bottom';
+  const scene = vert ? `<span class="emo" style="display:inline-flex;flex-direction:column;line-height:1.1">${l}<span>${m}</span>${r}</span>`
+                     : `<span class="emo">${l}${m}${r}</span>`;
+  const a = kind==='left'||kind==='top' ? l : kind==='right'||kind==='bottom' ? r : m;
+  const ask = {left:tr(`Con gì ở bên <b>trái</b> ${MN_POS_VI[m]}?`,`Who is on the <b>left</b> of the ${MN_POS_EN[m]}?`), right:tr(`Con gì ở bên <b>phải</b> ${MN_POS_VI[m]}?`,`Who is on the <b>right</b> of the ${MN_POS_EN[m]}?`),
+    mid:tr('Con gì đứng ở <b>giữa</b>?','Who is in the <b>middle</b>?'), top:tr(`Con gì ở <b>trên</b> ${MN_POS_VI[m]}?`,`Who is <b>above</b> the ${MN_POS_EN[m]}?`), bottom:tr(`Con gì ở <b>dưới</b> ${MN_POS_VI[m]}?`,`Who is <b>below</b> the ${MN_POS_EN[m]}?`)}[kind];
+  return {topic:T('Trên, dưới, trái, phải|Where is it?'), q:`${scene}<br>${ask}`, a, opts:[l,m,r], say:plain(ask)}; };
+/* đo lường */
+const MN_MEASURE = bank('Cao thấp, dài ngắn, nặng nhẹ|Tall, long, heavy', [
+  ['Con nào cao hơn?|Which is taller?','🦒',['🐰']],['Con nào thấp hơn?|Which is shorter?','🐭',['🐘']],['Cái gì cao hơn?|Which is taller?','🏢',['🏠']],
+  ['Con nào dài hơn?|Which is longer?','🐍',['🐛']],['Cái gì dài hơn?|Which is longer?','🚂',['🚗']],['Cái gì ngắn hơn?|Which is shorter?','✏️',['🚂']],
+  ['Con nào nặng hơn?|Which is heavier?','🐘',['🐭']],['Quả nào nặng hơn?|Which fruit is heavier?','🍉',['🍒']],['Cái gì nhẹ hơn?|Which is lighter?','🎈',['🚗']],
+  ['Con nào nhẹ hơn?|Which is lighter?','🐦',['🐄']],['Con nào to nhất?|Which is the biggest?','🐳',['🐟','🐠']],['Con nào nhỏ nhất?|Which is the smallest?','🐜',['🐕','🐎']],
+  ['Cái gì to hơn?|Which is bigger?','🚌',['🚲']],['Quả nào nhỏ hơn?|Which fruit is smaller?','🍒',['🍉']],
+  ['Con nào cao nhất?|Which is the tallest?','🦒',['🐕','🐈']],['Con nào thấp nhất?|Which is the shortest?','🐁',['🐎','🦒']],['Cái gì dài nhất?|Which is the longest?','🚂',['🚗','🛴']],
+  ['Con nào nặng nhất?|Which is the heaviest?','🐘',['🐈','🐓']],['Cái gì nhẹ nhất?|Which is the lightest?','🍃',['🧱','📚']],
+  ['Cây nào cao hơn?|Which tree is taller?','🌴',['🌱']],['Con nào ngắn hơn?|Which is shorter?','🐛',['🐍']],['Con nào to hơn?|Which is bigger?','🐄',['🐥']]]);
+/* thời gian: buổi trong ngày, thứ, mùa */
+const MN_PARTS = ['🌅 Buổi sáng|🌅 Morning','☀️ Buổi trưa|☀️ Noon','🌇 Buổi chiều|🌇 Afternoon','🌙 Buổi tối|🌙 Evening'];
+const MN_TIME = bank('Buổi sáng, trưa, chiều, tối|Times of day', [
+  ['Ông mặt trời mọc, bé thức dậy vào buổi nào?|The sun rises and you wake up. When is it?',MN_PARTS[0],[MN_PARTS[1],MN_PARTS[2],MN_PARTS[3]]],
+  ['Bé ăn cơm và ngủ trưa ở lớp vào buổi nào?|You have lunch and a nap at school. When is it?',MN_PARTS[1],[MN_PARTS[0],MN_PARTS[2],MN_PARTS[3]]],
+  ['Bố mẹ đón bé ở trường về vào buổi nào?|Mum and Dad pick you up from school. When is it?',MN_PARTS[2],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[3]]],
+  ['Trời tối, trăng lên, bé đi ngủ vào buổi nào?|It is dark, the moon is out, you go to bed. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]],
+  ['Bé ăn sáng vào buổi nào?|When do you have breakfast?',MN_PARTS[0],[MN_PARTS[1],MN_PARTS[2],MN_PARTS[3]]],
+  ['Cả nhà ăn cơm tối, xem ti vi vào buổi nào?|The family has dinner and watches TV. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]]]);
+const MN_DAYS_VI=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'], MN_DAYS_EN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const mnDay = () => { const i=rnd(7), mai=Math.random()<0.5, j=(i+(mai?1:6))%7, D=LANG==='en'?MN_DAYS_EN:MN_DAYS_VI;
+  const q=tr(`Hôm nay là <b>${MN_DAYS_VI[i]}</b>. ${mai?'Ngày mai':'Hôm qua'} là thứ mấy?`, mai ? `Today is <b>${MN_DAYS_EN[i]}</b>. What day is tomorrow?` : `Today is <b>${MN_DAYS_EN[i]}</b>. What day was yesterday?`);
+  return {topic:T('Hôm qua, hôm nay, ngày mai|Yesterday, today, tomorrow'), q, a:D[j], opts:[D[j], D[(j+1)%7], D[(j+5)%7], D[i]].filter((x,k,s)=>s.indexOf(x)===k), say:plain(q)}; };
+const MN_SEASON = bank('Các mùa|Seasons', [
+  ['Mùa nào có hoa đào, hoa mai nở và bé được đón Tết?|In which season do peach blossoms bloom and we celebrate Tết?','🌸 Mùa xuân|🌸 Spring',['☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào trời nóng nhất, bé được đi tắm biển?|Which season is hottest, when we go to the beach?','☀️ Mùa hè|☀️ Summer',['🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào lá vàng rơi, có Tết Trung thu?|In which season do yellow leaves fall and we have the Mid-Autumn Festival?','🍂 Mùa thu|🍂 Autumn',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào lạnh nhất, bé phải mặc áo ấm?|Which season is coldest, when you wear a warm coat?','❄️ Mùa đông|❄️ Winter',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn']]]);
+/* khối */
+const MN_3D = bank('Khối cầu, khối trụ, khối vuông, khối chữ nhật|3D shapes', [
+  ['Quả bóng ⚽ có dạng khối gì?|What shape is a ball ⚽?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
+  ['Con xúc xắc 🎲 có dạng khối gì?|What shape is a dice 🎲?','Khối vuông|Cube',['Khối cầu|Sphere','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
+  ['Hộp quà 🎁 dài có dạng khối gì?|What shape is a long gift box 🎁?','Khối chữ nhật|Cuboid',['Khối cầu|Sphere','Khối trụ|Cylinder','Khối vuông|Cube']],
+  ['Cái trống 🥁 có dạng khối gì?|What shape is a drum 🥁?','Khối trụ|Cylinder',['Khối cầu|Sphere','Khối vuông|Cube','Khối chữ nhật|Cuboid']],
+  ['Khối nào lăn được về mọi phía?|Which shape can roll in every direction?','Khối cầu|Sphere',['Khối vuông|Cube','Khối chữ nhật|Cuboid','Khối trụ|Cylinder']],
+  ['Khối nào vừa lăn được vừa đứng chồng lên nhau được?|Which shape can roll and also be stacked?','Khối trụ|Cylinder',['Khối cầu|Sphere','Khối vuông|Cube','Khối chữ nhật|Cuboid']],
+  ['Viên gạch 🧱 có dạng khối gì?|What shape is a brick 🧱?','Khối chữ nhật|Cuboid',['Khối cầu|Sphere','Khối trụ|Cylinder','Khối vuông|Cube']],
+  ['Quả cam 🍊 có dạng gần giống khối gì?|An orange 🍊 looks most like which shape?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']]]);
+/* đọc to: câu soạn sẵn không có "say" thì đọc chữ, bỏ emoji (giọng máy đọc tên emoji rất lạ) */
+const mnSpeak = t => plain(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{20E3}❓]/gu,' ').replace(/\s+/g,' ').trim();
+
 const MATH = {
+  mn: [mnAdd, mnAdd, mnSub, mnSub, mnBond, mnBond, mnNext, mnBig, mnMore, mnMore, mnPattern, mnPattern, mnPos, mnPos, MN_MEASURE, MN_TIME, mnDay, MN_SEASON, MN_3D],
   1: [
     ()=>{ const a=randInt(0,10), b=randInt(0,10-a); return Q(tr('Cộng trong phạm vi 10','Adding within 10'), `${a} + ${b} = ?`, numOpts(a+b,3), {say:tr(`${a} cộng ${b} bằng mấy?`,`What is ${a} plus ${b}?`)}); },
     ()=>{ const a=randInt(1,10), b=randInt(0,a); return Q(tr('Trừ trong phạm vi 10','Subtracting within 10'), `${a} − ${b} = ?`, numOpts(a-b,3), {say:tr(`${a} trừ ${b} bằng mấy?`,`What is ${a} minus ${b}?`)}); },
@@ -143,6 +243,7 @@ const tMatch=(pairs, topic)=>({fmt:'match', topic, key:'match:'+pairs.map(p=>p[0
   ask:tr('Bé nối mỗi phép tính với kết quả đúng nhé!','Match each sum with its answer!')});
 const tBlank=(q, ans, others, topic, ask)=>({fmt:'drag', topic, key:'drag:'+q, q, answer:[String(ans)], tiles:nearTiles(ans, others), ask});
 const MATH_TASKS = {
+  mn: [()=>{ const nums=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4); return tOrder(nums, String, tr('Xếp thứ tự','Ordering')); }],
   1: [
     ()=>{ const n=randInt(11,50); return {fmt:'sticks', topic:tr('Que tính','Counting sticks'), key:'sticks:'+n, n, start:[0,0],
       ask:tr(`Bé lấy que tính làm số ${n} nhé! Mỗi bó là một chục.`, `Make ${n} with sticks! Each bundle is ten.`),
@@ -204,8 +305,9 @@ const MATH_TASKS = {
 };
 
 function startMath(stage){
-  gradeGame(stage, {bank:MATH, tasks:MATH_TASKS, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => g<=2 ? (q.say||'') : '',
-    sayRight: (q,g) => g<=2 ? [tr(`Đáp án là ${mathAnswerSay(q.a)}`,`The answer is ${mathAnswerSay(q.a)}`)] : ''});
+  gradeGame(stage, {bank:MATH, tasks:MATH_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+    say: (q,g) => g==='mn' ? (q.say || mnSpeak(q.q)) : g<=2 ? (q.say||'') : '',
+    sayRight: (q,g) => { if(g==='mn'){ const a=mnSpeak(q.a); return a ? [tr(`Đáp án là ${a}`,`The answer is ${a}`)] : ''; }
+      return g<=2 ? [tr(`Đáp án là ${mathAnswerSay(q.a)}`,`The answer is ${mathAnswerSay(q.a)}`)] : ''; }});
 }
-GAMES.math = {ic:'➗', vi:'Toán theo lớp', en:'Math by grade', bg:'#26a69a', start:startMath, minLevel:1};
+GAMES.math = {ic:'➗', vi:'Toán theo lớp', en:'Math by grade', bg:'#26a69a', start:startMath};
