@@ -129,8 +129,71 @@ const MATH = {
 const LEVELS = ['mn',1,2,3,4,5,6,7,8,9,10,11,12];
 const levelName = l => l==='mn' ? tr('Mầm non (3–5 tuổi)','Preschool (3–5)') : tr(`Lớp ${l}`,`Grade ${l}`) + (l<=5?tr(' · Tiểu học',' · Primary'):l<=9?tr(' · THCS',' · Middle school'):tr(' · THPT',' · High school'));
 
+/* =========================================================
+   KIỂU CÂU MỚI CHO TOÁN 1–5 (js/formats.js): kéo vào, ghép cặp, xếp thứ tự, tìm, phân nhóm
+   ========================================================= */
+const distinct=(n, gen)=>{ const s=new Set(); let g=0; while(s.size<n && g++<500) s.add(gen()); return [...s]; };
+const nearTiles=(ans, cand)=>{ const s=new Set([String(ans)]); for(const c of shuffle(cand.map(String))){ if(s.size>=3) break; s.add(c); } return [...s]; };
+const asc=a=>a.slice().sort((x,y)=>x-y);
+const tOrder=(nums, show=String, topic=tr('Xếp thứ tự','Ordering'))=>({fmt:'order', topic, key:'order:'+nums.join(','), items:asc(nums).map(show),
+  ask:tr('Bé chạm các số theo thứ tự từ bé đến lớn nhé!','Tap the numbers from smallest to biggest!')});
+const tMatch=(pairs, topic)=>({fmt:'match', topic, key:'match:'+pairs.map(p=>p[0]).sort().join(','), pairs,
+  ask:tr('Bé nối mỗi phép tính với kết quả đúng nhé!','Match each sum with its answer!')});
+const tBlank=(q, ans, others, topic, ask)=>({fmt:'drag', topic, key:'drag:'+q, q, answer:[String(ans)], tiles:nearTiles(ans, others), ask});
+const MATH_TASKS = {
+  1: [
+    ()=>{ const a=randInt(0,9), b=randInt(0,10-a), c=a+b; return tBlank(`${a} + ☐ = ${c}`, b, [b+1,b-1,b+2].filter(x=>x>=0&&x<=10), tr('Điền số còn thiếu','Missing number'),
+      tr(`${a} cộng mấy bằng ${c}? Bé kéo số vào ô trống nhé!`,`${a} plus what makes ${c}? Drag the number into the box!`)); },
+    ()=>tMatch(distinct(4,()=>randInt(2,10)).map(s=>{ const a=randInt(1,s-1); return [`${a} + ${s-a}`, String(s)]; }), tr('Cộng trong phạm vi 10','Adding within 10')),
+    ()=>tOrder(distinct(4,()=>randInt(0,20))),
+    ()=>{ const N=randInt(3,6); let ns; do{ ns=distinct(6,()=>randInt(0,10)); }while(ns.filter(x=>x>N).length<1 || ns.filter(x=>x<=N).length<2);
+      return {fmt:'find', topic:tr('So sánh số','Comparing numbers'), key:`find:>${N}:`+asc(ns).join(','), move:'float',
+        scene:ns.map(x=>({e:`<span class="fball">${x}</span>`, ok:x>N, say:num(x)})),
+        ask:tr(`Bé chạm vào các quả bóng có số lớn hơn ${N} nhé!`,`Tap the balloons with numbers bigger than ${N}!`)}; }
+  ],
+  2: [
+    ()=>{ let a,b; do{ a=randInt(11,79); b=randInt(2,99-a); }while((a%10)+(b%10)<10); const c=a+b;
+      return tBlank(`${a} + ☐ = ${c}`, b, [b+10,b-10,b+1,b-1].filter(x=>x>0), tr('Điền số còn thiếu','Missing number'),
+        tr(`${a} cộng mấy bằng ${c}? Bé kéo số vào ô trống nhé!`,`${a} plus what makes ${c}?`)); },
+    ()=>{ const m=pick([2,5]); return tMatch(distinct(4,()=>randInt(1,10)).map(k=>[`${m} × ${k}`, String(m*k)]), tr(`Bảng nhân ${m}`,`Times table of ${m}`)); },
+    ()=>{ let ns; do{ ns=distinct(6,()=>randInt(1,50)); }while(!ns.some(x=>x%2===0) || !ns.some(x=>x%2)); 
+      return {fmt:'group', topic:tr('Số chẵn, số lẻ','Even and odd'), key:'group:chanle:'+asc(ns).join(','),
+        groups:[{name:tr('Số chẵn','Even'),ic:'🟦'},{name:tr('Số lẻ','Odd'),ic:'🟧'}], items:ns.map(x=>({e:String(x), g:x%2})),
+        ask:tr('Bé kéo số chẵn vào giỏ số chẵn, số lẻ vào giỏ số lẻ nhé!','Drag even numbers to Even and odd numbers to Odd!')}; },
+    ()=>tOrder(distinct(4,()=>randInt(0,100)))
+  ],
+  3: [
+    ()=>{ const b=randInt(2,9), a=randInt(2,10); return tBlank(`☐ × ${b} = ${a*b}`, a, [a+1,a-1,a+2].filter(x=>x>0), tr('Tìm thừa số','Missing factor'),
+      tr(`Số nào nhân ${b} bằng ${a*b}? Bé kéo vào ô trống nhé!`,`What times ${b} makes ${a*b}?`)); },
+    ()=>{ const ps=[]; const used=new Set(); let g=0; while(ps.length<4 && g++<200){ const a=randInt(2,9), b=randInt(2,9), div=Math.random()<0.4;
+        const L=div?`${a*b} : ${a}`:`${a} × ${b}`, R=String(div?b:a*b); if(used.has(R)||ps.some(p=>p[0]===L)) continue; used.add(R); ps.push([L,R]); }
+      return tMatch(ps, tr('Nhân, chia trong bảng','Times and division tables')); },
+    ()=>tOrder(distinct(4,()=>randInt(100,999)))
+  ],
+  4: [
+    ()=>{ const d=randInt(5,12), ns=asc(distinct(4,()=>randInt(1,d-1))); return {...tOrder(ns, n=>`${n}/${d}`, tr('So sánh phân số','Comparing fractions')), key:`order:frac${d}:`+ns.join(','),
+      ask:tr('Bé chạm các phân số theo thứ tự từ bé đến lớn nhé!','Tap the fractions from smallest to biggest!')}; },
+    ()=>{ const ps=[]; const used=new Set(); let g=0; while(ps.length<4 && g++<200){ const a=randInt(2,99), f=pick([10,100,1000]); const R=String(a*f); if(used.has(R)) continue; used.add(R); ps.push([`${a} × ${f}`, R]); }
+      return tMatch(ps, tr('Nhân với 10, 100, 1000','Multiplying by 10, 100, 1000')); },
+    ()=>{ let ns; do{ ns=distinct(6,()=>randInt(10,200)); }while(!ns.some(x=>x%3===0) || !ns.some(x=>x%3)); 
+      return {fmt:'group', topic:tr('Dấu hiệu chia hết cho 3','Divisible by 3'), key:'group:chia3:'+asc(ns).join(','),
+        groups:[{name:tr('Chia hết cho 3','Divisible by 3'),ic:'✅'},{name:tr('Không chia hết cho 3','Not divisible by 3'),ic:'❌'}], items:ns.map(x=>({e:String(x), g:x%3===0?0:1})),
+        ask:tr('Bé kéo mỗi số vào đúng giỏ: chia hết cho 3 hay không chia hết cho 3.','Sort the numbers: divisible by 3 or not.')}; }
+  ],
+  5: [
+    ()=>{ const ns=distinct(4,()=>randInt(1,999)/100); return {...tOrder(ns, dec, tr('So sánh số thập phân','Comparing decimals')),
+      ask:tr('Bé chạm các số thập phân theo thứ tự từ bé đến lớn nhé!','Tap the decimals from smallest to biggest!')}; },
+    ()=>{ const ps=[]; const used=new Set(); let g=0; while(ps.length<4 && g++<200){ const p=pick([10,20,25,50,75,5,40]), n=pick([20,40,60,80,100,200,400]);
+        const R=dec(p*n/100); if(used.has(R)||ps.some(x=>x[0]===`${p}% ${tr('của','of')} ${n}`)) continue; used.add(R); ps.push([`${p}% ${tr('của','of')} ${n}`, R]); }
+      return tMatch(ps, tr('Tỉ số phần trăm','Percentages')); },
+    ()=>{ const a=randInt(10,99)/10, b=randInt(1,99)/10, c=Math.round((a+b)*10)/10;
+      return tBlank(`${dec(a)} + ☐ = ${dec(c)}`, dec(b), [dec(Math.round((b+0.1)*10)/10), dec(Math.round((b+1)*10)/10), dec(Math.round(Math.abs(b-1)*10)/10)], tr('Cộng số thập phân','Adding decimals'),
+        tr('Bé kéo số thích hợp vào ô trống nhé!','Drag the right number into the box!')); }
+  ]
+};
+
 function startMath(stage){
-  gradeGame(stage, {bank:MATH, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:MATH, tasks:MATH_TASKS, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => g<=2 ? (q.say||'') : '',
     sayRight: (q,g) => g<=2 ? [tr(`Đáp án là ${q.a}`,`The answer is ${q.a}`)] : ''});
 }

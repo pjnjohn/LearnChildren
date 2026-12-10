@@ -502,6 +502,38 @@ test('formats: phân nhóm', async () => {
   }
 });
 
+/* kiểm bài kiểu mới của một môn: mỗi lớp ≥2 kiểu, bài hợp lệ, chơi trọn một lượt */
+async function subjectFormats(game, tasksVar, grades, { phoneGrade } = {}) {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const v = await ev(`(()=>{ const out={}; for(const g of ${JSON.stringify(grades)}){ const gens=(${tasksVar})[g]||[]; const fmts=new Set(), errs=[];
+      for(const gen of gens) for(let i=0;i<60;i++){ let t; try{ t=gen(i%9); }catch(e){ errs.push('lỗi sinh: '+e.message); break; } const e=validTask(t); if(e) errs.push(t.fmt+': '+e+' '+JSON.stringify(t).slice(0,120)); else fmts.add(t.fmt); }
+      out[g]={fmts:[...fmts], errs:errs.slice(0,3), n:gens.length}; } return out; })()`);
+  for (const g of grades) {
+    assert(v[g].n > 0, `${game} lớp ${g}: chưa có bài kiểu mới`);
+    eq(v[g].errs.length, 0, `${game} lớp ${g}: bài không hợp lệ ${v[g].errs.join(' | ')}`);
+    assert(v[g].fmts.length >= 2, `${game} lớp ${g}: chỉ có ${v[g].fmts.length} kiểu (${v[g].fmts})`);
+  }
+  await ev(PLAY_ONE);
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp);
+    for (const g of (vp === 'phone' ? [phoneGrade ?? grades[grades.length - 1]] : grades)) {
+      await boot(); await ev(PLAY_ONE); await ev(DRAG);
+      await ev(`settings.level=${JSON.stringify(String(g))}; openGame('${game}')`); await sleep(1200);
+      const r = await ev(`(async()=>{ const area=document.querySelector('#stage .area:not(:empty)')||document.querySelector('#stage .area'); const seq=[];
+        for(let i=0;i<12 && !document.querySelector('#stage .chestwrap');i++){ seq.push(await __playOne(area)); }
+        return {seq, chest:!!document.querySelector('#stage .chestwrap'), over:document.documentElement.scrollWidth>innerWidth}; })()`);
+      assert(!r.seq.some(k => k.startsWith('stuck')), `${game} lớp ${g} (${vp}) bị kẹt: ${r.seq.join(',')}`);
+      assert(r.chest, `${game} lớp ${g} (${vp}): chơi hết lượt phải có rương (${r.seq.join(',')})`);
+      assert(!r.over, `${game} lớp ${g}: tràn ngang trên ${vp}`);
+      eq(pageErrors.length, 0, `${game} lớp ${g} (${vp}) lỗi JS: ` + pageErrors[0]);
+    }
+  }
+}
+
+test('formats-math: Toán 1–5 mỗi lớp ≥2 kiểu câu mới, bài hợp lệ, chơi được trọn lượt', async () => {
+  await subjectFormats('math', 'MATH_TASKS', [1, 2, 3, 4, 5]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
