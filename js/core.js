@@ -461,7 +461,7 @@ function smartPick(o, lvl, h, retry){
   const tWin=Math.min(2, Math.max(0, h.seenT.size-1));
   const recentK=new Set(h.keys.slice(-kWin)), recentT=new Set(tWin ? h.topics.slice(-tWin) : []);
   const now=Date.now(), cands=[], soft=[], hard=[];
-  for(let i=0;i<20 && cands.length<6;i++){
+  for(let i=0;i<40 && cands.length<6;i++){
     const t=o.pickTarget(lvl), k=o.key(t), g=o.group?o.group(t):null;
     h.seen.add(k); if(g!=null) h.seenT.add(g);
     if(k===last) continue;
@@ -470,7 +470,8 @@ function smartPick(o, lvl, h, retry){
     const r=stats.known[currentGame+':'+k];
     let w = !r ? 2 : (r.due && r.due<=now ? (r.bad>r.ok?5:3) : (r.box>=3 ? 0.4 : 1));
     cands.push([t,w]); }
-  if(!cands.length) return soft.length ? soft[0] : hard.length ? hard[0] : o.pickTarget(lvl);
+  // hết lựa chọn mới: lấy câu đã hỏi lâu nhất trong cửa sổ
+  if(!cands.length) return soft.length ? soft[0] : hard.length ? hard.reduce((a,b)=>h.keys.lastIndexOf(o.key(a))<=h.keys.lastIndexOf(o.key(b))?a:b) : o.pickTarget(lvl);
   let s=cands.reduce((a,c)=>a+c[1],0)*Math.random();
   for(const [t,w] of cands){ s-=w; if(s<=0) return t; }
   return cands[0][0];

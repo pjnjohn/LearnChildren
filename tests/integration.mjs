@@ -176,7 +176,7 @@ test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn
   // bấm lần lượt các lựa chọn tới khi đúng; lặp vài câu cho tới khi đã gặp cả đúng lẫn sai
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let rounds=0, goods=0;
     while(rounds<8 && !(window.__sfx.includes('bad') && goods>0)){
-      const bs=[...document.querySelectorAll('#stage .choice')]; if(!bs.length){ await w(300); continue; }
+      const bs=[...document.querySelectorAll('#stage .choice')]; if(!bs.length || bs.some(b=>b.classList.contains('right'))){ await w(300); continue; }
       rounds++; if(rounds%2===0) bs.reverse();
       for(const b of bs){ b.click(); await w(350); if(b.classList.contains('right')){ goods++; break; } }
       await w(2600);   // chờ sang câu mới
