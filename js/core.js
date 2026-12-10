@@ -567,6 +567,7 @@ function quiz(area, o){
     prompt.classList.remove('mystery','reveal');
     if(isMys){ void prompt.offsetWidth; prompt.classList.add('mystery','reveal'); prompt.appendChild(el('span','mysbadge','⭐')); }
     choices.innerHTML=''; choices.className='choices'+(isT?' fbox f-'+fmt:''); delete choices.__auto;
+    area.classList.toggle('fscroll', isT);   // bài kiểu mới cao hơn câu chọn: màn thấp thì cuộn được, không khuất nút
     /* đúng: dùng chung cho câu chọn và bài kiểu mới */
     function onRight(b){
       busy=true; right++; if(!miss) lvl++; if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
@@ -592,7 +593,7 @@ function quiz(area, o){
       // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
       if(++miss===2) lvl=Math.max(0, lvl-2);
       if(miss===1 && !retry.some(r=>keyOf(r.t)===keyOf(target))) retry.push({t:target, wait:2});
-      track(false, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
+      if(!isT || miss===1) track(false, keyOf(target), label(), !isT && o.emo?o.emo(target):'');   // bài kiểu mới: thả sai nhiều lần vẫn chỉ ghi 1 lần sai
       say(text);
     }
     const ready=()=>!busy && myq===qid && alive() && Date.now()-shownAt>=350;
@@ -600,7 +601,8 @@ function quiz(area, o){
       const api={
         solve(){ if(ready()) onRight(null); },
         miss(){ if(ready()) onWrong(null, target.wrongSay || tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); },
-        say:x=>say(target.lang && typeof x==='string' ? {lang:target.lang, text:x} : x)
+        // chữ trên thẻ: đọc nguyên văn bằng giọng của bài (không đổi "Bé" thành cách gọi bé)
+        say:x=>say(typeof x==='string' ? {lang:target.lang||LANG, text:x} : x)
       };
       FORMATS[fmt](choices, target, api);
     } else o.options(target, lvl).forEach((it,i)=>{

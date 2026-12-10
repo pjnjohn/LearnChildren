@@ -161,7 +161,8 @@ const VIET_TASKS = {
     ()=>{ const [x,y,A,B]=pick(CT_RULES), useB=Math.random()<0.5, [e,w]=pick(useB?B:A), pre=useB?y:x;
       return {fmt:'drag', topic:'Chính tả '+x+' / '+y, key:'drag:'+w, q:`${e} ☐${w.slice(pre.length)}`, tiles:[x,y], answer:[pre], rightSay:w,
         ask:`Đây là ${w}. Bé kéo chữ ${x} hay chữ ${y} vào ô trống nhé!`}; },
-    ()=>{ const all=CT_RULES.flatMap(r=>[...r[2],...r[3]]); return vMatch('Đọc tên hình', 'Bé nối mỗi hình với tên của nó nhé!', all, 3); },
+    ()=>{ const all=CT_RULES.flatMap(r=>[...r[2],...r[3]]), t=vMatch('Đọc tên hình', 'Bé nối mỗi hình với tên của nó nhé!', all, 3);
+      t.names={}; t.pairs.forEach(([e,w])=>{ t.names[e]=w; t.names[w]=w; }); return t; },
     ()=>{ const [a,b]=shuffle(TONES.slice()).slice(0,2);
       return vGroup('Dấu thanh', `Bé kéo các tiếng có thanh ${a[0]} vào giỏ thanh ${a[0]}, tiếng có thanh ${b[0]} vào giỏ thanh ${b[0]} nhé!`,
         [{name:'Thanh '+a[0], words:a[1]},{name:'Thanh '+b[0], words:b[1]}], 2); },

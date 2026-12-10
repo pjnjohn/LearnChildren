@@ -63,7 +63,7 @@ const ev = async expr => {
 };
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 
-const VIEWPORTS = { ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390] };
+const VIEWPORTS = { ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667] };
 async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
 /* mở app sạch (xoá dữ liệu nếu cần) và bấm nút ▶ bắt đầu */
 async function boot({ clear = true, setup = '' } = {}) {
@@ -396,7 +396,7 @@ test('formats: lượt trộn kiểu câu, không 3 câu liền cùng kiểu, b�
     const out={same:area.__target===tg, wrong:((stats.games.count||{}).wrong||0)-wr0};
     area.querySelector('.ft-ok').click(); await w(300); out.step=document.querySelectorAll('.trail .step.done').length-d0;
     area.querySelector('.ft-ok') && area.querySelector('.ft-ok').click(); await w(300); out.step2=document.querySelectorAll('.trail .step.done').length-d0; return out; })()`);
-  assert(m.same, 'Sai thì vẫn ở bài đó'); eq(m.wrong, 2, 'Ghi 2 lần sai'); eq(m.step, 1, 'Giải đúng: con đường +1'); eq(m.step2, 1, 'Giải lại lần nữa không được tính thêm');
+  assert(m.same, 'Sai thì vẫn ở bài đó'); eq(m.wrong, 1, 'Một bài chỉ ghi 1 lần sai vào thống kê, dù thả sai nhiều lần'); eq(m.step, 1, 'Giải đúng: con đường +1'); eq(m.step2, 1, 'Giải lại lần nữa không được tính thêm');
   // đổi tab giữa lúc bài kiểu mới đang hiện → solve cũ không gây lỗi / rương ma
   const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=__mkQuiz([()=>({fmt:'__t', key:'t'+rnd(50), ask:'thử'})]);
     for(let k=0;k<12 && !area.querySelector('.ft-ok');k++){ await w(500); await __playOne(area); } const ok=area.querySelector('.ft-ok');
@@ -651,6 +651,49 @@ test('review-fix: hỏi lại câu sai khi không có kiểu câu mới, giỏ t
   const r4 = await ev(`(()=>{ const bad=[]; for(const [g,list] of [[3,DAYS],[4,MONTHS]]){ const gen=ENG_TASKS[g].find(x=>x(0).fmt==='order' && list.includes(x(0).items[0]));
       for(let i=0;i<200;i++){ const t=gen(0), ix=t.items.map(v=>list.indexOf(v)); if(ix.some((v,j)=>j && v<ix[j-1])) { bad.push(t.items.join(',')); break; } } } return bad; })()`);
   eq(r4.length, 0, 'Tháng/thứ bị vòng: ' + r4.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('minor-fix: thẻ "Bé" đọc đúng chữ, kéo được ngay, thẻ ghép cặp nào cũng đọc, màn nhỏ không khuất nút', async () => {
+  await viewport('ipad'); await boot(); pageErrors = []; await ev(`openGame('count')`); await sleep(400); await ev(PLAY_ONE); await ev(FAKE_FMT); await ev(FX); await ev(DRAG);
+  // 1. thẻ chữ "Bé" phải đọc là "Bé", không đổi thành cách gọi bé
+  const r1 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.callName='con';
+    const area=__mkQuiz([()=>({fmt:'order', key:'o'+rnd(99), ask:'x', items:['Bé','đi','học']})]);
+    for(let k=0;k<12 && !(area.__target&&area.__target.fmt==='order');k++){ await w(500); await __playOne(area); } await w(500);
+    const said=[]; const o=window.say; window.say=x=>{ said.push(x); return Promise.resolve(); };
+    [...area.querySelectorAll('.ftile')].find(t=>t.__v==='Bé').click(); await w(100); window.say=o;
+    const x=said[0]; return typeof x==='string' ? callBe(x) : (x&&x.text); })()`);
+  eq(r1, 'Bé', 'Thẻ "Bé" phải đọc đúng chữ');
+  // 2. kéo thẻ ngay khi vừa hiện: thẻ phải đi theo ngón tay
+  const r2 = await ev(`(()=>{ const {box}=__fx({fmt:'drag', key:'d', ask:'x', q:'1 + ☐ = 3', tiles:['1','2','4'], answer:['2']}); const t=box.querySelector('.ftile');
+    const r=t.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, o={bubbles:true,pointerId:1,isPrimary:true};
+    t.dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:cx,clientY:cy})); t.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+80,clientY:cy}));
+    const m=getComputedStyle(t).transform; t.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:cx+80,clientY:cy})); return m; })()`);
+  const tx = (r2.match(/matrix\(([^)]+)\)/) || [, '0,0,0,0,0,0'])[1].split(',').map(Number)[4];
+  assert(Math.abs(tx - 80) < 12, 'Thẻ vừa hiện phải đi theo ngón tay ngay: ' + r2);
+  // 3. bài ghép cặp nào cũng phải đọc khi chạm thẻ (bé chưa biết đọc)
+  const r3 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const bad=[];
+    const all=[['math',MATH_TASKS],['viet',VIET_TASKS],['eng',ENG_TASKS],['sci',SCI_TASKS],['letters',{x:LETTER_TASKS}]];
+    for(const [nm,T] of all) for(const [g,gens] of Object.entries(T)) for(const gen of gens){ const t=gen(0); if(t.fmt!=='match') continue;
+      const {box,api}=__fx(t); const said=[]; api.say=x=>{ said.push(x); return Promise.resolve(); };
+      for(const c of box.querySelectorAll('.fcard')){ const n0=said.length; c.click(); if(said.length===n0) { bad.push(nm+g+':'+c.__v); break; } c.classList.remove('sel'); }
+      await w(20); }
+    return bad; })()`);
+  eq(r3.length, 0, 'Thẻ ghép cặp không đọc: ' + r3.slice(0, 5).join(' | '));
+  // 4. iPhone nhỏ màn dọc: bài giỏ nhiều thẻ vẫn chạm được nút ✅
+  await viewport('phoneSE'); await ev(`openGame('count')`); await sleep(400); await ev(PLAY_ONE); await ev(FAKE_FMT);
+  const r4 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=__mkQuiz([()=>({fmt:'drag', basket:true, item:'🍎', count:10, extra:3, key:'b'+rnd(99), ask:'x'})]);
+    for(let k=0;k<12 && !(area.__target&&area.__target.fmt==='drag');k++){ await w(500); await __playOne(area); } await w(600);
+    const ok=area.querySelector('.fok'); ok.scrollIntoView({block:'nearest'}); await w(100); const r=ok.getBoundingClientRect(), tr=area.querySelector('.trail').getBoundingClientRect();
+    return {top:r.top, bottom:r.bottom, vh:innerHeight, trailTop:tr.top}; })()`);
+  assert(r4.top >= 0 && r4.bottom <= r4.vh, `Nút ✅ bị khuất trên iPhone nhỏ: ${JSON.stringify(r4)}`);
+  // iPad: bài kiểu mới vẫn nằm giữa màn, không bị dồn xuống / cắt nút
+  await viewport('ipad'); await ev(`openGame('count')`); await sleep(400); await ev(PLAY_ONE); await ev(FAKE_FMT);
+  const r5 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=__mkQuiz([()=>({fmt:'drag', basket:true, item:'🍎', count:4, extra:2, key:'b'+rnd(99), ask:'x'})]);
+    for(let k=0;k<12 && !(area.__target&&area.__target.fmt==='drag');k++){ await w(500); await __playOne(area); } await w(600);
+    const a=area.getBoundingClientRect(), t=area.querySelector('.trail').getBoundingClientRect(), ok=area.querySelector('.fok').getBoundingClientRect();
+    return {top:t.top-a.top, bottom:a.bottom-ok.bottom, scrolled:area.scrollTop}; })()`);
+  assert(r5.bottom > 8 && Math.abs(r5.top - r5.bottom) < 80 && r5.scrolled === 0, `iPad: bài phải nằm giữa, không cắt nút: ${JSON.stringify(r5)}`);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

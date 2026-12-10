@@ -707,3 +707,8 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .msz.on{background:#f06292;color:#fff;box-shadow:0 4px 0 #c2185b}
 .msz .mini{display:grid;gap:2px;width:28px}
 .msz .mini i{display:block;aspect-ratio:1;border-radius:2px;background:currentColor;opacity:.55}
+/* bài kiểu mới: còn chỗ thì nằm giữa, màn thấp (iPhone nhỏ) thì cuộn được */
+.area.fscroll{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.area.fscroll>:first-child{margin-top:auto}
+.area.fscroll>.fbox{margin-bottom:auto}   /* nút 🔊 nằm nổi nên không dùng :last-child */
+@media (max-height:700px){ .fbox .fbasket{min-height:96px} }

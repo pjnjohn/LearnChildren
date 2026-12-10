@@ -24,7 +24,7 @@ const fshake = n => { n.classList.remove('fbad'); void n.offsetWidth; n.classLis
 /* kéo một thẻ; thả lên đích nào thì gọi drop(đích), thả ra ngoài thì thẻ bay về */
 function fdraggable(node, targets, drop){
   draggable(node, {
-    onStart(){ node.classList.add('drag'); sfx.tap(); },
+    onStart(){ node.style.animation='none'; node.classList.add('drag'); sfx.tap(); },   // bỏ hiệu ứng hiện ra để thẻ đi theo ngón tay ngay
     onMove(dx, dy){ node.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`; },
     onDrop(x, y){
       node.classList.remove('drag');
@@ -89,7 +89,7 @@ function __fpd(n, dx, dy, ux, uy){ const [cx,cy]=__fc(n), o={bubbles:true,pointe
 FORMATS.match = function(box, t, api){
   const wrap=el('div','fmatch'), L=el('div','fcol l'), R=el('div','fcol r');
   const pairOf=new Map(t.pairs.map(([a,b])=>[a,b])); let sel=null, nDone=0;
-  const speak=v=>{ const s=t.names && t.names[v]; if(s) api.say(s); };
+  const speak=v=>fsay(api, (t.names && t.names[v]) || v);   // không có cách đọc riêng thì đọc chữ trên thẻ (hình emoji thì im)
   const mk=(v, side)=>{ const c=ftile(v, v, 'fcard'+(/^\p{Extended_Pictographic}/u.test(v)?' emo':'')); c.__side=side;
     c.onclick=()=>{
       if(c.classList.contains('done')) return;
