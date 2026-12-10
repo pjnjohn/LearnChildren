@@ -538,7 +538,8 @@ function quiz(area, o){
   const taskO=tasks.map(g=>({pickTarget:g, key:t=>t.key}));
   let kinds=[], rk=[];   // kinds: các kiểu gần nhất (nối qua các lượt), rk: các kiểu trong lượt này
   const kindF=k=>k==='choice'?'choice':genFmt[k];
-  const breaks=f=>{ const n=kinds.length; return (n>=2 && kinds[n-1]===f && kinds[n-2]===f) || (done===RL-1 && rk.length && new Set(rk).size===1 && rk[0]===f); };
+  // luật trộn kiểu chỉ áp dụng khi quiz có bài kiểu mới (không có thì mọi câu đều là 'choice' — không được chặn câu hỏi lại)
+  const breaks=f=>{ if(!tasks.length) return false; const n=kinds.length; return (n>=2 && kinds[n-1]===f && kinds[n-2]===f) || (done===RL-1 && rk.length && new Set(rk).size===1 && rk[0]===f); };
   function pickKind(){
     if(!tasks.length) return 'choice';
     const all=['choice', ...tasks.map((_,i)=>i)], ok=all.filter(k=>!breaks(kindF(k)));

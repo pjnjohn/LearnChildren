@@ -215,7 +215,7 @@ const ANSWER_RIGHT = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); 
 test('quiz: hết lượt mới có rương, không bật bảng giữa lượt', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   eq(await ev(`[roundLen('mn'),roundLen('1'),roundLen('2'),roundLen('3'),roundLen('5')].join()`), '5,6,6,8,8', 'Độ dài lượt theo cấp');
-  await ev(`openGame('count')`); await sleep(1200);
+  await ev(`COUNT_TASKS.length=0; openGame('count')`); await sleep(1200);
   for (let i = 1; i <= 5; i++) {
     eq(await ev(ANSWER_RIGHT), true, `Câu ${i}`);
     if (i < 5) {
@@ -231,14 +231,14 @@ test('quiz: hết lượt mới có rương, không bật bảng giữa lượt'
   // thoát giữa lượt
   await ev(ANSWER_RIGHT); await ev(ANSWER_RIGHT); await ev(`goHome()`); await sleep(3000);
   assert(await ev(`!document.querySelector('.chestwrap')`), 'Thoát giữa lượt không được có rương');
-  await ev(`openGame('count')`); await sleep(1000);
+  await ev(`COUNT_TASKS.length=0; openGame('count')`); await sleep(1000);
   eq(await ev(`document.querySelectorAll('.trail .step.done').length`), 0, 'Mở lại thì con đường về 0');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 test('quiz: câu bí ẩn, gợi ý khi lưỡng lự, chạm để qua nhanh', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
-  await ev(`openGame('count')`); await sleep(1200);
+  await ev(`COUNT_TASKS.length=0; openGame('count')`); await sleep(1200);
   const s0 = await ev(`stars`); let mys = 0;
   for (let i = 1; i <= 5; i++) { mys += await ev(`!!document.querySelector('#stage .prompt.mystery')`) ? 1 : 0; eq(await ev(ANSWER_RIGHT), true, `Câu ${i}`); }
   eq(mys, 1, 'Mỗi lượt có đúng 1 câu bí ẩn');
@@ -310,7 +310,7 @@ test('rewards: các trò có điểm kết thúc đều ra rương cuối lượ
 
 test('quiz: chạm để qua nhanh không lọt vào nút cũ, đổi tab không còn quiz ma, chạm vội vào câu mới bị bỏ qua', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
-  await ev(`openGame('count')`); await sleep(1200);
+  await ev(`COUNT_TASKS.length=0; openGame('count')`); await sleep(1200);
   // chạm lại chính nút đúng để qua nhanh
   let r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=document.querySelector('#stage .area'); const s0=stars;
     const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok); b.click(); await w(700); b.click(); await w(400);
@@ -340,7 +340,7 @@ test('quiz: chạm để qua nhanh không lọt vào nút cũ, đổi tab không
 test('quiz: gợi ý chỉ đếm 8 giây sau khi đọc xong câu hỏi', async () => {
   await viewport('ipad'); await boot();
   await ev(`window.__say=say; say=x=>{ const t=String(Array.isArray(x)?x.join(' '):x); return /bao nhiêu|how many/i.test(t) ? new Promise(r=>setTimeout(r,6000)) : Promise.resolve(); }`);
-  await ev(`openGame('count')`); await sleep(9000);
+  await ev(`COUNT_TASKS.length=0; openGame('count')`); await sleep(9000);
   assert(await ev(`!document.querySelector('#stage .choices.hintpulse')`), 'Gợi ý không được ngắt khi câu hỏi còn đang đọc');
   await sleep(6500);
   assert(await ev(`!!document.querySelector('#stage .choices.hintpulse')`), 'Đọc xong câu hỏi 8 giây mà chưa chạm thì phải có gợi ý');
@@ -623,6 +623,37 @@ test('memory: chọn số cặp (2–8), giữ đúng số đã chọn qua các 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('review-fix: hỏi lại câu sai khi không có kiểu câu mới, giỏ tiếng Việt đọc giọng Việt, sai thì thẻ rung, tháng/thứ không vòng', async () => {
+  await viewport('ipad'); await boot(); pageErrors = []; await ev(`openGame('count')`); await sleep(400); await ev(PLAY_ONE); await ev(FAKE_FMT); await ev(FX);
+  // 1. quiz không có kiểu câu mới: câu sai phải được hỏi lại trong vài câu sau
+  const r1 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let hit=0;
+    for(let trial=0; trial<4; trial++){ const area=__mkQuiz([]); await w(600); const k=area.__target.n;
+      [...area.querySelectorAll('.choice')].find(b=>!b.__ok).click(); await w(300); [...area.querySelectorAll('.choice')].find(b=>b.__ok).click(); await w(500);
+      const seen=[]; for(let i=0;i<3;i++){ document.querySelector('#stage .area').click(); await w(700); if(document.querySelector('#stage .chestwrap')) break; seen.push(area.__target.n); await __playOne(area); }
+      if(seen.includes(k)) hit++; }
+    return hit; })()`);
+  eq(r1, 4, 'Câu sai phải được hỏi lại (không có kiểu câu mới)');
+  // 2. giỏ có tên tiếng Việt trong bài tiếng Anh: đọc giọng Việt
+  const r2 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const gen=ENG_TASKS[5].find(g=>g(0).fmt==='group'); const area=__mkQuiz([gen]);
+    for(let k=0;k<12 && !(area.__target&&area.__target.fmt==='group');k++){ await w(500); await __playOne(area); } await w(500);
+    const said=[]; const o=window.say; window.say=x=>{ said.push(x); return Promise.resolve(); }; area.querySelector('.fbin').click(); await w(100); window.say=o; return JSON.stringify(said[0]); })()`);
+  assert(!/"lang":"en"/.test(r2), 'Tên giỏ tiếng Việt không được đọc giọng tiếng Anh: ' + r2);
+  // 3. chọn sai: thẻ ghép cặp / thẻ xếp thứ tự / thứ trong cảnh phải rung
+  const r3 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+    let {box}=__fx({fmt:'match', key:'m', ask:'x', pairs:[['1+1','2'],['2+1','3'],['2+2','4']]}); await w(500);
+    const L=[...box.querySelectorAll('.fcol.l .fcard')].find(c=>c.__v==='1+1'), R=[...box.querySelectorAll('.fcol.r .fcard')].find(c=>c.__v==='3'); L.click(); R.click();
+    out.match=getComputedStyle(R).animationName;
+    ({box}=__fx({fmt:'order', key:'o', ask:'x', items:['1','2','3']})); await w(500); const t=[...box.querySelectorAll('.ftile')].find(x=>x.__v==='3'); t.click(); out.order=getComputedStyle(t).animationName;
+    ({box}=__fx({fmt:'find', key:'f', ask:'x', move:'swim', scene:[{e:'🐟',ok:true},{e:'🐶',ok:false},{e:'🐱',ok:false}]})); await w(300); const th=[...box.querySelectorAll('.fthing')].find(x=>!x.__ok); th.click(); out.find=getComputedStyle(th).animationName;
+    return out; })()`);
+  for (const k of ['match', 'order', 'find']) eq(r3[k], 'shake', `Chọn sai (${k}) thì thẻ phải rung`);
+  // 4. xếp tháng / thứ: không vòng qua cuối danh sách
+  const r4 = await ev(`(()=>{ const bad=[]; for(const [g,list] of [[3,DAYS],[4,MONTHS]]){ const gen=ENG_TASKS[g].find(x=>x(0).fmt==='order' && list.includes(x(0).items[0]));
+      for(let i=0;i<200;i++){ const t=gen(0), ix=t.items.map(v=>list.indexOf(v)); if(ix.some((v,j)=>j && v<ix[j-1])) { bad.push(t.items.join(',')); break; } } } return bad; })()`);
+  eq(r4.length, 0, 'Tháng/thứ bị vòng: ' + r4.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
@@ -710,7 +741,7 @@ test('ui: nút đáp án học theo lớp đủ to trên iPad, vẫn vừa màn 
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
     await viewport(vp); await boot();
    for (const [g, l] of [['math', '3'], ['science', '5']]) {
-    await ev(`settings.level='${l}'; openGame('${g}')`); await sleep(1500);
+    await ev(`MATH_TASKS[3]=[]; SCI_TASKS[5]=[]; settings.level='${l}'; openGame('${g}')`); await sleep(1500);
     const r = await ev(`(()=>{ const bs=[...document.querySelectorAll('#stage .choice.wide')]; const rs=bs.map(b=>b.getBoundingClientRect());
       return {n:bs.length, h:Math.min(...rs.map(x=>x.height)), w:Math.min(...rs.map(x=>x.width)), fs:parseFloat(getComputedStyle(bs[0]).fontSize),
         bottom:Math.max(...rs.map(x=>x.bottom)), vh:innerHeight, over:document.documentElement.scrollWidth>innerWidth,

@@ -127,9 +127,11 @@ const eSpell = (list, min, max) => () => { const [e,w]=pick(list.filter(([,w])=>
     ask:[tr('Bé chạm các chữ cái để ghép thành từ','Tap the letters to spell'), en(w)]}; };
 const ePicMatch = (list, topic, n=3) => () => { const t=fMatch(topic, [tr('Bé nối mỗi hình với từ tiếng Anh của nó nhé!','Match each picture with its word!')], list.map(x=>[x[0], x[1]]), n);
   t.lang='en'; t.names={}; t.pairs.forEach(([e,w])=>{ t.names[e]=w; t.names[w]=w; }); return t; };
-const eSeq = (list, topic, what) => () => { const i=rnd(list.length), items=[0,1,2,3].map(k=>list[(i+k)%list.length]);
+const eSeq = (list, topic, what) => () => { const i=rnd(list.length-3), items=list.slice(i, i+4);   // không vòng qua cuối danh sách (Dec → Jan)
   return {fmt:'order', lang:'en', topic, key:'seq:'+items[0], items, ask:tr(`Bé chạm các ${what} theo đúng thứ tự nhé!`, `Tap the ${what} in order!`)}; };
-const eGroup = (topic, ask, groups) => { const t=fGroup(topic, ask, groups, 3); t.lang='en'; return t; };
+// tên giỏ viết tiếng Việt (giao diện tiếng Việt) thì đọc giọng Việt, không bọc giọng tiếng Anh
+const eGroup = (topic, ask, groups) => { const t=fGroup(topic, ask, groups, 3); t.lang='en';
+  t.groups.forEach((g,i)=>{ if(groups[i].vi) g.say={lang:'vi', text:g.name}; }); return t; };
 const E_PICS3 = [...ANIMALS, ...FRUITS].map(x=>[x[0], x[3]]);
 const ENG_TASKS = {
   mn: [
@@ -158,7 +160,7 @@ const ENG_TASKS = {
          [{name:'many', words:['apples','books','students','eggs','chairs','pencils']},{name:'much', words:['milk','water','rice','money','sugar','bread']}]) ],
   5: [ () => { const t=fMatch(T('Past simple|Past simple'), tr('Bé nối mỗi động từ với dạng quá khứ của nó nhé!','Match each verb with its past form!'), VERBS.filter(v=>v[0]!==v[3]).map(v=>[v[0], v[3]]), 4); t.lang='en'; return t; },
        () => eGroup(T('Regular / irregular|Regular / irregular'), tr('Bé kéo mỗi động từ vào giỏ có quy tắc hoặc bất quy tắc nhé!','Sort the verbs: regular or irregular?'),
-         [{name:tr('Có quy tắc','Regular'), words:VERBS.filter(REGULAR).map(v=>v[0])},{name:tr('Bất quy tắc','Irregular'), words:VERBS.filter(v=>!REGULAR(v)).map(v=>v[0])}]),
+         [{name:tr('Có quy tắc','Regular'), vi:LANG==='vi', words:VERBS.filter(REGULAR).map(v=>v[0])},{name:tr('Bất quy tắc','Irregular'), vi:LANG==='vi', words:VERBS.filter(v=>!REGULAR(v)).map(v=>v[0])}]),
        () => { const v=pick(VERBS), third=Math.random()<0.5, s=pick(third?S3:SP), items=[s, third?v[1]:v[0], 'every', 'day.'];
          return {fmt:'order', lang:'en', topic:T('Present simple|Present simple'), key:'sent:'+items.join(' '), items, rightSay:en(items.join(' ')),
            ask:tr('Bé chạm các từ theo đúng thứ tự để thành câu nhé!','Tap the words in order to make a sentence!')}; } ]

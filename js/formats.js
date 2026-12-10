@@ -169,7 +169,7 @@ FORMATS.find.valid = t => {
 FORMATS.group = function(box, t, api){
   const bins=el('div','fbins'), tray=el('div','ftray');
   const B=t.groups.map((g,i)=>{ const b=el('div','fbin',`<div class="fbin-h"><span class="fbin-ic">${g.ic||''}</span> ${g.name}</div><div class="fgot"></div>`); b.__g=i;
-    b.onclick=()=>fsay(api, g.name); bins.appendChild(b); return b; });
+    b.onclick=()=>fsay(api, g.say || g.name); bins.appendChild(b); return b; });
   let left=t.items.length;
   shuffle(t.items.slice()).forEach(x=>{
     const it=ftile(x.e, x.e, 'ftile'+(/^\p{Extended_Pictographic}/u.test(x.e)?' emo':''));
