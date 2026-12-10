@@ -720,3 +720,12 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .goldwrap{position:fixed;z-index:80}
 .chest.gold{filter:drop-shadow(0 0 18px #ffd54f)}
 .btn.gold{background:linear-gradient(135deg,#ffe082,#ffb300);color:#4a3500}
+/* sổ sticker theo bộ */
+.stkset{align-self:stretch;width:100%;box-sizing:border-box;margin:10px 0 14px;padding:8px 10px 10px;border-radius:18px;background:#fff8}
+.stkset.done{background:linear-gradient(135deg,#fff6d6,#ffe9a8)}
+.stksethead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:clamp(16px,2.2vw,22px);margin:2px 4px 8px;cursor:pointer}
+.stkprog{font-size:.85em;background:#fff;border-radius:999px;padding:1px 12px}
+.stk.locked{filter:grayscale(1) brightness(.2);opacity:.18}
+.stkbadges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 4px}
+.stkbadge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#ffe082,#ffb300);color:#4a3500;font-weight:800;box-shadow:0 3px 0 #e09b00;cursor:pointer}
+.stkbadge span{font-size:1.5em}

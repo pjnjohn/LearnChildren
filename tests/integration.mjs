@@ -742,6 +742,41 @@ test('quest: nhiệm vụ hôm nay xong khi hết lượt, rương vàng = stick
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('stickers-sets: sticker theo bộ, bé cũ giữ đủ, ưu tiên bộ đang dở, đủ bộ có huy hiệu và nền trang mới', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('stickerSeen','10'); localStorage.setItem('chest', JSON.stringify({fill:0,day:'x',today:0}));` }); pageErrors = [];
+  // các bộ phủ đúng toàn bộ sticker, không trùng
+  const p = await ev(`(()=>{ const flat=STK_SETS.flatMap(s=>s.items); return {n:flat.length, uniq:new Set(flat).size, all:REWARD_STK.length, miss:REWARD_STK.filter(x=>!flat.includes(x)), sets:STK_SETS.length, small:STK_SETS.filter(s=>s.items.length<6).map(s=>s.id)}; })()`);
+  eq(p.n, p.all, 'Mỗi sticker thuộc đúng 1 bộ'); eq(p.uniq, p.n, 'Không trùng sticker giữa các bộ'); eq(p.miss.length, 0, 'Thiếu: ' + p.miss.join(''));
+  assert(p.sets >= 8, 'Có ít nhất 8 bộ'); eq(p.small.length, 0, 'Bộ quá ít sticker: ' + p.small);
+  // bé cũ: 10 sticker theo thứ tự cũ vẫn còn đủ
+  const o = await ev(`({n:stickerCount(), same:Stk.owned().join('')===REWARD_STK.slice(0,10).join('')})`);
+  eq(o.n, 10, 'Bé cũ giữ đủ 10 sticker'); assert(o.same, 'Đúng các sticker bé đã có');
+  // sticker mới: lấy ở bộ đang có nhiều nhất mà chưa đủ; đủ bộ thì báo
+  const n = await ev(`(()=>{ const best=STK_SETS.map(s=>({s, h:s.items.filter(x=>Stk.owned().includes(x)).length})).filter(x=>x.h<x.s.items.length).sort((a,b)=>b.h-a.h)[0].s;
+    const got=[]; let done=null; for(let i=0;i<best.items.length && !done;i++){ const r=Stk.next(); got.push(r.sticker); done=r.completedSet; }
+    return {inSet:got.every(x=>best.items.includes(x)), done:done&&done.id, id:best.id, count:stickerCount(), seen:+store.get('stickerSeen',0), owned:Stk.owned().length}; })()`);
+  assert(n.inSet, 'Sticker mới phải thuộc bộ đang dở'); eq(n.done, n.id, 'Đủ bộ thì báo bộ vừa hoàn thành');
+  eq(n.count, n.owned, 'stickerCount đúng số đã có'); eq(n.seen, n.owned, 'stickerSeen theo kịp (tương thích bản cũ)');
+  // rương báo đủ bộ
+  const c = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const s=STK_SETS.find(s=>s.items.some(x=>!Stk.owned().includes(x)) && s.items.filter(x=>!Stk.owned().includes(x)).length===1)
+      || (()=>{ const t=STK_SETS.find(s=>s.items.some(x=>!Stk.owned().includes(x))); store.set('stkOwned', [...new Set([...Stk.owned(), ...t.items.slice(0,-1)])]); return t; })();
+    store.set('chest',{fill:2, day:todayKey(), today:0}); openGame('count'); await w(300);
+    Reward.showChest($('#stage'),{again(){},home(){}}); document.querySelector('#stage .chestwrap .chest').click(); await w(400);
+    return {msg:document.querySelector('#stage .chestmsg').textContent, name:tr(s.vi,s.en), badge:!!document.querySelector('#stage .chestwrap .stkbadge')}; })()`);
+  assert(c.msg.includes(c.name), `Rương phải báo đủ bộ "${c.name}": ${c.msg}`); assert(c.badge, 'Rương hiện huy hiệu bộ vừa đủ');
+  // sổ: chia theo bộ, có tiến độ, ô chưa có in bóng mờ, huy hiệu bộ đã đủ, có thêm nền trang
+  const b = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(200); openStickerBook(); await w(300);
+    const done=STK_SETS.filter(s=>s.items.every(x=>Stk.owned().includes(x))).length;
+    const r={sets:document.querySelectorAll('.stkbook .stkset').length, prog:[...document.querySelectorAll('.stkbook .stkset .stkprog')].map(x=>x.textContent),
+      locked:document.querySelectorAll('.stkbook .stk.locked').length, lockedEmoji:[...document.querySelectorAll('.stkbook .stk.locked')].every(x=>REWARD_STK.includes(x.textContent)),
+      badges:document.querySelectorAll('.stkbook .stkbadge').length, done, bgs:Stk.backgrounds().length, base:STICKER_BG.length, have:stickerCount()};
+    document.querySelector('.stkpop').remove(); return r; })()`);
+  eq(b.sets, p.sets, 'Sổ chia đủ các bộ'); assert(b.prog.every(t => /^\d+\/\d+$/.test(t)), 'Mỗi bộ có tiến độ n/m: ' + b.prog);
+  eq(b.locked, p.all - b.have, 'Ô chưa có in bóng mờ'); assert(b.lockedEmoji, 'Ô chưa có hiện hình bóng của sticker (không phải ❔)');
+  eq(b.badges, b.done, 'Mỗi bộ đã đủ có 1 huy hiệu'); eq(b.bgs, b.base + b.done, 'Mỗi bộ đã đủ mở thêm 1 nền trang');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
@@ -846,14 +881,14 @@ test('ui: nút đáp án học theo lớp đủ to trên iPad, vẫn vừa màn 
 test('stickers: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ, mỗi bé riêng', async () => {
   await viewport('ipad'); await boot();
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={n:REWARD_STK.length, uniq:new Set(REWARD_STK).size};
-    store.set('stickerSeen',0); store.set('chest',{fill:0,day:todayKey(),today:0});
+    store.set('stickerSeen',0); store.set('stkOwned',[]); store.set('chest',{fill:0,day:todayKey(),today:0});
     out.first=[Reward.grant(),Reward.grant(),Reward.grant()].map(g=>g.sticker); out.seen1=store.get('stickerSeen',0);
     let g; for(let i=0;i<9;i++) g=Reward.grant();
     out.seen3=store.get('stickerSeen',0); out.capped=g.capped; out.fillCapped=Reward.state().fill; out.toNextCapped=Reward.roundsToNext();
     store.set('chest',Object.assign(Reward.state(),{day:'2000-01-01'})); g=Reward.grant(); out.nextDay=g.sticker; out.seen4=store.get('stickerSeen',0);
-    store.set('stickerSeen',REWARD_STK.length); store.set('chest',{fill:0,day:todayKey(),today:0});
+    store.set('stkOwned',REWARD_STK.slice()); store.set('chest',{fill:0,day:todayKey(),today:0});
     const fs=[Reward.grant(),Reward.grant(),Reward.grant()]; out.fullSticker=fs.map(x=>x.sticker); out.full=fs[2].full;
-    localStorage.removeItem('chest'); store.set('stickerSeen',0); stars=40; Reward.migrate(); out.migrated=store.get('stickerSeen',0);
+    localStorage.removeItem('chest'); localStorage.removeItem('stkOwned'); store.set('stickerSeen',0); stars=40; Reward.migrate(); out.migrated=store.get('stickerSeen',0);
     store.set('chest',{fill:1,day:todayKey(),today:0}); KID='p9'; store.set('chest',{fill:0,day:todayKey(),today:0}); Reward.grant(); KID='p0'; out.kidFill=Reward.state().fill;
     for(let i=0;i<10;i++) addStar(); await w(1600); out.pop=!!document.querySelector('.newstk');
     return out; })()`);

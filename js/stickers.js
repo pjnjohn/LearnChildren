@@ -20,7 +20,43 @@ const REWARD_STK = [
 const STICKER_BG = ['linear-gradient(#bfe6ff,#e8f7ff 60%,#a5dc86 60%)','linear-gradient(#1f2a5a,#4a4fa0)','linear-gradient(#ffe0ef,#fff5fa)','linear-gradient(#8fd3ff,#4fb3e8 55%,#f3d9a0 55%)'];
 /* số sao cần để có đủ n sticker */
 const starsForStickers = n => { let t=0; for(let i=0;i<n;i++) t+=stickerCost(i); return t; };
-function stickerCount(){ return Math.min(REWARD_STK.length, +store.get('stickerSeen',0)||0); }
+/* bộ sưu tập: mỗi sticker thuộc đúng 1 bộ; đủ bộ thì có huy hiệu và mở thêm 1 nền trang dán */
+const STK_SETS = [
+  {id:'pets',     ic:'🐾', vi:'Bạn nhỏ trong nhà', en:'Pet pals',  bg:'linear-gradient(#ffe9c7,#fff8ec 62%,#e8c79a 62%)', items:['🐱','🐶','🐰','🐻','🐼','🦄','🐨','🐿️']},
+  {id:'garden',   ic:'🌼', vi:'Khu vườn',          en:'Garden',    bg:'linear-gradient(#c9f0ff,#eafaff 55%,#8bd46b 55%)', items:['🦋','🐞','🐝','🐌','🦔','🌸','🌻','🌷','🌺','🌼','🍀','🍄','🍁']},
+  {id:'sea',      ic:'🌊', vi:'Đại dương',         en:'Ocean',     bg:'linear-gradient(#6fd0ff,#1e88c8 70%,#f2d59b 70%)', items:['🐠','🐬','🐙','🦀','🐳','🦈','🐢','🐧','🌊']},
+  {id:'jungle',   ic:'🦁', vi:'Rừng xanh',         en:'Jungle',    bg:'linear-gradient(#bdf0b0,#6cc46a 60%,#7a5a3a 60%)', items:['🦁','🐯','🐸','🐵','🦒','🦓','🐘','🦛','🦘','🦕','🌵','🌴']},
+  {id:'sky',      ic:'🌈', vi:'Bầu trời',          en:'Sky',       bg:'linear-gradient(#ffd3e8,#c7d8ff 50%,#8fb0ff)',     items:['🦉','🦩','🦜','🦚','🐲','🌈','⭐','🌙','☀️','⛅','❄️','🌟','☄️','🔥']},
+  {id:'sweets',   ic:'🧁', vi:'Tiệm bánh',         en:'Sweet shop',bg:'linear-gradient(#ffe0f0,#fff3f9 65%,#f7b8d2 65%)', items:['🍭','🍦','🧁','🍩','🍪','🎂','🧃','🍕']},
+  {id:'fruit',    ic:'🍓', vi:'Trái cây',          en:'Fruits',    bg:'linear-gradient(#fff6c2,#fffbe3 60%,#c9e58a 60%)', items:['🍓','🍉','🍌','🍒','🍇','🍍','🥝','🍑','🥕','🌽']},
+  {id:'vehicles', ic:'🚀', vi:'Xe cộ',             en:'Vehicles',  bg:'linear-gradient(#cfe8ff,#eef6ff 60%,#9aa3ad 60%)', items:['🚗','🚀','✈️','🚂','⛵','🚁','🚲','🛴','🚒','🚜','🛸']},
+  {id:'party',    ic:'🎈', vi:'Lễ hội',            en:'Party',     bg:'linear-gradient(#fff1c9,#ffe0ef 60%,#d7c4ff)',     items:['🎈','🎁','🧸','🎠','⚽','🎨','🎵','🪁','🎺','🥁','🎪']},
+  {id:'castle',   ic:'👑', vi:'Lâu đài',           en:'Castle',    bg:'linear-gradient(#e9d7ff,#fbf4ff 62%,#c9b0f0 62%)', items:['👑','💎','🏰','🎀','💖','🪄','🔮','🏆']}
+];
+const Stk = {
+  /* sticker bé đã có; lần đầu chuyển từ cách đếm cũ (stickerSeen = n sticker đầu danh sách) */
+  owned(){
+    let o=store.get('stkOwned', null);
+    if(!Array.isArray(o)){ o=REWARD_STK.slice(0, Math.min(REWARD_STK.length, +store.get('stickerSeen',0)||0)); store.set('stkOwned', o); }
+    return o.filter(x=>REWARD_STK.includes(x));
+  },
+  setOf(x){ return STK_SETS.find(s=>s.items.includes(x)); },
+  isDone(s){ const o=this.owned(); return s.items.every(x=>o.includes(x)); },
+  /* sticker tiếp theo: bộ đang dở có nhiều sticker nhất (hoà thì theo thứ tự bộ) */
+  next(){
+    const o=this.owned();
+    let best=null, bh=-1;
+    for(const s of STK_SETS){ const h=s.items.filter(x=>o.includes(x)).length; if(h<s.items.length && h>bh){ best=s; bh=h; } }
+    if(!best) return {sticker:null, completedSet:null, full:true};
+    const sticker=best.items.find(x=>!o.includes(x)); o.push(sticker);
+    store.set('stkOwned', o); store.set('stickerSeen', o.length);
+    return {sticker, completedSet: this.isDone(best) ? best : null, full: o.length>=REWARD_STK.length};
+  },
+  backgrounds(){ return [...STICKER_BG, ...STK_SETS.filter(s=>this.isDone(s)).map(s=>s.bg)]; }
+};
+function stickerCount(){ return Stk.owned().length; }
+/* huy hiệu bộ vừa đủ (dùng trong rương) */
+function setBadge(s){ return el('div','stkbadge',`<span>${s.ic}</span><b>${tr(s.vi,s.en)}</b>`); }
 
 function openStickerBook(){
   const p=el('div','pop stkpop'), c=el('div','card stkbook');
@@ -34,17 +70,25 @@ function openStickerBook(){
   function grid(){
     body.innerHTML='';
     if(have<REWARD_STK.length) body.appendChild(el('div','stkhint',tr(`Còn ${next} lượt nữa là có sticker mới!`, `${next} more rounds for a new sticker!`)));
-    const g=el('div','stkgrid');
-    REWARD_STK.forEach((s,i)=>{ const b=el('button','stk'+(i<have?'':' locked'), i<have?s:'❔');
-      if(i<have) b.onclick=()=>{ sfx.tap(); animateOnce(b,'pulse1'); };
-      g.appendChild(b); });
-    body.appendChild(g);
+    const own=Stk.owned(), badges=el('div','stkbadges');
+    STK_SETS.filter(s=>Stk.isDone(s)).forEach(s=>{ const b=setBadge(s); b.onclick=()=>say(tr(`Bé đã sưu tập đủ bộ ${s.vi}!`, `You completed the ${s.en} set!`)); badges.appendChild(b); });
+    if(badges.children.length) body.appendChild(badges);
+    STK_SETS.forEach(set=>{
+      const n=set.items.filter(x=>own.includes(x)).length, sec=el('div','stkset'+(n===set.items.length?' done':''));
+      const h=el('div','stksethead',`<span>${set.ic} ${tr(set.vi,set.en)}</span><span class="stkprog">${n}/${set.items.length}</span>`);
+      h.onclick=()=>say(tr(`Bộ ${set.vi}: bé có ${n} trên ${set.items.length} sticker`, `${set.en}: ${n} of ${set.items.length} stickers`));
+      const g=el('div','stkgrid');
+      set.items.forEach(s=>{ const has=own.includes(s), b=el('button','stk'+(has?'':' locked'), s);   // chưa có: in bóng mờ để bé biết còn gì
+        b.onclick=()=>{ sfx.tap(); if(has) animateOnce(b,'pulse1'); };
+        g.appendChild(b); });
+      sec.append(h,g); body.appendChild(sec);
+    });
   }
   function page(){
     body.innerHTML='';
     const st=store.get('stickerPage',{bg:0,items:[]});
     const sc=el('div','stkscene'), tray=el('div','stktray'), tools=el('div','stktools');
-    sc.style.background=STICKER_BG[st.bg]||STICKER_BG[0];
+    const BGS=Stk.backgrounds(); sc.style.background=BGS[st.bg]||BGS[0];
     const save=()=>store.set('stickerPage',st);
     function place(it){
       const s=el('span','stkp',it.e); s.style.left=it.x+'%'; s.style.top=it.y+'%';
@@ -58,12 +102,12 @@ function openStickerBook(){
       sc.appendChild(s);
     }
     st.items.forEach(place);
-    REWARD_STK.slice(0,have).forEach(e=>{ const b=el('button','stk',e);
+    Stk.owned().forEach(e=>{ const b=el('button','stk',e);
       b.onclick=()=>{ if(st.items.length>=60) return; const it={e,x:20+Math.random()*60,y:20+Math.random()*60}; st.items.push(it); place(it); save(); sfx.pop ? sfx.pop() : sfx.tap(); };
       tray.appendChild(b); });
     if(!have) tray.appendChild(el('div','stkhint',tr('Bé chơi để nhận sticker nhé!','Play games to earn stickers!')));
     const bBg=el('button','pbtn','🖼️'), bUndo=el('button','pbtn','↩️'), bClr=el('button','pbtn','🗑️');
-    bBg.onclick=()=>{ st.bg=(st.bg+1)%STICKER_BG.length; sc.style.background=STICKER_BG[st.bg]; save(); sfx.tap(); };
+    bBg.onclick=()=>{ st.bg=(st.bg+1)%BGS.length; sc.style.background=BGS[st.bg]; save(); sfx.tap(); };   // đủ bộ nào thì có thêm nền của bộ đó
     bUndo.onclick=()=>{ if(!st.items.length) return; st.items.pop(); sc.lastElementChild && sc.lastElementChild.remove(); save(); sfx.whoosh(); };
     bClr.onclick=()=>{ if(!st.items.length || !confirm(tr('Gỡ hết sticker trên trang?','Remove all stickers?'))) return; st.items=[]; sc.innerHTML=''; save(); };
     tools.append(bBg,bUndo,bClr);

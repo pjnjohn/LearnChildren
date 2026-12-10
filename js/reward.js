@@ -14,17 +14,15 @@ const Reward = {
     return s;
   },
   grant(){
-    const s = this.state(); let seen = +store.get('stickerSeen', 0) || 0;
+    const s = this.state();
     s.fill = Math.min(this.NEED, s.fill + 1);
-    const full = seen >= REWARD_STK.length;
-    let sticker = null;
+    let full = stickerCount() >= REWARD_STK.length, sticker = null, completedSet = null;
     if(s.fill === this.NEED && s.today < this.DAILY && !full){
-      seen++; s.today++; s.fill = 0; sticker = REWARD_STK[seen-1];
-      store.set('stickerSeen', seen);
+      const r = Stk.next(); s.today++; s.fill = 0; sticker = r.sticker; completedSet = r.completedSet; full = r.full;
     }
     store.set('chest', s);
     if(typeof Quest!=='undefined') Quest.mark(currentGame);   // xong lượt = xong việc của nhiệm vụ hôm nay
-    return {sticker, fill:s.fill, capped: s.fill === this.NEED && s.today >= this.DAILY, full: seen >= REWARD_STK.length};
+    return {sticker, completedSet, fill:s.fill, capped: s.fill === this.NEED && s.today >= this.DAILY, full};
   },
   roundsToNext(){ const s = this.state(); return Math.max(1, this.NEED - s.fill); },
   /* lần đầu dùng rương: giữ số sticker bé đã có theo cách tính cũ (theo sao) */
@@ -58,6 +56,8 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
       chest.innerHTML = `<span class="stk-new">${g.sticker}</span>`;
       msg.textContent = tr('Sticker mới!','New sticker!'); drawMeter(0);
       talk = tr('Bé được một sticker mới!','You got a new sticker!');
+      if(g.completedSet){ const cs=g.completedSet; msg.textContent = tr(`Đủ bộ ${cs.vi}!`, `${cs.en} set complete!`); box.insertBefore(setBadge(cs), meter);
+        talk = tr(`Bé sưu tập đủ bộ ${cs.vi} rồi! Có nền trang mới nữa!`, `You completed the ${cs.en} set! New page background!`); }
       const book = el('button','btn',tr('📒 Xem sổ','📒 Open book'));
       book.onclick = () => { sfx.tap(); openStickerBook(); }; btns.appendChild(book);
     } else {

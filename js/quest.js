@@ -57,10 +57,8 @@ const Quest = {
 Reward.grantGold = function(){
   if(!Quest.goldReady()) return null;
   const q=Quest.today(); q.gold=true; store.set('quest', q);
-  let seen=+store.get('stickerSeen', 0) || 0;
-  if(seen>=REWARD_STK.length) return {sticker:null, full:true};
-  seen++; store.set('stickerSeen', seen);
-  return {sticker: REWARD_STK[seen-1], full: seen>=REWARD_STK.length};
+  if(stickerCount()>=REWARD_STK.length) return {sticker:null, completedSet:null, full:true};
+  return Stk.next();
 };
 Reward.showGold = function(){
   const old=document.querySelector('.goldwrap'); if(old) old.remove();
@@ -75,6 +73,7 @@ Reward.showGold = function(){
     burstAt(chest, 30); confetti(); Mascot.cheer(); sfx.sparkle && sfx.sparkle();
     let talk;
     if(g && g.sticker){ chest.innerHTML=`<span class="stk-new">${g.sticker}</span>`; talk=tr('Bé được sticker vàng!','You got a golden sticker!');
+      if(g.completedSet){ const cs=g.completedSet; box.insertBefore(setBadge(cs), btns); talk=tr(`Bé sưu tập đủ bộ ${cs.vi} rồi!`, `You completed the ${cs.en} set!`); }
       const book=el('button','btn',tr('📒 Xem sổ','📒 Open book')); book.onclick=()=>{ sfx.tap(); wrap.remove(); openStickerBook(); }; btns.appendChild(book); }
     else { chest.textContent='🎉'; talk=tr('Bé giỏi quá!','Well done!'); }
     msg.textContent=talk; say(talk);
