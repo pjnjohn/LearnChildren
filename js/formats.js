@@ -16,7 +16,8 @@ function validTask(t){
   return FORMATS[t.fmt].valid ? FORMATS[t.fmt].valid(t) : null;
 }
 const fwait = ms => new Promise(r => setTimeout(r, ms));
-const fplain = h => String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const fplain = h => String(h).replace(/<[^>]+>/g,' ').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu,'').replace(/\s+/g,' ').trim();
+const fsay = (api, x) => { if(x && (typeof x!=='string' || fplain(x))) api.say(typeof x==='string' ? fplain(x) : x); };
 function ftile(v, html, cls='ftile'){ const b=el('button', cls, html==null ? String(v) : html); b.__v=v; return b; }
 const frect = (n, x, y) => { const r=n.getBoundingClientRect(); return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom; };
 const fshake = n => { n.classList.remove('fbad'); void n.offsetWidth; n.classList.add('fbad'); setTimeout(()=>n.classList.remove('fbad'), 500); };
@@ -57,7 +58,7 @@ FORMATS.drag = function(box, t, api){
   slots.forEach(s=>s.__i=+s.dataset.i);
   shuffle(t.tiles.slice()).forEach(v=>{
     const b=ftile(v);
-    b.onclick=()=>api.say(fplain(v));
+    b.onclick=()=>fsay(api, v);
     fdraggable(b, ()=>slots.filter(s=>!s.classList.contains('on')), s=>{
       if(String(t.answer[s.__i])===String(v)){
         s.textContent=v; s.classList.add('on'); b.remove(); sfx.pop();
@@ -122,7 +123,7 @@ FORMATS.order = function(box, t, api){
     const b=ftile(v);
     b.onclick=()=>{
       if(b.__placed) return;
-      if(t.speak!==false) api.say(fplain(v));
+      if(t.speak!==false) fsay(api, v);
       if(String(v)===String(t.items[next])){
         b.__placed=true; const s=slots[next++]; s.innerHTML=v; s.classList.add('on'); b.classList.add('gone'); sfx.pop();
         if(next===t.items.length) api.solve();
@@ -168,11 +169,11 @@ FORMATS.find.valid = t => {
 FORMATS.group = function(box, t, api){
   const bins=el('div','fbins'), tray=el('div','ftray');
   const B=t.groups.map((g,i)=>{ const b=el('div','fbin',`<div class="fbin-h"><span class="fbin-ic">${g.ic||''}</span> ${g.name}</div><div class="fgot"></div>`); b.__g=i;
-    b.onclick=()=>api.say(fplain(g.name)); bins.appendChild(b); return b; });
+    b.onclick=()=>fsay(api, g.name); bins.appendChild(b); return b; });
   let left=t.items.length;
   shuffle(t.items.slice()).forEach(x=>{
     const it=ftile(x.e, x.e, 'ftile'+(/^\p{Extended_Pictographic}/u.test(x.e)?' emo':''));
-    it.onclick=()=>{ if(x.say) api.say(x.say); else api.say(fplain(x.e)); };
+    it.onclick=()=>fsay(api, x.say || x.e);
     fdraggable(it, ()=>B, b=>{
       if(b.__g===x.g){ it.locked=true; it.classList.add('in'); b.querySelector('.fgot').appendChild(it); sfx.pop(); if(--left===0) api.solve(); }
       else { fshake(b); api.miss(); }

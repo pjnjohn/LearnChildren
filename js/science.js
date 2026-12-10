@@ -155,8 +155,56 @@ Object.assign(SCI, {
   11:[waveQ, periodQ, ohmQ, phQ, ORG, alkaneQ, ECO],
   12:[boyleQ, nuclQ, METAL, ORG, dnaQ, mrnaQ, lengthQ, hwQ]
 });
+/* =========================================================
+   KIỂU CÂU MỚI CHO KHOA HỌC mn–5 (js/formats.js)
+   ========================================================= */
+const sGroup = (topic, ask, groups, per=3) => fGroup(T(topic), T(ask), groups.map(g=>({name:T(g[0]), ic:g[2]||'', words:g[1].map(T)})), per);
+const sOrder = (topic, ask, items) => ({fmt:'order', topic:T(topic), key:'order:'+topic, items:items.map(T), ask:T(ask)});
+const sMatch = (topic, ask, pairs, n=4) => fMatch(T(topic), T(ask), pairs.map(p=>p.map(T)), n);
+const SCI_TASKS = {
+  mn: [
+    () => sGroup('Sống ở đâu?|Where do they live?', 'Bé kéo con vật sống dưới nước vào giỏ nước, con vật sống trên cạn vào giỏ trên cạn nhé!|Drag water animals to Water and land animals to Land!',
+      [['Dưới nước|Water', WATER_A, '🌊'], ['Trên cạn|Land', LAND_A, '🌳']]),
+    () => { const k=randInt(2,3), ok=shuffle(FLY_A.slice()).slice(0,k), no=shuffle([...LAND_A, ...WATER_A]).slice(0,6-k);
+      return {fmt:'find', move:'fly', topic:T('Con vật biết bay|Animals that fly'), key:'find:fly:'+ok.slice().sort().join(''),
+        scene:[...ok.map(e=>({e, ok:true})), ...no.map(e=>({e, ok:false}))],
+        ask:T('Bé chạm vào tất cả các con vật biết bay nhé!|Tap all the animals that can fly!')}; }
+  ],
+  1: [
+    () => sGroup('Ăn cỏ hay ăn thịt?|Plant or meat eaters?', 'Bé kéo con vật ăn cỏ và con vật ăn thịt vào đúng giỏ nhé!|Sort the plant eaters and the meat eaters!',
+      [['Ăn cỏ|Plant eaters', HERB, '🌿'], ['Ăn thịt|Meat eaters', CARN, '🍖']]),
+    () => { const t=sMatch('Các giác quan|The senses', 'Bé nối mỗi bộ phận với việc nó giúp em làm nhé!|Match each body part with what it does!',
+        [['👁️','Nhìn|See'],['👂','Nghe|Hear'],['👃','Ngửi|Smell'],['👅','Nếm|Taste'],['✋','Sờ|Touch']]);
+      const nm={'👁️':'Mắt|Eyes','👂':'Tai|Ears','👃':'Mũi|Nose','👅':'Lưỡi|Tongue','✋':'Tay|Hand'}; t.names={}; t.pairs.forEach(([a,b])=>{ t.names[a]=T(nm[a]); t.names[b]=b; }); return t; }
+  ],
+  2: [
+    () => sGroup('Đẻ trứng hay đẻ con?|Eggs or babies?', 'Bé kéo con vật đẻ trứng và con vật đẻ con vào đúng giỏ nhé!|Sort the animals that lay eggs and the ones that have babies!',
+      [['Đẻ trứng|Lay eggs', EGG, '🥚'], ['Đẻ con|Have babies', LIVE, '🍼']]),
+    () => sOrder('Cây lớn lên|How a plant grows', 'Bé chạm theo thứ tự cây lớn lên nhé: từ hạt tới cây lớn.|Tap in order how a plant grows: from seed to big tree.',
+      ['🌰 Hạt|🌰 Seed', '🌱 Nảy mầm|🌱 Sprout', '🌿 Cây con|🌿 Young plant', '🌳 Cây lớn|🌳 Big tree'])
+  ],
+  3: [
+    () => sMatch('Cơ quan trong cơ thể|Organs', 'Bé nối mỗi cơ quan với việc nó làm nhé!|Match each organ with its job!',
+      [['🫁 Phổi|🫁 Lungs','Thở|Breathing'],['🫀 Tim|🫀 Heart','Bơm máu|Pumping blood'],['🧠 Não|🧠 Brain','Điều khiển cơ thể|Controlling the body'],
+       ['Dạ dày|Stomach','Tiêu hoá thức ăn|Digesting food'],['Thận|Kidneys','Lọc máu, tạo nước tiểu|Cleaning the blood']]),
+    () => sOrder('Một ngày của em|My day', 'Bé chạm theo thứ tự trong một ngày nhé: sáng, trưa, chiều, tối.|Tap the parts of the day in order.',
+      ['🌅 Sáng|🌅 Morning', '☀️ Trưa|☀️ Noon', '🌇 Chiều|🌇 Afternoon', '🌙 Tối|🌙 Night'])
+  ],
+  4: [
+    () => { const gs=shuffle([['Chất bột đường|Carbohydrates',['🍚','🍞','🥔','🍝','🌽']],['Chất đạm|Protein',['🥩','🐟','🥚','🍗','🦐']],['Chất béo|Fats',['🧈','🥜','🥑']],['Vitamin, khoáng chất|Vitamins & minerals',['🥦','🍊','🥕','🍎','🥬']]]).slice(0,3);
+      return sGroup('Nhóm chất dinh dưỡng|Food groups', 'Bé kéo mỗi thức ăn vào đúng nhóm chất nhé!|Drag each food into its food group!', gs, 2); },
+    () => sOrder('Chuyển thể của nước|States of water', 'Bé chạm theo thứ tự khi đun nóng: nước đá, nước, hơi nước.|Tap in order as it heats up: ice, water, steam.',
+      ['🧊 Nước đá|🧊 Ice', '💧 Nước|💧 Water', '♨️ Hơi nước|♨️ Steam'])
+  ],
+  5: [
+    () => sGroup('Vật dẫn điện|Conductors', 'Bé kéo vật liệu dẫn điện và không dẫn điện vào đúng giỏ nhé!|Sort the materials: conductor or not?',
+      [['Dẫn điện|Conductors', ['Đồng|Copper','Nhôm|Aluminium','Sắt|Iron'], '⚡'], ['Không dẫn điện|Insulators', ['Nhựa|Plastic','Gỗ khô|Dry wood','Cao su|Rubber','Thuỷ tinh|Glass'], '🚫']]),
+    () => sOrder('Vòng đời của bướm|Butterfly life cycle', 'Bé chạm theo thứ tự vòng đời của bướm nhé!|Tap the butterfly life cycle in order!',
+      ['🥚 Trứng|🥚 Egg', '🐛 Sâu|🐛 Caterpillar', 'Nhộng|Pupa', '🦋 Bướm|🦋 Butterfly'])
+  ]
+};
 function startScience(stage){
-  gradeGame(stage, {bank:SCI, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:SCI, tasks:SCI_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => (g==='mn'||g<=2) ? plain(q.q) : '',
     sayRight: (q,g) => (g==='mn'||g<=2) && !isEmo(q.a) ? [q.a] : ''});
 }

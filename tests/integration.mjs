@@ -560,6 +560,13 @@ test('formats-english: Tiếng Anh mn–5 mỗi lớp ≥2 kiểu câu mới, ch
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('formats-science: Khoa học mn–5 mỗi lớp ≥2 kiểu câu mới, chạm hình không đọc tên emoji', async () => {
+  await subjectFormats('science', 'SCI_TASKS', ['mn', 1, 2, 3, 4, 5]);
+  await ev(FX); const r = await ev(`(async()=>{ const out=[]; for(const g of ['mn',2,4]){ for(const gen of SCI_TASKS[g]){ const t=gen(0); if(t.fmt!=='group'&&t.fmt!=='order') continue;
+      const {box,api}=__fx(t); const said=[]; api.say=x=>{ said.push(x); return Promise.resolve(); }; box.querySelector('.ftray .ftile').click(); out.push(...said.map(x=>typeof x==='string'?x:x.text)); } } return out; })()`);
+  assert(!r.some(x => /\p{Extended_Pictographic}/u.test(x)), 'Không được đọc emoji: ' + r.join(' | '));
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
