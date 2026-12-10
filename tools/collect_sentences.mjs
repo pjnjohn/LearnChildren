@@ -4,6 +4,7 @@
    Chạy:  node tools/collect_sentences.mjs
    Kết quả: tools/sentences.json (gộp với lần trước, không mất câu cũ)
    Sau đó: python tools/make_voice.py tools/sentences.json hoaimy   (rồi namminh)
+           python tools/make_voice.py tools/fragments.json hoaimy   (mảnh để ghép câu có số; rồi namminh)
    Cách làm: mở app trong Chrome không giao diện, bấm qua mọi trò / cấp độ,
    ghi lại mọi câu app định đọc; cộng thêm các câu viết sẵn trong code (tr('…'), say('…')).
    Cần Node 22+ và Chrome (hoặc đặt biến CHROME=...).
@@ -14,6 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildFragments } from './fragments.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTFILE = path.join(ROOT, 'tools', 'sentences.json');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -122,6 +124,10 @@ const old = fs.existsSync(OUTFILE) ? JSON.parse(fs.readFileSync(OUTFILE, 'utf8')
 const all = [...new Set([...old, ...res])];
 fs.writeFileSync(OUTFILE, JSON.stringify(all, null, 1));
 console.log(`Lần này gom được ${res.length} câu; tổng ${all.length} câu (mới ${all.length - old.length}) → tools/sentences.json`);
+// giọng ghép mảnh: câu có số ghép từ khung câu + số (xem tools/fragments.mjs)
+const fr = buildFragments(all);
+fs.writeFileSync(path.join(ROOT, 'tools', 'fragments.json'), JSON.stringify(fr.fragments, null, 1));
+console.log(`Mảnh giọng: ${fr.fragments.length} mảnh → tools/fragments.json. Thu nguyên câu ${fr.stats.filesWithout} file, thu theo mảnh ${fr.stats.filesWith} file.`);
 if (errs.length) console.log('Lỗi JS khi gom:', errs.length, errs.slice(0, 3));
 ws.close(); chrome.kill(); server.close();
 setTimeout(() => { try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) {} process.exit(0); }, 500);

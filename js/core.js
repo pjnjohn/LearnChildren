@@ -314,6 +314,9 @@ function playVoice(key){
    settings.voicePack: 'hoaimy' (nữ) | 'namminh' (nam) | 'off' (giọng của máy) */
 const normKey = t => t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const splitSent = t => (t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>normKey(s));
+/* giọng ghép mảnh: chỉ ghép khi câu không có ký hiệu (+ − × = % ☐… bị chuẩn hoá làm mất) và không có 2 số liền nhau.
+   Phải khớp fragSafe() trong tools/fragments.mjs */
+const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s,.\-–]+\p{N}/u.test(s);
 const PACKS = {hoaimy:'Nữ — HoaiMy', namminh:'Nam — NamMinh'};
 const Pack = {
   name:null, base:'', map:null, avail:{},
@@ -326,6 +329,18 @@ const Pack = {
   },
   on(){ return !!this.map; },
   file(s){ return this.map ? this.map[normKey(s)] : null; },
+  /* câu không có file nguyên câu: ghép từ các mảnh đã thu (cụm dài nhất trước). Phủ hết câu mới dùng, không thì null */
+  split(s){
+    if(!this.map || !fragSafe(s)) return null;
+    const w=normKey(s).split(' '), out=[]; let i=0;
+    while(i<w.length){
+      let j=Math.min(w.length, i+12), f=null;
+      for(; j>i; j--){ f=this.map[w.slice(i,j).join(' ')]; if(f) break; }
+      if(!f) return null;
+      out.push(f); i=j;
+    }
+    return out.length>1 ? out : null;
+  },
   files(){ return this.map ? [...new Set(Object.values(this.map))] : []; }
 };
 /* ---- TỰ TẢI GIỌNG KHI MỞ APP ----
@@ -377,6 +392,9 @@ async function speakText(t, lang, g){
     if(g!==speakGen) return;
     const f=Pack.file(s);
     if(f){ try{ await playClip(Pack.base+f); continue; }catch(e){} }
+    else { const fr=Pack.split(s);       // không có nguyên câu: ghép mảnh (vd "37" + "cộng" + "21" + "bằng mấy")
+      if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x); }catch(e){ ok=false; break; } }
+        if(ok) continue; } }
     await speakRaw(s, 'vi');
   }
 }
