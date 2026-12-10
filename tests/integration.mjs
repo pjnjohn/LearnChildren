@@ -592,6 +592,37 @@ test('voice: mở app tự tải file giọng còn thiếu, đủ rồi thì kh�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('memory: chọn số cặp (2–8), giữ đúng số đã chọn qua các bàn và lần mở sau, vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<12;k++){ const cs=[...document.querySelectorAll('#stage .mcard:not(.matched)')]; if(!cs.length) break;
+    const a=cs[0], b=cs.find(c=>c!==a && c.item===a.item); a.click(); await w(80); b.click(); await w(900); } })()`;
+  const cards = () => ev(`document.querySelectorAll('#stage .mcard').length`);
+  await ev(`store.set('memPairs', null); settings.level='mn'; openGame('memory')`); await sleep(1200);
+  const bar = await ev(`[...document.querySelectorAll('#stage .msz')].map(b=>({n:+b.dataset.n, on:b.classList.contains('on'), h:b.getBoundingClientRect().height}))`);
+  eq(bar.map(b => b.n).join(','), '2,3,4,6,8', 'Các mức số cặp'); eq(bar.find(b => b.on).n, 3, 'Mầm non mặc định 3 cặp');
+  assert(bar.every(b => b.h >= 48), 'Nút chọn số cặp phải đủ to để bé chạm');
+  eq(await cards(), 6, 'Mặc định 3 cặp = 6 thẻ');
+  await ev(`[...document.querySelectorAll('#stage .msz')].find(b=>b.dataset.n==='2').click()`); await sleep(1200);
+  eq(await cards(), 4, 'Chọn 2 cặp = 4 thẻ');
+  await sleep(1500); await ev(SOLVE); await sleep(1800);
+  assert(await hasChest(), 'Xong bàn phải có rương');
+  await ev(`document.querySelector('#stage .chestwrap .chest').click()`); await sleep(400);
+  await ev(`[...document.querySelectorAll('#stage .chestwrap .btn')].find(b=>/🔁/.test(b.textContent)).click()`); await sleep(1200);
+  eq(await cards(), 4, 'Bàn sau vẫn giữ 2 cặp, không tự tăng');
+  await ev(`goHome(); openGame('memory')`); await sleep(1200);
+  eq(await cards(), 4, 'Mở lại trò vẫn nhớ 2 cặp');
+  await ev(`store.set('memPairs', null); settings.level='1'; goHome(); openGame('memory')`); await sleep(1200);
+  eq(await cards(), 8, 'Lớp 1 trở lên mặc định 4 cặp');
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+    await viewport(vp); await ev(`store.set('memPairs', 8); goHome(); openGame('memory')`); await sleep(1400);
+    const f = await ev(`(()=>{ const rs=[...document.querySelectorAll('#stage .mcard')].map(c=>c.getBoundingClientRect()), b=document.querySelector('#stage .msize').getBoundingClientRect();
+      return {n:rs.length, minS:Math.min(...rs.map(r=>r.width)), out:rs.some(r=>r.bottom>innerHeight+1||r.right>innerWidth+1||r.top<b.bottom-1), bar:b.height>0 && b.bottom<=innerHeight}; })()`);
+    eq(f.n, 16, `8 cặp = 16 thẻ (${vp})`); assert(!f.out, `Thẻ tràn ra ngoài hoặc đè thanh chọn (${vp})`); assert(f.bar, `Thanh chọn phải hiện (${vp})`);
+    assert(f.minS >= 56, `Thẻ nhỏ quá trên ${vp}: ${f.minS}`);
+  }
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

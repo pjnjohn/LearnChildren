@@ -700,3 +700,10 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 @media (prefers-reduced-motion:reduce){ .fmove-swim,.fmove-fly,.fmove-float,.fmove-walk{animation:none} }
 .fbox .fball{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.4em;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 30%,#fff9,#ff6b8b 45%,#e0446a);
   color:#fff;font-size:.62em;font-weight:900;box-shadow:0 .25em 0 -.08em #c0395a}
+
+/* ---------- Lật thẻ: chọn số cặp ---------- */
+.msize{display:flex;gap:clamp(6px,1.5vw,14px);justify-content:center;flex-wrap:wrap;margin:4px 0 6px}
+.msz{display:flex;align-items:center;gap:8px;min-height:52px;min-width:64px;padding:6px 14px;border-radius:999px;background:var(--card);box-shadow:0 4px 0 var(--sh);font-size:24px;color:var(--text)}
+.msz.on{background:#f06292;color:#fff;box-shadow:0 4px 0 #c2185b}
+.msz .mini{display:grid;gap:2px;width:28px}
+.msz .mini i{display:block;aspect-ratio:1;border-radius:2px;background:currentColor;opacity:.55}
