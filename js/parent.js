@@ -170,6 +170,9 @@ function renderParent(){
   /* thống kê */
   const ss=sec('🧠 '+tr('Bé đã học được gì (từ trước tới nay)','Learning progress (all time)'),'prog');
   ss.append(row(tr(`Tổng số sao: <b>⭐ ${stars}</b>`, `Total stars: <b>⭐ ${stars}</b>`)));
+  { const st=Quest.streak(), q=Quest.today();
+    ss.append(row(tr(`Chuỗi ngày học: <b>🔥 ${st.n} ngày</b>${st.frozen?' (tuần này đã dùng ngày nghỉ ❄️)':''} · Nhiệm vụ hôm nay: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`,
+      `Learning streak: <b>🔥 ${st.n} days</b>${st.frozen?' (rest day used this week ❄️)':''} · Today's quests: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`))); }
   Object.entries(GAMES).forEach(([id,g])=>{
     const r=stats.games[id]; if(!r) return;
     const tot=r.right+r.wrong, pct=tot?Math.round(r.right/tot*100):0;

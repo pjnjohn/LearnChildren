@@ -5,7 +5,8 @@
    - Ôn đúng đúng hạn: hẹn tiếp 3 ngày, rồi 7 ngày, rồi coi như đã thuộc (xoá). Sai lại thì về đầu.
    - Đầu mỗi lượt chơi, tối đa 2 câu tới hạn được chen vào.
    - Thống kê đúng/sai theo chủ đề từng ngày → mục "Điểm yếu" ở trang bố mẹ (14 ngày gần nhất).
-   Mã sổ ôn (id) = '<môn>:<lớp>', ví dụ 'math:1'. Lưu riêng từng bé (khoá 'review').
+   Mã sổ ôn (id) = '<môn>:<lớp>', ví dụ 'math:1'. Mỗi câu / chủ đề ghi kèm ngôn ngữ (lang): đổi Việt ↔ Anh thì chỉ
+   hiện câu ôn và điểm yếu của ngôn ngữ đang dùng (câu lưu sẵn chữ của ngôn ngữ cũ). Lưu riêng từng bé (khoá 'review').
    ========================================================= */
 const Review = {
   DAYS: [1, 3, 7],
@@ -31,24 +32,27 @@ const Review = {
   },
   _topic(s, id, topic, ok){
     if(!topic) return;
-    const k=id+'|'+topic, r=s.topics[k] && typeof s.topics[k]==='object' ? s.topics[k] : (s.topics[k]={id, topic, d:{}});
+    const k=id+'|'+LANG+'|'+topic, r=s.topics[k] && typeof s.topics[k]==='object' ? s.topics[k] : (s.topics[k]={id, topic, lang:LANG, d:{}});
     if(!r.d || typeof r.d!=='object') r.d={};
     const day=this._day(), a=Array.isArray(r.d[day]) ? r.d[day] : (r.d[day]=[0,0]);
     a[ok?0:1]++;
-    const old=this._day(-30); for(const d of Object.keys(r.d)) if(d<old) delete r.d[d];   // chỉ giữ 30 ngày
+    const old=this._day(-30);
+    for(const [tk,tr_] of Object.entries(s.topics)){ if(!tr_ || typeof tr_!=='object' || !tr_.d || typeof tr_.d!=='object'){ delete s.topics[tk]; continue; }
+      for(const d of Object.keys(tr_.d)) if(d<old) delete tr_.d[d];
+      if(!Object.keys(tr_.d).length) delete s.topics[tk]; }   // chỉ giữ 30 ngày, bỏ chủ đề đã trống
   },
   miss(id, k, t, topic){
     const s=this._load();
     const p=this._pack(t);
     if(p){
-      s.items=s.items.filter(it=>!(it.id===id && it.k===k));
-      s.items.push({id, k, t:p, box:0, due:this._day(this.DAYS[0])});
+      s.items=s.items.filter(it=>!(it.id===id && it.k===k && (it.lang||LANG)===LANG));
+      s.items.push({id, k, t:p, box:0, due:this._day(this.DAYS[0]), lang:LANG});
       if(s.items.length>this.MAX) s.items=s.items.slice(-this.MAX);
     }
     this._topic(s, id, topic, false); this._save(s);
   },
   hit(id, k, topic){
-    const s=this._load(), it=s.items.find(x=>x.id===id && x.k===k);
+    const s=this._load(), it=s.items.find(x=>x.id===id && x.k===k && (x.lang||LANG)===LANG);
     if(it && it.due<=this._day()){
       it.box++;
       if(it.box>=this.DAYS.length) s.items=s.items.filter(x=>x!==it);
@@ -56,13 +60,13 @@ const Review = {
     }
     this._topic(s, id, topic, true); this._save(s);
   },
-  drop(id, k){ const s=this._load(); s.items=s.items.filter(x=>!(x.id===id && x.k===k)); this._save(s); },
-  due(id){ const today=this._day(); return this.items().filter(it=>it.id===id && it.due<=today); },
+  drop(id, k){ const s=this._load(); s.items=s.items.filter(x=>!(x.id===id && x.k===k && (x.lang||LANG)===LANG)); this._save(s); },
+  due(id){ const today=this._day(); return this.items().filter(it=>it.id===id && it.due<=today && (it.lang||LANG)===LANG); },
   /* 5 chủ đề sai nhiều nhất trong `days` ngày gần nhất */
   weak(days=14){
     const from=this._day(-(days-1)), out=[];
     for(const r of Object.values(this._load().topics)){
-      if(!r || typeof r!=='object' || !r.d) continue;
+      if(!r || typeof r!=='object' || !r.d || (r.lang||LANG)!==LANG) continue;
       let ok=0, bad=0;
       for(const [d,a] of Object.entries(r.d)) if(d>=from && Array.isArray(a)){ ok+=+a[0]||0; bad+=+a[1]||0; }
       if(bad>0){ const [game, grade]=String(r.id).split(':'); out.push({id:r.id, topic:r.topic, ok, bad, game, grade}); }

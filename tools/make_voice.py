@@ -22,6 +22,22 @@ def norm_key(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
+SYMBOLS = re.compile(r"[^\w\s.,!?:;…'\"()–-]|_")
+
+
+def pick_texts(sentences):
+    """Khoá đã chuẩn hoá → câu sẽ đọc. Nhiều câu cùng khoá (vd "Đáp án là =" và "Đáp án là"):
+    chọn câu không có ký hiệu, vì chuẩn hoá bỏ ký hiệu nên file đó còn được dùng làm mảnh ghép."""
+    out = {}
+    for s in sentences:
+        k = norm_key(s)
+        if not k:
+            continue
+        if k not in out or (SYMBOLS.search(out[k]) and not SYMBOLS.search(s)):
+            out[k] = s
+    return out
+
+
 def fname(text):
     return hashlib.sha1(f'{VOICE}|{RATE}|{text}'.encode('utf-8')).hexdigest()[:12] + '.mp3'
 
@@ -50,10 +66,7 @@ async def main(src):
     os.makedirs(OUT, exist_ok=True)
     sentences = json.load(open(src, encoding='utf-8'))
     index, jobs = {}, []
-    for s in sentences:
-        k = norm_key(s)
-        if not k or k in index:
-            continue
+    for k, s in pick_texts(sentences).items():
         f = fname(s)
         index[k] = f
         if not os.path.exists(os.path.join(OUT, f)):

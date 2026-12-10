@@ -937,6 +937,51 @@ test('voice-frag: câu không có file thì ghép từ mảnh, thiếu mảnh th
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('final-fix: chuỗi ngày qua 2 tuần, dữ liệu chuỗi hỏng, ôn lại đúng ngôn ngữ, luyện đúng chủ đề, que tính bớt được, chuỗi ở trang bố mẹ', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(FAKE_DATE); await ev(PLAY_ONE); await ev(`settings.level='2'; MATH_TASKS[2]=[]; MATH_TASKS[1]=[];`);
+  // 1. lỡ Chủ nhật (tuần này) + thứ Hai (tuần sau): mỗi tuần 1 ngày nghỉ → chuỗi vẫn giữ
+  const st = await ev(`(()=>{ const done=d=>{ __setDay(d); for(const id of Quest.today().ids) Quest.mark(id); return Quest.streak().n; }; store.set('streak',null);
+    const a=done('2026-12-18'), b=done('2026-12-19'); __setDay('2026-12-22'); const view=Quest.streak().n; const c=done('2026-12-22');
+    store.set('streak',null); done('2026-12-10'); const d=done('2026-12-11'); __setDay('2026-12-14'); const lostView=Quest.streak().n; const e=done('2026-12-14');
+    return {a,b,view,c,d,lostView,e}; })()`);
+  eq(`${st.a},${st.b},${st.view},${st.c}`, '1,2,2,3', 'Lỡ CN + T2 (2 tuần khác nhau) thì chuỗi vẫn giữ');
+  eq(`${st.d},${st.lostView},${st.e}`, '2,0,1', 'Lỡ T7 + CN (cùng một tuần) thì mất chuỗi');
+  // 2. dữ liệu chuỗi hỏng: màn hình chính vẫn hiện
+  const bad = await ev(`(async()=>{ store.set('streak',{n:'x',last:5,freezeWeek:{}}); let err=null; try{ Quest.streak(); Quest.mark('zz'); goHome(); }catch(e){ err=e.message; }
+    await new Promise(r=>setTimeout(r,300)); return {err, tiles:document.querySelectorAll('#tiles .tile').length}; })()`);
+  eq(bad.err, null, 'Dữ liệu chuỗi hỏng không được làm lỗi'); assert(bad.tiles > 5, 'Màn hình chính vẫn hiện trò');
+  // 3. ôn lại theo ngôn ngữ: câu sai bằng tiếng Việt không hiện khi đang dùng tiếng Anh
+  const lg = await ev(`(()=>{ __setDay('2026-12-20'); store.set('review',null); LANG='vi'; Review.miss('science:1','k1',{q:'Con gì?',a:'Mèo',opts:['Mèo','Chó'],topic:'Động vật'},'Động vật');
+    __setDay('2026-12-21'); const vi=Review.due('science:1').length, wvi=Review.weak().length; LANG='en'; const en=Review.due('science:1').length, wen=Review.weak().length; LANG='vi'; return {vi,wvi,en,wen}; })()`);
+  eq(`${lg.vi},${lg.wvi}`, '1,1', 'Tiếng Việt: có câu ôn và điểm yếu'); eq(`${lg.en},${lg.wen}`, '0,0', 'Đổi sang tiếng Anh: không hiện câu ôn / điểm yếu tiếng Việt');
+  // 4. luyện chủ đề có số ngẫu nhiên trong tên ("Bảng nhân 5"): mọi câu đúng chủ đề, không chen câu ôn chủ đề khác
+  const fc = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('review',null); Review.miss('math:2','khác',{q:'1 + 1 = ?',a:'2',opts:['2','3'],topic:'Khác'},'Khác');
+    __setDay('2026-12-23'); const topic=tr('Bảng nhân 5','Times table of 5'); Review.practice({game:'math', id:'math:2', topic}); await w(900);
+    const area=document.querySelector('#stage .area'), seen=[]; for(let i=0;i<6;i++){ seen.push(area.__target.topic); await __playOne(area); } goHome(); return {seen, topic}; })()`);
+  assert(fc.seen.every(t => t === fc.topic), `Luyện "${fc.topic}" phải chỉ hỏi chủ đề đó: ${fc.seen}`);
+  // 5. que tính: nút bớt 1 to, bỏ được que thừa; lớp 1 đủ 9 que lẻ thì nhắc dùng bó chục
+  await ev(`openGame('count')`); await sleep(400); await ev(FX); await ev(DRAG);
+  const sk = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let {box,api}=__fx({fmt:'sticks', key:'k', ask:'x', n:42, start:[3,7], carry:true}); const said=[]; api.say=x=>{ said.push(x); return Promise.resolve(); };
+    const one=box.querySelector('.fsrc.one'), cnt=()=>box.querySelector('.fcount').textContent; for(let i=0;i<6;i++) one.click(); const over=cnt();
+    const undo=box.querySelector('.fundo'); const h=undo?undo.getBoundingClientRect().height:0; undo && undo.click(); const back=cnt(); box.querySelector('.fok').click(); await w(50); const solved=api.n.solve;
+    undo && undo.click(); undo && undo.click(); undo && undo.click(); undo && undo.click(); undo && undo.click(); undo && undo.click(); const floor=cnt();
+    ({box,api}=__fx({fmt:'sticks', key:'k2', ask:'x', n:15, start:[0,0]})); const said2=[]; api.say=x=>{ said2.push(String(x)); return Promise.resolve(); };
+    const o2=box.querySelector('.fsrc.one'); for(let i=0;i<10;i++) o2.click(); return {over, h, back, solved, floor, ones:box.querySelector('.fcount').textContent, hint:said2[said2.length-1]}; })()`);
+  eq(sk.over, '4 chục 3 que', 'Thêm thừa'); assert(sk.h >= 56, `Nút bớt que nhỏ quá: ${sk.h}`); eq(sk.back, '4 chục 2 que', 'Bấm bớt 1 que (kể cả khi phải tháo bó)'); eq(sk.solved, 1, 'Bớt xong thì đúng');
+  eq(sk.floor, '3 chục 7 que', 'Bài có nhớ: không bớt dưới số ban đầu');
+  eq(sk.ones, '0 chục 9 que', 'Lớp 1: tối đa 9 que lẻ'); assert(/bó/.test(sk.hint || ''), 'Đủ 9 que lẻ mà thêm nữa thì nhắc dùng bó chục: ' + sk.hint);
+  // 6. trang bố mẹ hiện chuỗi ngày
+  const pa = await ev(`(async()=>{ __setDay('2026-12-23'); store.set('streak',{n:5,last:'2026-12-23',freezeWeek:null}); openParent(); await new Promise(r=>setTimeout(r,300)); const t=$('#parent').textContent; closeParent(); return t; })()`);
+  assert(/🔥\s*5/.test(pa) || pa.includes('5 ngày'), 'Trang bố mẹ phải hiện chuỗi ngày học');
+  // 7. công cụ giọng: khoá trùng ("Đáp án là =" và "Đáp án là") chọn câu không có ký hiệu
+  const { spawnSync } = await import('node:child_process');
+  const py = spawnSync('python', ['-c', `import importlib.util,sys,json; sys.argv=['x','x','hoaimy']; s=importlib.util.spec_from_file_location('mv','tools/make_voice.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.pick_texts(['Đáp án là =','Đáp án là >','Đáp án là','3 + 4 = ?']), ensure_ascii=False))`], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  const picked = JSON.parse((py.stdout || '{}').trim() || '{}');
+  eq(picked['đáp án là'], 'Đáp án là', 'Khoá trùng: chọn câu không có ký hiệu (' + (py.stderr || '').slice(-200) + ')'); eq(picked['3 4'], '3 + 4 = ?', 'Câu chỉ có 1 cách viết thì giữ nguyên');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

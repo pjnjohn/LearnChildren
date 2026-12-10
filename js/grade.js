@@ -39,15 +39,17 @@ function gradeGame(stage, o){
   const chip=el('span','tab on focuschip'); top.append(el('span','tab on','🎓'), sel, chip); stage.append(top, area);
   function run(){
     session++; stopSpeech(); area.innerHTML='';
-    const topicOf=g=>{ try{ return T(g(0).topic); }catch(e){ return null; } };
+    // luyện chủ đề: tên chủ đề có thể có số ngẫu nhiên ("Bảng nhân 2/5") → thử sinh vài lần, và sinh lại tới khi đúng chủ đề
+    const can=g=>{ for(let i=0;i<16;i++){ try{ if(T(g(i%9).topic)===only) return true; }catch(e){ return false; } } return false; };
+    const only1=g=>(lv)=>{ let t; for(let i=0;i<40;i++){ t=g(lv); if(T(t.topic)===only) return t; } return t; };
     let gens=o.bank[grade], tks=(o.tasks && o.tasks[grade]) || [];
-    if(only){ const g1=gens.filter(g=>topicOf(g)===only); if(g1.length){ gens=g1; tks=tks.filter(g=>topicOf(g)===only); } else only=null; }
+    if(only){ const g1=gens.filter(can); if(g1.length){ gens=g1.map(only1); tks=tks.filter(can).map(only1); } else only=null; }
     chip.hidden=!only; chip.textContent=only?'🎯 '+only:'';
     let tries=0;
     const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
     quiz(area, {
       choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks,
-      review: currentGame+':'+grade, validTarget: q => q && typeof q.q==='string' && q.a!=null && Array.isArray(q.opts) && q.opts.length>=2 && q.opts.map(String).includes(String(q.a)),
+      review: currentGame+':'+grade, noDue: !!only, validTarget: q => q && typeof q.q==='string' && q.a!=null && Array.isArray(q.opts) && q.opts.length>=2 && q.opts.map(String).includes(String(q.a)),
       pickTarget: make,
       key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),

@@ -241,12 +241,21 @@ FORMATS.sticks = function(box, t, api){
   }
   const add=k=>{
     if(k==='ten'){ if(tens>=9) return; tens++; }
-    else { if(tens*10+ones>=99) return; ones++; }
+    else {
+      if(tens*10+ones>=99) return;
+      if(ones>=9 && !t.carry){ fshake(ten||src); api.say(tr('Đủ mười que rồi! Bé lấy một bó chục thay cho mười que nhé.','That makes ten! Use one bundle of ten instead.')); return; }
+      ones++;
+    }
     sfx.pop(); let bund=false;
     if(ones>=10 && t.carry){ ones-=10; tens++; bund=true; sfx.sparkle && sfx.sparkle(); api.say(tr('Đủ mười que, bó thành một chục!','Ten sticks make one ten!')); }
-    else if(ones>9){ ones=9; }
     draw(bund); if(!bund) api.say(label());
   };
+  /* bớt 1 que (que lẻ trong khay nhỏ, khó chạm trúng): hết que lẻ thì tháo 1 bó; bài có nhớ không bớt dưới số ban đầu */
+  const floor=t.carry ? t.start[0]*10+t.start[1] : 0;
+  const undo=el('button','fundo','↩️ '+tr('Bớt 1','Take 1'));
+  undo.onclick=()=>{ if(tens*10+ones<=floor){ fshake(khay); return; }
+    if(ones>0) ones--; else { tens--; ones=9; }
+    sfx.tap(); draw(); api.say(label()); };
   khay.onclick=e=>{ const n=e.target.closest('.fbund, .fstick'); if(!n || !khay.contains(n)) return;
     if(n.__k==='ten' && tens>(t.carry?t.start[0]:0)) tens--; else if(n.__k==='one' && (!t.carry || tens*10+ones>t.start[0]*10+t.start[1])) ones--; else return;
     sfx.tap(); draw(); };
@@ -255,7 +264,7 @@ FORMATS.sticks = function(box, t, api){
     b.onclick=()=>{ if(Date.now()-(b.__dropAt||0)<500) return; add(k); };
     fdraggable(b, ()=>[khay], ()=>{ b.__dropAt=Date.now(); add(k); }); });
   ok.onclick=()=>{ if(tens*10+ones===t.n){ api.solve(); return; } fshake(khay); api.say(tr(`Mới có ${tens*10+ones} thôi`, `That's ${tens*10+ones}`)); api.miss(); };
-  src.append(...[ten, one].filter(Boolean));
+  src.append(...[ten, one].filter(Boolean), undo);
   box.append(goal, khay, count, src, ok); draw();
   box.__auto=async()=>{ while(tens*10+ones<t.n){ await fwait(250); (ten && t.n-(tens*10+ones)>=10 ? ten : one).click(); } await fwait(300); ok.click(); };
 };

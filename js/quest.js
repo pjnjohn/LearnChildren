@@ -34,21 +34,30 @@ const Quest = {
     q.done.push(id); store.set('quest', q);
     if(this.complete()) this._streakUp(q.day);
   },
+  /* dữ liệu chuỗi đã kiểm (dữ liệu hỏng thì coi như chưa có chuỗi) */
+  _streakData(){
+    const r=store.get('streak', null)||{}, ok=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    return {n: Math.max(0, Math.floor(+r.n)||0), last: ok(r.last)?r.last:null, freezeWeek: ok(r.freezeWeek)?r.freezeWeek:null};
+  },
+  /* các ngày lỡ giữa last và day (không tính 2 đầu) có "nghỉ" được hết không: mỗi ngày lỡ phải ở một tuần riêng
+     chưa dùng ngày nghỉ. Trả về tuần cuối cùng dùng ngày nghỉ (hoặc s.freezeWeek nếu không lỡ ngày nào), false nếu không được */
+  _bridge(s, day){
+    const gap=this._gap(s.last, day); if(gap<1) return s.freezeWeek; if(gap>8) return false;
+    let used=s.freezeWeek;
+    for(let k=1;k<gap;k++){ const w=this._week(this._add(s.last,k)); if(w===used) return false; used=w; }
+    return used;
+  },
   _streakUp(day){
-    const s=Object.assign({n:0, last:null, freezeWeek:null}, store.get('streak', {}));
+    const s=this._streakData();
     if(s.last===day) return;
-    const gap = s.last ? this._gap(s.last, day) : 99;
-    if(gap===1) s.n++;
-    else if(gap===2 && s.freezeWeek!==this._week(this._add(day,-1))){ s.n++; s.freezeWeek=this._week(this._add(day,-1)); }
-    else s.n=1;
+    const fw = s.last ? this._bridge(s, day) : false;
+    if(fw===false) s.n=1; else { s.n++; s.freezeWeek=fw; }
     s.last=day; store.set('streak', s);
   },
-  /* chuỗi đang hiện: còn sống nếu hôm nay/hôm qua đã xong, hoặc lỡ đúng 1 ngày mà tuần đó chưa dùng ngày nghỉ */
+  /* chuỗi đang hiện: còn sống nếu các ngày lỡ trước hôm nay đều nghỉ được (hôm nay chưa xong thì chưa tính lỡ) */
   streak(){
-    const s=Object.assign({n:0, last:null, freezeWeek:null}, store.get('streak', {})), day=todayKey();
-    let n=0;
-    if(s.last){ const g=this._gap(s.last, day);
-      if(g<=1 || (g===2 && s.freezeWeek!==this._week(this._add(day,-1)))) n=s.n; }
+    const s=this._streakData(), day=todayKey();
+    const n = (s.last && s.last<=day && this._bridge(s, day)!==false) ? s.n : 0;
     return {n, frozen: s.freezeWeek===this._week(day)};
   }
 };

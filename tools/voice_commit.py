@@ -26,11 +26,9 @@ mv = importlib.util.module_from_spec(spec); spec.loader.exec_module(mv)
 OUT = 'voice/' + V
 old = json.load(open(OUT + '/index.json', encoding='utf-8')) if os.path.exists(OUT + '/index.json') else {}
 idx = dict(old)
-for s in json.load(open(SENT, encoding='utf-8')):
-    k = mv.norm_key(s)
-    if not k or k in idx: continue
+for k, s in mv.pick_texts(json.load(open(SENT, encoding='utf-8'))).items():
     f = mv.fname(s); p = os.path.join(OUT, f)
-    if os.path.exists(p) and os.path.getsize(p) > 500: idx[k] = f
+    if os.path.exists(p) and os.path.getsize(p) > 500: idx[k] = f   # file mới (câu đã chọn lại) thay file cũ cùng khoá
 idx = {k: f for k, f in idx.items() if os.path.exists(os.path.join(OUT, f))}
 json.dump(idx, open(OUT + '/index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 

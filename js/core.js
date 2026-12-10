@@ -609,7 +609,7 @@ function quiz(area, o){
   const rid=o.review||null, rTaken=new Set();
   const okT=t=>{ try{ return isTask(t) ? validTask(t)===null : !!(o.validTarget && o.validTarget(t)); }catch(e){ return false; } };   // validTask: null = hợp lệ
   function addDue(){
-    if(!rid || typeof Review==='undefined') return;
+    if(!rid || o.noDue || typeof Review==='undefined') return;   // luyện chủ đề: không chen câu ôn của chủ đề khác
     let n=0;
     for(const it of Review.due(rid)){
       if(n>=2) break;
