@@ -391,7 +391,7 @@ function playClip(url, g=speakGen){   // g: lượt nói; tải xong mà đã sa
 }
 /* đọc một đoạn: tiếng Việt thì ưu tiên từng câu NamMinh */
 async function speakText(t, lang, g){
-  if(lang!=='vi' || !Pack.on()) return speakRaw(t, lang);
+  if(lang!=='vi' || !Pack.on()) return speakRaw(callBe(t), lang);
   for(const s of splitSent(t)){
     if(g!==speakGen) return;
     const f=Pack.file(s);
@@ -400,7 +400,7 @@ async function speakText(t, lang, g){
       if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x, g); }catch(e){ ok=false; break; } }
         if(ok) continue; } }
     if(g!==speakGen) return;   // đã sang câu khác trong lúc chờ file giọng: không đọc câu cũ bằng giọng máy
-    await speakRaw(s, 'vi');
+    await speakRaw(callBe(s), 'vi');   // chỉ giọng máy mới gọi bé bằng tên (file thu sẵn ghi "bé")
   }
 }
 
@@ -417,7 +417,7 @@ function callBe(t){
 }
 async function say(x){
   stopSpeech(); const g=speakGen;
-  const raw = (Array.isArray(x) ? x : [x]).filter(Boolean).map(p=>typeof p==='string' ? callBe(p) : p);
+  const raw = (Array.isArray(x) ? x : [x]).filter(Boolean);   // "bé" → tên bé: chỉ ở chữ hiện ra và giọng máy (speakText), để vẫn khớp file giọng thu sẵn
   const parts=[];               // gộp các đoạn liền nhau để đọc liền mạch
   for(const p of raw){
     if(p.lang){ parts.push(p); continue; }      // {lang:'en', text} = đọc bằng giọng của ngôn ngữ khác
@@ -427,7 +427,7 @@ async function say(x){
   }
   const tidy = t => t.replace(/\s+([?.!,])/g,'$1').replace(/\.\s*\./g,'.');
   for(let i=0;i<parts.length;i++) if(typeof parts[i]==='string') parts[i]=tidy(parts[i]);
-  const shown = tidy(raw.map(p=>typeof p==='string'?p:p.text).join(' '))
+  const shown = callBe(tidy(raw.map(p=>typeof p==='string'?p:p.text).join(' ')))
     .replace(/(^|[.!?]\s+)(\p{Ll})/gu, (m,a,b)=>a+b.toUpperCase());
   if(shown) Mascot.talk(shown);
   for(const p of parts){

@@ -1108,6 +1108,20 @@ test('voice-overlap: câu đang tải giọng mà chuyển câu khác thì câu 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('voice-name: gọi bé bằng tên vẫn dùng giọng thu sẵn (file ghi "bé"), chỉ giọng máy mới đọc tên', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
+    window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
+    Pack.map={'xin chào bé':'chao.mp3','một hai ba':'mhb.mp3','con mèo kêu meo meo':'meo.mp3','bé giỏi quá':'gioi.mp3'}; Pack.base='voice/x/'; settings.callName='Na';
+    const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
+    const out={ test:await run('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.'), praise:await run('Bé giỏi quá!'), none:await run('Bé ơi, ăn cơm nào.'), shown:document.querySelector('.mascot-bubble, .mbubble, .bubble')?.textContent||'' };
+    window.playClip=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob; settings.callName=on; return out; })()`);
+  eq(r.test, 'clip:chao.mp3 | clip:mhb.mp3 | clip:meo.mp3', 'Câu nghe thử dùng giọng thu sẵn dù bé được gọi bằng tên');
+  eq(r.praise, 'clip:gioi.mp3', 'Lời khen có "bé" vẫn dùng giọng thu sẵn');
+  eq(r.none, 'tts:Na ơi, ăn cơm nào.', 'Câu chưa thu: giọng máy đọc tên bé');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
