@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','storiesRead','today','songCat'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -433,7 +433,7 @@ function animateOnce(node, cls){ node.classList.remove(cls); void node.offsetWid
 /* ---------- sao thưởng & pháo hoa ---------- */
 let stars = +store.get('stars', 0) || 0;
 function showStars(){ document.querySelectorAll('.stars').forEach(s=>{ s.textContent=stars; animateOnce(s.parentNode,'pulse1'); }); }
-function addStar(){ stars++; store.set('stars', stars); showStars(); confetti(); Mascot.cheer(); if(typeof checkSticker==='function') checkSticker(); }
+function addStar(){ stars++; store.set('stars', stars); showStars(); confetti(); Mascot.cheer(); }
 function confetti(){
   const box=$('#fx'), em=['⭐','🎉','🌟','✨','🎈','💖'];
   for(let i=0;i<18;i++){

@@ -1,8 +1,8 @@
 'use strict';
 /* =========================================================
    SỔ STICKER PHẦN THƯỞNG
-   Sticker càng về sau càng cần nhiều sao (stickerCost) để sổ không đầy quá nhanh:
-   10 sticker đầu mỗi cái 4 ⭐, 10 cái tiếp 6 ⭐, rồi 8, 10… (100 sticker ≈ 1300 ⭐).
+   Sticker đến từ rương cuối lượt (js/reward.js): 3 lượt = 1 sticker, tối đa 3/ngày.
+   stickerCost/starsForStickers chỉ còn dùng để chuyển đổi số sticker theo cách tính cũ (theo sao).
    Bấm vào ô ⭐ ở góc trên để mở sổ: xem bộ sưu tập, kéo sticker dán lên trang.
    ========================================================= */
 const STICKER_COST = 4;                       // giá sticker đầu tiên
@@ -20,26 +20,7 @@ const REWARD_STK = [
 const STICKER_BG = ['linear-gradient(#bfe6ff,#e8f7ff 60%,#a5dc86 60%)','linear-gradient(#1f2a5a,#4a4fa0)','linear-gradient(#ffe0ef,#fff5fa)','linear-gradient(#8fd3ff,#4fb3e8 55%,#f3d9a0 55%)'];
 /* số sao cần để có đủ n sticker */
 const starsForStickers = n => { let t=0; for(let i=0;i<n;i++) t+=stickerCost(i); return t; };
-function stickerCount(){
-  let n=0; while(n<REWARD_STK.length && starsForStickers(n+1)<=stars) n++;
-  // bé đã nhận sticker theo cách tính cũ thì vẫn giữ, không bị mất
-  return Math.max(n, Math.min(REWARD_STK.length, +store.get('stickerSeen',0)||0));
-}
-
-/* gọi sau mỗi lần cộng sao: có sticker mới thì báo */
-function checkSticker(){
-  const have=stickerCount(), seen=+store.get('stickerSeen',0)||0;
-  if(have<=seen) return;
-  store.set('stickerSeen', have);
-  const s=REWARD_STK[have-1];
-  setTimeout(()=>{
-    const p=el('div','pop'), c=el('div','card send newstk',`<div class="stk-new">${s}</div><div class="word">${tr('Sticker mới!','New sticker!')}</div>`);
-    const ok=el('button','btn',tr('📒 Xem sổ','📒 Open book')), later=el('button','btn',tr('👍 Chơi tiếp','👍 Keep playing'));
-    ok.onclick=()=>{ p.remove(); openStickerBook(); }; later.onclick=()=>p.remove();
-    c.append(ok,later); p.appendChild(c); document.body.appendChild(p);
-    sfx.sparkle && sfx.sparkle(); say(tr('Bé được một sticker mới!','You got a new sticker!'));
-  }, 1200);
-}
+function stickerCount(){ return Math.min(REWARD_STK.length, +store.get('stickerSeen',0)||0); }
 
 function openStickerBook(){
   const p=el('div','pop stkpop'), c=el('div','card stkbook');

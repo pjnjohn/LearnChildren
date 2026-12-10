@@ -270,26 +270,30 @@ test('stories: đủ truyện, mở truyện đọc được, mỗi truyện có
   assert(await ev(`!!document.querySelector('.stext, .sscene')`), 'Không mở được trang truyện');
 });
 
-test('ui: nút "Xem sổ / Chơi tiếp" đủ to cho bé bấm', async () => {
-  for (const vp of ['ipad', 'phone']) {
-    await viewport(vp); await boot();
-    await ev(`store.set('stickerSeen',0); stars=STICKER_COST; checkSticker()`); await sleep(1500);
-    const hs = await ev(`[...document.querySelectorAll('.pop .btn')].map(b=>Math.round(b.getBoundingClientRect().height))`);
-    eq(hs.length, 2, 'Số nút trong thông báo sticker');
-    assert(hs.every(h => h >= 52), `Nút quá nhỏ trên ${vp}: ${hs}`);
-  }
-});
-
-test('stickers: sổ không đầy quá nhanh, sticker sau đắt hơn, không mất sticker cũ', async () => {
+test('stickers: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ, mỗi bé riêng', async () => {
   await viewport('ipad'); await boot();
-  const r = await ev(`(()=>{ const out={n:REWARD_STK.length, uniq:new Set(REWARD_STK).size, total:starsForStickers(REWARD_STK.length)};
-    store.set('stickerSeen',0); stars=4; out.at4=stickerCount(); stars=39; out.at39=stickerCount(); stars=40; out.at40=stickerCount();
-    stars=0; store.set('stickerSeen',12); out.keep=stickerCount(); return out; })()`);
-  eq(r.uniq, r.n, 'Sticker bị trùng');
-  assert(r.n >= 80, `Chỉ có ${r.n} sticker`);
-  assert(r.total >= 800, `Chỉ cần ${r.total} sao là đầy sổ — quá nhanh`);
-  eq(r.at4, 1, 'Sticker đầu tiên ở 4 sao'); eq(r.at39, 9, '39 sao'); eq(r.at40, 10, '40 sao = 10 sticker');
-  eq(r.keep, 12, 'Sticker đã nhận trước đây phải được giữ');
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={n:REWARD_STK.length, uniq:new Set(REWARD_STK).size};
+    store.set('stickerSeen',0); store.set('chest',{fill:0,day:todayKey(),today:0});
+    out.first=[Reward.grant(),Reward.grant(),Reward.grant()].map(g=>g.sticker); out.seen1=store.get('stickerSeen',0);
+    let g; for(let i=0;i<9;i++) g=Reward.grant();
+    out.seen3=store.get('stickerSeen',0); out.capped=g.capped; out.fillCapped=Reward.state().fill; out.toNextCapped=Reward.roundsToNext();
+    store.set('chest',Object.assign(Reward.state(),{day:'2000-01-01'})); g=Reward.grant(); out.nextDay=g.sticker; out.seen4=store.get('stickerSeen',0);
+    store.set('stickerSeen',REWARD_STK.length); store.set('chest',{fill:0,day:todayKey(),today:0});
+    const fs=[Reward.grant(),Reward.grant(),Reward.grant()]; out.fullSticker=fs.map(x=>x.sticker); out.full=fs[2].full;
+    localStorage.removeItem('chest'); store.set('stickerSeen',0); stars=40; Reward.migrate(); out.migrated=store.get('stickerSeen',0);
+    store.set('chest',{fill:1,day:todayKey(),today:0}); KID='p9'; store.set('chest',{fill:0,day:todayKey(),today:0}); Reward.grant(); KID='p0'; out.kidFill=Reward.state().fill;
+    for(let i=0;i<10;i++) addStar(); await w(1600); out.pop=!!document.querySelector('.newstk');
+    return out; })()`);
+  eq(r.uniq, r.n, 'Sticker bị trùng'); assert(r.n >= 80, `Chỉ có ${r.n} sticker`);
+  eq(JSON.stringify(r.first), JSON.stringify([null, null, r.first[2]]), 'Chỉ lượt thứ 3 ra sticker'); assert(r.first[2], 'Lượt 3 phải ra sticker');
+  eq(r.seen1, 1, '3 lượt = 1 sticker');
+  eq(r.seen3, 3, 'Tối đa 3 sticker/ngày'); assert(r.capped, 'Phải báo đã đủ trong ngày'); eq(r.fillCapped, 3, 'Thanh dừng ở mức đầy');
+  assert(r.toNextCapped >= 1, 'Còn ít nhất 1 lượt khi bị giới hạn');
+  assert(r.nextDay, 'Hôm sau lượt đầu ra sticker ngay'); eq(r.seen4, 4, 'Sticker để dành');
+  eq(JSON.stringify(r.fullSticker), '[null,null,null]', 'Đủ sổ thì không ra sticker'); assert(r.full, 'Báo đủ sổ');
+  eq(r.migrated, 10, 'Chuyển đổi: 40 sao cũ = 10 sticker được giữ');
+  eq(r.kidFill, 1, 'Rương của bé khác không ảnh hưởng');
+  assert(!r.pop, 'Không được bật bảng sticker khi cộng sao');
 });
 
 test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng đợi khi mất mạng, luôn bật', async () => {
