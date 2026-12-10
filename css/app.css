@@ -712,3 +712,11 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .area.fscroll>:first-child{margin-top:auto}
 .area.fscroll>.fbox{margin-bottom:auto}   /* nút 🔊 nằm nổi nên không dùng :last-child */
 @media (max-height:700px){ .fbox .fbasket{min-height:96px} }
+/* nhiệm vụ hôm nay: chuỗi ngày + rương vàng */
+.hstreak{margin-left:10px;font-size:.8em;background:#fff3e0;color:#e65100;border-radius:999px;padding:2px 12px}
+.qgold{display:block;width:100%;min-height:64px;margin-top:12px;border:0;border-radius:22px;font:inherit;font-weight:800;font-size:clamp(18px,2.6vw,26px);color:#4a3500;background:linear-gradient(135deg,#ffe082,#ffb300);box-sizing:border-box;box-shadow:0 6px 0 #e09b00;animation:qglow 1.6s ease-in-out infinite;cursor:pointer}
+@keyframes qglow{0%,100%{box-shadow:0 6px 0 #e09b00,0 0 0 0 #ffd54f00}50%{box-shadow:0 6px 0 #e09b00,0 0 22px 6px #ffd54fcc}}
+.hstreak{white-space:nowrap}
+.goldwrap{position:fixed;z-index:80}
+.chest.gold{filter:drop-shadow(0 0 18px #ffd54f)}
+.btn.gold{background:linear-gradient(135deg,#ffe082,#ffb300);color:#4a3500}

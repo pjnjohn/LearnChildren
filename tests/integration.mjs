@@ -697,6 +697,51 @@ test('minor-fix: thẻ "Bé" đọc đúng chữ, kéo được ngay, thẻ ghé
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* giả lập lịch: __setDay('2026-12-14') → mọi new Date()/Date.now() rơi vào ngày đó (giữ giờ hiện tại) */
+const FAKE_DATE = `if(!window.__RD){ window.__RD=Date; window.__OFF=0; const RD=Date;
+    window.Date=class extends RD{ constructor(...a){ if(a.length) super(...a); else super(RD.now()+window.__OFF); } static now(){ return RD.now()+window.__OFF; } }; }
+  window.__setDay=d=>{ const n=new __RD(), t=new __RD(d+'T12:00:00'); window.__OFF=t-n; };`;
+
+test('quest: nhiệm vụ hôm nay xong khi hết lượt, rương vàng = sticker thứ 4, chuỗi ngày lỡ 1 ngày/tuần, mỗi bé riêng', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(FAKE_DATE); await ev(`__setDay('2026-12-14'); settings.level='1'; goHome()`); await sleep(500);
+  // 3 việc, chọn theo khu và chốt trong ngày
+  const q0 = await ev(`(()=>{ const q=Quest.today(); return {ids:q.ids, again:Quest.today().ids.join()===q.ids.join(), cards:document.querySelectorAll('#tiles .quest-sec .tile').length}; })()`);
+  eq(q0.ids.length, 3, 'Nhiệm vụ có 3 việc'); assert(q0.again, 'Nhiệm vụ cố định trong ngày'); eq(q0.cards, 3, 'Màn hình chính hiện 3 thẻ nhiệm vụ');
+  // mở trò có lượt 25 giây mà chưa xong lượt → chưa tính xong
+  const roundGame = await ev(`Quest.today().ids.find(id=>!Quest.ROUNDLESS.includes(id))`);
+  await ev(`openGame('${roundGame}')`); await sleep(1500);
+  eq(await ev(`Quest.today().done.includes('${roundGame}')`), false, 'Chỉ mở trò thì chưa xong việc');
+  // xong lượt (mở rương) → xong việc
+  await ev(`Reward.showChest($('#stage'),{again(){},home(){}}); document.querySelector('#stage .chestwrap .chest').click()`); await sleep(400);
+  eq(await ev(`Quest.today().done.includes('${roundGame}')`), true, 'Mở rương cuối lượt thì xong việc');
+  // trò không có lượt: chơi đủ thời gian
+  const r1 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); Quest.playMs=600; openGame('color'); await w(900); const a=Quest.isDone('color'); goHome(); return a; })()`);
+  assert(r1, 'Phòng vẽ chơi đủ thời gian thì tính xong (nếu là nhiệm vụ)');
+  // đủ 3 việc → rương vàng: sticker thứ 4 trong ngày, không có thứ 5
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('chest',{fill:0, day:todayKey(), today:3}); const s0=+store.get('stickerSeen',0);
+    for(const id of Quest.today().ids) Quest.mark(id); goHome(); await w(300);
+    const btn=document.querySelector('#tiles .qgold'); const out={btn:!!btn}; btn && btn.click(); await w(300);
+    const ch=document.querySelector('.chestwrap .chest'); out.gold=!!ch; ch && ch.click(); await w(300); out.got=+store.get('stickerSeen',0)-s0;
+    out.again=Reward.grantGold(); for(let i=0;i<5;i++) Reward.grant(); out.total=+store.get('stickerSeen',0)-s0; out.btnAfter=(goHome(), !!document.querySelector('#tiles .qgold'));
+    return out; })()`);
+  assert(g.btn, 'Xong 3 việc phải có nút rương vàng'); assert(g.gold, 'Bấm nút thì mở rương vàng'); eq(g.got, 1, 'Rương vàng cho 1 sticker dù đã đủ 3/ngày');
+  eq(g.again, null, 'Rương vàng chỉ 1 lần/ngày'); eq(g.total, 1, 'Không bao giờ quá 4 sticker/ngày'); assert(!g.btnAfter, 'Mở rồi thì không còn nút rương vàng');
+  // chuỗi ngày: T2 1, T3 2, (lỡ T4) T5 3 dùng ngày nghỉ, (lỡ T6) T7 → về 1; tuần mới lại được nghỉ
+  const st = await ev(`(()=>{ const out=[]; const done=d=>{ __setDay(d); for(const id of Quest.today().ids) Quest.mark(id); out.push(Quest.streak().n); };
+    out.push(Quest.streak().n); done('2026-12-15'); done('2026-12-17'); const fz=Quest.streak().frozen; done('2026-12-19');
+    done('2026-12-20'); done('2026-12-22'); __setDay('2026-12-23'); const view=Quest.streak().n; __setDay('2026-12-24'); const lost=Quest.streak().n;
+    return {out, fz, view, lost}; })()`);
+  eq(st.out.join(','), '1,2,3,1,2,3', `Chuỗi ngày: ${st.out}`); assert(st.fz, 'Lỡ 1 ngày phải hiện đã dùng ngày nghỉ tuần này');
+  eq(st.view, 3, 'Hôm nay chưa làm xong thì chuỗi hôm qua vẫn hiện'); eq(st.lost, 0, 'Lỡ ngày thứ 2 trong tuần (đã dùng ngày nghỉ) thì mất chuỗi');
+  // qua nửa đêm: nhiệm vụ mới, chưa xong
+  eq(await ev(`(__setDay('2026-12-27'), Quest.today().done.length)`), 0, 'Ngày mới thì nhiệm vụ mới');
+  // mỗi bé riêng
+  const k = await ev(`(()=>{ __setDay('2026-12-27'); Quest.mark(Quest.today().ids[0]); const a=Quest.today().done.length; KID='p9'; const b=Quest.today().done.length, s=Quest.streak().n; KID='p0'; return {a,b,s}; })()`);
+  eq(k.a, 1, 'Bé 1 xong 1 việc'); eq(k.b, 0, 'Bé khác chưa xong việc nào'); eq(k.s, 0, 'Bé khác chuỗi riêng');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

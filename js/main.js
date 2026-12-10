@@ -18,9 +18,7 @@ function renderHome(){
   const box=$('#tiles'); box.innerHTML='';
   $('#levelBtn').textContent = levelShort();
   renderKidBtn();
-  const lv=levelNum();
-  const avail=ORDER.filter(id=>GAMES[id] && settings.enabled[id]!==false && lv>=(GAMES[id].minLevel||0) && lv<=(GAMES[id].maxLevel??99));
-  const groupOf=id=>(HOME_GROUPS.find(g=>g.ids.includes(id))||HOME_GROUPS[HOME_GROUPS.length-1]).id;
+  const avail=availGames();
   let n=0;
   const tile=(id,cls='tile')=>{
     const g=GAMES[id], done=cls.includes('today') && todayDone().includes(id);
@@ -29,15 +27,19 @@ function renderHome(){
     t.onclick=()=>{ sfx.boing(); openGame(id); };
     return t;
   };
-  // ⭐ hôm nay chơi gì: mỗi ngày gợi ý 3 trò (mỗi khu 1 trò), đổi theo ngày
-  const picks=todayPicks(avail, groupOf);
+  // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì chuỗi ngày 🔥 tăng và mở được rương vàng
+  const picks=Quest.today().ids.filter(id=>GAMES[id]);
   if(picks.length){
-    const sec=el('section','hsec today-sec'), h=el('h2','htitle',`⭐ ${tr('Hôm nay chơi gì?','Today\'s picks')}`), row=el('div','trow');
-    const dn=picks.filter(id=>todayDone().includes(id)).length;
+    const sec=el('section','hsec today-sec quest-sec'), h=el('h2','htitle',`🎯 ${tr('Nhiệm vụ hôm nay','Today\'s quests')}`), row=el('div','trow');
+    const dn=picks.filter(id=>todayDone().includes(id)).length, st=Quest.streak();
     h.appendChild(el('span','hcount',`${dn}/${picks.length}`));
-    h.onclick=()=>say(dn>=picks.length ? tr('Hôm nay bé chơi đủ rồi, giỏi quá!','You did all of today\'s games, well done!') : tr('Hôm nay bé chơi ba trò này nhé!','Let\'s play these three games today!'));
+    if(st.n) h.appendChild(el('span','hstreak',`🔥 ${st.n}${st.frozen?' ❄️':''}`));
+    h.onclick=()=>say([dn>=picks.length ? tr('Hôm nay bé làm xong nhiệm vụ rồi, giỏi quá!','You finished today\'s quests, well done!') : tr('Hôm nay bé làm ba nhiệm vụ này nhé!','Let\'s do these three quests today!'),
+      st.n ? tr(`Bé đã học ${st.n} ngày liền!`, `${st.n} days in a row!`) : '']);
     picks.forEach(id=>row.appendChild(tile(id,'tile today')));
-    sec.append(h,row); box.appendChild(sec);
+    sec.append(h,row);
+    if(Quest.goldReady()){ const gb=el('button','qgold','🏆 '+tr('Xong nhiệm vụ! Mở rương vàng','Quests done! Open the golden chest')); gb.onclick=()=>{ sfx.boing(); Reward.showGold(); }; sec.appendChild(gb); }
+    box.appendChild(sec);
   }
   HOME_GROUPS.forEach(gr=>{
     const ids=avail.filter(id=>groupOf(id)===gr.id); if(!ids.length) return;
@@ -55,8 +57,11 @@ const HOME_GROUPS = [
   {id:'play',   ic:'🧩', vi:'Trò chơi', en:'Games',  c:'#66bb6a', ids:[]}
 ];
 const dayKey = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-function todayDone(){ const t=store.get('today',{}); return t.day===dayKey() ? t.done : []; }
-function markToday(id){ const t=store.get('today',{}); const done=t.day===dayKey()?t.done:[]; if(!done.includes(id)){ done.push(id); store.set('today',{day:dayKey(),done}); } }
+const groupOf=id=>(HOME_GROUPS.find(g=>g.ids.includes(id))||HOME_GROUPS[HOME_GROUPS.length-1]).id;
+function availGames(){ const lv=levelNum(); return ORDER.filter(id=>GAMES[id] && settings.enabled[id]!==false && lv>=(GAMES[id].minLevel||0) && lv<=(GAMES[id].maxLevel??99)); }
+function questPicks(){ return todayPicks(availGames(), groupOf); }
+function todayDone(){ return Quest.today().done; }
+function markToday(id){ Quest.mark(id); }
 function todayPicks(avail, groupOf){
   let h=0; for(const ch of dayKey()+(settings.level||'')) h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{ h=(h*1103515245+12345)>>>0; return h/4294967296; };
@@ -79,7 +84,8 @@ function openGame(id){
   Music.paused = g.bgm===false;
   cleanup = g.start(stage) || null;
   Tele.game(id);
-  const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) markToday(id); }, 20000);
+  // trò không có lượt: chơi đủ thời gian là xong việc (trò có lượt xong khi mở rương cuối lượt)
+  if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
   stopAll(); currentGame=null; Music.paused=false;

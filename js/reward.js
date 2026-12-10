@@ -23,6 +23,7 @@ const Reward = {
       store.set('stickerSeen', seen);
     }
     store.set('chest', s);
+    if(typeof Quest!=='undefined') Quest.mark(currentGame);   // xong lượt = xong việc của nhiệm vụ hôm nay
     return {sticker, fill:s.fill, capped: s.fill === this.NEED && s.today >= this.DAILY, full: seen >= REWARD_STK.length};
   },
   roundsToNext(){ const s = this.state(); return Math.max(1, this.NEED - s.fill); },
@@ -49,7 +50,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
   let opened = false;
   chest.onclick = () => {
     if(opened) return; opened = true;
-    const g = Reward.grant(); stopSpeech();
+    const g = Reward.grant(); stopSpeech(); const gold = Quest.goldReady();
     chest.classList.add('open'); chest.disabled = true;
     burstAt(chest, 24); confetti(); Mascot.cheer(); sfx.sparkle && sfx.sparkle();
     let talk;
@@ -72,6 +73,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
     a.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); again(); };
     h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
     btns.append(a, h);
+    if(gold){ const gb = el('button','btn gold',tr('🏆 Rương vàng','🏆 Golden chest')); gb.onclick = () => { sfx.tap(); stopSpeech(); Reward.showGold(); }; btns.prepend(gb); }
   };
 };
 
