@@ -5,7 +5,8 @@
    Thay vì thu từng câu, tách câu ở chỗ có số: khung câu ("cộng", "bằng mấy") + các số ("37", "21").
    App (Pack.split trong js/core.js) ghép lại các mảnh khi không có file nguyên câu.
    Chạy:  node tools/fragments.mjs            (đọc tools/sentences.json → tools/fragments.json)
-   Sau đó: python tools/make_voice.py tools/fragments.json hoaimy   (rồi namminh)
+   Mảnh được gộp luôn vào tools/sentences.json, rồi chạy make_voice.py với sentences.json như thường.
+   KHÔNG chạy make_voice.py với fragments.json: make_voice xoá mọi mp3 không có trong danh sách đưa vào.
    ========================================================= */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,8 +43,8 @@ export function buildFragments(sentences) {
     if (safe.get(k) && ps.length > 1 && ps.some(isVar)) { withNumbers++; ps.forEach(p => frags.add(p)); }
     else whole.add(k);
   }
-  const fragments = [...frags].filter(f => !whole.has(f)).sort();
-  return { fragments, stats: { sentences: keys.size, withNumbers, filesWithout: keys.size, filesWith: whole.size + fragments.length } };
+  const fragments = [...frags].sort();   // không lọc theo câu nguyên: mảnh đã gộp vào sentences.json vẫn phải giữ trong danh sách
+  return { fragments, stats: { sentences: keys.size, withNumbers, filesWithout: keys.size, filesWith: new Set([...whole, ...frags]).size } };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -51,6 +52,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'sentences.json'), 'utf8'));
   const { fragments, stats } = buildFragments(src);
   fs.writeFileSync(path.join(ROOT, 'tools', 'fragments.json'), JSON.stringify(fragments, null, 1));
+  const merged = [...new Set([...src, ...fragments])];
+  fs.writeFileSync(path.join(ROOT, 'tools', 'sentences.json'), JSON.stringify(merged, null, 1));
+  console.log(`Đã gộp mảnh vào tools/sentences.json (${merged.length} câu).`);
   console.log(`${stats.sentences} câu, ${stats.withNumbers} câu có số ghép được từ mảnh.`);
   console.log(`Thu nguyên câu: ${stats.filesWithout} file. Thu theo mảnh: ${stats.filesWith} file (${fragments.length} mảnh) → tools/fragments.json`);
 }

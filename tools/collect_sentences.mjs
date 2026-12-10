@@ -4,7 +4,7 @@
    Chạy:  node tools/collect_sentences.mjs
    Kết quả: tools/sentences.json (gộp với lần trước, không mất câu cũ)
    Sau đó: python tools/make_voice.py tools/sentences.json hoaimy   (rồi namminh)
-           python tools/make_voice.py tools/fragments.json hoaimy   (mảnh để ghép câu có số; rồi namminh)
+           (mảnh ghép câu có số được gộp sẵn vào sentences.json — KHÔNG chạy make_voice với fragments.json: nó xoá mp3 không có trong danh sách)
    Cách làm: mở app trong Chrome không giao diện, bấm qua mọi trò / cấp độ,
    ghi lại mọi câu app định đọc; cộng thêm các câu viết sẵn trong code (tr('…'), say('…')).
    Cần Node 22+ và Chrome (hoặc đặt biến CHROME=...).
@@ -121,11 +121,11 @@ await ev(`(async()=>{
 for(const l of literals){ if(!/\s$/.test(l)) await ev(`__add(${JSON.stringify(l)})`); }
 const res=await ev(`(()=>{ const base=[...__S]; settings.callName='con'; const all=new Set(base); base.forEach(s=>all.add(callBe(s))); return [...all].filter(s=>/\\p{L}/u.test(s)); })()`);
 const old = fs.existsSync(OUTFILE) ? JSON.parse(fs.readFileSync(OUTFILE, 'utf8')) : [];
-const all = [...new Set([...old, ...res])];
+// giọng ghép mảnh: câu có số ghép từ khung câu + số (xem tools/fragments.mjs); mảnh gộp vào danh sách câu để make_voice tạo luôn
+const fr = buildFragments([...old, ...res]);
+const all = [...new Set([...old, ...res, ...fr.fragments])];
 fs.writeFileSync(OUTFILE, JSON.stringify(all, null, 1));
 console.log(`Lần này gom được ${res.length} câu; tổng ${all.length} câu (mới ${all.length - old.length}) → tools/sentences.json`);
-// giọng ghép mảnh: câu có số ghép từ khung câu + số (xem tools/fragments.mjs)
-const fr = buildFragments(all);
 fs.writeFileSync(path.join(ROOT, 'tools', 'fragments.json'), JSON.stringify(fr.fragments, null, 1));
 console.log(`Mảnh giọng: ${fr.fragments.length} mảnh → tools/fragments.json. Thu nguyên câu ${fr.stats.filesWithout} file, thu theo mảnh ${fr.stats.filesWith} file.`);
 if (errs.length) console.log('Lỗi JS khi gom:', errs.length, errs.slice(0, 3));

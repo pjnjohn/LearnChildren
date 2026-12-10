@@ -1,4 +1,4 @@
-# Bé Học Vui — tổng hợp tính năng (cập nhật 2026-12-10)
+# Bé Học Vui — tổng hợp tính năng (cập nhật 2026-12-10, bản 40)
 
 Tài liệu để chủ dự án nắm từng tính năng: **hiện có gì**, **đang ở mức nào**, và **hướng làm sâu** để bé học nhiều hơn.
 Số liệu được đếm từ chính dữ liệu trong app. Phần đánh dấu *(bước 2)* có trên nhánh `feat/kieu-cau`, chưa phát hành.
@@ -10,19 +10,20 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 | Hệ thống | Hiện có | Hướng làm sâu |
 |---|---|---|
 | **Lượt chơi** | Mỗi lượt ngắn: mầm non 5 câu, lớp 1–2 6 câu, lớp 3+ 8 câu. Có con đường 🐻 → 🎁 cho thấy còn mấy câu. | Lượt "thử thách" cuối tuần dài hơn, thưởng gấp đôi. |
-| **Rương & sticker** | Hết lượt thì mở rương. 3 lượt = 1 sticker, tối đa 3 sticker/ngày. Sổ sticker có khoảng 118 sticker và nhiều nền trang để dán. | Sticker theo bộ sưu tập (đủ bộ "Dưới biển" thì mở nền trang mới); sticker hiếm, động. |
+| **Rương & sticker** | Hết lượt thì mở rương. 3 lượt = 1 sticker, tối đa 3 sticker/ngày (+1 từ rương vàng). *(bản 40)* Sticker chia **10 bộ sưu tập** (Bạn nhỏ trong nhà, Khu vườn, Đại dương, Rừng xanh, Bầu trời, Tiệm bánh, Trái cây, Xe cộ, Lễ hội, Lâu đài); sticker mới ưu tiên bộ đang dở; đủ bộ có huy hiệu và mở thêm nền trang dán; ô chưa có in bóng mờ. | Sticker hiếm, động. |
 | **Câu bí ẩn ⭐** | Mỗi lượt có 1 câu bí ẩn, đúng ngay lần đầu được thêm 1 sao. | Câu bí ẩn mở "hộp bất ngờ" (con vật nhảy ra, hiệu ứng). |
-| **Chống lặp** | Không lặp câu sát nhau, không lặp chủ đề liên tiếp. Câu sai sẽ được hỏi lại sau 2 câu. | Ôn cách quãng: câu sai hôm qua được hỏi lại hôm nay. |
+| **Chống lặp & ôn lại** | Không lặp câu sát nhau, không lặp chủ đề liên tiếp. Câu sai được hỏi lại sau 2 câu. *(bản 40)* Môn theo lớp: câu sai được lưu vào sổ ôn, hỏi lại ở đầu lượt sau **1 → 3 → 7 ngày**, ôn đúng hết thì coi như thuộc. | Ôn cho Đếm số, Chữ cái. |
 | **Độ khó tự điều chỉnh** | Đúng liên tiếp thì khó dần; sai 2 lần thì dễ lại. | Hiện cho bố mẹ thấy bé đang ở mức nào trong từng chủ đề. |
 | **Gợi ý khi lưỡng lự** | Đọc xong câu mà 8 giây bé không chạm thì linh vật nhắc và khung đáp án nháy (tối đa 2 lần). | Gợi ý bậc 2: làm mờ 1 đáp án sai. |
 | **Chạm để qua nhanh** | Trả lời đúng rồi, chạm màn hình là sang câu tiếp ngay. | — |
-| **Kiểu câu mới** *(bước 2)* | Trộn trong lượt: kéo vào ô trống / vào giỏ, ghép cặp, xếp thứ tự, tìm trong cảnh động, phân nhóm. Mỗi lượt có ít nhất 2 kiểu, không có 3 câu liền cùng kiểu. | Thêm kiểu: vẽ nối, nghe – chọn, đố hình bóng, mini-game tính giờ. |
-| **Giọng đọc** | Giọng thu sẵn HoaiMy (nữ) / NamMinh (nam), mỗi giọng khoảng 9.200 câu. Thiếu file thì đọc bằng giọng máy. Bố mẹ thu giọng và chụp ảnh thật cho từng mục. | Ghép mảnh câu (khung câu + từ) để không phải thu từng câu (đã bàn, chờ duyệt). |
+| **Kiểu câu mới** *(bước 2)* | Trộn trong lượt: kéo vào ô trống / vào giỏ, ghép cặp, xếp thứ tự, tìm trong cảnh động, phân nhóm. Mỗi lượt có ít nhất 2 kiểu, không có 3 câu liền cùng kiểu. *(bản 40)* Thêm **ghép vần** (âm đầu + vần + dấu, Tiếng Việt lớp 1), **que tính** (bó chục + que lẻ, lớp 2 cộng có nhớ tự bó), **thí nghiệm ảo** (nổi/chìm, pha màu, nam châm — đoán trước rồi xem). | Vẽ nối, nghe – chọn, đố hình bóng, mini-game tính giờ. |
+| **Giọng đọc** | Giọng thu sẵn HoaiMy (nữ) / NamMinh (nam). Thiếu file thì đọc bằng giọng máy. Bố mẹ thu giọng và chụp ảnh thật cho từng mục. *(bản 40)* **Giọng ghép mảnh:** câu có số không có file thì ghép "khung câu + số" (152 mảnh phủ khoảng 5.600 câu) — mảnh đã gộp vào `tools/sentences.json`, chạy `make_voice.py tools/sentences.json` như thường là có giọng. | Ghép cả tên con vật / đồ vật. |
 | **Tự tải giọng** (bản 38) | Mở app thì tải ngầm file giọng còn thiếu; file chậm quá 1,2 giây thì đọc giọng máy ngay. | — |
 | **Nhiều bé** | Mỗi bé có hồ sơ riêng: sao, sticker, rương, tiến độ, lớp, cách gọi ("con", tên bé). | Ảnh đại diện riêng; bảng thành tích so với chính mình tuần trước. |
-| **Gợi ý hôm nay** | Màn hình chính gợi ý trò trong ngày, đánh dấu trò đã chơi. | "Nhiệm vụ hôm nay" 3 việc, xong cả 3 thì được rương đặc biệt. |
+| **Nhiệm vụ hôm nay** *(bản 40)* | 3 việc mỗi ngày (mỗi khu 1 trò), xong khi hết 1 lượt (trò không có lượt: chơi đủ 1 phút). Xong cả 3: chuỗi ngày 🔥 tăng (mỗi tuần được lỡ 1 ngày ❄️) và mở **rương vàng** (thêm 1 sticker, tối đa 4/ngày). Mỗi bé riêng. | Thưởng mốc chuỗi 7 / 30 ngày. |
 | **Linh vật** | Gấu 🐻 nhắc, chỉ tay, phản ứng khi đúng/sai. | Linh vật lớn lên / đổi trang phục theo số ngày học. |
 | **Ngôn ngữ, giao diện** | Song ngữ Việt/Anh; chạy offline (PWA) trên iPad Safari; chủ đề sáng/tối. | — |
+| **Âm thanh trên iPhone/iPad** *(bản 40)* | Tiếng đúng/sai/thắng được "mồi" từ cú chạm đầu nên không bị chặn lúc tự chuyển câu; nhạc nền là đoạn nhạc lặp phát bằng thẻ `<audio>` (không bị giọng đọc ngắt), to hơn. Nhạc nền mặc định tắt (nút 🔇/🎵). | — |
 
 ---
 
@@ -187,13 +188,15 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 - 💬 Góp ý / báo lỗi (Google Form, GitHub).
 - 🧹 Làm lại từ đầu.
 - **Thống kê ẩn danh** (GoatCounter): mở app, mở trò, phiên bản, loại máy, lỗi. Đã sửa ở bản 38.
+- 🎯 **Điểm yếu (14 ngày qua)** *(bản 40)*: 5 chủ đề bé sai nhiều nhất, số lần sai/đúng, nút **"Luyện chủ đề này"** mở đúng môn, đúng lớp, chỉ hỏi chủ đề đó.
 - **Hướng làm sâu:**
-  - Báo cáo "điểm yếu" (chủ đề bé hay sai) kèm nút "luyện thêm chủ đề này".
   - Bố mẹ đặt mục tiêu tuần.
 
 ---
 
 ## F. Gợi ý thứ tự làm sâu (để bé học nhiều hơn)
+
+*5 hướng dưới đây đã làm ở bản 40.*
 
 1. **Nhiệm vụ hôm nay + chuỗi ngày học:** ngày nào cũng có lý do quay lại (3 việc nhỏ, giữ "lửa" chuỗi ngày).
 2. **Bộ sưu tập sticker theo bộ, có trang thưởng:** mục tiêu dài hạn rõ ràng, thay cho việc chỉ có thêm sticker lẻ.

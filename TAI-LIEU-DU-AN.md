@@ -111,6 +111,10 @@ python tools/make_voice.py tools/sentences.json namminh
   `python tools/voice_commit.py hoaimy "thêm câu mới"` (và `namminh`). Lệnh này tự dựng `index.json`, commit và push, thử lại 3 lần nếu mạng chậm.
 - Lưu ý: `make_voice.py` **xoá các mp3 không còn trong danh sách câu**. Vì vậy luôn dùng `tools/sentences.json` (đã gộp câu cũ), đừng dùng một danh sách nhỏ hơn.
 
+**Giọng ghép mảnh (bản 40):** câu có số ("37 cộng 21 bằng mấy?") không có file nguyên câu thì app ghép từ các mảnh đã thu: khung câu ("cộng", "bằng mấy") + số ("37", "21"). Chỉ dùng khi phủ hết câu; thiếu mảnh thì đọc cả câu bằng giọng máy (không trộn). Câu có ký hiệu (+ − × = % ☐) hoặc 2 số liền nhau thì không ghép.
+- `node tools/collect_sentences.mjs` tự tách mảnh, **gộp mảnh vào `tools/sentences.json`** và ghi danh sách mảnh ra `tools/fragments.json` (chỉ để xem). Sau đó chạy `make_voice.py tools/sentences.json` như thường là có giọng cho mảnh.
+- ⚠️ Đừng chạy `make_voice.py tools/fragments.json`: `make_voice.py` xoá mọi mp3 không có trong danh sách đưa vào. Hiện tại: 152 mảnh phủ khoảng 5.600 câu có số; câu mới có số sau này không cần thu thêm.
+
 ---
 
 ## 7. Kiểm thử tự động
