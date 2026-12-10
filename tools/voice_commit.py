@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 V = sys.argv[1] if len(sys.argv) > 1 else 'hoaimy'
 label = sys.argv[2] if len(sys.argv) > 2 else 'thêm câu mới'
-SENT = sys.argv[3] if len(sys.argv) > 3 else 'tools/sentences.json'
+SENT = sys.argv[3] if len(sys.argv) > 3 else 'tools/core.json'   # từ bản 50: chỉ phần lõi (tools/core_voice.mjs)
 
 sys.argv = ['x', SENT, V]
 spec = importlib.util.spec_from_file_location('mv', 'tools/make_voice.py')
@@ -25,7 +25,7 @@ mv = importlib.util.module_from_spec(spec); spec.loader.exec_module(mv)
 
 OUT = 'voice/' + V
 old = json.load(open(OUT + '/index.json', encoding='utf-8')) if os.path.exists(OUT + '/index.json') else {}
-idx = dict(old)
+idx = {}   # chỉ giữ đúng danh sách lõi, không gộp câu cũ (để kho không phình lại)
 for k, s in mv.pick_texts(json.load(open(SENT, encoding='utf-8'))).items():
     f = mv.fname(s); p = os.path.join(OUT, f)
     if os.path.exists(p) and os.path.getsize(p) > 500: idx[k] = f   # file mới (câu đã chọn lại) thay file cũ cùng khoá

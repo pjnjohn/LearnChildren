@@ -23,7 +23,7 @@ function renderHome(){
   const tile=(id,cls='tile')=>{
     const g=GAMES[id], done=cls.includes('today') && todayDone().includes(id);
     const t=el('button',cls+(done?' done':''),`<span class="ic">${g.ic}</span><span class="tn">${tr(g.vi,g.en)}</span>${done?'<span class="tick">✅</span>':''}`);
-    t.style.background=g.bg; t.style.animationDelay=(n++*0.04)+'s';
+    t.style.background=deepBg(g.bg); t.style.animationDelay=(n++*0.04)+'s';
     t.onclick=()=>{ sfx.boing(); openGame(id); };
     return t;
   };
@@ -44,7 +44,7 @@ function renderHome(){
   HOME_GROUPS.forEach(gr=>{
     const ids=avail.filter(id=>groupOf(id)===gr.id); if(!ids.length) return;
     const sec=el('section','hsec'), h=el('h2','htitle',`${gr.ic} ${tr(gr.vi,gr.en)}`), grid=el('div','tgrid');
-    sec.style.setProperty('--hc', gr.c); h.onclick=()=>say(tr(gr.vi,gr.en));
+    sec.style.setProperty('--hc', deepBg(gr.c)); h.onclick=()=>say(tr(gr.vi,gr.en));
     ids.forEach(id=>grid.appendChild(tile(id)));
     sec.append(h,grid); box.appendChild(sec);
   });
@@ -75,7 +75,7 @@ function renderVoiceNotice(){
   const b=el('button',null,tr('Cách cài','How to fix')); b.onclick=showVoiceHelp; n.appendChild(b);
 }
 function openGame(id){
-  stopAll(); currentGame=id;
+  stopAll(); currentGame=id; Pack.tts=false;   // mỗi trò thử lại giọng thu sẵn (xem speakText)
   const g=GAMES[id];
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
@@ -88,7 +88,7 @@ function openGame(id){
   if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
-  stopAll(); currentGame=null; Music.paused=false; Music.sync();
+  stopAll(); currentGame=null; Pack.tts=false; Music.paused=false; Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();
   setTimeout(reloadIfIdle, 600);

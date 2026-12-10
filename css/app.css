@@ -1,7 +1,7 @@
 /* ===== màu giao diện: sáng / tối tự động theo máy ===== */
 :root{
   --bg1:#fff7d6; --bg2:#ffe1ec; --bg3:#dff3ff;
-  --card:#ffffff; --text:#3a3a5a; --sub:#8a8aa8; --sh:#cfd3e6; --acc:#ffd54f; --acc-sh:#e0b42a;
+  --card:#ffffff; --text:#3a3a5a; --sub:#5e5e82; --sh:#cfd3e6; --acc:#ffd54f; --acc-sh:#e0b42a;
   --popbg:rgba(40,30,60,.35); --ok:#b9f6ca; --ok-sh:#7cc896; --bad:#ffd0d0; --paper:#ffffff; --tile-f:none;
   color-scheme:light;
 }
@@ -275,7 +275,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .prow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(128,128,160,.18);flex-wrap:wrap}
 .prow:last-child{border-bottom:0}
 .prow .lbl{flex:1;min-width:160px;font-weight:700}
-.prow select{padding:8px 12px;border-radius:12px;border:2px solid var(--sh);background:var(--bg1);font-weight:700}
+.prow select{padding:8px 12px;border-radius:12px;border:2px solid var(--sh);background:var(--bg1);font-weight:700;max-width:100%;min-width:0;text-overflow:ellipsis}
 .switch{width:58px;height:34px;border-radius:999px;background:#c7c7d6;position:relative;transition:background .2s;flex:none}
 .switch::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 3px rgba(0,0,0,.2)}
 .switch.on{background:#7cc896}.switch.on::after{left:28px}
@@ -770,9 +770,26 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .fshelf{display:flex;gap:24px;justify-content:center}
 .fbottle{font-size:clamp(48px,8vw,68px);min-width:88px;min-height:88px;border:0;border-radius:22px;background:radial-gradient(circle at 50% 70%,var(--c) 0 34%,#fff 36%);box-shadow:0 5px 0 #0002;touch-action:none;cursor:pointer}
 .fbottle.used{opacity:.3}
-.fcup{--c:#fff;width:120px;height:120px;border:5px solid #b0bec5;border-top:0;border-radius:0 0 40px 40px;background:linear-gradient(#fff0 100%,var(--c) 100%);transition:background .8s}
-.fcup.half{background:linear-gradient(#fff0 55%,var(--c) 55%)}
-.fcup.mixed{background:linear-gradient(#fff0 25%,var(--c) 25%)}
+.fcupw{position:relative;padding-top:34px}
+.fcup{position:relative;width:130px;height:130px;border:5px solid #b0bec5;border-top:0;border-radius:0 0 44px 44px;overflow:hidden;background:#ffffff22}
+.fcup .lq{position:absolute;left:0;right:0;height:0;background:var(--c);transition:height .7s ease-out,opacity 1s}
+.fcup .l0{bottom:0}.fcup .l0.on{height:38%}
+.fcup .l1{bottom:38%}.fcup .l1.on{height:36%}
+.fcup .l1.on::before,.fcup .l0.on::before{content:'';position:absolute;left:-10%;right:-10%;top:-6px;height:12px;border-radius:50%;background:var(--c)}
+.fcup .swirl{position:absolute;left:-30%;right:-30%;bottom:-30%;height:115%;opacity:0;border-radius:50%;
+  background:conic-gradient(var(--a,#fff),var(--b,#fff),var(--a,#fff),var(--b,#fff),var(--a,#fff))}
+.fcup .mix{bottom:0;height:74%;opacity:0;transition:opacity 1s}
+.fcupw.stirring .swirl{opacity:1;animation:fswirl 1.1s linear 2}
+.fcupw.stirring .lq.on{opacity:0}
+.fcup.mixed .mix{opacity:1}.fcup.mixed .swirl{opacity:0}.fcup.mixed .lq.on{opacity:0}
+.fspoon{position:absolute;left:50%;top:0;font-size:46px;transform:translateX(-50%) rotate(20deg);opacity:0;transition:opacity .3s;z-index:2;pointer-events:none}
+.fcupw.stirring .fspoon{opacity:1;animation:fstir .55s ease-in-out 4}
+.fstream{position:absolute;left:calc(50% - 7px);top:0;width:14px;height:0;border-radius:7px;background:var(--c);animation:fpour .8s ease-in forwards;z-index:1}
+.fbottle.pouring{animation:ftilt .7s ease-in-out}
+@keyframes fswirl{to{transform:rotate(360deg)}}
+@keyframes fstir{0%,100%{transform:translateX(-80%) rotate(10deg)}50%{transform:translateX(-20%) rotate(35deg)}}
+@keyframes fpour{0%{height:0;opacity:1}60%{height:120px;opacity:1}100%{height:120px;top:110px;opacity:0}}
+@keyframes ftilt{0%,100%{transform:none}50%{transform:rotate(-35deg) translateY(-8px)}}
 .fmagic{font-size:clamp(48px,8vw,70px);transition:transform .8s}
 .flab.pull .fmagic{transform:translateY(16px) rotate(-10deg)}
 .fthings{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
@@ -786,3 +803,28 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .choice.wide.xlong{font-size:clamp(16px,2.3vw,24px)}
 @media (min-width:700px) and (min-height:600px){ .choice.wide.long{font-size:clamp(28px,3.3vw,40px)} .choice.wide.xlong{font-size:clamp(24px,2.7vw,32px)} }
 @media (max-width:520px){ .area .choices:has(.choice.wide){padding-bottom:64px} }   /* chừa chỗ nút loa ở góc dưới */
+
+/* ---------- CHẾ ĐỘ TỐI cho các bài kéo-thả, que tính, giỏ, thí nghiệm (màu gốc ở trên là cho chế độ sáng) ---------- */
+[data-mode=dark] .fkhay{background:#2f2b45;border-color:#8d7a52}
+[data-mode=dark] .fsrc,[data-mode=dark] .fguess,[data-mode=dark] .fobj{background:var(--card);box-shadow:0 5px 0 var(--sh);color:var(--text)}
+[data-mode=dark] .fundo{background:#4a3d2c;box-shadow:0 5px 0 #2a2218;color:#ffe9c7}
+[data-mode=dark] .fgoal{color:#7cc0ff}
+[data-mode=dark] .fbox .fbin{background:#2c2f55;border-color:#8c99dd;color:var(--text)}
+[data-mode=dark] .fbox .fbasket{background:#3b2f25;border-color:#b98a55;color:var(--text)}
+[data-mode=dark] .fbox .fslot.on,[data-mode=dark] .fbox .fthing.found,[data-mode=dark] .fbox .frow.fspell.done .fslot{background:var(--ok)}
+[data-mode=dark] .fobj.pick{background:#1f3a5c}
+[data-mode=dark] .focuschip{background:#4a3320!important;color:#ffcc80}
+
+/* nút ✕ của mọi popup: luôn ở góc trên phải màn hình, to, dễ bấm (thêm tự động – xem core.js) */
+.pop .pclose{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:52px;height:52px;border-radius:50%;
+  background:var(--card);color:var(--text);font-size:26px;font-weight:900;line-height:1;box-shadow:0 4px 0 var(--sh);z-index:60;display:flex;align-items:center;justify-content:center}
+.pop .pclose:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+@media (max-width:520px){ .card{padding:24px 18px;border-radius:28px} }
+/* điện thoại nhỏ: thanh nút trên màn hình chính không tràn (ô sao bị cắt) */
+@media (max-width:420px){
+  #home .bar{gap:6px;padding:10px 8px}
+  #home .bar h1{display:none}
+  #home .bar .starbox{padding:6px 10px;font-size:18px;margin-left:auto}
+  #home .bar .pbtn{padding:8px 10px;font-size:16px;min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #home .bar .iconbtn.sm{width:42px;height:42px;font-size:19px}
+}

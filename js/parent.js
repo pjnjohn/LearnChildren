@@ -127,7 +127,7 @@ function renderParent(){
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
     const opts=[...Object.entries(PACKS).filter(([n])=>Pack.avail[n]).map(([n,l])=>[n,l+' (đọc sẵn, chuẩn dấu)']), ['off','Giọng của máy']];
-    sa.append(row('Giọng đọc tiếng Việt <small>(câu nào chưa đọc sẵn thì dùng giọng của máy)</small>', selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); say('Chào bé! Bé muốn chơi trò gì nào?'); renderParent(); })));
+    sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn chỉ gồm số, chữ cái, vần, lời khen; câu bài học dùng giọng của máy)</small>', selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); say('Chào bé! Bé muốn chơi trò gì nào?'); renderParent(); })));
     if(Pack.map){
       const dl=el('button','pbtn','⬇️ Tải về để chơi offline'), st=el('span',null,'');
       // app tự tải phần còn thiếu mỗi lần mở; nút này để bố mẹ tải tiếp ngay (vd. vừa có mạng lại)
@@ -136,7 +136,7 @@ function renderParent(){
       VoiceSync.onchange=show; VoiceSync.missing().then(()=>show(VoiceSync.status()));
       dl.onclick=()=>{ VoiceSync.start(); show(VoiceSync.status()); };
       const w=el('span'); w.append(dl, st);
-      sa.append(row(`${PACKS[Pack.name]}: ${Pack.files().length} câu (khoảng ${Math.round(Pack.files().length*11/1000)} MB nếu tải hết)`, w));
+      sa.append(row(`${PACKS[Pack.name]}: ${Pack.files().length} đoạn đọc sẵn (khoảng ${Math.max(1,Math.round(Pack.files().length*4/1000))} MB nếu tải hết)`, w));
     }
   }
   const vv=Voices.best(LANG);
@@ -149,7 +149,7 @@ function renderParent(){
   }
   sa.append(row(tr('Giọng đọc đang dùng: ','Voice in use: ')+`<b>${vv?vv.name:tr('⚠️ Chưa có giọng phù hợp','⚠️ No matching voice')}</b>`, test));
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
-  else if(LANG==='vi' && !/enhanced|premium|nâng cao|natural|neural|hoaimy|namminh/i.test(vv.name)) {
+  else if(LANG==='vi' && !Voices.isGood(vv)) {
     const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;
     sa.append(row(tr('Giọng này là bản rút gọn, đọc thanh điệu chưa chuẩn lắm','This is a compact voice and may mispronounce tones'), h)); }
   if(LANG==='vi'){
@@ -279,7 +279,7 @@ function showVoiceHelp(){
     Hoặc bố mẹ tự thu giọng trong mục 📷 Ảnh thật & giọng thu.`,
    `<b>iPad / iPhone:</b> Settings → Accessibility → Spoken Content → Voices → <b>English</b> → download an Enhanced voice (e.g. Samantha, Ava). Then reopen the game.<br><br>
     <b>Windows:</b> use <b>Microsoft Edge</b>, or Settings → Time & language → Speech → Add voices.<br><br>
-    <b>Android:</b> Settings → Accessibility → Text-to-speech → Google → install voice data.`)}</p>`);
+    <b>Android:</b> Settings → Accessibility → Text-to-speech → Google → install voice data.`)}</p>`, null, {calm:true});
   p.querySelector('.card').onclick=e=>e.stopPropagation();
 }
 

@@ -299,20 +299,28 @@ FORMATS.lab = function(box, t, api){
     return;
   }
   if(t.kind==='mix'){
-    const shelf=el('div','fshelf'), cup=el('div','fcup'); let poured=[];
-    stage.append(shelf, cup);
-    const pour=b=>{ if(b.classList.contains('used')) return; b.classList.add('used'); poured.push(b.dataset.c); sfx.pop();
-      cup.style.setProperty('--c', LAB_COLORS[b.dataset.c][0]); cup.classList.add('half');
-      api.say(labName(b.dataset.c));
-      if(poured.length===2){ api.say(tr('Hai màu này pha ra màu gì nhỉ?','What color will they make?')); shuffle(t.opts.slice()).forEach(c=>{
-        const g=guessBtn(c, `<span class="fswatch" style="background:${LAB_COLORS[c][0]}"></span>${labName(c)}`);
-        g.onclick=()=>{ if(busy) return; busy=true; cup.dataset.c=t.result; cup.style.setProperty('--c', LAB_COLORS[t.result][0]); cup.classList.add('mixed');
+    /* cốc có 2 lớp nước: lọ đổ trước ở dưới, lọ đổ sau ở trên (thấy cả 2 màu). Đoán xong: thìa khuấy, 2 màu xoáy vào nhau rồi chuyển dần thành màu mới */
+    const shelf=el('div','fshelf'), wrap=el('div','fcupw'), cup=el('div','fcup'), spoon=el('div','fspoon','🥄'); let poured=[];
+    const L=[el('div','lq l0'), el('div','lq l1')], mix=el('div','lq mix'), swirl=el('div','swirl');
+    cup.append(...L, swirl, mix); wrap.append(spoon, cup); stage.append(shelf, wrap);
+    const col=c=>LAB_COLORS[c][0];
+    const pour=b=>{ if(b.classList.contains('used') || poured.length>=2) return; b.classList.add('used','pouring'); const c=b.dataset.c, i=poured.length; poured.push(c); sfx.pop();
+      const st=el('div','fstream'); st.style.setProperty('--c', col(c)); wrap.appendChild(st); setTimeout(()=>st.remove(), 900);
+      L[i].style.setProperty('--c', col(c)); L[i].classList.add('on'); setTimeout(()=>b.classList.remove('pouring'), 700);
+      api.say(labName(c));
+      if(poured.length===2){ cup.style.setProperty('--a', col(poured[0])); cup.style.setProperty('--b', col(poured[1]));
+        api.say(tr('Hai màu này pha ra màu gì nhỉ?','What color will they make?')); shuffle(t.opts.slice()).forEach(c=>{
+        const g=guessBtn(c, `<span class="fswatch" style="background:${col(c)}"></span>${labName(c)}`);
+        g.onclick=()=>{ if(busy) return; busy=true; cup.dataset.c=t.result; mix.style.setProperty('--c', col(t.result));
+          wrap.classList.add('stirring'); sfx.whoosh && sfx.whoosh();
+          setTimeout(()=>{ cup.classList.add('mixed'); sfx.sparkle && sfx.sparkle(); }, 1100);
+          setTimeout(()=>wrap.classList.remove('stirring'), 2200);
           api.say(tr(`${labName(t.a)} pha ${labName(t.b)} ra màu ${labName(t.result)}!`, `${labName(t.a)} and ${labName(t.b)} make ${labName(t.result)}!`));
-          judge(c===t.result); }; }); }
+          setTimeout(()=>judge(c===t.result), 1200); }; }); }
     };
-    [t.a, t.b].forEach(c=>{ const b=el('button','fbottle', '🧪'); b.dataset.c=c; b.style.setProperty('--c', LAB_COLORS[c][0]);
+    [t.a, t.b].forEach(c=>{ const b=el('button','fbottle', '🧪'); b.dataset.c=c; b.style.setProperty('--c', col(c));
       b.onclick=()=>pour(b); fdraggable(b, ()=>[cup], ()=>pour(b)); shelf.appendChild(b); });
-    box.__auto=async()=>{ for(const b of shelf.querySelectorAll('.fbottle')){ await fwait(250); b.click(); } await fwait(300); btns.querySelector(`.fguess[data-v="${t.result}"]`).click(); await fwait(1400); };
+    box.__auto=async()=>{ for(const b of shelf.querySelectorAll('.fbottle')){ await fwait(250); b.click(); } await fwait(300); btns.querySelector(`.fguess[data-v="${t.result}"]`).click(); await fwait(2600); };
     return;
   }
   if(t.kind==='magnet'){

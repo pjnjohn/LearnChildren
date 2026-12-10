@@ -921,11 +921,11 @@ test('voice-frag: câu không có file thì ghép từ mảnh, thiếu mảnh th
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw;
     window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=(t,l)=>{ log.push('tts:'+t); return Promise.resolve(); };
-    const om=Pack.map, ob=Pack.base; Pack.map={'37':'n37.mp3','21':'n21.mp3','cộng':'cong.mp3','bằng mấy':'bangmay.mp3','bé giỏi quá':'gioi.mp3','có':'co.mp3','que tính':'que.mp3','3':'n3.mp3','4':'n4.mp3'}; Pack.base='voice/x/';
-    const run=async t=>{ log.length=0; await speakText(t,'vi',speakGen); return log.join(' | '); };
+    const ocn=settings.callName; settings.callName='bé'; const om=Pack.map, ob=Pack.base; Pack.map={'37':'n37.mp3','21':'n21.mp3','cộng':'cong.mp3','bằng mấy':'bangmay.mp3','bé giỏi quá':'gioi.mp3','có':'co.mp3','que tính':'que.mp3','3':'n3.mp3','4':'n4.mp3'}; Pack.base='voice/x/';
+    const run=async t=>{ log.length=0; Pack.tts=false; await speakText(t,'vi',speakGen); return log.join(' | '); };
     const out={ frag:await run('37 cộng 21 bằng mấy?'), whole:await run('Bé giỏi quá!'), miss:await run('37 cộng 22 bằng mấy?'),
       two:await run('Bé giỏi quá! Có 37 que tính.'), sym:await run('3 + 4 = ?'), split:JSON.stringify(Pack.split('37 cộng 21 bằng mấy?')), none:JSON.stringify(Pack.split('5 - 3')) };
-    Pack.map=om; Pack.base=ob; window.playClip=oc; window.speakRaw=or; return out; })()`);
+    Pack.map=om; Pack.base=ob; window.playClip=oc; window.speakRaw=or; settings.callName=ocn; return out; })()`);
   eq(r.frag, 'clip:n37.mp3 | clip:cong.mp3 | clip:n21.mp3 | clip:bangmay.mp3', 'Ghép đủ mảnh theo thứ tự');
   eq(r.whole, 'clip:gioi.mp3', 'Có file nguyên câu thì dùng file đó');
   eq(r.miss, 'tts:37 cộng 22 bằng mấy?', 'Thiếu 1 mảnh thì đọc cả câu bằng giọng máy (không trộn)');
@@ -1254,6 +1254,235 @@ test('grade1-extra: que tính tới 99, so sánh trong 10, chính tả gh/ngh �
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('voice-core: giọng thu sẵn chỉ giữ phần lõi cố định (số, khung câu, lời khen, chữ cái) – không phình theo nội dung bài', async () => {
+  const { buildCore, CORE_MAX } = await import('../tools/core_voice.mjs');
+  const { normKey } = await import('../tools/fragments.mjs');
+  const { list } = buildCore(); const core = new Set(list.map(normKey));
+  assert(list.length <= CORE_MAX, `Lõi ${list.length} mục, vượt ${CORE_MAX}`);
+  for (const n of ['0', '7', '21', '105', '1000', 'cộng', 'bằng mấy', 'giỏi quá', 'vần an', 'chữ ngh']) assert(core.has(n), 'Lõi thiếu: ' + n);
+  for (const v of ['hoaimy', 'namminh']) {
+    const f = path.join(ROOT, 'voice', v, 'index.json'); if (!fs.existsSync(f)) continue;
+    const idx = JSON.parse(fs.readFileSync(f, 'utf8')), keys = Object.keys(idx);
+    const extra = keys.filter(k => !core.has(k));
+    eq(extra.length, 0, `${v}: ${extra.length} file ngoài lõi, ví dụ "${extra.slice(0, 3).join('" | "')}"`);
+    const have = [...core].filter(k => idx[k]).length;
+    assert(have >= core.size * 0.95, `${v} mới phủ ${have}/${core.size} mục lõi`);
+    const mp3 = fs.readdirSync(path.join(ROOT, 'voice', v)).filter(x => x.endsWith('.mp3')).length;
+    assert(mp3 <= keys.length, `${v}: ${mp3} file mp3 nhưng chỉ ${keys.length} mục trong index`);
+  }
+});
+
+test('voice-enhanced: chọn giọng Linh Nâng cao dù tên giống bản rút gọn (iOS chỉ khác voiceURI), và không gợi ý cài lại khi đã có', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const compact={name:'Linh', lang:'vi-VN', localService:true, voiceURI:'com.apple.voice.compact.vi-VN.Linh'},
+      enh={name:'Linh', lang:'vi-VN', localService:true, voiceURI:'com.apple.voice.enhanced.vi-VN.Linh'};
+    Voices.list=[compact, enh]; Voices.ready=true; const b1=Voices.best('vi');
+    Voices.list=[enh, compact]; const b2=Voices.best('vi');
+    return {b1:b1.voiceURI, b2:b2.voiceURI, good:Voices.isGood(enh), bad:Voices.isGood(compact)}; })()`);
+  eq(r.b1, 'com.apple.voice.enhanced.vi-VN.Linh', 'Phải chọn bản Nâng cao'); eq(r.b2, 'com.apple.voice.enhanced.vi-VN.Linh', 'Phải chọn bản Nâng cao');
+  eq(r.good, true, 'Bản Nâng cao là giọng tốt'); eq(r.bad, false, 'Bản rút gọn chưa phải giọng tốt');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-math-2: Toán lớp 2 đủ mạch chương trình (số đến 1000, cộng trừ trong 1000, tìm thành phần, lời văn, nhân chia, đo lường, thời gian, hình học, thống kê – xác suất), câu nào cũng đọc to', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[], mute=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[2]) for(let i=0;i<200;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); if(!q.say) mute.push(plain(q.q)); }
+        const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+        if(/\\|/.test(q.q+q.a+o.join('')+(q.say||''))) bad.push(lang+' thiếu dịch: '+plain(q.q)); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[[305,'ba trăm linh năm'],[315,'ba trăm mười lăm'],[321,'ba trăm hai mươi mốt'],[724,'bảy trăm hai mươi tư'],[900,'chín trăm'],[1000,'một nghìn']].filter(([n,w])=>numVi3(n)!==w);
+    let maxOrd=0; for(let i=0;i<200;i++) for(const g of MATH_TASKS[2]){ const t=g(); if(t.fmt==='order') maxOrd=Math.max(maxOrd,...(t.items||[]).map(Number)); }
+    return {out, bad:[...new Set(bad)].slice(0,8), mute:[...new Set(mute)].slice(0,5), reads, maxOrd}; })()`);
+  for (const t of ['Số đến 1000', 'Trăm, chục, đơn vị', 'So sánh số có ba chữ số', 'Số liền trước, liền sau', 'Cộng trong phạm vi 1000', 'Trừ trong phạm vi 1000',
+    'Tính nhẩm', 'Tìm số hạng, số bị trừ, số trừ', 'Bài toán nhiều hơn, ít hơn', 'Bài toán nhân, chia', 'Phép nhân, phép chia', 'Đề-xi-mét, mét, ki-lô-mét',
+    'Ki-lô-gam, lít', 'Ngày, giờ, phút', 'Xem đồng hồ', 'Xem lịch', 'Hình học', 'Biểu đồ tranh, kiểm đếm', 'Chắc chắn, có thể, không thể'])
+    assert((r.out[t] || 0) >= 6, `Toán 2 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.mute.length, 0, 'Câu lớp 2 không được đọc to: ' + r.mute.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số sai: ' + JSON.stringify(r.reads));
+  assert(r.maxOrd > 100, 'Xếp thứ tự lớp 2 phải có số đến 1000: ' + r.maxOrd);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-viet-2: Tiếng Việt lớp 2 có đọc hiểu, chính tả âm đầu và vần, viết hoa, từ cùng nghĩa / trái nghĩa, chủ điểm, dấu câu, kiểu câu – không còn bài mức lớp 1', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
+    for(const f of VIET[2]) for(let i=0;i<200;i++){ const q=f(0), t=T(q.topic).replace(/^Chính tả: .*/,'Chính tả'); per[t]=per[t]||new Set(); per[t].add(plain(q.q));
+      const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(plain(q.q)+' → '+q.a+' / '+o.join(','));
+      if(T(q.topic)==='Từ trái nghĩa'){ const w=(plain(q.q).match(/"([^"]+)"/)||[])[1]; const ok=o.filter(x=>ANTONYM.some(p=>(p[0]===w&&p[1]===x)||(p[1]===w&&p[0]===x))); if(ok.length!==1) bad.push('trái nghĩa nhiều đáp án: '+w+' / '+o.join(',')); } }
+    const out={}; for(const k in per) out[k]=per[k].size;
+    const anto=ANTONYM.map(p=>p.join('-')), dup=anto.filter((x,i)=>anto.indexOf(x)!==i);
+    return {out, bad:[...new Set(bad)].slice(0,6), dup, has1:VIET[2].includes(readName)||VIET[2].includes(ctRight)}; })()`);
+  for (const t of ['Đọc hiểu', 'Chính tả', 'Viết hoa', 'Từ cùng nghĩa', 'Từ trái nghĩa', 'Từ ngữ theo chủ điểm', 'Dấu câu', 'Câu giới thiệu, nêu hoạt động, nêu đặc điểm', 'Từ chỉ sự vật, hoạt động, đặc điểm'])
+    assert((r.out[t] || 0) >= 8, `Tiếng Việt 2 thiếu/ít "${t}": ${r.out[t] || 0}`);
+  assert((r.out['Chính tả'] || 0) >= 40, 'Chính tả lớp 2 còn ít: ' + r.out['Chính tả']);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.dup.length, 0, 'Cặp trái nghĩa trùng: ' + r.dup.join(', '));
+  eq(r.has1, false, 'Lớp 2 không còn bài mức lớp 1 (gọi tên tranh, c/k)');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('voice-lock: mỗi trò chỉ một giọng – đã phải dùng giọng máy thì các câu sau trong trò cũng giọng máy; vào trò mới mới thử lại giọng thu', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
+    window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
+    Pack.map={'giỏi quá':'gioi.mp3','5':'n5.mp3','cộng':'cong.mp3','3':'n3.mp3','bằng mấy':'bm.mp3'}; Pack.base='voice/x/'; settings.callName='bé';
+    const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
+    openGame('math'); await new Promise(r=>setTimeout(r,300)); stopSpeech();
+    const out={ a:await run('Giỏi quá!'), b:await run('Con rồng tím bay qua núi.'), c:await run('Giỏi quá!'), d:await run('5 cộng 3 bằng mấy?'),
+      mixed:'' };
+    goHome(); out.e=await run('Giỏi quá!');
+    openGame('math'); await new Promise(r=>setTimeout(r,300)); stopSpeech(); out.mixed=await run('Giỏi quá! Con rồng tím bay qua núi.'); out.f=await run('Giỏi quá!');
+    window.playClip=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob; settings.callName=on; goHome(); return out; })()`);
+  eq(r.a, 'clip:gioi.mp3', 'Mở trò: câu có giọng thu thì phát giọng thu');
+  eq(r.b, 'tts:Con rồng tím bay qua núi.', 'Câu chưa thu: giọng máy');
+  eq(r.c, 'tts:Giỏi quá!', 'Sau đó lời khen cũng giọng máy (không đổi giọng giữa chừng)');
+  eq(r.d, 'tts:5 cộng 3 bằng mấy?', 'Câu ghép mảnh được cũng giọng máy khi trò đã chuyển sang giọng máy');
+  eq(r.e, 'clip:gioi.mp3', 'Về màn hình chính: thử lại giọng thu');
+  eq(r.mixed, 'tts:Giỏi quá! Con rồng tím bay qua núi.', 'Một đoạn có câu chưa thu: cả đoạn giọng máy');
+  eq(r.f, 'tts:Giỏi quá!', 'và giữ giọng máy');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* đo màu: chữ đủ tương phản với nền (WCAG: 4.5, chữ to 3); chế độ tối không có mảng nền sáng lớn gây chói */
+const CONTRAST_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); return m?m.map(Number):[0,0,0,0]; };
+  const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
+  const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+  const bgOf=el=>{ let layers=[]; for(let e=el;e && e.nodeType===1;e=e.parentElement){ const cs=getComputedStyle(e); const c=rgb(cs.backgroundColor); const a=c.length>3?c[3]:1;
+      if(cs.backgroundImage!=='none' && /gradient/.test(cs.backgroundImage) && e!==document.body){ const g=(cs.backgroundImage.match(/rgba?\\([^)]+\\)/)||[])[0]; if(g){ layers.push([rgb(g),1]); break; } }
+      if(a>0) { layers.push([c,a]); if(a>=0.95) break; } }
+    let base=rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim().replace(/^#(..)(..)(..)$/,(m,r,g,b)=>'rgb('+parseInt(r,16)+','+parseInt(g,16)+','+parseInt(b,16)+')'));
+    for(let i=layers.length-1;i>=0;i--){ const [c,a]=layers[i]; base=base.map((v,k)=>k<3?c[k]*a+v*(1-a):v); } return base; };
+  const vis=e=>{ const r=e.getBoundingClientRect(), cs=getComputedStyle(e); return r.width>2 && r.height>2 && cs.visibility!=='hidden' && +cs.opacity>0.3 && r.bottom>0 && r.top<innerHeight && r.right>0 && r.left<innerWidth
+    && !e.closest('[hidden],.mascot-bubble,.burst,svg,canvas') && (!document.querySelector('.pop') || e.closest('.pop')); };
+  const low=[], glare=[]; const dark=matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
+  for(const e of document.querySelectorAll('body *')){ if(!vis(e)) continue;
+    const txt=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+    if(txt && /[\\p{L}\\p{N}]/u.test(txt) && !(e instanceof HTMLOptionElement)){ const cs=getComputedStyle(e), fs=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700;
+      const need=(fs>=24||(bold&&fs>=18.6))?3:4.5, c=rgb(cs.color), r=ratio(c, bgOf(e));
+      if(r<need) low.push((e.className||e.tagName)+' "'+txt.slice(0,24)+'" '+r.toFixed(2)); }
+    if(dark){ const cs=getComputedStyle(e), c=rgb(cs.backgroundColor), a=c.length>3?c[3]:1, rr=e.getBoundingClientRect();
+      if(a>0.6 && lum(c)>0.55 && rr.width*rr.height>innerWidth*innerHeight*0.06 && !e.closest('.canvasbox,.paper,.cbox,.nboard'))
+        glare.push((e.className||e.tagName)+' '+Math.round(rr.width)+'x'+Math.round(rr.height)+' lum '+lum(c).toFixed(2)); } }
+  return {low:[...new Set(low)], glare:[...new Set(glare)]}; })()`;
+test('contrast: chữ rõ, nền không chói – cả chế độ sáng và tối, màn chính, trò học, trang bố mẹ, popup', async () => {
+  const fails = [];
+  for (const th of ['light', 'dark']) {
+    await viewport('phoneSE'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:2, theme:'${th}'}))` }); pageErrors = [];
+    const check = async name => { await sleep(450); const r = await ev(CONTRAST_JS); for (const x of r.low) fails.push(`${th}/${name}: chữ mờ ${x}`); for (const x of r.glare) fails.push(`${th}/${name}: chói ${x}`); };
+    await check('home');
+    for (const [g, fn] of [['math', 'g2Word'], ['math', 'g2Chart'], ['viet', 'doc2'], ['english', null], ['science', null]]) {
+      await ev(`(()=>{ ${fn ? `MATH.__o=MATH.__o||MATH[2].slice(); MATH[2]=[${fn}]; MATH_TASKS.__o=MATH_TASKS.__o||MATH_TASKS[2].slice(); MATH_TASKS[2]=[];` : ''} openGame('${g}'); })()`); await check(g + (fn ? ':' + fn : ''));
+      await ev(`if(MATH.__o){ MATH[2]=MATH.__o; MATH_TASKS[2]=MATH_TASKS.__o; delete MATH.__o; delete MATH_TASKS.__o; } goHome()`); }
+    for (const t of ['sticks', 'drag', 'group', 'order']) {
+      await ev(`(()=>{ const gen=MATH_TASKS[2].find(g=>{ for(let i=0;i<30;i++){ if(g().fmt==='${t}') return true; } return false; }); MATH.__o=MATH[2].slice(); MATH_TASKS.__o=MATH_TASKS[2].slice();
+        MATH_TASKS[2]=[()=>{ let x; do{ x=gen(); }while(x.fmt!=='${t}'); return x; }]; })()`);
+      for (let k = 0; k < 12; k++) { await ev(`goHome(); openGame('math')`); await sleep(250); if (await ev(`!!document.querySelector('#stage .fbox')`)) break; }
+      await check('math-task:' + t);
+      await ev(`MATH[2]=MATH.__o; MATH_TASKS[2]=MATH_TASKS.__o; delete MATH.__o; delete MATH_TASKS.__o; goHome()`); }
+    await ev(`openParent()`); for (let i = 0; i < 7; i++) { await ev(`document.querySelectorAll('.pnavb')[${i}].click()`); await check('parent-tab' + i); }
+    await ev(`showVoiceHelp()`); await check('voicehelp'); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); closeParent()`);
+    for (const [nm, js] of [['editkid', 'editKid(kidCur())'], ['kidpicker', 'openKidPicker()'], ['gate', 'parentGate(()=>{})'], ['level', "$('#levelBtn').click()"]]) {
+      await ev(js); await check(nm); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`); }
+  }
+  const uniq=[...new Set(fails.map(f=>f.replace(/^(\w+)\/[^:]+(:[^:]+)?: /,'$1: ')))];
+  eq(uniq.length, 0, uniq.length + ' chỗ:\n  ' + uniq.slice(0, 60).join('\n  '));
+});
+
+test('popup-ui: popup nào cũng có nút ✕ nhìn thấy được, nút bấm trong popup không bị khuất; trang bố mẹ không tràn ngang (điện thoại nhỏ)', async () => {
+  await viewport('phoneSE'); await boot(); pageErrors = [];
+  const fails = [];
+  const look = async nm => { await sleep(450); const r = await ev(`(()=>{ const p=[...document.querySelectorAll('.pop')].pop(); if(!p) return {none:1};
+      const x=p.querySelector('.pclose'), xr=x&&x.getBoundingClientRect();
+      const xok=!!x && xr.width>=40 && xr.top>=0 && xr.bottom<=innerHeight && xr.right<=innerWidth && document.elementFromPoint(xr.left+xr.width/2, xr.top+xr.height/2)?.closest('.pclose')===x;
+      const card=p.querySelector('.card'), cr=card.getBoundingClientRect();
+      const wide=cr.left<-1 || cr.right>innerWidth+1;
+      const btns=[...card.querySelectorAll('button')].filter(b=>!b.classList.contains('pclose'));
+      card.scrollTop=card.scrollHeight; const hidden=btns.filter(b=>{ const r=b.getBoundingClientRect(); return r.bottom>innerHeight+1; }).map(b=>b.textContent.trim().slice(0,14));
+      return {xok, wide, hidden:hidden.slice(0,3)}; })()`);
+    if (r.none) { fails.push(nm + ': không thấy popup'); return; }
+    if (!r.xok) fails.push(nm + ': thiếu nút ✕ nhìn thấy được'); if (r.wide) fails.push(nm + ': popup rộng quá màn hình'); if (r.hidden.length) fails.push(nm + ': nút bị khuất ' + r.hidden.join(','));
+    await ev(`(()=>{ const p=[...document.querySelectorAll('.pop')].pop(); const x=p&&p.querySelector('.pclose'); if(x) x.click(); })()`); await sleep(300);
+    if (await ev(`document.querySelectorAll('.pop').length`)) { fails.push(nm + ': bấm ✕ không đóng'); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`); } };
+  const bar = await ev(`[...document.querySelectorAll('#home .bar > *')].filter(e=>{ const r=e.getBoundingClientRect(); return r.width && (r.right>innerWidth+1 || r.left<-1); }).map(e=>e.id||e.className)`);
+  if (bar.length) fails.push('thanh trên màn hình chính tràn: ' + bar.join(','));
+  await ev(`showVoiceHelp()`); await look('Cách cài giọng');
+  await ev(`editKid(kidCur())`); await look('Sửa bé');
+  await ev(`editKid(null)`); await look('Thêm bé');
+  await ev(`openKidPicker()`); await look('Ai đang chơi');
+  await ev(`parentGate(()=>{})`); await look('Khoá bố mẹ');
+  await ev(`$('#levelBtn').click()`); await look('Chọn lớp');
+  await ev(`popup('<div class="word">Thử</div>')`); await look('popup chung');
+  await ev(`openParent()`);
+  for (let i = 0; i < 7; i++) { await ev(`document.querySelectorAll('.pnavb')[${i}].click()`); await sleep(250);
+    const w = await ev(`[...document.querySelectorAll('.ppane:not([hidden]) *')].filter(e=>{ const r=e.getBoundingClientRect(); return r.width>0 && r.right>innerWidth+2 && !e.closest('.pnav,.chips,.hscroll'); }).map(e=>(e.className||e.tagName)+':'+(e.textContent||'').trim().slice(0,16)).slice(0,3)`);
+    if (w.length) fails.push('trang bố mẹ tab ' + i + ': tràn ngang ' + w.join(' | ')); }
+  eq(fails.length, 0, fails.join('\n  '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('count-norepeat: Đếm số mầm non – trong 1 lượt (5 câu) không lặp lại con số, kể cả giữa các dạng bài; đồ vật không lặp liền nhau', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ let cap=null; const oq=window.quiz; window.quiz=(a,o)=>{ cap=o; }; const st=document.createElement('div'); startCount(st); window.quiz=oq; const area=st.firstChild;
+    const numOf=t=>t.fmt ? (t.count||t.scene.filter(x=>x.ok).length) : t.n, itemOf=t=>t.fmt ? (t.item||t.scene.find(x=>x.ok).e) : t.e;
+    const objs=[cap, ...cap.tasks.map(g=>({pickTarget:g, key:t=>t.key}))]; let dupRounds=0, sameItem=0, nums=new Set(); const ex=[];
+    for(let round=0; round<300; round++){ const h={keys:[],topics:[],seen:new Set(),seenT:new Set(),roundK:new Set()}; const ns=[]; let lastE=null;
+      for(let i=0;i<5;i++){ const o=objs[(round+i)%objs.length], t=smartPick(o, round%10, h, []); const k=o===cap?cap.key(t):t.key; h.keys.push(k); h.roundK.add(k); area.__target=t;
+        const n=numOf(t), e=itemOf(t); ns.push(n); nums.add(n); if(e===lastE) sameItem++; lastE=e; }
+      if(new Set(ns).size<ns.length){ dupRounds++; if(ex.length<3) ex.push(ns.join(',')); } }
+    return {dupRounds, sameItem, maxN:Math.max(...nums), ex}; })()`);
+  eq(r.dupRounds, 0, 'Lượt có số lặp lại: ' + r.dupRounds + ' / 300, ví dụ ' + r.ex.join(' | '));
+  eq(r.sameItem, 0, 'Đồ vật lặp liền nhau');
+  assert(r.maxN >= 10, 'Mầm non phải đếm tới 10: ' + r.maxN);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('lab-mix: pha màu – đổ 2 lọ thì cốc có cả 2 lớp màu (không mất màu lọ trước); đoán xong có khuấy xoáy rồi ra màu mới', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)); const box=el('div','fbox'); document.body.appendChild(box); let solved=0;
+    FORMATS.lab(box, {fmt:'lab', kind:'mix', a:'red', b:'yellow', result:'orange', opts:['orange','green','purple']}, {say(){}, solve(){ solved++; }, miss(){}});
+    const cup=box.querySelector('.fcup'), bg=e=>e?getComputedStyle(e).backgroundColor:'';
+    const [b1,b2]=box.querySelectorAll('.fbottle'); b1.click(); await W(900);
+    const after1=[...cup.querySelectorAll('.lq')].filter(x=>getComputedStyle(x).height!=='0px').map(bg);
+    b2.click(); await W(900);
+    const after2=[...cup.querySelectorAll('.lq')].filter(x=>parseFloat(getComputedStyle(x).height)>4).map(bg);
+    box.querySelector('.fguess[data-v="orange"]').click(); await W(400);
+    const swirl=!!cup.querySelector('.swirl') && getComputedStyle(cup.querySelector('.swirl')).animationName!=='none', spoon=!!box.querySelector('.fspoon');
+    await W(2600); const fin=cup.querySelector('.lq.mix'); const out={after1, after2, swirl, spoon, fin:bg(fin), finOp:fin?getComputedStyle(fin).opacity:'0', solved};
+    box.remove(); return out; })()`);
+  const has = (arr, c) => arr.some(x => x.replace(/\s/g, '') === c);
+  assert(has(r.after1, 'rgb(229,57,53)'), 'Đổ lọ đỏ: cốc có lớp đỏ ' + JSON.stringify(r.after1));
+  assert(has(r.after2, 'rgb(229,57,53)') && has(r.after2, 'rgb(253,216,53)'), 'Đổ lọ vàng: cốc có cả lớp đỏ và lớp vàng ' + JSON.stringify(r.after2));
+  assert(r.swirl && r.spoon, 'Đoán xong: có thìa khuấy và màu xoáy');
+  eq(r.fin.replace(/\s/g, ''), 'rgb(251,140,0)', 'Cuối cùng ra màu cam'); eq(r.finOp, '1', 'Màu mới hiện rõ');
+  eq(r.solved, 1, 'Đoán đúng thì tính đúng');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('puzzle-size: Ghép hình cho chọn số mảnh (4–16) như Lật thẻ, nhớ lựa chọn; nhiều tranh khác nhau; mảnh nằm gọn trong màn hình', async () => {
+  for (const vp of ['phoneSE', 'ipad']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`openGame('puzzle')`); await sleep(900);
+    const sizes = await ev(`[...document.querySelectorAll('#stage .msize .msz')].map(b=>+b.dataset.n)`);
+    eq(JSON.stringify(sizes), JSON.stringify([4, 6, 9, 12, 16]), vp + ': các mức số mảnh');
+    for (const n of [9, 16]) {
+      await ev(`document.querySelector('#stage .msz[data-n="${n}"]').click()`); await sleep(900);
+      const r = await ev(`(()=>{ const st=document.getElementById('stage').getBoundingClientRect(); const ps=[...document.querySelectorAll('#stage .piece')];
+        const out=ps.filter(p=>{ const b=p.getBoundingClientRect(); return b.left<st.left-1||b.top<st.top-1||b.right>st.right+1||b.bottom>st.bottom+1; }).length;
+        const bar=document.querySelector('#stage .msize').getBoundingClientRect(), board=document.querySelector('#stage .board').getBoundingClientRect();
+        return {n:ps.length, out, overlap: board.top < bar.bottom-1, saved: store.get('puzSize',null)}; })()`);
+      eq(r.n, n, `${vp}: chọn ${n} mảnh`); eq(r.out, 0, `${vp}: ${n} mảnh – có mảnh ra ngoài màn hình`); eq(r.overlap, false, vp + ': bảng ghép đè thanh chọn'); eq(r.saved, n, 'nhớ lựa chọn');
+    }
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+  const v = await ev(`(()=>{ const s=new Set(PUZ_SCENES.map(x=>x.e)); return {n:PUZ_SCENES.length, uniq:s.size, named:PUZ_SCENES.every(x=>x.vi&&x.en)}; })()`);
+  assert(v.n >= 30 && v.uniq === v.n && v.named, 'Cần ≥ 30 tranh khác nhau, có tên: ' + JSON.stringify(v));
+  await ev(`goHome(); store.set('puzSize', null)`);
+});
+
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out={}, bad=[]; LANG='vi';
@@ -1301,7 +1530,7 @@ test('voice-overlap: câu đang tải giọng mà chuyển câu khác thì câu 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('voice-name: gọi bé bằng tên vẫn dùng giọng thu sẵn (file ghi "bé"), chỉ giọng máy mới đọc tên', async () => {
+test('voice-name: bé được gọi bằng tên thì câu có "bé" đọc bằng giọng máy để gọi đúng tên (file thu sẵn chỉ ghi "bé")', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
     window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
@@ -1309,8 +1538,8 @@ test('voice-name: gọi bé bằng tên vẫn dùng giọng thu sẵn (file ghi 
     const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
     const out={ test:await run('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.'), praise:await run('Bé giỏi quá!'), none:await run('Bé ơi, ăn cơm nào.'), shown:document.querySelector('.mascot-bubble, .mbubble, .bubble')?.textContent||'' };
     window.playClip=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob; settings.callName=on; return out; })()`);
-  eq(r.test, 'clip:chao.mp3 | clip:mhb.mp3 | clip:meo.mp3', 'Câu nghe thử dùng giọng thu sẵn dù bé được gọi bằng tên');
-  eq(r.praise, 'clip:gioi.mp3', 'Lời khen có "bé" vẫn dùng giọng thu sẵn');
+  eq(r.test, 'tts:Xin chào Na! Một, hai, ba. Con mèo kêu meo meo.', 'Có tên bé: cả đoạn đọc bằng giọng máy, gọi đúng tên, không trộn giọng');
+  eq(r.praise, 'tts:Na giỏi quá!', 'Lời khen gọi đúng tên bé');
   eq(r.none, 'tts:Na ơi, ăn cơm nào.', 'Câu chưa thu: giọng máy đọc tên bé');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* =========================================================
-   GOM CÂU TIẾNG VIỆT ĐỂ THU GIỌNG ĐỌC SẴN
+   GOM CÂU TIẾNG VIỆT APP ĐỌC (để thống kê / dựng khung câu cho phần lõi)
+   Từ bản 50 giọng thu sẵn chỉ gồm PHẦN LÕI: xem tools/core_voice.mjs. Không chạy make_voice.py với sentences.json nữa.
    Chạy:  node tools/collect_sentences.mjs
    Kết quả: tools/sentences.json (gộp với lần trước, không mất câu cũ)
    Sau đó: python tools/make_voice.py tools/sentences.json hoaimy   (rồi namminh)

@@ -31,10 +31,20 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-10 · 49';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-10 · 50';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
-function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
+function applyTheme(){ const t=settings.theme, R=document.documentElement; if(t==='light'||t==='dark') R.dataset.theme=t; else delete R.dataset.theme;
+  /* data-mode = chế độ đang hiện thật (tự động theo máy hoặc bố mẹ chọn): CSS các bài kéo-thả dùng [data-mode=dark] */
+  R.dataset.mode = t==='dark' || (t!=='light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
 applyTheme();
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); }catch(e){}
+/* màu nền có chữ trắng: đậm dần (giữ tông) tới khi chữ trắng đủ rõ (tương phản ≥ 3.2 – chữ to, đậm) */
+function deepBg(hex){
+  let c=String(hex).replace('#',''); if(c.length===3) c=[...c].map(x=>x+x).join(''); if(!/^[0-9a-f]{6}$/i.test(c)) return hex;
+  let [r,g,b]=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16));
+  const lum=(...v)=>{ const f=x=>{ x/=255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }; return 0.2126*f(v[0])+0.7152*f(v[1])+0.0722*f(v[2]); };
+  for(let i=0;i<30 && 1.05/(lum(r,g,b)+0.05)<3.2;i++){ r*=0.94; g*=0.94; b*=0.94; }
+  return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''); }
 const stats = Object.assign({days:{}, bonus:{}, games:{}, known:{}}, store.get('stats', {}));
 let statsTimer=null;
 function saveStats(){ clearTimeout(statsTimer); statsTimer=setTimeout(()=>store.set('stats', stats), 300); }
@@ -261,9 +271,12 @@ const Voices = {
     if(this.list.length) this.ready=true;
     document.dispatchEvent(new Event('voiceschanged'));
   },
+  /* iOS: bản rút gọn và bản Nâng cao đều tên "Linh", chỉ khác voiceURI (com.apple.voice.enhanced/premium…) */
+  isGood(v){ return !!v && /enhanced|premium|natural|neural|nâng cao|hoaimy|namminh/i.test((v.name||'')+' '+(v.voiceURI||'')); },
   score(v, lang){
     let s=0;
-    if(/enhanced|premium|natural|neural|nâng cao/i.test(v.name)) s+=4;
+    if(this.isGood(v)) s+=4;
+    if(/premium/i.test(v.voiceURI||'')) s+=1;
     if(lang==='vi' && /linh|hoaimy|hoài my|namminh|nam minh|an \(|google tiếng việt/i.test(v.name)) s+=2;
     if(lang==='en' && /^en[-_]US/i.test(v.lang)) s+=2;
     if(lang==='en' && /samantha|aria|jenny|ava|allison|google us english|karen|moira/i.test(v.name)) s+=2;
@@ -322,7 +335,7 @@ const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s
   && !/(^|[^\p{L}])(thứ|tháng|mùng|mồng)\s+\p{N}/iu.test(s);   // "thứ 4" = tư, "tháng 1" = giêng: cách đọc số theo ngữ cảnh
 const PACKS = {hoaimy:'Nữ — HoaiMy', namminh:'Nam — NamMinh'};
 const Pack = {
-  name:null, base:'', map:null, avail:{},
+  name:null, base:'', map:null, avail:{}, tts:false,
   // mặc định giọng của máy (nhẹ, không tải hàng nghìn file); bố mẹ chọn HoaiMy/NamMinh ở trang bố mẹ
   choice(){ const v=settings.voicePack; return PACKS[v] ? v : 'off'; },
   async load(){
@@ -394,17 +407,22 @@ function playClip(url, g=speakGen){   // g: lượt nói; tải xong mà đã sa
 const noEmo = t => String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu,' ').replace(/\s+/g,' ').trim();
 const ttsSay = (t, lang) => { const x=noEmo(callBe(t)); return x ? speakRaw(x, lang) : Promise.resolve(); };
 /* đọc một đoạn: tiếng Việt thì ưu tiên từng câu NamMinh */
+/* MỘT TRÒ MỘT GIỌNG: giọng thu sẵn chỉ có phần lõi (số, chữ cái, lời khen…). Hễ một câu phải đọc bằng giọng máy
+   (chưa thu, hoặc gọi bé bằng tên riêng – lõi chỉ thu sẵn cách gọi "bé" và "con") thì cả đoạn và mọi câu sau trong trò đều đọc giọng máy.
+   Pack.tts bật lại về false khi mở trò mới / về màn hình chính (main.js). */
+const packable = s => { const c=callBe(s); return !!(Pack.file(c) || Pack.split(c)); };
 async function speakText(t, lang, g){
   if(lang!=='vi' || !Pack.on()) return ttsSay(t, lang);
-  for(const s of splitSent(t)){
+  if(Pack.tts || !splitSent(t).every(packable)){ Pack.tts=true; return ttsSay(t, lang); }
+  for(const s0 of splitSent(t)){
     if(g!==speakGen) return;
-    const f=Pack.file(s);
+    const s=callBe(s0), f=Pack.file(s);   // tra theo cách gọi bé đang dùng ("con" mặc định)
     if(f){ try{ await playClip(Pack.base+f, g); continue; }catch(e){} }
     else { const fr=Pack.split(s);       // không có nguyên câu: ghép mảnh (vd "37" + "cộng" + "21" + "bằng mấy")
       if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x, g); }catch(e){ ok=false; break; } }
         if(ok) continue; } }
     if(g!==speakGen) return;   // đã sang câu khác trong lúc chờ file giọng: không đọc câu cũ bằng giọng máy
-    await ttsSay(s, 'vi');   // chỉ giọng máy mới gọi bé bằng tên (file thu sẵn ghi "bé")
+    await ttsSay(s0, 'vi');
   }
 }
 
@@ -541,10 +559,15 @@ function confetti(){
     box.appendChild(s); setTimeout(()=>s.remove(), 2300);
   }
 }
-function popup(html, speak){
+/* mọi popup (.pop) tự có nút ✕ – trừ màn hết giờ chơi (bé không tự tắt được) và câu đố cuối truyện */
+new MutationObserver(ms=>{ for(const m of ms) for(const p of m.addedNodes){
+  if(p.nodeType!==1 || !p.classList.contains('pop') || p.classList.contains('timeup') || p.classList.contains('squiz') || p.querySelector('.pclose')) continue;
+  const x=el('button','pclose','✕'); x.setAttribute('aria-label','Đóng'); x.onclick=e=>{ e.stopPropagation(); sfx.tap&&sfx.tap(); p.remove(); }; p.appendChild(x); } })
+  .observe(document.body, {childList:true});
+function popup(html, speak, opt={}){
   const p=el('div','pop'), c=el('div','card',html); p.appendChild(c); document.body.appendChild(p);
   p.onclick=()=>{ p.remove(); };
-  sfx.boing(); burstAt(c, 12); if(speak) say(speak);
+  if(!opt.calm){ sfx.boing(); burstAt(c, 12); } if(speak) say(speak);
   return p;
 }
 
@@ -564,7 +587,7 @@ function smartPick(o, lvl, h, retry){
     const t=o.pickTarget(lvl), k=o.key(t), g=o.group?o.group(t):null;
     h.seen.add(k); if(g!=null) h.seenT.add(g);
     if(k===last) continue;
-    if(recentK.has(k)){ hard.push(t); continue; }
+    if(recentK.has(k) || (h.roundK && h.roundK.has(k))){ hard.push(t); continue; }   // roundK: câu đã hỏi trong lượt này
     if(g!=null && recentT.has(g)){ soft.push(t); continue; }
     const r=stats.known[currentGame+':'+k];
     let w = !r ? 2 : (r.due && r.due<=now ? (r.bad>r.ok?5:3) : (r.box>=3 ? 0.4 : 1));
@@ -629,7 +652,7 @@ function quiz(area, o){
   }
   function round(){
     busy=false;
-    if(done===0){ rk=[]; addDue(); }
+    if(done===0){ rk=[]; h.roundK=new Set(); addDue(); }
     retry.forEach(r=>r.wait--);
     let target=null;
     const last=h.keys[h.keys.length-1];
@@ -637,7 +660,7 @@ function quiz(area, o){
     if(!target){ const k=pickKind(); target = k==='choice' ? smartPick(o, lvl, h, []) : smartPick(taskO[k], lvl, h, []); }
     const isT=isTask(target), fmt=fmtOf(target);
     kinds.push(fmt); if(kinds.length>2) kinds.shift(); rk.push(fmt);
-    h.keys.push(keyOf(target)); if(h.keys.length>12) h.keys.shift();
+    h.keys.push(keyOf(target)); if(h.keys.length>12) h.keys.shift(); if(h.roundK) h.roundK.add(keyOf(target));
     if(!isT && o.group){ h.topics.push(o.group(target)); if(h.topics.length>4) h.topics.shift(); }
     miss=0; area.__target=target;
     const myq=++qid, isMys=done===mysAt; shownAt=Date.now();

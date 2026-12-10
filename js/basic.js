@@ -11,22 +11,28 @@ const COUNT_NAMES = {
 const cName = e => COUNT_NAMES[e][LANG==='en'?1:0];
 /* kiểu câu mới cho Đếm số: bỏ đủ số đồ vào giỏ, tìm tất cả một loại đồ vật đang chuyển động */
 const moveOf = e => ({'🐟':'swim','🦋':'fly','🐞':'walk','🐥':'walk','🚗':'walk','🎈':'fly'})[e] || 'float';
+/* mầm non 5–6 tuổi đếm tới 10: mới chơi 1–7, đúng liên tiếp thì 1–10. Mọi dạng bài dùng chung mã 'n:<số>' để trong 1 lượt không lặp số;
+   đồ vật đổi liên tục (không lặp liền nhau) */
+const countMax = r => r<4 ? 7 : 10;
+let countArea=null;   // khung trò đang mở: câu đang hiện là countArea.__target (core.js quiz)
+const countItemOf = t => !t ? null : t.fmt ? (t.item || (t.scene||[]).find(x=>x.ok)?.e) : t.e;
+const countItem = () => { const cur=countItemOf(countArea && countArea.__target); return pick(COUNT_ITEMS.filter(x=>x!==cur)); };
 const COUNT_TASKS = [
-  r => { const n=randInt(1, r<6?5:10), e=pick(COUNT_ITEMS); return {fmt:'drag', basket:true, item:e, count:n, extra:randInt(1,3), topic:tr('Đếm và bỏ vào giỏ','Count into the basket'),
-    key:'basket:'+n, rightSay:tr(`Có ${num(n)} ${cName(e)} trong giỏ.`, `${num(n)} in the basket!`),
+  r => { const n=randInt(1, countMax(r)), e=countItem(); return {fmt:'drag', basket:true, item:e, count:n, extra:randInt(1,3), topic:tr('Đếm và bỏ vào giỏ','Count into the basket'),
+    key:'n:'+n, rightSay:tr(`Có ${num(n)} ${cName(e)} trong giỏ.`, `${num(n)} in the basket!`),
     ask:tr(`Bé bỏ ${num(n)} ${cName(e)} vào giỏ, rồi bấm nút xanh nhé!`, `Put ${num(n)} ${cName(e)} in the basket, then tap the green button!`)}; },
-  () => { const [e, ...others]=shuffle(COUNT_ITEMS.slice()), k=randInt(1,4), total=randInt(6,8);
+  r => { const e=countItem(), others=shuffle(COUNT_ITEMS.filter(x=>x!==e)), k=randInt(1, Math.min(6, countMax(r))), total=k+randInt(3,4);
     const scene=[...Array(k)].map(()=>({e, ok:true})).concat(others.slice(0,total-k).map(x=>({e:x, ok:false})));
-    return {fmt:'find', move:moveOf(e), scene, topic:tr('Tìm và đếm','Find them all'), key:'find:'+e+k,
+    return {fmt:'find', move:moveOf(e), scene, topic:tr('Tìm và đếm','Find them all'), key:'n:'+k,
       rightSay:tr(`Có ${num(k)} ${cName(e)}.`, `${num(k)} ${cName(e)}!`),
       ask:tr(`Bé chạm vào tất cả ${cName(e)} nhé!`, `Tap all the ${cName(e)}!`)}; }
 ];
 function startCount(stage){
-  const area=el('div','area'); stage.appendChild(area);
+  const area=el('div','area'); stage.appendChild(area); countArea=area;
   quiz(area, {
     tasks: COUNT_TASKS,
-    pickTarget: r => { const max = r<6 ? 5 : 10; return {n:randInt(1,max), e:pick(COUNT_ITEMS), max}; },
-    key: t => t.n, label: t => tr('Số ','Number ')+t.n,
+    pickTarget: r => { const max=countMax(r); return {n:randInt(1,max), e:countItem(), max}; },
+    key: t => 'n:'+t.n, label: t => tr('Số ','Number ')+t.n,
     options: t => {
       const set=new Set([t.n]);
       while(set.size<3){ set.add(randInt(1, t.max)); }

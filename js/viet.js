@@ -40,13 +40,17 @@ const W_DD=['xanh','cao','đẹp','chăm chỉ','ngoan','ngọt','nhanh','thơm'
 const wordKind2 = classify('Từ chỉ sự vật, hoạt động, đặc điểm', w=>`<b>"${w}"</b> là từ chỉ gì?`, [['sự vật',W_SV],['hoạt động',W_HD],['đặc điểm',W_DD]]);
 const wordKind4 = classify('Danh từ, động từ, tính từ', w=>`<b>"${w}"</b> là từ loại gì?`, [['danh từ',W_SV],['động từ',W_HD],['tính từ',W_DD]]);
 const sentType2 = classify('Câu giới thiệu, nêu hoạt động, nêu đặc điểm', s=>`<b>${s}</b>`, [
-  ['Ai là gì?',['Bé là học sinh lớp Hai.','Bố em là kĩ sư.','Lan là bạn thân của em.','Đây là chiếc cặp mới.']],
-  ['Ai làm gì?',['Mẹ đang nấu cơm.','Các bạn chơi nhảy dây.','Ông tưới cây trong vườn.','Chú chó đuổi bắt con bướm.']],
-  ['Ai thế nào?',['Bông hoa rất đẹp.','Bầu trời trong xanh.','Chú mèo nhà em rất lười.','Cô giáo em hiền dịu.']]]);
+  ['Ai là gì?',['Em là học sinh lớp Hai.','Bố em là kĩ sư.','Lan là bạn thân của em.','Đây là chiếc cặp mới.','Mẹ em là cô giáo.','Hà Nội là thủ đô.','Con mèo là bạn của em.']],
+  ['Ai làm gì?',['Mẹ đang nấu cơm.','Các bạn chơi nhảy dây.','Ông tưới cây trong vườn.','Chú chó đuổi bắt con bướm.','Bà kể chuyện cổ tích.','Em quét nhà giúp mẹ.','Đàn chim bay về tổ.']],
+  ['Ai thế nào?',['Bông hoa rất đẹp.','Bầu trời trong xanh.','Chú mèo nhà em rất lười.','Cô giáo em hiền dịu.','Dòng sông hiền hòa.','Em bé rất bụ bẫm.','Cánh đồng xanh mướt.']]]);
 const punct2 = bank('Dấu câu', [
   ['Bạn tên là gì <u>&nbsp;?&nbsp;</u>','?',['.','!']],['Ôi, bông hoa đẹp quá <u>&nbsp;?&nbsp;</u>','!',['.','?']],
   ['Em đi học lúc bảy giờ <u>&nbsp;?&nbsp;</u>','.',['?','!']],['Nhà bạn ở đâu <u>&nbsp;?&nbsp;</u>','?',['.','!']],
-  ['Chao ôi, biển rộng quá <u>&nbsp;?&nbsp;</u>','!',['.','?']],['Hôm nay trời nắng <u>&nbsp;?&nbsp;</u>','.',['?','!']]]);
+  ['Chao ôi, biển rộng quá <u>&nbsp;?&nbsp;</u>','!',['.','?']],['Hôm nay trời nắng <u>&nbsp;?&nbsp;</u>','.',['?','!']],
+  ['Bạn có thích đọc truyện không <u>&nbsp;?&nbsp;</u>','?',['.','!']],['Ôi, chú mèo đáng yêu quá <u>&nbsp;?&nbsp;</u>','!',['.','?']],['Mẹ em đang nấu cơm <u>&nbsp;?&nbsp;</u>','.',['?','!']],
+  ['Khi nào lớp mình đi tham quan <u>&nbsp;?&nbsp;</u>','?',['.','!']],['Hoan hô, đội mình thắng rồi <u>&nbsp;?&nbsp;</u>','!',['.','?']],['Bố đưa em đến trường <u>&nbsp;?&nbsp;</u>','.',['?','!']],
+  ['Vườn nhà em có cam<u>&nbsp;?&nbsp;</u> bưởi, xoài.',',',['.','?']],['Em thích đọc truyện<u>&nbsp;?&nbsp;</u> vẽ tranh và hát.',',',['.','!']],['Lan, Hoa<u>&nbsp;?&nbsp;</u> Mai là bạn thân.',',',['.','?']],
+  ['Trên bàn có sách<u>&nbsp;?&nbsp;</u> vở, bút.',',',['?','!']]]);
 /* ---- trái nghĩa / đồng nghĩa ---- */
 const ANTONYM=[['cao','thấp'],['to','nhỏ'],['nóng','lạnh'],['nhanh','chậm'],['vui','buồn'],['sáng','tối'],['dài','ngắn'],['mới','cũ'],['khoẻ','yếu'],['xa','gần'],['trắng','đen'],['giàu','nghèo'],['chăm chỉ','lười biếng'],['dũng cảm','hèn nhát'],['mở','đóng'],['thắng','thua'],['trên','dưới'],['đầy','vơi']];
 const antoQ = () => { const g=pairs('Từ trái nghĩa', w=>`Từ trái nghĩa với <b>"${w}"</b> là?`, ANTONYM, Math.random()<0.5)(); return g; };
@@ -195,7 +199,7 @@ const PROVERB2=[['Một con ngựa đau, cả tàu bỏ cỏ','Đoàn kết, th�
   ['Cái nết đánh chết cái đẹp','Coi trọng phẩm chất hơn vẻ ngoài'],['Nước chảy đá mòn','Kiên trì, nhẫn nại'],['Thất bại là mẹ thành công','Kiên trì, nhẫn nại'],
   ['Bầu ơi thương lấy bí cùng','Đoàn kết, thương yêu nhau'],['Máu chảy ruột mềm','Đùm bọc, giúp đỡ nhau'],['Tôn sư trọng đạo','Biết ơn, kính trọng thầy cô']];
 PROVERB.push(...PROVERB2);
-ANTONYM.push(['ngọt','đắng'],['khô','ướt'],['đầy','vơi'],['siêng','lười'],['thật thà','gian dối'],['rộng','hẹp'],['nặng','nhẹ'],['sớm','muộn'],['lên','xuống'],['vào','ra'],['đông đúc','vắng vẻ'],['hiền','dữ']);
+ANTONYM.push(['ngọt','đắng'],['khô','ướt'],['ngoan','hư'],['thơm','thối'],['thật thà','gian dối'],['rộng','hẹp'],['nặng','nhẹ'],['sớm','muộn'],['lên','xuống'],['vào','ra'],['đông đúc','vắng vẻ'],['hiền','dữ']);
 SYNONYM.push(['chăm chỉ','cần cù'],['to','lớn'],['nhỏ bé','bé nhỏ'],['vui vẻ','vui tươi'],['buồn bã','rầu rĩ'],['nhìn','ngắm'],['ăn','xơi'],['cho','biếu'],['quê hương','quê nhà'],['nhanh','mau']);
 COMPARE_S.push('Cánh diều no gió như một cánh chim.','Sông Hương như một dải lụa đào.','Bà như quả ngọt chín rồi.','Những ngôi sao thức ngoài kia chẳng bằng mẹ đã thức vì chúng con.');
 PERSON_S.push('Chị tre chải tóc bên ao.','Bác gà trống gọi mọi người thức dậy.','Dòng sông mặc áo hoa.','Cô gió chăn mây trên đồng.','Những chú hoa sen ngủ say trong đầm.');
@@ -358,9 +362,56 @@ const doc1 = () => { const [t,q,a,w]=pick(DOC1);
   return {topic:'Đọc hiểu', q:`<i>${t}</i><br><b>${q}</b>`, a, opts:[a,...w]}; };
 SENT1.push('Lan có con búp bê.','Bé tưới cây cho mẹ.','Ông đọc báo buổi sáng.','Chú chó sủa gâu gâu.','Mùa hè em đi tắm biển.','Cô giáo dạy em đọc.','Em quét nhà giúp mẹ.','Bầu trời xanh trong.');
 
+/* TIẾNG VIỆT LỚP 2 (CT 2018, TT 101/2026 không đổi): đọc hiểu đoạn văn, chính tả phân biệt âm đầu và vần,
+   viết hoa tên riêng và chữ đầu câu, từ cùng nghĩa, từ ngữ theo chủ điểm, dấu chấm/chấm hỏi/chấm than/phẩy, kiểu câu. */
+/* chính tả vần dễ lẫn: [từ đúng, từ sai, emoji] */
+const VAN2 = [
+  [['an','ang'], [['bàn học','bàng học','📚'],['cây bàng','cây bàn','🌳'],['quả chanh','quả chan','🍋'],['con ngan','con ngang','🦆'],['buổi sáng','buổi sán','🌅'],['bàn tay','bàng tay','✋'],['hoa lan','hoa lang','🌸'],['làng xóm','làn xóm','🏡']]],
+  [['ăn','ăng'], [['khăn mặt','khăng mặt','🧣'],['mặt trăng','mặt trăn','🌙'],['cái chăn','cái chăng','🛏️'],['răng sữa','răn sữa','🦷'],['con trăn','con trăng','🐍'],['nắng vàng','nắn vàng','☀️'],['ăn cơm','ăng cơm','🍚'],['săn sóc','săng sóc','🤗']]],
+  [['ai','ay'], [['bàn tay','bàn tai','✋'],['cái tai','cái tay','👂'],['máy bay','máy bai','✈️'],['con nai','con nay','🦌'],['chạy nhảy','chạy nhải','🏃'],['quả xoài','quả xoày','🥭'],['gà mái','gà máy','🐔'],['nhảy dây','nhải dây','🤸']]],
+  [['iu','ưu'], [['líu lo','lứu lo','🐦'],['bưu điện','biu điện','📮'],['con cừu','con cìu','🐑'],['nũng nịu','nũng nựu','🥺'],['cứu hỏa','cíu hỏa','🚒'],['trĩu quả','trữu quả','🍎']]],
+  [['ui','uy'], [['vui vẻ','vuy vẻ','😄'],['tàu thủy','tàu thủi','🚢'],['núi cao','núy cao','⛰️'],['khuy áo','khui áo','👔'],['túi xách','tuý xách','👜'],['lũy tre','lũi tre','🎋'],['bụi cây','bụy cây','🌿'],['huy hiệu','hui hiệu','🎖️']]],
+  [['uôn','uông'], [['chuông gió','chuôn gió','🔔'],['buồn ngủ','buồng ngủ','😴'],['luống rau','luốn rau','🥬'],['cuộn len','cuộng len','🧶'],['uống nước','uốn nước','🥛'],['muôn hoa','muông hoa','💐']]]];
+const van2 = () => { const [L, ws]=pick(VAN2), [r,w,e]=pick(ws), sw=Math.random()<0.5;
+  return {topic:'Chính tả: '+L.join(' / '), q:`<span class="emo">${e}</span><br>Từ nào viết đúng chính tả?`, a:r, opts:sw?[r,w]:[w,r]}; };
+const spell2 = () => { const q=spellInit(); q.q=q.q.replace('Điền vào chỗ trống:','Điền chữ còn thiếu:'); return q; };
+/* viết hoa */
+const PROPER2 = [['nguyễn văn an','Nguyễn Văn An'],['trần thị mai','Trần Thị Mai'],['lê minh khôi','Lê Minh Khôi'],['phạm thu hà','Phạm Thu Hà'],
+  ['sông hồng','sông Hồng'],['hồ gươm','hồ Gươm'],['huế','Huế'],['sa pa','Sa Pa'],['vịnh hạ long','vịnh Hạ Long'],['nha trang','Nha Trang'],['hà nội','Hà Nội'],['đà nẵng','Đà Nẵng']];
+const proper2 = () => { const [low, ok]=pick(PROPER2), allCap=low.split(' ').map(x=>x[0].toUpperCase()+x.slice(1)).join(' '), first=low[0].toUpperCase()+low.slice(1);
+  return {topic:'Viết hoa', q:`Viết đúng tên riêng: <b>${low}</b>`, a:ok, opts:[...new Set([ok, allCap, first, low])].slice(0,4)}; };
+const CAP2 = [['em đi học.','Em đi học.'],['mẹ em là bác sĩ.','Mẹ em là bác sĩ.'],['trời hôm nay rất đẹp.','Trời hôm nay rất đẹp.'],['chị lan có con mèo.','Chị Lan có con mèo.'],
+  ['nhà em ở hà nội.','Nhà em ở Hà Nội.'],['bạn minh rất chăm chỉ.','Bạn Minh rất chăm chỉ.'],['ông em sống ở huế.','Ông em sống ở Huế.'],['cô mai dạy lớp em.','Cô Mai dạy lớp em.']];
+const capSent2 = () => { const [low, ok]=pick(CAP2), noName=ok[0]+low.slice(1), allUp=low.split(' ').map(x=>x[0].toUpperCase()+x.slice(1)).join(' ');
+  return {topic:'Viết hoa', q:`Câu nào viết hoa đúng?`, a:ok, opts:[...new Set([ok, noName, allUp, low])].slice(0,3)}; };
+/* từ cùng nghĩa lớp 2 */
+const SYN2 = [['to','lớn'],['chăm chỉ','siêng năng'],['nhanh','mau'],['xinh','đẹp'],['bé','nhỏ'],['thông minh','sáng dạ'],['hiền','hiền lành'],['vui','mừng'],['cho','tặng'],['chết','mất']];
+const syn2 = () => { const [a,b]=pick(SYN2.slice(0,9)), rev=Math.random()<0.5, w=rev?b:a, ans=rev?a:b;
+  const others=shuffle(ANTONYM.filter(p=>!p.includes(a)&&!p.includes(b)).map(p=>p[rnd(2)])).slice(0,2);
+  return {topic:'Từ cùng nghĩa', q:`Từ nào cùng nghĩa với <b>"${w}"</b>?`, a:ans, opts:[ans,...others]}; };
+/* từ ngữ theo chủ điểm */
+const theme2 = classify('Từ ngữ theo chủ điểm', w=>`<b>"${w}"</b> thuộc chủ điểm nào?`, [
+  ['gia đình',['ông bà','bố mẹ','anh chị','cháu','họ hàng','bữa cơm gia đình','con cái','sum họp']],
+  ['trường học',['thầy cô','bảng đen','sân trường','giờ ra chơi','bạn cùng lớp','lớp học','bài tập','trống trường']],
+  ['thiên nhiên',['núi non','sông suối','bầu trời','cánh đồng','mây trắng','biển cả','rừng cây','cầu vồng']]]);
+/* đọc hiểu đoạn văn lớp 2 */
+const DOC2 = [
+  ['Mùa xuân đến, cây bàng trước sân trường đâm chồi nảy lộc. Những búp non xanh mơn mởn. Chim chóc kéo về hót líu lo trên cành.','Mùa xuân, cây bàng thế nào?','Đâm chồi nảy lộc',['Rụng hết lá','Ra quả chín','Bị chặt đi']],
+  ['Bà em năm nay đã bảy mươi tuổi. Tóc bà bạc trắng như cước. Tối nào bà cũng kể chuyện cổ tích cho em nghe.','Tối nào bà cũng làm gì?','Kể chuyện cổ tích',['Đi chợ','Nấu cơm','Tưới cây']],
+  ['Chú gà trống nhà em có bộ lông đỏ rực. Sáng nào chú cũng gáy "Ò ó o" thật to để đánh thức mọi người.','Chú gà trống có bộ lông màu gì?','Đỏ rực',['Trắng muốt','Đen nhánh','Vàng óng']],
+  ['Giờ ra chơi, sân trường thật nhộn nhịp. Các bạn nam đá cầu. Các bạn nữ nhảy dây. Tiếng cười nói vang khắp sân.','Các bạn nữ chơi trò gì?','Nhảy dây',['Đá cầu','Đá bóng','Thả diều']],
+  ['Mẹ đi làm về muộn. Hà đã quét nhà, nhặt rau giúp mẹ. Mẹ ôm Hà vào lòng và khen con gái ngoan.','Vì sao mẹ khen Hà ngoan?','Hà giúp mẹ việc nhà',['Hà được điểm mười','Hà đi chơi','Hà đi ngủ sớm']],
+  ['Bạn Nam bị ngã ở sân trường. Minh vội chạy đến đỡ Nam dậy rồi đưa bạn đến phòng y tế.','Minh đã làm gì khi Nam bị ngã?','Đỡ Nam dậy, đưa đến phòng y tế',['Cười chê Nam','Chạy đi chơi','Mách cô giáo']],
+  ['Đêm Trung thu, trăng tròn vành vạnh. Bọn trẻ rước đèn ông sao đi khắp xóm. Ai cũng vui như Tết.','Đêm Trung thu, bọn trẻ làm gì?','Rước đèn ông sao',['Đi ngủ sớm','Tắm biển','Đi học']],
+  ['Cô giáo em rất hiền. Cô dạy em đọc, dạy em viết. Khi em ốm, cô đến thăm và giảng lại bài cho em.','Khi em ốm, cô giáo làm gì?','Đến thăm và giảng bài',['Cho em nghỉ hẳn','Gọi điện cho bố','Không làm gì']],
+  ['Con sông quê em uốn quanh cánh đồng lúa. Nước sông trong xanh. Chiều chiều, đàn trâu xuống sông tắm mát.','Chiều chiều, đàn trâu làm gì?','Xuống sông tắm mát',['Ra đồng cày','Về chuồng ngủ','Ăn cỏ trên núi']],
+  ['Hoa có một con búp bê rất xinh. Búp bê mặc váy hồng, tóc vàng óng. Tối nào Hoa cũng ôm búp bê đi ngủ.','Búp bê của Hoa mặc váy màu gì?','Hồng',['Xanh','Trắng','Đỏ']]];
+const doc2 = () => { const [t,q,a,w]=pick(DOC2);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
-  2:[ctRight, wordKind2, sentType2, punct2, antoQ, readName],
+  2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
   3:[antoQ, findCompare, wordKind2, sentType2, punct2, spellInit, hoiNga, localQ, SENT34, properQ],
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB],
   5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN],
