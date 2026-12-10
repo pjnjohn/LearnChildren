@@ -334,7 +334,7 @@ test('quiz: chạm để qua nhanh không lọt vào nút cũ, đổi tab không
     const nb=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok); nb.click(); await w(200); return {right:nb.classList.contains('right')}; })()`);
   assert(!r.right, 'Chạm trong lúc câu mới vừa hiện ra phải bị bỏ qua');
   // đổi tab giữa lúc khen → không còn quiz ma
-  await ev(`openGame('letters')`); await sleep(800);
+  await ev(`LETTER_TASKS.length=0; openGame('letters')`); await sleep(800);   // chỉ câu chọn đáp án
   r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const tabs=[...document.querySelectorAll('#stage .tabs .tab')]; tabs[1].click(); await w(1500);
     const area=document.querySelector('#stage .area'); const b=[...area.querySelectorAll('.choice')].find(x=>x.__ok); b.click(); await w(300);
     tabs[0].click(); await w(600); const tg=area.__target; area.click(); await w(1200);

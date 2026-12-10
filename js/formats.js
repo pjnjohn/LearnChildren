@@ -317,13 +317,14 @@ FORMATS.lab = function(box, t, api){
   }
   if(t.kind==='magnet'){
     const row=el('div','fthings'), mag=el('button','fmagnet', '🧲 '+tr('Thử nam châm','Try the magnet'));
-    const things=t.items.map(x=>{ const b=el('button','fobj', x.e); b.__x=x; b.onclick=()=>{ if(busy) return; b.classList.toggle('pick'); sfx.tap(); fsay(api, x.name); }; row.appendChild(b); return b; });
+    const things=t.items.map(x=>{ const b=el('button','fobj', x.e); b.__x=x; b.onclick=()=>{ if(busy) return; unpull(); b.classList.toggle('pick'); sfx.tap(); fsay(api, x.name); }; row.appendChild(b); return b; });
+    const unpull=()=>{ stage.classList.remove('pull'); things.forEach(x=>x.classList.remove('stuck')); };
     stage.append(el('div','fmagic','🧲'), row); btns.appendChild(mag);
     mag.onclick=()=>{ if(busy) return; busy=true; stage.classList.add('pull'); sfx.whoosh && sfx.whoosh();
       things.forEach(b=>b.classList.toggle('stuck', !!b.__x.iron));
       const ok=things.every(b=>b.classList.contains('pick')===!!b.__x.iron);
       api.say(tr('Nam châm hút đồ bằng sắt!','Magnets pull iron things!'));
-      judge(ok, ()=>{ stage.classList.remove('pull'); things.forEach(b=>b.classList.remove('stuck','pick')); }); };   // xoá ngay lúc hết bận: vật chọn sau đó được giữ
+      judge(ok, ()=>{ things.forEach(b=>b.classList.remove('pick')); setTimeout(unpull, 1200); }); };   // hết bận: bỏ chọn ngay (vật chọn sau đó được giữ), hình bị hút còn thêm chút
     box.__auto=async()=>{ for(const b of things) if(b.__x.iron){ await fwait(200); b.click(); } await fwait(200); mag.click(); await fwait(1500); };
     return;
   }
