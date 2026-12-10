@@ -1,4 +1,6 @@
 'use strict';
+/* đáp án là dấu so sánh: đọc bằng chữ (giọng thu sẵn bỏ ký hiệu nên "Đáp án là >" và "=" trùng nhau) */
+function mathAnswerSay(a){ return ({'>':tr('dấu lớn hơn','greater than'), '<':tr('dấu bé hơn','less than'), '=':tr('dấu bằng','equals')})[String(a)] || String(a); }
 /* =========================================================
    TOÁN THEO LỚP 1 → 12 (bám chương trình GDPT 2018)
    Mỗi dạng bài là một hàm tự sinh đề + đáp án đúng + 3 phương án nhiễu.
@@ -204,6 +206,6 @@ const MATH_TASKS = {
 function startMath(stage){
   gradeGame(stage, {bank:MATH, tasks:MATH_TASKS, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => g<=2 ? (q.say||'') : '',
-    sayRight: (q,g) => g<=2 ? [tr(`Đáp án là ${q.a}`,`The answer is ${q.a}`)] : ''});
+    sayRight: (q,g) => g<=2 ? [tr(`Đáp án là ${mathAnswerSay(q.a)}`,`The answer is ${mathAnswerSay(q.a)}`)] : ''});
 }
 GAMES.math = {ic:'➗', vi:'Toán theo lớp', en:'Math by grade', bg:'#26a69a', start:startMath, minLevel:1};

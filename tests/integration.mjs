@@ -982,6 +982,46 @@ test('final-fix: chuỗi ngày qua 2 tuần, dữ liệu chuỗi hỏng, ôn l�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('minor-fix2: nhiệm vụ theo trò đang bật, rương vàng qua nửa đêm, mồi tiếng đúng lúc, nam châm, nền trang dán, số đọc theo ngữ cảnh, đọc dấu so sánh', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(FAKE_DATE); await ev(`__setDay('2026-12-14'); settings.level='1';`);
+  // a. bố mẹ tắt 1 trò nhiệm vụ giữa ngày: không hiện nữa, 2 việc còn lại xong là xong nhiệm vụ; nhiệm vụ rỗng thì chọn lại
+  const a = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('quest',null); const ids=Quest.today().ids; settings.enabled[ids[0]]=false; goHome(); await w(200);
+    const shown=[...document.querySelectorAll('#tiles .quest-sec .tile')].length; Quest.mark(ids[1]); Quest.mark(ids[2]); const done=Quest.complete(); settings.enabled[ids[0]]=true;
+    store.set('quest',{day:todayKey(), ids:[], done:[], gold:false}); const re=Quest.today().ids.length; return {shown, done, re}; })()`);
+  eq(a.shown, 2, 'Trò bị tắt không hiện ở nhiệm vụ'); assert(a.done, 'Xong 2 việc còn lại là xong nhiệm vụ'); eq(a.re, 3, 'Nhiệm vụ rỗng thì chọn lại');
+  // b. nút 🏆 hiện từ hôm qua, bấm sau nửa đêm: không mở rương rỗng, màn hình chính vẽ lại
+  const b = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('quest',null); for(const id of Quest.today().ids) Quest.mark(id); goHome(); await w(200);
+    const btn=document.querySelector('#tiles .qgold'); __setDay('2026-12-15'); btn.click(); await w(300); const chest=!!document.querySelector('.goldwrap'); const again=!!document.querySelector('#tiles .qgold'); return {chest, again}; })()`);
+  assert(!b.chest, 'Qua nửa đêm thì không mở rương vàng rỗng'); assert(!b.again, 'Màn hình chính vẽ lại (ngày mới chưa có rương vàng)');
+  // c. mồi tiếng: không mồi ở pointerdown (iOS chưa tính là cú chạm), mồi ở click; tiếng phát ngay khi đang mồi không bị dừng
+  await ev(IOS_AUDIO);
+  const c = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const k in SFX_WAV) delete SFX_WAV[k];
+    document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(50);
+    const afterDown=Object.values(SFX_WAV).flatMap(S=>S.pool).filter(a=>a.__primed).length;
+    const op=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ const me=this, r=op.call(me); return new Promise(res=>setTimeout(()=>res(r),150)); };
+    __gesture=true; document.body.dispatchEvent(new MouseEvent('click',{bubbles:true})); sfx.good(); __gesture=false; await w(400);
+    HTMLMediaElement.prototype.play=op; const pool=SFX_WAV.good.pool; return {afterDown, primed:Object.values(SFX_WAV).flatMap(S=>S.pool).filter(a=>a.__primed).length, playing:pool.some(a=>!a.paused && !a.muted)}; })()`);
+  eq(c.afterDown, 0, 'Không mồi ở pointerdown'); eq(c.primed, 9, 'Mồi đủ 3 tiếng × 3 thẻ ở click'); assert(c.playing, 'Tiếng "ting" phát ngay lúc đang mồi không bị dừng');
+  // e. nam châm: chọn vật mới ngay sau khi thử sai không bị xoá
+  await ev(`openGame('count')`); await sleep(400); await ev(FX);
+  const e = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const {box,api}=__fx({fmt:'lab', kind:'magnet', key:'m', ask:'x', items:[{e:'📎',name:'k',iron:true},{e:'🧸',name:'g',iron:false},{e:'🔑',name:'c',iron:true},{e:'🍎',name:'t',iron:false}]});
+    const th=()=>[...box.querySelectorAll('.fobj')]; box.querySelector('.fmagnet').click(); await w(1300); th()[0].click(); await w(1500); return {picked:th()[0].classList.contains('pick'), miss:api.n.miss}; })()`);
+  eq(e.miss, 1, 'Thử sai: 1 lần sai'); assert(e.picked, 'Vật bé vừa chọn sau khi thử sai không bị xoá');
+  // f. nền trang dán giữ nguyên khi đủ một bộ đứng trước
+  const f = await ev(`(()=>{ const sea=STK_SETS.find(s=>s.id==='sea'), pets=STK_SETS.find(s=>s.id==='pets'); store.set('stkOwned',[...sea.items]); const bgs=Stk.backgrounds();
+    store.set('stickerPage',{bg:bgs.indexOf(sea.bg), bgv:sea.bg, items:[]});   /* dạng nút 🖼️ lưu */ store.set('stkOwned',[...sea.items, ...pets.items]); return {now:Stk.pageBg(store.get('stickerPage')), want:sea.bg}; })()`);
+  eq(f.now, f.want, 'Đủ bộ đứng trước thì nền trang dán đang chọn không tự đổi');
+  // g. số đọc theo ngữ cảnh ("thứ 4" = tư, "tháng 4" = tư): không ghép mảnh
+  const { fragSafe } = await import('../tools/fragments.mjs');
+  const g = await ev(`['Hôm nay là thứ 4.','Tháng 4 có 30 ngày.','Có 27 que tính.'].map(fragSafe)`);
+  eq(JSON.stringify(g), '[false,false,true]', 'App: "thứ 4", "tháng 4" không ghép mảnh'); eq(JSON.stringify(['Hôm nay là thứ 4.','Tháng 4 có 30 ngày.','Có 27 que tính.'].map(fragSafe)), '[false,false,true]', 'Công cụ: như app');
+  // h. Toán đọc đáp án là dấu so sánh bằng chữ
+  const h = await ev(`['>','<','=','7'].map(mathAnswerSay)`);
+  eq(JSON.stringify(h), JSON.stringify(['dấu lớn hơn', 'dấu bé hơn', 'dấu bằng', '7']), 'Đọc dấu so sánh bằng chữ');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

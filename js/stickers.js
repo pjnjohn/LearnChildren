@@ -52,7 +52,9 @@ const Stk = {
     store.set('stkOwned', o); store.set('stickerSeen', o.length);
     return {sticker, completedSet: this.isDone(best) ? best : null, full: o.length>=REWARD_STK.length};
   },
-  backgrounds(){ return [...STICKER_BG, ...STK_SETS.filter(s=>this.isDone(s)).map(s=>s.bg)]; }
+  backgrounds(){ return [...STICKER_BG, ...STK_SETS.filter(s=>this.isDone(s)).map(s=>s.bg)]; },
+  /* nền đang chọn: lưu cả nền (bgv) nên đủ thêm bộ khác (danh sách nền đổi chỗ) cũng không tự đổi; dữ liệu cũ chỉ có số */
+  pageBg(st){ const B=this.backgrounds(); if(st && typeof st.bgv==='string' && B.includes(st.bgv)) return st.bgv; return B[st && st.bg] || B[0]; }
 };
 function stickerCount(){ return Stk.owned().length; }
 /* huy hiệu bộ vừa đủ (dùng trong rương) */
@@ -88,7 +90,7 @@ function openStickerBook(){
     body.innerHTML='';
     const st=store.get('stickerPage',{bg:0,items:[]});
     const sc=el('div','stkscene'), tray=el('div','stktray'), tools=el('div','stktools');
-    const BGS=Stk.backgrounds(); sc.style.background=BGS[st.bg]||BGS[0];
+    const BGS=Stk.backgrounds(); sc.style.background=Stk.pageBg(st);
     const save=()=>store.set('stickerPage',st);
     function place(it){
       const s=el('span','stkp',it.e); s.style.left=it.x+'%'; s.style.top=it.y+'%';
@@ -107,7 +109,7 @@ function openStickerBook(){
       tray.appendChild(b); });
     if(!have) tray.appendChild(el('div','stkhint',tr('Bé chơi để nhận sticker nhé!','Play games to earn stickers!')));
     const bBg=el('button','pbtn','🖼️'), bUndo=el('button','pbtn','↩️'), bClr=el('button','pbtn','🗑️');
-    bBg.onclick=()=>{ st.bg=(st.bg+1)%BGS.length; sc.style.background=BGS[st.bg]; save(); sfx.tap(); };   // đủ bộ nào thì có thêm nền của bộ đó
+    bBg.onclick=()=>{ st.bg=(Math.max(0,BGS.indexOf(Stk.pageBg(st)))+1)%BGS.length; st.bgv=BGS[st.bg]; sc.style.background=st.bgv; save(); sfx.tap(); };   // đủ bộ nào thì có thêm nền của bộ đó
     bUndo.onclick=()=>{ if(!st.items.length) return; st.items.pop(); sc.lastElementChild && sc.lastElementChild.remove(); save(); sfx.whoosh(); };
     bClr.onclick=()=>{ if(!st.items.length || !confirm(tr('Gỡ hết sticker trên trang?','Remove all stickers?'))) return; st.items=[]; sc.innerHTML=''; save(); };
     tools.append(bBg,bUndo,bClr);

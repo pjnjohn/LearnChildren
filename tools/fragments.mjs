@@ -17,7 +17,8 @@ export const normKey = t => t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{
 export const splitSent = t => (t.match(/[^.!?]+[.!?]*/g) || []).map(s => s.trim()).filter(s => normKey(s));
 const isVar = w => /^\p{N}+$/u.test(w);
 /* chỉ ghép mảnh khi câu không có ký hiệu (+ − × = % ☐ …: chuẩn hoá làm mất chúng) và không có 2 số liền nhau — khớp fragSafe() trong js/core.js */
-export const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s,.\-–]+\p{N}/u.test(s);
+export const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s,.\-–]+\p{N}/u.test(s)
+  && !/(^|[^\p{L}])(thứ|tháng|mùng|mồng)\s+\p{N}/iu.test(s);   // "thứ 4" = tư, "tháng 1" = giêng: cách đọc số theo ngữ cảnh
 
 /* tách 1 câu (đã chuẩn hoá) thành mảnh: khung chữ giữa các số + từng số */
 export function piecesOf(key) {

@@ -28,7 +28,7 @@ function renderHome(){
     return t;
   };
   // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì chuỗi ngày 🔥 tăng và mở được rương vàng
-  const picks=Quest.today().ids.filter(id=>GAMES[id]);
+  const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){
     const sec=el('section','hsec today-sec quest-sec'), h=el('h2','htitle',`🎯 ${tr('Nhiệm vụ hôm nay','Today\'s quests')}`), row=el('div','trow');
     const dn=picks.filter(id=>todayDone().includes(id)).length, st=Quest.streak();

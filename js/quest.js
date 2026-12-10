@@ -17,16 +17,19 @@ const Quest = {
   _week(s){ const d=this._d(s); d.setDate(d.getDate()-((d.getDay()+6)%7)); return this._key(d); },   // thứ Hai của tuần
   today(){
     const day=todayKey(); let q=store.get('quest', null);
-    if(!q || q.day!==day || !Array.isArray(q.ids) || !Array.isArray(q.done)){
+    const repick = q && q.day===day && Array.isArray(q.ids) && !q.ids.length;   // ngày đầu chưa có trò nào bật → chọn lại
+    if(!q || q.day!==day || !Array.isArray(q.ids) || !Array.isArray(q.done) || repick){
       const ids = typeof questPicks==='function' ? questPicks() : [];
       const old=store.get('today',{});                            // dữ liệu kiểu cũ trong cùng ngày
       const done = (old && old.day===dayKey() && Array.isArray(old.done)) ? old.done.slice() : [];
-      q={day, ids, done, gold:false}; store.set('quest', q);
+      q = repick ? {...q, ids} : {day, ids, done, gold:false}; store.set('quest', q);
     }
     return q;
   },
+  /* việc đang hiện: bỏ trò bố mẹ vừa tắt giữa ngày (trò đó không còn phải làm) */
+  active(){ const q=this.today(), av=typeof availGames==='function' ? availGames() : null; return av ? q.ids.filter(id=>av.includes(id)) : q.ids.slice(); },
   isDone(id){ return this.today().done.includes(id); },
-  complete(){ const q=this.today(); return q.ids.length>0 && q.ids.every(id=>q.done.includes(id)); },
+  complete(){ const q=this.today(), a=this.active(); return a.length>0 && a.every(id=>q.done.includes(id)); },
   goldReady(){ return this.complete() && !this.today().gold; },
   mark(id){
     if(!id) return;
@@ -70,6 +73,7 @@ Reward.grantGold = function(){
   return Stk.next();
 };
 Reward.showGold = function(){
+  if(!Quest.goldReady()){ if(typeof goHome==='function') goHome(); return; }   // nút còn từ hôm qua (qua nửa đêm): vẽ lại màn hình chính
   const old=document.querySelector('.goldwrap'); if(old) old.remove();
   const wrap=el('div','chestwrap goldwrap'), box=el('div','chestbox');
   const chest=el('button','chest gold','🏆'), msg=el('div','chestmsg', tr('Rương vàng! Bé chạm vào nhé!','Golden chest! Tap it!')), btns=el('div','chestbtns');

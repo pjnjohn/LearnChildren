@@ -100,14 +100,14 @@ function wakeAudio(){
     if(actx.state==='suspended') actx.resume().catch(()=>{});
   } else actxStuck=0;
 }
-function unlockAudio(){
+function unlockAudio(gesture=true){   // gesture=false: pointerdown (iOS chưa coi là cú chạm cho media) → chưa mồi tiếng
   mediaSession();
   try{ if(!actx) makeCtx(); wakeAudio(); }catch(e){}
   if(!ttsPrimed && 'speechSynthesis' in window){ ttsPrimed=true; const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
-  primeSfx(); if(typeof Music!=='undefined') Music.sync();
+  if(gesture) primeSfx(); if(typeof Music!=='undefined') Music.sync();
 }
 // chạm vào màn hình là đánh thức âm thanh (cần cử chỉ của người dùng thì iPad mới cho phát)
-['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ if(!actx || actx.state!=='running') unlockAudio(); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); primeSfx(); Music.sync(); } }, {passive:true, capture:true}));
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ const g=ev!=='pointerdown'; if(!actx || actx.state!=='running') unlockAudio(g); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); if(g) primeSfx(); Music.sync(); } }, {passive:true, capture:true}));
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') wakeAudio(); if(typeof Music!=='undefined') Music.sync(); });
 window.addEventListener('pageshow', ()=>wakeAudio());
 function getNoise(){
@@ -166,9 +166,10 @@ function sfxPool(name){
 }
 function primeSfx(){
   if(!sfxWavOk) return;
-  try{ for(const n of ['good','bad','win']) for(const a of sfxPool(n).pool){ if(a.__primed) continue; a.__primed=true; a.muted=true;
-    const p=a.play(); const done=()=>{ try{ a.pause(); a.currentTime=0; }catch(e){} a.muted=false; };
-    if(p && p.then) p.then(done, ()=>{ a.__primed=false; a.muted=false; }); else done(); } }catch(e){}
+  try{ for(const n of ['good','bad','win']) for(const a of sfxPool(n).pool){ if(a.__primed) continue; a.__primed=true; a.__priming=true; a.muted=true;
+    // mồi xong mà thẻ đã được dùng để phát thật (__claimed) thì không dừng nó
+    const p=a.play(); const done=()=>{ a.__priming=false; if(a.__claimed){ a.__claimed=false; return; } try{ a.pause(); a.currentTime=0; }catch(e){} a.muted=false; };
+    if(p && p.then) p.then(done, ()=>{ a.__priming=false; a.__claimed=false; a.__primed=false; a.muted=false; }); else done(); } }catch(e){}
 }
 const SFX_NOTES={
   good:[[523,0,.22,'tri',.5],[659,.08,.22,'tri',.5],[784,.16,.22,'tri',.5],[1047,.24,.3,'tri',.5]],
@@ -178,7 +179,8 @@ const SFX_NOTES={
 function sfxWav(name){ return sfxPlayWav(name); }
 sfxWav.make=name=>{ if(!SFX_WAV[name]) SFX_WAV[name]={url:wavURL(SFX_NOTES[name], name==='win'?0.95:0.6), pool:[]}; };
 function sfxPlayWav(name){
-  const S=sfxPool(name), a=S.pool.find(x=>x.paused||x.ended) || S.pool[0];
+  const S=sfxPool(name), free=x=>x.paused||x.ended, a=S.pool.find(x=>!x.__priming && free(x)) || S.pool.find(free) || S.pool[0];
+  if(a.__priming) a.__claimed=true;   // đang mồi dở: báo để lúc mồi xong không dừng tiếng này
   try{ a.currentTime=0; }catch(e){}
   a.muted=false; a.volume=0.55; return a.play();
 }
@@ -316,7 +318,8 @@ const normKey = t => t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/g
 const splitSent = t => (t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>normKey(s));
 /* giọng ghép mảnh: chỉ ghép khi câu không có ký hiệu (+ − × = % ☐… bị chuẩn hoá làm mất) và không có 2 số liền nhau.
    Phải khớp fragSafe() trong tools/fragments.mjs */
-const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s,.\-–]+\p{N}/u.test(s);
+const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s,.\-–]+\p{N}/u.test(s)
+  && !/(^|[^\p{L}])(thứ|tháng|mùng|mồng)\s+\p{N}/iu.test(s);   // "thứ 4" = tư, "tháng 1" = giêng: cách đọc số theo ngữ cảnh
 const PACKS = {hoaimy:'Nữ — HoaiMy', namminh:'Nam — NamMinh'};
 const Pack = {
   name:null, base:'', map:null, avail:{},

@@ -323,7 +323,7 @@ FORMATS.lab = function(box, t, api){
       things.forEach(b=>b.classList.toggle('stuck', !!b.__x.iron));
       const ok=things.every(b=>b.classList.contains('pick')===!!b.__x.iron);
       api.say(tr('Nam châm hút đồ bằng sắt!','Magnets pull iron things!'));
-      judge(ok, ()=>setTimeout(()=>{ stage.classList.remove('pull'); things.forEach(b=>b.classList.remove('stuck','pick')); }, 1200)); };
+      judge(ok, ()=>{ stage.classList.remove('pull'); things.forEach(b=>b.classList.remove('stuck','pick')); }); };   // xoá ngay lúc hết bận: vật chọn sau đó được giữ
     box.__auto=async()=>{ for(const b of things) if(b.__x.iron){ await fwait(200); b.click(); } await fwait(200); mag.click(); await fwait(1500); };
     return;
   }
