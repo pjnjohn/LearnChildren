@@ -1087,6 +1087,27 @@ test('content-english: Tiếng Anh mầm non–lớp 5 ≥ 90, lớp 6–12 ≥ 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('voice-overlap: câu đang tải giọng mà chuyển câu khác thì câu cũ không phát chồng lên', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); unlockAudio();
+    const om=Pack.map, ob=Pack.base, of=window.fetch, oc=actx.createBufferSource.bind(actx), or=window.speakRaw;
+    Pack.map={'câu a':'0ab60ab79a23.mp3','câu b':'d6632f0a0797.mp3'}; Pack.base='voice/hoaimy/'; clipBuf.clear();
+    let delay={}; window.fetch=(u,...x)=>{ const d=Object.entries(delay).find(([k])=>String(u).includes(k)); return d ? new Promise(r=>setTimeout(r,d[1])).then(()=>of(u,...x)) : of(u,...x); };
+    const starts=[]; actx.createBufferSource=()=>{ const s=oc(); const st=s.start.bind(s); s.start=(...a)=>{ starts.push(s.buffer.duration.toFixed(2)); return st(...a); }; return s; };
+    const tts=[]; window.speakRaw=(t)=>{ tts.push(t); return Promise.resolve(); };
+    // 1. câu A tải chậm (600ms), 100ms sau chuyển sang câu B → chỉ B được phát
+    delay={'0ab60':600,'d6632':600}; say('Câu A.'); await w(100); say('Câu B.'); await w(1400); stopSpeech(); const n1=starts.length;
+    // 2. câu A quá chậm (→ giọng máy sau 1,2 giây), 600ms sau chuyển sang câu B (đã có sẵn) → không đọc A bằng giọng máy
+    clipBuf.clear(); starts.length=0; tts.length=0; delay={'0ab60':3000};
+    say('Câu A.'); await w(600); say('Câu B.'); await w(1500); stopSpeech();
+    window.fetch=of; actx.createBufferSource=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob;
+    return {n1, tts:tts.join('|'), n2:starts.length}; })()`);
+  eq(r.n1, 1, 'Câu cũ đang tải giọng không được phát chồng lên câu mới');
+  eq(r.tts, '', 'Câu cũ tải quá chậm không được đọc bằng giọng máy sau khi đã sang câu mới');
+  eq(r.n2, 1, 'Câu mới vẫn phát');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

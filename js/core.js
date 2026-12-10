@@ -374,7 +374,7 @@ const VoiceSync = {
 };
 const clipBuf = new Map();
 const CLIP_WAIT = 1200;   // file giọng chưa về sau chừng này ms → đọc bằng giọng máy, không để bé chờ trong im lặng
-function playClip(url){
+function playClip(url, g=speakGen){   // g: lượt nói; tải xong mà đã sang lượt khác (stopSpeech) thì không phát
   unlockAudio(); if(!actx) return Promise.reject(new Error('no audio'));
   const get = clipBuf.has(url) ? Promise.resolve(clipBuf.get(url))
     : Promise.race([
@@ -383,6 +383,7 @@ function playClip(url){
           .then(b=>{ if(clipBuf.size>120) clipBuf.clear(); clipBuf.set(url,b); return b; }),   // về muộn vẫn giữ lại cho lần sau
         new Promise((_,no)=>setTimeout(()=>no(new Error('slow')), CLIP_WAIT)) ]);
   return get.then(buf=>new Promise(res=>{
+    if(g!==speakGen){ res(); return; }   // file về muộn sau khi đã chuyển câu: bỏ, không phát chồng
     const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
     let done=false; const fin=()=>{ if(!done){ done=true; if(curClip===src) curClip=null; res(); } };
     src.onended=fin; curClip=src; src.start(); setTimeout(fin, buf.duration*1000+400);
@@ -394,10 +395,11 @@ async function speakText(t, lang, g){
   for(const s of splitSent(t)){
     if(g!==speakGen) return;
     const f=Pack.file(s);
-    if(f){ try{ await playClip(Pack.base+f); continue; }catch(e){} }
+    if(f){ try{ await playClip(Pack.base+f, g); continue; }catch(e){} }
     else { const fr=Pack.split(s);       // không có nguyên câu: ghép mảnh (vd "37" + "cộng" + "21" + "bằng mấy")
-      if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x); }catch(e){ ok=false; break; } }
+      if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x, g); }catch(e){ ok=false; break; } }
         if(ok) continue; } }
+    if(g!==speakGen) return;   // đã sang câu khác trong lúc chờ file giọng: không đọc câu cũ bằng giọng máy
     await speakRaw(s, 'vi');
   }
 }
