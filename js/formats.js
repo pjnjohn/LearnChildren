@@ -138,3 +138,55 @@ FORMATS.order.valid = t => {
   if(new Set(t.items.map(String)).size!==t.items.length) return 'thẻ trùng';
   return null;
 };
+
+/* ---------- TÌM TRONG CẢNH: các thứ chuyển động trong khung, chạm đúng những thứ được hỏi ---------- */
+FORMATS.find = function(box, t, api){
+  const scene=el('div','fscene'), n=t.scene.length, cols=n<=4 ? n : Math.ceil(n/2);
+  scene.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  let left=t.scene.filter(x=>x.ok).length;
+  shuffle(t.scene.map((x,i)=>({...x,i}))).forEach((x,k)=>{
+    const cell=el('div','fcell'), th=el('button','fthing fmove-'+(t.move||'float'), x.e);
+    th.__ok=!!x.ok; th.style.animationDelay=(-k*0.37)+'s'; th.style.animationDirection=k%2?'reverse':'normal';
+    th.onclick=()=>{
+      if(th.classList.contains('found')) return;
+      if(th.__ok){ th.classList.add('found'); sfx.pop(); burstAt(th, 8); if(x.say) api.say(x.say); if(--left===0) api.solve(); }
+      else { fshake(th); api.miss(); }
+    };
+    cell.appendChild(th); scene.appendChild(cell);
+  });
+  box.appendChild(scene);
+  box.__auto=async()=>{ for(const th of [...scene.querySelectorAll('.fthing')].filter(x=>x.__ok)){ await fwait(420); th.click(); } };
+};
+FORMATS.find.valid = t => {
+  if(!Array.isArray(t.scene) || t.scene.length<3 || t.scene.length>8) return 'cảnh cần 3–8 thứ';
+  const ok=t.scene.filter(x=>x.ok).length;
+  if(ok<1) return 'không có thứ đúng'; if(t.scene.length-ok<2) return 'cần ít nhất 2 thứ sai';
+  return null;
+};
+
+/* ---------- PHÂN NHÓM: kéo từng thứ vào đúng giỏ ---------- */
+FORMATS.group = function(box, t, api){
+  const bins=el('div','fbins'), tray=el('div','ftray');
+  const B=t.groups.map((g,i)=>{ const b=el('div','fbin',`<div class="fbin-h"><span class="fbin-ic">${g.ic||''}</span> ${g.name}</div><div class="fgot"></div>`); b.__g=i;
+    b.onclick=()=>api.say(fplain(g.name)); bins.appendChild(b); return b; });
+  let left=t.items.length;
+  shuffle(t.items.slice()).forEach(x=>{
+    const it=ftile(x.e, x.e, 'ftile'+(/^\p{Extended_Pictographic}/u.test(x.e)?' emo':''));
+    it.onclick=()=>{ if(x.say) api.say(x.say); else api.say(fplain(x.e)); };
+    fdraggable(it, ()=>B, b=>{
+      if(b.__g===x.g){ it.locked=true; it.classList.add('in'); b.querySelector('.fgot').appendChild(it); sfx.pop(); if(--left===0) api.solve(); }
+      else { fshake(b); api.miss(); }
+    });
+    tray.appendChild(it);
+  });
+  box.append(bins, tray);
+  box.__auto=async()=>{ for(const x of t.items){ await fwait(420); const it=[...tray.children].find(c=>c.__v===x.e); const [ax,ay]=__fc(it), [bx,by]=__fc(B[x.g]); __fpd(it, bx-ax, by-ay, bx, by); } };
+};
+FORMATS.group.valid = t => {
+  if(!Array.isArray(t.groups) || t.groups.length<2 || t.groups.length>3) return 'cần 2–3 nhóm';
+  if(!Array.isArray(t.items) || t.items.length<3 || t.items.length>8) return 'cần 3–8 thứ';
+  if(t.items.some(x=>!(x.g>=0 && x.g<t.groups.length))) return 'nhóm không hợp lệ';
+  if(t.groups.some((_,i)=>!t.items.some(x=>x.g===i))) return 'có nhóm rỗng';
+  if(new Set(t.items.map(x=>String(x.e))).size!==t.items.length) return 'thứ trùng';
+  return null;
+};
