@@ -190,3 +190,11 @@ FORMATS.group.valid = t => {
   if(new Set(t.items.map(x=>String(x.e))).size!==t.items.length) return 'thứ trùng';
   return null;
 };
+
+/* dựng bài phân nhóm / ghép cặp từ danh sách có sẵn (không trùng thứ, không trùng vế) */
+const fGroup=(topic, ask, groups, per)=>{ const items=[]; const used=new Set();
+  groups.forEach((g,i)=>{ for(const w of shuffle(g.words.slice())){ if(items.filter(x=>x.g===i).length>=per) break; if(used.has(w)) continue; used.add(w); items.push({e:w, g:i}); } });
+  return {fmt:'group', topic, key:'group:'+items.map(x=>x.e).sort().join(','), ask, groups:groups.map(g=>({name:g.name, ic:g.ic})), items}; };
+const fMatch=(topic, ask, list, n)=>{ const ps=[]; const L=new Set(), R=new Set();
+  for(const [a,b] of shuffle(list.slice())){ if(ps.length>=n) break; if(a===b||L.has(a)||R.has(b)||L.has(b)||R.has(a)) continue; L.add(a); R.add(b); ps.push([a,b]); }
+  return {fmt:'match', topic, key:'match:'+ps.map(p=>p[0]).sort().join(','), ask, pairs:ps}; };

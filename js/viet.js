@@ -155,12 +155,7 @@ const vUniq=a=>new Set(a).size===a.length;
 const vOrder=(words, key, ask)=>({fmt:'order', topic:'Sắp xếp thành câu', key:'order:'+key, items:words,
   ask:ask||'Bé chạm các tiếng theo đúng thứ tự để thành câu nhé!'});
 const vSent=(list, max=6)=>()=>{ const s=pick(list.filter(x=>{ const w=vWords(x); return vUniq(w) && w.length>=3 && w.length<=max; })); return vOrder(vWords(s), s); };
-const vGroup=(topic, ask, groups, per)=>{ const items=[]; const used=new Set();
-  groups.forEach((g,i)=>{ for(const w of shuffle(g.words.slice())){ if(items.filter(x=>x.g===i).length>=per) break; if(used.has(w)) continue; used.add(w); items.push({e:w, g:i}); } });
-  return {fmt:'group', topic, key:'group:'+items.map(x=>x.e).sort().join(','), ask, groups:groups.map(g=>({name:g.name, ic:g.ic})), items}; };
-const vMatch=(topic, ask, list, n)=>{ const ps=[]; const L=new Set(), R=new Set();
-  for(const [a,b] of shuffle(list.slice())){ if(ps.length>=n) break; if(L.has(a)||R.has(b)||L.has(b)||R.has(a)) continue; L.add(a); R.add(b); ps.push([a,b]); }
-  return {fmt:'match', topic, key:'match:'+ps.map(p=>p[0]).sort().join(','), ask, pairs:ps}; };
+const vGroup=fGroup, vMatch=fMatch;
 const VIET_TASKS = {
   1: [
     ()=>{ const [x,y,A,B]=pick(CT_RULES), useB=Math.random()<0.5, [e,w]=pick(useB?B:A), pre=useB?y:x;

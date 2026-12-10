@@ -546,6 +546,20 @@ test('formats-basic: Đếm số & Chữ cái có kiểu câu mới, chơi đư�
   assert(hasNames, 'Thẻ chữ phải có cách đọc');
 });
 
+test('formats-english: Tiếng Anh mn–5 mỗi lớp ≥2 kiểu câu mới, chạm thẻ thì đọc giọng tiếng Anh', async () => {
+  await subjectFormats('english', 'ENG_TASKS', ['mn', 1, 2, 3, 4, 5]);
+  await viewport('ipad'); await boot(); pageErrors = []; await ev(`openGame('count')`); await sleep(400); await ev(PLAY_ONE); await ev(FAKE_FMT);
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+    for(const [g,f,sel] of [[1,'match','.fcard'],[3,'group','.ftray .ftile'],[2,'order','.ftray .ftile']]){
+      const gen=ENG_TASKS[g].find(x=>x(0).fmt===f); const area=__mkQuiz([gen]);
+      for(let k=0;k<12 && !(area.__target&&area.__target.fmt===f);k++){ await w(500); await __playOne(area); }
+      await w(500); const said=[]; const o=window.say; window.say=x=>{ said.push(x); return Promise.resolve(); };
+      area.querySelector(sel).click(); await w(100); window.say=o; out[f]=said.map(x=>JSON.stringify(x)); }
+    return out; })()`);
+  for (const f of ['match', 'group', 'order']) assert(r[f].length && /"lang":"en"/.test(r[f][0]), `${f}: chạm thẻ phải đọc tên thẻ bằng giọng en: ${r[f]}`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

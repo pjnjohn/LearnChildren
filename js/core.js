@@ -570,7 +570,7 @@ function quiz(area, o){
       const api={
         solve(){ if(ready()) onRight(null); },
         miss(){ if(ready()) onWrong(null, target.wrongSay || tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); },
-        say:(x,lang)=>say(x,lang)
+        say:x=>say(target.lang && typeof x==='string' ? {lang:target.lang, text:x} : x)
       };
       FORMATS[fmt](choices, target, api);
     } else o.options(target, lvl).forEach((it,i)=>{

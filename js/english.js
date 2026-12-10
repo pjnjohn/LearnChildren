@@ -117,8 +117,54 @@ const ENG = {
   11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT],
   12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN]
 };
+/* =========================================================
+   KIỂU CÂU MỚI CHO TIẾNG ANH mn–5 (js/formats.js). Bài có lang:'en' → chạm thẻ đọc giọng tiếng Anh.
+   ========================================================= */
+const en = text => ({lang:'en', text});
+const eUniqL = w => /^[a-z]+$/.test(w) && new Set(w).size===w.length;
+const eSpell = (list, min, max) => () => { const [e,w]=pick(list.filter(([,w])=>eUniqL(w) && w.length>=min && w.length<=max));
+  return {fmt:'order', lang:'en', topic:T('Spelling|Spelling'), key:'spell:'+w, show:`<span class="emo">${e}</span>`, items:[...w], rightSay:en(w),
+    ask:[tr('Bé chạm các chữ cái để ghép thành từ','Tap the letters to spell'), en(w)]}; };
+const ePicMatch = (list, topic, n=3) => () => { const t=fMatch(topic, [tr('Bé nối mỗi hình với từ tiếng Anh của nó nhé!','Match each picture with its word!')], list.map(x=>[x[0], x[1]]), n);
+  t.lang='en'; t.names={}; t.pairs.forEach(([e,w])=>{ t.names[e]=w; t.names[w]=w; }); return t; };
+const eSeq = (list, topic, what) => () => { const i=rnd(list.length), items=[0,1,2,3].map(k=>list[(i+k)%list.length]);
+  return {fmt:'order', lang:'en', topic, key:'seq:'+items[0], items, ask:tr(`Bé chạm các ${what} theo đúng thứ tự nhé!`, `Tap the ${what} in order!`)}; };
+const eGroup = (topic, ask, groups) => { const t=fGroup(topic, ask, groups, 3); t.lang='en'; return t; };
+const E_PICS3 = [...ANIMALS, ...FRUITS].map(x=>[x[0], x[3]]);
+const ENG_TASKS = {
+  mn: [
+    () => { const all=shuffle(ANIMALS.slice()).slice(0,5), Q=all[0];
+      return {fmt:'find', lang:'en', move:'walk', topic:T('Listen and tap|Listen and tap'), key:'find:'+Q[3], rightSay:en(Q[3]),
+        scene:all.map(x=>({e:x[0], ok:x===Q, say:x[3]})), ask:[tr('Bé nghe và chạm vào','Listen and tap the'), en(Q[3])]}; },
+    () => { const F=pick(FRUITS), k=randInt(2,3), others=shuffle(FRUITS.filter(x=>x!==F)).slice(0,6-k), name=F[3]==='grapes'?'grapes':F[3]+'s';
+      return {fmt:'find', lang:'en', move:'float', topic:T('Find them all|Find them all'), key:'find:all:'+F[3], rightSay:en(name),
+        scene:[...Array(k)].map(()=>({e:F[0], ok:true, say:F[3]})).concat(others.map(x=>({e:x[0], ok:false}))), ask:[tr('Bé chạm vào tất cả','Tap all the'), en(name)]}; },
+    () => { const A=shuffle(ANIMALS.slice()).slice(0,3), F=shuffle(FRUITS.slice()).slice(0,3);
+      return {fmt:'group', lang:'en', topic:T('Animals or fruits|Animals or fruits'), key:'group:af:'+[...A,...F].map(x=>x[3]).sort().join(','),
+        groups:[{name:'animals', ic:'🐾'},{name:'fruits', ic:'🧺'}], items:[...A.map(x=>({e:x[0], g:0, say:x[3]})), ...F.map(x=>({e:x[0], g:1, say:x[3]}))],
+        ask:[tr('Bé kéo con vật vào giỏ','Drag the'), en('animals'), tr(', trái cây vào giỏ',', and the'), en('fruits'), tr('nhé!','to their baskets!')]}; }
+  ],
+  1: [ ePicMatch(E_PICS3, T('Animals & fruits|Animals & fruits')),
+       eSpell([['🐱','cat'],['🐶','dog'],['🐷','pig'],['🐄','cow'],['🐔','hen'],['🦊','fox'],['☀️','sun'],['🚌','bus'],['🐝','bee'],['🥚','egg']], 3, 3) ],
+  2: [ () => ePicMatch(pick([EN_BODY, EN_WEATHER, EN_SCHOOL]), T('Words|Words'), 3)(),
+       eSpell([...EN_BODY, ...EN_WEATHER, ...EN_SCHOOL, ...E_PICS3], 3, 4) ],
+  3: [ () => eGroup(T('a / an|a / an'), tr('Bé kéo mỗi từ vào giỏ "a" hoặc giỏ "an" nhé!','Sort the words: "a" or "an"?'), [{name:'a', words:A_WORDS},{name:'an', words:AN_WORDS}]),
+       () => { const t=fMatch(T('Plurals|Plurals'), tr('Bé nối mỗi từ với dạng số nhiều của nó nhé!','Match each word with its plural!'), PLURALS, 4); t.lang='en'; return t; },
+       eSeq(DAYS, T('Days of the week|Days of the week'), tr('ngày trong tuần','days')) ],
+  4: [ eSeq(MONTHS, T('Months|Months'), tr('tháng','months')),
+       () => { const t=fMatch(T('Verbs|Verbs'), tr('Bé nối mỗi động từ với nghĩa tiếng Việt của nó nhé!','Match each verb with its meaning!'), VERBS.map(v=>[v[0], v[5]]), 4);
+         t.lang='en'; t.names={}; t.pairs.forEach(([a,b])=>{ t.names[a]=a; t.names[b]={lang:'vi', text:b}; }); return t; },
+       () => eGroup(T('much / many|much / many'), tr('Bé kéo mỗi từ vào giỏ "much" hoặc "many" nhé!','Sort the words: much or many?'),
+         [{name:'many', words:['apples','books','students','eggs','chairs','pencils']},{name:'much', words:['milk','water','rice','money','sugar','bread']}]) ],
+  5: [ () => { const t=fMatch(T('Past simple|Past simple'), tr('Bé nối mỗi động từ với dạng quá khứ của nó nhé!','Match each verb with its past form!'), VERBS.filter(v=>v[0]!==v[3]).map(v=>[v[0], v[3]]), 4); t.lang='en'; return t; },
+       () => eGroup(T('Regular / irregular|Regular / irregular'), tr('Bé kéo mỗi động từ vào giỏ có quy tắc hoặc bất quy tắc nhé!','Sort the verbs: regular or irregular?'),
+         [{name:tr('Có quy tắc','Regular'), words:VERBS.filter(REGULAR).map(v=>v[0])},{name:tr('Bất quy tắc','Irregular'), words:VERBS.filter(v=>!REGULAR(v)).map(v=>v[0])}]),
+       () => { const v=pick(VERBS), third=Math.random()<0.5, s=pick(third?S3:SP), items=[s, third?v[1]:v[0], 'every', 'day.'];
+         return {fmt:'order', lang:'en', topic:T('Present simple|Present simple'), key:'sent:'+items.join(' '), items, rightSay:en(items.join(' ')),
+           ask:tr('Bé chạm các từ theo đúng thứ tự để thành câu nhé!','Tap the words in order to make a sentence!')}; } ]
+};
 function startEnglish(stage){
-  gradeGame(stage, {bank:ENG, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => (g==='mn'||g<=3) && q.sayEn ? [{lang:'en', text:q.sayEn}] : '',
     sayRight: (q,g) => (g==='mn'||g<=5) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''});
 }
