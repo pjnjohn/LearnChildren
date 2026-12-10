@@ -1174,7 +1174,7 @@ test('content-math-1: Toán lớp 1 đủ chủ đề chương trình (số đ�
     LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,8), mute:[...new Set(mute)].slice(0,5)}; })()`);
   for (const t of ['Cộng trong phạm vi 10', 'Trừ trong phạm vi 10', 'Cộng không nhớ trong phạm vi 100', 'Trừ không nhớ trong phạm vi 100', 'Tính nhẩm số tròn chục',
     'Chục và đơn vị', 'Đọc, viết số', 'Số liền trước, liền sau', 'So sánh số', 'Bài toán có lời văn', 'Đo độ dài', 'Ngày trong tuần, xem lịch', 'Đếm hình',
-    'Khối lập phương, khối hộp chữ nhật', 'Vị trí, định hướng', 'Quy luật sắp xếp'])
+    'Khối lập phương, khối hộp chữ nhật', 'Vị trí, định hướng', 'Quy luật sắp xếp', 'Hình phẳng'])
     assert((r.out[t] || 0) >= 6, `Toán 1 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
   eq(r.mute.length, 0, 'Câu lớp 1 không được đọc to: ' + r.mute.join(' | '));
@@ -1211,7 +1211,7 @@ test('content-sci-1: Tự nhiên và Xã hội lớp 1 có đủ nơi công cộ
         const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(lang+': '+plain(q.q));
         if(/\\|/.test(q.q+q.a+o.join(''))) bad.push(lang+' thiếu dịch: '+plain(q.q)); } }
     LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,6)}; })()`);
-  for (const t of ['Nơi công cộng', 'Ăn uống hằng ngày', 'Chăm sóc cây và con vật', 'Bộ phận của con vật', 'Thời tiết', 'Trường học', 'An toàn ở nhà', 'Gia đình'])
+  for (const t of ['Nơi công cộng', 'Ăn uống hằng ngày', 'Chăm sóc cây và con vật', 'Bộ phận của con vật', 'Thời tiết', 'Trường học', 'An toàn ở nhà', 'Gia đình', 'Máy thông minh quanh em'])
     assert((r.out[t] || 0) >= 6, `TN&XH 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -1224,7 +1224,7 @@ test('content-english-1: Tiếng Anh lớp 1 (bắt buộc theo TT 101/2026) có
       if(!q.sayEn && !q.sayVi) mute.push(plain(q.q));
       const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(plain(q.q)+' → '+q.a); }
     const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:bad.slice(0,6), mute:[...new Set(mute)].slice(0,4)}; })()`);
-  for (const t of ['Mẫu câu', 'Lời cô giáo nói', 'Quần áo', 'Đồ dùng học tập', 'Gia đình', 'Cơ thể', 'Đồ chơi', 'Cảm xúc', 'Lời chào'])
+  for (const t of ['Chữ cái', 'Mẫu câu', 'Lời cô giáo nói', 'Quần áo', 'Đồ dùng học tập', 'Gia đình', 'Cơ thể', 'Đồ chơi', 'Cảm xúc', 'Lời chào'])
     assert((r.out[t] || 0) >= 5, `Tiếng Anh 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -1233,8 +1233,25 @@ test('content-english-1: Tiếng Anh lớp 1 (bắt buộc theo TT 101/2026) có
 test('content-life-1: Nên/không nên có thật thà, tự giác, quan tâm người thân, phòng tránh tai nạn (Đạo đức lớp 1)', async () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/lifeskills.js'), 'utf8');
   const dos = src.slice(src.indexOf('const DOS = ['), src.indexOf('];', src.indexOf('const DOS = [')));
-  for (const k of ['của rơi', 'nhận lỗi', 'Nói dối', 'Tự chuẩn bị sách vở', 'bài tập về nhà', 'đúng giờ', 'ông bà bị ốm', 'nước đang sôi', 'hóc'])
+  for (const k of ['của rơi', 'nhận lỗi', 'Nói dối', 'Tự chuẩn bị sách vở', 'bài tập về nhà', 'đúng giờ', 'ông bà bị ốm', 'nước đang sôi', 'hóc', 'đồng phục', 'cầu thang'])
     assert(dos.includes(k), 'Thiếu việc: ' + k);
+});
+
+test('grade1-extra: que tính tới 99, so sánh trong 10, chính tả gh/ngh ≥ 5 từ, tô vần ở trò Tập tô', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ let mx=0, small=0; for(let i=0;i<300;i++){ const t=MATH_TASKS[1][0](); if(t.fmt==='sticks') mx=Math.max(mx,t.n); }
+    for(let i=0;i<400;i++) for(const f of MATH[1]){ const q=f(0); if(T(q.topic)==='So sánh số' && /^\\d+ ☐ \\d+$/.test(q.q) && q.q.split(' ☐ ').every(x=>+x<=10)) small++; }
+    const gh=CT_RULES.find(r=>r[1]==='gh')[3].length, ngh=CT_RULES.find(r=>r[1]==='ngh')[3].length; return {mx, small, gh, ngh}; })()`);
+  assert(r.mx > 80, 'Que tính phải tới gần 100: ' + r.mx);
+  assert(r.small > 0, 'Phải có so sánh số trong phạm vi 10');
+  assert(r.gh >= 5 && r.ngh >= 5, `gh ${r.gh}, ngh ${r.ngh} từ (cần ≥ 5)`);
+  await ev(`openGame('trace')`); await sleep(800);
+  const tabs = await ev(`[...document.querySelectorAll('#stage .tabs .tab')].map(t=>t.textContent).join('|')`);
+  assert(/vần/i.test(tabs), 'Tập tô phải có mục tô vần: ' + tabs);
+  await ev(`[...document.querySelectorAll('#stage .tabs .tab')].find(t=>/vần/i.test(t.textContent)).click()`); await sleep(900);
+  const w = await ev(`document.querySelector('#stage .texw')?.textContent||''`);
+  assert(w.length > 2, 'Tô vần phải có từ ví dụ: ' + w);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {

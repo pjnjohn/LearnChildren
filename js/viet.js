@@ -5,8 +5,8 @@
 /* ---- chính tả lớp 1: c/k, g/gh, ng/ngh (k, gh, ngh đứng trước e, ê, i) ---- */
 const CT_RULES = [
   ['c','k',[['🐟','cá'],['🍵','cốc'],['🦀','cua'],['🌳','cây'],['🦉','cú'],['🌿','cỏ']],[['🍬','kẹo'],['🐜','kiến'],['🍦','kem'],['✂️','kéo'],['📖','kể chuyện']]],
-  ['g','gh',[['🐔','gà'],['🐻','gấu'],['🍚','gạo'],['🛏️','gối'],['🎁','gói quà']],[['💺','ghế'],['✍️','ghi chép'],['🚣','ghe']]],
-  ['ng','ngh',[['🐴','ngựa'],['🌽','ngô'],['😴','ngủ'],['⭐','ngôi sao'],['🏠','ngôi nhà']],[['👂','nghe'],['🛋️','nghỉ ngơi'],['🐃','nghé']]]
+  ['g','gh',[['🐔','gà'],['🐻','gấu'],['🍚','gạo'],['🛏️','gối'],['🎁','gói quà']],[['💺','ghế'],['✍️','ghi chép'],['🚣','ghe'],['🦀','ghẹ'],['🧩','ghép hình'],['📌','ghim giấy']]],
+  ['ng','ngh',[['🐴','ngựa'],['🌽','ngô'],['😴','ngủ'],['⭐','ngôi sao'],['🏠','ngôi nhà']],[['👂','nghe'],['🛋️','nghỉ ngơi'],['🐃','nghé'],['🤔','nghĩ ngợi'],['🎭','nghệ sĩ'],['🏡','nghỉ hè']]]
 ];
 function ctFill(){
   const [a,b,A,B]=pick(CT_RULES), useB=Math.random()<0.5, [e,w]=pick(useB?B:A), ans=useB?b:a;

@@ -576,7 +576,13 @@ const SCI1_Y = [
     ['Thấy lọ thuốc lạ trong nhà, em làm gì?|You find a strange bottle of medicine. What do you do?','🙅 Không uống, đưa cho người lớn|🙅 Do not drink it, give it to a grown-up',['😋 Nếm thử|😋 Taste it','🍬 Ăn như kẹo|🍬 Eat it like sweets','🐶 Cho chó ăn|🐶 Give it to the dog']],
     ['Có người lạ gõ cửa khi em ở nhà một mình, em làm gì?|A stranger knocks while you are home alone. What do you do?','🚪 Không mở cửa, gọi bố mẹ|🚪 Do not open, call Mum or Dad',['🚪 Mở cửa mời vào|🚪 Open and let them in','🗣️ Nói nhà không có ai|🗣️ Say nobody is home','🏃 Chạy ra ngoài|🏃 Run outside']]])];
 
-SCI.mn.push(...SCI_MN_X, ...SCI_MN_SOC); SCI[1].push(...SCI1_Y); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
+SCI.mn.push(...SCI_MN_X, ...SCI_MN_SOC); SCI[1].push(...SCI1_Y, bank('Máy thông minh quanh em|Smart machines around us', [
+  ['Máy nào tự đi quanh nhà để hút bụi?|Which machine moves around the house by itself to vacuum?','🤖 Rô-bốt hút bụi|🤖 Robot vacuum',['🧹 Cái chổi|🧹 Broom','Cái xô|Bucket','🧺 Cái giỏ|🧺 Basket']],
+  ['Máy có cảm thấy vui, buồn như con người không?|Do machines feel happy or sad like people?','Không, máy không có cảm xúc|No, machines have no feelings',['Có, máy biết khóc|Yes, they cry','Có, máy biết giận|Yes, they get angry','Có, máy biết đói|Yes, they get hungry']],
+  ['Máy thông minh học được nhờ đâu?|How do smart machines learn?','Nhờ xem rất nhiều ví dụ|From lots and lots of examples',['Nhờ ăn cơm|By eating rice','Nhờ ngủ trưa|By taking naps','Nhờ uống sữa|By drinking milk']],
+  ['Muốn hỏi chuyện trợ lý ảo trên điện thoại, em cần làm gì trước?|Before talking to a voice assistant on a phone, what should you do?','🙋 Xin phép bố mẹ|🙋 Ask Mum or Dad first',['🙈 Tự lấy điện thoại|🙈 Take the phone yourself','📞 Gọi người lạ|📞 Call a stranger','🔑 Đoán mật khẩu|🔑 Guess the password']],
+  ['Máy thông minh trả lời sai thì sao?|What if a smart machine gives a wrong answer?','Máy cũng có thể sai, em hỏi lại người lớn|Machines can be wrong, so check with a grown-up',['Máy không bao giờ sai|Machines are never wrong','Phải tin hết|Believe everything','Vứt máy đi|Throw it away']],
+  ['Loa thông minh có thể làm gì giúp cả nhà?|What can a smart speaker do for the family?','🎵 Bật nhạc, báo giờ, đọc thời tiết|🎵 Play music, tell the time and the weather',['🍳 Nấu cơm|🍳 Cook dinner','🧺 Gấp quần áo|🧺 Fold clothes','🚿 Tắm cho em bé|🚿 Bathe the baby']]])); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
 
 /* ---- KHTN 6–9 ---- */
 const UNITS = pairs('Đơn vị đo (SI)|SI units', w=>`${T('Đơn vị đo của|SI unit of')} <b>${w}</b>?`, [['khối lượng|mass','kg'],['độ dài|length','m'],['thời gian|time','s'],['lực|force','N'],['nhiệt độ (SI)|temperature (SI)','K'],

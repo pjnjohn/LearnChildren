@@ -208,7 +208,9 @@ const patternQ = () => { const k=rnd(4);
   if(k===2){ const it=pick(EN_TOYS.filter(x=>!/ /.test(x[1]))), n=randInt(2,5), pl=it[1]==='dice'?'dice':it[1]+'s', A=`I have ${NUMW[n]} ${pl}.`;
     return {topic:'Mẫu câu|Sentences', q:`<span class="emo" style="font-size:.7em">${it[0].repeat(n)}</span><br>How many?`, a:A, opts:[A, `I have ${NUMW[n+1]} ${pl}.`, `I have ${NUMW[n-1]} ${n-1===1?it[1]:pl}.`], sayEn:'How many?'}; }
   const [q,a,w]=pick(EN_ASK); return {topic:'Mẫu câu|Sentences', q:`🔊 <b>${q}</b>`, a, opts:[a,...w], sayEn:q}; };
-const ENG1_X = [listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(EN_SCHOOL,'Đồ dùng học tập|School things'), classQ, classQ, patternQ, patternQ, patternQ, ...ENG_MN_X];
+const letterQ = () => { const L=pick(LETTERS_EN), others=shuffle(LETTERS_EN.filter(x=>x!==L)).slice(0,3).map(x=>x[0]);
+  return {topic:'Chữ cái|Letters', q:`<span class="emo">${L[3]}</span> <b>${L[2]}</b><br>${tr('Từ này bắt đầu bằng chữ cái nào?','Which letter does it start with?')}`, a:L[0], opts:[L[0],...others], sayEn:L[2], ansEn:L[0]}; };
+const ENG1_X = [letterQ, letterQ, listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(EN_SCHOOL,'Đồ dùng học tập|School things'), classQ, classQ, patternQ, patternQ, patternQ, ...ENG_MN_X];
 
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],

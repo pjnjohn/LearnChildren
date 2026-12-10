@@ -234,6 +234,10 @@ const startLife = (()=>{
     ['♨️',0,'Lại gần ấm nước đang sôi.','Go near a boiling kettle.','Nước sôi gây bỏng rất đau. Bé tránh xa nhé.','Boiling water burns. Stay away.'],
     ['🥜',0,'Vừa ăn vừa chạy nhảy, cười đùa.','Run and laugh while eating.','Bé có thể bị hóc, rất nguy hiểm.','You could choke. It is dangerous.'],
     ['🧗',0,'Trèo lên bàn ghế cao để lấy đồ.','Climb on tables or chairs to reach things.','Bé dễ bị ngã. Hãy nhờ người lớn lấy giúp.','You might fall. Ask a grown-up for help.'],
+    ['👔',1,'Mặc đồng phục gọn gàng khi đến trường.','Wear your school uniform neatly.','Đồng phục gọn gàng là thực hiện nội quy trường lớp.','A neat uniform follows the school rules.'],
+    ['🏃',0,'Chạy nhảy, xô đẩy trên cầu thang.','Run and push on the stairs.','Bé có thể ngã. Đi cầu thang từ từ, bám tay vịn nhé.','You could fall. Walk slowly and hold the rail.'],
+    ['🖊️',0,'Viết, vẽ lên bàn ghế ở lớp.','Write or draw on the classroom desks.','Bàn ghế là của chung, bé giữ gìn nhé.','Desks belong to everyone. Look after them.'],
+    ['🤫',1,'Giữ trật tự trong giờ học.','Stay quiet during lessons.','Như vậy cả lớp cùng nghe cô giảng.','Then the whole class can hear the teacher.'],
     // an toàn
     ['🚗',0,'Chạy ra đường một mình.','Run into the street alone.','Ngoài đường có nhiều xe. Bé luôn đi cùng người lớn nhé.','There are cars there. Always go with a grown-up.'],
     ['🔌',0,'Chọc tay vào ổ điện.','Poke your finger in a power outlet.','Điện có thể làm bé đau. Bé tránh xa nhé.','Electricity can hurt you. Stay away.'],

@@ -4,7 +4,7 @@
    ========================================================= */
 function traceView(area, kind){
   const S=600;
-  const list = kind==='num' ? [...Array(10).keys()].map(n=>({ch:String(n), n})) : LETTERS().map(L=>({ch:L[0], L}));
+  const list = kind==='num' ? [...Array(10).keys()].map(n=>({ch:String(n), n})) : kind==='van' ? VAN1.map(([v,ws])=>({ch:v, V:ws[0]})) : LETTERS().map(L=>({ch:L[0], L}));
   let idx = kind==='num' ? 1 : 0;
   const wrap=el('div','twrap'), box=el('div','canvasbox'), side=el('div','tside');
   const gc=document.createElement('canvas'), ic=document.createElement('canvas');
@@ -16,7 +16,8 @@ function traceView(area, kind){
   let targets=[], zone=null, pts=0, outPts=0, done=false, hue=0, lineW=30, reach=60, path=[];
   const trk=Reward.tracker(area, 3);   // tô xong 3 chữ = 1 lượt
   const font = F => `900 ${F}px ui-rounded,"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif`;
-  const talkOf = it => it.L ? (LANG==='en' ? `${it.L[1]}` : `chữ ${it.L[1]}`) : tr(`số ${num(it.n)}`, `number ${num(it.n)}`);
+  const talkOf = it => it.V ? `vần ${it.ch}` : it.L ? (LANG==='en' ? `${it.L[1]}` : `chữ ${it.L[1]}`) : tr(`số ${num(it.n)}`, `number ${num(it.n)}`);
+  const talkDone = it => it.V ? `vần ${it.ch}, ${it.V[1]}` : it.L ? letterTalk(it.L) : tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`);
 
   function draw(){
     const it=list[idx]; done=false; pts=0; outPts=0; path=[];
@@ -39,7 +40,8 @@ function traceView(area, kind){
     zone=o.getImageData(0,0,S,S).data; window.__traceT=targets;
     reach=halfW*0.8+lineW*0.5;
     // gợi ý bên cạnh
-    if(it.L){ ex.className='tex '+animOf(it.L[3]); ex.innerHTML=pic(it.L[3]); exw.textContent=it.L[2]; }
+    if(it.V){ ex.className='tex'; ex.innerHTML=it.V[0]; exw.textContent=it.V[1]; ex.style.fontSize=''; }
+    else if(it.L){ ex.className='tex '+animOf(it.L[3]); ex.innerHTML=pic(it.L[3]); exw.textContent=it.L[2]; }
     else { ex.className='tex'; ex.innerHTML=it.n ? '🍎'.repeat(it.n) : '🧺'; ex.style.fontSize=it.n>5?'min(4.5vh,28px)':''; exw.textContent=num(it.n); }
     animateOnce(box,'pulse1');
     say(tr(`Bé tô ${talkOf(it)} nhé!`, `Trace ${talkOf(it)}!`));
@@ -116,8 +118,8 @@ function traceView(area, kind){
     if(cover>=0.9 && gap<=maxGap && out<=0.15 && much<=0.9){
       done=true; const it=list[idx];
       addStar(); sfx.win(); animateOnce(box,'win'); burstAt(box,24);
-      track(true, it.ch, (it.L?tr('Chữ ','Letter '):tr('Số ','Number '))+it.ch);
-      afterSay(it.L ? [praise(), letterTalk(it.L)] : [praise(), tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`)], ()=>later(()=>trk.step(()=>{ idx=(idx+1)%list.length; draw(); }), 400));
+      track(true, it.ch, (it.V?'Vần ':it.L?tr('Chữ ','Letter '):tr('Số ','Number '))+it.ch);
+      afterSay([praise(), talkDone(it)], ()=>later(()=>trk.step(()=>{ idx=(idx+1)%list.length; draw(); }), 400));
     } else if((out>0.25 || much>1) && pts>30){
       say(tr('Bé tô theo nét chấm nhé!','Follow the dotted line!'));
     }
@@ -125,7 +127,7 @@ function traceView(area, kind){
   [['◀️',()=>{ sfx.whoosh(); idx=(idx+list.length-1)%list.length; draw(); }],
    ['▶️',()=>{ sfx.whoosh(); idx=(idx+1)%list.length; draw(); }],
    ['🗑️',()=>{ sfx.whoosh(); k.clearRect(0,0,S,S); pts=0; outPts=0; path=[]; done=false; }],
-   ['🔊',()=>{ const it=list[idx]; say(it.L ? letterTalk(it.L) : tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`)); }]
+   ['🔊',()=>{ say(talkDone(list[idx])); }]
   ].forEach(([t,fn])=>{ const b=el('button','tool',t); b.onclick=fn; tools.appendChild(b); });
   function size(){
     const r=area.getBoundingClientRect(), land=r.width>=r.height, sr=side.getBoundingClientRect();
@@ -137,4 +139,4 @@ function traceView(area, kind){
   return ()=>window.removeEventListener('resize', size);
 }
 GAMES.trace = {ic:'✍️', vi:'Tập tô', en:'Tracing', bg:'#4fc3f7', mascot:false, maxLevel:2,
-  start:s=>tabbed(s,[[tr('🔢 Tô số','🔢 Numbers'),a=>traceView(a,'num')],[tr('🔤 Tô chữ','🔤 Letters'),a=>traceView(a,'abc')]])};
+  start:s=>tabbed(s,[[tr('🔢 Tô số','🔢 Numbers'),a=>traceView(a,'num')],[tr('🔤 Tô chữ','🔤 Letters'),a=>traceView(a,'abc')], ...(LANG==='vi'?[['🔡 Tô vần',a=>traceView(a,'van')]]:[])])};

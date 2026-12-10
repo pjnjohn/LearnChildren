@@ -219,6 +219,21 @@ const G1_3D = bank('Khối lập phương, khối hộp chữ nhật|Cubes and c
   ['Khối lập phương có mấy mặt?|How many faces does a cube have?','6',['4','5','8']],
   ['Hộp bánh dài 🎁 có dạng khối gì?|What shape is a long gift box 🎁?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình tam giác|Triangle']]]);
 const g1_3D = () => { const q=G1_3D(); q.say=mnSpeak(q.q); return q; };
+const G1_FLAT = bank('Hình phẳng|Flat shapes', [
+  ['Mặt đồng hồ treo tường có dạng hình gì?|What shape is a wall clock face?','Hình tròn|Circle',['Hình vuông|Square','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
+  ['Cánh cửa ra vào có dạng hình gì?|What shape is a door?','Hình chữ nhật|Rectangle',['Hình tròn|Circle','Hình tam giác|Triangle','Hình vuông|Square']],
+  ['Chiếc khăn mùi xoa có 4 cạnh bằng nhau có dạng hình gì?|A handkerchief with 4 equal sides is a…','Hình vuông|Square',['Hình tròn|Circle','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
+  ['Biển báo "nguy hiểm" có 3 cạnh có dạng hình gì?|A warning sign with 3 sides is a…','Hình tam giác|Triangle',['Hình tròn|Circle','Hình vuông|Square','Hình chữ nhật|Rectangle']],
+  ['Mặt quyển vở có dạng hình gì?|What shape is the cover of a notebook?','Hình chữ nhật|Rectangle',['Hình tròn|Circle','Hình tam giác|Triangle','Hình vuông|Square']],
+  ['Cái đĩa ăn cơm có dạng hình gì?|What shape is a plate?','Hình tròn|Circle',['Hình vuông|Square','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
+  ['Hình tam giác có mấy cạnh?|How many sides does a triangle have?','3',['4','5','2']],
+  ['Hình vuông có mấy cạnh?|How many sides does a square have?','4',['3','5','6']],
+  ['Hình nào không có cạnh nào?|Which shape has no straight sides?','Hình tròn|Circle',['Hình vuông|Square','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
+  ['Chiếc bánh chưng vuông vức có dạng hình gì?|A square rice cake (bánh chưng) is a…','Hình vuông|Square',['Hình tròn|Circle','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
+  ['Cái bảng đen trong lớp có dạng hình gì?|What shape is the classroom board?','Hình chữ nhật|Rectangle',['Hình tròn|Circle','Hình tam giác|Triangle','Hình vuông|Square']]]);
+const g1Flat = () => { const q=G1_FLAT(); q.say=q.q; return q; };
+const g1Cmp10 = () => { const a=randInt(0,10), b=pick([a,randInt(0,10)]), s=a>b?'>':a<b?'<':'=';
+  return Q(tr('So sánh số','Comparing numbers'), `${a} ☐ ${b}`, {a:s, opts:['>','<','=']}, {say:tr(`So sánh ${a} và ${b}`,`Compare ${a} and ${b}`)}); };
 const g1Pos = () => { const q=mnPos(); q.topic=tr('Vị trí, định hướng','Positions'); return q; };
 const g1Pat = () => { const q=mnPattern(); q.topic=tr('Quy luật sắp xếp','Patterns'); return q; };
 
@@ -229,7 +244,7 @@ const MATH = {
     ()=>{ const a=randInt(1,10), b=randInt(0,a); return Q(tr('Trừ trong phạm vi 10','Subtracting within 10'), `${a} − ${b} = ?`, numOpts(a-b,3), {say:tr(`${a} trừ ${b} bằng mấy?`,`What is ${a} minus ${b}?`)}); },
     ()=>{ const t=randInt(1,8), u=randInt(0,8), v=randInt(0,9-u), w=randInt(0,9-t); const a=t*10+u, b=w*10+v; return Q(tr('Cộng không nhớ trong phạm vi 100','Adding within 100'), `${a} + ${b} = ?`, numOpts(a+b,10), {say:tr(`${a} cộng ${b} bằng mấy?`,`${a} plus ${b}?`)}); },
     ()=>{ const a=randInt(10,99), b=pick([a,randInt(10,99)]); const s=a>b?'>':a<b?'<':'='; return Q(tr('So sánh số','Comparing numbers'), `${a} ☐ ${b}`, {a:s, opts:['>','<','=']}, {say:tr(`So sánh ${a} và ${b}`,`Compare ${a} and ${b}`)}); },
-    g1Sub100, g1Mental, g1Tens, g1Tens, g1Read, g1Next, g1Word, g1Word, g1Length, g1Length, g1Cal, g1CountShapes, g1_3D, g1Pos, g1Pat
+    g1Sub100, g1Mental, g1Tens, g1Tens, g1Read, g1Next, g1Word, g1Word, g1Length, g1Length, g1Cal, g1CountShapes, g1_3D, g1Pos, g1Pat, g1Flat, g1Flat, g1Cmp10
   ],
   2: [
     ()=>{ let a,b; do{ a=randInt(11,89); b=randInt(2,99-a); }while((a%10)+(b%10)<10); return Q(tr('Cộng có nhớ trong phạm vi 100','Adding with regrouping'), `${a} + ${b} = ?`, numOpts(a+b,10), {say:tr(`${a} cộng ${b}`,`${a} plus ${b}`)}); },
@@ -336,7 +351,7 @@ const tBlank=(q, ans, others, topic, ask)=>({fmt:'drag', topic, key:'drag:'+q, q
 const MATH_TASKS = {
   mn: [()=>{ const nums=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,4); return tOrder(nums, String, tr('Xếp thứ tự','Ordering')); }],
   1: [
-    ()=>{ const n=randInt(11,50); return {fmt:'sticks', topic:tr('Que tính','Counting sticks'), key:'sticks:'+n, n, start:[0,0],
+    ()=>{ const n=randInt(11,99); return {fmt:'sticks', topic:tr('Que tính','Counting sticks'), key:'sticks:'+n, n, start:[0,0],
       ask:tr(`Bé lấy que tính làm số ${n} nhé! Mỗi bó là một chục.`, `Make ${n} with sticks! Each bundle is ten.`),
       rightSay:tr(`${n} gồm ${Math.floor(n/10)} chục và ${n%10} đơn vị`, `${n} is ${Math.floor(n/10)} tens and ${n%10} ones`)}; },
     ()=>{ const nums=distinct(4,()=>randInt(10,99)); return tOrder(nums, String, tr('Xếp thứ tự số đến 100','Ordering numbers to 100')); },
