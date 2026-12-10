@@ -1183,6 +1183,60 @@ test('content-math-1: Toán lớp 1 đủ chủ đề chương trình (số đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-viet-1: Tiếng Việt lớp 1 có đủ nhóm vần, chữ ghép, đọc hiểu, từ chỉ sự vật/hoạt động; vần và âm đầu đúng chính tả', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
+    for(const f of VIET[1]) for(let i=0;i<200;i++){ const q=f(0); per[q.topic]=per[q.topic]||new Set(); per[q.topic].add(plain(q.q));
+      const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(plain(q.q)); }
+    // mỗi tiếng ví dụ phải thật sự có vần / âm đầu đó (bỏ dấu thanh rồi so)
+    const base=s=>s.normalize('NFD').replace(/[\\u0300\\u0301\\u0303\\u0309\\u0323]/g,'').normalize('NFC').toLowerCase();
+    const wrong=[]; for(const [v,ws] of VAN1) for(const [,,syl] of ws) if(!base(syl).endsWith(v)) wrong.push(syl+'≠'+v);
+    for(const [d,ws] of DIG1) for(const [,w] of ws){ const f=base(w.split(' ')[0]); const all=['ngh','ng','nh','ch','gh','th','tr','kh','ph','qu','gi']; const got=all.find(x=>f.startsWith(x)); if(got!==d) wrong.push(w+'≠'+d); }
+    const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:bad.slice(0,6), wrong, vans:VAN1.map(x=>x[0])}; })()`);
+  for (const t of ['Vần', 'Âm đầu: chữ ghép', 'Đọc hiểu', 'Từ chỉ sự vật, hoạt động, đặc điểm', 'Dấu thanh'])
+    assert((r.out[t] || 0) >= 8, `Tiếng Việt 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
+  for (const v of ['an','ăn','ân','ai','ay','ây','ao','au','âu','eo','êu','iu','ôi','ơi','ui','ong','ông','ung','anh','inh','ach','ich','êch','oa','oe','uy','at','ăt','ât','ut','am','ăm','âm','em','im','ang','ăng','iên','ương','ưa','ua','uông'])
+    assert(r.vans.includes(v), 'Thiếu vần ' + v);
+  eq(r.wrong.join(', '), '', 'Ví dụ sai vần/âm đầu');
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-sci-1: Tự nhiên và Xã hội lớp 1 có đủ nơi công cộng, ăn uống, chăm sóc cây – con vật, bộ phận con vật, thời tiết, trường học, an toàn ở nhà', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI[1]) for(let i=0;i<150;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); }
+        const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(lang+': '+plain(q.q));
+        if(/\\|/.test(q.q+q.a+o.join(''))) bad.push(lang+' thiếu dịch: '+plain(q.q)); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,6)}; })()`);
+  for (const t of ['Nơi công cộng', 'Ăn uống hằng ngày', 'Chăm sóc cây và con vật', 'Bộ phận của con vật', 'Thời tiết', 'Trường học', 'An toàn ở nhà', 'Gia đình'])
+    assert((r.out[t] || 0) >= 6, `TN&XH 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-english-1: Tiếng Anh lớp 1 (bắt buộc theo TT 101/2026) có mẫu câu, lời trong lớp, quần áo, đồ dùng học tập, gia đình, cơ thể, đồ chơi, cảm xúc, lời chào', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[], mute=[]; LANG='vi';
+    for(const f of ENG[1]) for(let i=0;i<150;i++){ const q=f(0), t=T(q.topic); per[t]=per[t]||new Set(); per[t].add(plain(q.q));
+      if(!q.sayEn && !q.sayVi) mute.push(plain(q.q));
+      const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(plain(q.q)+' → '+q.a); }
+    const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:bad.slice(0,6), mute:[...new Set(mute)].slice(0,4)}; })()`);
+  for (const t of ['Mẫu câu', 'Lời cô giáo nói', 'Quần áo', 'Đồ dùng học tập', 'Gia đình', 'Cơ thể', 'Đồ chơi', 'Cảm xúc', 'Lời chào'])
+    assert((r.out[t] || 0) >= 5, `Tiếng Anh 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-life-1: Nên/không nên có thật thà, tự giác, quan tâm người thân, phòng tránh tai nạn (Đạo đức lớp 1)', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/lifeskills.js'), 'utf8');
+  const dos = src.slice(src.indexOf('const DOS = ['), src.indexOf('];', src.indexOf('const DOS = [')));
+  for (const k of ['của rơi', 'nhận lỗi', 'Nói dối', 'Tự chuẩn bị sách vở', 'bài tập về nhà', 'đúng giờ', 'ông bà bị ốm', 'nước đang sôi', 'hóc'])
+    assert(dos.includes(k), 'Thiếu việc: ' + k);
+});
+
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out={}, bad=[]; LANG='vi';

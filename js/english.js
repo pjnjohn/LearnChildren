@@ -185,9 +185,34 @@ const helloQ = () => { const it=pick(EN_HELLO), others=shuffle(EN_HELLO.filter(x
 const ENG_MN_X = [listenPick(EN_FAMILY,'Gia đình|Family'), listenPick(EN_BODY,'Cơ thể|My body'), listenPick(EN_TOYS,'Đồ chơi|Toys'),
   listenPick(EN_MN_FOOD,'Đồ ăn|Food'), listenPick(EN_FEEL,'Cảm xúc|Feelings'), listenPick(EN_SHAPES,'Hình|Shapes'), countEn(10), helloQ];
 
+/* TIẾNG ANH LỚP 1 (bắt buộc từ lớp 1 theo TT 101/2026; nội dung theo CT làm quen tiếng Anh lớp 1–2): nghe – nói trước,
+   chủ đề gần gũi + mẫu câu rất đơn giản (It's a…, This is my…, I have…, How old are you?…) và lời trong lớp học. */
+const EN_CLOTHES = [['👕','T-shirt'],['👗','dress'],['👖','jeans'],['🧢','cap'],['🧦','socks'],['👟','shoes'],['🧥','coat'],['🧣','scarf'],['👒','hat']];
+const EN_CLASS = [
+  ['Sit down, please!','⬇️ Ngồi xuống','Sit down'],['Stand up, please!','⬆️ Đứng lên','Stand up'],['Open your book.','📖 Mở sách ra','Open your book'],
+  ['Close your book.','📕 Gấp sách lại','Close your book'],['Be quiet, please!','🤫 Giữ trật tự','Be quiet'],['Raise your hand.','✋ Giơ tay lên','Raise your hand'],
+  ['Listen!','👂 Lắng nghe','Listen'],['Look at the board.','👀 Nhìn lên bảng','Look at the board']];
+const classQ = () => { const it=pick(EN_CLASS), others=shuffle(EN_CLASS.filter(x=>x!==it)).slice(0,3).map(x=>tr(x[1],x[2]));
+  return {topic:'Lời cô giáo nói|Classroom English', q:`🔊 <b>${it[0]}</b><br>${tr('Cô bảo em làm gì?','What should you do?')}`, a:tr(it[1],it[2]), opts:[tr(it[1],it[2]),...others], sayEn:it[0]}; };
+const aOrAn = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ')+w;
+const EN_ASK = [['How old are you?',"I'm six.",["I'm fine, thank you.","It's red.","My name is Nam."]],
+  ['How are you?',"I'm fine, thank you.",["I'm six.","It's a cat.","Goodbye!"]],
+  ["What's your name?","My name is Nam.",["I'm six.","It's blue.","Thank you!"]],
+  ['What colour is it?',"It's red.",["I'm six.","My name is Mai.","It's a dog."]],
+  ['Is it a cat?',"Yes, it is.",["I'm fine.","My name is An.","Goodbye!"]]];
+const patternQ = () => { const k=rnd(4);
+  if(k===0){ const it=pick(ANIMALS), w=it[3], others=shuffle(ANIMALS.filter(x=>x!==it)).slice(0,2).map(x=>`It's ${aOrAn(x[3])}.`);
+    return {topic:'Mẫu câu|Sentences', q:`<span class="emo">${it[0]}</span><br>What is it?`, a:`It's ${aOrAn(w)}.`, opts:[`It's ${aOrAn(w)}.`,...others], sayEn:'What is it?'}; }
+  if(k===1){ const it=pick(EN_FAMILY), others=shuffle(EN_FAMILY.filter(x=>x!==it)).slice(0,2).map(x=>`This is my ${x[1]}.`);
+    return {topic:'Mẫu câu|Sentences', q:`<span class="emo">${it[0]}</span><br>Who is this?`, a:`This is my ${it[1]}.`, opts:[`This is my ${it[1]}.`,...others], sayEn:'Who is this?'}; }
+  if(k===2){ const it=pick(EN_TOYS.filter(x=>!/ /.test(x[1]))), n=randInt(2,5), pl=it[1]==='dice'?'dice':it[1]+'s', A=`I have ${NUMW[n]} ${pl}.`;
+    return {topic:'Mẫu câu|Sentences', q:`<span class="emo" style="font-size:.7em">${it[0].repeat(n)}</span><br>How many?`, a:A, opts:[A, `I have ${NUMW[n+1]} ${pl}.`, `I have ${NUMW[n-1]} ${n-1===1?it[1]:pl}.`], sayEn:'How many?'}; }
+  const [q,a,w]=pick(EN_ASK); return {topic:'Mẫu câu|Sentences', q:`🔊 <b>${q}</b>`, a, opts:[a,...w], sayEn:q}; };
+const ENG1_X = [listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(EN_SCHOOL,'Đồ dùng học tập|School things'), classQ, classQ, patternQ, patternQ, patternQ, ...ENG_MN_X];
+
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
-  1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS)],
+  1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), numWord],
   3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord],
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning],

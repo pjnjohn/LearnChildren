@@ -259,8 +259,107 @@ WORKS[10].push(['Hiền tài là nguyên khí của quốc gia','Thân Nhân Tru
 WORKS[11].push(['Hạnh phúc của một tang gia (Số đỏ)','Vũ Trọng Phụng'],['Chiều tối','Hồ Chí Minh'],['Bài ca ngất ngưởng','Nguyễn Công Trứ'],['Văn tế nghĩa sĩ Cần Giuộc','Nguyễn Đình Chiểu'],['Vĩnh biệt Cửu Trùng Đài (Vũ Như Tô)','Nguyễn Huy Tưởng']);
 WORKS[12].push(['Thông điệp nhân Ngày Thế giới phòng chống AIDS','Cô-phi An-nan'],['Nguyễn Đình Chiểu, ngôi sao sáng trong văn nghệ của dân tộc','Phạm Văn Đồng'],['Một người Hà Nội','Nguyễn Khải']);
 
+/* ---- lớp 1: vần (đủ các nhóm vần trong SGK lớp 1) — [vần, [[hình, từ, tiếng chứa vần]...], [vần dễ lẫn]] ---- */
+const VAN1 = [
+  ['an',[['✋','bàn tay','bàn'],['🎸','cây đàn','đàn'],['👫','bạn bè','bạn']],['ăn','ân','am']],
+  ['ăn',[['🧣','khăn quàng','khăn'],['🛏️','cái chăn','chăn'],['🍚','ăn cơm','ăn']],['an','ân','ăm']],
+  ['ân',[['⚖️','cái cân','cân'],['🦶','bàn chân','chân']],['an','ăn','âm']],
+  ['ai',[['👂','cái tai','tai'],['🍾','cái chai','chai']],['ay','ây','oi']],
+  ['ay',[['👗','cái váy','váy'],['✈️','máy bay','bay'],['✋','đôi tay','tay']],['ai','ây','au']],
+  ['ây',[['🌳','cái cây','cây'],['☁️','đám mây','mây'],['🧵','sợi dây','dây']],['ay','ai','âu']],
+  ['ao',[['⭐','ngôi sao','sao'],['🔪','con dao','dao'],['🍎','quả táo','táo'],['🥣','bát cháo','cháo']],['au','âu','eo']],
+  ['au',[['🎨','màu vẽ','màu'],['🥦','rau xanh','rau']],['ao','âu','ưu']],
+  ['âu',[['🐃','con trâu','trâu'],['🐻','con gấu','gấu'],['🌉','cây cầu','cầu']],['au','ao','ây']],
+  ['eo',[['🐱','con mèo','mèo'],['✂️','cái kéo','kéo'],['🍬','cái kẹo','kẹo']],['êu','ao','iu']],
+  ['êu',[['⛺','cái lều','lều'],['😝','trêu bạn','trêu']],['eo','iu','ơi']],
+  ['iu',[['🐦','hót líu lo','líu'],['🤱','nâng niu','niu']],['êu','ui','eo']],
+  ['ôi',[['🧹','cái chổi','chổi'],['🍲','nồi canh','nồi']],['ơi','ui','oi']],
+  ['ơi',[['🏊','bơi lội','bơi'],['🦇','con dơi','dơi'],['🧸','đồ chơi','chơi']],['ôi','ui','ai']],
+  ['ui',[['⛰️','ngọn núi','núi'],['👜','cái túi','túi'],['👃','cái mũi','mũi']],['ôi','ơi','uôi']],
+  ['ong',[['🐝','con ong','ong'],['⚽','quả bóng','bóng']],['ông','ung','ang']],
+  ['ông',[['🥁','cái trống','trống'],['🌸','bông hoa','bông'],['🦚','con công','công']],['ong','ung','ăng']],
+  ['ung',[['🥮','Trung thu','Trung'],['🏹','cây cung','cung']],['ông','ưng','ong']],
+  ['anh',[['🍰','cái bánh','bánh'],['🍋','quả chanh','chanh'],['🖼️','bức tranh','tranh']],['inh','ênh','ach']],
+  ['inh',[['👓','kính mắt','kính'],['🏺','cái bình','bình']],['anh','ênh','ich']],
+  ['ênh',[['🏥','bệnh viện','bệnh']],['anh','inh','êch']],
+  ['ach',[['📚','quyển sách','sách'],['🧱','viên gạch','gạch']],['ich','êch','anh']],
+  ['ich',[['📅','tờ lịch','lịch'],['😍','yêu thích','thích']],['ach','êch','inh']],
+  ['êch',[['🐸','con ếch','ếch']],['ach','ich','ênh']],
+  ['oa',[['🌸','bông hoa','hoa'],['📢','cái loa','loa'],['🏢','tòa nhà','tòa']],['oe','uy','ua']],
+  ['oe',[['💪','khỏe mạnh','khỏe'],['🐦','chim chích chòe','chòe']],['oa','uy','eo']],
+  ['uy',[['🚢','tàu thủy','thủy'],['🏅','huy chương','huy']],['ui','oa','uê']],
+  ['at',[['🎤','ca hát','hát'],['🥣','cái bát','bát']],['ăt','ât','ac']],
+  ['ăt',[['👁️','đôi mắt','mắt'],['✂️','cắt giấy','cắt']],['at','ât','ăc']],
+  ['ât',[['🍯','mật ong','mật'],['🌍','trái đất','đất']],['at','ăt','âc']],
+  ['ôt',[['🥕','củ cà rốt','rốt']],['ơt','ot','ut']],
+  ['ơt',[['🌶️','quả ớt','ớt'],['🏸','cái vợt','vợt']],['ôt','ot','ưt']],
+  ['ut',[['✏️','cái bút','bút'],['⏱️','một phút','phút']],['ưt','ôt','uc']],
+  ['am',[['🍊','quả cam','cam'],['8️⃣','số tám','tám']],['ăm','âm','an']],
+  ['ăm',[['🛁','tắm gội','tắm'],['5️⃣','số năm','năm']],['am','âm','ăn']],
+  ['âm',[['🍄','cây nấm','nấm']],['am','ăm','ân']],
+  ['ôm',[['🦐','con tôm','tôm']],['ơm','om','um']],
+  ['ơm',[['🍚','bát cơm','cơm']],['ôm','om','em']],
+  ['em',[['🍦','que kem','kem'],['📺','xem ti vi','xem']],['êm','im','am']],
+  ['êm',[['🌙','ban đêm','đêm']],['em','im','ơm']],
+  ['im',[['🐦','con chim','chim'],['❤️','trái tim','tim']],['em','êm','in']],
+  ['um',[['🍇','chùm nho','chùm']],['ôm','un','ung']],
+  ['ang',[['🧚','nàng tiên','nàng'],['🏘️','làng quê','làng']],['ăng','âng','an']],
+  ['ăng',[['🌙','ánh trăng','trăng'],['🎋','măng tre','măng']],['ang','âng','ăn']],
+  ['âng',[['🏢','nhà cao tầng','tầng']],['ang','ăng','ân']],
+  ['eng',[['🔔','cái kẻng','kẻng']],['ang','en','ênh']],
+  ['uôi',[['🍌','quả chuối','chuối'],['🧂','hạt muối','muối']],['ươi','ôi','ui']],
+  ['iên',[['🧚','cô tiên','tiên'],['🌊','biển xanh','biển'],['💵','đồng tiền','tiền']],['uôn','ươn','in']],
+  ['ươn',[['🏡','khu vườn','vườn']],['iên','uôn','ương']],
+  ['ương',[['🛏️','cái giường','giường'],['🏫','trường học','trường']],['ươn','uông','iêng']],
+  ['ươi',[['😄','nụ cười','cười']],['uôi','ưa','ơi']],
+  ['ưa',[['🍉','quả dưa','dưa'],['🌧️','trời mưa','mưa'],['🐴','con ngựa','ngựa']],['ua','ia','ươi']],
+  ['ua',[['🦀','con cua','cua'],['🐢','con rùa','rùa']],['ưa','oa','uôi']],
+  ['uông',[['🔔','cái chuông','chuông'],['🛶','chiếc xuồng','xuồng']],['ương','ông','uôn']],
+  ['uyên',[['⛵','con thuyền','thuyền']],['iên','uân','uyêt']]];
+const vanOf = () => { const [v,ws,conf]=pick(VAN1), [e,w,syl]=pick(ws);
+  return {topic:'Vần', q:`<span class="emo">${e}</span> <b>${w}</b><br>Tiếng <b>"${syl}"</b> có vần gì?`, a:v, opts:[v,...conf]}; };
+const vanFind = () => { const [v,ws,conf]=pick(VAN1), right=pick(ws)[2];
+  const others=conf.map(c=>VAN1.find(x=>x[0]===c)).filter(Boolean).map(x=>pick(x[1])[2]).filter(s=>s!==right);
+  if(others.length<2) return vanOf();
+  return {topic:'Vần', q:`Tiếng nào có vần <b>"${v}"</b>?`, a:right, opts:[right,...others]}; };
+/* ---- âm đầu là chữ ghép: ch, nh, ng, ngh, gh, th, tr, kh, ph, qu, gi ---- */
+const DIG1 = [
+  ['ch',[['🐶','chó'],['🍌','chuối'],['🐦','chim'],['🧹','chổi']],['tr','c','nh']],
+  ['nh',[['🏠','nhà'],['🍇','nho'],['🕷️','nhện']],['ng','n','ch']],
+  ['ng',[['🐴','ngựa'],['🌽','ngô'],['😴','ngủ']],['ngh','nh','g']],
+  ['ngh',[['🐃','nghé'],['👂','nghe'],['🤔','nghĩ']],['ng','gh','nh']],
+  ['gh',[['💺','ghế'],['🦀','ghẹ']],['g','ngh','kh']],
+  ['th',[['🐰','thỏ'],['⛵','thuyền'],['✉️','thư']],['tr','t','kh']],
+  ['tr',[['🐃','trâu'],['🥁','trống'],['🌙','trăng'],['🎋','tre']],['ch','th','t']],
+  ['kh',[['🐵','khỉ'],['🧣','khăn'],['💪','khỏe']],['k','h','th']],
+  ['ph',[['🍜','phở'],['🎆','pháo hoa'],['🎬','phim']],['p','h','qu']],
+  ['qu',[['🌀','quạt'],['🎁','quà'],['👕','quần áo']],['q','c','ph']],
+  ['gi',[['👟','giày'],['💨','gió'],['🧺','giỏ']],['d','g','r']]];
+const digOf = () => { const [d,ws,conf]=pick(DIG1), [e,w]=pick(ws);
+  return {topic:'Âm đầu: chữ ghép', q:`<span class="emo">${e}</span> <b>${w}</b><br>Tiếng <b>"${w.split(' ')[0]}"</b> bắt đầu bằng âm gì?`, a:d, opts:[d,...conf]}; };
+const digFind = () => { const [d,ws,conf]=pick(DIG1), [e,w]=pick(ws);
+  const others=conf.map(c=>DIG1.find(x=>x[0]===c)).filter(Boolean).map(x=>pick(x[1])[1]);
+  const fill=['cá','bò','hoa','mèo','gà','dừa','rùa','tôm'].filter(x=>!others.includes(x) && x!==w);
+  const opts=[w,...others, ...shuffle(fill)].slice(0,4);
+  return {topic:'Âm đầu: chữ ghép', q:`Tiếng nào bắt đầu bằng <b>"${d}"</b>?`, a:w, opts}; };
+/* ---- đọc hiểu đoạn ngắn ---- */
+const DOC1 = [
+  ['Nhà Lan có con mèo mướp. Mèo rất thích nằm sưởi nắng ở hiên nhà.','Mèo thích làm gì?','Nằm sưởi nắng',['Bắt cá','Ăn kẹo','Đi học']],
+  ['Sáng nay, bố đưa Minh đến trường. Minh chào bố rồi vào lớp.','Ai đưa Minh đến trường?','Bố',['Mẹ','Bà','Chị']],
+  ['Vườn nhà bà có cây bưởi. Mùa thu, quả bưởi chín vàng, thơm lừng.','Quả bưởi chín vào mùa nào?','Mùa thu',['Mùa hè','Mùa đông','Mùa xuân']],
+  ['Chú gà trống gáy ò ó o. Cả nhà thức dậy đón ngày mới.','Con gì gáy ò ó o?','Gà trống',['Con vịt','Con mèo','Con chó']],
+  ['Hà có chiếc cặp mới màu đỏ. Hà giữ cặp rất cẩn thận.','Chiếc cặp của Hà màu gì?','Màu đỏ',['Màu xanh','Màu vàng','Màu tím']],
+  ['Trời mưa to. Nam mặc áo mưa và đi ủng để đến lớp.','Trời mưa, Nam mặc gì?','Áo mưa',['Áo len','Áo bơi','Áo dài']],
+  ['Đàn vịt con bơi trên ao. Vịt mẹ dẫn đàn con đi tìm mồi.','Ai dẫn đàn vịt con đi tìm mồi?','Vịt mẹ',['Gà mẹ','Vịt bố','Cá mẹ']],
+  ['Mai giúp mẹ nhặt rau. Mẹ khen Mai ngoan và chăm chỉ.','Mai giúp mẹ làm gì?','Nhặt rau',['Quét nhà','Rửa bát','Tưới cây']],
+  ['Ông trăng tròn treo trên bầu trời. Các bạn nhỏ rước đèn ông sao.','Các bạn nhỏ rước đèn gì?','Đèn ông sao',['Đèn pin','Đèn điện','Đèn bàn']],
+  ['Chú voi con có cái vòi dài. Voi dùng vòi để uống nước.','Voi dùng vòi để làm gì?','Uống nước',['Nghe','Nhìn','Ngửi hoa']]];
+const doc1 = () => { const [t,q,a,w]=pick(DOC1);
+  return {topic:'Đọc hiểu', q:`<i>${t}</i><br><b>${q}</b>`, a, opts:[a,...w]}; };
+SENT1.push('Lan có con búp bê.','Bé tưới cây cho mẹ.','Ông đọc báo buổi sáng.','Chú chó sủa gâu gâu.','Mùa hè em đi tắm biển.','Cô giáo dạy em đọc.','Em quét nhà giúp mẹ.','Bầu trời xanh trong.');
+
 const VIET = {
-  1:[ctFill, ctFill, ctRight, toneQ, countWords, readName],
+  1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[ctRight, wordKind2, sentType2, punct2, antoQ, readName],
   3:[antoQ, findCompare, wordKind2, sentType2, punct2, spellInit, hoiNga, localQ, SENT34, properQ],
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB],

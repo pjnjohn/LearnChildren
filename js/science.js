@@ -516,7 +516,67 @@ const SCI_MN_SOC = [
     ['Bé đánh răng xong cất bàn chải ở đâu?|After brushing your teeth, where do you keep the toothbrush?','🚿 Trong nhà tắm|🚿 In the bathroom',['🛏️ Trên giường|🛏️ On the bed','🍳 Trong nồi|🍳 In the pot','👟 Trong giày|👟 In a shoe']],
     ['Trời nóng, nhà dùng gì cho mát?|When it is hot, what do we use to cool down?','🌀 Quạt điện|🌀 Electric fan',['🔥 Bếp lửa|🔥 Stove fire','🧥 Áo khoác|🧥 Coat','🧣 Khăn len|🧣 Scarf']]])];
 
-SCI.mn.push(...SCI_MN_X, ...SCI_MN_SOC); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
+/* TỰ NHIÊN VÀ XÃ HỘI LỚP 1 – bổ sung theo 6 chủ đề CT 2018 (TT 101/2026 không đổi môn này):
+   cộng đồng địa phương (nơi công cộng), ăn uống, chăm sóc cây và con vật, bộ phận con vật, thời tiết, trường học, an toàn ở nhà */
+const SCI1_Y = [
+  bank('Nơi công cộng|Public places', [
+    ['Muốn gửi thư cho ông bà ở xa, em đến đâu?|Where do you go to send a letter to grandparents far away?','📮 Bưu điện|📮 Post office',['🏥 Bệnh viện|🏥 Hospital','🏫 Trường học|🏫 School','🎡 Công viên|🎡 Park']],
+    ['Khi bị ốm nặng, em được đưa đến đâu?|Where do you go when you are very ill?','🏥 Bệnh viện|🏥 Hospital',['📮 Bưu điện|📮 Post office','🛒 Siêu thị|🛒 Supermarket','🎡 Công viên|🎡 Park']],
+    ['Nơi có cây xanh, ghế đá, đu quay để mọi người vui chơi là đâu?|A place with trees, benches and rides for everyone to enjoy is a…','🎡 Công viên|🎡 Park',['🏥 Bệnh viện|🏥 Hospital','📮 Bưu điện|📮 Post office','🏦 Ngân hàng|🏦 Bank']],
+    ['Nơi bán rất nhiều hàng hóa, có xe đẩy để mua sắm là đâu?|A big shop with trolleys and lots of goods is a…','🛒 Siêu thị|🛒 Supermarket',['🏫 Trường học|🏫 School','🎡 Công viên|🎡 Park','📮 Bưu điện|📮 Post office']],
+    ['Nơi có nhiều sách để mọi người đến đọc và mượn là đâu?|A place with many books to read and borrow is a…','📚 Thư viện|📚 Library',['🛒 Siêu thị|🛒 Supermarket','🏥 Bệnh viện|🏥 Hospital','🚉 Nhà ga|🚉 Station']],
+    ['Muốn đi tàu hỏa, em đến đâu?|Where do you go to take a train?','🚉 Nhà ga|🚉 Railway station',['✈️ Sân bay|✈️ Airport','📮 Bưu điện|📮 Post office','📚 Thư viện|📚 Library']],
+    ['Ở nơi công cộng, em nên làm gì?|What should you do in public places?','🗑️ Giữ vệ sinh, bỏ rác đúng chỗ|🗑️ Keep it clean and use the bins',['📢 La hét thật to|📢 Shout loudly','🌸 Bẻ hoa, giẫm cỏ|🌸 Pick flowers and step on grass','✏️ Vẽ bậy lên tường|✏️ Draw on the walls']],
+    ['Khi đi xem phim ở rạp, em làm gì?|At the cinema, what should you do?','🤫 Ngồi yên, giữ trật tự|🤫 Sit still and be quiet',['📢 Nói chuyện thật to|📢 Talk loudly','🏃 Chạy quanh rạp|🏃 Run around','🦶 Gác chân lên ghế trước|🦶 Put feet on the seats']]]),
+  bank('Ăn uống hằng ngày|Healthy eating', [
+    ['Mỗi ngày em nên ăn mấy bữa chính?|How many main meals should you eat each day?','3 bữa|3 meals',['1 bữa|1 meal','6 bữa|6 meals','Không cần ăn|No meals']],
+    ['Bữa ăn nào giúp em có sức học buổi sáng?|Which meal gives you energy for the morning?','🥣 Bữa sáng|🥣 Breakfast',['🌙 Bữa đêm|🌙 Midnight snack','🍭 Ăn kẹo|🍭 Sweets','🥤 Nước ngọt|🥤 Fizzy drink']],
+    ['Để cơ thể khỏe mạnh, em cần ăn thế nào?|To stay healthy, how should you eat?','🥗 Ăn đủ cơm, thịt, cá, rau, quả|🥗 Rice, meat, fish, vegetables and fruit',['🍟 Chỉ ăn đồ chiên|🍟 Only fried food','🍭 Ăn nhiều kẹo|🍭 Lots of sweets','🍚 Chỉ ăn cơm trắng|🍚 Only plain rice']],
+    ['Trước khi ăn, em phải làm gì?|What must you do before eating?','🧼 Rửa tay sạch|🧼 Wash your hands',['📺 Xem ti vi|📺 Watch TV','🎮 Chơi game|🎮 Play games','🏃 Chạy nhảy|🏃 Run around']],
+    ['Quả và rau trước khi ăn cần làm gì?|What should you do with fruit and vegetables before eating?','💧 Rửa sạch|💧 Wash them',['🗑️ Vứt đi|🗑️ Throw them away','☀️ Phơi nắng|☀️ Dry them in the sun','🍬 Rắc đường|🍬 Add sugar']],
+    ['Em nên uống gì hằng ngày?|What should you drink every day?','💧 Nước lọc|💧 Water',['🥤 Nước ngọt có ga|🥤 Fizzy drinks','☕ Cà phê|☕ Coffee','🍺 Bia|🍺 Beer']],
+    ['Thức ăn để lâu bị ôi thiu thì sao?|What about food that has gone off?','🚫 Không được ăn|🚫 Do not eat it',['😋 Ăn bình thường|😋 Eat it anyway','🍬 Thêm đường rồi ăn|🍬 Add sugar and eat','🐶 Cho bạn ăn|🐶 Give it to a friend']],
+    ['Khi ăn cơm, em nên làm gì?|At mealtime, what should you do?','🍚 Ăn chậm, nhai kĩ|🍚 Eat slowly and chew well',['📺 Vừa ăn vừa xem ti vi|📺 Watch TV while eating','🏃 Vừa ăn vừa chạy|🏃 Run while eating','😆 Vừa ăn vừa cười đùa|😆 Laugh and play while eating']]]),
+  bank('Chăm sóc cây và con vật|Caring for plants and animals', [
+    ['Cây trong chậu bị héo, em làm gì?|A pot plant is wilting. What do you do?','💧 Tưới nước cho cây|💧 Water it',['✂️ Cắt bỏ lá|✂️ Cut off the leaves','🔥 Đốt đi|🔥 Burn it','🙈 Mặc kệ|🙈 Ignore it']],
+    ['Cây cần gì để sống và lớn lên?|What do plants need to live and grow?','💧☀️ Nước, ánh sáng, không khí|💧☀️ Water, light and air',['🍬 Kẹo và bánh|🍬 Sweets and cakes','📺 Ti vi|📺 TV','🧸 Đồ chơi|🧸 Toys']],
+    ['Việc nào giúp bảo vệ cây xanh?|Which action protects trees?','🌱 Trồng và tưới cây|🌱 Plant and water trees',['🌸 Bẻ cành, hái hoa|🌸 Break branches, pick flowers','Khắc chữ lên thân cây|Carve on tree trunks','🔥 Đốt lá gần gốc cây|🔥 Burn leaves at the roots']],
+    ['Nuôi chó mèo, em cần làm gì?|How do you look after a pet dog or cat?','🍖 Cho ăn, cho uống, tắm rửa|🍖 Feed it, give it water, keep it clean',['👊 Đánh khi nó kêu|👊 Hit it when it barks','🐾 Kéo đuôi|🐾 Pull its tail','🙈 Bỏ đói|🙈 Let it go hungry']],
+    ['Chim non rơi khỏi tổ, em làm gì?|A baby bird falls from its nest. What do you do?','🙋 Nhờ người lớn đặt chim lại vào tổ|🙋 Ask a grown-up to put it back',['🎯 Lấy đá ném|🎯 Throw stones','🏠 Nhốt vào lồng chơi|🏠 Lock it in a cage','🙈 Bỏ mặc|🙈 Leave it']],
+    ['Con vật nào cần được bảo vệ vì sắp bị tuyệt chủng?|Which animal needs protection because there are very few left?','🐅 Hổ|🐅 Tiger',['🐔 Gà|🐔 Chicken','🐷 Lợn|🐷 Pig','🐶 Chó nhà|🐶 Pet dog']],
+    ['Vì sao không nên hái hoa ở công viên?|Why should you not pick flowers in the park?','🌸 Để mọi người cùng ngắm, cây không bị hại|🌸 So everyone can enjoy them and plants stay healthy',['🍯 Vì hoa có mật|🍯 Because flowers have nectar','🐝 Vì sợ ong|🐝 Because of bees','💰 Vì hoa đắt|💰 Because flowers are expensive']]]),
+  bank('Bộ phận của con vật|Animal body parts', [
+    ['Con cá bơi được nhờ có gì?|What helps a fish swim?','Vây và đuôi|Fins and tail',['Cánh|Wings','Chân|Legs','Sừng|Horns']],
+    ['Con chim bay được nhờ có gì?|What helps a bird fly?','Đôi cánh|Wings',['Vây|Fins','Vòi|Trunk','Mai|Shell']],
+    ['Bộ phận nào giúp con voi lấy thức ăn?|Which part helps an elephant pick up food?','Cái vòi|Its trunk',['Cái đuôi|Its tail','Cái tai|Its ears','Cái sừng|Its horns']],
+    ['Con rùa có gì để che chở cơ thể?|What protects a turtle\'s body?','Cái mai cứng|A hard shell',['Lông mềm|Soft fur','Đôi cánh|Wings','Cái vòi|A trunk']],
+    ['Con vật nào có sừng?|Which animal has horns?','🐄 Con bò|🐄 Cow',['🐶 Con chó|🐶 Dog','🐱 Con mèo|🐱 Cat','🐔 Con gà|🐔 Chicken']],
+    ['Con gà có mấy chân?|How many legs does a chicken have?','2',['4','6','8']],
+    ['Con chó có mấy chân?|How many legs does a dog have?','4',['2','6','8']],
+    ['Cơ thể con vật thường có mấy phần chính?|Most animal bodies have which three main parts?','Đầu, mình, cơ quan di chuyển|Head, body and parts for moving',['Rễ, thân, lá|Roots, stem, leaves','Hoa, quả, hạt|Flowers, fruit, seeds','Mắt, mũi, miệng|Eyes, nose, mouth']]]),
+  bank('Thời tiết|Weather', [
+    ['Trời nắng gắt, ra ngoài em cần gì?|It is very sunny. What do you need outside?','🧢 Đội mũ, mặc áo dài tay|🧢 A hat and long sleeves',['🧥 Áo len dày|🧥 A thick jumper','🧤 Găng tay len|🧤 Woolly gloves','🧣 Khăn len|🧣 A wool scarf']],
+    ['Trời mưa, đi học em mang gì?|It is raining. What do you take to school?','☂️ Áo mưa, ô|☂️ A raincoat or umbrella',['🕶️ Kính râm|🕶️ Sunglasses','🎈 Bóng bay|🎈 A balloon','Dép lê|Flip-flops']],
+    ['Trời rét, em cần mặc thế nào?|It is cold. How should you dress?','🧥 Mặc áo ấm, quàng khăn|🧥 Warm coat and scarf',['Mặc đồ bơi|Swimsuit','👕 Áo cộc tay|👕 T-shirt','Quần đùi|Shorts']],
+    ['Trời có sấm sét, em nên làm gì?|There is thunder and lightning. What should you do?','🏠 Vào trong nhà, tránh xa cây cao|🏠 Go inside, away from tall trees',['🌳 Trú dưới gốc cây to|🌳 Shelter under a big tree','🏊 Đi tắm sông|🏊 Swim in the river','Thả diều|Fly a kite']],
+    ['Gió làm cái gì quay tít?|What does the wind make spin?','🌀 Chong chóng|🌀 A pinwheel',['📚 Quyển sách|📚 A book','Hòn đá|A stone','🧱 Viên gạch|🧱 A brick']],
+    ['Dấu hiệu nào cho biết trời sắp mưa?|Which sign tells you it will rain soon?','⛈️ Mây đen kéo đến|⛈️ Dark clouds',['☀️ Mặt trời chói chang|☀️ Bright sunshine','🌈 Cầu vồng|🌈 A rainbow','⭐ Nhiều sao|⭐ Lots of stars']]]),
+  bank('Trường học|School', [
+    ['Lớp em có ai chăm lo cho các bạn khi đi học?|Who looks after the children in your class?','👩‍🏫 Cô giáo chủ nhiệm|👩‍🏫 The class teacher',['👮 Chú công an|👮 A police officer','👨‍🍳 Đầu bếp nhà hàng|👨‍🍳 A restaurant chef','👨‍✈️ Phi công|👨‍✈️ A pilot']],
+    ['Bác bảo vệ ở trường làm gì?|What does the school guard do?','🛡️ Trông giữ trường an toàn|🛡️ Keeps the school safe',['🍳 Nấu cơm|🍳 Cooks lunch','📚 Dạy học|📚 Teaches lessons','✈️ Lái máy bay|✈️ Flies planes']],
+    ['Em giữ gìn lớp học sạch đẹp bằng cách nào?|How do you keep the classroom clean?','🗑️ Bỏ rác vào thùng, không vẽ bậy|🗑️ Use the bin and never scribble on walls',['✏️ Vẽ lên bàn|✏️ Draw on the desks','🍬 Vứt vỏ kẹo dưới gầm bàn|🍬 Drop wrappers under the desk','Đứng lên ghế|Stand on the chairs']],
+    ['Giờ ra chơi, trò chơi nào an toàn?|At break time, which game is safe?','Nhảy dây|Skipping rope',['🌳 Trèo cây cao|🌳 Climbing tall trees','🥊 Đánh nhau|🥊 Fighting','Ném đá|Throwing stones']],
+    ['Khi được cô giáo giao bài, em làm gì?|When the teacher gives you work, what do you do?','✏️ Chăm chú làm bài|✏️ Work carefully',['😴 Ngủ gật|😴 Doze off','🗣️ Nói chuyện riêng|🗣️ Chat with friends','🙈 Không làm|🙈 Not do it']],
+    ['Phòng nào ở trường để các bạn khám sức khỏe, sơ cứu?|Which room at school is for health checks and first aid?','🏥 Phòng y tế|🏥 Health room',['📚 Thư viện|📚 Library','🍽️ Nhà ăn|🍽️ Canteen','🎵 Phòng nhạc|🎵 Music room']]]),
+  bank('An toàn ở nhà|Safety at home', [
+    ['Nồi canh đang sôi trên bếp, em làm gì?|A pot of soup is boiling on the stove. What do you do?','🙅 Không lại gần, không chạm vào|🙅 Stay away and do not touch',['✋ Mở nắp xem|✋ Lift the lid','🥄 Tự múc ăn|🥄 Serve yourself','🧸 Chơi cạnh bếp|🧸 Play next to it']],
+    ['Thấy dây điện bị hở, em làm gì?|You see a broken electric wire. What do you do?','🙋 Báo ngay cho người lớn|🙋 Tell a grown-up at once',['✋ Cầm lên xem|✋ Pick it up','✂️ Lấy kéo cắt|✂️ Cut it','🙈 Mặc kệ|🙈 Ignore it']],
+    ['Đồ vật nào em không được tự chơi vì dễ đứt tay?|Which thing can cut you, so you must not play with it?','🔪 Con dao|🔪 A knife',['🧸 Gấu bông|🧸 Teddy bear','📚 Quyển sách|📚 A book','⚽ Quả bóng|⚽ A ball']],
+    ['Vì sao không được leo trèo lên ban công, cửa sổ?|Why must you never climb on balconies or windows?','⚠️ Vì có thể bị ngã rất nguy hiểm|⚠️ You could fall and get badly hurt',['🌬️ Vì có gió|🌬️ Because it is windy','👀 Vì không nhìn thấy gì|👀 You cannot see','🐦 Vì có chim|🐦 Because of birds']],
+    ['Thấy lọ thuốc lạ trong nhà, em làm gì?|You find a strange bottle of medicine. What do you do?','🙅 Không uống, đưa cho người lớn|🙅 Do not drink it, give it to a grown-up',['😋 Nếm thử|😋 Taste it','🍬 Ăn như kẹo|🍬 Eat it like sweets','🐶 Cho chó ăn|🐶 Give it to the dog']],
+    ['Có người lạ gõ cửa khi em ở nhà một mình, em làm gì?|A stranger knocks while you are home alone. What do you do?','🚪 Không mở cửa, gọi bố mẹ|🚪 Do not open, call Mum or Dad',['🚪 Mở cửa mời vào|🚪 Open and let them in','🗣️ Nói nhà không có ai|🗣️ Say nobody is home','🏃 Chạy ra ngoài|🏃 Run outside']]])];
+
+SCI.mn.push(...SCI_MN_X, ...SCI_MN_SOC); SCI[1].push(...SCI1_Y); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
 
 /* ---- KHTN 6–9 ---- */
 const UNITS = pairs('Đơn vị đo (SI)|SI units', w=>`${T('Đơn vị đo của|SI unit of')} <b>${w}</b>?`, [['khối lượng|mass','kg'],['độ dài|length','m'],['thời gian|time','s'],['lực|force','N'],['nhiệt độ (SI)|temperature (SI)','K'],
