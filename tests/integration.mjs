@@ -405,6 +405,103 @@ test('formats: lượt trộn kiểu câu, không 3 câu liền cùng kiểu, b�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* dựng một bài kiểu mới trực tiếp trong #stage với api giả có đếm */
+const FX = `window.__fx=(task)=>{ const st=$('#stage'); session++; st.innerHTML=''; const area=el('div','area'); st.appendChild(area);
+  const box=el('div','choices fbox f-'+task.fmt); area.appendChild(box); const api={n:{solve:0,miss:0}, solve(){ this.n.solve++; }, miss(){ this.n.miss++; }, say:()=>Promise.resolve()};
+  FORMATS[task.fmt](box, task, api); return {box, api}; };
+  window.__ctr=n=>{ const r=n.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; };
+  window.__dragTo=(n,t)=>{ const [ax,ay]=__ctr(n), [bx,by]=__ctr(t); __drag(n, bx-ax, by-ay, bx, by); };
+  window.__fit=(box,sel)=>{ const rs=[...box.querySelectorAll(sel)].map(x=>x.getBoundingClientRect()); return {n:rs.length, minH:Math.min(...rs.map(r=>r.height)), minW:Math.min(...rs.map(r=>r.width)), over:document.documentElement.scrollWidth>innerWidth}; };`;
+async function fxBoot(vp = 'ipad') { await viewport(vp); await boot(); pageErrors = []; await ev(`openGame('count')`); await sleep(400); await ev(DRAG); await ev(FX); }
+const W = 'const w=ms=>new Promise(r=>setTimeout(r,ms));';
+
+test('formats: kéo vào ô trống và kéo vào giỏ', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await fxBoot(vp);
+    const r = await ev(`(async()=>{ ${W} const T={fmt:'drag', key:'d1', ask:'thử', q:'3 + ☐ = 5', tiles:['1','2','4'], answer:['2']};
+      let {box,api}=__fx(T); const slot=box.querySelector('.fslot'), tile=v=>[...box.querySelectorAll('.ftile')].find(t=>t.textContent===v);
+      __dragTo(tile('4'), slot); await w(400); const out={miss1:api.n.miss, back:!!tile('4') && !slot.textContent.trim()};
+      __dragTo(tile('2'), slot); await w(400); out.solve1=api.n.solve; out.fit=__fit(box,'.ftile');
+      const B={fmt:'drag', key:'b3', ask:'thử', basket:true, item:'🍎', count:3, extra:2}; ({box,api}=__fx(B));
+      const bk=box.querySelector('.fbasket'), items=()=>[...box.querySelectorAll('.ftray .ftile')];
+      for(let i=0;i<2;i++){ __dragTo(items()[0], bk); await w(300); } box.querySelector('.fok').click(); await w(300);
+      out.bMiss=api.n.miss; out.bBack=items().length; for(let i=0;i<3;i++){ __dragTo(items()[0], bk); await w(300); } box.querySelector('.fok').click(); await w(300);
+      out.bSolve=api.n.solve; out.okH=box.querySelector('.fok').getBoundingClientRect().height;
+      ({box,api}=__fx(T)); await box.__auto(); out.auto1=api.n.solve; ({box,api}=__fx(B)); await box.__auto(); out.auto2=api.n.solve;
+      out.inval=validTask({...T, answer:['9']}); out.okv=validTask(T); return out; })()`);
+    eq(r.miss1, 1, 'Kéo sai vào ô: 1 lần sai'); assert(r.back, 'Kéo sai thì thẻ quay về khay'); eq(r.solve1, 1, 'Kéo đúng: giải xong');
+    eq(r.bMiss, 1, 'Giỏ thiếu mà bấm ✅: sai'); eq(r.bBack, 5, 'Giỏ sai thì đổ hết ra khay'); eq(r.bSolve, 1, 'Đủ 3 quả: giải xong');
+    eq(r.auto1, 1, '__auto ô trống'); eq(r.auto2, 1, '__auto giỏ'); assert(r.inval, 'validTask phải bắt đáp án không có trong thẻ'); eq(r.okv, null, 'Bài hợp lệ');
+    assert(r.fit.minH >= 56 && r.okH >= 56, `Thẻ nhỏ quá trên ${vp}`); assert(!r.fit.over, `Tràn ngang trên ${vp}`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('formats: ghép cặp', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await fxBoot(vp);
+    const r = await ev(`(async()=>{ ${W} const T={fmt:'match', key:'m1', ask:'thử', pairs:[['1+1','2'],['2+1','3'],['2+2','4'],['3+2','5']]};
+      let {box,api}=__fx(T); const L=v=>[...box.querySelectorAll('.fcol.l .fcard')].find(c=>c.__v===v), R=v=>[...box.querySelectorAll('.fcol.r .fcard')].find(c=>c.__v===v);
+      L('1+1').click(); await w(400); R('3').click(); await w(400); const out={miss:api.n.miss};
+      for(const [a,b] of T.pairs){ L(a).click(); await w(400); R(b).click(); await w(400); } out.solve=api.n.solve;
+      for(let i=0;i<5;i++){ L('1+1').click(); await w(60); R('2').click(); await w(60); } out.solve2=api.n.solve; out.miss2=api.n.miss; out.fit=__fit(box,'.fcard');
+      ({box,api}=__fx(T)); await box.__auto(); out.auto=api.n.solve; out.inval=validTask({...T, pairs:[['a','x'],['b','x'],['c','y']]}); return out; })()`);
+    eq(r.miss, 1, 'Ghép sai: 1 lần sai'); eq(r.solve, 1, 'Ghép đủ: giải xong'); eq(r.solve2, 1, 'Chạm lại cặp đã khoá không tính thêm'); eq(r.miss2, 1, 'Chạm lại cặp đã khoá không tính sai');
+    eq(r.auto, 1, '__auto'); assert(r.inval, 'validTask phải bắt vế phải trùng');
+    assert(r.fit.minH >= 56, `Thẻ nhỏ quá trên ${vp}: ${r.fit.minH}`); assert(!r.fit.over, `Tràn ngang trên ${vp}`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('formats: xếp thứ tự', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await fxBoot(vp);
+    const r = await ev(`(async()=>{ ${W} const T={fmt:'order', key:'o1', ask:'thử', items:['3','7','12','18'], hint:'từ bé đến lớn'};
+      let {box,api}=__fx(T); const t=v=>[...box.querySelectorAll('.ftray .ftile')].find(c=>c.__v===v);
+      t('12').click(); await w(400); const out={miss:api.n.miss}; const first=t('3'); first.click(); await w(30); first.click(); await w(400);
+      out.placed=box.querySelectorAll('.frow .fslot.on').length; out.miss2=api.n.miss;
+      for(const v of ['7','12','18']){ t(v).click(); await w(400); } out.solve=api.n.solve; out.fit=__fit(box,'.ftile, .fslot');
+      ({box,api}=__fx(T)); await box.__auto(); out.auto=api.n.solve; out.inval=validTask({...T, items:['1','1','2']}); return out; })()`);
+    eq(r.miss, 1, 'Chạm sai thẻ đầu: 1 lần sai'); eq(r.placed, 1, 'Chạm đúp thẻ đúng chỉ vào ô 1 lần'); eq(r.miss2, 1, 'Chạm đúp không tính sai');
+    eq(r.solve, 1, 'Xếp đủ: giải xong'); eq(r.auto, 1, '__auto'); assert(r.inval, 'validTask phải bắt thẻ trùng');
+    assert(r.fit.minH >= 56, `Thẻ nhỏ quá trên ${vp}: ${r.fit.minH}`); assert(!r.fit.over, `Tràn ngang trên ${vp}`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('formats: tìm trong cảnh', async () => {
+  for (const vp of ['ipad', 'phone', 'ipadPortrait']) {
+    await fxBoot(vp);
+    const r = await ev(`(async()=>{ ${W} const T={fmt:'find', key:'f1', ask:'thử', move:'swim', scene:[{e:'🐟',ok:true},{e:'🐟',ok:true},{e:'🐶',ok:false},{e:'🐱',ok:false},{e:'🐄',ok:false},{e:'🐟',ok:true}]};
+      let {box,api}=__fx(T); await w(300); const th=[...box.querySelectorAll('.fthing')];
+      th.find(x=>!x.__ok).click(); await w(400); const out={miss:api.n.miss}; const oks=th.filter(x=>x.__ok);
+      oks[0].click(); await w(400); oks[0].click(); await w(400); out.miss2=api.n.miss; out.solve0=api.n.solve;
+      for(const x of oks.slice(1)){ x.click(); await w(400); } out.solve=api.n.solve;
+      const br=box.querySelector('.fscene').getBoundingClientRect(); out.inside=th.every(x=>{ const r=x.getBoundingClientRect(); return r.left>=br.left-4 && r.right<=br.right+4 && r.top>=br.top-4 && r.bottom<=br.bottom+4; });
+      out.fit=__fit(box,'.fthing'); ({box,api}=__fx(T)); await box.__auto(); out.auto=api.n.solve;
+      out.inval=validTask({...T, scene:[{e:'a',ok:true},{e:'b',ok:false}]}); return out; })()`);
+    eq(r.miss, 1, 'Chạm sai: 1 lần sai'); eq(r.miss2, 1, 'Chạm lại thứ đã tìm không tính sai'); eq(r.solve0, 0, 'Chưa tìm đủ thì chưa xong');
+    eq(r.solve, 1, 'Tìm đủ: giải xong'); eq(r.auto, 1, '__auto'); assert(r.inval, 'validTask phải bắt cảnh thiếu thứ sai');
+    assert(r.inside, `Có thứ chạy ra ngoài khung trên ${vp}`); assert(r.fit.minH >= 56 && r.fit.minW >= 56, `Vùng chạm nhỏ quá trên ${vp}`); assert(!r.fit.over, `Tràn ngang trên ${vp}`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('formats: phân nhóm', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await fxBoot(vp);
+    const r = await ev(`(async()=>{ ${W} const T={fmt:'group', key:'g1', ask:'thử', groups:[{name:'Chẵn',ic:'2️⃣'},{name:'Lẻ',ic:'1️⃣'}], items:[{e:'4',g:0},{e:'7',g:1},{e:'10',g:0},{e:'13',g:1}]};
+      let {box,api}=__fx(T); const bins=[...box.querySelectorAll('.fbin')], it=v=>[...box.querySelectorAll('.ftray .ftile')].find(x=>x.__v===v);
+      __dragTo(it('4'), bins[1]); await w(400); const out={miss:api.n.miss, back:!!it('4')};
+      for(const x of T.items){ __dragTo(it(x.e), bins[x.g]); await w(400); } out.solve=api.n.solve; out.fit=__fit(box,'.fbin, .ftile');
+      ({box,api}=__fx(T)); await box.__auto(); out.auto=api.n.solve; out.inval=validTask({...T, items:[{e:'4',g:0},{e:'6',g:0}]}); return out; })()`);
+    eq(r.miss, 1, 'Kéo sai giỏ: 1 lần sai'); assert(r.back, 'Kéo sai thì quay về khay'); eq(r.solve, 1, 'Phân nhóm đủ: giải xong');
+    eq(r.auto, 1, '__auto'); assert(r.inval, 'validTask phải bắt nhóm rỗng');
+    assert(r.fit.minH >= 56, `Giỏ/thẻ nhỏ quá trên ${vp}: ${r.fit.minH}`); assert(!r.fit.over, `Tràn ngang trên ${vp}`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
