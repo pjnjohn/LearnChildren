@@ -1061,6 +1061,32 @@ test('content-science: Khoa học mầm non – lớp 5 mỗi lớp ≥ 60 câu 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const out={}, bad=[]; LANG='vi';
+    for(const gr of ['3','4','5','6','7','8','9','10','11','12']){ const qs=new Set();
+      for(const f of VIET[gr]) for(let i=0;i<500;i++){ const q=f(0); qs.add(plain(q.q)); const o=[...new Set(q.opts.map(String))];   /* gradeGame bỏ đáp án trùng */
+        if(!o.includes(String(q.a)) || o.length<2) bad.push(gr+': '+plain(q.q)+' → '+o.join('/')); }
+      out[gr]=qs.size; }
+    return {out, bad:[...new Set(bad)].slice(0,6)}; })()`);
+  for (const gr of Object.keys(r.out)) assert(r.out[gr] >= 100, `Tiếng Việt lớp ${gr} chỉ có ${r.out[gr]} câu khác nhau (cần ≥ 100)`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-english: Tiếng Anh mầm non–lớp 5 ≥ 90, lớp 6–12 ≥ 120 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const out={}, bad=[];
+    for(const gr of Object.keys(ENG)){ const qs=new Set();
+      for(const f of ENG[gr]) for(let i=0;i<500;i++){ const q=f(0); qs.add(plain(q.q)); const o=[...new Set(q.opts.map(String))];   /* gradeGame bỏ đáp án trùng */
+        if(!o.includes(String(q.a)) || o.length<2) bad.push(gr+': '+plain(q.q)+' → '+o.join('/')); }
+      out[gr]=qs.size; }
+    return {out, bad:[...new Set(bad)].slice(0,6)}; })()`);
+  for (const [gr, n] of Object.entries(r.out)) { const need = (gr === 'mn' || +gr <= 5) ? 90 : 120; assert(n >= need, `Tiếng Anh lớp ${gr} chỉ có ${n} câu khác nhau (cần ≥ ${need})`); }
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

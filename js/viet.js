@@ -66,7 +66,7 @@ const proverbQ = pairs('Thành ngữ, tục ngữ', w=>`<b>"${w}"</b> nói về 
 /* ---- chủ ngữ ---- */
 const SUBJ=[['Đàn chim','bay về tổ.'],['Mẹ em','là cô giáo.'],['Những bông hoa hồng','nở rộ trong vườn.'],['Bạn Lan','đang đọc sách.'],['Con mèo nhà em','rất lười.'],['Cánh đồng lúa','vàng óng.'],['Các bạn học sinh','chăm chú nghe giảng.']];
 function subjQ(){ const [S,P]=pick(SUBJ); const w=P.replace('.','').split(' ');
-  return {topic:'Chủ ngữ và vị ngữ', q:`Chủ ngữ của câu <b>"${S} ${P}"</b> là?`, a:S, opts:[S, P.replace('.',''), S.split(' ')[0]+' '+w[0], w.slice(-2).join(' ')]}; }
+  return {topic:'Chủ ngữ và vị ngữ', q:`Chủ ngữ của câu <b>"${S} ${P}"</b> là?`, a:S, opts:[...new Set([S, P.replace('.',''), S.split(' ')[0]+' '+w[0], w.slice(-2).join(' '), S.split(' ').slice(-2).join(' ')])].slice(0,4)}; }   // bỏ đáp án trùng
 /* ---- quan hệ từ ---- */
 const LINKW=['và','nên','nhưng','thì','của','bằng'];
 const linkQ = bank('Quan hệ từ', [
@@ -132,19 +132,146 @@ const worksQ = g => () => { const [w,a]=pick(WORKS[g]);
   const same=new Set(Object.values(WORKS).flat().filter(x=>x[0]===w).map(x=>x[1]));
   return {topic:'Tác giả – tác phẩm', q:`Tác phẩm <b>«${w}»</b> là của ai?`, a, opts:[a,...shuffle(ALL_AUTHORS.filter(x=>!same.has(x))).slice(0,3)]}; };
 
+/* =========================================================
+   THÊM CÂU TIẾNG VIỆT / NGỮ VĂN 3–12 (mỗi lớp ≥ 100 câu khác nhau, xem test content-viet)
+   ========================================================= */
+/* ---- chính tả: điền âm đầu (lớp 2–5) ---- */
+const SPELL_INIT = [
+  [['s','x'], ['sáng sớm','sân trường','sạch sẽ','sương mù','sông suối','sao sáng','xe đạp','xinh xắn','xôi gấc','xanh xao','xào rau','xa xôi']],
+  [['ch','tr'], ['chăm chỉ','che mưa','chim chích','chơi đùa','chân thành','trang sách','trung thu','tre xanh','trái cây','trong trẻo','trò chơi','trưa hè']],
+  [['l','n'], ['lo lắng','lung linh','long lanh','lấp lánh','lá cờ','lúa chín','nắng nóng','nồi niêu','no nê','nước non','nụ cười','núi cao']],
+  [['gi','d','r'], ['giúp đỡ','giản dị','gió thổi','giữ gìn','dịu dàng','da dẻ','dòng sông','dũng cảm','rì rào','rực rỡ','rộn ràng','rau muống']]
+];
+function spellInit(){
+  const [L, words]=pick(SPELL_INIT), w=pick(words), p=[...L].sort((a,b)=>b.length-a.length).find(x=>w.startsWith(x));
+  return {topic:'Chính tả: '+L.join(' / '), q:`Điền vào chỗ trống: <b><u>&nbsp;?&nbsp;</u>${w.slice(p.length)}</b>`, a:p, opts:L.slice(), ex:`Viết đúng: ${w}`};
+}
+/* ---- chính tả: dấu hỏi / dấu ngã ---- */
+const HOI_NGA = [
+  ['sửa chữa','sữa chửa','làm cho đồ hỏng tốt trở lại'],['vẽ tranh','vẻ tranh','dùng bút tô thành hình'],['mũ len','mủ len','đồ đội đầu đan bằng len'],
+  ['suy nghĩ','suy nghỉ','dùng trí óc để tìm hiểu'],['giữ gìn','giử gìn','cất giữ, bảo vệ cho khỏi hỏng'],['dũng cảm','dủng cảm','không sợ nguy hiểm'],
+  ['mỏi mệt','mõi mệt','cảm thấy rã rời'],['chải tóc','chãi tóc','dùng lược làm tóc gọn'],['kĩ lưỡng','kỉ lưởng','cẩn thận, chu đáo'],
+  ['nghỉ ngơi','nghĩ ngơi','thôi làm việc để lấy lại sức'],['sữa tươi','sửa tươi','đồ uống từ bò'],['ngẫm nghĩ','ngẩm nghỉ','suy nghĩ kĩ'],
+  ['bão tố','bảo tố','gió rất mạnh kèm mưa to'],['bảo vệ','bão vệ','giữ gìn cho an toàn'],['đỗ xe','đổ xe','dừng xe lại một chỗ'],['ngõ nhỏ','ngỏ nhỏ','đường nhỏ hẹp trong làng, phố']];
+const hoiNga = () => { const [r,w,d]=pick(HOI_NGA);
+  return {topic:'Chính tả: dấu hỏi / dấu ngã', q:`Từ chỉ "<i>${d}</i>" viết thế nào?`, a:r, opts:[r,w]}; };
+/* ---- từ địa phương (lớp 3) ---- */
+const LOCALW = [['ba','bố'],['má','mẹ'],['heo','lợn'],['trái','quả'],['bông','hoa'],['chén','bát'],['muỗng','thìa'],['ly','cốc'],['nón','mũ'],
+  ['đậu phộng','lạc'],['thơm (trái thơm)','dứa'],['mắc (giá mắc)','đắt'],['dĩa','đĩa'],['vớ','tất'],['hột gà','trứng gà'],['trái bắp','bắp ngô']];
+const localQ = pairs('Từ địa phương', w=>`Từ <b>"${w}"</b> (miền Nam) thường được gọi ở miền Bắc là gì?`, LOCALW);
+/* ---- kiểu câu kể, hỏi, cảm, khiến (lớp 3–4) ---- */
+const SENT34 = classify('Câu kể, câu hỏi, câu cảm, câu khiến', s=>`<b>${s}</b><br><small>là kiểu câu gì?</small>`, [
+  ['câu kể',['Nhà em ở gần trường.','Sáng nay, mẹ đưa em đi học.','Cây phượng ra hoa vào mùa hè.','Em có một chú mèo tam thể.','Hôm qua lớp em đi tham quan.']],
+  ['câu hỏi',['Bạn có thích đọc truyện không?','Khi nào lớp mình đi cắm trại?','Vì sao lá cây có màu xanh?','Ai là người vẽ bức tranh này?','Con đường này dẫn tới đâu?']],
+  ['câu cảm',['Ôi, cánh đồng lúa đẹp quá!','Chà, bạn giỏi thật!','Trời ơi, mưa to quá!','Ồ, con diều bay cao ghê!','A, mẹ về rồi!']],
+  ['câu khiến',['Em hãy giữ trật tự!','Bạn đóng giúp mình cửa sổ nhé!','Các con đi ngủ sớm đi!','Đừng vứt rác ra sân trường!','Mời bà ăn cơm ạ!']]]);
+/* ---- viết hoa tên riêng (lớp 3–4) ---- */
+const PROPER = [['hà nội','Hà Nội'],['thành phố hồ chí minh','Thành phố Hồ Chí Minh'],['lê lợi','Lê Lợi'],['võ thị sáu','Võ Thị Sáu'],['đà nẵng','Đà Nẵng'],
+  ['phan bội châu','Phan Bội Châu'],['cần thơ','Cần Thơ'],['nguyễn trãi','Nguyễn Trãi'],['hải phòng','Hải Phòng'],['trần hưng đạo','Trần Hưng Đạo'],['võ nguyên giáp','Võ Nguyên Giáp'],['quảng ninh','Quảng Ninh']];
+const properQ = () => { const [low, ok]=pick(PROPER), w=ok.split(' ');
+  const allCap=w.map(x=>x[0].toUpperCase()+x.slice(1)).join(' '), first=ok[0].toUpperCase()+low.slice(1);
+  return {topic:'Viết hoa tên riêng', q:`Viết đúng tên riêng: <b>${low}</b>`, a:ok, opts:[...new Set([ok, allCap, first, low])].slice(0,4)}; };
+/* ---- trạng ngữ (lớp 4–5) ---- */
+const ADVERB = classify('Trạng ngữ', s=>`Trạng ngữ in đậm trong câu: ${s}<br><small>chỉ điều gì?</small>`, [
+  ['thời gian',['<b>Sáng sớm,</b> bà em ra vườn tưới rau.','<b>Mùa thu,</b> lá vàng rơi đầy ngõ.','<b>Tối nay,</b> cả nhà em đi xem phim.','<b>Hằng ngày,</b> em dậy lúc sáu giờ.']],
+  ['nơi chốn',['<b>Trên cành cây,</b> chim hót líu lo.','<b>Ở sân trường,</b> các bạn chơi đá cầu.','<b>Dưới gốc đa,</b> mấy cụ già ngồi nghỉ.','<b>Trong lớp,</b> cô giáo đang giảng bài.']],
+  ['nguyên nhân',['<b>Vì trời mưa to,</b> trận đấu bị hoãn.','<b>Nhờ chăm chỉ,</b> Lan đạt điểm cao.','<b>Tại mải chơi,</b> Nam quên làm bài.','<b>Do ốm,</b> bạn Hà phải nghỉ học.']],
+  ['mục đích',['<b>Để có sức khoẻ tốt,</b> em tập thể dục mỗi sáng.','<b>Để đạt kết quả cao,</b> chúng em ôn bài chăm chỉ.','<b>Vì Tổ quốc,</b> các chú bộ đội ngày đêm canh giữ biên cương.']],
+  ['phương tiện',['<b>Bằng đôi tay khéo léo,</b> mẹ đan chiếc áo len.','<b>Với chiếc xe đạp cũ,</b> bố đi làm mỗi ngày.','<b>Bằng giọng nói ấm áp,</b> cô kể chuyện cho cả lớp.']]]);
+/* ---- đồng âm hay nhiều nghĩa (lớp 5) ---- */
+const HOMO = classify('Từ đồng âm, từ nhiều nghĩa', s=>`${s}<br><small>là hiện tượng gì?</small>`, [
+  ['từ đồng âm',['"<b>đường</b> (ăn cho ngọt)" và "con <b>đường</b>"','"<b>đá</b> bóng" và "hòn <b>đá</b>"','"<b>bàn</b> học" và "<b>bàn</b> bạc"','"con <b>đậu</b> trên cành" và "hạt <b>đậu</b>"','"<b>bò</b> sữa" và "em bé <b>bò</b>"','"<b>câu</b> cá" và "<b>câu</b> văn"']],
+  ['từ nhiều nghĩa',['"<b>chân</b> người" và "<b>chân</b> bàn"','"<b>mắt</b> em bé" và "<b>mắt</b> na"','"<b>lưỡi</b> người" và "<b>lưỡi</b> dao"','"<b>cổ</b> tay" và "<b>cổ</b> chai"','"<b>ăn</b> cơm" và "<b>ăn</b> ảnh"','"<b>đầu</b> người" và "<b>đầu</b> sông"']]]);
+/* ---- liên kết câu (lớp 5) ---- */
+const LINKSENT = classify('Liên kết câu', s=>`${s}<br><small>Hai câu được liên kết bằng cách nào?</small>`, [
+  ['lặp từ ngữ',['Đền Thượng nằm chót vót trên núi. Trước <b>đền</b>, những khóm hải đường đâm bông rực đỏ.','Em rất thích <b>con mèo</b> nhà em. <b>Con mèo</b> có bộ lông trắng muốt.']],
+  ['thay thế từ ngữ',['Bác Hồ rất yêu thiếu nhi. <b>Người</b> thường gửi thư cho các cháu.','Lan là học sinh giỏi. <b>Bạn ấy</b> luôn giúp đỡ mọi người.']],
+  ['dùng từ ngữ nối',['Trời mưa rất to. <b>Vì vậy,</b> chúng em phải ở trong lớp.','Nam học rất chăm. <b>Tuy nhiên,</b> bạn vẫn chưa giỏi môn vẽ.']]]);
+/* ---- đại từ (lớp 5) ---- */
+const PRONOUN = oneOf('Đại từ','Từ nào là <b>đại từ</b>?', ['tôi','chúng ta','nó','họ','mình','bạn ấy','ấy','thế','vậy'], ['bàn ghế','chạy nhảy','xinh đẹp','con mèo','học sinh','hát','cao lớn']);
+/* ---- thêm thành ngữ, từ trái/đồng nghĩa ---- */
+const PROVERB2=[['Một con ngựa đau, cả tàu bỏ cỏ','Đoàn kết, thương yêu nhau'],['Chị ngã em nâng','Đùm bọc, giúp đỡ nhau'],['Không thầy đố mày làm nên','Biết ơn, kính trọng thầy cô'],
+  ['Học ăn, học nói, học gói, học mở','Học cách sống, cách cư xử'],['Ăn có nhai, nói có nghĩ','Cẩn thận khi nói năng'],['Tốt gỗ hơn tốt nước sơn','Coi trọng phẩm chất hơn vẻ ngoài'],
+  ['Cái nết đánh chết cái đẹp','Coi trọng phẩm chất hơn vẻ ngoài'],['Nước chảy đá mòn','Kiên trì, nhẫn nại'],['Thất bại là mẹ thành công','Kiên trì, nhẫn nại'],
+  ['Bầu ơi thương lấy bí cùng','Đoàn kết, thương yêu nhau'],['Máu chảy ruột mềm','Đùm bọc, giúp đỡ nhau'],['Tôn sư trọng đạo','Biết ơn, kính trọng thầy cô']];
+PROVERB.push(...PROVERB2);
+ANTONYM.push(['ngọt','đắng'],['khô','ướt'],['đầy','vơi'],['siêng','lười'],['thật thà','gian dối'],['rộng','hẹp'],['nặng','nhẹ'],['sớm','muộn'],['lên','xuống'],['vào','ra'],['đông đúc','vắng vẻ'],['hiền','dữ']);
+SYNONYM.push(['chăm chỉ','cần cù'],['to','lớn'],['nhỏ bé','bé nhỏ'],['vui vẻ','vui tươi'],['buồn bã','rầu rĩ'],['nhìn','ngắm'],['ăn','xơi'],['cho','biếu'],['quê hương','quê nhà'],['nhanh','mau']);
+COMPARE_S.push('Cánh diều no gió như một cánh chim.','Sông Hương như một dải lụa đào.','Bà như quả ngọt chín rồi.','Những ngôi sao thức ngoài kia chẳng bằng mẹ đã thức vì chúng con.');
+PERSON_S.push('Chị tre chải tóc bên ao.','Bác gà trống gọi mọi người thức dậy.','Dòng sông mặc áo hoa.','Cô gió chăn mây trên đồng.','Những chú hoa sen ngủ say trong đầm.');
+/* ---- THCS: thể loại truyện dân gian (lớp 6–7) ---- */
+const FOLK = pairs('Thể loại truyện dân gian', w=>`Truyện <b>«${w}»</b> thuộc thể loại nào?`, [
+  ['Thánh Gióng','Truyền thuyết'],['Sơn Tinh, Thuỷ Tinh','Truyền thuyết'],['Con Rồng cháu Tiên','Truyền thuyết'],['Bánh chưng, bánh giầy','Truyền thuyết'],['Sự tích Hồ Gươm','Truyền thuyết'],
+  ['Thạch Sanh','Cổ tích'],['Sọ Dừa','Cổ tích'],['Cây khế','Cổ tích'],['Tấm Cám','Cổ tích'],['Em bé thông minh','Cổ tích'],
+  ['Ếch ngồi đáy giếng','Ngụ ngôn'],['Thầy bói xem voi','Ngụ ngôn'],['Đeo nhạc cho mèo','Ngụ ngôn'],['Chân, Tay, Tai, Mắt, Miệng','Ngụ ngôn'],
+  ['Treo biển','Truyện cười'],['Lợn cưới, áo mới','Truyện cười']]);
+/* ---- thêm biện pháp tu từ ---- */
+RHET.find(r=>r[0]==='So sánh')[1].push('"Mẹ già như chuối ba hương / Như xôi nếp một, như đường mía lau"','"Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong nguồn chảy ra"');
+RHET.find(r=>r[0]==='Nhân hoá')[1].push('"Ông trăng tròn sáng tỏ / Soi rõ sân nhà em"','"Tre xung phong vào xe tăng, đại bác. Tre giữ làng, giữ nước"');
+RHET.find(r=>r[0]==='Nói quá')[1].push('"Đen như cột nhà cháy"','"Thuận vợ thuận chồng tát biển Đông cũng cạn"');
+RHET.push(['Liệt kê',['"Tre, nứa, trúc, mai, vầu mấy chục loại khác nhau"','"Lan chăm học, chăm làm, ngoan ngoãn và lễ phép"','"Gió thổi, mây bay, chim hót, hoa cười"']],
+  ['Nói giảm, nói tránh',['"Bác đã đi rồi sao, Bác ơi!"','"Ông ấy đã về với tổ tiên"','"Bài làm của em còn chưa được tốt lắm"']],
+  ['Chơi chữ',['"Bà già đi chợ cầu Đông / Bói xem một quẻ lấy chồng lợi chăng"','"Ruồi đậu mâm xôi đậu"','"Con cá đối nằm trên cối đá"']]);
+/* ---- thêm Hán Việt ---- */
+HANVIET.push(['thuỷ (thuỷ sản)','nước'],['nguyệt (nguyệt thực)','trăng'],['nhật (nhật kí)','ngày, mặt trời'],['tiểu (tiểu học)','nhỏ'],['đại (đại dương)','lớn'],
+  ['bạch (bạch mã)','trắng'],['hắc (hắc ín)','đen'],['huynh (huynh đệ)','anh'],['đệ (huynh đệ)','em trai'],['mã (bạch mã)','ngựa'],['ngư (ngư dân)','cá'],['vân (thanh vân)','mây']);
+/* ---- thành phần biệt lập (lớp 9) ---- */
+const ISOL = classify('Thành phần biệt lập', s=>`${s}<br><small>Phần in đậm là thành phần gì?</small>`, [
+  ['tình thái',['<b>Chắc chắn</b> ngày mai trời sẽ nắng.','<b>Có lẽ</b> bạn ấy đã về quê.','<b>Hình như</b> trời sắp mưa.','<b>Chắc</b> anh ấy quên rồi.']],
+  ['cảm thán',['<b>Ôi,</b> quê hương đẹp quá!','<b>Trời ơi,</b> chỉ còn năm phút!','<b>Chao ôi,</b> bức tranh thật sống động!']],
+  ['gọi – đáp',['<b>Này,</b> bạn có rảnh không?','<b>Thưa ông,</b> cháu đã làm xong bài.','<b>Vâng,</b> con xin nghe ạ.']],
+  ['phụ chú',['Lan <b>(lớp trưởng lớp em)</b> học rất giỏi.','Nguyễn Du <b>– đại thi hào dân tộc –</b> là tác giả Truyện Kiều.','Cô bé nhà bên <b>(có ai ngờ)</b> cũng vào du kích.']]]);
+/* ---- từ loại THCS: trợ từ, thán từ, tình thái từ (lớp 8) ---- */
+const PARTICLE = classify('Trợ từ, thán từ, tình thái từ', s=>`${s}<br><small>Từ in đậm thuộc loại nào?</small>`, [
+  ['trợ từ',['Nó ăn <b>những</b> hai bát cơm.','<b>Chính</b> bạn Lan đã giúp em.','Tôi <b>đích</b> thân mang đến.']],
+  ['thán từ',['<b>Ôi</b>, đẹp quá!','<b>Này</b>, bạn ơi!','<b>Ái</b>, đau quá!']],
+  ['tình thái từ',['Bạn làm xong bài chưa <b>ạ</b>?','Đi thôi <b>nào</b>!','Con chào mẹ <b>ạ</b>.','Đẹp quá <b>đi</b> mất!']]]);
+/* ---- THPT: phong cách ngôn ngữ (lớp 10–12) ---- */
+const STYLE = classify('Phong cách ngôn ngữ', s=>`<b>"${s}"</b><br><small>thuộc phong cách ngôn ngữ nào?</small>`, [
+  ['Sinh hoạt',['Ê, mai đi đá bóng không mày?','Mẹ ơi, con đói quá, có gì ăn không ạ?']],
+  ['Nghệ thuật',['Thuyền về có nhớ bến chăng / Bến thì một dạ khăng khăng đợi thuyền.','Sương chùng chình qua ngõ / Hình như thu đã về.']],
+  ['Báo chí',['Sáng nay, 12/5, tại Hà Nội đã diễn ra lễ khai mạc hội chợ sách.','Theo Trung tâm Dự báo, bão số 3 sẽ đổ bộ vào các tỉnh miền Trung trong đêm nay.']],
+  ['Chính luận',['Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập.','Không có gì quý hơn độc lập, tự do!']],
+  ['Khoa học',['Nước sôi ở 100 °C ở áp suất khí quyển tiêu chuẩn.','Quang hợp là quá trình cây xanh tổng hợp chất hữu cơ nhờ năng lượng ánh sáng.']],
+  ['Hành chính',['Căn cứ Luật Giáo dục, Bộ trưởng quyết định ban hành quy chế sau đây.','Kính gửi: Ban Giám hiệu trường THPT; Tôi tên là Nguyễn Văn A, học sinh lớp 11A.']]]);
+/* ---- thao tác lập luận (lớp 10–12) ---- */
+const ARGUE = classify('Thao tác lập luận', s=>`<b>"${s}"</b><br><small>chủ yếu dùng thao tác lập luận nào?</small>`, [
+  ['Giải thích',['"Uống nước nhớ nguồn" nghĩa là khi được hưởng thành quả, ta phải nhớ đến người đã tạo ra nó.','Tự học là tự mình tìm tòi, học hỏi mà không cần người khác ép buộc.']],
+  ['Chứng minh',['Lịch sử đã chứng minh: dân tộc ta có truyền thống yêu nước nồng nàn, từ Hai Bà Trưng đến Quang Trung.','Bằng chứng là nhiều nhà khoa học nổi tiếng đều xuất thân từ thói quen tự học.']],
+  ['Bác bỏ',['Có người cho rằng đọc sách là lãng phí thời gian; ý kiến ấy hoàn toàn sai.','Không phải cứ học nhiều là giỏi; học phải đi đôi với hành.']],
+  ['So sánh',['Nếu Nguyễn Du viết về số phận người phụ nữ bằng tiếng nói thương cảm, thì Hồ Xuân Hương lại viết bằng tiếng nói phản kháng.','Khác với thơ trung đại ước lệ, Thơ mới đề cao cái tôi cá nhân.']]]);
+/* ---- thể loại văn học trung đại & hiện đại (lớp 8–12) ---- */
+const GENRE = pairs('Thể loại tác phẩm', w=>`Tác phẩm <b>«${w}»</b> thuộc thể loại nào?`, [
+  ['Bình Ngô đại cáo','Cáo'],['Hịch tướng sĩ','Hịch'],['Chiếu dời đô','Chiếu'],['Phú sông Bạch Đằng','Phú'],['Tuyên ngôn Độc lập','Văn chính luận'],
+  ['Hồn Trương Ba, da hàng thịt','Kịch'],['Chinh phụ ngâm','Ngâm khúc (song thất lục bát)'],['Truyện Kiều','Truyện thơ Nôm'],['Chí Phèo','Truyện ngắn'],
+  ['Số đỏ','Tiểu thuyết'],['Người lái đò sông Đà','Tuỳ bút'],['Ai đã đặt tên cho dòng sông?','Bút kí'],['Vũ Như Tô','Kịch']]);
+/* ---- trào lưu, tác giả (lớp 11–12) ---- */
+const MOVE = pairs('Tác giả và trào lưu', w=>`Nhà văn, nhà thơ <b>${w}</b> gắn với trào lưu văn học nào?`, [
+  ['Hàn Mặc Tử','Thơ mới (1932–1945)'],['Lưu Trọng Lư','Thơ mới (1932–1945)'],['Xuân Diệu','Thơ mới (1932–1945)'],['Thế Lữ','Thơ mới (1932–1945)'],
+  ['Nam Cao','Văn học hiện thực phê phán'],['Ngô Tất Tố','Văn học hiện thực phê phán'],['Vũ Trọng Phụng','Văn học hiện thực phê phán'],['Nguyễn Công Hoan','Văn học hiện thực phê phán'],
+  ['Chính Hữu','Văn học kháng chiến chống Pháp'],['Quang Dũng','Văn học kháng chiến chống Pháp'],
+  ['Phạm Tiến Duật','Văn học kháng chiến chống Mỹ'],['Lê Minh Khuê','Văn học kháng chiến chống Mỹ']]);
+/* ---- thêm tác phẩm (lớp 6–8) ---- */
+WORKS[6].push(['Bức tranh của em gái tôi','Tạ Duy Anh'],['Vượt thác','Võ Quảng'],['Buổi học cuối cùng','An-phông-xơ Đô-đê'],['Cây tre Việt Nam','Thép Mới'],['Mưa','Trần Đăng Khoa']);
+WORKS[7].push(['Cổng trường mở ra','Lý Lan'],['Mẹ tôi','Ét-môn-đô đơ A-mi-xi'],['Cảnh khuya','Hồ Chí Minh'],['Rằm tháng giêng','Hồ Chí Minh'],['Tinh thần yêu nước của nhân dân ta','Hồ Chí Minh'],['Sống chết mặc bay','Phạm Duy Tốn'],['Một thứ quà của lúa non: Cốm','Thạch Lam']);
+WORKS[8].push(['Chiếc lá cuối cùng','O Hen-ri'],['Cô bé bán diêm','An-đéc-xen'],['Khi con tu hú','Tố Hữu'],['Ngắm trăng','Hồ Chí Minh'],['Đi đường','Hồ Chí Minh'],['Ông đồ','Vũ Đình Liên'],['Muốn làm thằng Cuội','Tản Đà']);
+WORKS[10].push(['Hiền tài là nguyên khí của quốc gia','Thân Nhân Trung'],['Trao duyên (Truyện Kiều)','Nguyễn Du'],['Tỏ lòng','Phạm Ngũ Lão'],['Tựa "Trích diễm thi tập"','Hoàng Đức Lương']);
+WORKS[11].push(['Hạnh phúc của một tang gia (Số đỏ)','Vũ Trọng Phụng'],['Chiều tối','Hồ Chí Minh'],['Bài ca ngất ngưởng','Nguyễn Công Trứ'],['Văn tế nghĩa sĩ Cần Giuộc','Nguyễn Đình Chiểu'],['Vĩnh biệt Cửu Trùng Đài (Vũ Như Tô)','Nguyễn Huy Tưởng']);
+WORKS[12].push(['Thông điệp nhân Ngày Thế giới phòng chống AIDS','Cô-phi An-nan'],['Nguyễn Đình Chiểu, ngôi sao sáng trong văn nghệ của dân tộc','Phạm Văn Đồng'],['Một người Hà Nội','Nguyễn Khải']);
+
 const VIET = {
   1:[ctFill, ctFill, ctRight, toneQ, countWords, readName],
   2:[ctRight, wordKind2, sentType2, punct2, antoQ, readName],
-  3:[antoQ, findCompare, wordKind2, sentType2, punct2],
-  4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ],
-  5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ],
-  6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ],
-  7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep],
-  8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM],
-  9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM],
-  10:[worksQ(10), MODE, rhetQ, POEM_FORM],
-  11:[worksQ(11), MODE, rhetQ, MAXIM],
-  12:[worksQ(12), MODE, rhetQ, worksQ(11)]
+  3:[antoQ, findCompare, wordKind2, sentType2, punct2, spellInit, hoiNga, localQ, SENT34, properQ],
+  4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB],
+  5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN],
+  6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK],
+  7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK],
+  8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE],
+  9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE],
+  10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet],
+  11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE],
+  12:[worksQ(12), MODE, rhetQ, worksQ(11), STYLE, ARGUE, MOVE, GENRE]
 };
 /* =========================================================
    KIỂU CÂU MỚI CHO TIẾNG VIỆT 1–5 (js/formats.js)

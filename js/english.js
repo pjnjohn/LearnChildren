@@ -51,7 +51,7 @@ const REGULAR = v => v[3].endsWith('ed');
 const vOpts = (v, ans) => [ans, ...shuffle([v[0],v[1],v[2],v[3],v[4],v[0]+'ed',v[0]+'s'].filter(x=>x!==ans))].slice(0,4);
 const S3=['He','She','My mom','Tom','The dog'], SP=['I','You','We','They','My friends'];
 function presentSimple(){ const v=pick(VERBS.filter(x=>x[0]!=='have'||1)), third=Math.random()<0.5, s=pick(third?S3:SP);
-  const a=third?v[1]:v[0]; return {topic:'Present simple|Present simple', q:`${s} ___ (${v[0]}) every day.`, a, opts:[v[0],v[1],v[2],v[3]]}; }
+  const a=third?v[1]:v[0]; return {topic:'Present simple|Present simple', q:`${s} ___ (${v[0]}) every day.`, a, opts:[...new Set([v[0],v[1],v[2],v[3],v[4]])].slice(0,4)}; }   // read/read: bỏ đáp án trùng
 function presentCont(){ const v=pick(VERBS), [s,be]=pick([['Look! The baby','is'],['Listen! They','are'],['I','am'],['Now my sister','is'],['At the moment we','are']]);
   return {topic:'Present continuous|Present continuous', q:`${s} ___ (${v[0]}).`, a:`${be} ${v[2]}`, opts:[`${be} ${v[2]}`, v[2], `${be} ${v[0]}`, v[1]]}; }
 function pastSimple(){ const v=pick(VERBS), when=pick(['Yesterday','Last week','Two days ago','Last summer']), s=pick([...S3,...SP]);
@@ -102,6 +102,70 @@ const GERUND = bank('Gerund or to-infinitive|Gerund or to-infinitive', [
   ['We are looking forward to ___ you.','seeing',['see','to see','saw']],['My father gave up ___ last year.','smoking',['to smoke','smoke','smoked']]]);
 const USEDTO = bank('Used to|Used to', [['I ___ play football when I was a child.','used to',['use to','am used to','using to']],['There ___ be a cinema here.','used to',['uses to','is used to','use']]]);
 
+/* =========================================================
+   THÊM CÂU TIẾNG ANH LỚP 9–12 (mỗi lớp 6–12 ≥ 120 câu khác nhau, xem test content-english)
+   ========================================================= */
+const REPORTED = bank('Reported speech|Reported speech', [
+  ['"I am tired," she said. → She said that she ___ tired.','was',['is','were','has been']],
+  ['"I will call you," he said. → He said that he ___ call me.','would',['will','shall','can']],
+  ['"We are watching TV," they said. → They said they ___ TV.','were watching',['are watching','watched','have watched']],
+  ['"I have finished," Tom said. → Tom said he ___ finished.','had',['has','have','was']],
+  ['"I can swim," Lan said. → Lan said she ___ swim.','could',['can','may','will']],
+  ['"Do you like music?" he asked. → He asked me ___ I liked music.','if',['that','what','do']],
+  ['"Where do you live?" she asked. → She asked me where I ___.','lived',['live','do live','did live']],
+  ['"Close the door," the teacher said. → The teacher told us ___ the door.','to close',['close','closing','closed']],
+  ['"Don\'t be late," Mum said. → Mum told me ___ late.','not to be',['don\'t be','not be','to not being']],
+  ['"I saw him yesterday," she said. → She said she had seen him ___.','the day before',['yesterday','tomorrow','today']]]);
+const TENSES = bank('Verb tenses|Verb tenses', [
+  ['By the time we arrived, the film ___. (start)','had started',['started','has started','starts']],
+  ['Look! The children ___ in the garden. (play)','are playing',['play','played','have played']],
+  ['I ___ here since 2015. (live)','have lived',['live','lived','am living']],
+  ['This time tomorrow, we ___ on the beach. (lie)','will be lying',['lie','are lying','lay']],
+  ['While I ___ dinner, the phone rang. (cook)','was cooking',['cooked','am cooking','have cooked']],
+  ['Water ___ at 100 degrees Celsius. (boil)','boils',['is boiling','boiled','will boil']],
+  ['She ___ to Paris three times so far. (be)','has been',['was','is','had been']],
+  ['By next year, they ___ the bridge. (finish)','will have finished',['finish','finished','are finishing']],
+  ['When I was young, I ___ to school on foot. (go)','went',['go','have gone','am going']],
+  ['Hurry up! The train ___ in five minutes. (leave)','leaves',['left','has left','had left']],
+  ['How long ___ you ___ English? (learn)','have / been learning',['do / learn','did / learn','are / learning']],
+  ['It ___ heavily when we left the house. (rain)','was raining',['rains','has rained','is raining']]]);
+const PHRASAL = pairs('Phrasal verbs|Phrasal verbs', w=>`<b>"${w}"</b> means:`, [
+  ['look after','take care of'],['give up','stop doing'],['put off','postpone'],['turn down','refuse'],['find out','discover'],
+  ['carry on','continue'],['set up','establish'],['come across','find by chance'],['run out of','have no more of'],['bring up','raise (a child)'],
+  ['call off','cancel'],['get over','recover from'],['take after','resemble'],['look forward to','be excited about'],['make up','invent (a story)']]);
+const MAKEDO = bank('Make or do?|Make or do?', [
+  ['___ a decision','make',['do','take','have']],['___ your homework','do',['make','take','have']],['___ a mistake','make',['do','take','have']],
+  ['___ the shopping','do',['make','take','have']],['___ friends','make',['do','take','have']],['___ exercise','do',['make','have','take']],
+  ['___ progress','make',['do','take','have']],['___ research','do',['make','take','have']],['___ a noise','make',['do','take','have']],
+  ['___ someone a favour','do',['make','take','have']],['___ an effort','make',['do','take','have']],['___ the washing-up','do',['make','take','have']]]);
+const ADJPREP = bank('Adjectives + prepositions|Adjectives + prepositions', [
+  ['She is interested ___ painting.','in',['on','at','of']],['He is good ___ maths.','at',['in','on','for']],['It depends ___ the weather.','on',['of','in','at']],
+  ['I\'m afraid ___ spiders.','of',['from','with','at']],['Who is responsible ___ this project?','for',['of','to','with']],['We are proud ___ our team.','of',['for','with','about']],
+  ['She is married ___ a doctor.','to',['with','for','by']],['This book is different ___ that one.','from',['of','with','at']],['Hanoi is famous ___ its old streets.','for',['of','by','with']],
+  ['My brother is keen ___ football.','on',['in','at','of']],['They are worried ___ the exam.','about',['of','on','for']],['I\'m tired ___ waiting.','of',['with','from','for']]]);
+const CONNECT = bank('Linking words|Linking words', [
+  ['___ it was raining, we went out.','Although',['Because','So','Despite']],['He stayed at home ___ he was ill.','because',['although','so','but']],
+  ['She was tired, ___ she went to bed early.','so',['because','although','despite']],['___ the bad weather, the match went ahead.','Despite',['Although','Because','So']],
+  ['The test was hard. ___, most students passed.','However',['Because','So','Although']],['He studied hard. ___, he got a high score.','Therefore',['However','Although','Despite']],
+  ['I like tea, ___ my sister prefers coffee.','but',['so','because','therefore']],['___ being rich, he is not happy.','In spite of',['Although','Because of','So that']],
+  ['She saved money ___ she could buy a bike.','so that',['because','although','despite']],['We stayed inside ___ the storm.','because of',['because','although','so']]]);
+const TAGS = bank('Question tags|Question tags', [
+  ['She is a teacher, ___?','isn\'t she',['is she','doesn\'t she','wasn\'t she']],['They live in Hue, ___?','don\'t they',['do they','aren\'t they','didn\'t they']],
+  ['You can swim, ___?','can\'t you',['can you','don\'t you','won\'t you']],['He didn\'t come, ___?','did he',['didn\'t he','does he','was he']],
+  ['Let\'s go, ___?','shall we',['will we','don\'t we','do we']],['We have finished, ___?','haven\'t we',['have we','didn\'t we','don\'t we']],
+  ['It won\'t rain, ___?','will it',['won\'t it','does it','is it']],['Your mum likes flowers, ___?','doesn\'t she',['does she','isn\'t she','didn\'t she']],
+  ['I am late, ___?','aren\'t I',['am not I','isn\'t I','don\'t I']],['Nobody called, ___?','did they',['didn\'t they','did he','does it']]]);
+const MODALS = bank('Modal verbs|Modal verbs', [
+  ['You ___ wear a helmet when riding a motorbike. (it is the law)','must',['may','might','could']],['You ___ eat so many sweets. It\'s bad for you.','shouldn\'t',['mustn\'t to','can','needn\'t to']],
+  ['___ I open the window? It\'s hot.','May',['Must','Should','Need']],['She ___ be at home; her car is outside.','must',['can\'t','mustn\'t','shouldn\'t']],
+  ['He ___ be in London; I saw him here an hour ago.','can\'t',['must','should','may']],['You ___ bring food; there will be plenty.','needn\'t',['mustn\'t','can\'t','shouldn\'t']],
+  ['When I was five, I ___ ride a bike.','could',['can','must','should']],['You ___ smoke in the hospital.','mustn\'t',['needn\'t','don\'t have to','may']]]);
+const INVERSION = bank('Inversion|Inversion', [
+  ['Hardly ___ I arrived when it started to rain.','had',['have','did','was']],['Not only ___ he sing, but he also dances.','does',['is','has','do']],
+  ['Never ___ I seen such a beautiful view.','have',['did','had','was']],['No sooner ___ she left than the phone rang.','had',['did','has','was']],
+  ['Only then ___ I understand the problem.','did',['had','have','do']],['Rarely ___ he go out at night.','does',['is','has','do']],
+  ['So tired ___ that he fell asleep at once.','was he',['he was','did he','he did']],['Under no circumstances ___ you open this door.','should',['you should','must you to','do']]]);
+
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5)],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS)],
@@ -112,10 +176,10 @@ const ENG = {
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP],
   7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO],
   8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN],
-  9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4)],
-  10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT],
-  11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT],
-  12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN]
+  9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS],
+  10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT],
+  11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, TAGS, MODALS],
+  12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN, REPORTED, PHRASAL, ADJPREP, CONNECT, INVERSION, MODALS]
 };
 /* =========================================================
    KIỂU CÂU MỚI CHO TIẾNG ANH mn–5 (js/formats.js). Bài có lang:'en' → chạm thẻ đọc giọng tiếng Anh.
