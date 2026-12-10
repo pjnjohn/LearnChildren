@@ -206,6 +206,35 @@ test('quiz: không lặp câu sát nhau, không lặp chủ đề liền nhau', 
   eq(r.sameTopic, 0, 'Có 2 câu cùng chủ đề liền nhau');
 });
 
+/* trả lời đúng câu đang hỏi rồi chờ sang câu mới (hoặc màn rương) */
+const ANSWER_RIGHT = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const area=document.querySelector('#stage .area')||document.querySelector('#stage');
+  let t0=Date.now(); while(Date.now()-t0<8000){ const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok && !x.classList.contains('right')); if(b){ const tg=area.__target; b.click();
+    t0=Date.now(); while(Date.now()-t0<12000){ await w(150); if(document.querySelector('.chestwrap') || (area.__target!==tg && !document.querySelector('#stage .choice.right'))) return true; } return 'stuck'; } await w(150); } return 'nochoice'; })()`;
+
+test('quiz: hết lượt mới có rương, không bật bảng giữa lượt', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  eq(await ev(`[roundLen('mn'),roundLen('1'),roundLen('2'),roundLen('3'),roundLen('5')].join()`), '5,6,6,8,8', 'Độ dài lượt theo cấp');
+  await ev(`openGame('count')`); await sleep(1200);
+  for (let i = 1; i <= 5; i++) {
+    eq(await ev(ANSWER_RIGHT), true, `Câu ${i}`);
+    if (i < 5) {
+      const s = await ev(`({chest:!!document.querySelector('.chestwrap'), pop:!!document.querySelector('.pop'), done:document.querySelectorAll('.trail .step.done').length, all:document.querySelectorAll('.trail .step').length})`);
+      assert(!s.chest && !s.pop, `Có bảng bật lên giữa lượt ở câu ${i}`); eq(s.done, i, 'Số bước đã đi trên con đường'); eq(s.all, 5, 'Con đường có 5 bước');
+    }
+  }
+  assert(await ev(`!!document.querySelector('.chestwrap')`), 'Hết 5 câu phải có rương');
+  await ev(`document.querySelector('.chestwrap .chest').click()`); await sleep(400);
+  await ev(`[...document.querySelectorAll('.chestwrap .btn')].find(b=>/🔁/.test(b.textContent)).click()`); await sleep(1200);
+  eq(await ev(`document.querySelectorAll('.trail .step.done').length`), 0, 'Lượt mới bắt đầu từ 0');
+  assert(await ev(`!!document.querySelector('#stage .choice')`), 'Lượt mới phải có câu hỏi');
+  // thoát giữa lượt
+  await ev(ANSWER_RIGHT); await ev(ANSWER_RIGHT); await ev(`goHome()`); await sleep(3000);
+  assert(await ev(`!document.querySelector('.chestwrap')`), 'Thoát giữa lượt không được có rương');
+  await ev(`openGame('count')`); await sleep(1000);
+  eq(await ev(`document.querySelectorAll('.trail .step.done').length`), 0, 'Mở lại thì con đường về 0');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');

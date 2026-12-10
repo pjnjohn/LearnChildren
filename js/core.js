@@ -476,24 +476,36 @@ function smartPick(o, lvl, h, retry){
   for(const [t,w] of cands){ s-=w; if(s<=0) return t; }
   return cands[0][0];
 }
+/* số câu một lượt: mầm non 5, lớp 1–2 6, lớp 3 trở lên 8 */
+function roundLen(level=settings.level){ return level==='mn' ? 5 : (+level<=2 ? 6 : 8); }
 function quiz(area, o){
-  let right=0, lvl=0, miss=0, busy=false; const retry=[];
+  let right=0, lvl=0, miss=0, busy=false, done=0; const retry=[];
+  const RL=o.roundLen||roundLen();
   const hk=currentGame||'_', g0=QHIST[hk]||(QHIST[hk]={keys:[], topics:[]});
   const h={keys:g0.keys, topics:g0.topics, seen:new Set(), seenT:new Set()};
   const remember=t=>{ h.keys.push(o.key(t)); if(h.keys.length>12) h.keys.shift();
     if(o.group){ h.topics.push(o.group(t)); if(h.topics.length>4) h.topics.shift(); } };
   const prompt=el('div','prompt'), choices=el('div','choices'), rep=el('button','repeat','🔊');
-  area.append(prompt, choices, rep);
+  /* con đường tiến độ: mỗi câu xong linh vật tiến một bước, cuối đường là rương */
+  const trail=el('div','trail'), steps=[];
+  for(let i=0;i<RL;i++) steps.push(trail.appendChild(el('span','step')));
+  const runner=trail.appendChild(el('span','runner','🐻')); trail.appendChild(el('span','goal','🎁'));
+  const drawTrail=()=>{ steps.forEach((s,i)=>s.classList.toggle('done', i<done)); runner.style.setProperty('--p', done/RL); };
+  drawTrail();
+  area.append(trail, prompt, choices, rep);
+  function endRound(){
+    Reward.showChest(area, {again(){ done=0; drawTrail(); round(); }, home: goHome});
+  }
   function round(){
     busy=false;
     retry.forEach(r=>r.wait--);
     const target=smartPick(o, lvl, h, retry);
-    remember(target); miss=0;
+    remember(target); miss=0; area.__target=target;
     const opts=o.options(target, lvl);
     prompt.innerHTML=''; o.renderPrompt(prompt, target);
     choices.innerHTML='';
     opts.forEach((it,i)=>{
-      const b=el('button', o.choiceClass||'choice', o.renderChoice(it, target));
+      const b=el('button', o.choiceClass||'choice', o.renderChoice(it, target)); b.__ok=o.same(it,target);
       b.style.animationDelay=(i*0.09)+'s';
       later(()=>sfx.pop(), 120+i*90);
       b.onclick=()=>{
@@ -502,7 +514,8 @@ function quiz(area, o){
           busy=true; right++; if(!miss) lvl++; b.classList.add('right'); sfx.good(); addStar(); burstAt(b, 14);
           track(true, o.key(target), o.label?o.label(target):null, o.emo?o.emo(target):'');
           if(o.onRight) o.onRight(prompt, target, b);
-          afterSay(o.rightText(target), ()=>later(round, 600));
+          done++; drawTrail();
+          afterSay(o.rightText(target), ()=>later(done>=RL ? endRound : round, 600));
         } else {
           b.classList.add('wrong'); sfx.bad(); Mascot.oops();
           // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt

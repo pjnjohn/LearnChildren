@@ -39,7 +39,7 @@ function gradeGame(stage, o){
     const gens=o.bank[grade]; let tries=0;
     const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
     quiz(area, {
-      choiceClass:'choice wide',
+      choiceClass:'choice wide', roundLen: roundLen(grade),
       pickTarget: make,
       key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
