@@ -127,18 +127,14 @@ function renderParent(){
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
     const opts=[...Object.entries(PACKS).filter(([n])=>Pack.avail[n]).map(([n,l])=>[n,l+' (đọc sẵn, chuẩn dấu)']), ['off','Giọng của máy']];
-    sa.append(row('Giọng đọc tiếng Việt <small>(câu nào chưa đọc sẵn thì dùng giọng của máy)</small>', selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); say('Chào bé! Bé muốn chơi trò gì nào?'); renderParent(); })));
+    sa.append(row('Giọng đọc tiếng Việt <small>(câu nào chưa đọc sẵn thì dùng giọng của máy)</small>', selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); say('Chào bé! Bé muốn chơi trò gì nào?'); renderParent(); })));
     if(Pack.map){
       const dl=el('button','pbtn','⬇️ Tải về để chơi offline'), st=el('span',null,'');
-      dl.onclick=async()=>{
-        dl.disabled=true; const all=Pack.files(), fs=all.slice(), base=Pack.base; let n=0, bad=0;
-        const c = 'caches' in window ? await caches.open('be-hoc-vui-voice') : null;
-        const work=async()=>{ while(fs.length){ const u=base+fs.pop();
-          try{ if(!(c && await c.match(u))){ const r=await fetch(u); if(!r.ok) bad++; } }catch(e){ bad++; }
-          n++; if(n%20===0) st.textContent=` ${n}/${all.length}`; } };
-        await Promise.all([work(),work(),work(),work(),work(),work()]);
-        st.textContent = bad ? ` ⚠️ còn ${bad} câu chưa tải được, bấm lại khi có mạng` : ' ✅ Đã tải xong'; dl.disabled=false;
-      };
+      // app tự tải phần còn thiếu mỗi lần mở; nút này để bố mẹ tải tiếp ngay (vd. vừa có mạng lại)
+      const show=s=>{ if(!st.isConnected && s) return; dl.disabled=s.busy;
+        st.textContent = !s.total ? '' : s.have>=s.total ? ` ✅ Đã có đủ ${s.total} câu` : ` ${s.busy?'⏳ Đang tải':'⚠️ Còn thiếu, bấm để tải tiếp'}: ${s.have}/${s.total}`; };
+      VoiceSync.onchange=show; VoiceSync.missing().then(()=>show(VoiceSync.status()));
+      dl.onclick=()=>{ VoiceSync.start(); show(VoiceSync.status()); };
       const w=el('span'); w.append(dl, st);
       sa.append(row(`${PACKS[Pack.name]}: ${Pack.files().length} câu (khoảng ${Math.round(Pack.files().length*11/1000)} MB nếu tải hết)`, w));
     }

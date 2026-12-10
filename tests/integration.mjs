@@ -365,6 +365,31 @@ test('rewards: truyện chạm đúp chỉ 1 rương, xoay máy không mất rư
   assert(lens.length >= 3, `Thiếu bộ đếm lượt: ${lens}`); assert(lens.every(x => x === 6), `Đồng hồ & kỹ năng phải 6 câu một lượt: ${lens}`);
 });
 
+test('voice: mở app tự tải file giọng còn thiếu, đủ rồi thì không tải; file chậm thì đọc giọng máy ngay', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+    await Pack.load(); out.pack=Pack.name; await caches.delete('be-hoc-vui-voice');
+    const files=Pack.files().slice(0,8), of=Pack.files; Pack.files=()=>files;
+    const rf=window.fetch; let n=0; window.fetch=(u,o)=>{ if(String(u).includes('voice/') && String(u).endsWith('.mp3')) n++; return rf(u,o); };
+    await VoiceSync.missing(); out.before=VoiceSync.status();
+    Tele.local=false; autoVoice(); Tele.local=true; await VoiceSync.running; out.after=VoiceSync.status();
+    out.cached=(await (await caches.open('be-hoc-vui-voice')).keys()).length; out.n1=n;
+    await VoiceSync.start(); out.n2=n-out.n1;
+    Pack.files=of; window.fetch=rf;
+    // file giọng không về được → sau ~1,2 giây phải đọc bằng giọng máy, không đứng chờ
+    const key=Object.keys(Pack.map).find(k=>!k.includes('bé') && !k.includes('.') && k.split(' ').length>2);
+    window.fetch=(u,o)=>String(u).endsWith('.mp3') ? new Promise(()=>{}) : rf(u,o);
+    const spoke=[], osr=speakRaw; speakRaw=(t)=>{ spoke.push(t); return Promise.resolve(); }; clipBuf.clear();
+    const t0=Date.now(); await Promise.race([say(key), w(6000)]); out.dt=Date.now()-t0; out.spoke=spoke.slice();
+    speakRaw=osr; window.fetch=rf; return out; })()`);
+  assert(r.pack, 'Phải có giọng thu sẵn khi chạy thử');
+  eq(r.before.have, 0, 'Lúc đầu chưa có file nào'); eq(r.before.total, 8, 'Tổng số file của giọng đang chọn');
+  eq(r.cached, 8, 'Mở app phải tải đủ các file còn thiếu vào bộ nhớ'); eq(r.after.have, 8, 'Tiến độ phải báo đủ');
+  eq(r.n1, 8, 'Tải mỗi file đúng 1 lần'); eq(r.n2, 0, 'Đủ rồi thì mở lại không tải gì');
+  assert(r.spoke.length === 1 && r.dt < 2500, `File chậm phải đọc giọng máy ngay (mất ${r.dt}ms, đọc: ${r.spoke})`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
