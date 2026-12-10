@@ -56,12 +56,12 @@ STORIES.push(
   {bg:'mountain', pic:[['🤴',32,60,1.3],['🐴',15,62,1.2],['🗺️',60,32,1],['⛰️',80,50,1.6]], vi:'Chàng đi khắp nơi để tìm. Nhưng chàng không biết ai mới là công chúa thật.', en:'He traveled everywhere to look. But he could not tell who was a real princess.'},
   {bg:'night', pic:[['🌧️',30,20,1],['⛈️',70,20,1.2],['🏰',55,52,1.8]], vi:'Một đêm mưa to gió lớn, có tiếng gõ cửa cung điện. Cốc, cốc, cốc!', en:'One rainy, windy night, someone knocked at the palace door. Knock, knock, knock!'},
   {bg:'palace', pic:[['👸',40,60,1.4],['💧',30,34,0.6],['💧',52,28,0.6],['👑',84,40,0.9]], vi:'Đó là một cô gái ướt sũng. Cô nói: Tôi là công chúa đấy!', en:'It was a girl, soaking wet from the rain. She said: I am a princess!'},
-  {bg:'palace', pic:[['👵',32,58,1.4],['🛏️',65,62,1.6],['🟢',65,76,0.6]], vi:'Bà hoàng hậu già muốn thử. Bà đặt một hạt đậu nhỏ xíu dưới đáy giường.', en:'The old queen wanted to test her. She put a tiny pea at the bottom of the bed.'},
-  {bg:'palace', pic:[['🛏️',50,74,1.6],['🛏️',50,56,1.6],['🛏️',50,38,1.6],['🟢',50,88,0.6]], vi:'Rồi bà chồng lên hai mươi tấm nệm thật êm. Công chúa trèo lên trên cùng để ngủ.', en:'Then she piled twenty soft mattresses on top. The princess climbed up to the very top to sleep.'},
+  {bg:'palace', pic:[['👵',32,58,1.4],['🛏️',65,62,1.6],['🥜',65,76,0.6]], vi:'Bà hoàng hậu già muốn thử. Bà đặt một hạt đậu nhỏ xíu dưới đáy giường.', en:'The old queen wanted to test her. She put a tiny pea at the bottom of the bed.'},
+  {bg:'palace', pic:[['🛏️',50,74,1.6],['🛏️',50,56,1.6],['🛏️',50,38,1.6],['🥜',50,88,0.6]], vi:'Rồi bà chồng lên hai mươi tấm nệm thật êm. Công chúa trèo lên trên cùng để ngủ.', en:'Then she piled twenty soft mattresses on top. The princess climbed up to the very top to sleep.'},
   {bg:'night', pic:[['👸',50,44,1.3],['🛏️',50,62,1.8],['😣',70,28,0.8],['🌙',86,15,1]], vi:'Cả đêm, công chúa trở mình mãi. Có cái gì cứng cứng làm cô không ngủ được.', en:'All night, the princess tossed and turned. Something hard kept her awake.'},
   {bg:'palace', pic:[['👸',35,60,1.4],['👵',62,58,1.3],['☀️',86,15,1]], vi:'Sáng ra, cô kể: Đêm qua cháu ngủ không ngon. Hình như có gì đó dưới giường ạ.', en:'In the morning, she said: I did not sleep well last night. There seemed to be something under the bed.'},
   {bg:'palace', pic:[['👸',38,58,1.4],['🤴',62,58,1.4],['👑',50,26,1],['🎉',82,30,0.9]], vi:'Cả nhà reo lên: Chỉ công chúa thật mới thấy được hạt đậu nhỏ! Hoàng tử cưới nàng làm vợ.', en:'Everyone cheered: Only a real princess could feel such a tiny pea! The prince married her.'},
-  {bg:'palace', pic:[['🟢',32,72,0.6],['👸',55,58,1.5],['⭐',72,28,1]], vi:'Bé nhớ nhé: Đừng chỉ nhìn bề ngoài. Ai cũng có điều đặc biệt bên trong!', en:'Remember: Do not judge by appearances. Everyone has something special inside!'}
+  {bg:'palace', pic:[['🥜',32,72,0.6],['👸',55,58,1.5],['⭐',72,28,1]], vi:'Bé nhớ nhé: Đừng chỉ nhìn bề ngoài. Ai cũng có điều đặc biệt bên trong!', en:'Remember: Do not judge by appearances. Everyone has something special inside!'}
  ]},
 
 {grp:'princess', id:'co-be-ti-hon', ic:'🌷', vi:'Cô bé Tí Hon', en:'Thumbelina', color:'#f48fb1',
@@ -82,11 +82,11 @@ STORIES.push(
 
 {grp:'princess', id:'hoang-tu-ech', ic:'🐸', vi:'Hoàng tử ếch', en:'The Frog Prince', color:'#9575cd',
  pages:[
-  {bg:'garden', pic:[['👸',40,58,1.4],['🟡',60,42,0.6],['🌳',85,45,1.8]], vi:'Ngày xưa, có một nàng công chúa út rất thích chơi quả bóng vàng.', en:'Once upon a time, the youngest princess loved to play with her golden ball.'},
-  {bg:'forest', pic:[['👸',30,58,1.3],['⛲',65,66,1.4],['🟡',63,58,0.6]], vi:'Một hôm, quả bóng lăn xuống giếng sâu. Công chúa ngồi khóc hu hu.', en:'One day, the ball rolled into a deep well. The princess sat down and cried.'},
+  {bg:'garden', pic:[['👸',40,58,1.4],['⚽',60,42,0.6],['🌳',85,45,1.8]], vi:'Ngày xưa, có một nàng công chúa út rất thích chơi quả bóng vàng.', en:'Once upon a time, the youngest princess loved to play with her golden ball.'},
+  {bg:'forest', pic:[['👸',30,58,1.3],['⛲',65,66,1.4],['⚽',63,58,0.6]], vi:'Một hôm, quả bóng lăn xuống giếng sâu. Công chúa ngồi khóc hu hu.', en:'One day, the ball rolled into a deep well. The princess sat down and cried.'},
   {bg:'forest', pic:[['👸',30,58,1.3],['🐸',64,60,1.2],['⛲',66,72,1.4]], vi:'Một chú ếch nhảy lên hỏi: Sao công chúa khóc? Tôi lấy bóng giúp nhé!', en:'A frog hopped up and asked: Why are you crying, princess? I will get your ball for you!'},
   {bg:'forest', pic:[['👸',30,58,1.3],['🐸',62,66,1.2],['💬',72,40,0.9]], vi:'Ếch nói: Công chúa hứa cho tôi làm bạn, ăn chung đĩa và ngủ trên gối nhỏ nhé! Công chúa gật đầu hứa.', en:'The frog said: Promise to be my friend, share your plate and let me sleep on a little pillow! The princess nodded and promised.'},
-  {bg:'forest', pic:[['👸',22,58,1.3],['🟡',35,66,0.6],['🐸',55,70,1],['🏰',85,42,1.4]], vi:'Ếch lặn xuống mang quả bóng lên. Công chúa vui quá, cầm bóng chạy về, quên cả lời hứa.', en:'The frog dived down and brought the ball up. The princess was so happy that she ran home and forgot her promise.'},
+  {bg:'forest', pic:[['👸',22,58,1.3],['⚽',35,66,0.6],['🐸',55,70,1],['🏰',85,42,1.4]], vi:'Ếch lặn xuống mang quả bóng lên. Công chúa vui quá, cầm bóng chạy về, quên cả lời hứa.', en:'The frog dived down and brought the ball up. The princess was so happy that she ran home and forgot her promise.'},
   {bg:'palace', pic:[['🚪',30,55,1.6],['🐸',30,74,1],['👸',62,58,1.3]], vi:'Tối đó, có tiếng gõ cửa. Chú ếch đã tìm tới cung điện!', en:'That evening, there was a knock at the door. The frog had come to the palace!'},
   {bg:'palace', pic:[['👴',30,58,1.4],['👑',30,38,0.7],['👸',60,58,1.3],['🐸',82,70,1]], vi:'Nhà vua nói: Con đã hứa thì phải giữ lời. Công chúa mở cửa cho ếch vào.', en:'The king said: When you make a promise, you must keep it. The princess let the frog in.'},
   {bg:'palace', pic:[['👸',35,58,1.3],['🍽️',58,70,1],['🐸',64,62,0.9],['🌙',86,15,0.9]], vi:'Công chúa cho ếch ăn chung đĩa vàng. Tối đến, ếch ngủ trên chiếc gối nhỏ.', en:'The princess shared her golden plate with the frog. At night, the frog slept on a little pillow.'},

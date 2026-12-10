@@ -140,7 +140,7 @@ const startLife = (()=>{
     {k:'surprised', faces:['😲','😮','😯'], vi:'ngạc nhiên', en:'surprised',
       tip:['Ồ, thật là bất ngờ!','Wow, what a surprise!'],
       sits:[['🌈','Bỗng có cầu vồng trên trời.','A rainbow suddenly appears.'], ['🎩','Chú thỏ nhảy ra từ chiếc mũ.','A bunny pops out of a hat.']]},
-    {k:'tired', faces:['😫','😩','🥱'], vi:'mệt', en:'tired',
+    {k:'tired', faces:['😫','😩','😓'], vi:'mệt', en:'tired',
       tip:['Khi mệt, bé nghỉ ngơi một chút nhé.','When we are tired, we take a rest.'],
       sits:[['🏃','Bé chạy chơi rất lâu.','You run and play for a long time.'], ['⛰️','Bé leo lên một ngọn đồi cao.','You climb up a big hill.']]},
     {k:'shy', faces:['😳'], vi:'xấu hổ', en:'embarrassed',

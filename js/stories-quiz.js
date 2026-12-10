@@ -44,7 +44,7 @@ const STORY_QUIZ = {
   'banh-chung-banh-giay': [
     {vi:'Lang Liêu nhà nghèo chỉ có gì?', en:'What was the only thing poor Lang Lieu had?', a:['🍖','🌾','🍇'], ok:1},
     {vi:'Bánh chưng được gói trong gì?', en:'What was the square cake wrapped in?', a:['🍃','📦','🧺'], ok:0},
-    {vi:'Bánh chưng có hình gì?', en:'What shape is the square cake?', a:['🔺','⭐','🟦'], ok:2}
+    {vi:'Bánh chưng có hình gì?', en:'What shape is the square cake?', a:['🔺','⭐','⬜'], ok:2}
   ],
   'su-tich-ho-guom': [
     {vi:'Lê Thận kéo lưới lên thấy cái gì?', en:'What did Le Than find when he pulled up his net?', a:['🐟','🗡️','👑'], ok:1},
@@ -87,7 +87,7 @@ const STORY_QUIZ = {
     {vi:'Bạch Tuyết giúp các chú lùn làm gì?', en:'How did Snow White help the dwarfs?', a:['⚽','🎨','🧹'], ok:2}
   ],
   'nang-cong-chua-va-hat-dau': [
-    {vi:'Bà hoàng hậu đặt gì dưới giường?', en:'What did the old queen put under the bed?', a:['🍎','🟢','⭐'], ok:1},
+    {vi:'Bà hoàng hậu đặt gì dưới giường?', en:'What did the old queen put under the bed?', a:['🍎','🥜','⭐'], ok:1},
     {vi:'Cô gái đến vào đêm thế nào?', en:'What was the night like when the girl came?', a:['☀️','❄️','⛈️'], ok:2},
     {vi:'Công chúa ngủ trên cái gì?', en:'What did the princess sleep on?', a:['🛏️','💺','🛁'], ok:0}
   ],
@@ -98,7 +98,7 @@ const STORY_QUIZ = {
   ],
   'hoang-tu-ech': [
     {vi:'Con gì lấy bóng giúp công chúa?', en:'What got the ball back for the princess?', a:['🐸','🐟','🐢'], ok:0},
-    {vi:'Quả bóng của công chúa màu gì?', en:'What color was the princess\'s ball?', a:['🔴','🟡','🔵'], ok:1},
+    {vi:'Quả bóng của công chúa màu gì?', en:'What color was the princess\'s ball?', a:['❤️','💛','💙'], ok:1},
     {vi:'Chú ếch biến thành ai?', en:'Who did the frog turn into?', a:['🧙','👸','🤴'], ok:2}
   ],
   'nang-tien-ca': [

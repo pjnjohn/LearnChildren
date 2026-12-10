@@ -30,7 +30,7 @@ const LETTERS_EN = [
   ['A','ay','Apple','🍎','apple'],['B','bee','Ball','⚽','ball'],['C','see','Cat','🐱','cat'],
   ['D','dee','Dog','🐶','dog'],['E','ee','Egg','🥚','egg'],['F','ef','Fish','🐟','fish'],
   ['G','jee','Grapes','🍇','grapes'],['H','aitch','Hat','🎩','hat'],['I','eye','Ice cream','🍦','ice cream'],
-  ['J','jay','Juice','🧃','juice'],['K','kay','Key','🔑','key'],['L','el','Lion','🦁','lion'],
+  ['J','jay','Juice','🥤','juice'],['K','kay','Key','🔑','key'],['L','el','Lion','🦁','lion'],
   ['M','em','Moon','🌙','moon'],['N','en','Nose','👃','nose'],['O','oh','Orange','🍊','orange'],
   ['P','pee','Pig','🐷','pig'],['Q','cue','Queen','👸','queen'],['R','ar','Rabbit','🐰','rabbit'],
   ['S','ess','Sun','☀️','sun'],['T','tee','Tree','🌳','tree'],['U','you','Umbrella','☂️','umbrella'],
@@ -65,16 +65,16 @@ const FRUITS = [
 const VEGGIES = [
   ['🥕','củ cà rốt','','carrot',''],['🌽','bắp ngô','','corn',''],['🍅','quả cà chua','','tomato',''],
   ['🥒','quả dưa chuột','','cucumber',''],['🥦','súp lơ xanh','','broccoli',''],['🍆','quả cà tím','','eggplant',''],
-  ['🥔','củ khoai tây','','potato',''],['🧅','củ hành tây','','onion',''],['🌶️','quả ớt','','chili pepper',''],
+  ['🥔','củ khoai tây','','potato',''],['🌶️','quả ớt','','chili pepper',''],
   ['🍄','cây nấm','','mushroom',''],['🎃','quả bí ngô','','pumpkin',''],['🥬','rau cải','','lettuce',''],
-  ['🧄','củ tỏi','','garlic',''],['🥜','hạt lạc','','peanuts','']
+  ['🥜','hạt lạc','','peanuts','']
 ];
 const FOODS = [
   ['🍚','bát cơm','','rice',''],['🍜','bát phở','','noodle soup',''],['🍞','bánh mì','','bread',''],
   ['🥚','quả trứng','','egg',''],['🥛','cốc sữa','','milk',''],['🍰','bánh ngọt','','cake',''],
   ['🍦','cây kem','','ice cream',''],['🍪','bánh quy','','cookie',''],['🍬','cái kẹo','','candy',''],
   ['🍗','đùi gà','','chicken leg',''],['🍕','bánh pizza','','pizza',''],['🍔','bánh hamburger','','hamburger',''],
-  ['🧃','hộp nước quả','','juice box',''],['🍯','hũ mật ong','','honey',''],['🧀','phô mai','','cheese',''],
+  ['🍯','hũ mật ong','','honey',''],['🧀','phô mai','','cheese',''],
   ['🍿','bỏng ngô','','popcorn',''],['🥟','bánh bao','','dumpling',''],['🍙','cơm nắm','','rice ball',''],
   ['🎂','bánh sinh nhật','','birthday cake',''],['🍩','bánh vòng','','donut',''],['🥞','bánh kếp','','pancakes',''],
   ['🍫','sô cô la','','chocolate',''],['🥤','cốc nước','','drink',''],['🍳','trứng rán','','fried egg','']

@@ -1149,7 +1149,7 @@ test('content-life: Nên/không nên có đủ lễ phép (chào hỏi, ạ, xin
 });
 
 test('emoji-old-ipad: không file js nào dùng emoji Unicode 13+ (hiện ô trống trên iPad cũ)', async () => {
-  const NEW = /[\u{1FA70}-\u{1FAFF}\u{1F6D6}-\u{1F6DF}\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1FAD0}-\u{1FAD9}\u{1F6FB}\u{1F6FC}\u{1F7F0}]/gu;
+  const NEW = /[\u{1FA70}-\u{1FAFF}\u{1F6D6}-\u{1F6DF}\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1FAD0}-\u{1FAD9}\u{1F6FB}\u{1F6FC}\u{1F7F0}\u{1F7E0}-\u{1F7EB}\u{1F971}\u{1F97B}\u{1F9C3}-\u{1F9CA}\u{1F9A5}-\u{1F9AA}\u{1F9AE}\u{1F9AF}\u{1F9BA}-\u{1F9BF}\u{1F90D}-\u{1F90F}\u{1F93F}\u{1F9CD}-\u{1F9CF}\u{1F6D5}\u{1F6FA}]/gu;
   const hits = [];
   for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
@@ -1161,6 +1161,26 @@ test('emoji-old-ipad: không file js nào dùng emoji Unicode 13+ (hiện ô tr�
   eq(JSON.stringify(r.o), JSON.stringify(['🐱','🎯','🎩']), 'Sticker cũ được đổi tên, không mất');
   assert(r.all, 'Sticker đã có phải nằm trong danh sách');
   eq(await ev(`store.get('stickerPage').items.map(x=>x.e).join('')`), '🎯🐱', 'Sticker đã dán trên trang được đổi tên');
+});
+
+test('content-math-1: Toán lớp 1 đủ chủ đề chương trình (số đến 100, cộng trừ, lời văn, đo cm, lịch, hình, khối, vị trí, quy luật), câu nào cũng đọc to', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[], mute=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[1]) for(let i=0;i<200;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); if(!q.say) mute.push(plain(q.q)); }
+        const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+        if(/\\|/.test(q.q+q.a+o.join('')+(q.say||''))) bad.push(lang+' thiếu dịch: '+plain(q.q)); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,8), mute:[...new Set(mute)].slice(0,5)}; })()`);
+  for (const t of ['Cộng trong phạm vi 10', 'Trừ trong phạm vi 10', 'Cộng không nhớ trong phạm vi 100', 'Trừ không nhớ trong phạm vi 100', 'Tính nhẩm số tròn chục',
+    'Chục và đơn vị', 'Đọc, viết số', 'Số liền trước, liền sau', 'So sánh số', 'Bài toán có lời văn', 'Đo độ dài', 'Ngày trong tuần, xem lịch', 'Đếm hình',
+    'Khối lập phương, khối hộp chữ nhật', 'Vị trí, định hướng', 'Quy luật sắp xếp'])
+    assert((r.out[t] || 0) >= 6, `Toán 1 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.mute.length, 0, 'Câu lớp 1 không được đọc to: ' + r.mute.join(' | '));
+  const nv = await ev(`[0,5,10,11,15,21,24,25,40,54,99,100].map(numVi).join('|')`);
+  eq(nv, 'không|năm|mười|mười một|mười lăm|hai mươi mốt|hai mươi tư|hai mươi lăm|bốn mươi|năm mươi tư|chín mươi chín|một trăm', 'Đọc số');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {

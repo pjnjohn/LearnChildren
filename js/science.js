@@ -25,8 +25,8 @@ const SCI = {
     oneOf('Động vật|Animals','Con vật nào ăn cỏ?|Which animal eats grass?', HERB, CARN),
     bank('Cơ thể em|My body', [['Bộ phận nào giúp em nhìn?|Which part helps you see?','Mắt|Eyes',['Tai|Ears','Mũi|Nose','Lưỡi|Tongue']],
       ['Bộ phận nào giúp em nghe?|Which part helps you hear?','Tai|Ears',['Mắt|Eyes','Tay|Hands','Chân|Legs']],['Bộ phận nào giúp em đi lại?|Which part helps you walk?','Chân|Legs',['Tai|Ears','Mắt|Eyes','Mũi|Nose']]]),
-    bank('An toàn giao thông|Road safety', [['Đèn giao thông màu nào nghĩa là phải dừng lại?|Which traffic light means stop?','🔴',['🟢','🟡','🔵']],
-      ['Đèn màu nào thì được đi?|Which traffic light means go?','🟢',['🔴','🟡','🟣']]])],
+    bank('An toàn giao thông|Road safety', [['Đèn giao thông màu nào nghĩa là phải dừng lại?|Which traffic light means stop?','🔴',['💚','💛','🔵']],
+      ['Đèn màu nào thì được đi?|Which traffic light means go?','💚',['🔴','💛','💜']]])],
   2: [oneOf('Động vật|Animals','Con vật nào đẻ trứng?|Which animal lays eggs?', EGG, LIVE), oneOf('Động vật|Animals','Con vật nào đẻ con?|Which animal gives birth to live young?', LIVE, EGG),
     bank('Thực vật|Plants', [['Bộ phận nào của cây hút nước từ đất?|Which part of a plant takes in water from the soil?','Rễ|Roots',['Lá|Leaves','Hoa|Flowers','Quả|Fruits']],
       ['Bộ phận nào của cây thường có màu xanh và giúp cây tạo thức ăn?|Which part of a plant is usually green and makes food?','Lá|Leaves',['Rễ|Roots','Thân|Stem','Hoa|Flowers']],
@@ -46,7 +46,7 @@ const SCI = {
 };
 /* ---- Khoa học 4–5 ---- */
 const FOODG = classify('Nhóm chất dinh dưỡng|Food groups', w=>`<span class="emo">${w}</span><br>${T('Thuộc nhóm chất nào?|Which food group?')}`, [
-  ['Chất bột đường|Carbohydrates',['🍚','🍞','🥔','🍝','🌽']],['Chất đạm|Protein',['🥩','🐟','🥚','🍗','🦐']],['Chất béo|Fats',['🧈','🥜','🥑']],['Vitamin và chất khoáng|Vitamins & minerals',['🥦','🍊','🥕','🍎','🥬']]]);
+  ['Chất bột đường|Carbohydrates',['🍚','🍞','🥔','🍝','🌽']],['Chất đạm|Protein',['🥩','🐟','🥚','🍗','🦐']],['Chất béo|Fats',['🥓','🥜','🥑']],['Vitamin và chất khoáng|Vitamins & minerals',['🥦','🍊','🥕','🍎','🥬']]]);
 const WATER = bank('Nước|Water', [['Nước ở thể rắn gọi là gì?|What is solid water called?','Nước đá|Ice',['Hơi nước|Steam','Sương mù|Fog','Mây|Cloud']],
   ['Nước sôi ở bao nhiêu độ C (ở mực nước biển)?|At what °C does water boil (at sea level)?','100 °C',['0 °C','50 °C','37 °C']],
   ['Nước đông đặc thành đá ở bao nhiêu độ C?|At what °C does water freeze?','0 °C',['100 °C','10 °C','−20 °C']],
@@ -666,10 +666,10 @@ const SCI_TASKS = {
       ['🌅 Sáng|🌅 Morning', '☀️ Trưa|☀️ Noon', '🌇 Chiều|🌇 Afternoon', '🌙 Tối|🌙 Night'])
   ],
   4: [
-    () => { const gs=shuffle([['Chất bột đường|Carbohydrates',['🍚','🍞','🥔','🍝','🌽']],['Chất đạm|Protein',['🥩','🐟','🥚','🍗','🦐']],['Chất béo|Fats',['🧈','🥜','🥑']],['Vitamin, khoáng chất|Vitamins & minerals',['🥦','🍊','🥕','🍎','🥬']]]).slice(0,3);
+    () => { const gs=shuffle([['Chất bột đường|Carbohydrates',['🍚','🍞','🥔','🍝','🌽']],['Chất đạm|Protein',['🥩','🐟','🥚','🍗','🦐']],['Chất béo|Fats',['🥓','🥜','🥑']],['Vitamin, khoáng chất|Vitamins & minerals',['🥦','🍊','🥕','🍎','🥬']]]).slice(0,3);
       return sGroup('Nhóm chất dinh dưỡng|Food groups', 'Bé kéo mỗi thức ăn vào đúng nhóm chất nhé!|Drag each food into its food group!', gs, 2); },
     () => sOrder('Chuyển thể của nước|States of water', 'Bé chạm theo thứ tự khi đun nóng: nước đá, nước, hơi nước.|Tap in order as it heats up: ice, water, steam.',
-      ['🧊 Nước đá|🧊 Ice', '💧 Nước|💧 Water', '♨️ Hơi nước|♨️ Steam'])
+      ['❄️ Nước đá|❄️ Ice', '💧 Nước|💧 Water', '♨️ Hơi nước|♨️ Steam'])
   ],
   5: [
     () => sGroup('Vật dẫn điện|Conductors', 'Bé kéo vật liệu dẫn điện và không dẫn điện vào đúng giỏ nhé!|Sort the materials: conductor or not?',
