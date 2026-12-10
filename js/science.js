@@ -13,9 +13,10 @@ const SCI_MN = [
   bank('Giác quan|Our senses', [['Bé nhìn bằng gì?|What do we see with?','👁️',['👂','👃','👅']],['Bé nghe bằng gì?|What do we hear with?','👂',['👁️','👃','✋']],
     ['Bé ngửi bằng gì?|What do we smell with?','👃',['👂','👁️','✋']],['Bé nếm bằng gì?|What do we taste with?','👅',['👂','👃','✋']]]),
   bank('Thời tiết|Weather', [['Trời mưa, bé cần mang gì?|It is raining. What do you need?','☂️',['🕶️','👡','🎈']],['Trời lạnh, bé mặc gì?|It is cold. What do you wear?','🧥',['🎽','👙','👡']],
-    ['Ban đêm trên trời có gì?|What is in the sky at night?','🌙',['☀️','🌈','🌻']],['Trời nắng to, bé đội gì?|It is very sunny. What do you wear?','🧢',['🧤','🧣','☂️']]]),
+    ['Ban đêm trên trời có gì?|What is in the sky at night?','🌙',['☀️','🌈','🌻']],['Trời nắng to, bé đội gì?|It is very sunny. What do you wear?','🧢',['🧤','🧣','🎿']]]),
   bank('Thói quen tốt|Good habits', [['Trước khi ăn, bé cần làm gì?|What do you do before eating?','🧼',['📺','🎮','🛏️']],['Bé đánh răng mỗi ngày để giữ gìn gì?|We brush every day to keep what healthy?','🦷',['👂','✋','🦶']],
-    ['Cây cần gì để lớn?|What do plants need to grow?','💧',['🍬','🧸','📱']]])
+  ]),
+  bank('Cây xanh|Plants', [['Cây cần gì để lớn?|What do plants need to grow?','💧',['🍬','🧸','📱']]])
 ];
 const SCI = {
   mn: SCI_MN,
@@ -68,11 +69,11 @@ const SCI_MN_X = [
     ['Con gì kêu meo meo?|Which animal says meow?','🐱',['🐶','🐷','🐔']],
     ['Con gì kêu gâu gâu?|Which animal says woof woof?','🐶',['🐱','🐄','🦆']],
     ['Con gì gáy ò ó o vào buổi sáng?|Which animal crows cock-a-doodle-doo in the morning?','🐓',['🐷','🐶','🐟']],
-    ['Con gì kêu ụt ịt?|Which animal says oink oink?','🐷',['🐱','🐔','🐴']],
+    ['Con gì kêu ủn ỉn?|Which animal says oink oink?','🐷',['🐱','🐔','🐴']],
     ['Con gì kêu quạc quạc?|Which animal says quack quack?','🦆',['🐶','🐄','🐱']],
     ['Con gì kêu be be?|Which animal says baa?','🐑',['🐷','🐶','🦆']],
     ['Con gì kêu ộp ộp?|Which animal says ribbit?','🐸',['🐱','🐄','🐦']],
-    ['Con gì kêu ò ò, cho bé sữa?|Which animal says moo and gives us milk?','🐄',['🐷','🐶','🐔']],
+    ['Con gì kêu ụm bò, cho bé sữa?|Which animal says moo and gives us milk?','🐄',['🐷','🐶','🐔']],
     ['Con gì gầm rất to, là chúa sơn lâm?|Which animal roars loudly and is king of the jungle?','🦁',['🐰','🐑','🐔']],
     ['Con gì kêu vo ve và làm ra mật ong?|Which animal buzzes and makes honey?','🐝',['🦋','🐞','🐜']]]),
   bank('Con vật đáng yêu|Amazing animals', [

@@ -1139,6 +1139,30 @@ test('isEmo: chỉ hình mới là emoji; "👵 Bà" là chữ (nút cùng cỡ,
   eq(JSON.stringify(r), JSON.stringify([true, true, true, false, false, false]), 'isEmo');
 });
 
+test('content-life: Nên/không nên có đủ lễ phép (chào hỏi, ạ, xin lỗi, xin phép, mời cơm, hai tay) và chia sẻ (chia bánh, xếp hàng, nhường em, an ủi bạn)', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/lifeskills.js'), 'utf8');
+  const dos = src.slice(src.indexOf('const DOS = ['), src.indexOf('];', src.indexOf('const DOS = [')));
+  const rows = [...dos.matchAll(/\[\s*'[^']+',\s*[01],/g)].length;
+  assert(rows >= 40, `Nên/không nên chỉ có ${rows} việc (cần ≥ 40)`);
+  for (const k of ['Khoanh tay chào', 'Chào cô giáo', '"ạ"', 'xin lỗi', 'Xin phép', 'Mời ông bà', 'hai tay', 'Chia bánh', 'Xếp hàng', 'Nhường đồ chơi', 'an ủi'])
+    assert(dos.includes(k), 'Thiếu việc: ' + k);
+});
+
+test('emoji-old-ipad: không file js nào dùng emoji Unicode 13+ (hiện ô trống trên iPad cũ)', async () => {
+  const NEW = /[\u{1FA70}-\u{1FAFF}\u{1F6D6}-\u{1F6DF}\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1FAD0}-\u{1FAD9}\u{1F6FB}\u{1F6FC}\u{1F7F0}]/gu;
+  const hits = [];
+  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
+    src.split('\n').forEach((l, i) => { const m = l.match(NEW); if (m) hits.push(`${f}:${i + 1} ${[...new Set(m)].join('')}`); });
+  }
+  eq(hits.join(' | '), '', 'Emoji mới');  // sticker bé đã có với emoji cũ được đổi sang emoji mới, không mất
+  await viewport('ipad'); await boot({ setup: `store.set('stkOwned',['🐱','🪁','🪄']); store.set('stickerPage',{bg:0,items:[{e:'🪁',x:10,y:10},{e:'🐱',x:20,y:20}]})` });
+  const r = await ev(`(()=>{ const o=Stk.owned(); return {o, all:o.every(x=>REWARD_STK.includes(x))}; })()`);
+  eq(JSON.stringify(r.o), JSON.stringify(['🐱','🎯','🎩']), 'Sticker cũ được đổi tên, không mất');
+  assert(r.all, 'Sticker đã có phải nằm trong danh sách');
+  eq(await ev(`store.get('stickerPage').items.map(x=>x.e).join('')`), '🎯🐱', 'Sticker đã dán trên trang được đổi tên');
+});
+
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out={}, bad=[]; LANG='vi';

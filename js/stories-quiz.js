@@ -89,7 +89,7 @@ const STORY_QUIZ = {
   'nang-cong-chua-va-hat-dau': [
     {vi:'Bà hoàng hậu đặt gì dưới giường?', en:'What did the old queen put under the bed?', a:['🍎','🟢','⭐'], ok:1},
     {vi:'Cô gái đến vào đêm thế nào?', en:'What was the night like when the girl came?', a:['☀️','❄️','⛈️'], ok:2},
-    {vi:'Công chúa ngủ trên cái gì?', en:'What did the princess sleep on?', a:['🛏️','🪑','🛁'], ok:0}
+    {vi:'Công chúa ngủ trên cái gì?', en:'What did the princess sleep on?', a:['🛏️','💺','🛁'], ok:0}
   ],
   'co-be-ti-hon': [
     {vi:'Tí Hon ra đời từ đâu?', en:'Where did Thumbelina come from?', a:['🌷','🥚','🍎'], ok:0},
@@ -143,7 +143,7 @@ const STORY_QUIZ = {
   ],
   'co-be-toc-vang': [
     {vi:'Cô bé vào nhà của ai?', en:'Whose house did the girl go into?', a:['🐻','🐷','🐰'], ok:0},
-    {vi:'Cô bé làm gãy cái gì?', en:'What did the girl break?', a:['🛏️','🪑','🥣'], ok:1},
+    {vi:'Cô bé làm gãy cái gì?', en:'What did the girl break?', a:['🛏️','💺','🥣'], ok:1},
     {vi:'Gấu mẹ nấu món gì?', en:'What did Mama Bear cook?', a:['🍕','🍰','🥣'], ok:2}
   ],
   'co-ga-mai-do': [

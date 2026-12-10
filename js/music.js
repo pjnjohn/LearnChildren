@@ -72,7 +72,7 @@ function pianoView(area){
 /* ---- trống tổng hợp ---- */
 const DRUMS = [
   {ic:'🥁', vi:'Trống to', en:'Big drum', c:'#ef5350', play(){ slide(160,45,0.35,'sine',0,0.9,true); }},
-  {ic:'🪘', vi:'Trống nhỏ', en:'Snare', c:'#ffa726', play(){ noise(0.18,'highpass',1500,0.5,0,true); tone(190,0.1,'triangle',0,0.3,true); }},
+  {ic:'🛎️', vi:'Trống nhỏ', en:'Snare', c:'#ffa726', play(){ noise(0.18,'highpass',1500,0.5,0,true); tone(190,0.1,'triangle',0,0.3,true); }},
   {ic:'👏', vi:'Vỗ tay', en:'Clap', c:'#ffca28', play(){ [0,0.012,0.024].forEach(w=>noise(0.1,'bandpass',1200,0.6,w,true,1.5)); }},
   {ic:'🔔', vi:'Chuông', en:'Bell', c:'#66bb6a', play(){ tone(1046,1.2,'sine',0,0.25,true); tone(2637,0.8,'sine',0,0.08,true); }},
   {ic:'✨', vi:'Chũm choẹ', en:'Cymbal', c:'#42a5f5', play(){ noise(0.9,'highpass',6000,0.35,0,true); }},

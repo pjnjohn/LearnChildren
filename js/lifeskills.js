@@ -21,7 +21,7 @@ const startLife = (()=>{
     {k:'morning', e:'☀️', vi:'Buổi sáng thức dậy', en:'Waking up', steps:[
       ['⏰','Đồng hồ reo, bé thức dậy.','The alarm rings. Wake up!'],
       ['🛏️','Gấp chăn gọn gàng.','Fold your blanket.'],
-      ['🚿','Đánh răng, rửa mặt.','Brush your teeth and wash your face.'],
+      ['🦷','Đánh răng, rửa mặt.','Brush your teeth and wash your face.'],
       ['🥣','Ăn sáng thật ngon.','Eat a yummy breakfast.']]},
     {k:'bed', e:'🌙', vi:'Đi ngủ', en:'Bedtime', steps:[
       ['👕','Thay đồ ngủ.','Put on your pajamas.'],
@@ -203,6 +203,24 @@ const startLife = (()=>{
     ['🐱',0,'Kéo đuôi con mèo.','Pull the cat\'s tail.','Mèo sẽ đau đấy. Bé vuốt ve nhẹ nhàng nhé.','That hurts the cat. Pet it gently.'],
     ['🙋',1,'Giơ tay khi muốn phát biểu.','Raise your hand when you want to talk in class.','Như vậy mọi người cùng nghe được.','Then everyone can hear you.'],
     ['🗣️',0,'La hét trong thư viện.','Shout in the library.','Thư viện cần yên lặng để mọi người đọc sách.','The library is a quiet place for reading.'],
+    // lễ phép
+    ['🙇',1,'Khoanh tay chào ông bà, bố mẹ khi đi học về.','Greet Grandma, Grandpa, Mum and Dad when you come home.','Chào hỏi là bé ngoan, lễ phép.','Greeting people shows good manners.'],
+    ['👋',1,'Chào cô giáo khi đến lớp và khi ra về.','Say hello and goodbye to your teacher.','Cô sẽ rất vui đấy.','Your teacher will be very happy.'],
+    ['🗨️',1,'Nói "ạ" khi trả lời người lớn.','Answer grown-ups politely.','Nói "ạ" là lễ phép với người lớn.','Being polite shows respect.'],
+    ['😔',1,'Nói xin lỗi khi lỡ làm bạn đau.','Say sorry when you hurt a friend by accident.','Xin lỗi giúp bạn bớt buồn.','Saying sorry helps your friend feel better.'],
+    ['🙋',1,'Xin phép bố mẹ trước khi sang nhà bạn chơi.','Ask Mum or Dad before going to a friend\'s house.','Bố mẹ biết bé ở đâu thì yên tâm.','Then Mum and Dad know where you are.'],
+    ['🤫',0,'Ngắt lời khi người lớn đang nói.','Interrupt grown-ups while they are talking.','Bé chờ người lớn nói xong rồi hãy nói nhé.','Wait until they finish talking.'],
+    ['😝',0,'Lè lưỡi trêu bạn.','Stick your tongue out to tease a friend.','Trêu bạn làm bạn buồn đấy.','Teasing makes your friend sad.'],
+    ['🍚',1,'Mời ông bà, bố mẹ ăn cơm trước.','Invite Grandma, Grandpa, Mum and Dad to eat first.','Mời cơm là biết kính trên nhường dưới.','It shows respect for your elders.'],
+    ['🙌',1,'Đưa và nhận đồ bằng hai tay với người lớn.','Give and take things with both hands with grown-ups.','Dùng hai tay là lễ phép.','Using both hands is polite.'],
+    // chia sẻ, giúp đỡ
+    ['🍪',1,'Chia bánh cho bạn cùng ăn.','Share your snack with a friend.','Chia sẻ thì ai cũng vui.','Sharing makes everyone happy.'],
+    ['🚶',1,'Xếp hàng chờ đến lượt.','Wait in line for your turn.','Ai cũng được chơi, không ai bị chen.','Everyone gets a turn.'],
+    ['🏃',0,'Chen lên trước bạn khi xếp hàng.','Push in front of others in a line.','Bé chờ đến lượt mình nhé.','Wait for your turn.'],
+    ['👶',1,'Nhường đồ chơi cho em nhỏ.','Let your little brother or sister play with a toy.','Anh chị nhường em là anh chị ngoan.','Kind big brothers and sisters share.'],
+    ['🤗',1,'Hỏi han, an ủi khi bạn buồn.','Comfort a friend who is sad.','Bạn sẽ thấy vui hơn nhờ bé đấy.','Your friend will feel better.'],
+    ['🙅',0,'Không cho bạn chơi cùng.','Leave a friend out of the game.','Chơi cùng nhau vui hơn nhiều.','Playing together is more fun.'],
+    ['😂',0,'Cười khi bạn bị ngã.','Laugh when a friend falls down.','Bé đỡ bạn dậy và hỏi bạn có đau không nhé.','Help them up and ask if they are OK.'],
     // an toàn
     ['🚗',0,'Chạy ra đường một mình.','Run into the street alone.','Ngoài đường có nhiều xe. Bé luôn đi cùng người lớn nhé.','There are cars there. Always go with a grown-up.'],
     ['🔌',0,'Chọc tay vào ổ điện.','Poke your finger in a power outlet.','Điện có thể làm bé đau. Bé tránh xa nhé.','Electricity can hurt you. Stay away.'],

@@ -7,6 +7,10 @@
    ========================================================= */
 const STICKER_COST = 4;                       // giá sticker đầu tiên
 const stickerCost = i => STICKER_COST + Math.floor(i/10)*2;   // giá sticker thứ i (đếm từ 0)
+/* emoji Unicode 12+ hiện ô trống trên iPad cũ → đổi sang emoji khác; sticker bé đã có / đã dán được đổi theo */
+const STK_RENAME = {'\u{1FA81}':'🎯', '\u{1FA84}':'🎩'};   // cái diều, đũa phép
+{ const pg=store.get('stickerPage', null);
+  if(pg && Array.isArray(pg.items) && pg.items.some(it=>STK_RENAME[it.e])){ pg.items.forEach(it=>{ if(STK_RENAME[it.e]) it.e=STK_RENAME[it.e]; }); store.set('stickerPage', pg); } }
 const REWARD_STK = [
   '🐱','🐶','🐰','🐻','🐼','🦄','🦋','🐞','🐠','🐬','🦁','🐯','🐸','🐵','🐧','🦉','🐢','🦕','🐙','🦀',
   '🌸','🌻','🌈','⭐','🌙','☀️','⛅','❄️','🍀','🍄','🌷','🌺',
@@ -15,7 +19,7 @@ const REWARD_STK = [
   '🦒','🦓','🐘','🦛','🐨','🦘','🦩','🦜','🐳','🦈','🐝','🐌','🦔','🐿️','🦚','🐲',
   '🌵','🌴','🍁','🌼','🌊','🔥','🌟','☄️',
   '🍇','🍍','🥝','🍑','🥕','🌽','🍕','🧃',
-  '🚲','🛴','🚒','🚜','🛸','🪁','🎺','🥁','🪄','🔮','🏆','🎪'
+  '🚲','🛴','🚒','🚜','🛸','🎯','🎺','🥁','🎩','🔮','🏆','🎪'
 ];
 const STICKER_BG = ['linear-gradient(#bfe6ff,#e8f7ff 60%,#a5dc86 60%)','linear-gradient(#1f2a5a,#4a4fa0)','linear-gradient(#ffe0ef,#fff5fa)','linear-gradient(#8fd3ff,#4fb3e8 55%,#f3d9a0 55%)'];
 /* số sao cần để có đủ n sticker */
@@ -30,13 +34,14 @@ const STK_SETS = [
   {id:'sweets',   ic:'🧁', vi:'Tiệm bánh',         en:'Sweet shop',bg:'linear-gradient(#ffe0f0,#fff3f9 65%,#f7b8d2 65%)', items:['🍭','🍦','🧁','🍩','🍪','🎂','🧃','🍕']},
   {id:'fruit',    ic:'🍓', vi:'Trái cây',          en:'Fruits',    bg:'linear-gradient(#fff6c2,#fffbe3 60%,#c9e58a 60%)', items:['🍓','🍉','🍌','🍒','🍇','🍍','🥝','🍑','🥕','🌽']},
   {id:'vehicles', ic:'🚀', vi:'Xe cộ',             en:'Vehicles',  bg:'linear-gradient(#cfe8ff,#eef6ff 60%,#9aa3ad 60%)', items:['🚗','🚀','✈️','🚂','⛵','🚁','🚲','🛴','🚒','🚜','🛸']},
-  {id:'party',    ic:'🎈', vi:'Lễ hội',            en:'Party',     bg:'linear-gradient(#fff1c9,#ffe0ef 60%,#d7c4ff)',     items:['🎈','🎁','🧸','🎠','⚽','🎨','🎵','🪁','🎺','🥁','🎪']},
-  {id:'castle',   ic:'👑', vi:'Lâu đài',           en:'Castle',    bg:'linear-gradient(#e9d7ff,#fbf4ff 62%,#c9b0f0 62%)', items:['👑','💎','🏰','🎀','💖','🪄','🔮','🏆']}
+  {id:'party',    ic:'🎈', vi:'Lễ hội',            en:'Party',     bg:'linear-gradient(#fff1c9,#ffe0ef 60%,#d7c4ff)',     items:['🎈','🎁','🧸','🎠','⚽','🎨','🎵','🎯','🎺','🥁','🎪']},
+  {id:'castle',   ic:'👑', vi:'Lâu đài',           en:'Castle',    bg:'linear-gradient(#e9d7ff,#fbf4ff 62%,#c9b0f0 62%)', items:['👑','💎','🏰','🎀','💖','🎩','🔮','🏆']}
 ];
 const Stk = {
   /* sticker bé đã có; lần đầu chuyển từ cách đếm cũ (stickerSeen = n sticker đầu danh sách) */
   owned(){
     let o=store.get('stkOwned', null);
+    if(Array.isArray(o) && o.some(x=>STK_RENAME[x])){ o=o.map(x=>STK_RENAME[x]||x); store.set('stkOwned', o); }
     if(!Array.isArray(o)){ o=REWARD_STK.slice(0, Math.min(REWARD_STK.length, +store.get('stickerSeen',0)||0)); store.set('stkOwned', o); }
     return o.filter(x=>REWARD_STK.includes(x));
   },

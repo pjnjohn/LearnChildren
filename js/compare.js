@@ -27,7 +27,7 @@ function startCompare(stage){
       return h;
     },
     renderPrompt: (box,t) => {
-      const ic={big:'🐘',small:'🐭',more:'🧺',less:'🪶'}[t.type];
+      const ic={big:'🐘',small:'🐭',more:'🧺',less:'🍃'}[t.type];
       box.append(el('div','hint',ic), el('div','ask',{big:tr('Cái nào TO hơn?','Which is BIGGER?'),small:tr('Cái nào NHỎ hơn?','Which is SMALLER?'),
         more:tr('Bên nào NHIỀU hơn?','Which has MORE?'),less:tr('Bên nào ÍT hơn?','Which has FEWER?')}[t.type]));
     },

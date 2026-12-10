@@ -38,9 +38,9 @@
     /* 🤸 vận động & nhảy múa */
     {cat:'move', ic:'🥁', vi:'Chàng Yankee Doodle', en:'Yankee Doodle', key:'C', meter:4, bpm:120, inst:'marimba', drums:true,
      n:'C C D E C E D G3 C C D E C:2 B3:2 C C D E F E D C B3 G3 A3 B3 C:2 C:2 A:1.5 B:.5 A G A B C5:2 G:1.5 A:.5 G F E:2 G:2 A:1.5 B:.5 A G A B C5 A G C5 B D5 C5:2 C5:2'},
-    {cat:'move', ic:'🪕', vi:'Ôi Susanna', en:'Oh! Susanna', key:'C', meter:4, pickup:1, bpm:120, inst:'piano', drums:true,
+    {cat:'move', ic:'🎸', vi:'Ôi Susanna', en:'Oh! Susanna', key:'C', meter:4, pickup:1, bpm:120, inst:'piano', drums:true,
      n:'C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D C D:3 C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D D C:4 F:1.5 F:.5 A:1.5 A:.5 A G G E C D:2 C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D D C:4'},
-    {cat:'move', ic:'🪆', vi:'Vũ điệu Nga', en:'Korobeiniki (Russian dance)', key:'Dm', meter:4, bpm:132, inst:'marimba', drums:true,
+    {cat:'move', ic:'💃', vi:'Vũ điệu Nga', en:'Korobeiniki (Russian dance)', key:'Dm', meter:4, bpm:132, inst:'marimba', drums:true,
      n:'A E:.5 F:.5 G F:.5 E:.5 D D:.5 F:.5 A G:.5 F:.5 E:1.5 F:.5 G A F D D:2 r:.5 G Bb:.5 D5 C5:.5 Bb:.5 A:1.5 F:.5 A G:.5 F:.5 E E:.5 F:.5 G A F D D:2'},
     {cat:'move', ic:'🏇', vi:'Cuộc đua ngựa', en:'Camptown Races', key:'C', meter:4, bpm:120, inst:'piano', drums:true,
      n:'G:.5 G:.5 E:.5 G:.5 A:.5 G:.5 E E:.5 D:1.5 E:.5 D:1.5 G:.5 G:.5 E:.5 G:.5 A:.5 G:.5 E D E:.5 D:.5 C:2'},

@@ -40,7 +40,7 @@ function traceView(area, kind){
     reach=halfW*0.8+lineW*0.5;
     // gợi ý bên cạnh
     if(it.L){ ex.className='tex '+animOf(it.L[3]); ex.innerHTML=pic(it.L[3]); exw.textContent=it.L[2]; }
-    else { ex.className='tex'; ex.innerHTML=it.n ? '🍎'.repeat(it.n) : '🫙'; ex.style.fontSize=it.n>5?'min(4.5vh,28px)':''; exw.textContent=num(it.n); }
+    else { ex.className='tex'; ex.innerHTML=it.n ? '🍎'.repeat(it.n) : '🧺'; ex.style.fontSize=it.n>5?'min(4.5vh,28px)':''; exw.textContent=num(it.n); }
     animateOnce(box,'pulse1');
     say(tr(`Bé tô ${talkOf(it)} nhé!`, `Trace ${talkOf(it)}!`));
   }

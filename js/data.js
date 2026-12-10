@@ -15,7 +15,7 @@ const num = n => NUM[LANG][n];
 
 /* chữ cái: [chữ, cách đọc, từ ví dụ, hình, câu đọc] */
 const LETTERS_VI = [
-  ['A','a','Áo','👕','cái áo'],['Ă','á','Ăn','🍚','ăn cơm'],['Â','ớ','Ấm','🫖','cái ấm'],
+  ['A','a','Áo','👕','cái áo'],['Ă','á','Ăn','🍚','ăn cơm'],['Â','ớ','Âm nhạc','🎵','âm nhạc'],
   ['B','bờ','Bò','🐄','con bò'],['C','cờ','Cá','🐟','con cá'],['D','dờ','Dê','🐐','con dê'],
   ['Đ','đờ','Đèn','💡','cái đèn'],['E','e','Em bé','👶','em bé'],['Ê','ê','Ếch','🐸','con ếch'],
   ['G','gờ','Gà','🐔','con gà'],['H','hờ','Hoa','🌸','bông hoa'],['I','i','Ỉn','🐷','chú ỉn'],
@@ -30,12 +30,12 @@ const LETTERS_EN = [
   ['A','ay','Apple','🍎','apple'],['B','bee','Ball','⚽','ball'],['C','see','Cat','🐱','cat'],
   ['D','dee','Dog','🐶','dog'],['E','ee','Egg','🥚','egg'],['F','ef','Fish','🐟','fish'],
   ['G','jee','Grapes','🍇','grapes'],['H','aitch','Hat','🎩','hat'],['I','eye','Ice cream','🍦','ice cream'],
-  ['J','jay','Juice','🧃','juice'],['K','kay','Kite','🪁','kite'],['L','el','Lion','🦁','lion'],
+  ['J','jay','Juice','🧃','juice'],['K','kay','Key','🔑','key'],['L','el','Lion','🦁','lion'],
   ['M','em','Moon','🌙','moon'],['N','en','Nose','👃','nose'],['O','oh','Orange','🍊','orange'],
   ['P','pee','Pig','🐷','pig'],['Q','cue','Queen','👸','queen'],['R','ar','Rabbit','🐰','rabbit'],
   ['S','ess','Sun','☀️','sun'],['T','tee','Tree','🌳','tree'],['U','you','Umbrella','☂️','umbrella'],
   ['V','vee','Violin','🎻','violin'],['W','double you','Whale','🐳','whale'],['X','ex','Fox','🦊','fox'],
-  ['Y','why','Yo-yo','🪀','yo-yo'],['Z','zee','Zebra','🦓','zebra']
+  ['Y','why','Yarn','🧶','yarn'],['Z','zee','Zebra','🦓','zebra']
 ];
 const LETTERS = () => LANG==='en' ? LETTERS_EN : LETTERS_VI;
 
@@ -67,7 +67,7 @@ const VEGGIES = [
   ['🥒','quả dưa chuột','','cucumber',''],['🥦','súp lơ xanh','','broccoli',''],['🍆','quả cà tím','','eggplant',''],
   ['🥔','củ khoai tây','','potato',''],['🧅','củ hành tây','','onion',''],['🌶️','quả ớt','','chili pepper',''],
   ['🍄','cây nấm','','mushroom',''],['🎃','quả bí ngô','','pumpkin',''],['🥬','rau cải','','lettuce',''],
-  ['🧄','củ tỏi','','garlic',''],['🫑','ớt chuông','','bell pepper',''],['🥜','hạt lạc','','peanuts','']
+  ['🧄','củ tỏi','','garlic',''],['🥜','hạt lạc','','peanuts','']
 ];
 const FOODS = [
   ['🍚','bát cơm','','rice',''],['🍜','bát phở','','noodle soup',''],['🍞','bánh mì','','bread',''],
@@ -80,7 +80,7 @@ const FOODS = [
   ['🍫','sô cô la','','chocolate',''],['🥤','cốc nước','','drink',''],['🍳','trứng rán','','fried egg','']
 ];
 const THINGS2 = [
-  ['🛏️','cái giường','','bed',''],['🪑','cái ghế','','chair',''],['🚪','cái cửa','','door',''],
+  ['🛏️','cái giường','','bed',''],['💺','cái ghế','','seat',''],['🚪','cái cửa','','door',''],
   ['📚','quyển sách','','books',''],['✏️','cái bút chì','','pencil',''],['✂️','cái kéo','','scissors',''],
   ['⏰','đồng hồ','tích tắc','clock','tick tock'],['🧸','gấu bông','','teddy bear',''],['⚽','quả bóng','','ball',''],
   ['🎈','bóng bay','','balloon',''],['☂️','cái ô','','umbrella',''],['👟','đôi giày','','shoes',''],
@@ -88,7 +88,7 @@ const THINGS2 = [
   ['🥄','cái thìa','','spoon',''],['🥣','cái bát','','bowl',''],['📱','điện thoại','reng reng','phone','ring ring'],
   ['📺','ti vi','','TV',''],['💡','bóng đèn','','light bulb',''],['🔑','chìa khoá','','key',''],
   ['🧦','đôi tất','','socks',''],['👓','cái kính','','glasses',''],['🛁','bồn tắm','','bathtub',''],
-  ['🎒','cặp sách','','backpack',''],['🖍️','bút sáp màu','','crayon',''],['🪀','con quay','','yo-yo',''],
+  ['🎒','cặp sách','','backpack',''],['🖍️','bút sáp màu','','crayon',''],
   ['🥁','cái trống','tùng tùng','drum','boom boom']
 ];
 const VEHICLES = [
@@ -131,7 +131,7 @@ const SHAPES = [
   ['circle','hình tròn','circle','⚽','quả bóng','a ball'],['square','hình vuông','square','🎁','hộp quà','a gift box'],
   ['triangle','hình tam giác','triangle','🍕','miếng bánh pizza','a slice of pizza'],['rect','hình chữ nhật','rectangle','🚪','cái cửa','a door'],
   ['star','ngôi sao','star','⭐','ngôi sao trên trời','a star in the sky'],['heart','trái tim','heart','💖','trái tim','a heart'],
-  ['diamond','hình thoi','diamond','🪁','cái diều','a kite'],['oval','hình bầu dục','oval','🥚','quả trứng','an egg']
+  ['diamond','hình thoi','diamond','💎','viên kim cương','a diamond'],['oval','hình bầu dục','oval','🥚','quả trứng','an egg']
 ];
 const shapeName = s => LANG==='en' ? s[2] : s[1];
 function starPoints(cx, cy, R, r){

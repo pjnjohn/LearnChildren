@@ -53,7 +53,7 @@ const SONG_LIB = [
    n:'C:1 D:.5 F:.5 E:.5 D:.5 G:.5 G:.5 G:.5 A:.5 E:.5 F:.5 D:.5 D:.5 D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5 C:3'},
   {cat:'fun', ic:'🐎', vi:'Phi ngựa (William Tell)', en:'William Tell Gallop', key:'C', meter:2, bpm:132, inst:'marimba', drums:true,
    n:'G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 E5:.25 E5:.25 D5:.5 B:.5 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 C5:.5 E5:.5 D5:.5 B:.5 C5:2'},
-  {cat:'fun', ic:'🪳', vi:'Điệu nhảy Mexico', en:'La Cucaracha', key:'C', meter:4, pickup:1.5, bpm:132, inst:'marimba', drums:true,
+  {cat:'fun', ic:'🌵', vi:'Điệu nhảy Mexico', en:'La Cucaracha', key:'C', meter:4, pickup:1.5, bpm:132, inst:'marimba', drums:true,
    n:'G3:.5 G3:.5 G3:.5 C:1 E:3 G3:.5 G3:.5 G3:.5 C:1 E:3 C:.5 C:.5 B3:.5 B3:.5 A3:.5 A3:.5 G3:3.5'},
   {cat:'fun', ic:'🐷', vi:'Ông Mác có trang trại (nhanh)', en:'Old MacDonald (fast)', key:'C', meter:4, bpm:150, inst:'marimba', drums:true, n:OLD_MAC},
   {cat:'fun', ic:'🎺', vi:'Hành khúc vui', en:'Happy March', key:'Am', meter:2, pickup:1, bpm:126, inst:'marimba', drums:true, n:TURKISH},

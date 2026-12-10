@@ -33,7 +33,7 @@
     'Chi chi chành chành / cái đanh thổi lửa / con ngựa chết trương / ba vương ngũ đế / bắt dế đi tìm / ù à ù ập=G3 / !r:2');
   add({ic:'✊', vi:'Tập tầm vông', en:'Which hand? (guessing game)', key:'G', bpm:100, inst:'piano'},
     'Tập tầm vông / tay không tay có / tập tầm vó / tay có tay không / tay nào có / tay nào không / tay nào không / tay nào có / tập tầm vông');
-  add({ic:'🪚', vi:'Kéo cưa lừa xẻ', en:'Saw the wood (rocking game)', key:'G', bpm:96, inst:'marimba'},
+  add({ic:'🔨', vi:'Kéo cưa lừa xẻ', en:'Saw the wood (rocking game)', key:'G', bpm:96, inst:'marimba'},
     'Kéo cưa lừa xẻ / ông thợ nào khỏe / về ăn cơm vua / ông thợ nào thua / về bú tí mẹ / !r:2', {end:'G'});
   add({ic:'🚶', vi:'Dung dăng dung dẻ', en:'Swinging hands, off we go', key:'G', bpm:108, inst:'flute'},
     'Dung dăng dung dẻ / dắt trẻ đi chơi / đến cổng nhà trời / lạy cậu lạy mợ / cho cháu về quê / cho dê đi học / cho cóc ở nhà / cho gà bới bếp / ngồi xệp xuống đây / !r:2');

@@ -3,7 +3,7 @@
    Chỉ dùng giai điệu đã hết bản quyền (nhà soạn nhạc mất > 70 năm, hoặc dân ca). */
 (()=>{
   SONG_CATS.push(
-    {id:'ballet', ic:'🩰', vi:'Nhạc công chúa', en:'Princess & ballet'},
+    {id:'ballet', ic:'🦢', vi:'Nhạc công chúa', en:'Princess & ballet'},
     {id:'world',  ic:'🌏', vi:'Dân ca thế giới', en:'World folk songs'}
   );
 
@@ -18,14 +18,14 @@
   const AUG1='G:.75 A:.25 G F E C C D G3 G3';
 
   SONG_LIB.push(
-    /* 🩰 công chúa & ba-lê */
+    /* 🦢 công chúa & ba-lê */
     {cat:'ballet', ic:'🦢', vi:'Hồ thiên nga (Tchaikovsky)', en:'Swan Lake (Tchaikovsky)', key:'Am', meter:4, bpm:72, inst:'flute',
      n:SWAN+' '+SWAN},
     {cat:'ballet', ic:'🌊', vi:'Dòng sông Danube xanh (Strauss)', en:'The Blue Danube (Strauss)', key:'C', meter:3, bpm:150, inst:'piano',
      n:DANUBE_A+' '+DANUBE_B+' C C E G C5:2 C5:3'},
     {cat:'ballet', ic:'👰', vi:'Cô dâu đến rồi (Wagner)', en:'Bridal Chorus (Wagner)', key:'C', meter:4, bpm:72, inst:'piano',
      n:BRIDE+' G3 C F:1.5 F:.5 E D C B3 C D:3 '+BRIDE},
-    {cat:'ballet', ic:'🩰', vi:'Điệu múa chậm (Satie)', en:'Gymnopédie No. 1 (Satie)', key:'C', meter:3, bpm:72, inst:'piano',
+    {cat:'ballet', ic:'🦢', vi:'Điệu múa chậm (Satie)', en:'Gymnopédie No. 1 (Satie)', key:'C', meter:3, bpm:72, inst:'piano',
      n:GYMNO+' '+GYMNO},
 
     /* 🎻 thêm cổ điển */
@@ -43,7 +43,7 @@
      n:'A A B:2 A A B:2 A B C5 B A B:.5 A:.5 F:2 E C E F E E:.5 C:.5 B3:2 A B C5 B A B:.5 A:.5 F:2 E C E F E E:.5 C:.5 B3:2 A A B:2 A A B:2 E F B:.5 A:.5 F E:4'},
     {cat:'world', ic:'🐦', vi:'Chim sơn ca (Pháp)', en:'Alouette (France)', key:'C', meter:4, bpm:116, inst:'marimba', drums:true,
      n:'C:1.5 D:.5 E E D:1.5 C:.5 D E C:2 G3:2 C:1.5 D:.5 E E D:1.5 C:.5 D E C:4'},
-    {cat:'world', ic:'🪕', vi:'Ô Su-dan-na (Mỹ)', en:'Oh! Susanna (USA)', key:'C', meter:2, pickup:1, bpm:112, inst:'marimba', drums:true,
+    {cat:'world', ic:'🎸', vi:'Ô Su-dan-na (Mỹ)', en:'Oh! Susanna (USA)', key:'C', meter:2, pickup:1, bpm:112, inst:'marimba', drums:true,
      n:'C:.5 D:.5 E:.5 G:.5 G:.75 A:.25 G:.5 E:.5 C:.75 D:.25 E:.5 E:.5 D:.5 C:.5 D:1 C:.5 D:.5 E:.5 G:.5 G:.75 A:.25 G:.5 E:.5 C:.75 D:.25 E:.5 E:.5 D:.5 D:.5 C:2'},
     {cat:'world', ic:'🎩', vi:'Yankee Doodle (Mỹ)', en:'Yankee Doodle (USA)', key:'C', meter:4, bpm:126, inst:'marimba', drums:true,
      n:'C C D E C E D G3 C C D E C:2 B3:2 C C D E F E D C B3 G3 A3 B3 C:2 C:2 A:1.5 B:.5 A G A B C5:2 G:1.5 A:.5 G F E:2 C:2 A:1.5 B:.5 A G A B C5 A G C5 B D5 C5:2 C5:2'},
