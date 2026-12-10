@@ -433,7 +433,89 @@ SCI3_X.push(
     ['Họ hàng bên mẹ gọi là họ gì?|Relatives on your mother\'s side are called…','Họ ngoại|Maternal family',['Họ nội|Paternal family','Bạn học|Classmates','Thầy cô|Teachers']]]));
 
 /* thêm câu cho mầm non – lớp 5 (mỗi lớp ≥ 60 câu khác nhau, xem test content-science) */
-SCI.mn.push(...SCI_MN_X); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
+/* KHÁM PHÁ XÃ HỘI – MẦM NON (mẫu giáo 5–6 tuổi): gia đình, trường mầm non, nghề nghiệp, lễ hội (Tết, Trung thu),
+   quê hương – đất nước, đồ dùng trong nhà. Đáp án có hình để bé chưa biết đọc vẫn chọn được. */
+const MN_FAM = ['👴 Ông|👴 Grandpa','👵 Bà|👵 Grandma','👨 Bố|👨 Dad','👩 Mẹ|👩 Mum','👦 Anh trai|👦 Big brother','👧 Chị gái|👧 Big sister','👶 Em bé|👶 Baby'];
+const SCI_MN_SOC = [
+  bank('Gia đình bé|My family', [
+    ['Bố của bố gọi là gì?|What do you call your dad\'s father?',MN_FAM[0],[MN_FAM[2],MN_FAM[4],MN_FAM[6]]],
+    ['Mẹ của mẹ gọi là gì?|What do you call your mum\'s mother?',MN_FAM[1],[MN_FAM[3],MN_FAM[5],MN_FAM[6]]],
+    ['Ai sinh ra bé?|Who gave birth to you?',MN_FAM[3],[MN_FAM[1],MN_FAM[5],MN_FAM[6]]],
+    ['Người nhỏ nhất trong nhà, còn bú sữa, là ai?|Who is the youngest in the family and still drinks milk from a bottle?',MN_FAM[6],[MN_FAM[0],MN_FAM[2],MN_FAM[4]]],
+    ['Bạn trai lớn hơn bé, cùng bố mẹ, gọi là gì?|A boy older than you with the same parents is your…',MN_FAM[4],[MN_FAM[0],MN_FAM[2],MN_FAM[6]]],
+    ['Bạn gái lớn hơn bé, cùng bố mẹ, gọi là gì?|A girl older than you with the same parents is your…',MN_FAM[5],[MN_FAM[1],MN_FAM[3],MN_FAM[6]]],
+    ['Gia đình có ông bà, bố mẹ và các con sống chung gọi là gì?|A family where grandparents, parents and children live together is…','Gia đình nhiều thế hệ|A big extended family',['Lớp học|A class','Đội bóng|A football team','Khu chợ|A market']],
+    ['Khi ông bà ốm, bé nên làm gì?|When Grandma or Grandpa is ill, what should you do?','💧 Lấy nước, hỏi thăm ông bà|💧 Bring water and ask how they feel',['📺 Bật ti vi thật to|📺 Turn the TV up loud','🏃 Chạy nhảy ầm ĩ|🏃 Run around noisily','🙈 Không quan tâm|🙈 Ignore them']],
+    ['Bố mẹ đi làm về mệt, bé làm gì?|Mum and Dad come home tired. What do you do?','🙆 Chào bố mẹ, lấy nước mời|🙆 Greet them and bring them water',['😠 Đòi mua đồ chơi|😠 Demand a new toy','😭 Khóc nhè|😭 Cry and whine','🙈 Không chào|🙈 Not say hello']],
+    ['Việc nhà nào bé tự làm được?|Which housework can you do yourself?','🧺 Cất đồ chơi, xếp quần áo|🧺 Tidy toys and fold clothes',['🔥 Bật bếp ga nấu cơm|🔥 Turn on the gas stove','🔌 Sửa ổ điện|🔌 Fix the socket','🚗 Lái xe ô tô|🚗 Drive the car']],
+    ['Ngôi nhà gia đình bé ở gọi là gì?|The place where your family lives is called…','🏠 Nhà của bé|🏠 Your home',['🏫 Trường học|🏫 School','🏥 Bệnh viện|🏥 Hospital','🏪 Cửa hàng|🏪 Shop']],
+    ['Vì sao bé cần nhớ tên bố mẹ và số điện thoại nhà mình?|Why should you remember your parents\' names and phone number?','📞 Để nhờ người lớn gọi khi bị lạc|📞 So an adult can call them if you get lost',['🎮 Để chơi trò chơi|🎮 To play games','🍬 Để được cho kẹo|🍬 To get sweets','📺 Để xem ti vi|📺 To watch TV']]]),
+  bank('Trường mầm non|My kindergarten', [
+    ['Ai dạy bé hát, múa, kể chuyện ở lớp?|Who teaches you songs, dances and stories at kindergarten?','👩‍🏫 Cô giáo|👩‍🏫 The teacher',['👨‍⚕️ Bác sĩ|👨‍⚕️ The doctor','👮 Chú công an|👮 The police officer','👨‍🌾 Bác nông dân|👨‍🌾 The farmer']],
+    ['Ai nấu cơm trưa cho các bạn ở trường?|Who cooks lunch for the children at kindergarten?','👩‍🍳 Cô cấp dưỡng|👩‍🍳 The school cook',['👩‍🏫 Cô giáo|👩‍🏫 The teacher','👨‍✈️ Chú phi công|👨‍✈️ The pilot','👷 Chú thợ xây|👷 The builder']],
+    ['Đến lớp, bé cất dép ở đâu?|At kindergarten, where do you put your shoes?','👟 Lên giá để dép|👟 On the shoe rack',['🛏️ Trên giường ngủ|🛏️ On the bed','🍽️ Trên bàn ăn|🍽️ On the dining table','🚮 Vào thùng rác|🚮 In the bin']],
+    ['Đến lớp, bé chào ai?|When you arrive at class, whom do you greet?','👩‍🏫 Chào cô và các bạn|👩‍🏫 The teacher and friends',['🙈 Không chào ai|🙈 Nobody','🐶 Chỉ chào con chó|🐶 Only the dog','📺 Chào ti vi|📺 The TV']],
+    ['Buổi trưa ở trường, sau khi ăn cơm các bạn làm gì?|At kindergarten, what do children do after lunch?','😴 Ngủ trưa|😴 Take a nap',['🏊 Đi bơi|🏊 Go swimming','🛒 Đi chợ|🛒 Go shopping','🚗 Lái xe|🚗 Drive a car']],
+    ['Chơi xong đồ chơi ở lớp, bé làm gì?|After playing with toys in class, what do you do?','🧺 Cất đồ chơi đúng chỗ|🧺 Put them back in place',['🙈 Để bừa ra sàn|🙈 Leave them on the floor','🎒 Mang về nhà|🎒 Take them home','🗑️ Vứt vào thùng rác|🗑️ Throw them in the bin']],
+    ['Muốn phát biểu trong giờ học, bé làm gì?|To speak in class, what do you do?','✋ Giơ tay xin cô|✋ Raise your hand',['📢 Hét thật to|📢 Shout loudly','🏃 Chạy lên bàn cô|🏃 Run to the teacher','😶 Ngồi im không nói|😶 Never speak']],
+    ['Góc nào trong lớp có sách truyện cho bé xem?|Which corner of the classroom has picture books?','📚 Góc sách truyện|📚 Book corner',['🍳 Góc bếp|🍳 Kitchen corner','🧱 Góc xây dựng|🧱 Building corner','🎨 Góc tô màu|🎨 Art corner']],
+    ['Ngày 20 tháng 11 bé làm thiệp tặng ai?|On 20 November (Teachers\' Day), who do you make a card for?','👩‍🏫 Cô giáo|👩‍🏫 Your teacher',['👮 Chú công an|👮 A police officer','👨‍🍳 Đầu bếp|👨‍🍳 A chef','👨‍🌾 Bác nông dân|👨‍🌾 A farmer']],
+    ['Bạn bị ngã ở sân trường, bé làm gì?|A friend falls down in the playground. What do you do?','🙋 Đỡ bạn dậy, báo cô|🙋 Help them up and tell the teacher',['😂 Cười bạn|😂 Laugh at them','🏃 Chạy đi chỗ khác|🏃 Run away','🙈 Giả vờ không thấy|🙈 Pretend not to see']]]),
+  bank('Nghề nghiệp|Jobs', [
+    ['Ai khám bệnh, tiêm thuốc cho bé?|Who checks you when you are ill and gives injections?','👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor',['👨‍🍳 Đầu bếp|👨‍🍳 Chef','👷 Thợ xây|👷 Builder','👨‍🌾 Nông dân|👨‍🌾 Farmer']],
+    ['Ai trồng lúa làm ra hạt gạo?|Who grows rice?','👨‍🌾 Bác nông dân|👨‍🌾 Farmer',['👨‍✈️ Phi công|👨‍✈️ Pilot','👮 Công an|👮 Police officer','👩‍🏫 Cô giáo|👩‍🏫 Teacher']],
+    ['Ai lái xe chữa cháy, dập lửa?|Who drives the fire engine and puts out fires?','👨‍🚒 Chú lính cứu hỏa|👨‍🚒 Firefighter',['👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor','👨‍🍳 Đầu bếp|👨‍🍳 Chef','👨‍🌾 Nông dân|👨‍🌾 Farmer']],
+    ['Ai xây nhà cao tầng?|Who builds houses and buildings?','👷 Chú thợ xây|👷 Builder',['👨‍✈️ Phi công|👨‍✈️ Pilot','👩‍🏫 Cô giáo|👩‍🏫 Teacher','👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor']],
+    ['Ai lái máy bay?|Who flies a plane?','👨‍✈️ Chú phi công|👨‍✈️ Pilot',['👨‍🌾 Nông dân|👨‍🌾 Farmer','👷 Thợ xây|👷 Builder','👨‍🍳 Đầu bếp|👨‍🍳 Chef']],
+    ['Ai giữ trật tự, giúp người bị lạc?|Who keeps order and helps lost people?','👮 Chú công an|👮 Police officer',['👨‍🍳 Đầu bếp|👨‍🍳 Chef','👨‍🌾 Nông dân|👨‍🌾 Farmer','👨‍🎨 Họa sĩ|👨‍🎨 Painter']],
+    ['Ai nấu những món ăn ngon ở nhà hàng?|Who cooks tasty food in a restaurant?','👨‍🍳 Đầu bếp|👨‍🍳 Chef',['👨‍🚒 Lính cứu hỏa|👨‍🚒 Firefighter','👨‍✈️ Phi công|👨‍✈️ Pilot','👮 Công an|👮 Police officer']],
+    ['Ai vẽ những bức tranh đẹp?|Who paints beautiful pictures?','👨‍🎨 Họa sĩ|👨‍🎨 Painter',['👷 Thợ xây|👷 Builder','👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor','👨‍🌾 Nông dân|👨‍🌾 Farmer']],
+    ['Ai sửa xe máy, ô tô bị hỏng?|Who repairs broken motorbikes and cars?','👨‍🔧 Thợ sửa xe|👨‍🔧 Mechanic',['👩‍🏫 Cô giáo|👩‍🏫 Teacher','👨‍🍳 Đầu bếp|👨‍🍳 Chef','👨‍🎨 Họa sĩ|👨‍🎨 Painter']],
+    ['Cái ống nghe khám bệnh là đồ dùng của ai?|Whose tool is a stethoscope?','👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor',['👨‍🌾 Nông dân|👨‍🌾 Farmer','👷 Thợ xây|👷 Builder','👨‍🍳 Đầu bếp|👨‍🍳 Chef']],
+    ['Cái bay, xi măng, gạch là đồ dùng của ai?|Whose tools are a trowel, cement and bricks?','👷 Thợ xây|👷 Builder',['👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor','👩‍🏫 Cô giáo|👩‍🏫 Teacher','👨‍✈️ Phi công|👨‍✈️ Pilot']],
+    ['Cái cày, cái cuốc là đồ dùng của ai?|Whose tools are a plough and a hoe?','👨‍🌾 Nông dân|👨‍🌾 Farmer',['👨‍🍳 Đầu bếp|👨‍🍳 Chef','👮 Công an|👮 Police officer','👨‍🎨 Họa sĩ|👨‍🎨 Painter']],
+    ['Cái chảo, cái nồi là đồ dùng của ai?|Whose tools are a pan and a pot?','👨‍🍳 Đầu bếp|👨‍🍳 Chef',['👷 Thợ xây|👷 Builder','👨‍✈️ Phi công|👨‍✈️ Pilot','👨‍🔧 Thợ sửa xe|👨‍🔧 Mechanic']],
+    ['Bác sĩ làm việc ở đâu?|Where does a doctor work?','🏥 Bệnh viện|🏥 Hospital',['🏫 Trường học|🏫 School','🌾 Cánh đồng|🌾 Rice field','✈️ Sân bay|✈️ Airport']],
+    ['Bác nông dân làm việc ở đâu?|Where does a farmer work?','🌾 Cánh đồng|🌾 In the fields',['🏥 Bệnh viện|🏥 Hospital','✈️ Sân bay|✈️ Airport','🏫 Trường học|🏫 School']],
+    ['Chú bộ đội làm gì?|What do soldiers do?','🇻🇳 Bảo vệ đất nước|🇻🇳 Protect the country',['🍳 Nấu cơm ở nhà hàng|🍳 Cook in a restaurant','✂️ Cắt tóc|✂️ Cut hair','🎨 Vẽ tranh|🎨 Paint pictures']]]),
+  bank('Lễ hội: Tết, Trung thu|Festivals: Tết and Mid-Autumn', [
+    ['Ngày Tết, người lớn cho bé gì kèm lời chúc?|At Tết, what do grown-ups give you with good wishes?','🧧 Bao lì xì|🧧 A red lucky envelope',['🎃 Quả bí ngô|🎃 A pumpkin','🎄 Cây thông|🎄 A Christmas tree','🥮 Bánh trung thu|🥮 A mooncake']],
+    ['Bánh gì gói bằng lá dong, có hình vuông, ăn ngày Tết?|Which square cake wrapped in leaves do we eat at Tết?','Bánh chưng|Bánh chưng (square rice cake)',['Bánh trung thu|Mooncake','Bánh mì|Bread','Bánh sinh nhật|Birthday cake']],
+    ['Ngày Tết ở miền Bắc thường có hoa gì?|Which flower do people in the North display at Tết?','🌸 Hoa đào|🌸 Peach blossom',['🌻 Hoa hướng dương|🌻 Sunflower','🌹 Hoa hồng|🌹 Rose','🌷 Hoa tulip|🌷 Tulip']],
+    ['Ngày Tết ở miền Nam thường có hoa gì màu vàng?|Which yellow flower do people in the South display at Tết?','🌼 Hoa mai|🌼 Apricot blossom',['🌹 Hoa hồng|🌹 Rose','🌷 Hoa tulip|🌷 Tulip','🌺 Hoa dâm bụt|🌺 Hibiscus']],
+    ['Đêm giao thừa, trên trời có gì sáng rực?|On New Year\'s Eve, what lights up the sky?','🎆 Pháo hoa|🎆 Fireworks',['🌈 Cầu vồng|🌈 A rainbow','☀️ Mặt trời|☀️ The sun','⛈️ Sấm sét|⛈️ Thunder']],
+    ['Ngày Tết, bé nói gì với ông bà?|What do you say to your grandparents at Tết?','🙏 Chúc ông bà mạnh khỏe, sống lâu|🙏 I wish you good health and a long life',['😠 Cho cháu tiền đi|😠 Give me money','🙈 Không nói gì|🙈 Nothing','😴 Cháu buồn ngủ|😴 I am sleepy']],
+    ['Tết Trung thu, bé rước đèn gì?|At the Mid-Autumn Festival, which lantern do children carry?','🏮 Đèn ông sao|🏮 Star lantern',['🔦 Đèn pin|🔦 A torch','💡 Bóng đèn điện|💡 A light bulb','🚦 Đèn giao thông|🚦 A traffic light']],
+    ['Tết Trung thu, cả nhà ăn bánh gì?|Which cake do families eat at the Mid-Autumn Festival?','🥮 Bánh trung thu|🥮 Mooncake',['🎂 Bánh sinh nhật|🎂 Birthday cake','🍞 Bánh mì|🍞 Bread','🍪 Bánh quy|🍪 Cookies']],
+    ['Đêm Trung thu, trên trời có gì tròn và sáng nhất?|On Mid-Autumn night, what is round and brightest in the sky?','🌕 Ông trăng|🌕 The full moon',['☀️ Mặt trời|☀️ The sun','🌈 Cầu vồng|🌈 A rainbow','☁️ Đám mây|☁️ A cloud']],
+    ['Trung thu có múa con gì rất vui?|Which animal dance do people perform at Mid-Autumn?','🦁 Múa lân|🦁 Lion dance',['🐘 Múa voi|🐘 Elephant dance','🐔 Múa gà|🐔 Chicken dance','🐟 Múa cá|🐟 Fish dance']],
+    ['Chú Cuội ngồi gốc cây đa ở đâu?|Where does Chú Cuội sit under the banyan tree?','🌕 Trên cung trăng|🌕 On the moon',['🌊 Dưới biển|🌊 Under the sea','⛰️ Trên núi|⛰️ On a mountain','🏫 Ở trường|🏫 At school']],
+    ['Ngày 1 tháng 6 là ngày gì?|What is 1 June?','🎈 Ngày Quốc tế Thiếu nhi|🎈 International Children\'s Day',['🌕 Tết Trung thu|🌕 Mid-Autumn Festival','🎄 Giáng sinh|🎄 Christmas','🧧 Tết Nguyên đán|🧧 Lunar New Year']],
+    ['Ngày 8 tháng 3, bé tặng hoa cho ai?|On 8 March (Women\'s Day), who do you give flowers to?','👩 Mẹ, bà và cô giáo|👩 Mum, Grandma and your teacher',['👨 Chỉ tặng bố|👨 Only Dad','🐶 Con chó|🐶 The dog','🙈 Không tặng ai|🙈 Nobody']]]),
+  bank('Quê hương Việt Nam|My country Vietnam', [
+    ['Lá cờ Việt Nam có màu gì?|What colours is the flag of Vietnam?','🇻🇳 Nền đỏ, sao vàng|🇻🇳 Red with a yellow star',['💙 Xanh và trắng|💙 Blue and white','⬛ Đen và trắng|⬛ Black and white','🌈 Bảy màu|🌈 Rainbow colours']],
+    ['Thủ đô của Việt Nam là thành phố nào?|What is the capital of Vietnam?','Hà Nội|Hà Nội',['Đà Nẵng|Đà Nẵng','Huế|Huế','Cần Thơ|Cần Thơ']],
+    ['Hồ nào ở Hà Nội có Tháp Rùa?|Which lake in Hà Nội has the Turtle Tower?','Hồ Gươm|Hoàn Kiếm Lake',['Hồ Tây|West Lake','Biển Hồ|Biển Hồ Lake','Hồ Ba Bể|Ba Bể Lake']],
+    ['Vịnh nào của Việt Nam có hàng nghìn đảo đá, rất nổi tiếng?|Which famous bay in Vietnam has thousands of rocky islands?','Vịnh Hạ Long|Hạ Long Bay',['Vịnh Cam Ranh|Cam Ranh Bay','Hồ Gươm|Hoàn Kiếm Lake','Sông Hồng|The Red River']],
+    ['Món ăn nổi tiếng của Việt Nam có bánh phở và nước dùng là gì?|Which famous Vietnamese dish has rice noodles in broth?','🍜 Phở|🍜 Phở',['🍕 Pizza|🍕 Pizza','🍔 Hamburger|🍔 Hamburger','🌭 Xúc xích|🌭 Hot dog']],
+    ['Trang phục truyền thống của phụ nữ Việt Nam là gì?|What is the traditional dress of Vietnamese women?','Áo dài|Áo dài',['Váy công chúa|A princess dress','Áo mưa|A raincoat','Đồ bơi|A swimsuit']],
+    ['Chiếc nón hình chóp của Việt Nam gọi là gì?|What is the cone-shaped Vietnamese hat called?','Nón lá|Nón lá (leaf hat)',['Mũ bảo hiểm|Helmet','Mũ len|Woolly hat','Vương miện|Crown']],
+    ['Ai là vị lãnh tụ các bạn nhỏ yêu quý, gọi là Bác?|Which leader do Vietnamese children lovingly call "Bác" (Uncle)?','Bác Hồ|Uncle Hồ',['Thánh Gióng|Thánh Gióng','Chú Cuội|Chú Cuội','Sơn Tinh|Sơn Tinh']],
+    ['Người Việt Nam là con cháu của ai, theo truyền thuyết?|According to legend, Vietnamese people are descendants of…','Con Rồng cháu Tiên|The Dragon and the Fairy',['Ông Bụt|The Buddha figure Bụt','Ông già Noel|Santa Claus','Chú Cuội|Chú Cuội']],
+    ['Quê hương bé có những gì?|What can you find in the countryside of Vietnam?','🌾 Cánh đồng lúa, dòng sông, lũy tre|🌾 Rice fields, rivers and bamboo',['🐧 Chim cánh cụt và băng tuyết|🐧 Penguins and ice','🐫 Lạc đà và sa mạc|🐫 Camels and deserts','🦘 Chuột túi|🦘 Kangaroos']]]),
+  bank('Đồ dùng trong nhà|Things at home', [
+    ['Đồ dùng nào để nấu cơm?|What do we use to cook rice?','🍚 Nồi cơm điện|🍚 Rice cooker',['🧹 Cái chổi|🧹 Broom','🛏️ Cái giường|🛏️ Bed','📺 Ti vi|📺 TV']],
+    ['Đồ dùng nào để quét nhà?|What do we use to sweep the floor?','🧹 Cái chổi|🧹 Broom',['🍳 Cái chảo|🍳 Pan','🛁 Bồn tắm|🛁 Bathtub','⏰ Đồng hồ|⏰ Clock']],
+    ['Bé ngủ ở đâu?|Where do you sleep?','🛏️ Cái giường|🛏️ Bed',['🍽️ Bàn ăn|🍽️ Dining table','🚽 Nhà vệ sinh|🚽 Toilet','🚗 Ô tô|🚗 Car']],
+    ['Đồ dùng nào giữ thức ăn lạnh, không bị hỏng?|What keeps food cold and fresh?','❄️ Tủ lạnh|❄️ Fridge',['📺 Ti vi|📺 TV','🧹 Cái chổi|🧹 Broom','🛏️ Cái giường|🛏️ Bed']],
+    ['Đồ dùng nào cho bé biết mấy giờ?|What tells you the time?','⏰ Đồng hồ|⏰ Clock',['🧸 Gấu bông|🧸 Teddy bear','🍽️ Cái đĩa|🍽️ Plate','🧺 Cái giỏ|🧺 Basket']],
+    ['Bé dùng gì để ăn cơm?|What do you use to eat rice?','🥢 Đũa và bát|🥢 Chopsticks and a bowl',['✂️ Cái kéo|✂️ Scissors','🧹 Cái chổi|🧹 Broom','🔨 Cái búa|🔨 Hammer']],
+    ['Đồ dùng nào chạy bằng điện, bé không được tự nghịch?|Which electric thing must you never play with alone?','🔌 Ổ cắm điện|🔌 Power socket',['🧸 Gấu bông|🧸 Teddy bear','📚 Quyển sách|📚 Book','🧺 Cái giỏ|🧺 Basket']],
+    ['Đồ dùng nào làm bằng thủy tinh, dễ vỡ?|Which thing is made of glass and breaks easily?','🥛 Cái cốc thủy tinh|🥛 Glass cup',['🧸 Gấu bông|🧸 Teddy bear','👕 Cái áo|👕 T-shirt','📚 Quyển sách|📚 Book']],
+    ['Bé đánh răng xong cất bàn chải ở đâu?|After brushing your teeth, where do you keep the toothbrush?','🚿 Trong nhà tắm|🚿 In the bathroom',['🛏️ Trên giường|🛏️ On the bed','🍳 Trong nồi|🍳 In the pot','👟 Trong giày|👟 In a shoe']],
+    ['Trời nóng, nhà dùng gì cho mát?|When it is hot, what do we use to cool down?','🌀 Quạt điện|🌀 Electric fan',['🔥 Bếp lửa|🔥 Stove fire','🧥 Áo khoác|🧥 Coat','🧣 Khăn len|🧣 Scarf']]])];
+
+SCI.mn.push(...SCI_MN_X, ...SCI_MN_SOC); SCI[1].push(...SCI1_X); SCI[2].push(...SCI2_X); SCI[3].push(...SCI3_X); SCI[4].push(...SCI4_X); SCI[5].push(...SCI5_X);
 
 /* ---- KHTN 6–9 ---- */
 const UNITS = pairs('Đơn vị đo (SI)|SI units', w=>`${T('Đơn vị đo của|SI unit of')} <b>${w}</b>?`, [['khối lượng|mass','kg'],['độ dài|length','m'],['thời gian|time','s'],['lực|force','N'],['nhiệt độ (SI)|temperature (SI)','K'],

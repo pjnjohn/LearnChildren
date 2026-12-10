@@ -12,9 +12,9 @@ const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sun
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 /* nghe từ → chọn hình (mầm non) */
-function listenPick(list){ return () => { const it=pick(list), w=it[3]||it[1], e=it[0];
+function listenPick(list, topic){ return () => { const it=pick(list), w=it[3]||it[1], e=it[0];
   const others=shuffle(list.filter(x=>x[0]!==e)).slice(0,3).map(x=>x[0]);
-  return {topic:'Nghe và chọn hình|Listen and choose', q:`🔊 <b>${w}</b>`, a:e, opts:[e,...others], sayEn:w}; }; }
+  return {topic:topic||'Nghe và chọn hình|Listen and choose', q:`🔊 <b>${w}</b>`, a:e, opts:[e,...others], sayEn:w}; }; }
 /* nhìn hình → chọn từ */
 function picWord(list, topic){ return () => { const it=pick(list), w=it[3]||it[1];
   const others=shuffle([...new Set(list.map(x=>x[3]||x[1]).filter(x=>x!==w))]).slice(0,3);
@@ -166,8 +166,27 @@ const INVERSION = bank('Inversion|Inversion', [
   ['Only then ___ I understand the problem.','did',['had','have','do']],['Rarely ___ he go out at night.','does',['is','has','do']],
   ['So tired ___ that he fell asleep at once.','was he',['he was','did he','he did']],['Under no circumstances ___ you open this door.','should',['you should','must you to','do']]]);
 
+/* TIẾNG ANH MẦM NON (làm quen): nghe từ → chạm hình. Chủ đề gần gũi: gia đình, cơ thể, đồ chơi, đồ ăn,
+   cảm xúc, hình khối, số 1–10, lời chào. Bé chưa biết đọc nên câu hỏi được đọc to, đáp án là hình. */
+const EN_FAMILY = [['👨','dad'],['👩','mum'],['👴','grandpa'],['👵','grandma'],['👦','brother'],['👧','sister'],['👶','baby']];
+const EN_TOYS = [['🧸','teddy bear'],['⚽','ball'],['🚂','train'],['🎈','balloon'],['🧩','puzzle'],['🚗','car'],['🥁','drum'],['🤖','robot'],['🎲','dice'],['🛴','scooter']];
+const EN_FEEL = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','sleepy'],['😨','scared'],['😲','surprised']];
+const EN_SHAPES = [['⚪','circle'],['🔺','triangle'],['⬛','square'],['⭐','star'],['❤️','heart']];
+const EN_MN_FOOD = [['🍚','rice'],['🍞','bread'],['🥛','milk'],['🥚','egg'],['🍰','cake'],['🍦','ice cream'],['🍪','cookie'],['🧀','cheese'],['🍕','pizza'],['🍗','chicken']];
+const EN_HELLO = [
+  ['Buổi sáng gặp cô giáo, bé nói gì?','You meet your teacher in the morning. What do you say?','🌅 Good morning!'],
+  ['Gặp bạn mới, bé chào thế nào?','You meet a new friend. What do you say?','👋 Hello!'],
+  ['Ra về, bé chào cô thế nào?','You leave school. What do you say to your teacher?','👋 Goodbye!'],
+  ['Được bạn cho quà, bé nói gì?','A friend gives you a present. What do you say?','🙏 Thank you!'],
+  ['Lỡ làm bạn đau, bé nói gì?','You hurt a friend by accident. What do you say?','😔 Sorry!'],
+  ['Trước khi đi ngủ, bé chúc bố mẹ thế nào?','Before bed, what do you say to Mum and Dad?','🌙 Good night!']];
+const helloQ = () => { const it=pick(EN_HELLO), others=shuffle(EN_HELLO.filter(x=>x!==it)).slice(0,2).map(x=>x[2]), q=tr(it[0], it[1]);
+  return {topic:'Lời chào|Greetings', q, a:it[2], opts:[it[2],...others], sayVi:LANG==='en'?null:q, sayEn:LANG==='en'?q:null, ansEn:it[2].replace(/^\S+\s/,'')}; };
+const ENG_MN_X = [listenPick(EN_FAMILY,'Gia đình|Family'), listenPick(EN_BODY,'Cơ thể|My body'), listenPick(EN_TOYS,'Đồ chơi|Toys'),
+  listenPick(EN_MN_FOOD,'Đồ ăn|Food'), listenPick(EN_FEEL,'Cảm xúc|Feelings'), listenPick(EN_SHAPES,'Hình|Shapes'), countEn(10), helloQ];
+
 const ENG = {
-  mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5)],
+  mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS)],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), numWord],
   3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord],
@@ -231,7 +250,7 @@ const ENG_TASKS = {
 };
 function startEnglish(stage){
   gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => (g==='mn'||g<=3) && q.sayEn ? [{lang:'en', text:q.sayEn}] : '',
+    say: (q,g) => { if(!(g==='mn'||g<=3)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
     sayRight: (q,g) => (g==='mn'||g<=5) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''});
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};

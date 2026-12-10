@@ -1088,6 +1088,57 @@ test('content-math-mn: Toán mầm non đủ chủ đề chương trình (thêm 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-social-mn: Khoa học mầm non có đủ Khám phá xã hội (gia đình, trường, nghề, lễ hội, quê hương, đồ dùng), mỗi chủ đề ≥ 10 câu', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI.mn) for(let i=0;i<120;i++){ const q=f(0); LANG='vi'; const tv=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[q.topic]=per[q.topic]||new Set(); per[q.topic].add(plain(q.q)); }
+        const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(lang+': '+plain(q.q));
+        if(/\\|/.test(q.q+q.a+o.join(''))) bad.push(lang+' thiếu dịch: '+plain(q.q)); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,8)}; })()`);
+  for (const t of ['Gia đình bé', 'Trường mầm non', 'Nghề nghiệp', 'Lễ hội: Tết, Trung thu', 'Quê hương Việt Nam', 'Đồ dùng trong nhà'])
+    assert((r.out[t] || 0) >= 10, `Chủ đề "${t}" chỉ có ${r.out[t] || 0} câu (cần ≥ 10)`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('say-noemoji: giọng máy không đọc emoji (chữ hiện ra vẫn giữ hình)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const log=[]; const or=window.speakRaw, om=Pack.map; Pack.map=null;
+    window.speakRaw=t=>{ log.push(t); return Promise.resolve(); };
+    await say('👨‍⚕️ Bác sĩ'); await say(['Giỏi quá!', '🌸 Hoa đào']); await say('Con gì kêu meo meo? 🐱');
+    window.speakRaw=or; Pack.map=om; return log; })()`);
+  eq(JSON.stringify(r), JSON.stringify(['Bác sĩ', 'Giỏi quá! Hoa đào', 'Con gì kêu meo meo?']), 'Câu giọng máy đọc');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-english-mn: Tiếng Anh mầm non có gia đình, cơ thể, đồ chơi, đồ ăn, cảm xúc, hình, lời chào, số 1–10; câu lời chào được đọc tiếng Việt', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[]; let ten=false, hello=null; LANG='vi';
+    for(const f of ENG.mn) for(let i=0;i<150;i++){ const q=f(0), t=T(q.topic); per[t]=per[t]||new Set(); per[t].add(plain(q.q));
+      if(q.a==='ten') ten=true; if(t==='Lời chào') hello=q;
+      const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(plain(q.q)); }
+    const out={}; for(const k in per) out[k]=per[k].size; return {out, ten, hello, bad:bad.slice(0,6)}; })()`);
+  for (const t of ['Gia đình', 'Cơ thể', 'Đồ chơi', 'Đồ ăn', 'Cảm xúc', 'Hình', 'Lời chào'])
+    assert((r.out[t] || 0) >= 5, `Chủ đề "${t}" chỉ có ${r.out[t] || 0} câu`);
+  assert(r.ten, 'Mầm non phải đếm được tới 10');
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.hello && /bé/.test(r.hello.sayVi || ''), 'Câu lời chào phải được đọc bằng tiếng Việt');
+  await ev(`(()=>{ window.__said=[]; const os=window.say; window.say=(x,...a)=>{ window.__said.push(JSON.stringify(x)); return os(x,...a); }; ENG.__o=ENG.mn; ENG.mn=[helloQ]; ENG_TASKS.__o=ENG_TASKS.mn; ENG_TASKS.mn=[]; openGame('english'); })()`);
+  await sleep(1500);
+  const said = await ev(`window.__said.join(' ')`);
+  await ev(`ENG.mn=ENG.__o; ENG_TASKS.mn=ENG_TASKS.__o`);
+  assert(/bé/.test(said), 'Mở câu lời chào phải đọc câu hỏi tiếng Việt: ' + said.slice(0, 200));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('isEmo: chỉ hình mới là emoji; "👵 Bà" là chữ (nút cùng cỡ, được đọc khi đúng)', async () => {
+  await viewport('ipad'); await boot();
+  const r = await ev(`[isEmo('🐱'), isEmo('🐶🐱'), isEmo('❤️'), isEmo('👵 Bà'), isEmo('❤️ Tim'), isEmo('Bà')]`);
+  eq(JSON.stringify(r), JSON.stringify([true, true, true, false, false, false]), 'isEmo');
+});
+
 test('content-viet: Tiếng Việt lớp 3–12 mỗi lớp ≥ 100 câu khác nhau, đáp án nằm trong lựa chọn', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out={}, bad=[]; LANG='vi';
@@ -1283,12 +1334,12 @@ test('ui: nút đáp án học theo lớp đủ to trên iPad, vẫn vừa màn 
    for (const [g, l] of [['math', '3'], ['science', '5']]) {
     await ev(`MATH_TASKS[3]=[]; SCI_TASKS[5]=[]; settings.level='${l}'; openGame('${g}')`); await sleep(1500);
     const r = await ev(`(()=>{ const bs=[...document.querySelectorAll('#stage .choice.wide')]; const rs=bs.map(b=>b.getBoundingClientRect());
-      return {n:bs.length, h:Math.min(...rs.map(x=>x.height)), w:Math.min(...rs.map(x=>x.width)), fs:parseFloat(getComputedStyle(bs[0]).fontSize),
+      return {n:bs.length, h:Math.min(...rs.map(x=>x.height)), w:Math.min(...rs.map(x=>x.width)), fs:Math.min(...bs.filter(b=>!b.matches('.long,.xlong')).map(b=>parseFloat(getComputedStyle(b).fontSize)), 99), fsLong:Math.min(...bs.filter(b=>b.matches('.long,.xlong')).map(b=>parseFloat(getComputedStyle(b).fontSize)), 99),
         bottom:Math.max(...rs.map(x=>x.bottom)), vh:innerHeight, over:document.documentElement.scrollWidth>innerWidth,
         hitRep:(()=>{ const p=document.querySelector('#stage .repeat').getBoundingClientRect(); return rs.some(x=>x.right>p.left+4 && x.bottom>p.top+4 && x.left<p.right && x.top<p.bottom); })()}; })()`);
     assert(!r.hitRep, `Nút 🔊 che đáp án trên ${vp}`);
     assert(r.n >= 2, 'Thiếu nút đáp án');
-    if (vp.startsWith('ipad')) { assert(r.h >= 110, `Nút đáp án thấp quá trên ${vp}: ${r.h}px`); assert(r.fs >= 40, `Chữ đáp án nhỏ quá trên ${vp}: ${r.fs}px`); assert(r.w >= 260, `Nút đáp án hẹp quá trên ${vp}: ${r.w}px`); }
+    if (vp.startsWith('ipad')) { assert(r.h >= 110, `Nút đáp án thấp quá trên ${vp}: ${r.h}px`); assert(r.fs >= 40, `Chữ đáp án nhỏ quá trên ${vp}: ${r.fs}px`); assert(r.fsLong >= 24, `Chữ đáp án dài nhỏ quá trên ${vp}: ${r.fsLong}px`); assert(r.w >= 260, `Nút đáp án hẹp quá trên ${vp}: ${r.w}px`); }
     else { assert(r.h >= 64, `Nút đáp án thấp quá trên ${vp}: ${r.h}px`); }
     assert(!r.over, `Tràn ngang trên ${vp}`); assert(r.bottom <= r.vh, `Nút đáp án bị khuất dưới màn hình ${vp}: ${r.bottom} > ${r.vh}`);
    }

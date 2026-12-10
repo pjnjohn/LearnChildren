@@ -22,7 +22,8 @@ const pairs = (topic, q, list, rev=false) => () => {
   const others=shuffle([...new Set(P.map(p=>T(p[1])).filter(y=>y!==a))]).slice(0,3);
   return {topic:T(topic), q:q(T(it[0])), a, opts:[a,...others]}; };
 
-const isEmo = s => /^\s*(\p{Extended_Pictographic}|\p{Regional_Indicator})/u.test(s) && plain(s).length<=8;
+// chỉ có hình (không kèm chữ/số): "👵 Bà" là chữ → nút cùng cỡ với các đáp án chữ khác, và được đọc khi bé chọn đúng
+const isEmo = s => /^\s*(\p{Extended_Pictographic}|\p{Regional_Indicator})/u.test(s) && plain(s).length<=8 && !/[\p{L}\p{N}]/u.test(plain(s));
 
 /* màn chơi theo lớp. o = {bank, grades, say:(q,grade)→parts|'', sayRight:(q,grade)→parts|''} */
 function gradeGame(stage, o){

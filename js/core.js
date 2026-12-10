@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-10 · 44';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-10 · 45';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme; if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme; }
 applyTheme();
@@ -390,9 +390,12 @@ function playClip(url, g=speakGen){   // g: lượt nói; tải xong mà đã sa
     src.onended=fin; curClip=src; src.start(); setTimeout(fin, buf.duration*1000+400);
   }));
 }
+/* giọng máy đọc emoji thành tên dài ("bác sĩ nam", "hoa anh đào"…): bỏ emoji khi đọc, chữ hiện ra vẫn giữ hình */
+const noEmo = t => String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu,' ').replace(/\s+/g,' ').trim();
+const ttsSay = (t, lang) => { const x=noEmo(callBe(t)); return x ? speakRaw(x, lang) : Promise.resolve(); };
 /* đọc một đoạn: tiếng Việt thì ưu tiên từng câu NamMinh */
 async function speakText(t, lang, g){
-  if(lang!=='vi' || !Pack.on()) return speakRaw(callBe(t), lang);
+  if(lang!=='vi' || !Pack.on()) return ttsSay(t, lang);
   for(const s of splitSent(t)){
     if(g!==speakGen) return;
     const f=Pack.file(s);
@@ -401,7 +404,7 @@ async function speakText(t, lang, g){
       if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x, g); }catch(e){ ok=false; break; } }
         if(ok) continue; } }
     if(g!==speakGen) return;   // đã sang câu khác trong lúc chờ file giọng: không đọc câu cũ bằng giọng máy
-    await speakRaw(callBe(s), 'vi');   // chỉ giọng máy mới gọi bé bằng tên (file thu sẵn ghi "bé")
+    await ttsSay(s, 'vi');   // chỉ giọng máy mới gọi bé bằng tên (file thu sẵn ghi "bé")
   }
 }
 
