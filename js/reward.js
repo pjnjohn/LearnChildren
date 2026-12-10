@@ -35,3 +35,42 @@ const Reward = {
   }
 };
 Reward.migrate();
+
+/* màn rương: hiện sau câu cuối của lượt, phủ lên vùng chơi (không bật giữa lượt) */
+Reward.showChest = function(stage, {again, home}){
+  const old = stage.querySelector('.chestwrap'); if(old) old.remove();
+  const wrap = el('div','chestwrap'), box = el('div','chestbox');
+  const chest = el('button','chest','🎁'), msg = el('div','chestmsg', tr('Bé chạm vào rương nhé!','Tap the chest!'));
+  const meter = el('div','chestmeter'), btns = el('div','chestbtns');
+  const drawMeter = f => { meter.innerHTML=''; for(let i=0;i<Reward.NEED;i++) meter.appendChild(el('span','cm'+(i<f?' on':''))); };
+  drawMeter(Reward.state().fill);
+  box.append(chest, msg, meter, btns); wrap.appendChild(box); stage.appendChild(wrap);
+  sfx.whoosh && sfx.whoosh(); say(tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!'));
+  let opened = false;
+  chest.onclick = () => {
+    if(opened) return; opened = true;
+    const g = Reward.grant(); stopSpeech();
+    chest.classList.add('open'); chest.disabled = true;
+    burstAt(chest, 24); confetti(); Mascot.cheer(); sfx.sparkle && sfx.sparkle();
+    let talk;
+    if(g.sticker){
+      chest.innerHTML = `<span class="stk-new">${g.sticker}</span>`;
+      msg.textContent = tr('Sticker mới!','New sticker!'); drawMeter(0);
+      talk = tr('Bé được một sticker mới!','You got a new sticker!');
+      const book = el('button','btn',tr('📒 Xem sổ','📒 Open book'));
+      book.onclick = () => { sfx.tap(); openStickerBook(); }; btns.appendChild(book);
+    } else {
+      chest.textContent = pick(['🎉','🌈','🎆','🦄','🎊']); drawMeter(g.fill);
+      const n = Reward.roundsToNext();
+      talk = g.full ? tr('Bé đã sưu tập đủ sticker rồi, giỏi quá!','You collected every sticker, amazing!')
+           : g.capped ? tr('Mai bé quay lại nhận sticker tiếp nhé!','Come back tomorrow for more stickers!')
+           : tr(`Còn ${n} lượt nữa là có sticker!`, `${n} more rounds for a sticker!`);
+      msg.textContent = talk;
+    }
+    say(talk);
+    const a = el('button','btn',tr('🔁 Chơi lượt nữa','🔁 Play again')), h = el('button','btn',tr('🏠 Về','🏠 Home'));
+    a.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); again(); };
+    h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
+    btns.append(a, h);
+  };
+};

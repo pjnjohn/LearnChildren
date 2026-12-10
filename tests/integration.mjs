@@ -270,6 +270,25 @@ test('stories: đủ truyện, mở truyện đọc được, mỗi truyện có
   assert(await ev(`!!document.querySelector('.stext, .sscene')`), 'Không mở được trang truyện');
 });
 
+test('ui: màn rương — nút đủ to, chạm nhiều lần chỉ 1 sticker', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot();
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms));
+      store.set('chest',{fill:2,day:todayKey(),today:0}); const s0=store.get('stickerSeen',0); window.__again=0;
+      openGame('memory'); await w(600); Reward.showChest($('#stage'),{again(){ window.__again=1; }, home(){}}); await w(300);
+      const c=document.querySelector('.chestwrap .chest'); for(let i=0;i<5;i++){ c.click(); await w(60); } await w(1500);
+      const bs=[...document.querySelectorAll('.chestwrap .btn')];
+      const out={got:store.get('stickerSeen',0)-s0, hs:bs.map(b=>Math.round(b.getBoundingClientRect().height)), stk:!!document.querySelector('.chestwrap .stk-new')};
+      const again=bs.find(b=>/🔁/.test(b.textContent)); if(again) again.click(); await w(300);
+      out.again=window.__again; out.gone=!document.querySelector('.chestwrap'); return out; })()`);
+    eq(r.got, 1, `Chạm 5 lần vào rương phải ra đúng 1 sticker (${vp})`);
+    assert(r.stk, 'Phải hiện sticker mới');
+    assert(r.hs.length >= 2, `Thiếu nút (${vp}): ${r.hs}`);
+    assert(r.hs.every(h => h >= 52), `Nút quá nhỏ trên ${vp}: ${r.hs}`);
+    eq(r.again, 1, 'Nút "Chơi lượt nữa" phải gọi again()'); assert(r.gone, 'Màn rương phải đóng');
+  }
+});
+
 test('stickers: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ, mỗi bé riêng', async () => {
   await viewport('ipad'); await boot();
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={n:REWARD_STK.length, uniq:new Set(REWARD_STK).size};

@@ -27,13 +27,13 @@ function openStickerBook(){
   const tabs=el('div','ggroups'), body=el('div','stkbody'), close=el('button','pbtn stkclose','✕');
   close.onclick=()=>{ p.remove(); sfx.whoosh(); };
   const have=stickerCount();
-  const next=Math.max(1, starsForStickers(have+1) - stars);
+  const next=Reward.roundsToNext();
   c.append(close, el('div','word',`📒 ${tr('Sổ sticker','Sticker book')} <small>${have}/${REWARD_STK.length}</small>`), tabs, body);
   p.appendChild(c); document.body.appendChild(p);
 
   function grid(){
     body.innerHTML='';
-    if(have<REWARD_STK.length) body.appendChild(el('div','stkhint',tr(`Thêm ${next} ⭐ nữa là có sticker mới!`, `${next} more ⭐ for a new sticker!`)));
+    if(have<REWARD_STK.length) body.appendChild(el('div','stkhint',tr(`Còn ${next} lượt nữa là có sticker mới!`, `${next} more rounds for a new sticker!`)));
     const g=el('div','stkgrid');
     REWARD_STK.forEach((s,i)=>{ const b=el('button','stk'+(i<have?'':' locked'), i<have?s:'❔');
       if(i<have) b.onclick=()=>{ sfx.tap(); animateOnce(b,'pulse1'); };
