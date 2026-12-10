@@ -507,7 +507,7 @@ test('formats: ghép vần, que tính, thí nghiệm ảo', async () => {
     await fxBoot(vp);
     // ghép vần: b + a + dấu huyền = bà
     const sp = await ev(`(async()=>{ ${W} const T={fmt:'spell', key:'s1', ask:'thử', word:'bà', pic:'👵', parts:['b','a','T:huyền'], tiles:['b','m','a','o','T:huyền','T:sắc'],
-        show:{'T:huyền':'◌̀','T:sắc':'◌́'}, names:{b:'bờ',m:'mờ','T:huyền':'dấu huyền','T:sắc':'dấu sắc'}};
+        disp:{'T:huyền':'◌̀','T:sắc':'◌́'}, names:{b:'bờ',m:'mờ','T:huyền':'dấu huyền','T:sắc':'dấu sắc'}};
       let {box,api}=__fx(T); const said=[]; api.say=x=>{ said.push(x); return Promise.resolve(); };
       const slots=[...box.querySelectorAll('.fslot')], tile=v=>[...box.querySelectorAll('.ftray .ftile')].find(x=>x.__v===v);
       tile('b').click(); await w(50); const out={slots:slots.length, tapSay:said[0]};
@@ -576,11 +576,13 @@ test('formats-deep: ghép vần ở Tiếng Việt lớp 1, que tính ở Toán 
     const labKinds=new Set(); for(const g of ['mn',1,2]) for(const gen of SCI_TASKS[g]) for(let i=0;i<60;i++){ const t=gen(i); if(t.fmt==='lab') labKinds.add(t.kind); }
     const words=new Set(); for(const gen of VIET_TASKS[1]) for(let i=0;i<200;i++){ const t=gen(i); if(t.fmt==='spell') words.add(t.word); }
     const carry=[]; for(const gen of MATH_TASKS[2]) for(let i=0;i<60;i++){ const t=gen(i); if(t.fmt==='sticks') carry.push(!!t.carry); }
-    return {spell:has(VIET_TASKS,1,'spell'), s1:has(MATH_TASKS,1,'sticks'), s2:has(MATH_TASKS,2,'sticks'), lmn:has(SCI_TASKS,'mn','lab'), l1:has(SCI_TASKS,1,'lab'), l2:has(SCI_TASKS,2,'lab'),
+    const badShow=[]; for(const T of [MATH_TASKS,VIET_TASKS,ENG_TASKS,SCI_TASKS,{c:COUNT_TASKS},{l:LETTER_TASKS}]) for(const gens of Object.values(T)) for(const gen of gens) for(let i=0;i<20;i++){ const t=gen(i%9); if(t.show!=null && typeof t.show!=='string') badShow.push(t.fmt); }
+    return {badShow, spell:has(VIET_TASKS,1,'spell'), s1:has(MATH_TASKS,1,'sticks'), s2:has(MATH_TASKS,2,'sticks'), lmn:has(SCI_TASKS,'mn','lab'), l1:has(SCI_TASKS,1,'lab'), l2:has(SCI_TASKS,2,'lab'),
       labKinds:[...labKinds], words:words.size, carry:carry.some(Boolean)}; })()`);
   for (const [k, n] of [['spell', 'Tiếng Việt lớp 1: ghép vần'], ['s1', 'Toán lớp 1: que tính'], ['s2', 'Toán lớp 2: que tính'], ['lmn', 'Khoa học mầm non: thí nghiệm'], ['l1', 'Khoa học lớp 1: thí nghiệm'], ['l2', 'Khoa học lớp 2: thí nghiệm']]) {
     assert(r[k].length > 0, n + ' chưa có'); eq(r[k].filter(x => x !== 'ok').length, 0, n + ' không hợp lệ: ' + r[k].filter(x => x !== 'ok').slice(0, 2));
   }
+  eq(r.badShow.length, 0, 'Bài có show không phải chữ (đề hiện [object Object]): ' + [...new Set(r.badShow)]);
   eq(r.labKinds.sort().join(), 'float,magnet,mix', 'Đủ 3 thí nghiệm'); assert(r.words >= 15, `Ghép vần chỉ có ${r.words} tiếng`); assert(r.carry, 'Que tính lớp 2 có bài có nhớ');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
@@ -944,6 +946,36 @@ test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đón
   await ev(`actx.close()`); await sleep(100);
   await ev(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(400);
   eq(await ev(`actx.state`), 'running', 'Sau khi bị đóng + chạm');
+});
+
+/* giả lập luật iPhone: thẻ <audio> chưa từng phát trong một cú chạm thì play() bị từ chối */
+const IOS_AUDIO = `window.__gesture=false; window.__plays=[]; window.__tones=0;
+  const op=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){ if(window.__gesture) this.__ok=true;
+    if(!this.__ok){ __plays.push('blocked'); return Promise.reject(new DOMException('not allowed','NotAllowedError')); }
+    __plays.push('ok'); return op.call(this).catch(()=>{}); };
+  const ot=window.tone; window.tone=(...a)=>{ __tones++; return ot(...a); };
+  window.__tap=fn=>{ __gesture=true; try{ fn&&fn(); unlockAudio(); }finally{ __gesture=false; } };`;
+
+test('audio-ios: tiếng đúng/sai/thắng và nhạc nền vẫn phát trên iPhone sau cú chạm đầu tiên', async () => {
+  await viewport('phone'); await boot(); pageErrors = [];
+  await ev(IOS_AUDIO);
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.sfx=true; settings.bgm=true; Music.stop(); for(const k in SFX_WAV) delete SFX_WAV[k]; if(Music.el){ Music.el.pause(); Music.el=null; }   // như mới mở app
+    __tap(()=>Music.start()); await w(100);
+    __plays.length=0; __tones=0;
+    sfx.good(); sfx.good(); sfx.good(); sfx.bad(); sfx.win(); await w(200);    // không có cú chạm: như lúc tự chuyển câu
+    const out={blocked:__plays.filter(x=>x==='blocked').length, tones:__tones};
+    out.musicEl=!!(Music.el && Music.el.loop && Music.el.tagName==='AUDIO'); out.musicPlaying=!!(Music.el && !Music.el.paused);
+    Music.paused=true; Music.sync(); await w(50); out.pausedInGame=Music.el.paused;
+    Music.paused=false; Music.sync(); await w(100); out.backHome=!Music.el.paused;
+    settings.bgm=false; Music.sync(); await w(50); out.off=Music.el.paused; settings.bgm=true; Music.sync(); await w(100); out.on=!Music.el.paused;
+    out.loud=Music.level; return out; })()`);
+  eq(r.blocked, 0, 'iPhone chặn tiếng đúng/sai/thắng (thẻ <audio> chưa được mồi trong cú chạm)');
+  eq(r.tones, 0, 'Không phải dùng cách dự phòng (Web Audio, hay bị giọng đọc ngắt)');
+  assert(r.musicEl, 'Nhạc nền phát bằng thẻ <audio> lặp lại'); assert(r.musicPlaying, 'Nhạc nền đang phát');
+  assert(r.pausedInGame, 'Vào trò tự có nhạc thì tạm dừng nhạc nền'); assert(r.backHome, 'Ra lại thì nhạc nền phát tiếp (không cần chạm)');
+  assert(r.off && r.on, 'Tắt/bật nhạc nền'); assert(r.loud >= 0.08, `Nhạc nền nhỏ quá: ${r.loud}`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 test('kids: mỗi bé có sao, cách gọi và cấp độ riêng', async () => {

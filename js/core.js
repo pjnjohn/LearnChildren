@@ -104,10 +104,11 @@ function unlockAudio(){
   mediaSession();
   try{ if(!actx) makeCtx(); wakeAudio(); }catch(e){}
   if(!ttsPrimed && 'speechSynthesis' in window){ ttsPrimed=true; const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }
+  primeSfx(); if(typeof Music!=='undefined') Music.sync();
 }
 // chạm vào màn hình là đánh thức âm thanh (cần cử chỉ của người dùng thì iPad mới cho phát)
-['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ if(!actx || actx.state!=='running') unlockAudio(); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); } }, {passive:true, capture:true}));
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') wakeAudio(); });
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ if(!actx || actx.state!=='running') unlockAudio(); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); primeSfx(); Music.sync(); } }, {passive:true, capture:true}));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') wakeAudio(); if(typeof Music!=='undefined') Music.sync(); });
 window.addEventListener('pageshow', ()=>wakeAudio());
 function getNoise(){
   if(!noiseBuffer && actx){
@@ -154,19 +155,32 @@ function wavURL(notes, total){
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 const SFX_WAV={}; let sfxWavOk=typeof Audio!=='undefined' && typeof Blob!=='undefined';
-function sfxWav(name){
-  if(!SFX_WAV[name]){
-    const N={
-      good:[[523,0,.22,'tri',.5],[659,.08,.22,'tri',.5],[784,.16,.22,'tri',.5],[1047,.24,.3,'tri',.5]],
-      win:[523,659,784,659,784,1047].map((f,i)=>[f,i*.11,.26,'tri',.5]),
-      bad:[[392,0,.16,'tri',.4],[294,.12,.24,'tri',.4]]
-    }[name];
-    SFX_WAV[name]={url:wavURL(N, name==='win'?0.95:0.6), pool:[]};
-  }
-  const S=SFX_WAV[name]; let a=S.pool.find(x=>x.paused||x.ended);
-  if(!a){ if(S.pool.length>=3) a=S.pool[0]; else { a=new Audio(S.url); a.setAttribute('playsinline',''); S.pool.push(a); } }
+/* iPhone chỉ cho thẻ <audio> phát "tự động" (lúc tự chuyển câu, sau khi thả thẻ…) nếu thẻ đó đã từng phát trong một cú chạm.
+   Nên tạo sẵn 3 thẻ mỗi tiếng và "mồi" chúng (phát tắt tiếng rồi dừng) ngay ở cú chạm đầu tiên. */
+const SFX_N=3;
+function sfxPool(name){
+  if(!SFX_WAV[name]) sfxWav.make(name);
+  const S=SFX_WAV[name];
+  while(S.pool.length<SFX_N){ const a=new Audio(S.url); a.setAttribute('playsinline',''); a.preload='auto'; S.pool.push(a); }
+  return S;
+}
+function primeSfx(){
+  if(!sfxWavOk) return;
+  try{ for(const n of ['good','bad','win']) for(const a of sfxPool(n).pool){ if(a.__primed) continue; a.__primed=true; a.muted=true;
+    const p=a.play(); const done=()=>{ try{ a.pause(); a.currentTime=0; }catch(e){} a.muted=false; };
+    if(p && p.then) p.then(done, ()=>{ a.__primed=false; a.muted=false; }); else done(); } }catch(e){}
+}
+const SFX_NOTES={
+  good:[[523,0,.22,'tri',.5],[659,.08,.22,'tri',.5],[784,.16,.22,'tri',.5],[1047,.24,.3,'tri',.5]],
+  win:[523,659,784,659,784,1047].map((f,i)=>[f,i*.11,.26,'tri',.5]),
+  bad:[[392,0,.16,'tri',.4],[294,.12,.24,'tri',.4]]
+};
+function sfxWav(name){ return sfxPlayWav(name); }
+sfxWav.make=name=>{ if(!SFX_WAV[name]) SFX_WAV[name]={url:wavURL(SFX_NOTES[name], name==='win'?0.95:0.6), pool:[]}; };
+function sfxPlayWav(name){
+  const S=sfxPool(name), a=S.pool.find(x=>x.paused||x.ended) || S.pool[0];
   try{ a.currentTime=0; }catch(e){}
-  a.volume=0.55; return a.play();
+  a.muted=false; a.volume=0.55; return a.play();
 }
 function sfxPlay(name, fallback){
   if(!settings.sfx) return;
@@ -187,10 +201,38 @@ const sfx = {
   giggle(){ [0,0.12,0.24,0.36].forEach((w,i)=>slide(700+i*60,1000+i*80,0.09,'sine',w,0.12)); }
 };
 
-/* ---------- nhạc nền nhẹ (ngũ cung, tự sinh) ---------- */
+/* ---------- nhạc nền nhẹ (ngũ cung, tự sinh) ----------
+   Phát bằng một đoạn nhạc ~24 giây dựng sẵn thành WAV, lặp lại bằng thẻ <audio>:
+   trên iPhone, Web Audio bị tạm ngắt mỗi khi giọng máy đọc nên nhạc cứ mất. Âm lượng nằm sẵn trong file
+   (iPhone không cho chỉnh volume của thẻ <audio>). Không dựng được thì quay về cách cũ (Web Audio). */
 const Music = {
-  timer:null, step:0, note:0, paused:false,
+  timer:null, step:0, note:0, paused:false, el:null, on:false, level:0.1,
+  url(){
+    const pent=[0,2,4,7,9,12,14,16], notes=[], STEP=0.33, N=72; let note=3, seed=7;
+    const r=()=>{ seed=(seed*1103515245+12345)>>>0; return seed/4294967296; };
+    for(let i=0;i<N;i++){
+      if(i%2===0 || r()<0.4){ const d=[-2,-1,-1,0,1,1,2][Math.floor(r()*7)]; note=Math.max(0,Math.min(pent.length-1, i>=N-6 ? note+Math.sign(3-note) : note+d));
+        notes.push([261.63*Math.pow(2,pent[note]/12), i*STEP, 0.5, 'sine', this.level]); }
+      if(i%8===0) notes.push([130.81*Math.pow(2,[0,5,7][Math.floor(r()*3)]/12), i*STEP, 1.4, 'tri', this.level*1.2]);
+    }
+    return wavURL(notes, N*STEP);
+  },
   start(){
+    this.on=true;
+    if(!this.el && typeof Audio!=='undefined'){
+      try{ this.el=new Audio(this.url()); this.el.loop=true; this.el.setAttribute('playsinline',''); }catch(e){ this.el=null; }
+    }
+    if(this.el){ this.sync(); return; }
+    this.startSynth();
+  },
+  /* phát / dừng theo cài đặt: bật nhạc nền, không ở trò tự có nhạc, app đang hiện */
+  sync(){
+    if(!this.el) return;
+    const want=this.on && settings.bgm && !this.paused && !document.hidden;
+    if(want && this.el.paused) this.el.play().catch(()=>{});
+    else if(!want && !this.el.paused) this.el.pause();
+  },
+  startSynth(){
     if(this.timer || !actx) return;
     const pent=[0,2,4,7,9,12,14,16];
     this.timer=setInterval(()=>{
@@ -203,7 +245,7 @@ const Music = {
       if(i%8===0) tone(130.81*Math.pow(2,pick([0,5,7])/12), 1.4, 'triangle', 0, 0.045, true);
     }, 330);
   },
-  stop(){ clearInterval(this.timer); this.timer=null; }
+  stop(){ this.on=false; clearInterval(this.timer); this.timer=null; this.sync(); }
 };
 
 /* ---------- giọng đọc + giọng thu của bố mẹ ----------

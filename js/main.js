@@ -81,14 +81,14 @@ function openGame(id){
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
   Mascot.show(g.mascot!==false);
-  Music.paused = g.bgm===false;
+  Music.paused = g.bgm===false; Music.sync();
   cleanup = g.start(stage) || null;
   Tele.game(id);
   // trò không có lượt: chơi đủ thời gian là xong việc (trò có lượt xong khi mở rương cuối lượt)
   if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
-  stopAll(); currentGame=null; Music.paused=false;
+  stopAll(); currentGame=null; Music.paused=false; Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();
   setTimeout(reloadIfIdle, 600);
@@ -103,7 +103,7 @@ function setLang(l, fromParent){
 /* ---------- khởi động ---------- */
 $('#back').onclick=goHome;
 $('#langBtn').onclick=()=>{ sfx.tap(); setLang(LANG==='vi'?'en':'vi'); };
-$('#bgmBtn').onclick=()=>{ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); renderHome(); };
+$('#bgmBtn').onclick=()=>{ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); else Music.sync(); renderHome(); };
 $('#parentBtn').onclick=()=>parentGate(openParent);
 $('#levelBtn').onclick=()=>{
   sfx.tap();
