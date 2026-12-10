@@ -193,8 +193,8 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .mex{width:100%;font-size:clamp(16px,2.2vw,22px);font-weight:700;color:#2ea44f;animation:popin .3s}
 .choice.wide{min-width:clamp(130px,20vw,230px);height:auto;min-height:clamp(70px,11vh,110px);font-size:clamp(20px,3.2vw,34px);padding:10px 18px}
 /* màn rộng (iPad): đáp án 2 cột, nút to, chữ to */
-@media (min-width:700px){ .choice.wide{flex:0 0 min(38%,380px);min-height:clamp(110px,15vh,150px);font-size:clamp(40px,4.6vw,54px);border-radius:36px} }
-@media (min-width:700px) and (orientation:portrait){ .choice.wide{flex-basis:min(44%,420px)} }
+@media (min-width:700px) and (min-height:600px){ .choice.wide{flex:0 0 min(38%,380px);min-height:clamp(110px,15vh,150px);font-size:clamp(40px,4.6vw,54px);border-radius:36px} }
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){ .choice.wide{flex-basis:min(44%,420px)} }
 @media (max-width:520px){.choice.wide{min-width:40vw}}
 
 .mq.long{font-size:clamp(20px,3vw,32px);max-width:900px;margin:0 auto}
