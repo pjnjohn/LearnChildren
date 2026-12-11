@@ -4,17 +4,18 @@
    - Bố mẹ chọn "Giọng AI" ở trang bố mẹ. Chỉ khi đó app mới tải (~80 MB, một lần) – tải NGẦM, chỉ lúc đang ở màn hình chính.
    - Mọi việc nặng chạy trong js/aivoice-worker.js (Web Worker) → màn hình không đứng.
    - Đã chọn giọng AI thì app nạp giọng NGAY khi mở (file đã có sẵn trong máy), kể cả khi bé đã vào trò. Nạp xong là đọc giọng AI luôn, không đợi trò sau.
-   - Câu cần đọc trong lúc đang nạp: chờ tối đa 4 giây để khỏi lẫn giọng máy; quá thì đọc tạm giọng máy.
+   - Mỗi lần mở app phải nạp lại mô hình vào bộ nhớ (iPhone: có thể hơn chục giây). Câu cần đọc trong lúc đó CHỜ giọng AI (tối đa 25 giây, có dòng báo nhỏ "Đang nạp giọng đọc…")
+     chứ không đọc tạm giọng máy – để cả buổi chỉ một giọng. Chỉ khi lỗi hoặc quá 25 giây mới đọc giọng máy.
    - Luồng giọng bị máy tắt hoặc lỗi: tự nạp lại (tối đa 3 lần), không cần vào trang bố mẹ.
    - Câu nhiều đoạn: đang đọc đoạn này thì tạo trước đoạn sau. Câu đã tạo giữ lại tối đa 40 câu (khoảng 7 MB), cũ nhất bỏ trước.
    - Lỗi bất kỳ → đọc như cũ (giọng máy), ghi vào nhật ký lỗi.
    ========================================================= */
 const AIVoice = {
   ID:'vi_VN-vais1000-medium', w:null, rid:0, pend:{}, ready:false, loading:false, prog:null, err:'', cache:new Map(), MAXC:40,
-  turn:0, onchange:null, stored:false, tries:0, CALL_MS:{predict:20000, warm:120000, stored:8000},
+  turn:0, onchange:null, stored:false, tries:0, WAIT_MS:25000, loadMs:0, CALL_MS:{predict:20000, warm:120000, stored:8000},
   wanted(){ return settings.voicePack==='ai' && LANG==='vi' && typeof Worker!=='undefined' && 'caches' in window; },
   emit(){ try{ this.onchange && this.onchange(this.status()); }catch(e){} },
-  status(){ return {ready:this.ready, loading:this.loading, pct:this.prog&&this.prog.total ? Math.min(100, Math.round(this.prog.loaded*100/this.prog.total)) : 0, err:this.err}; },
+  status(){ return {ready:this.ready, loading:this.loading, stored:this.stored, loadMs:this.loadMs, pct:this.prog&&this.prog.total ? Math.min(100, Math.round(this.prog.loaded*100/this.prog.total)) : 0, err:this.err}; },
   worker(){
     if(this.w) return this.w;
     this.w=new Worker('js/aivoice-worker.js', {type:'module'});
@@ -48,13 +49,17 @@ const AIVoice = {
         if(!this.idle()){ this.t=setTimeout(()=>this.prepare(), 15000); return; }
         await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true;
       }
-      await this.call('warm', {v:this.ID});   // nạp sẵn mô hình: câu đầu không phải chờ
-      this.ready=true; this.tries=0; this.turn++;
+      const t0=Date.now(); await this.call('warm', {v:this.ID});   // nạp sẵn mô hình: câu đầu không phải chờ
+      this.loadMs=Date.now()-t0; this.ready=true; this.tries=0; this.turn++;
     }catch(e){ this.fail(e); }
     finally{ this.loading=false; this.emit(); }
   },
   /* đang nạp giọng đã có trong máy: chờ một chút rồi đọc bằng giọng AI, để khỏi câu đầu giọng máy, câu sau giọng AI */
-  waitReady(ms){ return new Promise(res=>{ const t0=Date.now(), iv=setInterval(()=>{ if(this.ready || !this.loading || Date.now()-t0>=ms){ clearInterval(iv); res(this.ready); } }, 100); }); },
+  waitReady(ms){ return new Promise(res=>{ const t0=Date.now(), iv=setInterval(()=>{ const dt=Date.now()-t0;
+    if(this.ready || !this.loading || dt>=ms){ clearInterval(iv); this.busy(false); res(this.ready); } else if(dt>=700) this.busy(true); }, 100); }); },
+  /* dòng báo nhỏ ở mép trên trong lúc chờ nạp giọng: không che nút nào, không chặn thao tác */
+  busy(on){ let b=document.getElementById('aiVoiceBusy'); if(!on){ if(b) b.hidden=true; return; }
+    if(!b){ b=document.createElement('div'); b.id='aiVoiceBusy'; b.className='aibusy'; b.textContent='🔊 Đang nạp giọng đọc…'; document.body.appendChild(b); } b.hidden=false; },
   /* app vừa quay lại sau khi bị ẩn: hỏi thử luồng giọng, không trả lời thì nạp lại */
   async ping(){ if(!this.ready || !this.w) return; try{ await this.call('stored', {v:this.ID}, null, 3000); }catch(e){ if(this.ready) this.fail(e); } },
   inGame(){ return typeof currentGame!=='undefined' && !!currentGame; },
@@ -90,14 +95,14 @@ const AIVoice = {
   prefetch(t){ if(this.active()) for(const s of splitSent(callBe(t))) this.synth(s).catch(()=>{}); },
   async remove(){ this.ready=false; this.cache.clear(); try{ await this.call('remove', {}); }catch(e){} this.emit(); }
 };
-/* bọc speakText (core.js): tiếng Việt + đã chọn giọng AI → đọc giọng AI; đang nạp thì chờ tối đa 4 giây; lỗi → đọc như cũ */
+/* bọc speakText (core.js): tiếng Việt + đã chọn giọng AI → đọc giọng AI; đang nạp thì chờ (tối đa 25 giây); lỗi → đọc như cũ */
 {
   const base=speakText;
   speakText=async function(t, lang, g){
     if(lang==='vi' && AIVoice.wanted()){
       if(!AIVoice.ready){
         if(!AIVoice.loading) AIVoice.prepare();   // chưa nạp (vd vừa lỗi): nạp lại ngay, không chặn câu này
-        if(AIVoice.loading && AIVoice.stored){ await AIVoice.waitReady(4000); if(g!==speakGen) return; }
+        if(AIVoice.loading && AIVoice.stored){ await AIVoice.waitReady(AIVoice.WAIT_MS); if(g!==speakGen) return; }
       }
       if(AIVoice.ready){
         try{ return await AIVoice.speak(t, g); }catch(e){ if(!(e && e.soft)) AIVoice.fail(e); if(g!==speakGen) return; }
@@ -111,6 +116,6 @@ window.addEventListener('DOMContentLoaded', ()=>{
   for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; return f.apply(this, a); }; }
 });
 // mở app: đã chọn giọng AI thì nạp ngay (file đã có trong máy), không đợi bé về màn hình chính
-window.addEventListener('load', ()=>setTimeout(()=>AIVoice.prepare(), 1200));
+window.addEventListener('load', ()=>setTimeout(()=>AIVoice.prepare(), 50));
 // quay lại app (iPhone hay tắt luồng ngầm khi app bị ẩn): kiểm tra luồng giọng, chưa có thì nạp lại
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return; AIVoice.tries=0; AIVoice.ready ? AIVoice.ping() : AIVoice.prepare(); });

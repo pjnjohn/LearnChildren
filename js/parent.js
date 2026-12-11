@@ -135,7 +135,7 @@ function renderParent(){
     sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn dùng cho Đếm số, Chữ cái, Tập tô; các trò khác đọc bằng giọng của máy để mỗi trò chỉ một giọng)</small>', vw));
     if(settings.voicePack==='ai'){   // giọng AI: trạng thái tải / sẵn sàng / lỗi
       const st=el('span'); st.id='aiVoiceStatus';
-      const show=s=>{ st.textContent = s.ready ? '✅ Giọng AI đã sẵn sàng – mọi trò mở từ giờ đọc bằng giọng AI' : s.loading ? `⬇️ Đang tải ngầm ${s.pct}% (chỉ tải lúc ở màn hình chính, bé vẫn chơi bình thường)`
+      const show=s=>{ st.textContent = s.ready ? '✅ Giọng AI đã sẵn sàng'+(s.loadMs ? ` (lần mở app này nạp mất ${Math.max(1,Math.round(s.loadMs/1000))} giây)` : '') : s.loading ? (s.stored ? '⏳ Đang nạp giọng AI vào bộ nhớ (mỗi lần mở app nạp một lần)…' : `⬇️ Đang tải ngầm ${s.pct}% (chỉ tải lúc ở màn hình chính, bé vẫn chơi bình thường)`)
         : s.err ? '⚠️ Giọng AI lỗi, đang đọc giọng của máy: '+s.err : '⏳ Sẽ tải ngầm khi về màn hình chính'; };
       AIVoice.onchange=show; show(AIVoice.status());
       const rm=el('button','pbtn','🗑️ Xoá giọng AI'); rm.onclick=async()=>{ await AIVoice.remove(); settings.voicePack='off'; saveSettings(); await Pack.load(); renderParent(); };

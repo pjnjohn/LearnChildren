@@ -232,6 +232,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .mtopic{width:100%;font-size:clamp(15px,2vw,20px);font-weight:800;color:var(--sub)}
 .mq{width:100%;font-size:clamp(26px,5vw,58px);font-weight:900;line-height:1.3;animation:popin .35s}
 .mex{width:100%;font-size:clamp(16px,2.2vw,22px);font-weight:700;color:#2ea44f;animation:popin .3s}
+/* giọng AI đang nạp: dòng báo nhỏ, không chặn thao tác */
+.aibusy{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:60;pointer-events:none;padding:5px 14px;border-radius:999px;background:rgba(30,30,60,.82);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.aibusy[hidden]{display:none}
 /* Tiếng Anh: phiên âm IPA và nghĩa tiếng Việt */
 .enhelp{width:100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-top:2px}
 .enipa{font-size:clamp(16px,2.4vw,24px);font-weight:600;color:var(--sub);font-family:"Lucida Sans Unicode","Segoe UI",system-ui,sans-serif}

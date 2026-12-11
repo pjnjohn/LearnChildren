@@ -1717,8 +1717,11 @@ test('aivoice: giọng AI nạp xong là đọc ngay (cả giữa trò), đang n
     // đang nạp giọng đã có trong máy: câu đọc chờ rồi ra giọng AI
     await open('math');   // trò vừa mở tự đọc câu hỏi; chờ nó yên rồi mới thử
     await new Promise(r=>setTimeout(r,1500)); stopSpeech();
-    AIVoice.cache.clear(); AIVoice.ready=false; AIVoice.loading=true; AIVoice.stored=true; setTimeout(()=>{ AIVoice.ready=true; AIVoice.loading=false; }, 500);
-    out.whileLoading=await run('Con chờ một chút nhé.');
+    AIVoice.cache.clear(); AIVoice.ready=false; AIVoice.loading=true; AIVoice.stored=true;
+    AIVoice.WAIT_MS=3000; setTimeout(()=>{ out.busyShown=!document.getElementById('aiVoiceBusy')?.hidden && !!document.getElementById('aiVoiceBusy'); }, 400);
+    AIVoice.loading=true; AIVoice.ready=false; AIVoice.stored=true; setTimeout(()=>{ AIVoice.ready=true; AIVoice.loading=false; }, 1200);
+    out.whileLoading=await run('Con chờ một chút nhé.'); out.busyAfter=!!document.getElementById('aiVoiceBusy') && document.getElementById('aiVoiceBusy').hidden;
+    AIVoice.ready=false; AIVoice.loading=true; AIVoice.WAIT_MS=600; out.tooLong=await run('Chờ lâu quá rồi.'); AIVoice.loading=false; AIVoice.ready=true; AIVoice.WAIT_MS=25000;
     // mở app rồi vào trò ngay: vẫn nạp (không đợi về màn hình chính) vì giọng đã có trong máy
     AIVoice.ready=false; AIVoice.loading=false; AIVoice.stored=false; const ops=[]; const stub=AIVoice.call;
     AIVoice.call=(op)=>{ ops.push(op); return Promise.resolve(true); }; await realPrepare(); out.prepInGame=ops.join(',')+'|'+AIVoice.ready+'|'+!!document.getElementById('home').hidden;
@@ -1732,6 +1735,8 @@ test('aivoice: giọng AI nạp xong là đọc ngay (cả giữa trò), đang n
   assert(/^tts:/.test(r.notReady) && !/ai:/.test(r.notReady), 'Chưa sẵn sàng → đọc như cũ: ' + r.notReady);
   eq(r.readyMidGame, 'ai:Hai cộng hai bằng mấy?', 'Nạp xong giữa trò → đọc giọng AI ngay, không đợi trò sau');
   eq(r.whileLoading, 'ai:Con chờ một chút nhé.', 'Đang nạp → chờ rồi đọc giọng AI, không lẫn giọng máy');
+  assert(r.busyAfter, 'Nạp xong thì dòng báo "Đang nạp giọng đọc" phải ẩn');
+  assert(/^tts:Chờ lâu quá/.test(r.tooLong), 'Chờ quá hạn → đọc giọng máy chứ không im lặng mãi: ' + r.tooLong);
   eq(r.prepInGame, 'stored,warm|true|true', 'Đang trong trò vẫn nạp giọng đã có trong máy');
   eq(r.noDownloadInGame, 'stored|false', 'Chưa tải thì không tải lúc bé đang chơi');
   assert(/quá giờ/.test(r.timeout) && r.timeoutMs < 2000, 'Luồng treo → quá giờ: ' + r.timeout + ' ' + r.timeoutMs);
