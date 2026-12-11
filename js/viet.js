@@ -474,11 +474,77 @@ const doc3 = () => { const [t,q,a,w]=pick(DOC3);
   return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
 const SENT3 = ['Em chăm chỉ học bài.','Cả lớp đi tham quan.','Bà kể chuyện cổ tích.','Hoa phượng nở đỏ rực.','Bố em trồng cây.','Chú mèo ngủ say.','Em giúp mẹ nấu cơm.'];
 
+/* TIẾNG VIỆT LỚP 4 bổ sung (CT 2018): đọc hiểu, danh từ chung – riêng, vị ngữ, đã – đang – sẽ, dấu gạch ngang – ngoặc kép – ngoặc đơn,
+   viết tên cơ quan tổ chức, mở rộng vốn từ theo chủ điểm, câu chủ đề và cấu tạo bài văn, tra từ điển. */
+const DOC4 = [
+  ['Tre giữ làng, giữ nước, giữ mái nhà tranh, giữ đồng lúa chín. Tre hi sinh để bảo vệ con người. Tre, anh hùng lao động! Tre, anh hùng chiến đấu!','Đoạn văn ca ngợi điều gì ở cây tre?','Tre gắn bó và bảo vệ con người, quê hương',['Tre mọc rất nhanh','Tre có nhiều lá','Tre dùng để làm đồ chơi']],
+  ['Thuở nhỏ, Nguyễn Hiền nhà nghèo, phải đi chăn trâu. Cậu đứng ngoài lớp nghe giảng nhờ, tối mượn vở của bạn về học. Sách là lưng trâu, bút là ngón tay, đèn là vỏ trứng thả đom đóm. Năm mười ba tuổi, cậu đỗ Trạng nguyên.','Vì sao Nguyễn Hiền đỗ Trạng nguyên khi còn rất nhỏ?','Vì cậu ham học và vượt khó',['Vì nhà cậu giàu có','Vì cậu được thầy dạy riêng','Vì cậu gặp may']],
+  ['Sau trận mưa rào, mọi vật đều sáng và tươi. Những đoá râm bụt thêm màu đỏ chói. Bầu trời xanh bóng như vừa được gội rửa. Mấy đám mây bông trôi nhởn nhơ, sáng rực lên trong ánh mặt trời.','Sau trận mưa rào, bầu trời được tả thế nào?','Xanh bóng như vừa được gội rửa',['Xám xịt, nặng nề','Đỏ rực như lửa','Tối đen như mực']],
+  ['Bạch Thái Bưởi mở công ty vận tải đường thuỷ vào lúc những con tàu của người Hoa đã độc chiếm các đường sông miền Bắc. Ông cho người đến các bến tàu diễn thuyết, trên mỗi chiếc tàu dán dòng chữ "Người ta thì đi tàu ta". Khách đi tàu của ông ngày một đông.','Bạch Thái Bưởi đã làm gì để khách chọn đi tàu của ông?','Khơi dậy lòng tự hào dân tộc của người Việt',['Hạ giá vé thật thấp','Tặng quà cho khách','Đóng tàu thật to']],
+  ['Cánh diều mềm mại như cánh bướm. Chúng tôi vui sướng đến phát dại nhìn lên trời. Tiếng sáo diều vi vu trầm bổng. Ban đêm, trên bãi thả diều thật không còn gì huyền ảo hơn.','Cánh diều được so sánh với gì?','Cánh bướm',['Cánh chim','Đám mây','Chiếc lá']],
+  ['Ga-vrốt nghe tin nghĩa quân sắp hết đạn. Cậu bé liền ra ngoài chiến luỹ, nhặt đạn của lính chết gần đó. Đạn bắn theo cậu, nhưng cậu vẫn thoắt ẩn, thoắt hiện, vừa nhặt đạn vừa hát.','Hành động của Ga-vrốt cho thấy cậu là người thế nào?','Dũng cảm',['Nhút nhát','Lười biếng','Ích kỉ']],
+  ['Vào đời vua Trần Thái Tông, có một gia đình nghèo sinh được cậu con trai đặt tên là Nguyễn Hiền. Chú bé rất ham thả diều. Lúc còn bé, chú đã biết làm lấy diều để chơi.','Câu chuyện xảy ra vào đời vua nào?','Vua Trần Thái Tông',['Vua Lý Thái Tổ','Vua Quang Trung','Vua Lê Thánh Tông']],
+  ['Hoa phượng là hoa học trò. Mùa xuân, phượng ra lá. Lá xanh um, mát rượi, ngon lành như lá me non. Rồi hè đến, phượng nở đỏ rực cả một góc trời, báo hiệu mùa thi và những ngày chia tay.','Vì sao hoa phượng được gọi là hoa học trò?','Vì phượng gắn với mùa thi, mùa hè của học sinh',['Vì phượng chỉ trồng trong lớp','Vì học trò trồng phượng','Vì phượng nở vào mùa đông']],
+  ['Ma-gien-lăng cùng đoàn thám hiểm ra khơi với năm chiếc thuyền lớn. Họ vượt qua Đại Tây Dương, Thái Bình Dương, chịu đói khát và bão tố. Chuyến đi đã khẳng định Trái Đất hình cầu và phát hiện nhiều vùng đất mới.','Chuyến thám hiểm đã khẳng định điều gì?','Trái Đất hình cầu',['Trái Đất phẳng','Biển không có sóng','Không có vùng đất mới']],
+  ['Con chuồn chuồn nước mới đẹp làm sao! Màu vàng trên lưng chú lấp lánh. Bốn cái cánh mỏng như giấy bóng. Cái đầu tròn và hai con mắt long lanh như thuỷ tinh.','Bốn cái cánh của chú chuồn chuồn được so sánh với gì?','Giấy bóng',['Thuỷ tinh','Lá cây','Tờ lịch']],
+  ['Một nhà văn đã từng nói: "Sách là ngọn đèn sáng bất diệt của trí tuệ con người." Mỗi cuốn sách mở ra cho ta một chân trời mới. Đọc sách, ta hiểu biết hơn và biết yêu thương hơn.','Theo đoạn văn, đọc sách giúp ta điều gì?','Hiểu biết hơn và biết yêu thương hơn',['Ngủ ngon hơn','Chạy nhanh hơn','Ăn khoẻ hơn']],
+  ['Buổi sáng trên cao nguyên, sương còn giăng trên những đồi chè. Các cô gái đeo gùi đi hái chè, tiếng cười nói rộn ràng. Mặt trời lên, những búp chè non lấp lánh như ngọc.','Cảnh trong đoạn văn diễn ra vào lúc nào?','Buổi sáng',['Buổi trưa','Buổi chiều tối','Nửa đêm']]];
+const doc4 = () => { const [t,q,a,w]=pick(DOC4);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const noun4 = classify('Danh từ chung, danh từ riêng', w=>`<b>"${w}"</b> là danh từ chung hay danh từ riêng?`, [
+  ['danh từ chung',['sông','núi','thành phố','học sinh','cô giáo','quyển sách','dòng suối','làng','bác sĩ','cây bàng','ngôi trường','con đường','đất nước','vị vua']],
+  ['danh từ riêng',['Hà Nội','Việt Nam','sông Hồng','Trần Hưng Đạo','Kim Đồng','Huế','Cửu Long','Trường Sơn','Võ Thị Sáu','Đà Lạt','Ba Vì','Lý Thái Tổ','Hồ Gươm','Tây Nguyên']]]);
+const PRED4 = [['Chú mèo','đang nằm sưởi nắng bên thềm'],['Những bông hoa cúc','vàng rực trong nắng'],['Bà em','là người kể chuyện rất hay'],['Dòng sông quê em','uốn lượn quanh làng'],['Các bạn học sinh','đang tập thể dục giữa giờ'],
+  ['Bố em','là kĩ sư xây dựng'],['Đàn chim én','bay về phương Nam'],['Mặt trời','nhô lên từ phía biển'],['Chị gió','khe khẽ hát ru'],['Cây bàng trước sân','đã thay lá mới'],['Em bé','cười rất tươi'],['Hồ Gươm','là cảnh đẹp của Thủ đô']];
+const pred4 = () => { const [S,P]=pick(PRED4), k=rnd(2), sen=`${S} ${P}.`;
+  if(k===0){ const w=P.split(' '); return {topic:'Chủ ngữ, vị ngữ', q:`Vị ngữ của câu <b>"${sen}"</b> là:`, a:P, opts:[...new Set([P, S, w.slice(1).join(' '), `${S.split(' ').slice(-1)[0]} ${w[0]}`])]}; }
+  const kind=/^là /.test(P)?'Giới thiệu, nhận xét (Ai là gì?)':/^(đang|bay|uốn|nhô|khe|đã|nằm|cười)/.test(P)?'Nêu hoạt động, trạng thái (Ai làm gì?)':'Nêu đặc điểm (Ai thế nào?)';
+  return {topic:'Chủ ngữ, vị ngữ', q:`Vị ngữ trong câu <b>"${sen}"</b> dùng để làm gì?`, a:kind, opts:['Giới thiệu, nhận xét (Ai là gì?)','Nêu hoạt động, trạng thái (Ai làm gì?)','Nêu đặc điểm (Ai thế nào?)']}; };
+const tense4 = classify('Từ chỉ thời gian: đã, đang, sẽ', s=>`${s}<br><small>Từ in đậm cho biết việc xảy ra khi nào?</small>`, [
+  ['Đã xảy ra rồi',['Em <b>đã</b> làm xong bài tập.','Mẹ <b>vừa</b> đi chợ về.','Trời <b>đã</b> tạnh mưa.','Bố <b>mới</b> mua cho em quyển sách.','Hoa mai <b>đã</b> nở.']],
+  ['Đang xảy ra',['Em <b>đang</b> tưới cây.','Cả lớp <b>đang</b> nghe cô giảng bài.','Bà <b>đang</b> kể chuyện.','Mưa <b>đang</b> rơi ngoài hiên.','Chim <b>đang</b> hót trên cành.']],
+  ['Sẽ xảy ra',['Ngày mai, lớp em <b>sẽ</b> đi tham quan.','Hè này, em <b>sắp</b> được về quê.','Lớn lên, em <b>sẽ</b> làm bác sĩ.','Trời <b>sắp</b> mưa rồi.','Tuần sau, trường em <b>sẽ</b> tổ chức hội khoẻ.']]]);
+const punct4 = bank('Dấu gạch ngang, dấu ngoặc kép, dấu ngoặc đơn', [
+  ['Dấu gạch ngang trong câu sau dùng để làm gì?<br><b>– Cháu chào bà ạ!</b>','Đánh dấu lời nói trực tiếp của nhân vật',['Đánh dấu phần chú thích','Nối các tiếng trong một từ','Kết thúc câu']],
+  ['Dấu gạch ngang trong câu sau dùng để làm gì?<br><b>Chuyến tàu Hà Nội – Huế khởi hành lúc 7 giờ.</b>','Nối các từ ngữ trong một liên danh',['Đánh dấu lời nói nhân vật','Kết thúc câu kể','Đánh dấu tên tác phẩm']],
+  ['Dấu gạch ngang ở đầu mỗi dòng sau dùng để làm gì?<br><b>Em cần chuẩn bị:<br>– Bút chì<br>– Thước kẻ</b>','Đánh dấu các ý trong một đoạn liệt kê',['Đánh dấu lời nhân vật','Nối hai địa danh','Đánh dấu tên sách']],
+  ['Dấu ngoặc kép trong câu sau dùng để làm gì?<br><b>Bác Hồ nói: "Học tập tốt, lao động tốt".</b>','Đánh dấu lời nói được dẫn trực tiếp',['Đánh dấu ý liệt kê','Giải thích nghĩa của từ','Nối các từ trong liên danh']],
+  ['Dấu ngoặc kép trong câu sau dùng để làm gì?<br><b>Em rất thích bài thơ "Mẹ ốm".</b>','Đánh dấu tên tác phẩm',['Đánh dấu lời nhân vật','Kết thúc câu','Đánh dấu ý liệt kê']],
+  ['Dấu ngoặc đơn trong câu sau dùng để làm gì?<br><b>Vịnh Hạ Long (Quảng Ninh) là di sản thiên nhiên thế giới.</b>','Đánh dấu phần chú thích, giải thích thêm',['Đánh dấu lời nhân vật','Đánh dấu tên tác phẩm','Kết thúc câu hỏi']],
+  ['Chọn dấu câu thích hợp: <b>Tên bài hát ☐Em yêu trường em☐ rất quen thuộc.</b>','Dấu ngoặc kép',['Dấu gạch ngang','Dấu chấm hỏi','Dấu chấm than']],
+  ['Khi viết lời đối thoại của nhân vật xuống dòng, đầu dòng em dùng dấu gì?','Dấu gạch ngang',['Dấu ngoặc đơn','Dấu chấm','Dấu phẩy']]]);
+const ORG4 = [['Trường Tiểu học Kim Đồng',['Trường tiểu học Kim Đồng','trường Tiểu học Kim Đồng','Trường Tiểu Học Kim Đồng']],['Bộ Giáo dục và Đào tạo',['Bộ giáo dục và đào tạo','Bộ Giáo Dục Và Đào Tạo','bộ Giáo dục và Đào tạo']],
+  ['Đội Thiếu niên Tiền phong Hồ Chí Minh',['Đội thiếu niên tiền phong Hồ Chí Minh','đội Thiếu niên Tiền phong Hồ Chí Minh','Đội Thiếu Niên Tiền Phong Hồ Chí Minh']],['Nhà xuất bản Giáo dục',['Nhà Xuất Bản Giáo Dục','nhà xuất bản Giáo dục','Nhà xuất bản giáo dục']],
+  ['Bệnh viện Nhi Trung ương',['Bệnh viện nhi trung ương','bệnh viện Nhi Trung ương','Bệnh Viện Nhi Trung Ương']],['Uỷ ban nhân dân xã Hoà Bình',['Uỷ Ban Nhân Dân xã Hoà Bình','uỷ ban nhân dân xã Hoà Bình','Uỷ ban nhân dân xã hoà bình']],
+  ['Hội Chữ thập đỏ Việt Nam',['Hội chữ thập đỏ Việt Nam','hội Chữ thập đỏ Việt Nam','Hội Chữ Thập Đỏ việt nam']],['Đài Truyền hình Việt Nam',['Đài truyền hình Việt Nam','đài Truyền hình Việt Nam','Đài Truyền Hình việt nam']]];
+const org4 = () => { const [a,w]=pick(ORG4); return {topic:'Viết tên cơ quan, tổ chức', q:`Tên cơ quan, tổ chức <b>"${a.toLowerCase()}"</b> viết hoa thế nào cho đúng?`, a, opts:[a,...w], ex:'Viết hoa chữ cái đầu của từ ngữ chỉ loại hình, chức năng, lĩnh vực hoạt động.'}; };
+const theme4 = classify('Mở rộng vốn từ theo chủ điểm', w=>`Từ <b>"${w}"</b> thuộc chủ điểm nào?`, [
+  ['Nhân hậu – Đoàn kết',['nhân ái','yêu thương','đùm bọc','cưu mang','che chở','đoàn kết','giúp đỡ','hiền hậu','bao dung','sẻ chia']],
+  ['Trung thực – Tự trọng',['thật thà','ngay thẳng','chính trực','thẳng thắn','tự trọng','bộc trực','thật lòng','thành thật']],
+  ['Ý chí – Nghị lực',['kiên trì','bền bỉ','quyết tâm','vượt khó','nghị lực','kiên nhẫn','bền chí','quyết chí']],
+  ['Ước mơ',['mơ ước','ước muốn','mong ước','khát vọng','ước ao','hoài bão']],
+  ['Dũng cảm',['gan dạ','can đảm','anh dũng','quả cảm','gan góc','bạo gan']]]);
+const write4 = bank('Câu chủ đề, cấu tạo bài văn, tra từ điển', [
+  ['Câu chủ đề của đoạn văn là câu thế nào?','Nêu ý chính của cả đoạn',['Câu dài nhất trong đoạn','Câu có nhiều dấu phẩy nhất','Câu hỏi ở cuối đoạn']],
+  ['Câu chủ đề thường đứng ở đâu trong đoạn văn?','Đầu đoạn hoặc cuối đoạn',['Luôn ở giữa đoạn','Ở ngoài đoạn văn','Không có vị trí nào']],
+  ['Bài văn thường có mấy phần?','Ba phần: mở bài, thân bài, kết bài',['Một phần','Hai phần: mở bài, kết bài','Năm phần']],
+  ['Phần mở bài của bài văn kể chuyện làm gì?','Giới thiệu câu chuyện sẽ kể',['Kể hết diễn biến','Nêu suy nghĩ khi chuyện kết thúc','Tả ngoại hình nhân vật thật kĩ']],
+  ['Mở bài gián tiếp là mở bài thế nào?','Nói chuyện khác để dẫn vào câu chuyện định kể',['Kể ngay vào sự việc đầu tiên','Không viết mở bài','Chép lại đề bài']],
+  ['Kết bài mở rộng là kết bài thế nào?','Nêu kết thúc và thêm lời bình, suy nghĩ về câu chuyện',['Chỉ nêu kết thúc câu chuyện','Kể lại từ đầu','Không có kết thúc']],
+  ['Khi tả cây cối, em nên tả theo trình tự nào?','Tả bao quát rồi tả từng bộ phận, hoặc tả theo từng thời kì phát triển',['Tả lộn xộn tuỳ thích','Chỉ tả cái lá','Chỉ nêu tên cây']],
+  ['Trong bài văn tả con vật, phần thân bài tả gì?','Hình dáng và hoạt động, thói quen của con vật',['Chỉ giới thiệu con vật','Chỉ nêu tình cảm của em','Tả ngôi nhà của em']],
+  ['Muốn biết nghĩa của một từ, em tra ở đâu?','Từ điển',['Thời khoá biểu','Bản đồ','Tờ lịch']],
+  ['Trong từ điển tiếng Việt, các từ được sắp xếp theo thứ tự nào?','Thứ tự bảng chữ cái',['Từ ngắn đến dài','Từ dễ đến khó','Ngẫu nhiên']],
+  ['Từ nào đứng trước trong từ điển?','bàn',['cây','mèo','sách']],
+  ['Viết thư thăm hỏi, phần đầu thư cần có gì?','Địa điểm, thời gian viết thư và lời chào người nhận',['Chữ kí của người nhận','Lời chúc cuối thư','Tên trường của người nhận']],
+  ['Khi viết đơn, em cần chú ý điều gì?','Trình bày đúng mẫu, nêu rõ lí do và nguyện vọng',['Viết càng dài càng tốt','Không cần ghi tên mình','Dùng nhiều hình vẽ']]]);
+const VIET4_X = [doc4, doc4, doc4, noun4, noun4, pred4, pred4, tense4, punct4, punct4, org4, theme4, theme4, write4, write4];
+
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
   3:[doc3, doc3, van3, van3, spellInit, spellInit, hoiNga, properQ, syn3, antoQ, cmp3, findCompare, wordKind2, SENT34, SENT34, punct3, punct3, theme3, localQ],
-  4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB],
+  4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB, ...VIET4_X],
   5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN],
   6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK],
   7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK],

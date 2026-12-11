@@ -296,12 +296,100 @@ const bodyQ3 = () => { const [e,w]=pick([['👃','nose'],['👀','eyes'],['👂'
   return ePick('My body|My body', `${tr('Cô giáo nói:','The teacher says:')} 🔊 <b>Touch your ${w}!</b><br>${tr('Em chạm vào đâu?','What do you touch?')}`, e, oth3(['👃','👀','👂','✋','🦶','👄','🦷'], e, 3), `Touch your ${w}!`); };
 const ENG3_X = [hello3Q, hello3Q, hobbyQ, hobbyQ, orderQ, orderQ, permitQ, thingQ, breakQ, jobQ, jobQ, familyQ, roomQ, bedroomQ, tableQ, petQ, doingQ, doingQ, zooQ, zooQ, bodyQ3];
 
+/* TIẾNG ANH LỚP 4 (CT 2018): quê quán – quốc tịch, giờ giấc và việc hằng ngày, thứ – môn học, sinh nhật (ngày tháng, số thứ tự), khả năng (can),
+   trường em ở đâu, tả người, nghề và nơi làm việc, gọi món – hỏi giá, hôm qua (quá khứ), thời tiết – mùa, dự định (going to), hỏi đường. */
+const dlg4 = (topic, items) => () => { const [q,a,wr,emo]=pick(items); return ePick(topic, `🔊 <b>${q}</b>`, a, shuffle(wr).slice(0,3), q, emo||''); };
+const EN_NAT = [['🇻🇳','Viet Nam','Vietnamese'],['🇯🇵','Japan','Japanese'],['🇬🇧','Britain','British'],['🇺🇸','America','American'],['🇦🇺','Australia','Australian'],['🇹🇭','Thailand','Thai'],['🇲🇾','Malaysia','Malaysian'],['🇸🇬','Singapore','Singaporean']];
+const fromQ = () => { const [e,c,n]=pick(EN_NAT), k=rnd(3);
+  if(k===0) return ePick('Countries and nationalities|Countries and nationalities', '🔊 <b>Where are you from?</b>', `I'm from ${c}.`, oth3(EN_NAT.map(x=>x[1]), c, 3, v=>`I'm from ${v}.`), 'Where are you from?', e);
+  if(k===1) return ePick('Countries and nationalities|Countries and nationalities', `🔊 <b>She's from ${c}. What nationality is she?</b>`, `She's ${n}.`, oth3(EN_NAT.map(x=>x[2]), n, 3, v=>`She's ${v}.`), `She's from ${c}. What nationality is she?`, e);
+  return ePick('Countries and nationalities|Countries and nationalities', `${tr('Điền từ','Fill in')}: <b>He is ${n}. He is from ___.</b>`, c, oth3(EN_NAT.map(x=>x[1]), c, 3), `He is ${n}.`, e); };
+const EN_ROUTINE = [['get up','gets up','6:00','six o\'clock'],['have breakfast','has breakfast','6:30','six thirty'],['go to school','goes to school','7:00','seven o\'clock'],['have lunch','has lunch','11:30','eleven thirty'],['go home','goes home','4:45','four forty-five'],['have dinner','has dinner','7:15','seven fifteen'],['do homework','does homework','8:00','eight o\'clock'],['go to bed','goes to bed','9:30','nine thirty']];
+const routineQ = () => { const [v,v3,t,w]=pick(EN_ROUTINE), k=rnd(3), tp='Daily routine and time|Daily routine and time';
+  if(k===0) return ePick(tp, `🕒 <b>${t}</b><br>🔊 <b>What time do you ${v}?</b>`, `I ${v} at ${w}.`, oth3(EN_ROUTINE.map(x=>x[3]), w, 3, x=>`I ${v} at ${x}.`), `What time do you ${v}?`);
+  if(k===1) return ePick(tp, `${tr('Điền từ','Fill in')}: <b>My brother ___ at ${w}.</b>`, v3, [v, 'is '+v, 'are '+v], `My brother ${v3} at ${w}.`);
+  return ePick(tp, `🔊 <b>What time is it?</b><br>🕒 <b>${t}</b>`, `It's ${w}.`, oth3(EN_ROUTINE.map(x=>x[3]), w, 3, x=>`It's ${x}.`), 'What time is it?'); };
+const EN_SUBJ = [['🔢','Maths'],['🎨','Art'],['🎵','Music'],['🔬','Science'],['💻','IT'],['🏃','PE'],['📖','Vietnamese'],['🔤','English']];
+const DAYS4 = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const subjQ4 = () => { const [e,s]=pick(EN_SUBJ), d=pick(DAYS4), k=rnd(3), tp='School subjects and timetable|School subjects and timetable';
+  if(k===0) return ePick(tp, `🔊 <b>What subjects do you have today?</b>`, `I have ${s}.`, oth3(EN_SUBJ.map(x=>x[1]), s, 3, v=>`I have ${v}.`), 'What subjects do you have today?', e);
+  if(k===1) return ePick(tp, `🔊 <b>When do you have ${s}?</b>`, `I have it on ${d}s.`, [`I have it in ${d}s.`, `I have it at ${d}s.`, `I like it.`], `When do you have ${s}?`, e);
+  return ePick(tp, `🔊 <b>What's your favourite subject?</b>`, `It's ${s}.`, oth3(EN_SUBJ.map(x=>x[1]), s, 2, v=>`It's ${v}.`).concat(["I'm fine."]), "What's your favourite subject?", e); };
+const EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const EN_ORD = ['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
+const birthdayQ = () => { const m=rnd(12), d=rnd(12), k=rnd(3), tp='Birthdays, months and ordinal numbers|Birthdays, months and ordinal numbers';
+  if(k===0) return ePick(tp, `🎂 <b>${d+1}/${m+1}</b><br>🔊 <b>When's your birthday?</b>`, `It's on the ${EN_ORD[d]} of ${EN_MONTHS[m]}.`, [`It's on the ${EN_ORD[(d+3)%12]} of ${EN_MONTHS[m]}.`, `It's on the ${EN_ORD[d]} of ${EN_MONTHS[(m+5)%12]}.`, `It's on the ${EN_ORD[(d+6)%12]} of ${EN_MONTHS[(m+2)%12]}.`], "When's your birthday?");
+  if(k===1) return ePick(tp, tr(`Số thứ tự của <b>${d+1}</b> trong tiếng Anh là:`,`The ordinal word for <b>${d+1}</b> is:`), EN_ORD[d], oth3(EN_ORD, EN_ORD[d], 3), EN_ORD[d]);
+  return ePick(tp, tr(`Tháng thứ <b>${m+1}</b> trong năm là:`,`Month number <b>${m+1}</b> is:`), EN_MONTHS[m], oth3(EN_MONTHS, EN_MONTHS[m], 3), EN_MONTHS[m]); };
+const EN_CAN_4 = [['🏊','swim'],['🚲','ride a bike'],['🎹','play the piano'],['🎸','play the guitar'],['🍳','cook'],['💃','dance'],['🎨','draw'],['🏸','play badminton'],['⚽','play football'],['🎤','sing']];
+const canQ_4 = () => { const [e,v]=pick(EN_CAN_4), yes=Math.random()<0.5, k=rnd(2), tp='Abilities: can / can\'t|Abilities: can / can\'t';
+  if(k===0) return ePick(tp, `🔊 <b>Can you ${v}?</b> ${yes?'👍':'👎'}`, yes?'Yes, I can.':"No, I can't.", yes?["No, I can't.",'Yes, I am.','Yes, I do.']:['Yes, I can.',"No, I'm not.","No, I don't."], `Can you ${v}?`, e);
+  return ePick(tp, `🔊 <b>What can you do?</b>`, `I can ${v}.`, [`I cans ${v}.`, `I can to ${v}.`, `I am ${v}.`], 'What can you do?', e); };
+const ENG4_SCHOOL = dlg4('My school|My school', [
+  ["Where's your school?", "It's in Nguyen Trai Street.", ["It's big.", "It's on Monday.", "I'm in Class 4A."], '🏫'],
+  ['What class are you in?', "I'm in Class 4B.", ["I'm from Viet Nam.", "It's in the village.", "I'm nine years old."], '🏫'],
+  ['How many classrooms are there at your school?', 'There are twenty.', ['There is twenty.', 'It is twenty.', 'They are twenty.'], '🏫'],
+  ['Is there a library at your school?', 'Yes, there is.', ['Yes, it is.', 'Yes, they are.', 'Yes, I do.'], '📚'],
+  ['Are there two playgrounds at your school?', "No, there aren't.", ["No, there isn't.", "No, it isn't.", "No, I don't."], '🏃'],
+  ['Where is the computer room?', "It's on the second floor.", ["It's at seven o'clock.", "It's on Friday.", "It's Maths."], '💻'],
+  ['What do you do at break time?', 'I play badminton.', ['I plays badminton.', 'I am badminton.', 'I playing badminton.'], '🏸'],
+  ['What do you do on Sports Day?', 'We play football.', ['We plays football.', "It's in May.", 'We are football.'], '⚽']]);
+const EN_LOOK = [['👧','has long hair'],['👦','has short hair'],['🧒','has round eyes'],['👴','is old'],['👶','is young'],['🧍','is tall'],['💪','is strong'],['😊','is friendly']];
+const lookQ = () => { const [e,p]=pick(EN_LOOK), k=rnd(2), tp='Describing people|Describing people';
+  if(k===0) return ePick(tp, `🔊 <b>What does your friend look like?</b> ${tr('(Điền từ)','(Fill in)')}<br><b>She ___ ${p.replace(/^(has|is) /,'')}.</b>`, p.split(' ')[0], p.startsWith('has')?['have','is','are']:['has','are','have'], 'What does she look like?', e);
+  const adj=pick([['tall','taller'],['short','shorter'],['old','older'],['young','younger'],['strong','stronger'],['big','bigger'],['small','smaller']]);
+  return ePick(tp, `${tr('Điền từ','Fill in')}: <b>My brother is ___ than me.</b> (${adj[0]})`, adj[1], [adj[0], 'more '+adj[0], 'most '+adj[0]], `My brother is ${adj[1]} than me.`); };
+const EN_JOBS4 = [['👩‍🏫','teacher','school'],['👨‍⚕️','doctor','hospital'],['👩‍🌾','farmer','field'],['👷','worker','factory'],['👮','police officer','police station'],['👩‍🍳','cook','restaurant'],['👨‍💼','office worker','office'],['👩‍⚕️','nurse','hospital']];
+const jobQ4 = () => { const [e,j,w]=pick(EN_JOBS4), k=rnd(2), an=/^[aeiou]/.test(j)?'an':'a', tp='Jobs and workplaces|Jobs and workplaces';
+  if(k===0) return ePick(tp, '🔊 <b>What does your mother do?</b>', `She's ${an} ${j}.`, oth3(EN_JOBS4.map(x=>x[1]), j, 3, v=>`She's ${/^[aeiou]/.test(v)?'an':'a'} ${v}.`), 'What does your mother do?', e);
+  const wp=v=>`${v==='office'?'In an':v==='school'||v==='police station'?'At a':'In a'} ${v}.`;
+  return ePick(tp, `🔊 <b>Where does ${an} ${j} work?</b>`, wp(w), oth3([...new Set(EN_JOBS4.map(x=>x[2]))], w, 3, wp), `Where does ${an} ${j} work?`, e); };
+const EN_FOOD4 = [['🍜','noodles'],['🍚','rice'],['🍞','bread'],['🍗','chicken'],['🐟','fish'],['🥗','salad'],['🥛','milk'],['🧃','orange juice'],['💧','water'],['🍋','lemonade']];
+const foodQ4 = () => { const [e,f]=pick(EN_FOOD4), drink=['milk','orange juice','water','lemonade'].includes(f), k=rnd(3), tp='Food, drinks and prices|Food, drinks and prices';
+  if(k===0) return ePick(tp, `🔊 <b>What would you like to ${drink?'drink':'eat'}?</b>`, `I'd like some ${f}, please.`, oth3(EN_FOOD4.filter(x=>['milk','orange juice','water','lemonade'].includes(x[1])!==drink).map(x=>x[1]), f, 2, v=>`I'd like some ${v}, please.`).concat(['Yes, I do.']), `What would you like to ${drink?'drink':'eat'}?`, e);
+  if(k===1){ const p=pick([5,10,15,20,25,30,50]); const W={5:'five',10:'ten',15:'fifteen',20:'twenty',25:'twenty-five',30:'thirty',50:'fifty'};
+    return ePick(tp, `🏷️ <b>${p} 000 ${tr('đồng','dong')}</b><br>🔊 <b>How much is the ${f}?</b>`, `It's ${W[p]} thousand dong.`, oth3(Object.values(W), W[p], 3, v=>`It's ${v} thousand dong.`), `How much is the ${f}?`, e); }
+  return ePick(tp, `🔊 <b>Would you like some ${f}?</b> 👍`, 'Yes, please.', ['Yes, I am.', "No, I can't.", "It's ten thousand dong."], `Would you like some ${f}?`, e); };
+const ENG4_PAST = dlg4('Yesterday: the past|Yesterday: the past', [
+  ['Where were you yesterday?', 'I was at the zoo.', ['I am at the zoo.', 'I were at the zoo.', 'I go to the zoo.'], '🦁'],
+  ['Where were you last weekend?', 'I was in the countryside.', ['I am in the countryside.', 'I be in the countryside.', 'I were in the countryside.'], '🌾'],
+  ['Were you at home last night?', 'Yes, I was.', ['Yes, I am.', 'Yes, I were.', 'Yes, I did.'], '🏠'],
+  ['What did you do yesterday?', 'I watched a film.', ['I watch a film.', 'I watching a film.', 'I am watch a film.'], '🎬'],
+  ['What did you do at the beach?', 'I played with my friends.', ['I play with my friends.', 'I plays with my friends.', 'I was play with my friends.'], '🏖️'],
+  ['Did you visit your grandparents?', 'Yes, I did.', ['Yes, I do.', 'Yes, I was.', 'Yes, I am.'], '👵'],
+  ['Did you go to school last Sunday?', "No, I didn't.", ["No, I don't.", "No, I wasn't.", "No, I'm not."], '🏫'],
+  ['What did she do last night?', 'She cooked dinner.', ['She cook dinner.', 'She cooks dinner.', 'She is cook dinner.'], '🍲'],
+  ['Where was your dad yesterday morning?', 'He was at work.', ['He were at work.', 'He is at work.', 'He be at work.'], '💼']]);
+const EN_SEASON = [['🌸','spring','warm'],['☀️','summer','hot'],['🍂','autumn','cool'],['❄️','winter','cold']];
+const seasonQ = () => { const [e,s,w]=pick(EN_SEASON), k=rnd(3), tp='Weather and seasons|Weather and seasons';
+  if(k===0) return ePick(tp, `🔊 <b>What's the weather like in ${s}?</b>`, `It's ${w}.`, oth3(EN_SEASON.map(x=>x[2]), w, 3, v=>`It's ${v}.`), `What's the weather like in ${s}?`, e);
+  if(k===1) return ePick(tp, `🔊 <b>What's your favourite season?</b>`, `It's ${s}.`, [`It's ${w}.`, "It's Monday.", "It's Science."], "What's your favourite season?", e);
+  const [we,ww]=pick([['☀️','sunny'],['🌧️','rainy'],['☁️','cloudy'],['💨','windy'],['⛈️','stormy']]);
+  return ePick(tp, `🔊 <b>What was the weather like yesterday?</b>`, `It was ${ww}.`, oth3(['sunny','rainy','cloudy','windy','stormy'], ww, 3, v=>`It was ${v}.`), 'What was the weather like yesterday?', we); };
+const ENG4_PLAN = dlg4('Plans: be going to|Plans: be going to', [
+  ['What are you going to do this summer?', "I'm going to visit Ha Long Bay.", ['I going to visit Ha Long Bay.', "I'm go to visit Ha Long Bay.", 'I visited Ha Long Bay.'], '⛵'],
+  ['Where are you going this weekend?', "I'm going to the bookshop.", ["I'm go to the bookshop.", 'I was at the bookshop.', 'I goes to the bookshop.'], '📚'],
+  ['What is he going to do tomorrow?', "He's going to play football.", ["He's going play football.", 'He going to play football.', 'He played football.'], '⚽'],
+  ['Are you going to swim in the sea?', 'Yes, I am.', ['Yes, I do.', 'Yes, I was.', 'Yes, I can.'], '🏊'],
+  ['What are they going to do on Sunday?', "They're going to have a picnic.", ["They're going have a picnic.", 'They is going to have a picnic.', 'They had a picnic.'], '🧺'],
+  ['Why do you want to go to the zoo?', 'Because I want to see the monkeys.', ['Because I want see the monkeys.', 'Yes, I do.', 'At the weekend.'], '🐒'],
+  ['Why do you want to go to the bakery?', 'Because I want to buy some bread.', ['Because I want to buy some books.', 'Because I want to see a film.', 'Because I want to swim.'], '🍞']]);
+const ENG4_WAY = dlg4('Asking the way|Asking the way', [
+  ['Excuse me. Where is the post office?', "Go straight. It's on your left.", ["It's ten thousand dong.", "It's on Monday.", "I'm fine, thank you."], '📮'],
+  ['How can I get to the bookshop?', 'Turn right at the traffic lights.', ['Turn on the lights.', "It's a bookshop.", 'I get up at six.'], '🚦'],
+  ['Where is the supermarket?', "It's next to the cinema.", ["It's next the cinema.", "It's next of the cinema.", "It's at five o'clock."], '🛒'],
+  ['Is the bakery near here?', "Yes, it is. It's opposite the school.", ['Yes, I am.', 'Yes, they are.', "Yes, it's ten o'clock."], '🥖'],
+  ['Where is the pharmacy?', "It's between the bakery and the park.", ["It's between the bakery.", "It's on the bakery and the park.", "It's among the bakery."], '💊'],
+  [tr('Biển báo ⬅️ nghĩa là gì?','What does the sign ⬅️ mean?'), 'Turn left.', ['Turn right.', 'Go straight.', 'Stop.'], '⬅️'],
+  [tr('Biển báo ➡️ nghĩa là gì?','What does the sign ➡️ mean?'), 'Turn right.', ['Turn left.', 'Go straight.', 'Stop.'], '➡️']]);
+const ENG4_X = [fromQ, fromQ, routineQ, routineQ, subjQ4, subjQ4, birthdayQ, birthdayQ, canQ_4, canQ_4, ENG4_SCHOOL, lookQ, jobQ4, jobQ4, foodQ4, foodQ4, ENG4_PAST, ENG4_PAST, seasonQ, seasonQ, ENG4_PLAN, ENG4_WAY];
+
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), ...ENG2_X],
   3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
-  4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning],
+  4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning, ...ENG4_X],
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning],
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP],
   7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO],

@@ -291,6 +291,33 @@ const startLife = (()=>{
     ['🤝',1,'Khi cãi nhau với bạn, bình tĩnh nói chuyện và làm lành.','When you argue with a friend, talk calmly and make up.','Bình tĩnh nói chuyện giúp hai bạn hiểu nhau.','Talking calmly helps you understand each other.',3],
     ['👊',0,'Đánh bạn khi bạn làm mình bực.','Hit a friend who annoys you.','Đánh nhau không giải quyết được gì.','Fighting never solves anything.',3],
     ['🌟',1,'Biết điểm mạnh của mình và cố gắng sửa điểm yếu.','Know your strengths and work on your weak points.','Hiểu bản thân giúp em tự tin hơn.','Knowing yourself helps you feel confident.',3]
+    /* Đạo đức lớp 4 (CT 2018): biết ơn người lao động, cảm thông – giúp đỡ người gặp khó khăn, yêu lao động, tôn trọng tài sản của người khác,
+       bảo vệ của công, quan hệ bạn bè, quý trọng đồng tiền, quyền và bổn phận của trẻ em */
+    ['👷',1,'Chào hỏi, cảm ơn cô lao công, bác bảo vệ, chú công nhân.','Greet and thank the cleaners, guards and workers.','Người lao động làm ra của cải và giữ cho cuộc sống tốt đẹp.','Working people make the things we need and keep life going well.',4],
+    ['🙄',0,'Chê bai, coi thường người làm công việc vất vả.','Look down on people who do hard jobs.','Nghề nào chân chính cũng đáng quý.','Every honest job deserves respect.',4],
+    ['🍚',1,'Ăn hết suất cơm, không bỏ thừa thức ăn.','Finish your meal and do not waste food.','Hạt gạo là mồ hôi công sức của người nông dân.','Rice is the hard work of farmers.',4],
+    ['🗑️',0,'Vứt rác bừa bãi vì đã có cô lao công dọn.','Drop litter because the cleaner will pick it up.','Giữ sạch là tôn trọng công sức người lao động.','Keeping things clean respects the cleaners\' work.',4],
+    ['🤲',1,'Quyên góp sách vở, quần áo cho bạn vùng lũ.','Give books and clothes to children hit by floods.','Chia sẻ giúp người gặp khó khăn vượt qua hoạn nạn.','Sharing helps people get through hard times.',4],
+    ['😏',0,'Trêu chọc bạn khuyết tật hoặc bạn có hoàn cảnh khó khăn.','Tease a friend with a disability or a hard life.','Bạn cần được cảm thông, không phải bị trêu.','They need kindness, not teasing.',4],
+    ['👵',1,'Giúp người khiếm thị, người già qua đường.','Help a blind or elderly person cross the road.','Giúp người yếu thế là việc làm đẹp.','Helping people in need is a kind thing to do.',4],
+    ['🧹',1,'Tự giác làm việc nhà, trực nhật lớp đúng phân công.','Do your chores and your class duty without being told.','Lao động giúp em khéo léo và có trách nhiệm.','Work makes you skilful and responsible.',4],
+    ['🛋️',0,'Trốn việc, đùn đẩy cho người khác khi lao động tập thể.','Dodge the work and leave it to others in a group job.','Ai cũng cần góp sức thì việc mới xong.','A job gets done only when everyone helps.',4],
+    ['🌱',1,'Tham gia trồng cây, chăm vườn trường cùng các bạn.','Join in planting trees and tending the school garden.','Yêu lao động làm cuộc sống tươi đẹp hơn.','Loving work makes life better.',4],
+    ['🙋',1,'Hỏi xin phép trước khi dùng đồ của người khác.','Ask before using other people\'s things.','Tôn trọng tài sản của người khác là người lịch sự.','Respecting other people\'s things is good manners.',4],
+    ['📦',0,'Tự ý mở cặp, đọc thư hay nhật kí của bạn.','Open a friend\'s bag or read their letters or diary.','Đồ riêng tư của ai thì người đó giữ.','Private things belong to their owner.',4],
+    ['💰',1,'Nhặt được của rơi thì tìm cách trả lại người mất.','Return lost things you find to their owner.','Của người khác thì không phải của mình.','What belongs to others is not yours.',4],
+    ['✏️',0,'Viết, vẽ lên bàn ghế, tường lớp, tượng đài.','Write or draw on desks, walls or monuments.','Của công là tài sản chung, ai cũng phải giữ gìn.','Public property belongs to everyone and must be cared for.',4],
+    ['💡',1,'Tắt điện, khoá nước ở trường khi không dùng.','Turn off lights and taps at school when not in use.','Tiết kiệm của công là bảo vệ tài sản chung.','Saving at school protects what we all share.',4],
+    ['🌳',0,'Bẻ cành, hái hoa ở công viên.','Break branches and pick flowers in the park.','Cây hoa nơi công cộng là của chung.','Plants in public places belong to everyone.',4],
+    ['🤗',1,'Chủ động làm quen, rủ bạn mới cùng chơi.','Make friends and invite the new classmate to play.','Cởi mở giúp em có thêm bạn tốt.','Being friendly brings you good friends.',4],
+    ['🚫',0,'Nói xấu, tẩy chay một bạn trong lớp.','Speak ill of a classmate or leave them out.','Bạn bè cần tôn trọng và đoàn kết.','Friends should respect each other and stick together.',4],
+    ['🕊️',1,'Khi giận bạn, bình tĩnh nói rõ rồi lắng nghe bạn.','When upset with a friend, speak calmly and then listen.','Lắng nghe giúp giữ được tình bạn.','Listening keeps friendships strong.',4],
+    ['🐷',1,'Bỏ tiền tiết kiệm vào ống heo, chỉ mua thứ thật cần.','Save money in a piggy bank and buy only what you need.','Đồng tiền do công sức lao động mà có.','Money comes from hard work.',4],
+    ['🛍️',0,'Đòi bố mẹ mua đồ chơi đắt tiền dù đã có nhiều.','Demand expensive toys although you already have plenty.','Tiêu tiền phải hợp lí, không lãng phí.','Spend sensibly and do not waste.',4],
+    ['🧾',1,'Giữ gìn sách vở, đồ dùng để dùng được lâu.','Look after books and things so they last.','Giữ gìn đồ dùng cũng là quý trọng đồng tiền.','Looking after things is a way of valuing money.',4],
+    ['🏫',1,'Chăm chỉ học tập, vâng lời và giúp đỡ ông bà, cha mẹ.','Study hard, and listen to and help your parents and grandparents.','Đó là bổn phận của trẻ em.','That is a child\'s duty.',4],
+    ['📢',1,'Nói với người lớn tin cậy khi bị bắt nạt hoặc bị đối xử không đúng.','Tell a trusted adult when you are bullied or treated wrongly.','Trẻ em có quyền được bảo vệ.','Children have the right to be protected.',4],
+    ['🙊',0,'Im lặng chịu đựng khi bị người khác đánh, doạ nạt.','Stay silent when someone hits or threatens you.','Em có quyền được an toàn, hãy nói ra để được giúp.','You have the right to be safe, so speak up and get help.',4],
   ];
   // việc có đánh dấu lớp (phần tử 7) chỉ hỏi bé từ lớp đó
   const dosFor = lv => DOS.filter(d => !(d[6] > lv));

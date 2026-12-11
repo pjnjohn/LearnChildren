@@ -1468,6 +1468,35 @@ test('content-other-3: TN&XH, Tin học & Công nghệ, Tiếng Anh, Đạo đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-other-4: Khoa học, Lịch sử và Địa lí, Tin học & Công nghệ, Tiếng Anh, Tiếng Việt, Đạo đức lớp 4 đủ chủ đề chương trình, câu hợp lệ, không dùng emoji quá mới; việc lớp 4 không hỏi bé lớp 3', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const sci={}, eng={}, vie={}, bad=[]; const NEW=/[\\u{1FA70}-\\u{1FAFF}\\u{1F6D5}-\\u{1F6DF}\\u{1F90C}\\u{1F972}\\u{1F977}-\\u{1F978}\\u{1F9A3}-\\u{1F9A4}\\u{1F9AB}-\\u{1F9AD}\\u{1F9CB}]/u;
+    const chk=(tag,lang,q)=>{ const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(tag+' '+lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+      const all=q.q+q.a+o.join(''); if(/\\|/.test(all)) bad.push(tag+' thiếu dịch: '+plain(q.q)); if(/undefined|NaN/.test(all)) bad.push(tag+' hỏng chữ: '+plain(q.q)+' / '+o.join(',')); if(NEW.test(all)) bad.push(tag+' emoji quá mới: '+plain(q.q)+' / '+o.join(',')); };
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI[4]) for(let i=0;i<120;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang; if(lang==='vi'){ sci[t]=sci[t]||new Set(); sci[t].add(plain(q.q)); } chk('sci',lang,q); }
+      for(const f of ENG[4]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); if(lang==='vi'){ eng[t]=eng[t]||new Set(); eng[t].add(plain(q.q)); } chk('eng',lang,q); } }
+    LANG='vi'; for(const f of VIET[4]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); vie[t]=vie[t]||new Set(); vie[t].add(plain(q.q)); chk('viet','vi',q); }
+    const c=o=>{ const x={}; for(const k in o) x[k]=o[k].size; return x; };
+    const d4=LIFE_DOS_FOR(4).filter(d=>d[6]===4), d3=LIFE_DOS_FOR(3).filter(d=>d[6]===4);
+    return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
+  for (const t of ['Tính chất của nước', 'Không khí', 'Ánh sáng', 'Âm thanh', 'Nhiệt', 'Nấm', 'Dinh dưỡng và sức khoẻ', 'Chuỗi thức ăn', 'Vòng tuần hoàn của nước, bảo vệ nguồn nước', 'Gió, bão',
+    'Thực vật và động vật cần gì để sống', 'Phòng bệnh do ăn uống, thực phẩm an toàn', 'Phòng tránh đuối nước', 'Địa phương em, bản đồ', 'Trung du và miền núi Bắc Bộ', 'Đồng bằng Bắc Bộ, Thăng Long – Hà Nội',
+    'Duyên hải miền Trung, Cố đô Huế, Hội An', 'Tây Nguyên', 'Nam Bộ, Thành phố Hồ Chí Minh', 'Tin học: máy tính, Internet và sáng tạo', 'Công nghệ: hoa, cây cảnh, lắp ghép và đồ chơi dân gian'])
+    assert((r.sci[t] || 0) >= 4, `Khoa học / Lịch sử – Địa lí / Tin học – Công nghệ 4 thiếu/ít "${t}": ${r.sci[t] || 0}`);
+  for (const t of ['Countries and nationalities', 'Daily routine and time', 'School subjects and timetable', 'Birthdays, months and ordinal numbers', "Abilities: can / can't", 'My school', 'Describing people',
+    'Jobs and workplaces', 'Food, drinks and prices', 'Yesterday: the past', 'Weather and seasons', 'Plans: be going to', 'Asking the way'])
+    assert((r.eng[t] || 0) >= 5, `Tiếng Anh 4 thiếu/ít "${t}": ${r.eng[t] || 0}`);
+  for (const t of ['Đọc hiểu', 'Danh từ chung, danh từ riêng', 'Chủ ngữ, vị ngữ', 'Từ chỉ thời gian: đã, đang, sẽ', 'Dấu gạch ngang, dấu ngoặc kép, dấu ngoặc đơn', 'Viết tên cơ quan, tổ chức',
+    'Mở rộng vốn từ theo chủ điểm', 'Câu chủ đề, cấu tạo bài văn, tra từ điển'])
+    assert((r.vie[t] || 0) >= 8, `Tiếng Việt 4 thiếu/ít "${t}": ${r.vie[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.d4 >= 20 && r.d4good >= 10, 'Đạo đức lớp 4 còn ít việc nên/không nên: ' + r.d4);
+  eq(r.d3, 0, 'Việc Đạo đức lớp 4 không được hỏi bé lớp 3');
+  eq(r.dnew, 0, 'Đạo đức lớp 4 có emoji quá mới');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + báo cáo; thoát bình thường thì không; lỗi JS ghi vào nhật ký; trang bố mẹ hiện nhật ký', async () => {
   await viewport('phone');
   const prevRun = h => `CrashWatch.save=()=>{}; localStorage.setItem('lastRun', JSON.stringify({v:'2026-12-11 · 53', g:'math', t:Date.now()-3000, gameAt:Date.now()-8000, vs:'900/1764 đang tải', spk:true, hidden:${h}}));`;
@@ -2414,6 +2443,33 @@ test('learn-next-ui: nút Học tiếp mở bài đúng plan, có chip chủ đ�
     await ev(`closeParent()`);
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
+});
+
+test('learn-next-fix: bấm chỗ khác trong lúc gấu dẫn thì huỷ mở bài, hết trò học thì ẩn nút, plan đọc sổ ôn ít lần, chủ đề luyện rồi thì sang chủ đề kế', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  // bấm Học tiếp rồi bấm ngay sang cửa Trò chơi: bài học không được bật đè lên
+  await ev(`document.querySelector('#tiles .learnnext').click()`); await sleep(150);
+  await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(3300);
+  const c = await ev(`({game:currentGame, page:!!document.querySelector('#tiles .dgrid'), busy:Path.busy})`);
+  eq(c.game, null, 'Bấm cửa khác trong lúc gấu dẫn thì không mở bài'); assert(c.page && !c.busy, 'Trang nhóm vẫn hiện, Path hết bận');
+  // sau khi huỷ, bấm lại vẫn mở được
+  await ev(`currentDoor=null; renderHome(); document.querySelector('#tiles .learnnext').click()`);
+  await waitFor(`!!currentGame`, 5000); await ev(`goHome()`); await sleep(200);
+  // plan() đọc sổ ôn ít lần (không khựng trên iPad cũ)
+  const n = await ev(`(()=>{ let k=0; const f=Review._load; Review._load=function(){ k++; return f.call(this); }; Path.plan(); Review._load=f; return k; })()`);
+  assert(n <= 8, 'Path.plan() đọc sổ ôn ' + n + ' lần (tối đa 8)');
+  // chủ đề đã luyện hôm nay thì lần sau sang chủ đề kế
+  const t = await ev(`(()=>{ ORDER.forEach(id=>{ if(DOORS.find(d=>d.id===doorOf(id)).quest==='learn' && id!=='math') settings.enabled[id]=false; });
+    const ts=Path.topics('math'), st=Path.state(); st.last=null; st.run=0; st.done['math:1|'+ts[0].topic]=st.day; store.set('path',st);
+    const p=Path.plan(); return {game:p.game, next:p.topic===ts[1].topic, t:p.topic}; })()`);
+  eq(t.game, 'math', 'Chỉ còn Toán'); assert(t.next, 'Chủ đề luyện hôm nay rồi thì sang chủ đề kế: ' + t.t);
+  // hết trò học: không có bài, nút ẩn (dù còn trò chơi)
+  await ev(`settings.enabled.math=false; renderHome()`);
+  eq(await ev(`Path.plan()`), null, 'Hết trò học thì không có bài'); eq(await ev(`!!document.querySelector('#tiles .learnnext')`), false, 'Hết trò học thì ẩn nút');
+  // tên chủ đề có ký tự HTML không làm hỏng trang
+  await ev(`ORDER.forEach(id=>settings.enabled[id]=true); store.set('path',null); for(let i=0;i<3;i++) Review.miss('math:1','x'+i,{q:'a',a:'b',opts:['b','c']},'<b id=xss>X</b>'); renderHome()`);
+  eq(await ev(`!!document.querySelector('#xss')`), false, 'Tên chủ đề phải được lọc ký tự HTML');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 /* ===================== CHẠY ===================== */
