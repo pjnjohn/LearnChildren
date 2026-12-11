@@ -5,7 +5,9 @@ let step = '';
 self.addEventListener('unhandledrejection', e => log('⚠️ Lỗi ngầm trong luồng giọng: ' + (e.reason && e.reason.message || e.reason)));
 /* Bộ máy tự ghép (không dùng OPFS, không cần đa luồng – chạy được trên GitHub Pages và Safari iPhone):
    espeak-ng (WebAssembly) đổi chữ → âm vị, onnxruntime-web chạy mô hình Piper, giọng lưu trong Cache API */
-const ORT_V = '1.20.1', ORT = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_V}/dist/`;
+/* onnxruntime 1.18 bản wasm-core: CHỈ có lõi 1 luồng (ort-wasm-simd.wasm). Bản 1.20 chỉ có lõi đa luồng, xin trước vùng nhớ
+   rất lớn → Safari iPhone báo "RangeError: Out of memory / no available backend found". */
+const ORT_V = '1.18.0', ORT = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_V}/dist/`;
 const PH = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
 const PH_JS = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
 const HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
@@ -23,9 +25,9 @@ async function cachedFetch(url, onProg){
 async function lib(){
   if (ort) return;
   const t0 = performance.now();
-  ort = await import(ORT + 'ort.wasm.min.mjs'); ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = ORT;
+  const m = await import(ORT + 'esm/ort.wasm-core.min.js'); ort = m.default || m; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.wasm.wasmPaths = ORT;
   createPh = (await import(PH_JS)).createPiperPhonemize;
-  log(`Thư viện sẵn sàng sau ${Math.round(performance.now() - t0)} ms (onnxruntime ${ORT_V}, 1 luồng)`);
+  log(`Thư viện sẵn sàng sau ${Math.round(performance.now() - t0)} ms (onnxruntime ${ORT_V} wasm-core, 1 luồng)`);
 }
 const files = v => [HF + PATHS[v], HF + PATHS[v] + '.json', PH + '.wasm', PH + '.data'];
 const tts = {
