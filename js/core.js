@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-11 · 64';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-11 · 65';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme, R=document.documentElement; if(t==='light'||t==='dark') R.dataset.theme=t; else delete R.dataset.theme;
   /* data-mode = chế độ đang hiện thật (tự động theo máy hoặc bố mẹ chọn): CSS các bài kéo-thả dùng [data-mode=dark] */
@@ -625,7 +625,7 @@ function smartPick(o, lvl, h, retry){
 /* số câu một lượt: mầm non 5, lớp 1–2 6, lớp 3 trở lên 8 */
 function roundLen(level=settings.level){ return level==='mn' ? 5 : (+level<=2 ? 6 : 8); }
 function quiz(area, o){
-  let right=0, lvl=0, miss=0, busy=false, done=0, shownAt=0; const retry=[];
+  let right=0, lvl=0, miss=0, busy=false, done=0, shownAt=0, first=0; const retry=[];   // first: số câu đúng ngay lần đầu trong lượt
   const sess=session;
   const RL=o.roundLen||roundLen();
   const hk=currentGame||'_', g0=QHIST[hk]||(QHIST[hk]={keys:[], topics:[]});
@@ -646,7 +646,9 @@ function quiz(area, o){
   drawTrail();
   area.append(trail, prompt, choices, rep);
   function endRound(){
-    Reward.showChest(area, {again(){ done=0; mysAt=pickMys(); drawTrail(); round(); }, home: goHome});
+    // sao có thông tin: nói rõ bé làm được gì, không chỉ "hết lượt rồi"
+    const info = first>=RL ? tr(`Bé đúng ngay cả ${RL} câu!`, `All ${RL} right first time!`) : tr(`Bé đúng ngay ${first} trên ${RL} câu!`, `${first} of ${RL} right first time!`);
+    Reward.showChest(area, {info, again(){ done=0; first=0; mysAt=pickMys(); drawTrail(); round(); }, home: goHome});
   }
   /* kiểu câu trong lượt: 'choice' (4 nút) hoặc các hàm sinh bài o.tasks[i] (js/formats.js) */
   const tasks=o.tasks||[], keyOf=t=>isTask(t)?t.key:o.key(t), fmtOf=t=>isTask(t)?t.fmt:'choice';
@@ -700,7 +702,7 @@ function quiz(area, o){
     area.classList.toggle('fscroll', isT);   // bài kiểu mới cao hơn câu chọn: màn thấp thì cuộn được, không khuất nút
     /* đúng: dùng chung cho câu chọn và bài kiểu mới */
     function onRight(b){
-      busy=true; Hand.clear(); right++; if(!miss) lvl++; if(b) b.classList.remove('hintok'); if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
+      busy=true; Hand.clear(); right++; if(!miss){ lvl++; first++; } if(b) b.classList.remove('hintok'); if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
       track(true, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
       if(rid && !miss) Review.hit(rid, String(keyOf(target)), target.topic);
       if(!isT && o.onRight) o.onRight(prompt, target, b);

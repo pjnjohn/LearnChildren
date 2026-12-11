@@ -36,15 +36,16 @@ const Reward = {
 Reward.migrate();
 
 /* màn rương: hiện sau câu cuối của lượt, phủ lên vùng chơi (không bật giữa lượt) */
-Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
+Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
   const old = stage.querySelector('.chestwrap'); if(old) old.remove();
   const wrap = el('div','chestwrap'), box = el('div','chestbox');
   const chest = el('button','chest','🎁'), msg = el('div','chestmsg', tr('Bé chạm vào rương nhé!','Tap the chest!'));
   const meter = el('div','chestmeter'), btns = el('div','chestbtns');
   const drawMeter = f => { meter.innerHTML=''; for(let i=0;i<Reward.NEED;i++) meter.appendChild(el('span','cm'+(i<f?' on':''))); };
   drawMeter(Reward.state().fill);
+  if(info) box.appendChild(el('div','chestinfo', info));   // điều bé vừa làm được (vd. "Bé đúng ngay 4 trên 5 câu!")
   box.append(chest, msg, meter, btns); wrap.appendChild(box); stage.appendChild(wrap);
-  sfx.whoosh && sfx.whoosh(); say(tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!'));
+  sfx.whoosh && sfx.whoosh(); say([info, tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!')]);
   let opened = false;
   chest.onclick = () => {
     if(opened) return; opened = true;

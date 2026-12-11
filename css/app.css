@@ -927,3 +927,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .rx-star.on{filter:none;opacity:1;animation:popin .5s backwards}
 .rx-line{margin-top:6px;font-weight:800;font-size:clamp(19px,3.4vmin,30px)}
 .rx-best{margin-top:4px;font-weight:800;font-size:clamp(16px,2.6vmin,22px)}
+
+/* ===== bản 65: dòng "bé làm được gì" ở màn rương + vùng chạm tối thiểu cho tay bé ===== */
+.chestinfo{font-weight:800;font-size:clamp(18px,3vmin,26px);color:var(--text);text-align:center;margin-bottom:2px}
+#stage .tab,#stage .msz,#stage .chip,#stage .gbtn,#stage .rx-ask,#stage .enmean{min-height:44px}
+#stage .tool,#stage .sw{min-width:44px;min-height:44px}
+@media (min-width:700px) and (min-height:600px){ #stage .tab,#stage .msz,#stage .chip,#stage .gbtn,#stage .rx-ask,#stage .enmean{min-height:56px} }

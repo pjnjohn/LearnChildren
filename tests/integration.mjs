@@ -2932,6 +2932,7 @@ test('reflex-mn: mầm non chơi thong thả – không đồng hồ, hình bay 
   }
 });
 
+/* ===================== THANG GỢI Ý + BÀN TAY CHỈ (bản 63) ===================== */
 test('hint-ladder: câu chọn sai lần 1 ô sai mờ đi, lần 2 nhắc lại câu hỏi, lần 3 ô đúng sáng lên có bàn tay chỉ và chờ bé tự chạm; Nghe và đưa cũng 3 nấc; bàn tay tự biến mất khi thoát trò', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   // trò 4 lựa chọn: Con vật
@@ -2966,6 +2967,7 @@ test('hint-ladder: câu chọn sai lần 1 ô sai mờ đi, lần 2 nhắc lại
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== RÀ CHẤM ĐÁP ÁN (bản 64) ===================== */
 test('answer-audit: không câu nào có lựa chọn sai mà thực ra bằng đáp án đúng (cùng chữ sau khi chuẩn hoá dấu, hoặc cùng giá trị số như 8/8 và 1)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ LANG='vi'; const txt=x=>plain(String(x)).normalize('NFC').replace(/\\s+/g,' ').trim();
@@ -2986,6 +2988,38 @@ test('answer-audit: không câu nào có lựa chọn sai mà thực ra bằng �
   eq(r.N.length, 0, 'Lựa chọn sai bằng giá trị với đáp án: ' + r.N.slice(0,4).join(' || '));
   assert(r.C.length >= 1, 'Câu hỏi viết hoa vẫn phải phân biệt chữ hoa/thường');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== SAO CÓ THÔNG TIN + VÙNG CHẠM (bản 65) ===================== */
+test('round-info: hết lượt, màn rương nói rõ bé đúng ngay mấy câu (không chỉ "hết lượt rồi")', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  await ev(`openGame('compare')`); await waitFor(`document.querySelectorAll('#stage .choice').length>=2`, 6000);
+  for (let i = 0; i < 5; i++) {
+    await waitFor(`document.querySelectorAll('#stage .choice').length>=2 && !document.querySelector('#stage .choice.right')`, 8000); await sleep(450);
+    if (i === 1) { await ev(`[...document.querySelectorAll('#stage .choice')].find(b=>!b.__ok).click()`); await sleep(500); }
+    await ev(`[...document.querySelectorAll('#stage .choice')].find(b=>b.__ok).click()`); await sleep(600);
+    await ev(`document.querySelector('#stage .choices').click()`);   // chạm để qua câu nhanh
+  }
+  await waitFor(`!!document.querySelector('#stage .chestwrap')`, 8000);
+  const info = await ev(`(document.querySelector('#stage .chestinfo')||{}).textContent||''`);
+  assert(/4/.test(info) && /5/.test(info), 'Màn rương ghi "đúng ngay 4 trên 5 câu", nhận: ' + info);
+  const fit = await ev(`(()=>{ const b=document.querySelector('#stage .chestbox').getBoundingClientRect(); return b.top>=0 && b.bottom<=innerHeight; })()`);
+  assert(fit, 'Màn rương vẫn vừa màn hình');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('touch-size: nút và vật chạm được trong các trò đủ to cho tay bé (iPad ≥ 56px, điện thoại ≥ 44px)', async () => {
+  const bad = [];
+  for (const [vp, min] of [['ipad', 56], ['phoneSE', 44]]) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+    for (const g of await ev(`availGames()`)) {
+      await ev(`openGame('${g}')`); await sleep(1300);
+      const r = await ev(`[...document.querySelectorAll('#stage button, #stage .mg-item, #stage [role=button], #stage select')].filter(n=>{ const r=n.getBoundingClientRect(), cs=getComputedStyle(n); return r.width>0 && r.height>0 && cs.visibility!=='hidden' && cs.pointerEvents!=='none' && !n.disabled && Math.min(r.width,r.height)<${min}-0.5; }).map(n=>(n.className||n.tagName).toString().split(' ')[0]+' '+Math.round(n.getBoundingClientRect().width)+'x'+Math.round(n.getBoundingClientRect().height))`);
+      [...new Set(r)].forEach(x => bad.push(vp + ' ' + g + ': ' + x));
+      await ev(`goHome()`);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  eq(bad.length, 0, 'Vùng chạm nhỏ (' + bad.length + '): ' + bad.slice(0, 40).join(' | '));
 });
 
 /* ===================== CHẠY ===================== */
