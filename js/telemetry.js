@@ -28,7 +28,7 @@ const Tele = {
   hit(p, title='', event=true){
     if(!this.on()) return;
     const q=this.queue(); q.push({p:String(p).slice(0,180), t:String(title).slice(0,300), e:event, at:Date.now()+Math.random()});
-    try{ localStorage.setItem(this.QKEY, JSON.stringify(q.slice(-40))); }catch(e){}   // giữ tối đa 40 lượt khi mất mạng
+    try{ localStorage.setItem(this.QKEY, JSON.stringify(q.slice(-20))); }catch(e){}   // giữ tối đa 20 lượt khi mất mạng; gửi xong xoá ngay (flush)
     this.flush();
   },
   queue(){ try{ return JSON.parse(localStorage.getItem(this.QKEY))||[]; }catch(e){ return []; } },
@@ -42,10 +42,10 @@ const Tele = {
   async flush(){
     if(this.busy || !this.on() || (navigator.onLine===false)) return;
     this.busy=true;
-    const drop=h=>{ const q=this.queue(), i=q.findIndex(x=>x.at===h.at && x.p===h.p); if(i>=0){ q.splice(i,1); try{ localStorage.setItem(this.QKEY, JSON.stringify(q)); }catch(e){} } };
+    const drop=h=>{ const q=this.queue(), i=q.findIndex(x=>x.at===h.at && x.p===h.p); if(i>=0){ q.splice(i,1); try{ q.length ? localStorage.setItem(this.QKEY, JSON.stringify(q)) : localStorage.removeItem(this.QKEY); }catch(e){} } };
     try{
       for(let h; (h=this.queue()[0]); ){          // đọc lại hàng đợi mỗi vòng: lượt mới thêm vào trong lúc gửi không bị mất
-        if(Date.now()-h.at > 14*86400e3){ drop(h); continue; }   // quá 2 tuần thì bỏ
+        if(Date.now()-h.at > 3*86400e3){ drop(h); continue; }   // chỉ giữ 3 ngày gần nhất
         try{ await this.send(this.url(h)); }catch(e){ break; }   // vẫn mất mạng → để lần sau
         drop(h);
       }
@@ -80,6 +80,7 @@ const Tele = {
     const key=msg+'|'+where; if(this.seen.has(key) || this.seen.size>=8) return; this.seen.add(key);
     const g=(typeof currentGame!=='undefined' && currentGame) || 'home';
     this.hit('error/'+msg, `${APP_VERSION} · ${g} · ${where} · ${this.device().text}`);
+    try{ ErrLog.add({msg, where, g}); }catch(e){}
   },
   /* thông tin máy để dán vào góp ý */
   info(){ return `Phiên bản ${APP_VERSION} · ${this.device().text} · ${LANG} · ${(typeof Pack==='object'&&Pack.name)||'giọng máy'}`; },
@@ -102,6 +103,55 @@ window.addEventListener('unhandledrejection', e=>{
   const r=e.reason; Tele.error((r && (r.message||r.name)) || r, 'promise');
 });
 
+/* NHẬT KÝ LỖI TRÊN MÁY (xem ở trang bố mẹ → Góp ý & báo lỗi): giới hạn chặt để không tốn bộ nhớ –
+   tối đa 5 lỗi gần nhất, mỗi lỗi ≤ 300 ký tự, tự xoá sau 3 ngày (bản gửi đi nằm trong hàng đợi Tele, gửi xong xoá ngay) */
+const ErrLog = {
+  KEY:'errLog',
+  MAX:5, DAYS:3,
+  all(){ let L=[]; try{ L=JSON.parse(localStorage.getItem(this.KEY))||[]; }catch(e){}
+    const keep=L.filter(x=>Date.now()-x.at < this.DAYS*86400e3);
+    if(keep.length!==L.length){ try{ keep.length ? localStorage.setItem(this.KEY, JSON.stringify(keep)) : localStorage.removeItem(this.KEY); }catch(e){} }
+    return keep; },
+  add(o){ const L=this.all(), x=Object.assign({at:Date.now(), v:APP_VERSION}, o);
+    x.msg=String(x.msg||'').slice(0,140); x.where=String(x.where||'').slice(0,160);
+    L.push(x); try{ localStorage.setItem(this.KEY, JSON.stringify(L.slice(-this.MAX))); }catch(e){} },
+  clear(){ try{ localStorage.removeItem(this.KEY); }catch(e){} },
+  text(){ return this.all().map(x=>`${new Date(x.at).toLocaleString('vi-VN')} · ${x.v} · ${x.msg} · ${x.where||''}`).join('\n'); }
+};
+/* PHÁT HIỆN APP BỊ VĂNG: iPhone/iPad hết bộ nhớ hay WebKit lỗi thì tắt trang mà không có lỗi JS nào.
+   Ghi "đang chạy" khi trạng thái đổi (trò nào, mở bao lâu, giọng đang tải tới đâu, có đang đọc không); thoát bình thường
+   (ra nền, tải lại, đóng) thì ghi đã thoát. Lần mở sau thấy lần trước dừng giữa chừng mà không thoát
+   → ghi nhật ký + tự gửi báo cáo "crash/<trò>". */
+const CrashWatch = {
+  KEY:'lastRun', g:null, gameAt:0,
+  state(){
+    const g=(typeof currentGame!=='undefined' && currentGame) || 'home';
+    if(g!==this.g){ this.g=g; this.gameAt=Date.now(); }
+    let vs=''; try{ if(typeof VoiceSync==='object'){ const s=VoiceSync.status(); if(s.total) vs=`${s.have}/${s.total}${s.busy?' đang tải':''}`; } }catch(e){}
+    return {v:APP_VERSION, g, t:Date.now(), gameAt:this.gameAt, vs, spk:!!(window.speechSynthesis && speechSynthesis.speaking), hidden:document.visibilityState==='hidden'};
+  },
+  /* nhẹ cho máy: chỉ ghi khi trạng thái đổi (đổi trò, giọng tải thêm, bắt đầu/dừng đọc, ra nền) hoặc 1 phút/lần */
+  last:'', lastAt:0,
+  save(extra, force){ try{ const st=Object.assign(this.state(), extra||{}), {t, ...rest}=st, k=JSON.stringify(rest);
+    if(!force && !extra && k===this.last && t-this.lastAt<60000) return;
+    this.last=k; this.lastAt=t; localStorage.setItem(this.KEY, JSON.stringify(st)); }catch(e){} },
+  check(prev){
+    if(!prev || prev.hidden || prev.clean || Date.now()-prev.t > 10*60e3) return null;
+    const secs=Math.max(0, Math.round((prev.t-(prev.gameAt||prev.t))/1000));
+    return `${prev.v} · ${prev.g}${prev.g!=='home'?` (đã mở ≥${secs}s)`:''}${prev.vs?' · giọng '+prev.vs:''}${prev.spk?' · đang đọc':''}`;
+  },
+  start(){
+    let prev=null; try{ prev=JSON.parse(localStorage.getItem(this.KEY)); }catch(e){}
+    const where=this.check(prev);
+    if(where){ ErrLog.add({msg:'App bị văng / tắt đột ngột', where, g:prev.g, crash:true}); Tele.hit('crash/'+prev.g, where+' · '+Tele.device().text); }
+    this.save();
+    setInterval(()=>{ if(document.visibilityState==='visible') this.save(); }, 3000);
+    document.addEventListener('visibilitychange', ()=>this.save(null, true));
+    window.addEventListener('pagehide', ()=>this.save({clean:true}));
+  }
+};
+try{ CrashWatch.start(); }catch(e){}
+
 /* nút góp ý cho trang bố mẹ */
 function feedbackSection(box){
   box.appendChild(el('p',null,tr('Gặp lỗi, muốn thêm trò hay truyện, hoặc có ý tưởng? Gửi cho người làm app nhé. Thông tin máy (phiên bản, loại máy) được gửi kèm để dễ sửa lỗi; không gửi tên hay dữ liệu của bé.',
@@ -114,5 +164,16 @@ function feedbackSection(box){
   cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(Tele.info()); cp.textContent='✅ '+tr('Đã chép','Copied'); }catch(e){ prompt(tr('Chép dòng này:','Copy this:'), Tele.info()); } };
   w.appendChild(cp); box.appendChild(w);
   box.appendChild(el('p','phint',Tele.info()));
+  const L=ErrLog.all();
+  if(L.length){
+    const lg=el('div','errlog'); lg.id='errLog';
+    lg.appendChild(el('p',null,'🐞 '+tr('Lỗi gần đây trên máy này (đã tự gửi cho người làm app):','Recent errors on this device (already reported):')));
+    L.slice(-8).reverse().forEach(x=>lg.appendChild(el('p','phint',`${new Date(x.at).toLocaleString(LANG==='en'?'en-GB':'vi-VN')} · ${x.v} · ${x.msg}${x.where?' · '+x.where:''}`)));
+    const r=el('div','fbrow');
+    const cl=el('button','pbtn','📋 '+tr('Chép nhật ký lỗi','Copy error log'));
+    cl.onclick=async()=>{ const t=Tele.info()+'\n'+ErrLog.text(); try{ await navigator.clipboard.writeText(t); cl.textContent='✅ '+tr('Đã chép','Copied'); }catch(e){ prompt(tr('Chép đoạn này:','Copy this:'), t); } };
+    const del=el('button','pbtn','🗑️ '+tr('Xoá nhật ký','Clear log')); del.onclick=()=>{ ErrLog.clear(); lg.remove(); };
+    r.append(cl, del); lg.appendChild(r); box.appendChild(lg);
+  }
   box.appendChild(el('p','phint',tr('App gửi thống kê ẩn danh (trò được chơi, lỗi kỹ thuật) để cải thiện app; không gửi tên, ảnh hay giọng của bé.','The app sends anonymous usage and error reports; no child data.')));
 }

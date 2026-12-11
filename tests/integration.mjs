@@ -1444,6 +1444,44 @@ test('content-other-3: TN&XH, Tin học & Công nghệ, Tiếng Anh, Đạo đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + báo cáo; thoát bình thường thì không; lỗi JS ghi vào nhật ký; trang bố mẹ hiện nhật ký', async () => {
+  await viewport('phone');
+  const prevRun = h => `CrashWatch.save=()=>{}; localStorage.setItem('lastRun', JSON.stringify({v:'2026-12-11 · 53', g:'math', t:Date.now()-3000, gameAt:Date.now()-8000, vs:'900/1764 đang tải', spk:true, hidden:${h}}));`;
+  await boot({ setup: prevRun(false) }); pageErrors = [];
+  const r = await ev(`(()=>{ const L=ErrLog.all(); const q=Tele.queue(); return {n:L.length, last:L[L.length-1], run:JSON.parse(localStorage.getItem('lastRun'))}; })()`);
+  eq(r.n, 1, 'Phải ghi 1 lần văng');
+  assert(r.last.crash && r.last.g === 'math' && /math \(đã mở ≥5s\)/.test(r.last.where) && /900\/1764/.test(r.last.where) && /đang đọc/.test(r.last.where), 'Nhật ký văng thiếu thông tin: ' + JSON.stringify(r.last));
+  assert(r.run && !r.run.hidden && r.run.t > Date.now() - 60000, 'Phải ghi trạng thái đang chạy của lần mở mới');
+  await boot({ setup: prevRun(true) });
+  eq(await ev(`ErrLog.all().length`), 0, 'Lần trước ra nền bình thường thì không phải văng');
+  await boot({ clear: false });   // tải lại bình thường (pagehide) → không tính là văng
+  eq(await ev(`ErrLog.all().length`), 0, 'Tải lại bình thường không phải văng');
+  await ev(`setTimeout(()=>{ throw new Error('boom-test'); }, 0)`); await sleep(300);
+  const L = await ev(`ErrLog.all().map(x=>x.msg)`);
+  assert(L.some(m => /boom-test/.test(m)), 'Lỗi JS phải vào nhật ký: ' + JSON.stringify(L));
+  await ev(`openParent()`); await sleep(500);
+  const ui = await ev(`(()=>{ const b=document.getElementById('errLog'); return b ? b.innerText : ''; })()`);
+  assert(/boom-test/.test(ui) && /Chép nhật ký lỗi|Copy error log/.test(ui), 'Trang bố mẹ phải hiện nhật ký lỗi: ' + ui.slice(0, 200));
+  // giới hạn bộ nhớ: ≤ 5 lỗi, chỉ 3 ngày gần nhất; hàng đợi gửi xong là xoá, quá 3 ngày thì bỏ
+  const lim = await ev(`(async()=>{ const old=Date.now()-4*86400e3;
+    localStorage.setItem('errLog', JSON.stringify([...Array(4)].map((_,i)=>({at:old+i, v:'x', msg:'cũ '+i}))));
+    for(let i=0;i<8;i++) ErrLog.add({msg:'mới '+i+' '+'x'.repeat(500), where:'y'.repeat(500)});
+    const L=ErrLog.all(), raw=localStorage.getItem('errLog').length;
+    localStorage.setItem('errLog', JSON.stringify([{at:old, v:'x', msg:'quá hạn'}])); const gone=ErrLog.all().length===0 && localStorage.getItem('errLog')===null;
+    TELEMETRY.test=true; const os=Tele.send; let sent=0; Tele.send=()=>{ sent++; return Promise.resolve(); };
+    localStorage.setItem('teleQueue', JSON.stringify([{p:'old', t:'', e:true, at:old}]));
+    for(let i=0;i<30;i++) Tele.hit('error/t'+i, 'x');
+    await new Promise(r=>setTimeout(r,300)); await Tele.flush();
+    const q=localStorage.getItem('teleQueue'); Tele.send=os; TELEMETRY.test=false;
+    return {n:L.length, old:L.some(x=>/cũ/.test(x.msg)), maxLen:Math.max(...L.map(x=>x.msg.length+x.where.length)), raw, gone, q, sent}; })()`);
+  eq(lim.n, 5, 'Nhật ký chỉ giữ 5 lỗi'); assert(!lim.old, 'Lỗi quá 3 ngày phải bị xoá');
+  assert(lim.maxLen <= 300 && lim.raw < 3000, 'Mỗi lỗi ≤ 300 ký tự, cả nhật ký nhỏ: ' + lim.maxLen + ' / ' + lim.raw);
+  assert(lim.gone, 'Hết lỗi trong 3 ngày thì xoá hẳn nhật ký');
+  eq(lim.q, null, 'Gửi xong phải xoá hàng đợi'); assert(lim.sent >= 1 && lim.sent <= 30, 'Số lượt gửi: ' + lim.sent);
+  pageErrors = pageErrors.filter(e => !/boom-test/.test(e));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('voice-lock: giọng chốt khi mở trò – trò thường đọc giọng máy từ câu đầu, trò packVoice đọc giọng thu; không đổi qua đổi lại', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
