@@ -603,6 +603,131 @@ const ENG6_ROBOT = dlg4('Robots: can / could|Robots: can / could', [
   ['Can robots understand our feelings now?', "No, they can't.", ["No, they don't.", "No, they aren't.", "No, they couldn't yesterday."], '💭']]);
 const ENG6_X = [ENG6_SCHOOL, ENG6_SCHOOL, ENG6_HOUSE, ENG6_HOUSE, ENG6_FRIEND, ENG6_FRIEND, ENG6_NEIGH, ENG6_NEIGH, ENG6_WONDER, ENG6_WONDER, ENG6_TET, ENG6_TET,
   ENG6_TV, ENG6_TV, ENG6_SPORT, ENG6_SPORT, ENG6_CITY, ENG6_CITY, ENG6_FUTURE, ENG6_FUTURE, ENG6_GREEN, ENG6_GREEN, ENG6_ROBOT, ENG6_ROBOT];
+/* TIẾNG ANH LỚP 7 (CT 2018): sở thích (like + V-ing), sống khoẻ, hoạt động cộng đồng (quá khứ đơn), âm nhạc và nghệ thuật (so sánh: like, different from, as … as),
+   đồ ăn thức uống (some, a lot of, how much / how many), thăm một ngôi trường (giới từ chỉ thời gian – nơi chốn), giao thông (it chỉ khoảng cách, should),
+   phim ảnh (although, however), lễ hội (câu hỏi Yes / No), nguồn năng lượng (hiện tại tiếp diễn), đi lại trong tương lai (will, đại từ sở hữu), các nước nói tiếng Anh (mạo từ). */
+const ENG7_HOBBY = dlg4('Hobbies: like + V-ing|Hobbies: like + V-ing', [
+  ['My sister enjoys ___ model houses.', 'making', ['make', 'makes', 'made'], '🏠'],
+  ['He loves ___ horses at the weekend.', 'riding', ['ride', 'rides', 'rode'], '🐎'],
+  ['I ___ gardening because I love plants.', 'like', ['likes', 'am liking', 'liking'], '🌱'],
+  ['My dad ___ coins from different countries.', 'collects', ['collect', 'collecting', 'is collect'], '💰'],
+  ['Do you like collecting stamps?', 'Yes, I do.', ['Yes, I am.', 'Yes, I like.', 'Yes, I does.'], '📮'],
+  ['She hates ___ up early on Sundays.', 'getting', ['get', 'gets', 'got'], '⏰'],
+  ['What is your hobby?', 'My hobby is building dollhouses.', ['I am building a dollhouse now.', 'My hobby builds dollhouses.', 'Yes, it is.'], '🧸'],
+  ['The sun ___ in the east.', 'rises', ['rise', 'is rising', 'rose'], '🌅'],
+  ['Making models ___ you to be patient.', 'helps', ['help', 'helping', 'are helping'], '✂️']]);
+const ENG7_HEALTH = dlg4('Healthy living|Healthy living', [
+  ['Eating too much fast food is not good ___ your health.', 'for', ['to', 'with', 'at'], '🍔'],
+  ['You should wash your face regularly to avoid ___.', 'acne', ['sunshine', 'vitamins', 'exercise'], '🧼'],
+  ['Wear a hat and use suncream to avoid ___.', 'sunburn', ['toothache', 'homework', 'fitness'], '☀️'],
+  ['I want to keep fit, ___ I exercise every day.', 'so', ['but', 'or', 'although'], '🏃'],
+  ['You can walk to school, ___ you can ride a bike.', 'or', ['so', 'because', 'however'], '🚲'],
+  ['Which is a simple sentence?', 'My brother plays football.', ['I was tired, so I went to bed.', 'She is ill, but she goes to school.', 'Go to bed early, or you will be tired.'], '✅'],
+  ['What should I do to stay healthy?', 'You should eat more fruit and vegetables.', ['You should eat more sweets.', 'You should stay up late.', 'You should watch more TV.'], '🥗'],
+  ['Vitamin A is good for your ___.', 'eyes', ['shoes', 'hair colour', 'voice'], '🥕'],
+  ['He has chapped lips. He should use ___.', 'lip balm', ['eye drops', 'a hat', 'a plaster'], '💋']]);
+const ENG7_COMMUNITY = dlg4('Community service: past simple|Community service: past simple', [
+  ['Last summer, we ___ books to children in the mountains.', 'donated', ['donate', 'donates', 'are donating'], '📚'],
+  ['Our club ___ up the beach last Sunday.', 'cleaned', ['clean', 'cleans', 'is cleaning'], '🏖️'],
+  ['They ___ 200 trees in the schoolyard last year.', 'planted', ['plant', 'plants', 'planting'], '🌳'],
+  ['Did you help old people last month?', 'Yes, I did.', ['Yes, I do.', 'Yes, I was.', 'Yes, I helped.'], '👵'],
+  ['We ___ litter around our school yesterday.', 'picked up', ['pick up', 'picks up', 'picking up'], '🗑️'],
+  ['She ___ English to small children two years ago.', 'taught', ['teached', 'teaches', 'teach'], '👩‍🏫'],
+  ['What did your class do for the community?', 'We collected old clothes for poor children.', ['We collect old clothes every day.', 'We are collecting old clothes.', 'Yes, we did.'], '👕'],
+  ['Volunteers give their time to help others ___ being paid.', 'without', ['with', 'for', 'by'], '🤝'],
+  ['They ___ not go to the nursing home last week.', 'did', ['do', 'were', 'does'], '🏥']]);
+const ENG7_ARTS = dlg4('Music and arts: comparisons|Music and arts: comparisons', [
+  ['This painting is ___ beautiful as that one.', 'as', ['like', 'than', 'from'], '🖼️'],
+  ['Rock music is very different ___ folk music.', 'from', ['as', 'like', 'than'], '🎸'],
+  ['Her voice sounds ___ an angel\'s.', 'like', ['as', 'from', 'than'], '🎤'],
+  ['The film is not as interesting ___ the book.', 'as', ['like', 'than', 'from'], '🎬'],
+  ['Water puppetry is a traditional art form of ___.', 'Viet Nam', ['Japan', 'France', 'Brazil'], '🎎'],
+  ['A person who writes music is a ___.', 'composer', ['painter', 'photographer', 'puppet'], '🎼'],
+  ['Who is your favourite singer?', 'I like My Tam best.', ['I like pop music.', 'I can sing well.', 'Yes, I do.'], '🎵'],
+  ['My taste in music is the same ___ yours.', 'as', ['like', 'from', 'than'], '🎧'],
+  ['An art ___ is a place where people show paintings.', 'gallery', ['stadium', 'canteen', 'factory'], '🎨']]);
+const ENG7_FOOD = dlg4('Food and drink: quantities|Food and drink: quantities', [
+  ['How ___ milk do you need for the pancakes?', 'much', ['many', 'lot', 'any'], '🥛'],
+  ['How ___ eggs are there in the fridge?', 'many', ['much', 'lot of', 'any'], '🥚'],
+  ['There is ___ butter in the fridge.', 'some', ['a', 'many', 'any of'], '🧈'],
+  ['We don\'t have ___ onions left.', 'any', ['some', 'much', 'a'], '🧅'],
+  ['Vietnamese people eat ___ rice.', 'a lot of', ['a lot', 'many', 'any'], '🍚'],
+  ['How much is a bowl of pho?', 'It\'s 40,000 dong.', ['It\'s beef noodle soup.', 'I\'d like two bowls.', 'Yes, it is.'], '🍜'],
+  ['What would you like to drink?', 'I\'d like some orange juice, please.', ['I like oranges.', 'I\'d like a bowl of noodles.', 'Yes, please.'], '🍹'],
+  ['Pho is a kind of noodle ___.', 'soup', ['juice', 'cake', 'salad dressing'], '🥢'],
+  ['Could I have a ___ of mineral water, please?', 'bottle', ['bowl', 'slice', 'bar'], '💧']]);
+const ENG7_SCHOOL = dlg4('A visit to a school: prepositions|A visit to a school: prepositions', [
+  ['Our school year starts ___ September.', 'in', ['on', 'at', 'to'], '🍂'],
+  ['The meeting is ___ Monday morning.', 'on', ['in', 'at', 'for'], '📅'],
+  ['Classes begin ___ seven o\'clock.', 'at', ['in', 'on', 'of'], '🕖'],
+  ['The Temple of Literature is ___ Ha Noi.', 'in', ['on', 'at', 'to'], '🏯'],
+  ['Chu Van An lower secondary school is ___ 10 Thuy Khue Street.', 'at', ['in', 'on', 'for'], '🏫'],
+  ['Students do experiments in the science ___.', 'laboratory', ['playground', 'canteen', 'car park'], '🔬'],
+  ['Is your school a public school?', 'Yes, it is.', ['Yes, it does.', 'Yes, I am.', 'Yes, they are.'], '🎓'],
+  ['Students have to pass an ___ exam to get into a gifted school.', 'entrance', ['exit', 'easy', 'evening'], '📝'],
+  ['We have a school trip ___ the weekend.', 'at', ['in', 'of', 'to'], '🚌']]);
+const ENG7_TRAFFIC = dlg4('Traffic: it for distance, should|Traffic: it for distance, should', [
+  ['How far is it from your house to school?', 'It\'s about two kilometres.', ['It\'s about two hours.', 'It\'s by bike.', 'It\'s on Le Loi Street.'], '📏'],
+  ['___ is about 300 metres from my house to the bus stop.', 'It', ['There', 'This', 'That'], '🚏'],
+  ['You ___ wear a helmet when you ride a motorbike.', 'should', ['shouldn\'t', 'mustn\'t', 'can\'t'], '⛑️'],
+  ['You ___ cross the road when the traffic light is red.', 'shouldn\'t', ['should', 'must', 'can'], '🚦'],
+  ['How do you go to school?', 'I go by bike.', ['It\'s two kilometres.', 'I go at seven.', 'I go with bike.'], '🚲'],
+  ['A place where people wait for a bus is a bus ___.', 'stop', ['lane', 'light', 'jam'], '🚌'],
+  ['There is always a traffic ___ here at rush hour.', 'jam', ['sign', 'rule', 'light'], '🚗'],
+  ['This sign means you ___ park here.', 'can\'t', ['should', 'must', 'have to'], '🅿️'],
+  ['Passengers must fasten their ___ in a car.', 'seat belts', ['helmets', 'tickets', 'pavements'], '💺']]);
+const ENG7_FILM = dlg4('Films: although, however|Films: although, however', [
+  ['___ the film was long, I enjoyed it.', 'Although', ['However', 'Because', 'So'], '🎬'],
+  ['The film was boring. ___, we watched it to the end.', 'However', ['Although', 'Because', 'So'], '😴'],
+  ['___ he was tired, he finished his homework.', 'Though', ['However', 'But', 'So'], '📖'],
+  ['A film that makes you laugh is a ___.', 'comedy', ['horror film', 'documentary', 'war film'], '😂'],
+  ['A film about real events and facts is a ___.', 'documentary', ['cartoon', 'fantasy', 'comedy'], '🎥'],
+  ['What kind of film is it?', 'It\'s a science fiction film.', ['It\'s at eight o\'clock.', 'It stars a famous actor.', 'It\'s at the cinema.'], '👽'],
+  ['The film was so ___ that I couldn\'t sleep that night.', 'frightening', ['frightened', 'boring', 'funny'], '👻'],
+  ['I was ___ by the ending of the film.', 'surprised', ['surprising', 'surprise', 'surprises'], '😲'],
+  ['Who stars in the film?', 'It stars Tom Hanks.', ['It\'s a comedy.', 'It\'s about a dog.', 'It\'s very moving.'], '⭐']]);
+const ENG7_FEST = dlg4('Festivals around the world: Yes / No questions|Festivals around the world: Yes / No questions', [
+  ['___ people in Brazil celebrate Carnival?', 'Do', ['Does', 'Are', 'Is'], '🎭'],
+  ['___ the Mid-Autumn Festival in September or October?', 'Is', ['Does', 'Do', 'Are'], '🥮'],
+  ['___ she go to the Tulip Festival last year?', 'Did', ['Does', 'Was', 'Is'], '🌷'],
+  ['Can you make a pumpkin lantern?', 'Yes, I can.', ['Yes, I do.', 'Yes, I am.', 'Yes, I did.'], '🎃'],
+  ['Will you join the festival next week?', 'No, I won\'t.', ['No, I don\'t.', 'No, I\'m not.', 'No, I didn\'t.'], '🎉'],
+  ['At Thanksgiving, families in the USA often eat ___.', 'turkey', ['banh chung', 'sushi', 'mooncakes'], '🦃'],
+  ['People watch a fireworks ___ on New Year\'s Eve.', 'display', ['costume', 'feast', 'candle'], '🎆'],
+  ['___ they wearing costumes in the parade now?', 'Are', ['Do', 'Did', 'Does'], '👗'],
+  ['At Easter, children look for chocolate ___.', 'eggs', ['turkeys', 'lanterns', 'tulips'], '🥚']]);
+const ENG7_ENERGY = dlg4('Energy sources: present continuous|Energy sources: present continuous', [
+  ['Look! They ___ solar panels on the roof.', 'are putting', ['put', 'puts', 'putting'], '🔆'],
+  ['We ___ a project on energy sources at the moment.', 'are doing', ['do', 'does', 'did'], '📊'],
+  ['She ___ the lights now to save electricity.', 'is turning off', ['turns off', 'turn off', 'turned off'], '💡'],
+  ['Which is a renewable source of energy?', 'wind', ['coal', 'oil', 'natural gas'], '🌬️'],
+  ['Which is a non-renewable source of energy?', 'coal', ['the sun', 'wind', 'water'], '⛏️'],
+  ['Solar energy comes from the ___.', 'sun', ['wind', 'water', 'coal'], '☀️'],
+  ['Hydro energy comes from ___.', 'water', ['wind', 'the sun', 'oil'], '💧'],
+  ['What are you doing?', 'I\'m learning about wind energy.', ['I learn about wind energy every day.', 'I learned about it.', 'Yes, I am.'], '📘'],
+  ['We should ___ energy by turning off the fan when we leave.', 'save', ['waste', 'burn', 'lose'], '🔌']]);
+const ENG7_TRAVEL = dlg4('Travelling in the future: will, possessive pronouns|Travelling in the future: will, possessive pronouns', [
+  ['In the future, people ___ travel in driverless cars.', 'will', ['are', 'did', 'does'], '🚗'],
+  ['We ___ use petrol cars in 2060. We will use solar cars.', 'won\'t', ['will', 'aren\'t', 'didn\'t'], '⛽'],
+  ['Will flying cars be popular?', 'Yes, they will.', ['Yes, they do.', 'Yes, they are.', 'Yes, it will be.'], '🚁'],
+  ['This is my bike and that one is ___.', 'yours', ['your', 'you', 'you\'re'], '🚲'],
+  ['Our car runs on petrol, but ___ runs on electricity.', 'theirs', ['their', 'them', 'they'], '🔋'],
+  ['A ___ train is very fast and comfortable.', 'bullet', ['slow', 'paper', 'wooden'], '🚄'],
+  ['How will students go to school in the future?', 'They will go by solar-powered bus.', ['They go by bus.', 'They went by bus.', 'Yes, they will.'], '🚌'],
+  ['Her skateboard is black. ___ is blue.', 'Mine', ['My', 'Me', 'I'], '🛹'],
+  ['Electric cars are ___ because they don\'t pollute the air.', 'eco-friendly', ['noisy', 'dangerous', 'expensive to pollute'], '🌿']]);
+const ENG7_COUNTRY = dlg4('English-speaking countries: articles|English-speaking countries: articles', [
+  ['___ USA is a big country.', 'The', ['A', 'An', 'Some'], '🗽'],
+  ['Canberra is ___ capital of Australia.', 'the', ['a', 'an', 'some'], '🦘'],
+  ['New Zealand is ___ island country.', 'an', ['a', 'the same', 'some'], '🥝'],
+  ['She wants to be ___ tour guide.', 'a', ['an', 'the same', 'any'], '🧭'],
+  ['___ Amazon is the largest river in the world by volume.', 'The', ['A', 'An', 'Some'], '🌊'],
+  ['Which country is an English-speaking country?', 'Australia', ['Japan', 'Brazil', 'France'], '🌏'],
+  ['What is the capital of the United Kingdom?', 'London', ['Sydney', 'Ottawa', 'Washington D.C.'], '💂'],
+  ['The kilt is the traditional clothing of men in ___.', 'Scotland', ['Canada', 'Australia', 'the USA'], '🏴'],
+  ['The maple leaf is the symbol of ___.', 'Canada', ['New Zealand', 'England', 'the USA'], '🍁']]);
+const ENG7_X = [ENG7_HOBBY, ENG7_HOBBY, ENG7_HEALTH, ENG7_HEALTH, ENG7_COMMUNITY, ENG7_COMMUNITY, ENG7_ARTS, ENG7_ARTS, ENG7_FOOD, ENG7_FOOD, ENG7_SCHOOL, ENG7_SCHOOL,
+  ENG7_TRAFFIC, ENG7_TRAFFIC, ENG7_FILM, ENG7_FILM, ENG7_FEST, ENG7_FEST, ENG7_ENERGY, ENG7_ENERGY, ENG7_TRAVEL, ENG7_TRAVEL, ENG7_COUNTRY, ENG7_COUNTRY];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
@@ -611,7 +736,7 @@ const ENG = {
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning, ...ENG4_X],
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning, ...ENG5_X],
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP, ...ENG6_X],
-  7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO],
+  7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO, ...ENG7_X],
   8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN],
   9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS],
   10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT],

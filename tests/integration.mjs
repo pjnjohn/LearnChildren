@@ -1631,6 +1631,31 @@ test('content-other-6: Khoa học, Lịch sử và Địa lí, Tin học & Công
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-other-7: Khoa học, Lịch sử và Địa lí, Tin học & Công nghệ, Tiếng Anh, Ngữ văn, GDCD lớp 7 đủ chủ đề chương trình, câu hợp lệ, không dùng emoji quá mới; việc lớp 7 không hỏi bé lớp 6', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const sci={}, eng={}, vie={}, bad=[]; const NEW=/[\\u{1FA70}-\\u{1FAFF}\\u{1F6D5}-\\u{1F6DF}\\u{1F90C}\\u{1F972}\\u{1F977}-\\u{1F978}\\u{1F9A3}-\\u{1F9A4}\\u{1F9AB}-\\u{1F9AD}\\u{1F9CB}]/u;
+    const chk=(tag,lang,q)=>{ const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(tag+' '+lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+      const all=q.q+q.a+o.join(''); if(/\\|/.test(all)) bad.push(tag+' thiếu dịch: '+plain(q.q)); if(/undefined|NaN/.test(q.q+' '+q.a+' '+o.join(' '))) bad.push(tag+' hỏng chữ: '+plain(q.q)+' / '+o.join(',')); if(NEW.test(all)) bad.push(tag+' emoji quá mới: '+plain(q.q)+' / '+o.join(',')); };
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI[7]) for(let i=0;i<120;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang; if(lang==='vi'){ sci[t]=sci[t]||new Set(); sci[t].add(plain(q.q)); } chk('sci',lang,q); }
+      for(const f of ENG[7]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); if(lang==='vi'){ eng[t]=eng[t]||new Set(); eng[t].add(plain(q.q)); } chk('eng',lang,q); } }
+    LANG='vi'; for(const f of VIET[7]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); vie[t]=vie[t]||new Set(); vie[t].add(plain(q.q)); chk('viet','vi',q); }
+    const c=o=>{ const x={}; for(const k in o) x[k]=o[k].size; return x; };
+    const d4=LIFE_DOS_FOR(7).filter(d=>d[6]===7), d3=LIFE_DOS_FOR(6).filter(d=>d[6]===7);
+    return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
+  for (const t of ["Phương pháp và kĩ năng học tập khoa học tự nhiên", "Nguyên tử", "Nguyên tố hoá học và bảng tuần hoàn", "Phân tử, liên kết hoá học, hoá trị", "Tốc độ chuyển động", "Âm thanh", "Ánh sáng", "Từ: nam châm, từ trường", "Trao đổi chất và chuyển hoá năng lượng ở sinh vật", "Cảm ứng, sinh trưởng và sinh sản ở sinh vật", "Tây Âu thời trung đại", "Trung Quốc, Ấn Độ, Đông Nam Á thời trung đại", "Việt Nam thời Ngô, Đinh, Tiền Lê, Lý", "Việt Nam thời Trần, Hồ, khởi nghĩa Lam Sơn, Lê sơ", "Địa lí: châu Âu và châu Á", "Địa lí: châu Phi và châu Mỹ", "Địa lí: châu Đại Dương và châu Nam Cực", "Tin học: thiết bị, mạng xã hội, bảng tính, thuật toán", "Công nghệ: trồng trọt, lâm nghiệp, chăn nuôi, thuỷ sản", "Giáo dục công dân: di sản văn hoá, kĩ năng sống, pháp luật"])
+    assert((r.sci[t] || 0) >= 8, `KHTN / Lịch sử – Địa lí / Tin học / Công nghệ / GDCD 7 thiếu/ít "${t}": ${r.sci[t] || 0}`);
+  for (const t of ["A visit to a school: prepositions", "Community service: past simple", "Energy sources: present continuous", "English-speaking countries: articles", "Festivals around the world: Yes / No questions", "Films: although, however", "Food and drink: quantities", "Healthy living", "Hobbies: like + V-ing", "Music and arts: comparisons", "Traffic: it for distance, should", "Travelling in the future: will, possessive pronouns"])
+    assert((r.eng[t] || 0) >= 7, `Tiếng Anh 7 thiếu/ít "${t}": ${r.eng[t] || 0}`);
+  for (const t of ["Đọc hiểu", "Đặc điểm thể loại", "Phó từ và số từ", "Mở rộng thành phần câu bằng cụm từ", "Nói quá, nói giảm nói tránh", "Liên kết, mạch lạc và nghĩa của từ", "Viết: tóm tắt, phân tích nhân vật, nghị luận, thuyết minh"])
+    assert((r.vie[t] || 0) >= 6, `Ngữ văn 7 thiếu/ít "${t}": ${r.vie[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.d4 >= 20 && r.d4good >= 10, 'GDCD lớp 7 còn ít việc nên/không nên: ' + r.d4);
+  eq(r.d3, 0, 'Việc GDCD lớp 7 không được hỏi bé lớp 6');
+  eq(r.dnew, 0, 'GDCD lớp 7 có emoji quá mới');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('english-ipa: câu tiếng Anh được đọc có phiên âm IPA, bấm "Nghĩa" mới hiện nghĩa tiếng Việt từng từ; trả lời đúng hiện phiên âm + nghĩa đáp án; từ biến đổi (-s, -ing, -ed, so sánh) suy đúng', async () => {
   await viewport('phone'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ LANG='vi'; const box=document.createElement('div');

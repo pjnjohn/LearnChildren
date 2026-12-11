@@ -677,6 +677,66 @@ const write6 = bank('Viết: kể lại trải nghiệm, tả cảnh sinh hoạt
   ['Trước khi viết bài, bước nào giúp bài mạch lạc?','Tìm ý và lập dàn ý',['Viết ngay phần kết','Chép bài mẫu','Trang trí lề vở']],
   ['Viết xong bài, em nên làm gì?','Đọc lại, sửa lỗi chính tả, dùng từ và diễn đạt',['Nộp ngay không đọc lại','Xé bỏ viết bài khác','Đếm số chữ rồi thôi']]]);
 const VIET6_X = [doc6, doc6, doc6, genre6, genre6, word6, phrase6, phrase6, meta6, meta6, borrow6, borrow6, adv6, adv6, punct6, write6, write6];
+/* NGỮ VĂN LỚP 7 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại (truyện ngụ ngôn, tục ngữ, thơ bốn chữ – năm chữ, tuỳ bút – tản văn, truyện khoa học viễn tưởng, nghị luận),
+   phó từ, số từ, mở rộng thành phần câu bằng cụm từ, nói quá – nói giảm nói tránh, liên kết và mạch lạc, thành ngữ, dấu câu – từ ngữ địa phương, viết. */
+const DOC7 = [
+  ['Một con ếch sống lâu ngày trong giếng. Xung quanh nó chỉ có vài con nhái, cua, ốc bé nhỏ. Mỗi lần ếch cất tiếng kêu, cả giếng vang động. Ếch tưởng bầu trời chỉ bé bằng cái vung, còn mình oai như một vị chúa tể.','Vì sao ếch tưởng mình là chúa tể?','Vì sống trong giếng hẹp, hiểu biết ít mà lại chủ quan',['Vì ếch to nhất thế giới','Vì bầu trời rất nhỏ','Vì các con vật khác bầu ếch làm vua']],
+  ['Thầy giáo cũ của bố nay đã ngoài tám mươi. Khi bố tôi cúi đầu chào, thầy nheo mắt nhìn hồi lâu rồi run run gọi đúng tên cậu học trò nghịch ngợm năm nào. Bố tôi, người đàn ông tóc đã điểm bạc, bỗng đứng nghiêm như một cậu bé.','Chi tiết bố "đứng nghiêm như một cậu bé" cho thấy điều gì?','Lòng kính trọng thầy vẫn nguyên vẹn sau bao năm',['Bố sợ bị thầy phạt','Bố quên mất thầy là ai','Bố muốn về ngay']],
+  ['Cốm là thức quà riêng biệt của đất nước, là thức dâng của những cánh đồng lúa bát ngát. Người ta gặt lúa nếp non, rang, giã, sàng sẩy thật khéo rồi gói trong lá sen. Ăn cốm phải ăn từng chút, thong thả và ngẫm nghĩ.','Theo đoạn văn, nên ăn cốm thế nào?','Ăn từng chút, thong thả và ngẫm nghĩ',['Ăn thật nhanh','Ăn kèm nước ngọt','Nấu chín rồi mới ăn']],
+  ['Năm 2090, cậu bé Vũ thức dậy trong căn phòng treo lơ lửng trên biển. Người máy quản gia báo: "Hôm nay lớp cháu học Lịch sử ở sao Hoả." Vũ thở dài. Cậu chỉ ước được một lần chạy chân trần trên cỏ, như ông nội kể ngày xưa.','Chi tiết nào cho thấy đây là truyện khoa học viễn tưởng?','Căn phòng treo trên biển, người máy quản gia, lớp học ở sao Hoả',['Cậu bé thức dậy buổi sáng','Cậu bé thở dài','Ông nội kể chuyện']],
+  ['Nhiều bạn nghĩ rằng chỉ người có năng khiếu mới học giỏi. Thực ra, thói quen mới là điều quyết định. Một bạn mỗi ngày đọc mười trang sách, sau một năm đã đọc hơn ba nghìn trang. Việc nhỏ làm đều đặn sẽ thành kết quả lớn.','Bằng chứng nào được dùng để làm rõ ý kiến?','Mỗi ngày đọc mười trang, một năm đọc hơn ba nghìn trang',['Chỉ người có năng khiếu mới học giỏi','Nhiều bạn nghĩ như vậy','Thói quen rất quan trọng']],
+  ['Mẹ ơi, trên cành lá\nGiọt sương còn ngủ say\nCon khẽ khàng bước nhẹ\nSợ làm sương giật mình.','Đoạn thơ viết theo thể thơ nào?','Thơ năm chữ',['Thơ bốn chữ','Thơ lục bát','Thơ bảy chữ']],
+  ['Mùa nước nổi, cánh đồng thành biển. Ba chống xuồng đưa tôi đi giăng lưới. Cá linh nhiều đến mức quẫy trắng mặt nước. Má nấu canh chua bông điên điển, cả nhà ngồi ăn trên sàn gỗ, nghe nước vỗ dưới chân.','Đoạn văn gợi tả cuộc sống ở vùng nào?','Miền Tây sông nước mùa lũ',['Vùng núi cao phía Bắc','Thành phố lớn','Vùng biển đảo xa bờ']],
+  ['Hai người bạn đi qua rừng thì gặp gấu. Một người vội trèo lên cây, bỏ mặc bạn. Người kia nằm im giả chết. Gấu ngửi ngửi rồi bỏ đi. Người trên cây tụt xuống hỏi gấu nói gì. Bạn đáp: "Gấu bảo đừng tin kẻ bỏ bạn lúc hoạn nạn."','Bài học của câu chuyện là gì?','Bạn tốt là người không bỏ nhau lúc khó khăn',['Gặp gấu phải trèo cây','Gấu biết nói tiếng người','Không nên đi qua rừng']],
+  ['Rừng tràm U Minh mùa khô im ắng lạ. Lá tràm rụng thành lớp thảm dày, giẫm lên nghe xào xạo. Ong về làm tổ trên những cành cao. Người gác kèo ong chỉ cần nhìn đường ong bay là biết tổ ở hướng nào.','Người gác kèo ong tìm tổ ong bằng cách nào?','Nhìn đường ong bay',['Nghe tiếng lá rụng','Đốt lửa hun khói','Hỏi người đi rừng khác']],
+];
+const doc7 = () => { const [t,q,a,w]=pick(DOC7);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre7 = bank('Đặc điểm thể loại', [
+  ['Truyện ngụ ngôn là loại truyện thế nào?','Mượn chuyện loài vật, đồ vật hoặc con người để nêu bài học',['Kể về các vị thần tạo ra thế giới','Ghi chép sự việc có thật','Chỉ để gây cười']],
+  ['Tục ngữ là gì?','Câu nói dân gian ngắn gọn, đúc kết kinh nghiệm về tự nhiên, lao động, con người',['Bài hát ru con','Truyện kể dài','Bài thơ có tác giả']],
+  ['Câu "Chuồn chuồn bay thấp thì mưa" là tục ngữ về chủ đề gì?','Thiên nhiên, thời tiết',['Con người, xã hội','Tình cảm gia đình','Học tập']],
+  ['Câu "Có công mài sắt, có ngày nên kim" khuyên điều gì?','Kiên trì thì sẽ thành công',['Nên làm nghề rèn','Không nên dùng kim','Phải làm thật nhanh']],
+  ['Thơ bốn chữ thường ngắt nhịp thế nào?','Nhịp 2/2',['Nhịp 4/4','Nhịp 3/4','Nhịp 2/5']],
+  ['Tuỳ bút, tản văn có đặc điểm nổi bật nào?','Thể hiện cảm xúc, suy nghĩ riêng của người viết; lời văn giàu chất trữ tình',['Luôn có cốt truyện li kì','Bắt buộc gieo vần','Chỉ nêu số liệu']],
+  ['Truyện khoa học viễn tưởng dựa trên cơ sở nào?','Những hiểu biết khoa học và trí tưởng tượng về tương lai',['Truyền thuyết dân gian','Ca dao tục ngữ','Sự việc lịch sử có thật']],
+  ['Trong văn nghị luận, "luận điểm" là gì?','Ý kiến, quan điểm chính của người viết',['Một bằng chứng cụ thể','Lời chào đầu bài','Tên của tác giả']],
+  ['Văn bản giới thiệu luật chơi một trò chơi thuộc loại văn bản nào?','Văn bản thông tin',['Văn bản nghị luận','Truyện ngụ ngôn','Thơ trữ tình']],
+  ['Thành ngữ "ếch ngồi đáy giếng" có nguồn gốc từ thể loại nào?','Truyện ngụ ngôn',['Truyền thuyết','Thơ lục bát','Tuỳ bút']],
+  ['Trong thơ, "vần chân" là vần được gieo ở đâu?','Ở tiếng cuối các dòng thơ',['Ở tiếng đầu dòng thơ','Ở giữa dòng thơ','Ở nhan đề']]]);
+const adv7 = classify('Phó từ và số từ', s=>`${s}<br><small>Từ in đậm thuộc loại từ nào?</small>`, [
+  ['phó từ',['Em <b>đang</b> làm bài tập.','Trời <b>rất</b> lạnh.','Bạn ấy <b>cũng</b> thích đọc sách.','Mẹ <b>đã</b> về.','Bé <b>vẫn</b> ngủ.','Cậu <b>hãy</b> bình tĩnh.','Món này ngon <b>lắm</b>.','Con <b>đừng</b> chạy.']],
+  ['số từ',['<b>Ba</b> bạn đi học sớm.','Lớp có <b>hai mươi</b> bàn.','Tôi ngồi bàn thứ <b>nhất</b>.','<b>Vài</b> con chim đậu trên dây.','Nhà em nuôi <b>năm</b> con gà.','Bạn Lan xếp thứ <b>ba</b>.','<b>Mấy</b> quả cam đã chín.','Mẹ mua <b>một</b> chục trứng.']]]);
+const expand7 = classify('Mở rộng thành phần câu bằng cụm từ', s=>`${s}<br><small>Thành phần nào được mở rộng bằng cụm từ in đậm?</small>`, [
+  ['trạng ngữ',['<b>Vào một buổi sáng mùa thu trong trẻo</b>, chúng tôi lên đường.','<b>Trên cánh đồng lúa chín vàng</b>, các bác nông dân đang gặt.','<b>Sau trận mưa rào đầu hạ</b>, cây cối xanh hẳn lên.','<b>Từ phía chân trời xa tít</b>, mặt trời nhô lên.']],
+  ['chủ ngữ',['<b>Những cánh hoa phượng đỏ rực</b> rơi đầy sân.','<b>Chú mèo mướp nhỏ của bà</b> nằm sưởi nắng.','<b>Mấy bạn học sinh lớp 7A</b> đang trồng cây.','<b>Con đường làng quanh co ấy</b> dẫn ra bờ sông.']],
+  ['vị ngữ',['Bé Na <b>đang chăm chú tô bức tranh con cá</b>.','Dòng sông <b>lặng lẽ trôi qua bao làng mạc</b>.','Đàn chim <b>bay về phương nam tránh rét</b>.','Ông tôi <b>vẫn dậy sớm tập thể dục mỗi ngày</b>.']]]);
+const rhet7 = classify('Nói quá, nói giảm nói tránh', s=>`${s}<br><small>Câu dùng biện pháp tu từ nào?</small>`, [
+  ['nói quá',['Chạy nhanh như bay, chân không chạm đất.','Bài toán này khó nát cả óc.','Cười vỡ cả bụng.','Đêm tháng năm chưa nằm đã sáng.','Khoẻ dời non lấp biển.','Mồ hôi thánh thót như mưa ruộng cày.']],
+  ['nói giảm nói tránh',['Bà cụ đã đi xa hôm qua.','Bài văn của bạn chưa được hay lắm.','Bác đã về với tổ tiên.','Cậu ấy học chưa được chăm.','Ông cụ đã yên nghỉ.','Chữ của em còn chưa được đẹp.']]]);
+const link7 = bank('Liên kết, mạch lạc và nghĩa của từ', [
+  ['Văn bản mạch lạc là văn bản thế nào?','Các phần, các đoạn thống nhất về chủ đề và sắp xếp theo trình tự hợp lí',['Có thật nhiều từ khó','Mỗi đoạn nói một chuyện khác nhau','Không chia đoạn']],
+  ['Trong hai câu "Lan học rất giỏi. Bạn ấy còn hát hay.", từ nào dùng để liên kết?','Bạn ấy (thay cho Lan)',['rất','giỏi','hay']],
+  ['Cặp câu nào dùng phép lặp để liên kết?','Em yêu trường em. Trường em có hàng phượng đỏ.',['Trời mưa. Tôi thích ăn kem.','Mẹ đi chợ. Con mèo ngủ.','Hôm nay thứ hai. Biển rất rộng.']],
+  ['Từ nào thường dùng để nối câu chỉ quan hệ tương phản?','Tuy nhiên',['Vì vậy','Ngoài ra','Ví dụ']],
+  ['Từ nào thường dùng để nối câu chỉ kết quả?','Vì vậy',['Tuy nhiên','Nhưng','Mặc dù']],
+  ['Thành ngữ "nước đổ đầu vịt" có nghĩa là gì?','Nói mãi mà không tiếp thu được gì',['Trời mưa rất to','Vịt thích tắm','Làm việc rất nhanh']],
+  ['Thành ngữ "chân cứng đá mềm" nói về điều gì?','Sức khoẻ dẻo dai, ý chí vượt khó',['Đi đường dễ vấp','Đá rất dễ vỡ','Chân bị đau']],
+  ['Yếu tố Hán Việt "quốc" trong "quốc gia", "quốc kì" có nghĩa là gì?','Nước',['Nhà','Vua','Cờ']],
+  ['Dấu chấm lửng trong câu "Trong vườn có hoa hồng, hoa cúc, hoa lan…" dùng để làm gì?','Cho biết còn nhiều thứ chưa liệt kê hết',['Kết thúc câu hỏi','Thể hiện lời nói bị ngắt quãng','Đánh dấu lời dẫn']],
+  ['Từ "má", "ba", "heo" là loại từ gì?','Từ ngữ địa phương',['Thuật ngữ','Từ Hán Việt','Từ tượng thanh']],
+  ['Thuật ngữ là gì?','Từ ngữ biểu thị khái niệm khoa học, công nghệ',['Từ chỉ dùng ở một địa phương','Từ mô phỏng âm thanh','Từ dùng để gọi đáp']]]);
+const write7 = bank('Viết: tóm tắt, phân tích nhân vật, nghị luận, thuyết minh', [
+  ['Khi tóm tắt một văn bản, yêu cầu quan trọng nhất là gì?','Trung thành với nội dung chính của văn bản gốc, ngắn gọn',['Thêm thật nhiều ý kiến riêng','Chép lại toàn bộ','Đổi tên nhân vật']],
+  ['Bài văn phân tích đặc điểm nhân vật cần dựa vào đâu?','Chi tiết về ngoại hình, hành động, lời nói, suy nghĩ của nhân vật trong tác phẩm',['Cảm tính của người viết','Một tác phẩm khác','Tiểu sử tác giả']],
+  ['Viết bài nghị luận về một vấn đề trong đời sống, phần mở bài cần làm gì?','Nêu vấn đề và ý kiến của người viết',['Nêu tất cả bằng chứng','Kể một câu chuyện dài','Viết lời cảm ơn']],
+  ['Trong bài nghị luận, lí lẽ và bằng chứng phải thế nào?','Rõ ràng, xác thực, phù hợp với ý kiến',['Càng mơ hồ càng tốt','Không liên quan cũng được','Chỉ cần thật dài']],
+  ['Khi thuyết minh về quy tắc của một trò chơi, nên trình bày thế nào?','Theo trình tự: giới thiệu, người chơi, cách chơi, luật thắng thua',['Kể cảm xúc là chính','Viết thành bài thơ','Chỉ nêu tên trò chơi']],
+  ['Khi làm thơ bốn chữ, mỗi dòng có mấy tiếng?','Bốn tiếng',['Năm tiếng','Sáu tiếng','Bảy tiếng']],
+  ['Viết đoạn văn ghi lại cảm xúc sau khi đọc một bài thơ, cần nêu gì?','Cảm xúc của em và chi tiết, hình ảnh trong bài gợi ra cảm xúc ấy',['Tóm tắt một truyện dài','Lịch sử ra đời của thể thơ','Danh sách các nhà thơ']],
+  ['Viết bài văn kể lại sự việc có thật liên quan đến nhân vật lịch sử, cần lưu ý gì?','Sự việc, thời gian, nhân vật phải chính xác; có thể kết hợp miêu tả',['Tự bịa thêm sự kiện','Đổi năm tháng cho hay','Không cần nêu tên nhân vật']],
+  ['Văn bản tường trình dùng để làm gì?','Trình bày lại đúng sự việc đã xảy ra để người có trách nhiệm xem xét',['Bày tỏ tình cảm với bạn','Kể chuyện tưởng tượng','Quảng cáo sản phẩm']]]);
+const VIET7_X = [doc7, doc7, doc7, genre7, genre7, adv7, adv7, expand7, expand7, rhet7, rhet7, link7, link7, write7, write7];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
@@ -684,7 +744,7 @@ const VIET = {
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB, ...VIET4_X],
   5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN, ...VIET5_X],
   6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK, ...VIET6_X],
-  7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK],
+  7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK, ...VIET7_X],
   8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE],
   9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE],
   10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet],
