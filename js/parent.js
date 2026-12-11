@@ -93,7 +93,8 @@ function renderParent(){
   { const tp=talkPrompt(), st=sec('💬 '+tr('Hôm nay hỏi con điều gì?','What to ask today'));
     st.appendChild(el('p','phint',tr('Trẻ nhớ lâu hơn khi được kể lại điều vừa học cho người lớn nghe. Mỗi ngày một câu, hỏi lúc ăn cơm hay trước giờ ngủ.','Children remember more when they retell what they learned. One question a day, at dinner or bedtime.')));
     const q=el('p','talkq'); q.textContent='“'+tp.text+'”'; q.dataset.src=tp.src; st.appendChild(q);
-    st.append(row(tr('Hiện câu gợi ý hỏi con ngay sau mỗi lượt và mỗi truyện','Show a question to ask after each round and story'), switchEl(settings.talkTips!==false, v=>{ settings.talkTips=v; saveSettings(); }))); }
+    st.append(row(tr('Hiện câu gợi ý hỏi con ngay sau mỗi lượt và mỗi truyện','Show a question to ask after each round and story'), switchEl(settings.talkTips!==false, v=>{ settings.talkTips=v; saveSettings(); })));
+    st.append(row(tr('Gấu hỏi bé một câu giữa truyện (bé trả lời bằng lời, không chấm điểm)','Bear asks one question mid-story (spoken answer, no scoring)'), switchEl(settings.storyAsk!==false, v=>{ settings.storyAsk=v; saveSettings(); }))); }
 
   /* lộ trình Học tiếp: mỗi môn theo lớp đã vững bao nhiêu chủ đề */
   { const rows=Object.keys(PATH_BANKS).filter(g=>GAMES[g] && availGames().includes(g)).map(g=>{ const ts=Path.topics(g), gr=Path.grade(g); if(!ts.length) return null;

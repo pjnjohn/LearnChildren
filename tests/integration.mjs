@@ -3624,6 +3624,49 @@ test('pics-castle: tranh lâu đài nét mảnh – vẽ không lỗi, nhiều v
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== GẤU HỎI GIỮA TRUYỆN (bản 87) ===================== */
+test('story-ask: giữa truyện gấu hỏi một câu mở (không chấm điểm), 8 giây chưa trả lời thì gợi ý, "Con nói rồi" thì khen và đọc tiếp, ➡️ là bỏ qua; câu hỏi xoay vòng; bố mẹ tắt được; đồng dao và truyện ngắn không hỏi', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const info = await ev(`(()=>{ const s=STORIES.find(s=>(s.grp||'world')==='vn' && s.pages.length>=5); store.set('storyGrp','vn'); store.set('storyAuto', false); return {id:s.id, vi:s.vi, at:StoryAsk.at(s), n:s.pages.length}; })()`);
+    await ev(`openGame('stories')`); await sleep(600);
+    const nextB = `[...document.querySelectorAll('#stage .sbar .pbtn')].find(b=>b.textContent==='➡️')`;
+    const openIt = `[...document.querySelectorAll('#stage .scard')].find(b=>b.textContent.includes(${JSON.stringify(info.vi)})).click()`;
+    await ev(openIt); await sleep(400);
+    for (let i = 0; i < info.at; i++) { await ev(`${nextB}.click()`); await sleep(120); }
+    eq(await ev(`!!document.querySelector('.sask')`), false, vp + ': chưa tới giữa truyện thì chưa hỏi');
+    const n0 = await ev(`+store.get('askN',0)`);
+    await ev(`${nextB}.click()`); await sleep(300);
+    const a = await ev(`(()=>{ const p=document.querySelector('.sask'); if(!p) return null; const c=p.querySelector('.card').getBoundingClientRect(), B=[...p.querySelectorAll('.btn')].map(b=>b.getBoundingClientRect());
+      return {q:p.querySelector('.saq').textContent, num:document.querySelector('#stage .snum').textContent, hint:p.querySelector('.sahint').hidden, fit:c.top>=0&&c.bottom<=innerHeight+1&&c.right<=innerWidth+1, min:Math.min(...B.map(b=>Math.min(b.width,b.height))), choices:p.querySelectorAll('.sqa').length}; })()`);
+    assert(a && a.q.length > 10, vp + ': giữa truyện gấu hỏi một câu: ' + JSON.stringify(a));
+    eq(a.num, (info.at + 1) + ' / ' + info.n, vp + ': đang hỏi thì chưa sang trang'); eq(a.choices, 0, vp + ': câu hỏi mở, không có đáp án để chấm');
+    assert(a.fit && a.min >= 44, vp + ': thẻ hỏi nằm gọn, nút đủ to: ' + JSON.stringify(a)); eq(await ev(`+store.get('askN',0)`), n0 + 1, vp + ': đếm câu đã hỏi để xoay vòng');
+    await shot('story-ask-' + vp);
+    if (vp === 'ipad') { const t0 = Date.now(); await ev(`(async()=>{ for(let k=0;k<80 && document.querySelector('.sask .sahint').hidden;k++) await new Promise(r=>setTimeout(r,200)); })()`);
+      eq(await ev(`document.querySelector('.sask .sahint').hidden`), false, 'Gấu đọc xong câu hỏi, 8 giây chưa trả lời thì gợi ý'); assert(Date.now() - t0 >= 7500, 'Không gợi ý quá sớm: ' + (Date.now() - t0) + 'ms'); }
+    await ev(`(async()=>{ document.querySelector('.sask .saok').click(); const n=document.querySelector('#stage .snum').textContent; for(let k=0;k<60 && document.querySelector('#stage .snum').textContent===n;k++) await new Promise(r=>setTimeout(r,200)); })()`);
+    eq(await ev(`[!!document.querySelector('.sask'), document.querySelector('#stage .snum').textContent].join()`), 'false,' + (info.at + 2) + ' / ' + info.n, vp + ': "Con nói rồi" → gấu khen rồi đọc trang tiếp');
+    // mỗi lần đọc chỉ hỏi một lần: lật tới cuối không hỏi nữa
+    const more = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let seen=0; for(let k=0;k<20 && !document.querySelector('.squiz') && !document.querySelector('#stage .chestwrap');k++){ if(document.querySelector('.sask')) seen++; const b=${nextB}; if(!b) break; b.click(); await w(150); } return seen; })()`);
+    eq(more, 0, vp + ': mỗi lần đọc chỉ hỏi một câu');
+    if (vp === 'ipad') {
+      // đọc lại: câu khác (xoay vòng); bấm ➡️ khi đang hỏi là bỏ qua, sang trang
+      await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); document.querySelectorAll('#stage .chestwrap').forEach(p=>p.remove())`);
+      await ev(`openGame('stories')`); await sleep(500); await ev(openIt); await sleep(300);
+      for (let i = 0; i <= info.at; i++) { await ev(`${nextB}.click()`); await sleep(120); }
+      const q2 = await ev(`document.querySelector('.sask .saq').textContent`); assert(q2 !== a.q, 'Lần sau gấu hỏi câu khác: ' + q2);
+      await ev(`${nextB}.click()`); await sleep(300);
+      eq(await ev(`[!!document.querySelector('.sask'), document.querySelector('#stage .snum').textContent].join()`), 'false,' + (info.at + 2) + ' / ' + info.n, '➡️ khi đang hỏi: bỏ qua và sang trang');
+      // bố mẹ tắt / đồng dao / truyện ngắn
+      eq(await ev(`(()=>{ const s=STORIES.find(x=>x.id===${JSON.stringify(info.id)}); settings.storyAsk=false; const off=StoryAsk.want(s, StoryAsk.at(s)); delete settings.storyAsk; const on=StoryAsk.want(s, StoryAsk.at(s));
+        const rh=STORIES.find(x=>x.grp==='rhyme'), sh=STORIES.find(x=>x.pages.length<4); return [off, on, StoryAsk.want(rh, StoryAsk.at(rh)), sh?StoryAsk.want(sh, StoryAsk.at(sh)):false].join(); })()`), 'false,true,false,false', 'Tắt ở trang bố mẹ / đồng dao / truyện ngắn thì không hỏi');
+      assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('storyask.js'))`), 'File mới có trong bộ nhớ offline');
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;

@@ -34,6 +34,7 @@ function startStories(stage, opt={}){
   const root=el('div','stories'+(bed?' bedtime':'')); stage.appendChild(root);
 
   function shelf(){
+    if(typeof StoryAsk!=='undefined') StoryAsk.reset();
     gen++; stopSpeech(); wordsOff(); cur=null; root.innerHTML='';
     const done=storyDone(), grid=el('div','sgrid'), tabs=el('div','ggroups');
     const grps=STORY_GROUPS.filter(G=>STORIES.some(s=>(s.grp||'world')===G.id));
@@ -54,7 +55,8 @@ function startStories(stage, opt={}){
     } else root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), tabs, grid);
   }
 
-  function open(s){ cur=s; pg=0; root.innerHTML=''; build(); show(); }
+  let asked=false;   // bản 87: mỗi lần đọc một truyện, gấu hỏi tối đa một câu giữa truyện
+  function open(s){ cur=s; pg=0; asked=false; if(typeof StoryAsk!=='undefined') StoryAsk.reset(); root.innerHTML=''; build(); show(); }
 
   let scene, text, num, bPlay, bAuto, bRec, bHear;
   function build(){
@@ -93,7 +95,13 @@ function startStories(stage, opt={}){
   function fit(){ if(scene) scene.style.setProperty('--sh', scene.clientHeight+'px'); }
   window.addEventListener('resize', fit);
   function next(){
-    if(pg<cur.pages.length-1){ pg++; sfx.whoosh(); show(); }
+    if(pg<cur.pages.length-1){
+      if(typeof StoryAsk!=='undefined'){
+        if(StoryAsk.open) StoryAsk.close();                                   // đang hỏi mà bấm ➡️: bỏ qua, sang trang
+        else if(!asked && !bed && StoryAsk.want(cur, pg)){ asked=true; gen++; stopSpeech(); wordsOff(); text.classList.remove('reading');
+          const s=cur, p=pg; StoryAsk.show(s, ()=>{ if(cur===s && pg===p){ pg++; sfx.whoosh(); show(); } }); return; }
+      }
+      pg++; sfx.whoosh(); show(); }
     else finish();
   }
   function finish(){
@@ -195,11 +203,12 @@ function startStories(stage, opt={}){
     ss.forEach(x=>x.classList.remove('on'));
     if(my!==gen) return;
     text.classList.remove('reading');
+    if(typeof StoryAsk!=='undefined'){ await StoryAsk.after(cur); if(my!==gen) return; }
     if(auto){ await new Promise(r=>setTimeout(r,1400)); if(my===gen && cur) next(); }
   }
 
   shelf();
-  return ()=>{ gen++; stopSpeech(); wordsOff(); KidRec.stop(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
+  return ()=>{ gen++; stopSpeech(); wordsOff(); KidRec.stop(); if(typeof StoryAsk!=='undefined') StoryAsk.reset(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
 GAMES.bedtime = {ic:'🌙', vi:'Giờ đi ngủ', en:'Bedtime', bg:'#3949ab', start:s=>startStories(s,{bedtime:true}), mascot:false, bgm:false};
 GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

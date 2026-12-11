@@ -1136,3 +1136,14 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
   .choice:not(.wide) small{font-size:clamp(14px,4.2vw,20px)}
   .choice.wide{font-size:22px;min-height:84px}
 }
+/* 87: gấu hỏi giữa truyện – dải ở dưới, tranh vẫn thấy rõ */
+.sask{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));z-index:45;display:flex;justify-content:center;pointer-events:none;animation:fadein .2s}
+.saskcard{pointer-events:auto;text-align:center;width:min(94vw,640px);padding:10px 14px 12px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.sabear{font-size:clamp(30px,5vmin,44px);line-height:1;display:inline-block;vertical-align:middle;margin-right:6px}
+.saq{display:inline;font-weight:900;font-size:clamp(18px,2.8vmin,25px);line-height:1.3;vertical-align:middle}
+.sahint{background:#fff8e1;color:#6d4c00;border-radius:14px;padding:6px 12px;margin:8px 0 0;font-weight:700}
+.sapar{opacity:.75;font-size:clamp(13px,1.8vmin,15px);margin:6px 0 4px}
+.sabtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sabtns .btn{min-height:52px;min-width:0;margin:4px 0 0;padding:8px 18px;font-size:clamp(17px,2.4vmin,22px)}
+.sabtns .btn.saok{background:#5aa17a;color:#fff;box-shadow:0 5px 0 #3f7f5c}
+.sabtns .btn.sarep{min-width:56px;padding:8px 12px}
