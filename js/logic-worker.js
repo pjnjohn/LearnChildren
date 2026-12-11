@@ -6,6 +6,7 @@ self.onmessage = e => {
   try{
     if(m.op==='gen') out={level: LogicCore.generate(m.size, m.min, m.max)};
     else if(m.op==='hint') out=LogicCore.hint(m.level, m.pos);
+    else if(m.op==='check') out=LogicCore.hint(m.level, m.level.start);   // màn bé tự dựng: có đường về đích không, ít nhất mấy bước
   }catch(err){ out={error:String(err && err.message || err)}; }
   self.postMessage(Object.assign({id:m.id}, out));
 };

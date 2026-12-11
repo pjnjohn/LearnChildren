@@ -2890,6 +2890,115 @@ test('stories-fun: nhóm Truyện cười và Đồng dao – đủ truyện, c�
   }
 });
 
+test('logic-map: Trượt về đích có bản đồ 36 màn (màn sau mở khi qua màn trước, màn đã sinh giữ nguyên), ghi kỷ lục số bước của chính bé, bé tự dựng màn (không có đường thì không lưu), màn của bé hiện ở Góc của bé; Chạm nhanh ghi kỷ lục số lần đúng', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'3'}))` }); pageErrors = [];
+    await ev(`store.set('logicMap', null); store.set('logicMine', null); store.set('reflexHits', null)`);
+    assert(await ev(`['logicMap','logicMine','reflexHits','corner','jokeSeen'].every(k=>KID_KEYS.includes(k))`), vp + ': các khoá mới phải lưu riêng từng bé');
+    const spec = await ev(`[1,3,4,12,13,24,25,36].map(n=>{ const s=lgMapSpec(n); return s.size+':'+s.min+'-'+s.max; }).join(' ')`);
+    eq(spec, '5:2-2 5:2-2 5:3-3 5:4-5 6:3-3 6:5-6 7:3-3 7:6-7', vp + ': độ khó các màn trên bản đồ');
+    await ev(`openGame('logic')`); await sleep(900);
+    const L = `document.querySelector('#stage').__logic`;
+    eq(await ev(`${L}.mode()`), 'round', vp + ': mở trò vẫn là lượt 4 màn');
+    const mb = await ev(`(()=>{ const r=document.querySelector('#stage .lg-mapb').getBoundingClientRect(); return Math.min(r.width, r.height); })()`);
+    assert(mb >= (vp === 'ipad' ? 56 : 44), vp + ': nút bản đồ đủ to: ' + mb);
+    // mở bản đồ: 36 màn, chỉ màn 1 mở
+    await ev(`document.querySelector('#stage .lg-mapb').click()`); await sleep(300);
+    const m0 = await ev(`(()=>{ const N=[...document.querySelectorAll('#stage .lg-map .lg-node')]; return {n:N.length, next:N.filter(b=>b.classList.contains('next')).map(b=>b.dataset.n).join(), lock:N.filter(b=>b.classList.contains('lock')).length,
+      small:Math.min(...N.map(b=>Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))), wide:document.querySelector('#stage .lg-map').scrollWidth<=document.querySelector('#stage .lg-map').clientWidth+1, plus:!!document.querySelector('#stage .lg-mineb.lg-new')}; })()`);
+    eq(m0.n, 36, vp + ': bản đồ có 36 màn'); eq(m0.next, '1', vp + ': chỉ màn 1 mở'); eq(m0.lock, 35, vp + ': các màn sau còn khoá');
+    assert(m0.small >= (vp === 'ipad' ? 56 : 44), vp + ': ô màn đủ to: ' + m0.small); assert(m0.wide && m0.plus, vp + ': bản đồ không tràn ngang, có nút tự dựng màn');
+    await shot('logic-map-' + vp);
+    // màn khoá: chạm không vào
+    await ev(`document.querySelector('#stage .lg-node[data-n="5"]').click()`); await sleep(200);
+    assert(await ev(`!!document.querySelector('#stage .lg-map')`), vp + ': chạm màn khoá vẫn ở bản đồ');
+    // chơi màn 1: đi thừa bước rồi về đích → 👣 ghi kỷ lục; chơi lại đi ít nhất → kỷ lục mới
+    await ev(`document.querySelector('#stage .lg-node[data-n="1"]').click()`); await sleep(900);
+    const s1 = await ev(`({mode:${L}.mode(), n:${L}.mapN(), lv:JSON.stringify(lgPack(${L}.level())), saved:JSON.stringify(lgMapData().lv[1]), w:${L}.viaWorker(), dots:getComputedStyle(document.querySelector('#stage .lg-dots')).display, size:${L}.level().size})`);
+    eq(s1.mode, 'map', vp + ': đang chơi màn bản đồ'); eq(s1.n, 1, vp + ': màn 1'); assert(s1.w, vp + ': màn do luồng riêng sinh'); eq(s1.saved, s1.lv, vp + ': màn sinh ra được lưu lại'); eq(s1.dots, 'none', vp + ': màn bản đồ không hiện chấm lượt'); eq(s1.size, 5, vp + ': màn 1 sân 5×5');
+    const solveSlow = `(async()=>{ const g=${L}, lv=g.level(); let detour=null; for(const d of ['U','D','L','R']){ const t=LogicCore.slide(lv, g.pos(), d); if(t!==g.pos() && t!==lv.goal && LogicCore.hint(lv,t).dist>=lv.best){ detour=d; break; } }
+      if(detour) await g.go(detour); for(let i=0;i<30 && g.pos()!==lv.goal;i++){ await g.go(LogicCore.hint(lv, g.pos()).dir); } return {detour:!!detour, moves:g.moves(), best:lv.best}; })()`;
+    const solveBest = `(async()=>{ const g=${L}, lv=g.level(); for(let i=0;i<30 && g.pos()!==lv.goal;i++){ await g.go(LogicCore.hint(lv, g.pos()).dir); } return {moves:g.moves(), best:lv.best}; })()`;
+    const r1 = await ev(solveSlow); await sleep(1300);
+    const d1 = await ev(`({panel:!!document.querySelector('#stage .lg-done'), stars:document.querySelectorAll('#stage .lg-done .lg-star.on').length, pb:lgMapData().best[1], btn:[...document.querySelectorAll('#stage .lg-done .btn')].map(b=>b.className.replace('btn ','')).join(), small:Math.min(...[...document.querySelectorAll('#stage .lg-done .btn')].map(b=>b.getBoundingClientRect().height)), chest:!!document.querySelector('#stage .chestwrap')})`);
+    assert(d1.panel && !d1.chest, vp + ': xong màn bản đồ hiện bảng kết quả, không mở rương'); eq(d1.pb, r1.moves, vp + ': ghi số bước bé vừa đi');
+    eq(d1.stars, r1.moves === r1.best ? 3 : r1.moves <= r1.best + 2 ? 2 : 1, vp + ': số sao theo số bước'); eq(d1.btn, 'lg-next,lg-again,lg-tomap', vp + ': nút sau khi xong màn');
+    assert(d1.small >= 44, vp + ': nút bảng kết quả đủ to: ' + d1.small);
+    await ev(`document.querySelector('#stage .lg-done .lg-again').click()`); await sleep(300);
+    eq(await ev(`${L}.moves()+':'+(${L}.pos()===${L}.level().start)+':'+JSON.stringify(lgPack(${L}.level()))`), '0:true:' + s1.lv, vp + ': chơi lại đúng màn đó từ đầu');
+    const r2 = await ev(solveBest); await sleep(1300);
+    const d2 = await ev(`({pb:lgMapData().best[1], rec:!!document.querySelector('#stage .lg-done .lg-line2.rec'), stars:document.querySelectorAll('#stage .lg-done .lg-star.on').length, line:document.querySelector('#stage .lg-done .lg-line2').textContent})`);
+    eq(r2.moves, r2.best, vp + ': đi theo gợi ý là ít bước nhất'); eq(d2.pb, r2.best, vp + ': kỷ lục là số bước ít nhất'); eq(d2.stars, 3, vp + ': ít bước nhất được 3 sao');
+    if (r1.detour) assert(r1.moves > r2.moves, vp + ': lần đầu đi thừa bước');
+    // đi nhiều bước hơn kỷ lục thì kỷ lục không đổi
+    await ev(`document.querySelector('#stage .lg-done .lg-again').click()`); await sleep(300);
+    const r3 = await ev(solveSlow); await sleep(1300);
+    eq(await ev(`lgMapData().best[1]`), r2.best, vp + ': đi chậm hơn không ghi đè kỷ lục');
+    if (r3.moves > r2.best) assert(/Kỷ lục của bé là/.test(await ev(`document.querySelector('#stage .lg-done .lg-line2').textContent`)), vp + ': nhắc kỷ lục của chính bé');
+    // màn tiếp: màn 2 mở, bản đồ đổi theo; vào lại màn 1 vẫn đúng màn cũ
+    await ev(`document.querySelector('#stage .lg-done .lg-next').click()`); await sleep(900);
+    eq(await ev(`${L}.mapN()`), 2, vp + ': sang màn 2'); assert(await ev(`document.querySelector('#stage .lg-info .lg-pb')===null`), vp + ': màn chưa chơi chưa có kỷ lục');
+    await ev(`document.querySelector('#stage .lg-mapb').click()`); await sleep(300);
+    const m1 = await ev(`(()=>{ const N=[...document.querySelectorAll('#stage .lg-map .lg-node')]; return {done:N.filter(b=>b.classList.contains('done')).map(b=>b.dataset.n).join(), next:N.filter(b=>b.classList.contains('next')).map(b=>b.dataset.n).join(), t:N[0].textContent}; })()`);
+    eq(m1.done, '1', vp + ': màn 1 đã xong'); eq(m1.next, '2', vp + ': màn 2 mở'); assert(m1.t.includes('👣 ' + r2.best) && m1.t.includes('⭐⭐⭐'), vp + ': ô màn 1 ghi kỷ lục và sao: ' + m1.t);
+    await ev(`document.querySelector('#stage .lg-node[data-n="1"]').click()`); await sleep(500);
+    eq(await ev(`JSON.stringify(lgPack(${L}.level()))`), s1.lv, vp + ': vào lại màn 1 vẫn đúng màn cũ');
+    assert(await ev(`document.querySelector('#stage .lg-info .lg-pb').textContent.includes(String(lgMapData().best[1]))`), vp + ': đang chơi thấy kỷ lục của bé');
+    // bé tự dựng màn: thiếu chim/cá thì nhắc; cá bị vây kín thì không lưu; có đường thì lưu và chơi được
+    await ev(`${L}.openEditor()`); await sleep(300);
+    const cell = i => `document.querySelectorAll('#stage .lg-edit .lg-ecell')[${i}].click()`, tool = t => `document.querySelector('#stage .lg-edit .lg-tool[data-t="${t}"]').click()`;
+    const es = await ev(`(()=>{ const c=document.querySelector('#stage .lg-edit .lg-ecell').getBoundingClientRect(), o=document.querySelector('#stage .lg-edit .lg-ok').getBoundingClientRect(); return {cell:Math.min(c.width,c.height), ok:o.bottom<=innerHeight+1, n:document.querySelectorAll('#stage .lg-edit .lg-ecell').length}; })()`);
+    eq(es.n, 25, vp + ': sân dựng 5×5'); assert(es.cell >= 44 && es.ok, vp + ': ô dựng đủ to, nút Chơi thử nằm trong màn: ' + JSON.stringify(es));
+    await ev(`document.querySelector('#stage .lg-edit .lg-ok').click()`); await sleep(200);
+    assert(await ev(`!!document.querySelector('#stage .lg-edit') && lgMine().length===0`), vp + ': chưa đặt chim thì chưa lưu');
+    await ev(tool('start')); await ev(cell(0)); await ev(tool('goal')); await ev(cell(12)); await ev(tool('wall')); for (const i of [7, 11, 13, 17]) await ev(cell(i));
+    await ev(`document.querySelector('#stage .lg-edit .lg-ok').click()`); await sleep(700);
+    assert(await ev(`!!document.querySelector('#stage .lg-edit') && lgMine().length===0`), vp + ': cá bị vây kín thì không lưu');
+    assert(/chưa trượt tới/.test(await ev(`document.querySelector('#stage .lg-emsg').textContent`)), vp + ': báo cho bé biết chưa có đường');
+    await ev(cell(7)); await ev(cell(11)); await ev(cell(13)); await ev(tool('goal')); await ev(cell(4));   // bỏ bớt tường, cá ra góc: trượt phải một bước là tới
+    await ev(`document.querySelector('#stage .lg-edit .lg-ok').click()`); await sleep(700);
+    const me = await ev(`({n:lgMine().length, mode:${L}.mode(), best:${L}.level().best, start:${L}.level().start, goal:${L}.level().goal, walls:${L}.level().walls.join()})`);
+    eq(me.n, 1, vp + ': màn có đường thì lưu'); eq(me.mode, 'mine', vp + ': vào chơi màn của bé'); eq(me.best + ':' + me.start + ':' + me.goal + ':' + me.walls, '1:0:4:17', vp + ': màn đúng như bé đặt');
+    await ev(solveBest); await sleep(1300);
+    const md = await ev(`({pb:lgMine()[0].pb, btn:[...document.querySelectorAll('#stage .lg-done .btn')].map(b=>b.className.replace('btn ','')).join()})`);
+    eq(md.pb, 1, vp + ': màn của bé cũng ghi kỷ lục'); eq(md.btn, 'lg-again,lg-build,lg-tomap', vp + ': nút sau màn của bé');
+    // giữ tối đa 6 màn của bé; hỏng dữ liệu thì bỏ qua
+    await ev(`(()=>{ const a=lgMine(); for(let i=0;i<8;i++) a.unshift({id:'x'+i, l:['6',0,4,1,5], pb:0}); a.push({id:'bad', l:['0',0,0,1,5]}); store.set('logicMine', a); })()`);
+    eq(await ev(`lgMine().length`), 6, vp + ': chỉ hiện 6 màn mới nhất');
+    await ev(`document.querySelector('#stage .lg-done .lg-tomap').click()`); await sleep(300);
+    eq(await ev(`document.querySelectorAll('#stage .lg-mine .lg-mineb:not(.lg-new)').length`), 6, vp + ': bản đồ bày các màn của bé');
+    // về lượt 4 màn
+    await ev(`document.querySelector('#stage .lg-map .lg-round').click()`); await sleep(900);
+    eq(await ev(`${L}.mode()+':'+${L}.index()+':'+getComputedStyle(document.querySelector('#stage .lg-dots')).display`), 'round:0:flex', vp + ': về lại lượt 4 màn');
+    // Góc của bé bày màn bé dựng, chạm mở đúng màn đó
+    await ev(`store.set('logicMine', [{id:'mine1', l:['17',0,4,1,5], pb:1}]); goHome()`); await sleep(900);
+    const cn = await ev(`(()=>{ const b=document.querySelector('#tiles .corner .cn-lv'); if(!b) return null; const r=b.getBoundingClientRect(); return {cells:b.querySelectorAll('.lg-mini i').length, size:Math.min(r.width,r.height), fit:document.documentElement.scrollHeight<=innerHeight+1}; })()`);
+    assert(cn && cn.cells === 25, vp + ': Góc của bé phải bày màn bé dựng: ' + JSON.stringify(cn)); assert(cn.size >= (vp === 'ipad' ? 56 : 44), vp + ': khung màn bé dựng đủ to: ' + cn.size);
+    if (vp === 'ipad') assert(cn.fit, vp + ': màn chính vẫn vừa một màn');
+    await ev(`document.querySelector('#tiles .corner .cn-lv').click()`); await sleep(800);
+    eq(await ev(`${L}.mode()+':'+${L}.mineId()`), 'mine:mine1', vp + ': chạm khung mở đúng màn của bé');
+    assert(await ev(`LG.want===null`), vp + ': lời nhờ mở màn chỉ dùng một lần');
+    await ev(`goHome()`); await sleep(400);
+    eq(await ev(`LG.live`), 0, vp + ': thoát trò thì dừng luồng riêng');
+    // Chạm nhanh: kỷ lục số lần đúng của chính bé
+    await ev(`store.set('reflexHits', null); openGame('tapfast')`); await sleep(700);
+    const rf = async () => { const r = await ev(`(()=>{ const g=document.querySelector('#stage').__reflex; return {timed:g.timed()}; })()`); return r; };
+    if ((await rf()).timed) {
+      await ev(`document.querySelector('#stage').__reflex.end()`); await sleep(400);
+      const h0 = await ev(`({line:(document.querySelector('#stage .rx-best')||{}).textContent||'', saved:JSON.stringify(store.get('reflexHits', {}))})`);
+      assert(!/Kỷ lục của bé/.test(h0.line), vp + ': ván đầu chưa có kỷ lục để nhắc: ' + h0.line);
+      await ev(`(()=>{ const o=store.get('reflexHits', {})||{}; const k=Object.keys(o)[0]; if(k){ o[k]=5; store.set('reflexHits', o); } else { window.__noKey=1; } })()`);
+      if (!(await ev(`!!window.__noKey`))) {
+        await ev(`goHome()`); await sleep(300); await ev(`openGame('tapfast')`); await sleep(700);
+        await ev(`document.querySelector('#stage').__reflex.end()`); await sleep(400);
+        assert(/Kỷ lục của bé: 5/.test(await ev(`(document.querySelector('#stage .rx-best')||{}).textContent||''`)), vp + ': ván sau nhắc kỷ lục của chính bé');
+      }
+    }
+    await ev(`goHome(); store.set('logicMap', null); store.set('logicMine', null); store.set('reflexHits', null)`); await sleep(300);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, không có trò đóng vai, chuyển trò sang cửa khác vẫn đúng slot của cửa mới', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};

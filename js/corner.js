@@ -75,6 +75,8 @@ const Corner = {
       const es=(d.items||[]).slice(0,3).map(it=>it.e).join('') || (d.L ? Object.values(d.L).slice(0,3).join('') : '');
       const b=this.frame('cn-dz', tr('Bé thiết kế','My design'), ()=>openGame('design'));
       b.innerHTML=`<span class="cn-big">${(th && th.ic) || '🎨'}</span><span class="cn-sm">${es}</span>`; wall.appendChild(b); }
+    const myLv=this.has('logic') && typeof lgMine==='function' ? lgMine() : [];
+    if(myLv.length){ const it=myLv[0], b=this.frame('cn-lv', tr('Màn bé dựng','My level'), ()=>{ LG.want={mine:it.id}; openGame('logic'); }); b.appendChild(lgMini(lgUnpack(it.l))); wall.appendChild(b); }
     const own=typeof Stk==='object' ? Stk.owned() : [];
     if(own.length){ const b=this.frame('cn-stk', tr('Sticker của bé','My stickers'), ()=>openStickerBook()); b.innerHTML=`<span class="cn-shelf">${own.slice(-3).join('')}</span>`; wall.appendChild(b); }
     /* tranh bé tô: đọc IndexedDB sau khi màn chính đã hiện */
