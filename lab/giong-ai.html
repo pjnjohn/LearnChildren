@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử giọng AI chạy trong máy – Bé Học Vui</title>
+<style>
+  :root{color-scheme:light dark}
+  body{font:17px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:16px;max-width:720px;margin:auto}
+  h1{font-size:1.3em;margin:.2em 0 .6em}
+  .card{border:1px solid #8884;border-radius:14px;padding:12px 14px;margin:12px 0}
+  button,select,textarea{font:inherit;border-radius:12px}
+  button{padding:10px 14px;border:0;background:#1976d2;color:#fff;margin:4px 4px 4px 0}
+  button.alt{background:#8885;color:inherit}
+  button:disabled{opacity:.5}
+  select{padding:8px;max-width:100%}
+  textarea{width:100%;box-sizing:border-box;padding:10px;min-height:4.5em}
+  .bar{height:10px;background:#8883;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:#43a047}
+  .samples button{background:#8883;color:inherit;font-size:.9em;padding:6px 10px}
+  #log{font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap;max-height:16em;overflow:auto}
+  small{opacity:.75}
+</style>
+</head>
+<body>
+<h1>🧪 Thử giọng AI chạy ngay trong máy (Piper)</h1>
+<p><small>Trang thử nghiệm, chưa gắn vào app. Giọng AI chạy trong luồng riêng nên màn hình không bị đứng. Giọng AI đọc được <b>mọi câu</b>, chạy trong máy, tải 1 lần rồi dùng offline.
+Mở trang này trên iPhone/iPad để nghe chất lượng và xem có nhanh, có nặng máy không.</small></p>
+
+<div class="card">
+  <b>1. Chọn giọng và tải về</b><br>
+  <select id="voice">
+    <option value="vi_VN-vais1000-medium">vais1000 – medium (giọng nữ, hay nhất, ~60 MB)</option>
+    <option value="vi_VN-25hours_single-low">25hours – low (giọng nữ, ~20 MB)</option>
+    <option value="vi_VN-vivos-x_low">vivos – x_low (nhẹ nhất, ~20 MB)</option>
+  </select>
+  <button id="dl">⬇️ Tải giọng</button> <button id="rm" class="alt">🗑️ Xoá giọng đã tải</button>
+  <div class="bar"><i id="bar"></i></div><small id="dlst">Chưa tải.</small>
+</div>
+
+<div class="card">
+  <b>2. Nghe thử</b>
+  <div class="samples" id="samples"></div>
+  <textarea id="text">Bé ơi, năm cộng ba bằng mấy?</textarea>
+  <button id="say">▶ Đọc bằng giọng AI</button>
+  <button id="dev" class="alt">▶ So sánh: giọng của máy</button>
+  <button id="hm" class="alt">▶ So sánh: HoaiMy đọc sẵn</button>
+  <div><small id="speed"></small></div>
+</div>
+
+<div class="card"><b>3. Ghi chép</b> <button id="copy" class="alt">📋 Chép để gửi</button><div id="log"></div></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const log = m => { const t = new Date().toLocaleTimeString('vi-VN'); $('log').textContent += `[${t}] ${m}\n`; $('log').scrollTop = 1e9; };
+const info = `${navigator.userAgent.match(/(iPhone|iPad|Android|Macintosh|Windows)[^;)]*/)?.[0] || ''} · ${screen.width}x${screen.height} · RAM≈${navigator.deviceMemory || '?'}GB`;
+log('Máy: ' + info);
+const SAMPLES = ['Bé ơi, năm cộng ba bằng mấy?', 'Con vật nào đẻ trứng?', 'Bé chạm vào tất cả quả bóng có chữ B nhé!',
+  'Ba mươi bảy cộng hai mươi mốt bằng bao nhiêu?', 'Giỏi quá! Con làm đúng rồi.', 'Ngày xửa ngày xưa, có một cô bé quàng khăn đỏ.',
+  'Từ nào viết đúng chính tả: nghỉ ngơi hay nghĩ ngơi?', 'Trái Đất quay quanh Mặt Trời.'];
+SAMPLES.forEach(s => { const b = document.createElement('button'); b.textContent = s.length > 28 ? s.slice(0, 26) + '…' : s; b.onclick = () => { $('text').value = s; speak(); }; $('samples').append(b); });
+
+/* Giọng AI chạy trong luồng riêng (piper-worker.js): màn hình không bị đứng khi tải / nạp / tạo giọng */
+const worker = new Worker('piper-worker.js', {type: 'module'});
+let rid = 0; const pend = {};
+worker.onmessage = e => { const d = e.data; if (d.log) return log(d.log); const p = pend[d.id]; if (!p) return;
+  if (d.prog) return p.prog && p.prog(d.prog); delete pend[d.id]; d.err ? p.no(new Error(d.err)) : p.ok(d.ok); };
+worker.onerror = e => log('❌ Luồng giọng AI lỗi: ' + (e.message || e));
+const call = (op, args, prog) => new Promise((ok, no) => { const id = ++rid; pend[id] = {ok, no, prog}; worker.postMessage({id, op, args}); });
+const tts = { stored: () => call('stored'), download: (v, prog) => call('download', {v}, prog), remove: v => call('remove', {v}),
+  predict: (args, prog) => call('predict', args, prog) };
+/* đo màn hình có bị đứng không: khoảng cách lớn nhất giữa 2 khung hình */
+let jank = 0, lastF = performance.now();
+(function frame(t){ const g = t - lastF; if (g > jank) jank = g; lastF = t; requestAnimationFrame(frame); })(lastF);
+const jankReset = () => { jank = 0; lastF = performance.now(); };
+const jankText = () => `màn hình đứng lâu nhất ${Math.round(jank)} ms`;
+
+async function refresh(){
+  try { const st = await tts.stored(); $('dlst').textContent = st.length ? 'Đã tải: ' + st.join(', ') : 'Chưa tải giọng nào.'; }
+  catch (e) { $('dlst').textContent = 'Không đọc được bộ nhớ: ' + e.message; log('⚠️ stored(): ' + e.message); }
+}
+$('dl').onclick = async () => {
+  const v = $('voice').value; $('dl').disabled = true; const t0 = performance.now(); jankReset();
+  try {
+    await tts.download(v, p => { const pc = p.total ? Math.round(p.loaded * 100 / p.total) : 0; $('bar').style.width = pc + '%'; $('dlst').textContent = `Đang tải ${p.url.split('/').pop()}: ${pc}% (${(p.loaded / 1048576).toFixed(1)} MB)`; });
+    log(`✅ Tải xong ${v} trong ${((performance.now() - t0) / 1000).toFixed(1)} s · ${jankText()}`);
+  } catch (e) { log('❌ Tải lỗi: ' + e.message); }
+  $('dl').disabled = false; refresh();
+};
+$('rm').onclick = async () => { try { await tts.remove($('voice').value); log('Đã xoá ' + $('voice').value); } catch (e) { log('❌ Xoá lỗi: ' + e.message); } refresh(); };
+
+let actx = null;
+let src = null;
+async function speak(){
+  const text = $('text').value.trim(); if (!text) return;
+  const v = $('voice').value; $('say').disabled = true; $('speed').textContent = 'Đang tạo giọng…';
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }   // mở khoá âm thanh trên iPhone ngay lúc chạm
+  if (actx && actx.state === 'suspended') actx.resume();
+  const t0 = performance.now(); jankReset();
+  try {
+    const {pcm, rate} = await tts.predict({ text, voiceId: v }, p => { $('speed').textContent = `Đang tải giọng: ${p.total ? Math.round(p.loaded * 100 / p.total) : 0}%`; });
+    const ms = Math.round(performance.now() - t0), dur = pcm.length / rate;
+    if (actx) { const b = actx.createBuffer(1, pcm.length, rate); b.copyToChannel(pcm, 0); if (src) try { src.stop(); } catch (e) {}
+      src = actx.createBufferSource(); src.buffer = b; src.connect(actx.destination); src.start(); }
+    $('speed').textContent = `Tạo xong sau ${ms} ms cho ${dur.toFixed(1)} s tiếng nói · ${jankText()}.`;
+    log(`▶ ${v} · ${ms} ms cho ${dur.toFixed(1)} s · ${jankText()} · "${text.slice(0, 40)}"`);
+  } catch (e) { $('speed').textContent = '❌ ' + (e && e.message || e); log('❌ Đọc lỗi: ' + (e && e.stack || e)); }
+  $('say').disabled = false;
+}
+$('say').onclick = speak;
+$('dev').onclick = () => { const u = new SpeechSynthesisUtterance($('text').value); u.lang = 'vi-VN';
+  const vs = speechSynthesis.getVoices().filter(x => /^vi/i.test(x.lang)); if (vs.length) u.voice = vs.find(x => /enhanced|premium/i.test(x.voiceURI)) || vs[0];
+  speechSynthesis.cancel(); speechSynthesis.speak(u); log('▶ Giọng máy: ' + (u.voice ? u.voice.name : 'mặc định')); };
+$('hm').onclick = async () => {
+  try { const m = await (await fetch('../voice/hoaimy/index.json')).json(); const map = m.map || m; const f = map[$('text').value.trim()] || map['Giỏi quá! Con làm đúng rồi.'] || Object.values(map)[0];
+    const a = new Audio('../voice/hoaimy/' + f); await a.play(); log('▶ HoaiMy: ' + f + (map[$('text').value.trim()] ? '' : ' (câu này chưa thu sẵn, phát câu mẫu)')); }
+  catch (e) { log('❌ HoaiMy: ' + e.message); } };
+$('copy').onclick = async () => { const t = $('log').textContent; try { await navigator.clipboard.writeText(t); $('copy').textContent = '✅ Đã chép'; } catch (e) { prompt('Chép đoạn này:', t); } };
+refresh();
+</script>
+</body>
+</html>
