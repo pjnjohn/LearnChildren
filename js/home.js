@@ -40,8 +40,9 @@ function doorGames(doorId){
   const d = homeLayout().find(x=>x.id===doorId); if(!d) return [];
   const avail = availGames(), ids = d.ids.filter(id=>avail.includes(id));
   if(d.custom) return ids;
-  const lp = store.get('lastPlayed', {}) || {};
+  const lp = homeLastPlayed();
   const last = ids.filter(id=>lp[id]).sort((a,b)=>lp[b]-lp[a])[0];
   return last ? [last, ...ids.filter(id=>id!==last)] : ids;
 }
-function markPlayed(id){ const lp = store.get('lastPlayed', {}) || {}; lp[id]=Date.now(); store.set('lastPlayed', lp); }
+function homeLastPlayed(){ const lp=store.get('lastPlayed', {}); return lp && typeof lp==='object' && !Array.isArray(lp) ? lp : {}; }
+function markPlayed(id){ const lp = homeLastPlayed(); lp[id]=Date.now(); store.set('lastPlayed', lp); }

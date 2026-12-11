@@ -32,7 +32,7 @@ function renderHome(){
     const g=GAMES[id], done=cls.includes('today') && todayDone().includes(id);
     const t=el('button',cls+(done?' done':''),`<span class="ic">${g.ic}</span><span class="tn">${tr(g.vi,g.en)}</span>${done?'<span class="tick">✅</span>':''}`);
     t.style.background=deepBg(g.bg); t.style.animationDelay=(n++*0.04)+'s';
-    t.onclick=()=>{ sfx.boing(); if(cls.includes('today')) currentDoor=doorOf(id); openGame(id); };
+    t.onclick=()=>{ sfx.boing(); if(cls.includes('today')) currentDoor=null; openGame(id); };   // từ ô nhiệm vụ: 🏠 về màn chính để thấy ✅ tiến độ
     return t;
   };
   if(currentDoor){

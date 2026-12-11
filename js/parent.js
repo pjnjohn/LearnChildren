@@ -430,7 +430,10 @@ function homeArrange(host){
   const btn=(cls,txt,on,off)=>{ const b=el('button','pbtn '+cls,txt); b.disabled=!!off; b.onclick=e=>{ e.stopPropagation(); sfx.tap(); on(); }; return b; };
   // kéo bằng tay nắm ☰: thả lên nửa trên = chèn trước, nửa dưới = chèn sau
   const drag=(grip,item,kind)=>{
-    let sc=null, st0=0, over=null, hit=null;
+    let sc=null, st0=0, over=null, hit=null, far=false, py=0, live=false, ldx=0, ldy=0;
+    const place=()=>{ item.style.transform=`translate(${ldx}px,${ldy+(sc ? sc.scrollTop-st0 : 0)}px)`; };
+    // tự cuộn khi ngón tay ở sát mép khung cuộn (kể cả khi giữ yên)
+    const tick=()=>{ if(!live) return; if(sc){ const r=sc.getBoundingClientRect(), v= py<r.top+70 ? -12 : py>r.bottom-70 ? 12 : 0; if(v){ sc.scrollTop+=v; place(); } } requestAnimationFrame(tick); };
     const find=(x,y)=>{ item.style.visibility='hidden'; const e=document.elementFromPoint(x,y); item.style.visibility='';
       if(!e) return null;
       if(kind==='door'){ const d=e.closest('.harr-door'); if(!d || d===item || !box.contains(d)) return null; const r=d.getBoundingClientRect(); return {node:d, after:y>r.top+r.height/2}; }
@@ -440,17 +443,16 @@ function homeArrange(host){
       onStart(){ sc=item.closest('.ppane');
         // kéo cửa: thu gọn mọi cửa chỉ còn tiêu đề để cả 5 cửa nằm trong 1 màn; giữ tay nắm đứng yên dưới ngón tay
         if(kind==='door'){ const y0=grip.getBoundingClientRect().top; box.classList.add('harr-dd'); if(sc) sc.scrollTop+=grip.getBoundingClientRect().top-y0; }
-        st0=sc ? sc.scrollTop : 0; item.classList.add('harr-drag'); },
+        st0=sc ? sc.scrollTop : 0; item.classList.add('harr-drag'); far=false; ldx=ldy=0; py=grip.getBoundingClientRect().top; live=true; requestAnimationFrame(tick); },
       onMove(dx,dy,ev){
-        if(sc){ const y=ev.clientY; sc.scrollTop+= y<80 ? -14 : y>innerHeight-80 ? 14 : 0; }
-        item.style.transform=`translate(${dx}px,${dy-(sc ? sc.scrollTop-st0 : 0)}px)`;
+        py=ev.clientY; ldx=dx; ldy=dy; if(Math.abs(dx)>8 || Math.abs(dy)>8) far=true; place();
         hit=find(ev.clientX,ev.clientY); if(over) over.classList.remove('harr-over'); over=hit && hit.node; if(over) over.classList.add('harr-over'); },
       onDrop(x,y){
-        hit=find(x,y); item.classList.remove('harr-drag'); item.style.transform=''; if(over) over.classList.remove('harr-over'); box.classList.remove('harr-dd');
+        live=false; hit=far ? find(x,y) : null; item.classList.remove('harr-drag'); item.style.transform=''; if(over) over.classList.remove('harr-over'); box.classList.remove('harr-dd');
         if(!hit){ draw(); return; }
         const id=item.dataset.id, tid=hit.node.dataset.id;
         if(kind==='door'){ const a=state().doors.filter(x=>x!==id); moveDoor(id, a.indexOf(tid)+(hit.after?1:0)); }
-        else if(hit.end) moveGame(id, tid, null, true);
+        else if(hit.end){ if(tid===item.closest('.harr-door').dataset.id){ draw(); return; } moveGame(id, tid, null, true); }   // khe trống trong chính cửa của nó: giữ nguyên
         else { const door=hit.node.closest('.harr-door').dataset.id, a=state().ids[door].filter(x=>x!==id), k=a.indexOf(tid)+(hit.after?1:0);
           moveGame(id, door, a[k]||null, true); }
         sfx.tap(); }

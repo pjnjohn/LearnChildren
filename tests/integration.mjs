@@ -2249,6 +2249,38 @@ test('home-arrange: bố mẹ đổi thứ tự cửa, thứ tự trò, chuyển
   }
 });
 
+test('home-fix: chạm ☰ không đổi chỗ, hàng kéo bám ngón tay khi trang cuộn, tự cuộn ở mép khung, lastPlayed hỏng vẫn mở trò, nhiệm vụ xong về màn chính', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`ptab='games'; openParent()`); await sleep(300);
+  const L0 = await ev(`JSON.stringify(homeLayout())`);
+  // chạm ☰ rồi thả tại chỗ / thả vào khe trống trong chính cửa của nó: không đổi gì
+  await ev(`(()=>{ const g=document.querySelector('.harr-game[data-id="memory"] .harr-grip'); g.scrollIntoView({block:'center'}); const a=Mini.c(g); Mini.fire(g,'pointerdown',a.x,a.y); Mini.fire(g,'pointerup',a.x,a.y); })()`); await sleep(80);
+  eq(await ev(`JSON.stringify(homeLayout())`), L0, 'Chạm ☰ không được đổi chỗ');
+  await ev(`(()=>{ const g=document.querySelector('.harr-game[data-id="memory"] .harr-grip'), r=document.querySelector('.harr-game[data-id="memory"]').getBoundingClientRect(), a=Mini.c(g);
+    Mini.fire(g,'pointerdown',a.x,a.y); Mini.fire(g,'pointermove',a.x,a.y+20); Mini.fire(g,'pointermove',a.x,r.bottom+3); Mini.fire(g,'pointerup',a.x,r.bottom+3); })()`); await sleep(80);
+  eq(await ev(`JSON.stringify(homeLayout())`), L0, 'Thả vào khe trống trong chính cửa của nó không được đổi chỗ');
+  // trang cuộn trong lúc kéo: hàng vẫn ở dưới ngón tay
+  const d = await ev(`(async()=>{ const sc=document.querySelector('.ppane:not([hidden])'), g=document.querySelector('.harr-game[data-id="sort"] .harr-grip'); g.scrollIntoView({block:'center'}); const a=Mini.c(g);
+    Mini.fire(g,'pointerdown',a.x,a.y); Mini.fire(g,'pointermove',a.x+20,a.y); sc.scrollTop+=100; Mini.fire(g,'pointermove',a.x+20,a.y); const b=Mini.c(g); Mini.fire(g,'pointerup',2,2); await mwait(50); return Math.abs(b.y-a.y); })()`);
+  assert(d < 6, 'Hàng kéo phải bám ngón tay khi trang cuộn, lệch ' + d + 'px');
+  // giữ ngón tay sát mép trên của khung cuộn (không phải mép cửa sổ): tự cuộn lên
+  const up = await ev(`(async()=>{ const sc=document.querySelector('.ppane:not([hidden])'); sc.scrollTop=600; const s0=sc.scrollTop, top=sc.getBoundingClientRect().top;
+    const g=document.querySelector('.harr-game[data-id="dots"] .harr-grip'); g.scrollIntoView({block:'center'}); const s1=sc.scrollTop, a=Mini.c(g);
+    Mini.fire(g,'pointerdown',a.x,a.y); Mini.fire(g,'pointermove',a.x,top+10); await mwait(400); const s2=sc.scrollTop; Mini.fire(g,'pointerup',2,2); await mwait(50); return {top, moved:s1-s2}; })()`);
+  assert(up.top > 80, 'Khung cuộn phải nằm dưới thanh trên (top=' + up.top + ')');
+  assert(up.moved > 20, 'Giữ ngón tay ở mép trên khung phải tự cuộn lên, cuộn ' + up.moved + 'px');
+  await ev(`closeParent()`);
+  // lastPlayed hỏng vẫn mở được trò
+  await ev(`store.set('lastPlayed','x'); renderHome(); openGame('memory')`); await sleep(400);
+  eq(await ev(`currentGame`), 'memory', 'lastPlayed hỏng vẫn mở được trò');
+  await ev(`goHome()`); await sleep(300);
+  // mở từ ô nhiệm vụ: 🏠 về màn chính (nơi có ✅ tiến độ)
+  await ev(`currentDoor=null; renderHome(); document.querySelector('#tiles .quest-sec .tile').click()`); await sleep(500);
+  await ev(`document.querySelector('#back').click()`); await sleep(400);
+  eq(await ev(`document.querySelectorAll('#tiles .door').length`), 5, 'Chơi nhiệm vụ xong bấm 🏠 phải về màn chính');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {
