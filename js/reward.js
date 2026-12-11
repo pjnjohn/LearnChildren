@@ -76,6 +76,8 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
     h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
     btns.append(a, h);
     if(typeof Jokes!=='undefined') Jokes.attach(box, btns);   // lớp 1–5: gấu đố vui, nghe hay bỏ qua tuỳ bé
+    if(typeof Talk!=='undefined'){ const tc=Talk.card(currentGame); if(tc) box.appendChild(tc); }   // 👪 một câu bố mẹ hỏi bé về lượt vừa xong
+    if(typeof Rest!=='undefined') Rest.maybe();                                                      // 🌿 hết lượt: chỗ dừng tự nhiên để gợi ý nghỉ
     // bài mở từ nút Học tiếp: mời đi tiếp lộ trình
     if(typeof Path!=='undefined' && Path.active && Path.plan()){ const nx = el('button','btn pathnext',tr('▶️ Bài tiếp theo','▶️ Next lesson'));
       nx.onclick = () => { if(Path.busy) return; sfx.tap(); stopSpeech(); Path.go(true); }; btns.prepend(nx); }

@@ -19,6 +19,10 @@ const Path = {
   active:false,     // trò đang mở là do nút Học tiếp mở → rương cuối lượt có "Bài tiếp theo"
   busy:false,       // đang đọc lời dẫn, chưa mở trò (chặn bấm đúp)
   SOLID_N:6, RUN:2, FAST_N:4, BAND_LOW:0.75, BAND_HIGH:0.9, BAND_N:12,
+  /* bản 82: bé tự chọn mức (nghiên cứu 2025: tự chọn mức không thua máy tự chỉnh). 'easy' 🐢 ôn chủ đề đã vững · 'mid' 🐰 như cũ · 'hard' 🦁 đi trước một chủ đề */
+  MODES:['easy','mid','hard'],
+  mode(){ const m=store.get('pathMode','mid'); return this.MODES.includes(m) ? m : 'mid'; },
+  setMode(m){ if(this.MODES.includes(m)) store.set('pathMode', m); },
   /* mức của một chủ đề theo [đúng, sai] lần đầu: 'new' chưa làm · 'learning' đang học · 'hard' cần luyện lại · 'solid' đã vững */
   level(ok, bad){
     ok=+ok||0; bad=+bad||0; const n=ok+bad; if(!n) return 'new';
@@ -84,8 +88,9 @@ const Path = {
     // 2. câu tới hạn ôn
     for(const g of learn){ const gr=this.grade(g); if(gr===null) continue;
       if(Review.due(g+':'+gr).length){ const n=nm(g); return {game:g, topic:null, kind:'review', why:[`Mình ôn lại ${n[0]} nhé!`, `Let's review ${n[1]}!`]}; } }
-    // 3. chủ đề yếu
-    for(const w of Review.weak()){
+    const mode=this.mode();
+    // 3. chủ đề yếu (bé chọn 🐢 Dễ thì không kéo về chủ đề đang sai)
+    if(mode!=='easy') for(const w of Review.weak()){
       if(!learn.includes(w.game) || String(this.grade(w.game))!==String(w.grade)) continue;
       if(w.bad<3 || w.bad<w.ok || st.done[w.id+'|'+w.topic]===st.day) continue;
       return {game:w.game, topic:w.topic, kind:'weak', why:[`Mình luyện thêm ${w.topic} nhé!`, `Let's practise ${w.topic}!`]};
@@ -93,8 +98,14 @@ const Path = {
     // 4. đi tiếp lộ trình
     const g=learn[0], n=nm(g), gr=this.grade(g), open=this.topics(g).filter(t=>!t.solid);
     // chủ đề chưa vững đầu tiên; hôm nay luyện rồi thì sang chủ đề chưa vững kế tiếp (bé đang yếu không gặp mãi một chủ đề)
-    const next=open.find(t=>st.done[g+':'+gr+'|'+t.topic]!==st.day) || open[0], topic=next ? next.topic : null;
+    const notToday=t=>st.done[g+':'+gr+'|'+t.topic]!==st.day, openT=open.filter(notToday);
+    let next=openT[0] || open[0];
+    if(mode==='hard' && openT.length>1) next=openT[1];   // 🦁 thử thách: đi trước một chủ đề
+    if(mode==='easy'){ const solid=this.topics(g).filter(t=>t.solid && notToday(t)); if(solid.length){ const t=solid[solid.length-1], tp=t.topic;   // 🐢 dễ: ôn chủ đề vừa vững gần nhất
+      return {game:g, topic:tp, kind:'path', mode, again:false, why:[`Mình ôn ${n[0]}: ${tp} cho vui nhé!`, `Let's warm up with ${n[1]}: ${tp}!`]}; } }
+    const topic=next ? next.topic : null;
     const again=!!next && next.level==='hard';   // chủ đề bé đang đúng dưới ngưỡng: nói rõ là luyện lại
+    if(mode==='hard' && topic && !again) return {game:g, topic, kind:'path', mode, again, why:[`Thử thách nhé! Mình học ${n[0]}: ${topic}!`, `Challenge time! ${n[1]}: ${topic}!`]};
     return {game:g, topic, kind:'path', again, why: !topic ? [`Mình học ${n[0]} nhé!`, `Let's learn ${n[1]}!`]
       : again ? [`Mình luyện lại ${n[0]}: ${topic} cho vững nhé!`, `Let's practise ${n[1]}: ${topic} again!`] : [`Mình học ${n[0]}: ${topic} nhé!`, `Let's learn ${n[1]}: ${topic}!`]};
   },

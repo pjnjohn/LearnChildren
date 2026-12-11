@@ -55,19 +55,22 @@ function renderHome(){
     const G=GAMES[nextUp.game], b=el('button','learnnext',`<span class="lnic">▶️</span><span class="lnt">${tr('Học tiếp','Keep learning')}</span><span class="lnwhy">${G.ic} ${tr(G.vi,G.en)}${nextUp.topic ? ' · '+Path.esc(nextUp.topic) : ''}</span>`);
     b.style.background=deepBg('#5aa17a');
     b.onclick=()=>{ if(Path.busy) return; sfx.boing(); b.classList.add('going'); Path.go(true); };
-    box.appendChild(b);
+    // bé tự chọn mức: 🐢 dễ · 🐰 vừa · 🦁 thử thách (bản 82)
+    const row=el('div','lnrow'), md=el('div','lnmode'), cm=Path.mode();
+    [['easy','🐢','Dễ','Easy'],['mid','🐰','Vừa sức','Just right'],['hard','🦁','Thử thách','Challenge']].forEach(([id,ic,vi,en])=>{
+      const m=el('button','lnm'+(id===cm?' on':''), ic); m.dataset.m=id; m.setAttribute('aria-label', tr(vi,en)); m.title=tr(vi,en);
+      m.onclick=()=>{ if(Path.busy) return; sfx.tap(); Path.setMode(id); say(tr(vi,en)); renderHome(); }; md.appendChild(m); });
+    row.append(b, md); box.appendChild(row);
   }
   // 🏠 Góc của bé: bày tranh, công chúa, căn phòng bé tự làm + lời nhờ nhỏ của gấu (xem corner.js)
   { const cn=Corner.render(); box.classList.toggle('hascorner', !!cn); if(cn) box.appendChild(cn); }
-  // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì chuỗi ngày 🔥 tăng và mở được rương vàng
+  // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì mở được rương vàng. Không hiện chuỗi ngày (bản 79): bé vắng không mất gì
   const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){
     const sec=el('section','hsec today-sec quest-sec'), h=el('h2','htitle',`🎯 ${tr('Nhiệm vụ hôm nay','Today\'s quests')}`), row=el('div','trow');
-    const dn=picks.filter(id=>todayDone().includes(id)).length, st=Quest.streak();
+    const dn=picks.filter(id=>todayDone().includes(id)).length;
     h.appendChild(el('span','hcount',`${dn}/${picks.length}`));
-    if(st.n) h.appendChild(el('span','hstreak',`🔥 ${st.n}${st.frozen?' ❄️':''}`));
-    h.onclick=()=>say([dn>=picks.length ? tr('Hôm nay bé làm xong nhiệm vụ rồi, giỏi quá!','You finished today\'s quests, well done!') : tr('Hôm nay bé làm ba nhiệm vụ này nhé!','Let\'s do these three quests today!'),
-      st.n ? tr(`Bé đã học ${st.n} ngày liền!`, `${st.n} days in a row!`) : '']);
+    h.onclick=()=>say([dn>=picks.length ? tr('Hôm nay bé làm xong nhiệm vụ rồi, giỏi quá!','You finished today\'s quests, well done!') : tr('Hôm nay bé làm ba nhiệm vụ này nhé!','Let\'s do these three quests today!')]);
     picks.forEach(id=>row.appendChild(tile(id,'tile today')));
     sec.append(h,row);
     if(Quest.goldReady()){ const gb=el('button','qgold','🏆 '+tr('Xong nhiệm vụ! Mở rương vàng','Quests done! Open the golden chest')); gb.onclick=()=>{ sfx.boing(); Reward.showGold(); }; sec.appendChild(gb); }
@@ -122,6 +125,7 @@ function goHome(){
   stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();
+  if(typeof Rest!=='undefined') Rest.maybe();   // về màn chính là một điểm dừng tự nhiên
   setTimeout(reloadIfIdle, 600);
 }
 function setLang(l, fromParent){

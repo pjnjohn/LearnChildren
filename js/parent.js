@@ -20,12 +20,15 @@ function parentGate(onOk){
 
 /* ---------- thời gian chơi ---------- */
 const usedToday = () => stats.days[todayKey()]||0;               // giây
+/* số ngày có chơi (từ 1 phút) trong 7 ngày gần nhất, kể cả hôm nay */
+const playDays7 = () => [...Array(7)].filter((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-i); return (stats.days[todayKey(d)]||0)>=60; }).length;
 const limitToday = () => settings.limitMin ? (settings.limitMin + (stats.bonus[todayKey()]||0))*60 : 0;
 function timeTick(){
   if(document.hidden || $('#start') || !$('#parent').hidden || $('.timeup')) return;
   const k=todayKey(); stats.days[k]=(stats.days[k]||0)+10;
   if(currentGame){ stats.play=stats.play||{}; const d=stats.play[k]||(stats.play[k]={}); d[currentGame]=(d[currentGame]||0)+10; }
   saveStats();
+  if(currentGame && typeof Rest!=='undefined') Rest.tick();
   checkTimeUp();
 }
 function checkTimeUp(){
@@ -89,7 +92,8 @@ function renderParent(){
   /* gợi ý trò chuyện: một câu bố mẹ hỏi con hôm nay, dựa vào thứ bé vừa học */
   { const tp=talkPrompt(), st=sec('💬 '+tr('Hôm nay hỏi con điều gì?','What to ask today'));
     st.appendChild(el('p','phint',tr('Trẻ nhớ lâu hơn khi được kể lại điều vừa học cho người lớn nghe. Mỗi ngày một câu, hỏi lúc ăn cơm hay trước giờ ngủ.','Children remember more when they retell what they learned. One question a day, at dinner or bedtime.')));
-    const q=el('p','talkq'); q.textContent='“'+tp.text+'”'; q.dataset.src=tp.src; st.appendChild(q); }
+    const q=el('p','talkq'); q.textContent='“'+tp.text+'”'; q.dataset.src=tp.src; st.appendChild(q);
+    st.append(row(tr('Hiện câu gợi ý hỏi con ngay sau mỗi lượt và mỗi truyện','Show a question to ask after each round and story'), switchEl(settings.talkTips!==false, v=>{ settings.talkTips=v; saveSettings(); }))); }
 
   /* lộ trình Học tiếp: mỗi môn theo lớp đã vững bao nhiêu chủ đề */
   { const rows=Object.keys(PATH_BANKS).filter(g=>GAMES[g] && availGames().includes(g)).map(g=>{ const ts=Path.topics(g), gr=Path.grade(g); if(!ts.length) return null;
@@ -111,6 +115,9 @@ function renderParent(){
   st.append(row(tr(`Hôm nay bé đã chơi: <b>${Math.round(usedToday()/60)} phút</b>`, `Played today: <b>${Math.round(usedToday()/60)} min</b>`)));
   st.append(row(tr('Giới hạn mỗi ngày','Daily limit'), selectEl([[0,tr('Không giới hạn','No limit')],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45'],[60,'60'],[90,'90']].map(([v,t])=>[v, v?t+tr(' phút',' min'):t]),
     settings.limitMin, v=>{ settings.limitMin=+v; saveSettings(); })));
+  st.append(row(tr('Gấu nhắc bé nghỉ sau khi chơi liền','Bear suggests a break after'), selectEl([[0,tr('Không nhắc','Off')],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45']].map(([v,t])=>[v, v?t+tr(' phút',' min'):t]),
+    Rest.mins(), v=>{ settings.breakMin=+v; saveSettings(); })));
+  st.appendChild(el('p','phint',tr('Gấu chỉ gợi ý nghỉ ở chỗ dừng tự nhiên (hết lượt, hết truyện) và gợi ý một việc ngoài màn hình. Bé chọn nghỉ hay chơi thêm, không bị khoá.','The bear only suggests a break at natural stopping points and offers an off-screen idea. Nothing is locked.')));
   const more=el('button','pbtn','➕ '+tr('Cho chơi thêm 10 phút hôm nay','Allow 10 more minutes today'));
   more.onclick=()=>{ const k=todayKey(); stats.bonus[k]=(stats.bonus[k]||0)+10; saveStats(); more.textContent='✅ '+tr('Đã thêm 10 phút','Added 10 minutes'); };
   st.append(row('', more));
@@ -201,9 +208,9 @@ function renderParent(){
   /* thống kê */
   const ss=sec('🧠 '+tr('Bé đã học được gì (từ trước tới nay)','Learning progress (all time)'),'prog');
   ss.append(row(tr(`Tổng số sao: <b>⭐ ${stars}</b>`, `Total stars: <b>⭐ ${stars}</b>`)));
-  { const st=Quest.streak(), q=Quest.today();
-    ss.append(row(tr(`Chuỗi ngày học: <b>🔥 ${st.n} ngày</b>${st.frozen?' (tuần này đã dùng ngày nghỉ ❄️)':''} · Nhiệm vụ hôm nay: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`,
-      `Learning streak: <b>🔥 ${st.n} days</b>${st.frozen?' (rest day used this week ❄️)':''} · Today's quests: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`))); }
+  { const q=Quest.today(), d7=playDays7();   // bản 79: không hiện chuỗi ngày (vắng là mất); chỉ đếm số ngày có chơi trong 7 ngày qua
+    ss.append(row(tr(`Bé có chơi <b>${d7}/7 ngày</b> trong tuần qua · Nhiệm vụ hôm nay: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`,
+      `Played <b>${d7} of the last 7 days</b> · Today's quests: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`))); }
   Object.entries(GAMES).forEach(([id,g])=>{
     const r=stats.games[id]; if(!r) return;
     const tot=r.right+r.wrong, pct=tot?Math.round(r.right/tot*100):0;

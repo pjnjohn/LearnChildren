@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-11 · 78';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-12 · 84';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme, R=document.documentElement; if(t==='light'||t==='dark') R.dataset.theme=t; else delete R.dataset.theme;
   /* data-mode = chế độ đang hiện thật (tự động theo máy hoặc bố mẹ chọn): CSS các bài kéo-thả dùng [data-mode=dark] */
@@ -686,7 +686,7 @@ function quiz(area, o){
       if(n>=2) break;
       if(rTaken.has(it.k) || retry.some(r=>keyOf(r.t)===it.k)) continue;
       if(!okT(it.t)){ Review.drop(rid, it.k); continue; }       // câu hỏng / không còn hợp lệ: bỏ khỏi sổ
-      rTaken.add(it.k); retry.unshift({t:it.t, wait:0}); n++;
+      rTaken.add(it.k); if(it.box===0 && it.t && typeof it.t==='object') it.t.__rev1=true; retry.unshift({t:it.t, wait:0}); n++;   // __rev1: lần ôn đầu (bản 83)
     }
   }
   function round(){
@@ -770,6 +770,9 @@ function quiz(area, o){
       };
       choices.appendChild(b);
     });
+    /* bản 83: câu bé từng sai, lần ôn đầu có sẵn một bậc gợi ý (một ô sai mờ đi) để bé nhớ ra được ngay – ôn chỉ có ích khi nhớ ra thành công */
+    { if(rid && target && target.__rev1){ delete target.__rev1; prompt.appendChild(Object.assign(el('span','revbadge','🔁'), {title:tr('Ôn lại','Review')}));
+        if(!isT) later(()=>{ if(myq!==qid || busy) return; const wr=[...choices.children].filter(x=>!x.disabled && !x.__ok); if(wr.length>=2){ const x=wr[rnd(wr.length)]; x.disabled=true; x.classList.add('out','revout'); } }, 700); } }
     rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(askText()); };
     // gợi ý khi bé lưỡng lự: đọc xong câu hỏi mà 8 giây không chạm → linh vật nhắc, khung đáp án nháy (không chỉ đáp án)
     let hints=0;

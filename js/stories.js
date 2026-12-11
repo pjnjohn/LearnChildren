@@ -56,7 +56,7 @@ function startStories(stage, opt={}){
 
   function open(s){ cur=s; pg=0; root.innerHTML=''; build(); show(); }
 
-  let scene, text, num, bPlay, bAuto;
+  let scene, text, num, bPlay, bAuto, bRec, bHear;
   function build(){
     const book=el('div','sbook'); scene=el('div','sscene'); text=el('div','stext'); num=el('span','snum');
     const bar=el('div','sbar');
@@ -73,7 +73,20 @@ function startStories(stage, opt={}){
     let sx=null; scene.addEventListener('pointerdown',e=>{ sx=e.clientX; });
     scene.addEventListener('pointerup',e=>{ if(sx==null) return; const dx=e.clientX-sx; sx=null;
       if(dx<-60) next(); else if(dx>60 && pg>0){ pg--; sfx.whoosh(); show(); } });
-    bar.append(bBack,bPrev,num,bNext,bPlay,bAuto);
+    // 🎤 truyện cười, đồng dao: bé thu giọng mình đọc trang này, 🎧 nghe lại (js/kidrec.js)
+    bRec=el('button','pbtn srec','🎤'); bHear=el('button','pbtn shear','🎧');
+    bRec.setAttribute('aria-label', tr('Bé thu giọng đọc trang này','Record yourself reading')); bHear.setAttribute('aria-label', tr('Nghe giọng bé','Listen to yourself'));
+    bRec.onclick=async()=>{
+      if(KidRec.rec){ KidRec.stop(); return; }
+      gen++; stopSpeech(); wordsOff(); text.classList.remove('reading'); text.querySelectorAll('.ssent').forEach(x=>x.classList.remove('on'));
+      const s=cur, p=pg;
+      const ok=await KidRec.start(s.id, p, saved=>{ bRec.classList.remove('rec'); bRec.textContent='🎤';
+        if(saved && cur===s && pg===p){ bHear.hidden=false; sfx.good(); say(tr('Giọng bé hay quá! Chạm tai nghe để nghe lại nhé!','Lovely! Tap the headphones to listen!')); } });
+      if(ok){ bRec.classList.add('rec'); bRec.textContent='⏹'; sfx.tap(); }
+      else say(tr('Máy này chưa cho thu âm, bố mẹ giúp bé nhé.','Recording is not available on this device.'));
+    };
+    bHear.onclick=()=>{ if(!cur) return; gen++; wordsOff(); sfx.tap(); KidRec.play(cur.id, pg); };
+    bar.append(bBack,bPrev,num,bNext,bPlay,bAuto,bRec,bHear);
     book.append(scene,text); root.append(book,bar);
   }
 
@@ -99,7 +112,7 @@ function startStories(stage, opt={}){
   }
   /* câu hỏi sau truyện: chọn hình */
   function storyQuiz(s, qs, i, ok){
-    if(i>=qs.length){ return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
+    if(i>=qs.length){ if(typeof Talk!=='undefined') Talk.story=s; return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
     const q=qs[i];
     const ov=el('div','pop squiz'), c=el('div','card send');
     c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word',tr(q.vi,q.en)));
@@ -120,7 +133,9 @@ function startStories(stage, opt={}){
     const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>${n?`<div class="sqres">${'⭐'.repeat(ok)}${'☆'.repeat(n-ok)}</div>`:''}`);
     const again=el('button','btn',tr('🔁 Đọc lại','🔁 Read again')), back=el('button','btn',tr('📚 Truyện khác','📚 Another story'));
     again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); shelf(); };
-    c.append(again,back); ov.appendChild(c); document.body.appendChild(ov);
+    c.append(again,back);
+    if(typeof Talk!=='undefined'){ Talk.story=s; const tc=Talk.card(); if(tc) c.appendChild(tc); }
+    ov.appendChild(c); document.body.appendChild(ov);
     say(tr('Hết truyện rồi! Bé giỏi quá!','The end! Well done!'));
   }
 
@@ -145,6 +160,8 @@ function startStories(stage, opt={}){
         sp.appendChild(ws); });
       text.append(sp,' '); });
     num.textContent=(pg+1)+' / '+cur.pages.length;
+    if(KidRec.rec) KidRec.stop();
+    { const own=cur.grp==='fun' || cur.grp==='rhyme'; bRec.hidden=!own || !Media.db; bHear.hidden=!own || !KidRec.url(cur.id, pg); }
     animateOnce(scene,'pulse1');
     read();
   }
@@ -182,7 +199,7 @@ function startStories(stage, opt={}){
   }
 
   shelf();
-  return ()=>{ gen++; stopSpeech(); wordsOff(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
+  return ()=>{ gen++; stopSpeech(); wordsOff(); KidRec.stop(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
 GAMES.bedtime = {ic:'🌙', vi:'Giờ đi ngủ', en:'Bedtime', bg:'#3949ab', start:s=>startStories(s,{bedtime:true}), mascot:false, bgm:false};
 GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

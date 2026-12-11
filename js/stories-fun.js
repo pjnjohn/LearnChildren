@@ -87,7 +87,18 @@ STORIES.push(
   V('home',[['🍚',35,64,1.3],['🔥',68,66,1.1]],'Lấy đầy bát cơm\nLấy rơm đun bếp','A full bowl of rice,\nand straw to light the kitchen fire.')]},
 {grp:'rhyme', id:'dd-con-kien-leo-canh-da', ic:'🐜', vi:'Con kiến mà leo cành đa', en:'The ant on the banyan branch', color:'#c5e1a5', pages:[
   V('forest',[['🌳',50,48,2],['🐜',62,30,0.7]],'Con kiến mà leo cành đa\nLeo phải cành cụt, leo ra leo vào','The ant climbs the banyan branch;\nthe branch is short, so out and in it goes.'),
-  V('garden',[['🌸',50,45,1.8],['🐜',40,32,0.7]],'Con kiến mà leo cành đào\nLeo phải cành cụt, leo vào leo ra','The ant climbs the peach branch;\nthe branch is short, so in and out it goes.')]}
+  V('garden',[['🌸',50,45,1.8],['🐜',40,32,0.7]],'Con kiến mà leo cành đào\nLeo phải cành cụt, leo vào leo ra','The ant climbs the peach branch;\nthe branch is short, so in and out it goes.')]},
+{grp:'rhyme', id:'dd-ba-cong-di-cho', ic:'👵', vi:'Bà còng đi chợ', en:'Old granny goes to market', color:'#ffab91', pages:[
+  V('field',[['👵',40,62,1.4],['🌧️',65,22,1.3]],'Bà còng đi chợ trời mưa\nCái tôm cái tép đi đưa bà còng','Old granny goes to market in the rain;\nthe shrimp and the prawn walk her along.'),
+  V('home',[['👵',30,62,1.3],['🦐',58,72,0.9],['🦐',72,70,0.8],['🏠',85,50,1.2]],'Đưa bà qua quãng đường đông\nĐưa bà về tận ngõ trong nhà bà','They take her through the busy road,\nall the way home to her lane.'),
+  V('home',[['💰',45,62,1],['🦐',62,72,0.9],['🥬',78,66,1]],'Tiền bà trong túi rơi ra\nTép tôm nhặt được trả bà mua rau','Granny\'s money falls from her pocket;\nthe shrimp pick it up and give it back for vegetables.')]},
+{grp:'rhyme', id:'dd-con-ga-cuc-tac', ic:'🐔', vi:'Con gà cục tác lá chanh', en:'The hen clucks for lime leaves', color:'#fff176', pages:[
+  V('garden',[['🐔',35,62,1.4],['🍋',65,55,1]],'Con gà cục tác lá chanh\nCon lợn ủn ỉn mua hành cho tôi','The hen clucks: lime leaves, please!\nThe pig oinks: buy me some onions!'),
+  V('home',[['🐕',35,62,1.4],['🧺',68,66,1]],'Con chó khóc đứng khóc ngồi\nMẹ ơi đi chợ mua tôi đồng riềng','The dog whines standing and sitting:\nMum, please buy me some galangal at the market!')]},
+{grp:'rhyme', id:'dd-chu-cuoi', ic:'🌙', vi:'Chú Cuội ngồi gốc cây đa', en:'Cuoi under the banyan tree', color:'#9fa8da', pages:[
+  V('night',[['🌳',45,48,2],['👦',30,66,1.1],['🐃',72,66,1.2],['🌙',82,18,1]],'Chú Cuội ngồi gốc cây đa\nĐể trâu ăn lúa gọi cha ời ời','Cuoi sits under the banyan tree;\nhis buffalo eats the rice, he calls for his dad.'),
+  V('sky',[['☁️',30,30,1.3],['🐴',65,58,1.3]],'Cha còn cắt cỏ trên trời\nMẹ còn cưỡi ngựa đi mời quan viên','Dad is cutting grass up in the sky;\nMum rides a horse to invite the guests.'),
+  V('night',[['🖌️',35,60,1.1],['💰',65,60,1],['🍃',50,35,0.9]],'Ông thì cầm bút cầm nghiên\nÔng thì cầm tiền đi chuộc lá đa','One grandpa holds the brush and ink;\none holds money to buy back the banyan leaf.')]}
 );
 const Q=(vi,en,a,ok)=>({vi,en,a,ok});
 Object.assign(STORY_QUIZ, {
@@ -109,6 +120,9 @@ Object.assign(STORY_QUIZ, {
   'dd-keo-cua-lua-xe':[Q('Ông thợ khoẻ được về ăn gì?','What does the strong worker get?',['🍚','🍭','🍉'],0)],
   'dd-tap-tam-vong':[Q('Trò này bé giấu đồ trong cái gì?','In this game, where do you hide the thing?',['👟','✊','🎒'],1)],
   'dd-lay-troi-mua-xuong':[Q('Bài đồng dao xin trời cho cái gì?','What does the rhyme ask the sky for?',['☀️','❄️','🌧️'],2)],
-  'dd-con-kien-leo-canh-da':[Q('Con gì leo cành đa?','What climbs the banyan branch?',['🐜','🐈','🐒'],0)]
+  'dd-con-kien-leo-canh-da':[Q('Con gì leo cành đa?','What climbs the banyan branch?',['🐜','🐈','🐒'],0)],
+  'dd-ba-cong-di-cho':[Q('Ai đưa bà còng về nhà?','Who walks granny home?',['🐶','🦐','🐔'],1), Q('Bà dùng tiền để mua gì?','What does granny buy with the money?',['🥬','🍭','🧸'],0)],
+  'dd-con-ga-cuc-tac':[Q('Con gà đòi gì?','What does the hen ask for?',['🍋','🍌','🍉'],0), Q('Con gì ủn ỉn?','Which animal oinks?',['🐕','🐖','🐄'],1)],
+  'dd-chu-cuoi':[Q('Chú Cuội ngồi dưới gốc cây gì?','What tree does Cuoi sit under?',['🌴','🌳','🌵'],1), Q('Con gì ăn lúa?','Which animal eats the rice?',['🐃','🐓','🐟'],0)]
 });
 })();

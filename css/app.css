@@ -1098,3 +1098,41 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 
 /* trang bố mẹ: bé hay mở gì nhất */
 .favbars .rv{white-space:nowrap} .favtip{margin:10px 0 4px} .favnote,.favnone{opacity:.7;font-size:.9em}
+
+/* ===== bản 79–84 ===== */
+/* 82: bé tự chọn mức Học tiếp */
+.lnrow{display:flex;gap:clamp(6px,1.2vw,12px);align-items:stretch;width:100%;flex:none;margin-bottom:clamp(8px,1.6vh,16px)}
+.lnrow .learnnext{flex:1 1 auto;width:auto;min-width:0;margin-bottom:0}
+.lnmode{display:flex;gap:6px;align-items:center;flex:none}
+.lnm{min-width:56px;min-height:56px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--sh);font-size:28px;line-height:1;padding:0 6px}
+.lnm.on{background:#fff3c4;box-shadow:0 0 0 4px #ffb300,0 4px 0 var(--sh)}
+@media (max-width:699px){ .lnm{min-width:44px;min-height:44px;font-size:22px;border-radius:14px} .lnmode{gap:4px} }
+/* 80: lời chào dừng êm */
+.restcard{text-align:center;max-width:min(92vw,520px)}
+.restbear{font-size:clamp(56px,10vmin,84px);line-height:1}
+.restbear span{font-size:.6em;vertical-align:top}
+.restline{font-weight:800;font-size:clamp(17px,2.6vmin,22px);margin:6px 0}
+.restidea{font-weight:900;font-size:clamp(19px,3vmin,26px);background:#eaf7ee;color:#2e5d3e;border-radius:18px;padding:10px 14px;margin:8px 0 12px}
+.restidea span{font-size:1.4em;vertical-align:middle}
+.restbtns{display:flex;flex-wrap:wrap;justify-content:center}
+.restok{background:#5aa17a;color:#fff}
+/* 81: câu gợi ý hỏi con */
+.talkcard{display:flex;align-items:center;gap:8px;max-width:min(92vw,620px);margin:10px auto 0;background:#eef4ff;color:#2f3b5c;border-radius:16px;padding:8px 10px 8px 14px;text-align:left;font-size:clamp(15px,2.2vmin,19px);font-weight:700;line-height:1.35}
+.talkcard{flex-wrap:wrap}
+.talkcard .talkh{font-weight:900;flex:1 1 100%}
+.talkcard .talkt{flex:1}
+.talkcard .talksay{flex:none;min-width:44px;min-height:44px;border-radius:14px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:20px}
+/* 83: câu ôn */
+.prompt .revbadge{display:inline-block;margin-left:8px;font-size:.7em;vertical-align:middle}
+/* 84: bé thu giọng */
+.sbar .pbtn.srec.rec{background:#ffdde1;box-shadow:0 0 0 4px #e5737f;animation:pulse1 1s infinite}
+.sbar .pbtn[hidden]{display:none}
+/* hình đáp án trên điện thoại: to hơn, hình chiếm gần kín ô (ô 2 hoặc 4 đáp án thì xếp 2 cột, to hơn nữa) */
+@media (max-width:520px){
+  .choices{gap:12px}
+  .choice:not(.wide):not(.panel):not(.cmch){min-width:clamp(104px,29vw,150px);height:clamp(104px,29vw,150px);font-size:clamp(60px,19vw,88px);border-radius:28px;padding:0 10px}
+  .choices:has(> .choice:not(.wide):not(.panel):not(.cmch):nth-child(2):last-child) > .choice,
+  .choices:has(> .choice:not(.wide):not(.panel):not(.cmch):nth-child(4):last-child) > .choice{min-width:clamp(136px,40vw,190px);height:clamp(136px,40vw,190px);font-size:clamp(84px,26vw,120px)}
+  .choice:not(.wide) small{font-size:clamp(14px,4.2vw,20px)}
+  .choice.wide{font-size:22px;min-height:84px}
+}
