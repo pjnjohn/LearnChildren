@@ -187,6 +187,7 @@ Chơi tự do: **không tính lượt, không rương, không sao, không vào N
 
 | Trò | Hiện có | Hướng làm sâu |
 |---|---|---|
+| 🛍️ Nghe và đưa (bản 60) | Bạn thú nói "Cho tớ quả táo nào!", bé kéo đúng món trên kệ vào giỏ. 8 cảnh theo chủ đề dùng chung: đi chợ, bữa trưa, soạn cặp, vườn thú, bãi đỗ xe, tủ quần áo, dọn đồ chơi, đồ trong nhà. Nút chọn 🇻🇳 / 🇬🇧 / cả hai, nhớ riêng từng bé. Kéo sai thì nghe tên món vừa kéo, sai 2 lần món đúng sáng lên. Lớp 1+ có 6 món và câu hỏi theo tiếng kêu. Mỗi cảnh 6 lần đưa, lưu dở để làm tiếp. | Gắn chế độ nghe-và-đưa vào Bếp của bé, Bé thiết kế; thêm chủ đề nghề nghiệp. |
 | 🧸 **Gắn đúng chỗ** | 17 cảnh: khuôn mặt, người tuyết, mặc đồ trời nắng / mưa / lạnh, dọn mâm cơm, dọn phòng, con vật về nhà, xe đi đâu, cây thông, bánh sinh nhật, bể cá, khu vườn, trên trời – dưới đất, soạn cặp, đi biển, bầu trời đêm. Mầm non có bóng mờ gợi ý; lớp 1+ thêm đồ gây nhiễu, cảnh cần suy luận không hiện bóng mờ. | Cảnh theo mùa / lễ hội. |
 | 🍳 **Bếp của bé** | 15 món (bánh kem, sa-lát, nước cam, pizza, mì, cơm rang, sinh tố, bánh mì kẹp, bánh quy, canh bí, ly kem, trứng ốp la, chè, ngô luộc, sữa chua). Bước: cho nguyên liệu (đếm), đổ, vuốt để cắt, xoay tay để khuấy, nướng / nấu / xay, mời bạn thú ăn. Đồ nghịch (chiếc tất…) cho vào thì bạn cười. | Món theo vùng miền; bé tự chọn nguyên liệu. |
 | 🪥 **Bé sạch sẽ** | 9 cảnh: đánh răng, rửa tay, tắm cún, rửa xe, rửa bát, lau kính, bé tắm, chải giày, lau bàn. Chà bẩn → nổi bọt → xả nước → lau khô. | Hẹn giờ đánh răng 2 phút có nhạc. |

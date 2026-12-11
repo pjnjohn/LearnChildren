@@ -313,3 +313,28 @@
 .dz-del.sure{background:#f0c0c0}
 @media (max-width:640px){ .dz-tab small{display:none} .dz-tab{padding:5px 10px} }
 @media (max-height:500px){ .mg-tray{min-height:58px} .dc-move small{display:none} .dz-tab small{display:none} .dz-tab{padding:4px 9px;min-height:36px} .dz-pal{flex-direction:row;align-items:center} .dz-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:45%;justify-content:flex-start} .dz-row{flex:1;max-height:none} }
+
+/* ===== 🛍️ Nghe và đưa (bản 60) ===== */
+.fe .mg-title{flex-wrap:wrap;justify-content:center}
+.fe-langs{display:flex;gap:6px;margin-left:10px}
+.fe-lang{min-height:40px;padding:4px 12px;border-radius:999px;background:var(--card);color:var(--text);font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--sh);opacity:.6}
+.fe-lang.on{opacity:1;outline:3px solid #9bc4a8}
+.fe-scene{width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.5vw,28px);flex-wrap:wrap}
+.fe-who{font-size:clamp(60px,15vmin,130px);line-height:1;background:none;animation:bob 2.6s ease-in-out infinite;flex:none}
+.fe-bubble{position:relative;flex:0 1 auto;max-width:min(44%,380px);min-width:120px;padding:clamp(10px,2vmin,18px) clamp(14px,2.5vmin,24px);border-radius:26px;background:var(--card);color:var(--text);
+  font-weight:800;font-size:clamp(17px,3.2vmin,28px);line-height:1.25;text-align:center;box-shadow:0 5px 0 var(--sh)}
+.fe-bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:var(--card);border-left:0}
+.fe-box{position:relative;flex:none;width:clamp(120px,30vmin,240px);height:clamp(110px,27vmin,210px);border-radius:28px;border:4px dashed #b9a98a;background:rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s, box-shadow .15s}
+.fe-box.mg-near{transform:scale(1.06);box-shadow:0 0 0 6px rgba(155,196,168,.7)}
+.fe-boxic{font-size:clamp(44px,11vmin,90px);line-height:1}
+.fe-got{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:clamp(16px,3.4vmin,28px);line-height:1;min-height:1em;max-width:96%}
+.fe-in{animation:popin .4s backwards}
+.fe-dots{display:flex;gap:5px;margin-top:2px}
+.fe-dots i{width:10px;height:10px;border-radius:50%;background:rgba(128,128,128,.35)}
+.fe-dots i.on{background:#7cc896}
+.fe-tray{min-height:clamp(72px,13vmin,110px);gap:clamp(8px,1.6vmin,16px)}
+.fe-item{width:clamp(58px,12.5vmin,116px);height:clamp(58px,12.5vmin,116px);font-size:clamp(38px,8.6vmin,80px)}
+.fe-item.fe-hint{outline:4px solid #f2c14e;outline-offset:2px;border-radius:18px;animation:bob 1s ease-in-out infinite}
+@media (max-width:640px){ .fe-bubble{max-width:62%} .fe-langs{margin-left:0} .fe-lang{min-height:36px;font-size:14px;padding:3px 9px} }
+@media (max-height:500px){ .fe-who{font-size:clamp(44px,17vh,80px)} .fe-box{width:clamp(96px,34vh,150px);height:clamp(84px,30vh,130px)} .fe-boxic{font-size:clamp(32px,12vh,56px)} .fe-bubble{font-size:clamp(15px,5vh,20px);padding:6px 12px} .fe-lang{min-height:32px} }
