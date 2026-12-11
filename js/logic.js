@@ -40,7 +40,7 @@ function startLogic(stage){
   function fit(){
     const r=stage.getBoundingClientRect(), W=r.width, H=r.height-top.offsetHeight-10, land=W>H*1.1;
     root.classList.toggle('land', land);
-    const B=Math.max(140, Math.floor(land ? Math.min(H-8, W-236) : Math.min(W-16, H-204)));
+    const B=Math.max(140, Math.floor(land ? Math.min(H-8, W-236) : Math.min(W-16, H-236)));
     board.style.width=board.style.height=B+'px'; board.style.setProperty('--c', (B/size)+'px');
   }
   function draw(){
