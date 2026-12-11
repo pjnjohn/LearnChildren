@@ -2446,7 +2446,7 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     if (vp === 'ipad') assert(h.fit, 'iPad: màn chính phải vừa 1 màn, không cuộn');
     await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(400);
     const g = await ev(`(()=>{ const ts=[...document.querySelectorAll('#tiles .dgrid .tile')]; return {n:ts.length, back:!!document.querySelector('#tiles .door-back'), minH:Math.min(...ts.map(t=>t.getBoundingClientRect().height)), names:ts.map(t=>t.querySelector('.tn').textContent), door:!!document.querySelector('#tiles .door')}; })()`);
-    assert(g.n >= 2 && g.n <= 6, vp + ': trang nhóm có 2–6 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
+    assert(g.n >= 2 && g.n <= 8, vp + ': trang nhóm có 2–8 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
     assert(g.minH >= (vp === 'ipad' ? 150 : 110), vp + ': ô trong trang nhóm phải to, thấp nhất ' + g.minH);
     await ev(`[...document.querySelectorAll('#tiles .dgrid .tile')].find(t=>t.textContent.includes('Lật thẻ')).click()`); await sleep(600);
     eq(await ev(`currentGame`), 'memory', vp + ': mở Lật thẻ');
@@ -2479,7 +2479,7 @@ test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, kh�
   const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};
     const a=questPicks(); o.n=a.length; o.slots=a.map(slot).join(); o.mini=a.filter(id=>doorOf(id)==='mini').length;
     // dời hết trò của cửa Trò chơi sang Đóng vai: không còn ô nhiệm vụ "trò chơi"
-    saveHomeLayout({ids:{mini:['place','cook','clean','dance','design','memory','puzzle','sort','shapes','compare']}});
+    saveHomeLayout({ids:{mini:[...DOORS.find(d=>d.id==='mini').ids, ...DOORS.find(d=>d.id==='play').ids]}});
     const b=questPicks(); o.n2=b.length; o.slots2=b.map(slot).join();
     // dời Lật thẻ sang Chữ và số: được tính là trò học
     saveHomeLayout({ids:{words:['memory']}}); o.memSlot=slot('memory');
@@ -2508,7 +2508,7 @@ test('home-arrange: bố mẹ đổi thứ tự cửa, thứ tự trò, chuyển
     // trang nhóm giữ đúng thứ tự bố mẹ xếp, không đưa trò vừa chơi lên đầu
     await ev(`markPlayed('compare'); closeParent(); currentDoor=null; renderHome(); document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(300);
     eq(await ev(`[...document.querySelectorAll('#tiles .dgrid .tile .tn')].map(t=>t.textContent).join()`), await ev(`doorGames('play').map(id=>tr(GAMES[id].vi,GAMES[id].en)).join()`), vp + ': trang nhóm theo thứ tự đã xếp');
-    eq(await ev(`doorGames('play')[0]`), 'puzzle', vp + ': trò vừa chơi không nhảy lên đầu khi bố mẹ đã xếp');
+    eq(await ev(`doorGames('play')[0]`), await ev(`homeLayout().find(d=>d.id==='play').ids[0]`), vp + ': trò vừa chơi không nhảy lên đầu khi bố mẹ đã xếp');
     eq(await ev(`document.querySelector('#tiles .door-back') && (document.querySelector('#tiles .door-back').click(), document.querySelector('#tiles .door').dataset.id)`), 'mini', vp + ': màn chính theo thứ tự cửa đã xếp');
     await ev(`ptab='games'; openParent()`); await sleep(300);
     // ô chọn: chuyển Lật thẻ sang Đóng vai
@@ -2721,6 +2721,51 @@ test('mini-fetch: nghe yêu cầu rồi kéo đúng món vào giỏ; sai có g�
     eq(await ev(`Mini.get('prog_fetch', null)`), null, vp + ': xong thì xoá tiến độ dở');
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
     await ev(`goHome()`);
+  }
+});
+
+/* ===================== TRÒ PHẢN XẠ: CHẠM NHANH, ĐẦU BẾP NHÍ (bản 61) ===================== */
+test('reflex: nghe từ rồi chạm bóng / vuốt cắt đúng món, nhầm không bị trừ, hết giờ có 1–3 sao rồi mở rương, thoát trò thì dừng hẳn; cửa Trò chơi 7 ô vẫn vừa màn', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+    if (vp === 'ipad') {
+      eq(await ev(`doorOf('tapfast')+','+doorOf('chef')`), 'play,play', 'Hai trò nằm ở cửa Trò chơi');
+      await ev(`settings.level='mn'; renderHome(); document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(500);
+      const dp = await ev(`(()=>{ const t=document.querySelector('#tiles'); return {n:t.querySelectorAll('.dgrid .tile').length, fit:t.scrollHeight<=t.clientHeight+2, minH:Math.min(...[...t.querySelectorAll('.dgrid .tile')].map(x=>x.getBoundingClientRect().height))}; })()`);
+      assert(dp.n >= 7 && dp.fit && dp.minH >= 150, 'Trang nhóm ' + dp.n + ' ô vẫn vừa 1 màn iPad, ô cao ' + dp.minH);
+      await sleep(600); await shot('reflex-door');
+      await ev(`settings.level=1; currentDoor=null; renderHome()`);
+    }
+    for (const g of ['tapfast', 'chef']) {
+      const stars0 = await ev(`stars`);
+      await ev(`openGame('${g}')`); await sleep(2600);
+      const a = await ev(`(async()=>{ const R=$('#stage').__reflex, f=document.querySelector('#stage .rx-field'); const o=document.querySelector('#stage .rx-obj'); const y0=o ? o.getBoundingClientRect().top : null; await mwait(350);
+        return {field:!!f, ask:(document.querySelector('#stage .rx-ask')||{}).textContent||'', bar:!!document.querySelector('#stage .rx-time i'), objs:R.objs(), moved:o && o.isConnected ? Math.abs(o.getBoundingClientRect().top-y0) : 99, scroll:document.documentElement.scrollWidth<=innerWidth+1, want:R.want()}; })()`);
+      await sleep(1500); await shot('reflex-' + g + '-' + vp);
+      assert(a.field && a.bar && a.ask.length > 4, vp + ' ' + g + ': có sân chơi, thanh thời gian, câu yêu cầu: ' + a.ask);
+      assert(a.objs >= 1 && a.moved > 3, vp + ' ' + g + ': hình đang bay (' + a.objs + ' hình, dịch ' + a.moved + 'px)'); assert(a.scroll, vp + ' ' + g + ': không tràn ngang');
+      // nhầm không bị trừ; đúng 3 lần thì đổi từ
+      const b = await ev(`(async()=>{ const R=$('#stage').__reflex; await R.hit(false); const m=R.score(); const w0=R.want(); for(let i=0;i<3;i++) await R.hit(true); return {m, s:R.score(), changed:R.want()!==w0, half:${g === 'chef'} ? document.querySelectorAll('#stage .rx-half').length : 1}; })()`);
+      eq(b.m.hits + ',' + b.m.miss, '0,1', vp + ' ' + g + ': chạm nhầm được ghi là nhầm, không tính đúng'); eq(b.s.hits, 3, vp + ' ' + g + ': 3 lần đúng');
+      assert(b.changed, vp + ' ' + g + ': đúng 3 lần thì đổi sang từ khác'); assert(b.half >= 1, vp + ' ' + g + ': món bị cắt tách đôi');
+      // đủ 12 lần đúng, nhầm 1 lần → 3 sao; mở rương; sao chung +1
+      await ev(`(async()=>{ const R=$('#stage').__reflex; for(let i=0;i<9;i++) await R.hit(true); R.end(); })()`); await sleep(600);
+      await sleep(900); if (g === 'chef') await shot('reflex-result-' + vp);
+      const r = await ev(`({on:document.querySelectorAll('#stage .rx-result .rx-star.on').length, all:document.querySelectorAll('#stage .rx-result .rx-star').length, best:(store.get('reflexBest',{})||{})['${g}'], objs:$('#stage').__reflex.objs()})`);
+      eq(r.on + '/' + r.all, '3/3', vp + ' ' + g + ': 12 đúng, 1 nhầm được 3 sao'); eq(r.best, 3, vp + ' ' + g + ': nhớ số sao cao nhất'); eq(r.objs, 0, vp + ' ' + g + ': hết giờ thì dọn hết hình');
+      await waitFor(`!!document.querySelector('#stage .chestwrap')`, 6000);
+      eq(await ev(`stars`), stars0 + 1, vp + ' ' + g + ': mỗi ván +1 sao chung');
+      // ván ít điểm: 1 sao, không ghi đè kỷ lục
+      await ev(`document.querySelector('#stage .chest').click()`); await sleep(400);
+      await ev(`[...document.querySelectorAll('#stage .chestbtns .btn')].find(b=>/🔁/.test(b.textContent)).click()`); await sleep(2200);
+      await ev(`(async()=>{ const R=$('#stage').__reflex; await R.hit(true); R.end(); })()`); await sleep(500);
+      const r2 = await ev(`({on:document.querySelectorAll('#stage .rx-result .rx-star.on').length, best:(store.get('reflexBest',{})||{})['${g}']})`);
+      eq(r2.on, 1, vp + ' ' + g + ': ván ít điểm được 1 sao'); eq(r2.best, 3, vp + ' ' + g + ': kỷ lục giữ nguyên');
+      // thoát trò: dừng hẳn
+      await ev(`goHome()`); await sleep(400);
+      eq(await ev(`document.querySelectorAll('.rx-obj').length`), 0, vp + ' ' + g + ': thoát trò thì không còn hình bay');
+      eq(pageErrors.length, 0, vp + ' ' + g + ': Lỗi JS: ' + pageErrors[0]);
+    }
   }
 });
 

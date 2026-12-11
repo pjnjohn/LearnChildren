@@ -2,7 +2,7 @@
 /* =========================================================
    MÀN HÌNH CHÍNH & ĐIỀU HƯỚNG
    ========================================================= */
-const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch'];
+const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef'];
 const levelNum = () => settings.level==='mn' ? 0 : (+settings.level||0);
 const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Preschool') : tr('🎓 Lớp ','🎓 Grade ')+settings.level;
 let cleanup=null;
@@ -42,8 +42,9 @@ function renderHome(){
     back.onclick=()=>{ sfx.whoosh(); currentDoor=null; renderHome(); };
     h.onclick=()=>say(tr(D.vi,D.en));
     head.append(back,h);
-    const grid=el('div','dgrid');
-    doorGames(currentDoor).forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
+    const grid=el('div','dgrid');   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
+    const dg=doorGames(currentDoor); grid.classList.toggle('many', dg.length>6);
+    dg.forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
     box.append(head,grid);
     renderVoiceNotice(); showStars();
     return;

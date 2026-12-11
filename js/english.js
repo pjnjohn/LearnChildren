@@ -649,8 +649,8 @@ const ENG7_ARTS = dlg4('Music and arts: comparisons|Music and arts: comparisons'
 const ENG7_FOOD = dlg4('Food and drink: quantities|Food and drink: quantities', [
   ['How ___ milk do you need for the pancakes?', 'much', ['many', 'lot', 'any'], '🥛'],
   ['How ___ eggs are there in the fridge?', 'many', ['much', 'lot of', 'any'], '🥚'],
-  ['There is ___ butter in the fridge.', 'some', ['a', 'many', 'any of'], '🧈'],
-  ['We don\'t have ___ onions left.', 'any', ['some', 'much', 'a'], '🧅'],
+  ['There is ___ butter in the fridge.', 'some', ['a', 'many', 'any of'], '🍞'],
+  ['We don\'t have ___ onions left.', 'any', ['some', 'much', 'a'], '🛒'],
   ['Vietnamese people eat ___ rice.', 'a lot of', ['a lot', 'many', 'any'], '🍚'],
   ['How much is a bowl of pho?', 'It\'s 40,000 dong.', ['It\'s beef noodle soup.', 'I\'d like two bowls.', 'Yes, it is.'], '🍜'],
   ['What would you like to drink?', 'I\'d like some orange juice, please.', ['I like oranges.', 'I\'d like a bowl of noodles.', 'Yes, please.'], '🍹'],

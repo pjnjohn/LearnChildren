@@ -86,6 +86,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none;padding
 .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.2vw,26px)}
 .dgrid .tile{position:relative;min-height:clamp(120px,26vh,260px)}
 .dgrid .tile .ic{font-size:clamp(58px,9vh,110px)}
+@media (min-width:700px){.dgrid.many{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:699px){.dgrid{grid-template-columns:repeat(2,1fr)}}
 .notice{margin:0 16px;padding:10px 16px;border-radius:18px;background:#ffecb3;color:#5a4300;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center}
 .notice button{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;color:#5a4300;white-space:nowrap}
@@ -886,3 +887,34 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
   #home .bar .pbtn{padding:8px 10px;font-size:16px;min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #home .bar .iconbtn.sm{width:42px;height:42px;font-size:19px}
 }
+
+/* ===== Trò phản xạ: 🎈 Chạm nhanh, 👨‍🍳 Đầu bếp nhí (bản 61) ===== */
+.rx{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.rx-hud{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 12px 4px;flex-wrap:wrap}
+.rx-ask{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px;border-radius:999px;background:var(--card);color:var(--text);font-weight:800;font-size:clamp(19px,3.4vmin,30px);box-shadow:0 4px 0 var(--sh)}
+.rx-hint{font-size:1.5em;line-height:1}
+.rx-hint:empty{display:none}
+.rx-hint .ph{width:1.3em;height:1.3em;object-fit:cover;border-radius:10px;display:block}
+.rx-score{min-width:76px;text-align:center;padding:6px 14px;border-radius:999px;background:var(--card);color:var(--text);font-weight:800;font-size:clamp(17px,2.8vmin,24px);box-shadow:0 4px 0 var(--sh)}
+.rx-time{flex:none;height:10px;margin:4px 16px 0;border-radius:999px;background:rgba(0,0,0,.18);overflow:hidden}
+.rx-time i{display:block;height:100%;width:100%;border-radius:999px;background:#fff}
+.rx-field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+.rx-obj{position:absolute;left:0;top:0;width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;will-change:transform;pointer-events:none}
+.rx-e{position:relative;font-size:calc(var(--s)*.62);line-height:1}
+.rx-chef .rx-e{font-size:calc(var(--s)*.8)}
+.rx-e .ph{width:calc(var(--s)*.6);height:calc(var(--s)*.6);object-fit:cover;border-radius:50%;display:block}
+.rx-bal{position:absolute;inset:0;border-radius:50% 50% 50% 50%/46% 46% 54% 54%;box-shadow:inset -8px -10px 0 rgba(0,0,0,.08), inset 8px 8px 0 rgba(255,255,255,.4)}
+.rx-bal::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:calc(var(--s)*.38);margin-left:-1px;background:rgba(255,255,255,.75)}
+.rx-no>*{animation:shake .4s}
+.rx-half{position:absolute;width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;pointer-events:none;animation:rx-fall .6s ease-in forwards}
+.rx-half.l{clip-path:inset(0 50% 0 0)} .rx-half.r{clip-path:inset(0 0 0 50%)}
+@keyframes rx-fall{to{transform:translate(calc(var(--d)*var(--s)*.5), calc(var(--s)*1.7)) rotate(calc(var(--d)*45deg));opacity:0}}
+.rx-trail{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;pointer-events:none;animation:rx-trail .26s forwards}
+@keyframes rx-trail{to{transform:scale(.2);opacity:0}}
+.rx-result{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.rx-card{padding:clamp(16px,3vmin,30px) clamp(22px,5vmin,48px);border-radius:30px;background:var(--card);color:var(--text);text-align:center;box-shadow:0 6px 0 var(--sh);animation:popin .4s backwards}
+.rx-stars{display:flex;justify-content:center;gap:clamp(6px,2vmin,16px)}
+.rx-star{font-size:clamp(46px,11vmin,92px);line-height:1.1;filter:grayscale(1);opacity:.28}
+.rx-star.on{filter:none;opacity:1;animation:popin .5s backwards}
+.rx-line{margin-top:6px;font-weight:800;font-size:clamp(19px,3.4vmin,30px)}
+.rx-best{margin-top:4px;font-weight:800;font-size:clamp(16px,2.6vmin,22px)}
