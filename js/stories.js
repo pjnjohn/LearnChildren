@@ -23,6 +23,9 @@ const STORY_GROUPS = [
   {id:'world',    ic:'🌍', vi:'Truyện thế giới', en:'World tales'}
 ];
 const storyDone = () => store.get('storiesRead', {});
+/* vần của một tiếng (bỏ dấu thanh và phụ âm đầu): "chành" → "anh", "lửa" → "ưa" */
+const storyVan = w => { const s=String(w).toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC').replace(/[^a-zăâêôơưđ]/g,'');
+  const v=s.replace(/^(ngh|ng|gh|kh|nh|ph|th|tr|ch|qu|gi(?=[aeiouyăâêôơư])|[bcdđghklmnpqrstvx])/,''); return /[aeiouyăâêôơư]/.test(v) ? v : ''; };
 
 function startStories(stage, opt={}){
   stage.innerHTML='';
@@ -31,7 +34,7 @@ function startStories(stage, opt={}){
   const root=el('div','stories'+(bed?' bedtime':'')); stage.appendChild(root);
 
   function shelf(){
-    gen++; stopSpeech(); cur=null; root.innerHTML='';
+    gen++; stopSpeech(); wordsOff(); cur=null; root.innerHTML='';
     const done=storyDone(), grid=el('div','sgrid'), tabs=el('div','ggroups');
     const grps=STORY_GROUPS.filter(G=>STORIES.some(s=>(s.grp||'world')===G.id));
     if(!grps.some(G=>G.id===sgrp)) sgrp=grps.length?grps[0].id:'world';
@@ -131,15 +134,34 @@ function startStories(stage, opt={}){
       s.style.animationDelay=(i*0.12)+'s'; scene.appendChild(s);
     });
     // chữ chia theo câu để sáng lên khi đọc; chạm vào một từ để nghe từ đó
-    text.innerHTML='';
-    splitSent(tr(p.vi,p.en)).forEach(sn=>{ const sp=el('span','ssent');
+    text.innerHTML=''; text.classList.toggle('verse', !!p.verse);
+    // đồng dao (verse): mỗi dòng thơ là một câu; chạm một tiếng thì các tiếng cùng vần trong trang đổi màu (nối với 🚂 Tàu vần)
+    const full=tr(p.vi,p.en), parts=p.verse ? full.split('\n').map(s=>s.trim()).filter(Boolean) : splitSent(full);
+    parts.forEach(sn=>{ const sp=el('span','ssent'+(p.verse?' sline':''));
       sn.split(/\s+/).forEach((w,i)=>{ if(i) sp.append(' '); const ws=el('span','swd',w);
-        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); animateOnce(ws,'pulse1'); speakRaw(w.replace(/[.,!?:;"“”]/g,''), LANG); };
+        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); wordsOff(); animateOnce(ws,'pulse1'); speakRaw(w.replace(/[.,!?:;"“”]/g,''), LANG);
+          const all=[...text.querySelectorAll('.swd')]; all.forEach(x=>x.classList.remove('rhy'));
+          if(p.verse && LANG!=='en'){ const v=storyVan(w), same=all.filter(x=>storyVan(x.textContent)===v); if(v && same.length>1) same.forEach(x=>x.classList.add('rhy')); } };
         sp.appendChild(ws); });
       text.append(sp,' '); });
     num.textContent=(pg+1)+' / '+cur.pages.length;
     animateOnce(scene,'pulse1');
     read();
+  }
+
+  /* từng tiếng sáng lên theo giọng đọc: ước lượng theo độ dài tiếng và tốc độ đọc; máy nào báo vị trí đang đọc (onboundary) thì bám theo đó */
+  let wstop=null;
+  function wordsOff(){ if(wstop){ wstop(); wstop=null; } }
+  function wordsOn(sp){
+    wordsOff();
+    const ws=[...sp.querySelectorAll('.swd')], rate=settings.rate||1; let i=-1, tm=0, synced=false;
+    const set=k=>{ i=k; ws.forEach((w,j)=>w.classList.toggle('now', j===k)); };
+    const cost=w=>((w.textContent.length+1)*78 + (/[.,!?:;]$/.test(w.textContent)?200:0))/rate;
+    const step=()=>{ if(synced || i+1>=ws.length) return; set(i+1); tm=setTimeout(step, cost(ws[i])); };
+    tm=setTimeout(step, 150);
+    speakRaw.onword=(e,txt)=>{ if(e.name && e.name!=='word') return; synced=true; clearTimeout(tm);
+      const k=txt.slice(0, e.charIndex).split(/\s+/).filter(Boolean).length; if(k<ws.length) set(k); };
+    wstop=()=>{ clearTimeout(tm); speakRaw.onword=null; ws.forEach(w=>w.classList.remove('now')); };
   }
 
   async function read(){
@@ -149,7 +171,9 @@ function startStories(stage, opt={}){
     for(const sp of ss){
       if(my!==gen) break;
       ss.forEach(x=>x.classList.toggle('on', x===sp));
+      wordsOn(sp);
       await say(sp.textContent);
+      if(my===gen) wordsOff();
     }
     ss.forEach(x=>x.classList.remove('on'));
     if(my!==gen) return;
@@ -158,7 +182,7 @@ function startStories(stage, opt={}){
   }
 
   shelf();
-  return ()=>{ gen++; stopSpeech(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
+  return ()=>{ gen++; stopSpeech(); wordsOff(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
 GAMES.bedtime = {ic:'🌙', vi:'Giờ đi ngủ', en:'Bedtime', bg:'#3949ab', start:s=>startStories(s,{bedtime:true}), mascot:false, bgm:false};
 GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

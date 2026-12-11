@@ -1049,3 +1049,10 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .jokea{font-weight:900;font-size:clamp(20px,3.2vh,30px);color:#2e7d57;text-align:center}
 .jokee{font-size:1.5em;vertical-align:middle}
 @media (prefers-reduced-motion:reduce){.surprise{animation-duration:.01s;animation-fill-mode:none;opacity:1}.chest.open.o-spin,.chest.open.o-jump,.chest.open.o-rain,.chest.open.o-zoom{animation:none}}
+
+/* ===== 📖 Truyện: từng tiếng sáng theo lời đọc, dòng thơ đồng dao, tiếng cùng vần ===== */
+.stext .swd{border-radius:8px;padding:0 2px;transition:background .12s}
+.stext .swd.now{background:#ffe082;color:#3a3a5a;box-shadow:0 0 0 2px #ffe082}
+.stext .ssent.sline{display:block}
+.stext.verse{line-height:1.5}
+.stext .swd.rhy{color:#d81b60;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}

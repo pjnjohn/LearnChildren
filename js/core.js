@@ -323,6 +323,7 @@ function speakRaw(text, lang=LANG, opt={}){
     const u=new SpeechSynthesisUtterance(text);
     u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v && !opt.noVoice) u.voice=v; u.rate=opt.rate||settings.rate; u.pitch = settings.pitch ? +settings.pitch : (lang==='vi' ? 1 : 1.1);   // tiếng Việt giữ cao độ gốc để không méo thanh điệu
     u.onend=fin; u.onerror=fin;
+    u.onboundary=e=>{ if(speakRaw.onword) try{ speakRaw.onword(e, text); }catch(x){} };   // truyện: chữ sáng theo đúng tiếng đang đọc (máy nào báo thì dùng)
     speechSynthesis.speak(u);
     setTimeout(fin, 1500 + text.length*110/settings.rate);   // phòng khi trình duyệt không báo đọc xong
   });

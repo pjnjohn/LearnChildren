@@ -2842,6 +2842,54 @@ test('surprise: câu bí ẩn đúng thì con vật nhảy ra, rương mở mỗ
   }
 });
 
+test('stories-fun: nhóm Truyện cười và Đồng dao – đủ truyện, có câu hỏi, từng tiếng sáng theo lời đọc, đồng dao xuống dòng theo câu thơ, chạm một tiếng thấy các tiếng cùng vần', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const d = await ev(`(()=>{ const f=STORIES.filter(s=>s.grp==='fun'), r=STORIES.filter(s=>s.grp==='rhyme'), all=f.concat(r);
+      const newE=/[\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}-\u{1F9AD}\u{1FA74}\u{1FA83}-\u{1FA86}\u{1FA96}-\u{1FAA8}\u{1FAB0}-\u{1FAB6}\u{1FAC0}-\u{1FAC2}\u{1FAD0}-\u{1FAD6}\u{1F6D6}\u{1F6D7}\u{1F6FB}\u{1F6FC}\u{1FA70}-\u{1FA73}\u{1FA78}-\u{1FA7A}\u{1FA80}-\u{1FA82}\u{1FA90}-\u{1FA95}\u{1F7E0}-\u{1F7EB}]/u;
+      return {fun:f.length, rhyme:r.length, noQuiz:all.filter(s=>!(STORY_QUIZ[s.id]||[]).length).map(s=>s.id),
+        badQ:all.filter(s=>(STORY_QUIZ[s.id]||[]).some(q=>!(q.vi && q.en && q.a.length===3 && q.ok>=0 && q.ok<3))).map(s=>s.id),
+        badPage:all.filter(s=>s.pages.length<2 || s.pages.some(p=>!(p.vi && p.en && STORY_BG[p.bg] && p.pic.length))).map(s=>s.id),
+        long:f.filter(s=>s.pages.some(p=>p.vi.length>170)).map(s=>s.id), noVerse:r.filter(s=>s.pages.some(p=>!p.verse || !p.vi.includes('\\n'))).map(s=>s.id),
+        dup:STORIES.length-new Set(STORIES.map(s=>s.id)).size, grp:STORY_GROUPS.map(g=>g.id).join(','),
+        van:[storyVan('Chành'), storyVan('lửa,'), storyVan('nghiêng'), storyVan('gì'), storyVan('quả'), storyVan('đanh')].join(',') }; })()`);
+    assert(d.fun >= 10, vp + ': cần ít nhất 10 truyện cười, có ' + d.fun); assert(d.rhyme >= 8, vp + ': cần ít nhất 8 bài đồng dao, có ' + d.rhyme);
+    eq(d.noQuiz.join(), '', vp + ': truyện thiếu câu hỏi'); eq(d.badQ.join(), '', vp + ': câu hỏi hỏng'); eq(d.badPage.join(), '', vp + ': trang hỏng');
+    eq(d.long.join(), '', vp + ': truyện cười trang quá dài'); eq(d.noVerse.join(), '', vp + ': đồng dao phải chia dòng thơ'); eq(d.dup, 0, vp + ': trùng id truyện');
+    eq(d.grp, 'vn,princess,world,fun,rhyme', vp + ': thứ tự nhóm truyện'); eq(d.van, 'anh,ưa,iêng,i,a,anh', vp + ': tách vần');
+    // mở nhóm Truyện cười, mở một truyện: chữ sáng từng tiếng
+    await ev(`store.set('storyAuto', false); openGame('stories')`); await sleep(700);
+    const tabs = await ev(`[...document.querySelectorAll('#stage .ggroups .gbtn')].map(b=>({t:b.textContent, h:b.getBoundingClientRect().height}))`);
+    assert(tabs.some(t => /Truyện cười/.test(t.t)) && tabs.some(t => /Đồng dao/.test(t.t)), vp + ': phải có thẻ Truyện cười và Đồng dao');
+    assert(tabs.every(t => t.h >= 44), vp + ': thẻ nhóm đủ to: ' + JSON.stringify(tabs.map(t => t.h)));
+    await ev(`[...document.querySelectorAll('#stage .ggroups .gbtn')].find(b=>/Truyện cười/.test(b.textContent)).click()`); await sleep(400);
+    assert(await ev(`document.querySelectorAll('#stage .scard').length`) >= 10, vp + ': kệ truyện cười đủ truyện');
+    await ev(`document.querySelector('#stage .scard').click()`); await sleep(350);
+    const seen = new Set(); let maxNow = 0;
+    for (let i = 0; i < 14; i++) { const r = await ev(`(()=>{ const n=[...document.querySelectorAll('#stage .stext .swd.now')]; return {n:n.length, i:[...document.querySelectorAll('#stage .stext .swd')].indexOf(n[0])}; })()`);
+      maxNow = Math.max(maxNow, r.n); if (r.i >= 0) seen.add(r.i); await sleep(120); }
+    assert(maxNow === 1, vp + ': mỗi lúc chỉ một tiếng sáng, thấy ' + maxNow); assert(seen.size >= 3, vp + ': tiếng sáng phải chạy dần theo lời đọc, thấy ' + [...seen]);
+    const fit = await ev(`(()=>{ const t=document.querySelector('#stage .stext').getBoundingClientRect(), b=document.querySelector('#stage .sbar').getBoundingClientRect(); return {r:t.right<=innerWidth+1, bar:b.bottom<=innerHeight+1}; })()`);
+    assert(fit.r && fit.bar, vp + ': trang truyện vừa màn: ' + JSON.stringify(fit));
+    // chạm một tiếng: dừng đọc, không còn tiếng sáng
+    await ev(`document.querySelectorAll('#stage .stext .swd')[1].click()`); await sleep(500);
+    eq(await ev(`document.querySelectorAll('#stage .stext .swd.now').length`), 0, vp + ': chạm một tiếng thì thôi sáng theo lời');
+    // đồng dao: mỗi dòng thơ một hàng, chạm tiếng thấy tiếng cùng vần
+    await ev(`[...document.querySelectorAll('#stage .sbar .pbtn')].find(b=>b.textContent==='📚').click()`); await sleep(300);
+    await ev(`[...document.querySelectorAll('#stage .ggroups .gbtn')].find(b=>/Đồng dao/.test(b.textContent)).click()`); await sleep(300);
+    await ev(`[...document.querySelectorAll('#stage .scard')].find(b=>/Chi chi chành chành/.test(b.textContent)).click()`); await sleep(400);
+    const v = await ev(`(()=>{ const L=[...document.querySelectorAll('#stage .stext .ssent.sline')]; return {n:L.length, rows:new Set(L.map(x=>Math.round(x.getBoundingClientRect().top))).size, txt:L.map(x=>x.textContent).join('|')}; })()`);
+    eq(v.n, 2, vp + ': trang đồng dao có 2 dòng thơ: ' + v.txt); eq(v.rows, 2, vp + ': mỗi dòng thơ một hàng');
+    await ev(`[...document.querySelectorAll('#stage .stext .swd')].find(w=>w.textContent==='chành').click()`); await sleep(300);
+    const rh = await ev(`[...document.querySelectorAll('#stage .stext .swd.rhy')].map(w=>w.textContent).join(' ')`);
+    eq(rh, 'chành chành đanh', vp + ': chạm "chành" thì các tiếng vần anh đổi màu');
+    await ev(`[...document.querySelectorAll('#stage .stext .swd')].find(w=>w.textContent==='Cái').click()`); await sleep(300);
+    eq(await ev(`document.querySelectorAll('#stage .stext .swd.rhy').length`), 0, vp + ': tiếng không có bạn cùng vần thì không tô');
+    await ev(`goHome(); store.set('storyAuto', true)`); await sleep(300);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, không có trò đóng vai, chuyển trò sang cửa khác vẫn đúng slot của cửa mới', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};
