@@ -83,6 +83,9 @@ function renderParent(){
   /* báo cáo tuần */
   weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
 
+  /* bé tự chọn mở gì nhiều nhất trong 14 ngày (đếm trên máy, không gửi đi đâu) */
+  favReport(sec('❤️ '+tr('Bé hay mở gì nhất 14 ngày qua','What your child opens most (14 days)')));
+
   /* gợi ý trò chuyện: một câu bố mẹ hỏi con hôm nay, dựa vào thứ bé vừa học */
   { const tp=talkPrompt(), st=sec('💬 '+tr('Hôm nay hỏi con điều gì?','What to ask today'));
     st.appendChild(el('p','phint',tr('Trẻ nhớ lâu hơn khi được kể lại điều vừa học cho người lớn nghe. Mỗi ngày một câu, hỏi lúc ăn cơm hay trước giờ ngủ.','Children remember more when they retell what they learned. One question a day, at dinner or bedtime.')));
@@ -312,6 +315,24 @@ function showVoiceHelp(){
 }
 
 /* ---------- báo cáo tuần: thời gian, trò chơi, đúng/sai, so với tuần trước, gợi ý ---------- */
+/* 14 ngày gần nhất: mỗi trò bé mở mấy lần, chơi mấy phút, trong mấy ngày. Xếp theo số lần mở vì đó là thứ bé tự chọn. */
+function favData(days=14){
+  const keys=[...Array(days)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-i); return todayKey(d); }), o={};
+  keys.forEach(k=>{ const op=(stats.open||{})[k]||{}, pl=(stats.play||{})[k]||{};
+    new Set([...Object.keys(op), ...Object.keys(pl)]).forEach(g=>{ if(!GAMES[g]) return; const x=o[g]||(o[g]={id:g, opens:0, sec:0, days:0}); x.opens+=+op[g]||0; x.sec+=+pl[g]||0; x.days++; }); });
+  return Object.values(o).filter(x=>x.opens || x.sec).sort((a,b)=>b.opens-a.opens || b.sec-a.sec);
+}
+function favReport(box){
+  const L=favData();
+  if(!L.length){ box.appendChild(el('p','favnone', tr('Chưa có số liệu. Bảng này sẽ hiện sau khi bé chơi vài ngày.','No data yet. This fills in after a few days of play.'))); return; }
+  const mx=Math.max(1, ...L.map(x=>x.opens)), list=el('div','rbars favbars');
+  L.slice(0,8).forEach(x=>{ const G=GAMES[x.id];
+    list.appendChild(el('div','rbar',`<span class="rn">${G.ic} ${tr(G.vi,G.en)}</span><span class="rt"><i style="width:${Math.max(4,x.opens/mx*100)}%"></i></span><span class="rv">${x.opens} ${tr('lần','×')} · ${Math.round(x.sec/60)}′ · ${x.days} ${tr('ngày','d')}</span>`)); });
+  box.appendChild(list);
+  const top=L[0], G=GAMES[top.id], door=homeLayout().find(d=>d.ids.includes(top.id));
+  box.appendChild(el('p','favtip', tr(`Bé tự mở <b>${G.ic} ${G.vi}</b> nhiều nhất`+(door?` (cửa ${door.ic} ${door.vi})`:'')+`. Bố mẹ thử hỏi bé thích gì ở trò này, rồi cùng bé chơi một lượt nhé.`, `Your child opens <b>${G.ic} ${G.en}</b> the most. Ask what they like about it and play a round together.`)));
+  box.appendChild(el('p','favnote', tr('Số liệu này chỉ nằm trên máy, không gửi đi đâu; giữ 35 ngày gần nhất.','These numbers stay on this device and are kept for 35 days.')));
+}
 function weeklyReport(box){
   const dayList=(off)=>[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6-off+i); return todayKey(d); });
   const wk=dayList(0), prev=dayList(7);

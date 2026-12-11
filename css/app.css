@@ -1095,3 +1095,6 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 @media (max-width:699px),(max-height:520px){ .lg-mapb,.lg-x{min-width:44px;min-height:44px;font-size:22px} .lg-nodes{grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px} .lg-node,.lg-mineb{min-height:60px;min-width:60px} .lg-tool{min-width:52px;min-height:52px;font-size:26px} }
 @media (prefers-reduced-motion:reduce){ .lg-node.next{animation:none} }
 @media (max-width:699px){ .lg-ovt{font-size:18px} .lg-round{padding:8px 12px;font-size:16px} }
+
+/* trang bố mẹ: bé hay mở gì nhất */
+.favbars .rv{white-space:nowrap} .favtip{margin:10px 0 4px} .favnote,.favnone{opacity:.7;font-size:.9em}

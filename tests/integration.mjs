@@ -2999,6 +2999,35 @@ test('logic-map: Trượt về đích có bản đồ 36 màn (màn sau mở khi
   }
 });
 
+test('parent-fav: trang bố mẹ có bảng "Bé hay mở gì nhất 14 ngày qua" – đếm số lần mở từng trò trên máy, xếp theo số lần mở, bỏ ngày quá 14, dọn số liệu cũ hơn 35 ngày', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`stats.open={}; stats.play={}`);
+    await ev(`$('#home').hidden=true; $('#parent').hidden=false; ptab='prog'; renderParent()`); await sleep(300);
+    assert(await ev(`!!document.querySelector('#parent .favnone')`), vp + ': chưa có số liệu thì nói rõ');
+    await ev(`closeParent()`); await sleep(200);
+    // mở trò thật: mỗi lần mở đếm một lần
+    await ev(`openGame('color')`); await sleep(300); await ev(`goHome()`); await sleep(200); await ev(`openGame('color')`); await sleep(300); await ev(`goHome()`); await sleep(200); await ev(`openGame('memory')`); await sleep(300); await ev(`goHome()`); await sleep(200);
+    eq(await ev(`JSON.stringify(stats.open[todayKey()])`), '{"color":2,"memory":1}', vp + ': đếm số lần mở theo ngày');
+    // thêm số liệu các ngày trước: 5 ngày trước (tính), 20 ngày trước (không tính), 50 ngày trước (bị dọn)
+    await ev(`(()=>{ const day=n=>{ const d=new Date(); d.setDate(d.getDate()-n); return todayKey(d); };
+      stats.open[day(5)]={stories:4, color:1, khongco:9}; stats.play[day(5)]={stories:600, color:120}; stats.play[todayKey()]={color:300, memory:60};
+      stats.open[day(20)]={memory:30}; stats.open[day(50)]={memory:99}; stats.play[day(50)]={memory:999}; window.__d50=day(50); window.__d20=day(20); })()`);
+    const f = await ev(`favData().map(x=>x.id+':'+x.opens+':'+x.sec+':'+x.days).join(' ')`);
+    eq(f, 'stories:4:600:1 color:3:420:2 memory:1:60:1', vp + ': 14 ngày, xếp theo số lần mở, bỏ trò không còn');
+    await ev(`openGame('memory')`); await sleep(300); await ev(`goHome()`); await sleep(200);
+    eq(await ev(`[!!stats.open[window.__d50], !!stats.play[window.__d50], !!stats.open[window.__d20]].join()`), 'false,false,true', vp + ': số liệu cũ hơn 35 ngày được dọn, trong 35 ngày thì giữ');
+    await ev(`$('#home').hidden=true; $('#parent').hidden=false; ptab='prog'; renderParent()`); await sleep(300);
+    const p = await ev(`(()=>{ const L=[...document.querySelectorAll('#parent .favbars .rbar')]; const pane=document.querySelector('#parent .ppane:not([hidden])');
+      return {n:L.length, first:L[0] ? L[0].textContent : '', tip:(document.querySelector('#parent .favtip')||{}).textContent||'', note:!!document.querySelector('#parent .favnote'), wide:pane.scrollWidth<=pane.clientWidth+1,
+        over:L.filter(r=>r.getBoundingClientRect().right>innerWidth+1).length}; })()`);
+    eq(p.n, 3, vp + ': bảng có 3 trò'); assert(/Truyện cổ tích/.test(p.first) && /4 lần/.test(p.first) && /10′/.test(p.first), vp + ': dòng đầu là trò mở nhiều nhất: ' + p.first);
+    assert(/Truyện cổ tích/.test(p.tip) && p.note, vp + ': có lời gợi ý và ghi chú số liệu chỉ nằm trên máy'); assert(p.wide && p.over === 0, vp + ': bảng không tràn ngang');
+    await ev(`closeParent(); stats.open={}; stats.play={}; saveStats()`); await sleep(500);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, không có trò đóng vai, chuyển trò sang cửa khác vẫn đúng slot của cửa mới', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};

@@ -45,4 +45,11 @@ function doorGames(doorId){
   return last ? [last, ...ids.filter(id=>id!==last)] : ids;
 }
 function homeLastPlayed(){ const lp=store.get('lastPlayed', {}); return lp && typeof lp==='object' && !Array.isArray(lp) ? lp : {}; }
-function markPlayed(id){ const lp = homeLastPlayed(); lp[id]=Date.now(); store.set('lastPlayed', lp); }
+function markPlayed(id){ const lp = homeLastPlayed(); lp[id]=Date.now(); store.set('lastPlayed', lp); noteOpen(id); }
+/* đếm số lần bé mở từng trò theo ngày (chỉ nằm trên máy, cho bảng "Bé hay mở gì nhất" ở trang bố mẹ); giữ 35 ngày gần nhất, kể cả số phút chơi theo trò */
+const USAGE_KEEP_DAYS = 35;
+function noteOpen(id){ try{
+  const k=todayKey(); stats.open=stats.open||{}; const d=stats.open[k]||(stats.open[k]={}); d[id]=(d[id]||0)+1;
+  const old=new Date(); old.setDate(old.getDate()-USAGE_KEEP_DAYS); const cut=todayKey(old);
+  for(const o of [stats.open, stats.play]) if(o && typeof o==='object') for(const day of Object.keys(o)) if(day<cut) delete o[day];
+  saveStats(); }catch(e){} }
