@@ -2331,6 +2331,54 @@ test('home-fix: chạm ☰ không đổi chỗ, hàng kéo bám ngón tay khi tr
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== NÚT HỌC TIẾP (bản 58) ===================== */
+test('learn-next-plan: chọn bài theo thứ tự ưu tiên, không lặp trò, xen giờ nghỉ, dữ liệu hỏng vẫn chạy', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  await ev(FAKE_DATE); await ev(`__setDay('2026-12-14'); goHome()`); await sleep(300);
+  const learn = `(id=>DOORS.find(d=>d.id===doorOf(id)).quest==='learn')`;
+  const r = await ev(`(async()=>{ const o={}, isLearn=${learn}, T={q:'Con gì?',a:'Mèo',opts:['Mèo','Chó']};
+    // 1. dữ liệu trống: đi lộ trình, môn theo lớp mở chủ đề đầu
+    let p=Path.plan(); o.k0=p.kind; o.learn0=isLearn(p.game); o.topic0ok=!PATH_BANKS[p.game] || p.topic===Path.topics(p.game)[0].topic; o.same=JSON.stringify(Path.plan())===JSON.stringify(p);
+    o.nTopics=Path.topics('math').length; o.grade=Path.grade('math'); o.gradeMem=Path.grade('memory');
+    // 2. chủ đề yếu (3 câu sai trong ngày, chưa tới hạn ôn)
+    const tp=Path.topics('math')[1].topic; for(let i=0;i<3;i++) Review.miss('math:1','w'+i,T,tp);
+    p=Path.plan(); o.k2=p.kind; o.g2=p.game; o.t2=p.topic===tp;
+    Path.go(); await mwait(500); o.opened=currentGame; o.active=Path.active; o.chip=(document.querySelector('#stage .focuschip')||{}).textContent||'';
+    goHome(); o.activeHome=Path.active;
+    p=Path.plan(); o.k2b=p.kind; o.notLast=p.game!=='math';
+    // 3. câu tới hạn ôn (hôm sau)
+    store.set('review',null); store.set('path',null); Review.miss('science:1','k1',T,'Động vật'); __setDay('2026-12-15');
+    p=Path.plan(); o.k3=p.kind; o.g3=p.game;
+    // 4. học liền 2 bài → giờ nghỉ
+    store.set('review',null); store.set('path',null); Path.go(); await mwait(300); const a=currentGame; goHome(); Path.go(); await mwait(300); const b=currentGame; goHome();
+    o.two=a!==b && isLearn(a) && isLearn(b); p=Path.plan(); o.k4=p.kind; o.break4=!isLearn(p.game);
+    Path.go(); await mwait(300); goHome(); o.run=Path.state().run; o.k4b=Path.plan().kind;
+    // 5. chủ đề đã vững thì sang chủ đề kế
+    store.set('review',null); const t0=Path.topics('math')[0].topic, t1=Path.topics('math')[1].topic; for(let i=0;i<6;i++) Review.hit('math:1','h'+i,t0);
+    const ts=Path.topics('math'); o.solid=ts[0].solid; o.next=ts.find(x=>!x.solid).topic===t1; o.stat=Review.topicStat('math:1',t0).join();
+    // 6. dữ liệu hỏng
+    store.set('path','x'); store.set('review',5); store.set('lastPlayed',7); let err=null; try{ p=Path.plan(); o.k6=p && p.kind; }catch(e){ err=e.message; } o.err=err;
+    // 7. tiếng Anh: không lỗi
+    LANG='en'; try{ o.en=!!Path.plan(); }catch(e){ o.err=e.message; } LANG='vi';
+    // 8. không còn trò học → nghỉ hoặc không có; tắt hết → null
+    ORDER.forEach(id=>{ if(isLearn(id)) settings.enabled[id]=false; }); p=Path.plan(); o.k8=p ? isLearn(p.game) : false;
+    ORDER.forEach(id=>settings.enabled[id]=false); o.none=Path.plan(); ORDER.forEach(id=>settings.enabled[id]=true);
+    return o; })()`);
+  eq(r.err, null, 'Dữ liệu hỏng / đổi ngôn ngữ không được lỗi');
+  eq(r.k0, 'path', 'Dữ liệu trống: đi lộ trình'); assert(r.learn0 && r.topic0ok && r.same, 'Bài đầu là trò học, chủ đề đầu, plan không ngẫu nhiên');
+  assert(r.nTopics >= 3 && r.grade === 1 && r.gradeMem === null, 'Toán lớp 1 có danh sách chủ đề: ' + r.nTopics);
+  eq(r.k2, 'weak', 'Chủ đề sai nhiều được luyện'); eq(r.g2, 'math', 'Mở Toán'); assert(r.t2, 'Đúng chủ đề yếu');
+  eq(r.opened, 'math', 'Path.go mở trò'); assert(r.active && !r.activeHome, 'Path.active bật khi mở, tắt khi về'); assert(r.chip.length > 2, 'Môn mở đúng chủ đề (chip 🎯)');
+  assert(r.k2b !== 'weak' && r.notLast, 'Không luyện lại chủ đề đó trong ngày, không lặp trò vừa học');
+  eq(r.k3, 'review', 'Câu tới hạn ôn được ưu tiên'); eq(r.g3, 'science', 'Mở đúng môn cần ôn');
+  assert(r.two, '2 bài liền là 2 trò học khác nhau'); eq(r.k4, 'break', 'Sau 2 bài học là giờ nghỉ'); assert(r.break4, 'Giờ nghỉ là trò ngoài cửa học');
+  eq(r.run, 0, 'Sau giờ nghỉ đếm lại'); assert(r.k4b !== 'break', 'Sau giờ nghỉ quay lại học');
+  assert(r.solid && r.next, 'Chủ đề vững (6 câu, đúng ≥80%) thì sang chủ đề kế'); eq(r.stat, '6,0', 'topicStat đếm đúng/sai');
+  assert(r.k6, 'Dữ liệu hỏng vẫn chọn được bài'); assert(r.en, 'Tiếng Anh vẫn chọn được bài');
+  eq(r.k8, false, 'Hết trò học thì không chọn trò học'); eq(r.none, null, 'Không còn trò nào thì không có bài');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {

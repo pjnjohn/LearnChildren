@@ -96,7 +96,7 @@ function renderVoiceNotice(){
 }
 function openGame(id){
   const g=GAMES[id];
-  stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id);   // chốt giọng cả trò ngay khi mở (xem speakText)
+  stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
@@ -108,7 +108,7 @@ function openGame(id){
   if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
-  stopAll(); currentGame=null; Pack.tts=false; Music.paused=false; Music.sync();
+  stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();
   setTimeout(reloadIfIdle, 600);

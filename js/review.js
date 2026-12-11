@@ -73,6 +73,12 @@ const Review = {
     }
     return out.sort((a,b)=>b.bad-a.bad || a.ok-b.ok).slice(0,5);
   },
+  /* [đúng, sai] của một chủ đề trong `days` ngày gần nhất (theo ngôn ngữ đang dùng) – dùng cho lộ trình Học tiếp */
+  topicStat(id, topic, days=30){
+    const r=this._load().topics[id+'|'+LANG+'|'+topic], from=this._day(-(days-1)); let ok=0, bad=0;
+    if(r && typeof r==='object' && r.d && typeof r.d==='object') for(const [d,a] of Object.entries(r.d)) if(d>=from && Array.isArray(a)){ ok+=+a[0]||0; bad+=+a[1]||0; }
+    return [ok, bad];
+  },
   /* bố mẹ bấm luyện: mở môn, môn đọc Review.focus khi khởi động */
   practice(w){
     if(!GAMES[w.game]) return;
