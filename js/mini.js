@@ -68,6 +68,13 @@ const Mini = {
     window.addEventListener('resize', f);
     return ()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', f); };
   },
+  /* thang gợi ý 3 nấc khi kéo sai (không phạt): 1) nói bé vừa kéo gì · 2) vài món sai mờ đi + nhắc lại lời nhờ · 3) món đúng sáng lên, bàn tay làm mẫu đường kéo */
+  ladder({miss, it, items, isOk, target, sayWrong, sayAgain}){
+    if(miss===2){ it.classList.add('fe-dim'); shuffle(items.filter(x=>!isOk(x) && x!==it)).slice(0, Math.max(1, Math.floor((items.length-2)/2))).forEach(x=>x.classList.add('fe-dim'));
+      say([...sayWrong, ...sayAgain()]); return; }
+    say(sayWrong);
+    if(miss>=3){ const okI=items.find(isOk); items.forEach(x=>x.classList.toggle('fe-hint', x===okI)); Hand.drag(okI, target); }
+  },
   /* đặt 1 phần tử theo toạ độ % trong khung: x,y là tâm; s là cỡ (theo % chiều rộng khung) */
   put(n, x, y, s, h){ n.style.left=x+'%'; n.style.top=y+'%'; if(s!=null) n.style.setProperty('--s', s); if(h!=null) n.style.setProperty('--h', h); return n; },
   deco(board, list){
@@ -162,6 +169,12 @@ const PLACE_SCENES = [
     deco:[{c:'pf-sky-w', x:0, y:0, w:100, h:100}, {c:'pf-snow', x:33, y:52, w:34, h:42}, {c:'pf-snow', x:38, y:24, w:24, h:31}, {e:'❄️', x:12, y:16, s:7}, {e:'❄️', x:86, y:28, s:6}],
     slots:[{e:'🎩',x:50,y:17,s:13},{e:'🥕',x:52,y:40,s:8},{e:'🧣',x:50,y:56,s:13},{e:'⚫',x:50,y:68,s:5},{e:'⚫',x:50,y:80,s:5},{e:'🧹',x:78,y:64,s:15}],
     extra:['👡','🍦','🌂'], done:['Người tuyết đẹp quá!','What a lovely snowman!']},
+  /* tên các món của cảnh Lắp ô tô (chỉ thêm món chưa có tên) */
+  ...(()=>{ const add={'🔘':['bánh xe','wheel'], '🚪':['cửa xe','door'], '💡':['đèn xe','headlight'], '👦':['bạn lái xe','driver'], '🧳':['va li','suitcase'], '🧦':['đôi tất','socks']}; for(const k in add) if(!MNAME[k]) MNAME[k]=add[k]; return []; })(),
+  {id:'car', ic:'🚗', vi:'Lắp ô tô', en:'Build a car', say:['Bé lắp bánh xe, cửa, đèn và mời bạn lái xe lên nhé!','Add the wheels, door and light, then the driver!'],
+    deco:[{c:'pf-sky-s', x:0, y:0, w:100, h:100}, {c:'pf-road', x:0, y:78, w:100, h:22}, {c:'pf-cartop', x:30, y:26, w:40, h:26}, {c:'pf-car', x:12, y:48, w:76, h:26}],
+    slots:[{e:'🔘',x:28,y:76,s:15},{e:'🔘',x:72,y:76,s:15},{e:'🚪',x:50,y:60,s:13},{e:'💡',x:84,y:58,s:8},{e:'👦',x:40,y:38,s:12},{e:'🧳',x:60,y:20,s:11}],
+    extra:['🥕','🎩','🧦'], done:['Xe lắp xong rồi, bim bim lên đường thôi!','The car is ready, beep beep, off we go!']},
   {id:'sunny', ic:'☀️', vi:'Trời nắng mặc gì?', en:'Sunny day clothes', rule:true, say:['Trời nắng to! Bé chọn đồ mát cho bạn nhé!','It\'s sunny! Choose cool clothes!'],
     deco:[{c:'pf-sky-s', x:0, y:0, w:100, h:100}, {e:'☀️', x:12, y:15, s:13, cls:'mg-spin'}, ...KID_BODY],
     slots:[{e:'👒',x:50,y:8,s:13},{e:'🕶️',x:50,y:20,s:8},{e:'👕',x:50,y:44,s:17},{e:'👡',x:50,y:91,s:12}],

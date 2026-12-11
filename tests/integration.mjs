@@ -2424,7 +2424,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 6, 'Cửa Đóng vai phải có 6 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 7, 'Cửa Đóng vai phải có 7 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -3042,6 +3042,50 @@ test('touch-size: nút và vật chạm được trong các trò đủ to cho ta
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
   eq(bad.length, 0, 'Vùng chạm nhỏ (' + bad.length + '): ' + bad.slice(0, 40).join(' | '));
+});
+
+test('mini-dressup: nghe cả câu rồi kéo đúng món lên người bạn, món nằm đúng chỗ; sai 3 nấc; làm dở rồi làm tiếp; xong không có rương; dữ liệu dịp hợp lệ; cảnh bác sĩ và lắp xe; vừa màn hình', async () => {
+  for (const vp of ['ipad', 'phoneSE', 'phoneLand']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+    if (vp === 'ipad') {
+      const d = await ev(`(()=>{ const bad=[], K=new Set(DZ_LAYERS.map(l=>l.k)); DU_OCCASIONS.forEach(o=>{ if(o.items.length<4) bad.push(o.id+' ít món'); if(new Set(o.items.map(a=>a.e)).size!==o.items.length) bad.push(o.id+' trùng hình');
+          if(new Set(o.items.map(a=>a.k)).size!==o.items.length) bad.push(o.id+' hai món cùng chỗ');
+          o.items.forEach(a=>{ if(!a.vi || !a.en || !a.ask || !a.ask[0] || !a.ask[1]) bad.push(o.id+' thiếu chữ '+a.e); if(!K.has(a.k)) bad.push(o.id+' sai chỗ '+a.e); if(!a.ask[0].includes(a.vi)) bad.push(o.id+' câu nhờ không có tên món '+a.e); }); });
+        return {bad, n:DU_OCCASIONS.length, door:doorOf('dressup'), clinic:FE_SCENES.some(s=>s.id==='clinic') && FE_SCENES.find(s=>s.id==='clinic').pool().length>=8, car:PLACE_SCENES.some(s=>s.id==='car')}; })()`);
+      eq(d.bad.length, 0, 'Dữ liệu dịp: ' + d.bad.join(', ')); assert(d.n >= 6, 'Có ít nhất 6 dịp'); eq(d.door, 'mini', 'Trò nằm ở cửa Đóng vai');
+      assert(d.clinic, 'Nghe và đưa có cảnh Phòng khám đủ 8 món'); assert(d.car, 'Gắn đúng chỗ có cảnh Lắp ô tô');
+    }
+    await ev(`openGame('dressup')`); await sleep(500);
+    assert(await ev(`document.querySelectorAll('#stage .mg-card').length`) >= 6, vp + ': màn chọn dịp');
+    await ev(`$('#stage').__open('rain')`); await sleep(700);
+    const s0 = await ev(`(()=>{ const D=$('#stage').__dress; return {want:D.want(), need:D.need(), items:[...document.querySelectorAll('#stage .mg-item')].map(i=>i.e), model:!!document.querySelector('#stage .dz-model'), bubble:(document.querySelector('#stage .fe-bubble')||{}).textContent||''}; })()`);
+    eq(s0.items.length, 6, vp + ': lớp 1 có 6 món trên kệ'); assert(s0.items.includes(s0.want), vp + ': món cần có trên kệ'); assert(s0.model && s0.bubble.length > 8, vp + ': có bạn mẫu và câu nhờ: ' + s0.bubble);
+    assert(s0.need >= 4, vp + ': mỗi dịp ít nhất 4 món');
+    const fit = await ev(MG_FIT); eq(fit.length, 0, vp + ': không vừa màn hình: ' + fit.join(' | '));
+    await sleep(400); await shot('dressup-' + vp);
+    eq(await ev(`[...document.querySelectorAll('#stage .mg-item, #stage .mg-board, #stage .fe-bubble, #stage .fe-lang')].filter(n=>{ const r=n.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1; }).length`), 0, vp + ': có phần tử ra ngoài màn hình');
+    // sai 3 lần: không tính, nấc 2 làm mờ, nấc 3 món đúng sáng + bàn tay
+    const w = await ev(`(async()=>{ const D=$('#stage').__dress; await D.auto(false); await mwait(250); await D.auto(false); await mwait(250); const dim=document.querySelectorAll('#stage .mg-item.fe-dim').length; await D.auto(false); await mwait(250);
+      return {n:D.n(), dim, hint:!!document.querySelector('#stage .mg-item.fe-hint'), hand:!!document.querySelector('.hand'), items:document.querySelectorAll('#stage .mg-item').length}; })()`);
+    eq(w.n, 0, vp + ': kéo sai không được tính'); assert(w.dim >= 2, vp + ': sai lần 2 vài món mờ đi'); assert(w.hint && w.hand, vp + ': sai lần 3 món đúng sáng lên, có bàn tay'); eq(w.items, 6, vp + ': món sai trở về kệ');
+    // kéo đúng: món nằm trên người đúng lớp
+    const want = await ev(`$('#stage').__dress.want()`);
+    await ev(`$('#stage').__dress.auto(true)`); await sleep(1900);
+    const p1 = await ev(`(()=>{ const D=$('#stage').__dress, w=[...document.querySelectorAll('#stage .dz-wear')]; return {n:D.n(), worn:w.map(x=>x.textContent), k:w.map(x=>x.dataset.k)}; })()`);
+    eq(p1.n, 1, vp + ': kéo đúng được tính'); assert(p1.worn.includes(want), vp + ': món đã ở trên người bạn');
+    // thoát, vào lại làm tiếp
+    await ev(`goHome(); openGame('dressup')`); await sleep(500);
+    assert(await ev(`!!document.querySelector('#stage .mg-cont')`), vp + ': có nút Làm tiếp');
+    await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(700);
+    const p2 = await ev(`({n:$('#stage').__dress.n(), worn:[...document.querySelectorAll('#stage .dz-wear')].map(x=>x.textContent)})`);
+    eq(p2.n, 1, vp + ': làm tiếp giữ món đã mặc'); assert(p2.worn.includes(want), vp + ': món đã mặc vẫn trên người');
+    // mặc nốt: xong, không rương
+    await ev(`(async()=>{ const D=$('#stage').__dress; for(let i=D.n(); i<D.need(); i++){ await D.auto(true); await mwait(1900); } })()`); await sleep(2400);
+    assert(await ev(`!!document.querySelector('#stage .mg-done') && !document.querySelector('#stage .chestwrap')`), vp + ': xong có màn khen, không có rương');
+    eq(await ev(`Mini.get('prog_dressup', null)`), null, vp + ': xong thì xoá tiến độ dở');
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+    await ev(`goHome()`);
+  }
 });
 
 /* ===================== CHẠY ===================== */

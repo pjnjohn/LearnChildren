@@ -20,8 +20,20 @@ const FE_SCENES = [
   {id:'garage', ic:'🚗', vi:'Bãi đỗ xe',       en:'The garage',     who:'👮', box:'🅿️', pool:()=>VEHICLES, ask:['Cho %s vào bãi nào!','Park the %s, please!'], kind:['Xe gì','What'], done:['Xe đỗ ngay ngắn hết rồi!','Everything is parked neatly!']},
   {id:'closet', ic:'👕', vi:'Tủ quần áo',      en:'The wardrobe',   who:'🐱', box:'🧳', pool:()=>FE_CLOTHES, ask:['Lấy giúp tớ %s!','Pass me the %s, please!'], done:['Vali đã xếp xong, mình đi chơi thôi!','The suitcase is packed, let\'s go!']},
   {id:'toys',   ic:'🧸', vi:'Dọn đồ chơi',     en:'Tidy the toys',  who:'🐶', box:'📦', pool:()=>FE_TOYS, ask:['Cất %s vào hộp nào!','Put the %s in the box, please!'], kind:['Đồ chơi gì','What toy'], done:['Phòng gọn gàng rồi, bé giỏi quá!','The room is tidy, well done!']},
+  {id:'clinic', ic:'🏥', vi:'Phòng khám',      en:'The clinic',     who:'🐻', box:'🧰', pool:()=>FE_CLINIC, ask:['Đưa tớ %s!','Hand me the %s!'], done:['Các bạn khoẻ lại hết rồi, cảm ơn bé!','Everyone feels better, thank you!']},
   {id:'house',  ic:'🏠', vi:'Đồ trong nhà',    en:'Around the house', who:'🐨', box:'🚚', pool:()=>THINGS2, ask:['Chuyển %s lên xe giúp tớ!','Load the %s, please!'], done:['Chuyển nhà xong rồi, cảm ơn bé!','Moving day is done, thank you!']}
 ];
+const FE_CLINIC = [
+  ['🌡️','cái nhiệt kế','','thermometer','', ['Bạn thỏ bị sốt, đưa tớ cái nhiệt kế!','Bunny has a fever, hand me the thermometer!']],
+  ['💊','viên thuốc','','medicine','', ['Bạn mèo đau bụng, lấy giúp tớ viên thuốc!','Kitty has a tummy ache, pass me the medicine!']],
+  ['💉','ống tiêm','','syringe','', ['Đến giờ tiêm phòng, đưa tớ ống tiêm!','It\'s time for a vaccine, hand me the syringe!']],
+  ['🧼','bánh xà phòng','','soap','', ['Khám xong phải rửa tay, lấy giúp tớ bánh xà phòng!','I wash my hands after a check-up, pass me the soap!']],
+  ['🥛','cốc sữa','','glass of milk','', ['Bạn gấu cần khoẻ hơn, cho bạn một cốc sữa!','Teddy needs to get strong, a glass of milk, please!']],
+  ['🛏️','cái giường','','bed','', ['Bạn chó mệt rồi, đẩy giúp tớ cái giường!','Puppy is tired, bring me the bed!']],
+  ['🧴','lọ kem bôi','','cream','', ['Bạn bị muỗi đốt, đưa tớ lọ kem bôi!','A mosquito bite, hand me the cream!']],
+  ['🍊','quả cam','','orange','', ['Ăn nhiều vitamin cho khoẻ, cho bạn một quả cam!','Vitamins keep you well, an orange, please!']],
+  ['🧻','cuộn giấy','','tissue roll','', ['Bạn bị sổ mũi, lấy giúp tớ cuộn giấy!','A runny nose, pass me the tissue roll!']],
+  ['🔦','cái đèn pin','','torch','', ['Tớ cần soi họng, đưa tớ cái đèn pin!','I need to check the throat, hand me the torch!']]];
 const FE_NEED = 6;   // số món phải đưa trong 1 cảnh
 
 function startFetch(stage){
@@ -55,6 +67,7 @@ function startFetch(stage){
     const request=()=>{ const a=by(order[k]);
       if(clue && a[2] && a[4]){ const kd=sc.kind||['Cái gì','What'], goes=sc.id==='farm' ? 'says' : 'goes';
         return line(`${kd[0]} kêu ${a[2]}?`, `${kd[1]} ${goes} ${a[4]}?`); }
+      if(Array.isArray(a[5])) return line(a[5][0], a[5][1]);                      // món có câu nhờ riêng (cả câu, có tình huống)
       return line(sc.ask[0].replace('%s', a[1]), sc.ask[1].replace('%s', a[3])); };
     const ask=()=>{ const r=request(); bubble.textContent=r.text; animateOnce(bubble, 'mg-pop'); say(r.say); };
     const drawDots=()=>{ dots.innerHTML=''; for(let i=0;i<FE_NEED;i++) dots.appendChild(el('i', i<k ? 'on' : '')); };
@@ -85,12 +98,8 @@ function startFetch(stage){
             if(busy) return;
             miss++; sfx.bad(); Mascot.oops && Mascot.oops(); animateOnce(box, 'mg-no');
             const w=by(order[k]), r=line(`Đây là ${a[1]}. Tớ cần ${clue ? 'món khác' : w[1]} cơ!`, `This is the ${a[3]}. I need ${clue ? 'something else' : 'the '+w[3]}!`);
-            bubble.textContent=r.text; say(r.say);
-            // nấc 2: vài món sai mờ đi để thu hẹp lựa chọn và nhắc lại lời nhờ · nấc 3: món đúng sáng lên, bàn tay làm mẫu đường kéo
-            const its=[...tray.querySelectorAll('.mg-item')];
-            if(miss===2){ it.classList.add('fe-dim'); shuffle(its.filter(x=>x.e!==order[k] && x!==it)).slice(0, Math.max(1, Math.floor((its.length-2)/2))).forEach(x=>x.classList.add('fe-dim'));
-              const rq=request(); say([...r.say, ...rq.say]); }
-            if(miss>=3){ const okI=its.find(x=>x.e===order[k]); its.forEach(x=>x.classList.toggle('fe-hint', x===okI)); Hand.drag(okI, box); }
+            bubble.textContent=r.text;
+            Mini.ladder({miss, it, items:[...tray.querySelectorAll('.mg-item')], isOk:x=>x.e===order[k], target:box, sayWrong:r.say, sayAgain:()=>request().say});
           }
         });
         it.onclick=()=>{ if(!it.locked) say(nameOf(a).say); };
