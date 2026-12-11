@@ -1639,10 +1639,11 @@ test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + b�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('aivoice: giọng AI chốt theo trò (sẵn sàng giữa trò thì trò đó vẫn giọng cũ), đọc mọi câu bằng giọng AI, tạo trước đoạn sau, lỗi thì đọc như cũ, giữ tối đa 40 câu', async () => {
+test('aivoice: giọng AI nạp xong là đọc ngay (cả giữa trò), đang nạp thì chờ chứ không lẫn giọng máy, luồng treo thì quá giờ và tự nạp lại, đọc mọi câu bằng giọng AI, tạo trước đoạn sau, lỗi thì đọc như cũ, giữ tối đa 40 câu', async () => {
   await viewport('phone'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('settings')||'{}'), {voicePack:'ai'})));` }); pageErrors = [];
   const r = await ev(`(async()=>{ const out={}, log=[];
     const ob=window.speakRaw; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
+    const realCall=AIVoice.call.bind(AIVoice), realPrepare=AIVoice.prepare.bind(AIVoice);
     let fail=false; AIVoice.call=(op,args)=>{ if(op==='predict'){ log.push('ai:'+args.text); return fail ? Promise.reject(new Error('boom')) : Promise.resolve({pcm:new Float32Array(441), rate:22050}); } return Promise.resolve(true); };
     AIVoice.prepare=()=>{}; AIVoice.ready=false; AIVoice.turn++; AIVoice.cache.clear();
     const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
@@ -1655,10 +1656,27 @@ test('aivoice: giọng AI chốt theo trò (sẵn sàng giữa trò thì trò đ
     fail=true; out.fail=await run('Trái Đất quay quanh Mặt Trời.'); out.err=AIVoice.err; out.readyAfterFail=AIVoice.ready;
     fail=false; AIVoice.ready=true; AIVoice.err=''; AIVoice.turn++; AIVoice.cache.clear();
     for(let i=0;i<60;i++) AIVoice.synth('câu số '+i).catch(()=>{}); out.cache=AIVoice.cache.size;
+    // đang nạp giọng đã có trong máy: câu đọc chờ rồi ra giọng AI
+    await open('math');   // trò vừa mở tự đọc câu hỏi; chờ nó yên rồi mới thử
+    await new Promise(r=>setTimeout(r,1500)); stopSpeech();
+    AIVoice.cache.clear(); AIVoice.ready=false; AIVoice.loading=true; AIVoice.stored=true; setTimeout(()=>{ AIVoice.ready=true; AIVoice.loading=false; }, 500);
+    out.whileLoading=await run('Con chờ một chút nhé.');
+    // mở app rồi vào trò ngay: vẫn nạp (không đợi về màn hình chính) vì giọng đã có trong máy
+    AIVoice.ready=false; AIVoice.loading=false; AIVoice.stored=false; const ops=[]; const stub=AIVoice.call;
+    AIVoice.call=(op)=>{ ops.push(op); return Promise.resolve(true); }; await realPrepare(); out.prepInGame=ops.join(',')+'|'+AIVoice.ready+'|'+!!document.getElementById('home').hidden;
+    // chưa tải mà đang trong trò: không tải 80 MB lúc bé đang chơi
+    AIVoice.ready=false; ops.length=0; AIVoice.call=(op)=>{ ops.push(op); return Promise.resolve(false); }; await realPrepare(); clearTimeout(AIVoice.t); out.noDownloadInGame=ops.join(',')+'|'+AIVoice.ready;
+    // luồng giọng treo (máy tắt ngầm): quá giờ → báo lỗi chứ không im lặng mãi
+    AIVoice.call=realCall; const ow=AIVoice.w; AIVoice.w={postMessage(){}, terminate(){}}; const t0=Date.now();
+    out.timeout=await realCall('predict', {text:'x'}, null, 300).then(()=> 'ok', e=> String(e.message)); out.timeoutMs=Date.now()-t0; AIVoice.w=ow; AIVoice.call=stub; clearTimeout(AIVoice.t);
     window.speakRaw=ob; return out; })()`);
   assert(r.wanted, 'Đã chọn giọng AI');
   assert(/^tts:/.test(r.notReady) && !/ai:/.test(r.notReady), 'Chưa sẵn sàng → đọc như cũ: ' + r.notReady);
-  assert(!/ai:/.test(r.readyMidGame), 'Sẵn sàng giữa trò → trò đó vẫn giọng cũ (một trò một giọng): ' + r.readyMidGame);
+  eq(r.readyMidGame, 'ai:Hai cộng hai bằng mấy?', 'Nạp xong giữa trò → đọc giọng AI ngay, không đợi trò sau');
+  eq(r.whileLoading, 'ai:Con chờ một chút nhé.', 'Đang nạp → chờ rồi đọc giọng AI, không lẫn giọng máy');
+  eq(r.prepInGame, 'stored,warm|true|true', 'Đang trong trò vẫn nạp giọng đã có trong máy');
+  eq(r.noDownloadInGame, 'stored|false', 'Chưa tải thì không tải lúc bé đang chơi');
+  assert(/quá giờ/.test(r.timeout) && r.timeoutMs < 2000, 'Luồng treo → quá giờ: ' + r.timeout + ' ' + r.timeoutMs);
   eq(r.nextGame, 'ai:Giỏi quá! | ai:Con làm đúng rồi.', 'Trò mở sau: giọng AI, đọc từng đoạn');
   assert(/^ai:/.test(r.packGame) && !/tts:/.test(r.packGame), 'Đếm số cũng đọc giọng AI (cả app một giọng): ' + r.packGame);
   assert(/tts:Trái Đất/.test(r.fail) && /boom/.test(r.err) && !r.readyAfterFail, 'Lỗi giọng AI → đọc giọng máy, tắt giọng AI: ' + JSON.stringify(r));
@@ -2593,6 +2611,7 @@ test('mini-fetch: nghe yêu cầu rồi kéo đúng món vào giỏ; sai có g�
     const fit = await ev(MG_FIT); eq(fit.length, 0, vp + ': không vừa màn hình: ' + fit.join(' | '));
     const over = await ev(`[...document.querySelectorAll('#stage .mg-item, #stage .fe-box, #stage .fe-who, #stage .fe-bubble, #stage .fe-lang')].filter(n=>{ const r=n.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1; }).length`);
     eq(over, 0, vp + ': có phần tử ra ngoài màn hình');
+    await sleep(500); await shot('fetch-' + vp);
     // kéo sai 2 lần: không tính, có gợi ý
     await ev(`(async()=>{ const F=$('#stage').__fetch; await F.auto(false); await mwait(200); await F.auto(false); })()`); await sleep(300);
     const w = await ev(`({n:$('#stage').__fetch.n(), hint:!!document.querySelector('#stage .mg-item.fe-hint'), items:document.querySelectorAll('#stage .mg-item').length})`);

@@ -3,13 +3,15 @@
    GIỌNG AI (thử nghiệm): đọc MỌI câu tiếng Việt bằng một giọng AI (Piper vais1000) chạy ngay trong máy, offline.
    - Bố mẹ chọn "Giọng AI" ở trang bố mẹ. Chỉ khi đó app mới tải (~80 MB, một lần) – tải NGẦM, chỉ lúc đang ở màn hình chính.
    - Mọi việc nặng chạy trong js/aivoice-worker.js (Web Worker) → màn hình không đứng.
-   - MỘT TRÒ MỘT GIỌNG: lúc mở trò mà giọng AI đã sẵn sàng thì cả trò đọc giọng AI; chưa sẵn sàng thì cả trò đọc như cũ.
+   - Đã chọn giọng AI thì app nạp giọng NGAY khi mở (file đã có sẵn trong máy), kể cả khi bé đã vào trò. Nạp xong là đọc giọng AI luôn, không đợi trò sau.
+   - Câu cần đọc trong lúc đang nạp: chờ tối đa 4 giây để khỏi lẫn giọng máy; quá thì đọc tạm giọng máy.
+   - Luồng giọng bị máy tắt hoặc lỗi: tự nạp lại (tối đa 3 lần), không cần vào trang bố mẹ.
    - Câu nhiều đoạn: đang đọc đoạn này thì tạo trước đoạn sau. Câu đã tạo giữ lại tối đa 40 câu (khoảng 7 MB), cũ nhất bỏ trước.
    - Lỗi bất kỳ → đọc như cũ (giọng máy), ghi vào nhật ký lỗi.
    ========================================================= */
 const AIVoice = {
   ID:'vi_VN-vais1000-medium', w:null, rid:0, pend:{}, ready:false, loading:false, prog:null, err:'', cache:new Map(), MAXC:40,
-  lockGame:undefined, locked:false, turn:0, onchange:null,
+  turn:0, onchange:null, stored:false, tries:0, CALL_MS:{predict:20000, warm:120000, stored:8000},
   wanted(){ return settings.voicePack==='ai' && LANG==='vi' && typeof Worker!=='undefined' && 'caches' in window; },
   emit(){ try{ this.onchange && this.onchange(this.status()); }catch(e){} },
   status(){ return {ready:this.ready, loading:this.loading, pct:this.prog&&this.prog.total ? Math.min(100, Math.round(this.prog.loaded*100/this.prog.total)) : 0, err:this.err}; },
@@ -21,34 +23,43 @@ const AIVoice = {
     this.w.onerror=e=>{ this.fail(new Error('luồng giọng AI bị tắt: '+(e.message||'thiếu bộ nhớ?'))); };
     return this.w;
   },
-  call(op, args, prog){ return new Promise((ok,no)=>{ const id=++this.rid; this.pend[id]={ok,no,prog}; this.worker().postMessage({id, op, args}); }); },
+  /* gọi luồng giọng; quá giờ (luồng bị máy tắt ngầm, không báo lỗi) thì coi như lỗi để còn đọc giọng máy và nạp lại */
+  call(op, args, prog, ms=this.CALL_MS[op]){ return new Promise((ok,no)=>{ const id=++this.rid;
+    const t=ms ? setTimeout(()=>{ if(this.pend[id]){ delete this.pend[id]; no(new Error('quá giờ chờ luồng giọng AI ('+op+')')); } }, ms) : 0;
+    this.pend[id]={ok:v=>{ clearTimeout(t); ok(v); }, no:e=>{ clearTimeout(t); no(e); }, prog}; this.worker().postMessage({id, op, args}); }); },
   fail(e){
-    this.err=String(e&&e.message||e); this.ready=false; this.locked=false;
+    this.err=String(e&&e.message||e); this.ready=false;
     for(const k in this.pend){ this.pend[k].no(new Error(this.err)); delete this.pend[k]; }
     if(this.w){ try{ this.w.terminate(); }catch(x){} this.w=null; }
     try{ Tele.error('aivoice '+this.err, 'giọng AI'); }catch(x){}
     this.emit();
+    // tự nạp lại sau một lúc (8 s, 16 s, 24 s) – trước đây phải vào trang bố mẹ mới có lại giọng AI
+    if(++this.tries<=3){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 8000*this.tries); }
   },
-  /* tải + nạp ngầm: chỉ khi đang ở màn hình chính (bé chưa vào trò) → không tranh máy với lúc bé chơi */
+  /* TẢI lần đầu (~80 MB) chỉ khi đang ở màn hình chính; còn NẠP giọng đã có trong máy thì làm ngay, cả khi bé đang chơi (chạy trong Worker, không đứng màn hình) */
   idle(){ const h=document.getElementById('home'); return !!h && !h.hidden && document.visibilityState==='visible'; },
   async prepare(){
     if(!this.wanted() || this.ready || this.loading) return;
-    if(!this.idle()){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 15000); return; }
-    this.loading=true; this.err=''; this.emit();
+    clearTimeout(this.t); this.loading=true; this.err=''; this.emit();
     try{
-      await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); });
-      await this.call('warm', {v:this.ID});   // nạp sẵn mô hình: câu đầu trong trò không phải chờ
-      this.ready=true; if(!this.inGame()) this.turn++;   // đang ở màn hình chính: câu sau dùng luôn giọng AI
+      let st=false; try{ st=!!(await this.call('stored', {v:this.ID})); }catch(e){}
+      this.stored=st;
+      if(!st){
+        if(!this.idle()){ this.t=setTimeout(()=>this.prepare(), 15000); return; }
+        await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true;
+      }
+      await this.call('warm', {v:this.ID});   // nạp sẵn mô hình: câu đầu không phải chờ
+      this.ready=true; this.tries=0; this.turn++;
     }catch(e){ this.fail(e); }
     finally{ this.loading=false; this.emit(); }
   },
+  /* đang nạp giọng đã có trong máy: chờ một chút rồi đọc bằng giọng AI, để khỏi câu đầu giọng máy, câu sau giọng AI */
+  waitReady(ms){ return new Promise(res=>{ const t0=Date.now(), iv=setInterval(()=>{ if(this.ready || !this.loading || Date.now()-t0>=ms){ clearInterval(iv); res(this.ready); } }, 100); }); },
+  /* app vừa quay lại sau khi bị ẩn: hỏi thử luồng giọng, không trả lời thì nạp lại */
+  async ping(){ if(!this.ready || !this.w) return; try{ await this.call('stored', {v:this.ID}, null, 3000); }catch(e){ if(this.ready) this.fail(e); } },
   inGame(){ return typeof currentGame!=='undefined' && !!currentGame; },
-  /* chốt giọng theo lượt: mỗi lần mở trò / về màn hình chính (turn++) mới quyết định lại, kể cả mở lại đúng trò vừa chơi */
-  active(){
-    if(!this.wanted()) return false;
-    if(this.turn!==this.lockGame){ this.lockGame=this.turn; this.locked=this.ready; }
-    return this.locked && this.ready;
-  },
+  /* đã chọn giọng AI và giọng đã nạp xong → đọc giọng AI ngay, không chờ trò sau */
+  active(){ return this.wanted() && this.ready; },
   synth(text){
     const k=text; if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
     const p=this.call('predict', {text, v:this.ID}).catch(e=>{ this.cache.delete(k); throw e; });
@@ -56,7 +67,7 @@ const AIVoice = {
     return p;
   },
   play({pcm, rate}, g){
-    unlockAudio(false); if(!actx) return Promise.reject(new Error('no audio'));
+    unlockAudio(false); if(!actx){ const e=new Error('no audio'); e.soft=true; return Promise.reject(e); }   // chưa có tiếng (bé chưa chạm màn hình): đọc như cũ, KHÔNG tắt giọng AI
     return new Promise(res=>{
       if(g!==speakGen){ res(); return; }
       const b=actx.createBuffer(1, pcm.length, rate); b.copyToChannel(pcm, 0);
@@ -79,12 +90,18 @@ const AIVoice = {
   prefetch(t){ if(this.active()) for(const s of splitSent(callBe(t))) this.synth(s).catch(()=>{}); },
   async remove(){ this.ready=false; this.cache.clear(); try{ await this.call('remove', {}); }catch(e){} this.emit(); }
 };
-/* bọc speakText (core.js): tiếng Việt + giọng AI đang chốt cho trò này → đọc giọng AI; lỗi → đọc như cũ */
+/* bọc speakText (core.js): tiếng Việt + đã chọn giọng AI → đọc giọng AI; đang nạp thì chờ tối đa 4 giây; lỗi → đọc như cũ */
 {
   const base=speakText;
   speakText=async function(t, lang, g){
-    if(lang==='vi' && AIVoice.active()){
-      try{ return await AIVoice.speak(t, g); }catch(e){ AIVoice.fail(e); if(g!==speakGen) return; }
+    if(lang==='vi' && AIVoice.wanted()){
+      if(!AIVoice.ready){
+        if(!AIVoice.loading) AIVoice.prepare();   // chưa nạp (vd vừa lỗi): nạp lại ngay, không chặn câu này
+        if(AIVoice.loading && AIVoice.stored){ await AIVoice.waitReady(4000); if(g!==speakGen) return; }
+      }
+      if(AIVoice.ready){
+        try{ return await AIVoice.speak(t, g); }catch(e){ if(!(e && e.soft)) AIVoice.fail(e); if(g!==speakGen) return; }
+      }
     }
     return base(t, lang, g);
   };
@@ -93,5 +110,7 @@ const AIVoice = {
 window.addEventListener('DOMContentLoaded', ()=>{
   for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; return f.apply(this, a); }; }
 });
-// mở app: đã chọn giọng AI thì chuẩn bị ngầm sau khi màn hình chính hiện xong
-window.addEventListener('load', ()=>setTimeout(()=>AIVoice.prepare(), 4000));
+// mở app: đã chọn giọng AI thì nạp ngay (file đã có trong máy), không đợi bé về màn hình chính
+window.addEventListener('load', ()=>setTimeout(()=>AIVoice.prepare(), 1200));
+// quay lại app (iPhone hay tắt luồng ngầm khi app bị ẩn): kiểm tra luồng giọng, chưa có thì nạp lại
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return; AIVoice.tries=0; AIVoice.ready ? AIVoice.ping() : AIVoice.prepare(); });
