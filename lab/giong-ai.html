@@ -89,19 +89,30 @@ $('dl').onclick = async () => {
 };
 $('rm').onclick = async () => { try { await tts.remove($('voice').value); log('Đã xoá ' + $('voice').value); } catch (e) { log('❌ Xoá lỗi: ' + e.message); } refresh(); };
 
-let actx = null;
-let src = null;
+/* Phát bằng thẻ <audio> (vẫn kêu khi iPhone gạt nút im lặng, Web Audio thì bị tắt tiếng) + phiên âm thanh kiểu phát nhạc.
+   Thẻ được "mồi" bằng một đoạn im lặng ngay lúc chạm, để iOS cho phát khi giọng tạo xong sau đó. */
+const player = new Audio(); player.playsInline = true; window.labPlayer = player;
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlock(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!player.src || player.src === SILENT) { player.src = SILENT; player.play().catch(() => {}); } }
+function wavBlob(pcm, rate){ const n = pcm.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  return new Blob([b], {type: 'audio/wav'}); }
+let lastUrl = null;
+
 async function speak(){
   const text = $('text').value.trim(); if (!text) return;
   const v = $('voice').value; $('say').disabled = true; $('speed').textContent = 'Đang tạo giọng…';
-  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }   // mở khoá âm thanh trên iPhone ngay lúc chạm
-  if (actx && actx.state === 'suspended') actx.resume();
+  unlock();   // ngay lúc chạm
+
   const t0 = performance.now(); jankReset();
   try {
     const {pcm, rate} = await tts.predict({ text, voiceId: v }, p => { $('speed').textContent = `Đang tải giọng: ${p.total ? Math.round(p.loaded * 100 / p.total) : 0}%`; });
     const ms = Math.round(performance.now() - t0), dur = pcm.length / rate;
-    if (actx) { const b = actx.createBuffer(1, pcm.length, rate); b.copyToChannel(pcm, 0); if (src) try { src.stop(); } catch (e) {}
-      src = actx.createBufferSource(); src.buffer = b; src.connect(actx.destination); src.start(); }
+    if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(wavBlob(pcm, rate)); player.src = lastUrl;
+    try { await player.play(); } catch (e) { log('❌ iPhone không cho phát: ' + e.name + ' ' + e.message); }
     $('speed').textContent = `Tạo xong sau ${ms} ms cho ${dur.toFixed(1)} s tiếng nói · ${jankText()}.`;
     log(`▶ ${v} · ${ms} ms cho ${dur.toFixed(1)} s · ${jankText()} · "${text.slice(0, 40)}"`);
   } catch (e) { $('speed').textContent = '❌ ' + (e && e.message || e); log('❌ Đọc lỗi: ' + (e && e.message || e)); }
@@ -111,9 +122,9 @@ $('say').onclick = speak;
 $('dev').onclick = () => { const u = new SpeechSynthesisUtterance($('text').value); u.lang = 'vi-VN';
   const vs = speechSynthesis.getVoices().filter(x => /^vi/i.test(x.lang)); if (vs.length) u.voice = vs.find(x => /enhanced|premium/i.test(x.voiceURI)) || vs[0];
   speechSynthesis.cancel(); speechSynthesis.speak(u); log('▶ Giọng máy: ' + (u.voice ? u.voice.name : 'mặc định')); };
-$('hm').onclick = async () => {
+$('hm').onclick = async () => { unlock();
   try { const m = await (await fetch('../voice/hoaimy/index.json')).json(); const map = m.map || m; const f = map[$('text').value.trim()] || map['Giỏi quá! Con làm đúng rồi.'] || Object.values(map)[0];
-    const a = new Audio('../voice/hoaimy/' + f); await a.play(); log('▶ HoaiMy: ' + f + (map[$('text').value.trim()] ? '' : ' (câu này chưa thu sẵn, phát câu mẫu)')); }
+    player.src = '../voice/hoaimy/' + f; await player.play(); log('▶ HoaiMy: ' + f + (map[$('text').value.trim()] ? '' : ' (câu này chưa thu sẵn, phát câu mẫu)')); }
   catch (e) { log('❌ HoaiMy: ' + e.message); } };
 $('copy').onclick = async () => { const t = $('log').textContent; try { await navigator.clipboard.writeText(t); $('copy').textContent = '✅ Đã chép'; } catch (e) { prompt('Chép đoạn này:', t); } };
 refresh();
