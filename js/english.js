@@ -926,7 +926,7 @@ const ENG9_EXP = dlg4('Our experiences: present perfect|Our experiences: present
   ['He has lived here ___ 2015.', 'since', ['for', 'in', 'from'], '🏠'],
   ['They have known each other ___ ten years.', 'for', ['since', 'in', 'ago'], '🤝'],
   ['This is the first time I ___ on a plane.', 'have flown', ['fly', 'flew', 'am flying'], '✈️'],
-  ['Have you ever tried scuba diving?', 'No, I haven\'t.', ['No, I didn\'t.', 'No, I don\'t.', 'No, I am not.'], '🤿'],
+  ['Have you ever tried scuba diving?', 'No, I haven\'t.', ['No, I didn\'t.', 'No, I don\'t.', 'No, I am not.'], '🏊'],
   ['The trip was an ___ experience. I will never forget it.', 'unforgettable', ['unforgettably', 'forget', 'forgetful'], '🏕️'],
   ['I ___ to Hue twice.', 'have been', ['have gone to', 'was being', 'am'], '🚆'],
   ['How long have you learnt English?', 'For five years.', ['Since five years.', 'Five years ago.', 'In five years.'], '🗣️']]);
@@ -985,7 +985,7 @@ const ENG9_EARTH = dlg4('Planet Earth: non-defining relative clauses|Planet Eart
   ['The Amazon, ___ is in South America, is the largest rainforest.', 'which', ['who', 'that', 'whose'], '🌳'],
   ['Which sentence is correct?', 'The Sun, which is a star, gives us light.', ['The Sun, that is a star, gives us light.', 'The Sun who is a star gives us light.', 'The Sun, whose is a star, gives us light.'], '☀️'],
   ['About 71% of the Earth\'s surface is covered with ___.', 'water', ['forest', 'sand', 'ice only'], '🌊'],
-  ['Many ___ are losing their habitats because of deforestation.', 'species', ['spices', 'spaces', 'speeches'], '🦧'],
+  ['Many ___ are losing their habitats because of deforestation.', 'species', ['spices', 'spaces', 'speeches'], '🐒'],
   ['The ___ is the natural home of a plant or an animal.', 'habitat', ['habit', 'harbour', 'hobby'], '🐾'],
   ['Flora and ___ means plants and animals.', 'fauna', ['fountain', 'farmer', 'fiber'], '🦋'],
   ['What can we do to protect the Earth?', 'Plant more trees and reduce waste.', ['Cut down more forests.', 'Use more plastic bags.', 'Waste water.'], '🌱'],
@@ -999,7 +999,7 @@ const ENG9_DEVICE = dlg4('Electronic devices: suggest / advise / recommend|Elect
   ['A ___ is a small computer that you can carry easily.', 'laptop', ['lamp', 'label', 'ladder'], '💻'],
   ['An e-reader is a device for ___ digital books.', 'reading', ['read', 'reads', 'to reading'], '📖'],
   ['This smartwatch can ___ your heart rate.', 'track', ['truck', 'trick', 'trade'], '⌚'],
-  ['A 3D ___ can make solid objects from a digital file.', 'printer', ['painter', 'pointer', 'planter'], '🧊'],
+  ['A 3D ___ can make solid objects from a digital file.', 'printer', ['painter', 'pointer', 'planter'], '🖨️'],
   ['What do you use your smartphone for?', 'For learning and keeping in touch with friends.', ['Yes, I do.', 'It is black.', 'In my pocket.'], '🤳'],
   ['The battery is low. You should ___ your phone.', 'charge', ['change', 'chase', 'cheer'], '🔋']]);
 const ENG9_CAREER = dlg4('Career choices: although, so … that, because|Career choices: although, so … that, because', [
