@@ -88,3 +88,14 @@
 .stories.bedtime .gbtn.on small{color:#6d5200}
 .stories.bedtime .bedrnd{background:#7e57c2;color:#fff;padding:10px 22px;border-radius:999px;font-weight:900}
 .fbrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+
+/* trang bố mẹ: từng chủ đề của lộ trình + câu gợi ý trò chuyện (bản 72–73) */
+.pathdet{flex:1 1 100%;font-size:14px}
+.pathdet summary{cursor:pointer;padding:8px 0;min-height:44px;display:flex;align-items:center;font-weight:700;opacity:.8}
+.pathtopic{display:grid;grid-template-columns:1fr 52px 76px 104px;gap:8px;align-items:center;padding:6px 8px;border-radius:10px}
+.pathtopic:nth-child(even){background:rgba(128,128,128,.08)}
+.pt-p{font-weight:900;text-align:right}.pt-c{opacity:.7;font-size:13px}
+.pt-l{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;text-align:center;background:rgba(128,128,128,.18)}
+.lv-solid .pt-l{background:#c8e6c9;color:#1b5e20}.lv-hard .pt-l{background:#ffe0b2;color:#8a4b00}.lv-learning .pt-l{background:#bbdefb;color:#0d3c6e}
+.talkq{font-size:clamp(17px,2.4vw,21px);font-weight:700;line-height:1.45;padding:12px 16px;border-radius:16px;background:rgba(255,213,79,.22);margin:6px 0 0}
+@media (max-width:520px){ .pathtopic{grid-template-columns:1fr 46px 96px} .pt-c{display:none} }

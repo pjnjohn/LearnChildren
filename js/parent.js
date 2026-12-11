@@ -83,14 +83,24 @@ function renderParent(){
   /* báo cáo tuần */
   weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
 
+  /* gợi ý trò chuyện: một câu bố mẹ hỏi con hôm nay, dựa vào thứ bé vừa học */
+  { const tp=talkPrompt(), st=sec('💬 '+tr('Hôm nay hỏi con điều gì?','What to ask today'));
+    st.appendChild(el('p','phint',tr('Trẻ nhớ lâu hơn khi được kể lại điều vừa học cho người lớn nghe. Mỗi ngày một câu, hỏi lúc ăn cơm hay trước giờ ngủ.','Children remember more when they retell what they learned. One question a day, at dinner or bedtime.')));
+    const q=el('p','talkq'); q.textContent='“'+tp.text+'”'; q.dataset.src=tp.src; st.appendChild(q); }
+
   /* lộ trình Học tiếp: mỗi môn theo lớp đã vững bao nhiêu chủ đề */
   { const rows=Object.keys(PATH_BANKS).filter(g=>GAMES[g] && availGames().includes(g)).map(g=>{ const ts=Path.topics(g), gr=Path.grade(g); if(!ts.length) return null;
       const n=ts.filter(t=>t.solid).length, nx=ts.find(t=>!t.solid), G=GAMES[g];
       const r=el('div','pathrow',`<b>${G.ic} ${tr(G.vi,G.en)} · ${gr==='mn'?tr('Mầm non','Preschool'):tr('lớp ','grade ')+gr}</b><span class="pathbar"><i style="width:${Math.round(n/ts.length*100)}%"></i></span><span class="pathn">${tr('vững','solid')} ${n}/${ts.length}</span><span class="pathnx">${nx ? tr('Tiếp theo: ','Next: ')+Path.esc(nx.topic) : tr('Đã vững hết!','All solid!')}</span>`);
+      /* từng chủ đề: tỉ lệ đúng ngay lần đầu (30 ngày) */
+      const det=el('details','pathdet'); det.appendChild(el('summary',null,tr('Xem từng chủ đề','Show each topic')));
+      ts.forEach(t=>{ const nq=t.ok+t.bad, pc=nq ? Math.round(t.rate*100)+'%' : '–', lab={new:tr('chưa làm','not started'), learning:tr('đang học','learning'), hard:tr('cần luyện lại','needs practice'), solid:tr('đã vững','solid')}[t.level];
+        const li=el('div','pathtopic lv-'+t.level, `<span class="pt-n">${Path.esc(t.topic)}</span><span class="pt-p">${pc}</span><span class="pt-c">${nq ? tr(`${t.ok}/${nq} câu`, `${t.ok}/${nq}`) : ''}</span><span class="pt-l">${lab}</span>`); det.appendChild(li); });
+      r.appendChild(det);
       return r; }).filter(Boolean);
     if(rows.length){ const sp=sec('🧭 '+tr('Lộ trình học (nút Học tiếp)','Learning path (Keep learning button)'));
-      sp.appendChild(el('p','phint',tr('Nút ▶️ Học tiếp ở màn hình chính tự chọn bài: ôn câu tới hạn, luyện chủ đề bé hay sai, rồi đi lần lượt các chủ đề. Một chủ đề là "vững" khi bé làm từ 6 câu và đúng từ 80% trong 30 ngày.',
-        'The ▶️ Keep learning button picks the next lesson: due reviews, weak topics, then each topic in order. A topic is "solid" after 6+ answers with 80%+ correct in 30 days.')));
+      sp.appendChild(el('p','phint',tr('Nút ▶️ Học tiếp ở màn hình chính tự chọn bài: ôn câu tới hạn, luyện chủ đề bé hay sai, rồi đi lần lượt các chủ đề. Bài tự điều chỉnh theo tỉ lệ bé đúng ngay lần đầu trong 30 ngày: 4 câu đầu đúng cả hoặc đúng từ 90% (từ 6 câu) là "vững" và được đi tiếp; đúng 75–90% là vừa sức, luyện đủ 12 câu; dưới 75% thì hôm sau luyện lại.',
+        'The ▶️ Keep learning button picks the next lesson: due reviews, weak topics, then each topic in order. It adapts to first-try accuracy over 30 days: 4 right in a row or 90%+ (6+ answers) is "solid"; 75–90% is the sweet spot (12 answers); below 75% comes back the next day.')));
       rows.forEach(r=>sp.appendChild(r)); } }
 
   /* thời gian */
@@ -503,4 +513,27 @@ function homeArrange(host){
     box.appendChild(rs);
   };
   draw();
+}
+
+/* Câu gợi ý trò chuyện hôm nay (trang bố mẹ). Ưu tiên: chủ đề bé vừa học hôm nay qua nút Học tiếp → từ bé mới biết → câu chung xoay theo ngày.
+   Cùng một ngày luôn ra cùng một câu. */
+const TALK_GENERIC = [
+  ['Hôm nay con thích trò nào nhất? Vì sao?', 'Which game did you like best today? Why?'],
+  ['Con dạy bố mẹ một điều con mới học được nhé!', 'Teach me one thing you learned today!'],
+  ['Hôm nay có câu nào khó không? Con đã làm thế nào?', 'Was anything tricky today? What did you do?'],
+  ['Con kể cho bố mẹ nghe một câu chuyện con đã đọc nhé!', 'Tell me a story you read!'],
+  ['Nếu được vẽ thêm một bức tranh, con sẽ vẽ gì?', 'If you could draw one more picture, what would it be?'],
+  ['Con đếm giúp bố mẹ trong nhà mình có mấy cái ghế nhé!', 'Can you count the chairs in our home?'],
+  ['Từ tiếng Anh nào con thấy vui tai nhất?', 'Which English word sounds the funniest to you?']];
+function talkPrompt(){
+  const day=todayKey(), n=[...day].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0, 7);
+  try{
+    const st=Path.state(), done=Object.keys(st.done||{}).filter(k=>st.done[k]===st.day).map(k=>{ const i=k.indexOf('|'), game=k.slice(0,i).split(':')[0]; return {game, topic:k.slice(i+1)}; }).filter(x=>GAMES[x.game] && x.topic);
+    if(done.length){ const d=done[n%done.length], G=GAMES[d.game];
+      return {src:'topic', text:tr(`Hôm nay con học ${G.vi}: ${d.topic}. Con kể cho bố mẹ nghe con đã làm gì nào?`, `Today you did ${G.en}: ${d.topic}. Can you tell me what you did?`)}; }
+    const known=Object.values(stats.known||{}).filter(v=>v && v.label && v.ok>=1);
+    if(known.length){ const v=known[n%known.length];
+      return {src:'word', text:tr(`Con biết "${v.label}" rồi đấy. Con kể cho bố mẹ nghe về ${v.label} nhé!`, `You know "${v.label}" now. Tell me about it!`)}; }
+  }catch(e){}
+  const g=TALK_GENERIC[n%TALK_GENERIC.length]; return {src:'generic', text:tr(g[0], g[1])};
 }

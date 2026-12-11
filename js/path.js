@@ -4,6 +4,11 @@
    Thứ tự ưu tiên: (1) học liền 2 bài → 1 trò nghỉ; (2) môn có câu tới hạn ôn;
    (3) chủ đề bé hay sai 14 ngày qua; (4) môn lâu chưa học nhất, mở chủ đề đầu tiên chưa vững.
    Không ngẫu nhiên: dòng xem trước dưới nút luôn khớp với bài sẽ mở.
+   TỰ ĐIỀU CHỈNH (bản 72) theo tỉ lệ ĐÚNG NGAY LẦN ĐẦU của từng chủ đề trong 30 ngày (sổ ôn chỉ ghi lần trả lời đầu của mỗi câu):
+     · 4 câu đầu đúng cả → vững luôn, sang chủ đề kế (bé giỏi không phải làm lại bài dễ);
+     · từ 6 câu, đúng ≥ 90% → vững;   · đúng 75–90% → vừa sức, luyện đủ 12 câu thì vững;
+     · từ 6 câu mà đúng < 75% → "cần luyện lại": hôm sau gặp lại chủ đề này trước khi đi tiếp.
+   Các ngưỡng 75% / 90% là suy ra từ báo cáo nghiên cứu, chưa đo trên bé thật → để thành tham số (BAND_LOW, BAND_HIGH…) cho dễ chỉnh.
    Trạng thái lưu riêng từng bé ở store 'path': {day, run (số bài học liền), last (trò vừa mở), done {chủ đề đã luyện hôm nay}}
    ========================================================= */
 const PATH_BANKS = {math:'MATH', viet:'VIET', english:'ENG', science:'SCI'};   // môn theo lớp → tên ngân hàng câu hỏi
@@ -13,7 +18,14 @@ const Path = {
   cancel(){ this._tok++; this.busy=false; },
   active:false,     // trò đang mở là do nút Học tiếp mở → rương cuối lượt có "Bài tiếp theo"
   busy:false,       // đang đọc lời dẫn, chưa mở trò (chặn bấm đúp)
-  SOLID_N:6, SOLID_RATE:0.8, RUN:2,
+  SOLID_N:6, RUN:2, FAST_N:4, BAND_LOW:0.75, BAND_HIGH:0.9, BAND_N:12,
+  /* mức của một chủ đề theo [đúng, sai] lần đầu: 'new' chưa làm · 'learning' đang học · 'hard' cần luyện lại · 'solid' đã vững */
+  level(ok, bad){
+    ok=+ok||0; bad=+bad||0; const n=ok+bad; if(!n) return 'new';
+    const rate=ok/n;
+    if((n>=this.FAST_N && bad===0) || (n>=this.SOLID_N && rate>=this.BAND_HIGH) || (n>=this.BAND_N && rate>=this.BAND_LOW)) return 'solid';
+    return n>=this.SOLID_N && rate<this.BAND_LOW ? 'hard' : 'learning';
+  },
   _cache:{},
   _bank(game){
     switch(game){
@@ -48,7 +60,7 @@ const Path = {
       this._cache[ck]=names;
     }
     const stats=Review.topicStats(game+':'+grade);
-    return names.map(topic=>{ const [ok,bad]=stats[topic] || [0,0]; return {topic, ok, bad, solid: ok+bad>=this.SOLID_N && ok/(ok+bad)>=this.SOLID_RATE}; });
+    return names.map(topic=>{ const [ok,bad]=stats[topic] || [0,0], level=this.level(ok,bad); return {topic, ok, bad, level, rate: ok+bad ? ok/(ok+bad) : null, solid: level==='solid'}; });
   },
   state(){
     const s=store.get('path', null), today=todayKey();
@@ -82,7 +94,9 @@ const Path = {
     const g=learn[0], n=nm(g), gr=this.grade(g), open=this.topics(g).filter(t=>!t.solid);
     // chủ đề chưa vững đầu tiên; hôm nay luyện rồi thì sang chủ đề chưa vững kế tiếp (bé đang yếu không gặp mãi một chủ đề)
     const next=open.find(t=>st.done[g+':'+gr+'|'+t.topic]!==st.day) || open[0], topic=next ? next.topic : null;
-    return {game:g, topic, kind:'path', why: topic ? [`Mình học ${n[0]}: ${topic} nhé!`, `Let's learn ${n[1]}: ${topic}!`] : [`Mình học ${n[0]} nhé!`, `Let's learn ${n[1]}!`]};
+    const again=!!next && next.level==='hard';   // chủ đề bé đang đúng dưới ngưỡng: nói rõ là luyện lại
+    return {game:g, topic, kind:'path', again, why: !topic ? [`Mình học ${n[0]} nhé!`, `Let's learn ${n[1]}!`]
+      : again ? [`Mình luyện lại ${n[0]}: ${topic} cho vững nhé!`, `Let's practise ${n[1]}: ${topic} again!`] : [`Mình học ${n[0]}: ${topic} nhé!`, `Let's learn ${n[1]}: ${topic}!`]};
   },
   /* mở bài tiếp theo. speak=true: gấu đọc lời dẫn xong (tối đa ~2,5 giây) rồi mới mở */
   go(speak){

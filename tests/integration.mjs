@@ -2537,7 +2537,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 7, 'Cửa Đóng vai phải có 7 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 8, 'Cửa Đóng vai phải có 8 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2888,7 +2888,7 @@ test('learn-next-plan: chọn bài theo thứ tự ưu tiên, không lặp trò,
   eq(r.k3, 'review', 'Câu tới hạn ôn được ưu tiên'); eq(r.g3, 'science', 'Mở đúng môn cần ôn');
   assert(r.two, '2 bài liền là 2 trò học khác nhau'); eq(r.k4, 'break', 'Sau 2 bài học là giờ nghỉ'); assert(r.break4, 'Giờ nghỉ là trò ngoài cửa học');
   eq(r.run, 0, 'Sau giờ nghỉ đếm lại'); assert(r.k4b !== 'break', 'Sau giờ nghỉ quay lại học');
-  assert(r.solid && r.next, 'Chủ đề vững (6 câu, đúng ≥80%) thì sang chủ đề kế'); eq(r.stat, '6,0', 'topicStat đếm đúng/sai');
+  assert(r.solid && r.next, 'Chủ đề vững (6 câu đúng cả) thì sang chủ đề kế'); eq(r.stat, '6,0', 'topicStat đếm đúng/sai');
   assert(r.k6, 'Dữ liệu hỏng vẫn chọn được bài'); assert(r.en, 'Tiếng Anh vẫn chọn được bài');
   eq(r.k8, false, 'Hết trò học thì không chọn trò học'); eq(r.none, null, 'Không còn trò nào thì không có bài');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -3336,6 +3336,147 @@ test('logic: Trượt về đích – màn do luồng riêng sinh ra luôn giả
   await shot('logic-phone');
   await ev(`document.querySelector('#stage .lg-reset').click()`); await sleep(300);
   eq(await ev(`$('#stage').__logic.moves()+':'+($('#stage').__logic.pos()===$('#stage').__logic.level().start)`), '0:true', 'Nút làm lại đưa bạn về chỗ xuất phát');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('mini-princess: Trang điểm công chúa ở cửa Đóng vai – đổi tóc, váy, son, trang sức thì hình đổi theo đúng màu; không sao, không rương; tự lưu, mở lại còn nguyên; vừa mọi màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  assert(await ev(`doorGames('mini').includes('princess') && !questPicks().includes('princess')`), 'Trò nằm ở cửa Đóng vai, không vào nhiệm vụ hôm nay');
+  const stars0 = await ev(`stars`);
+  await ev(`openGame('princess')`); await sleep(900);
+  // điểm ảnh trên hình 800×800: váy (giữa thân dưới), tóc (đỉnh đầu), nền (góc), môi
+  const PX = `window.__px=(x,y)=>{ const cv=document.querySelector('#stage .pr-cv'), d=cv.getContext('2d').getImageData(x,y,1,1).data; return '#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''); }`;
+  await ev(PX);
+  const a = await ev(`(()=>{ const P=$('#stage').__princess.state(); const cv=document.querySelector('#stage .pr-cv').getBoundingClientRect(), pal=document.querySelector('#stage .pr-pal').getBoundingClientRect();
+    return {dress:__px(330,700), want:P.dress, bg:__px(6,6), wbg:P.bg, tabs:document.querySelectorAll('#stage .pr-tab').length, opts:document.querySelectorAll('#stage .pr-row button').length,
+      sq:Math.abs(cv.width-cv.height)<2, big:cv.width>=300, inView:cv.left>=0&&cv.right<=innerWidth+1&&pal.bottom<=innerHeight+1&&cv.bottom<=pal.top+1, w:cv.width}; })()`);
+  eq(a.dress, a.want, 'Váy tô đúng màu đang chọn'); eq(a.bg, a.wbg, 'Nền đúng màu đang chọn'); eq(a.tabs, 6, 'Có 6 nhóm lựa chọn'); assert(a.opts >= 8, 'Nhóm đầu có đủ lựa chọn: ' + a.opts);
+  assert(a.sq && a.big && a.inView, 'iPad: hình vuông, đủ lớn, không đè lên bảng chọn: ' + JSON.stringify(a));
+  await shot('princess-ipad');
+  // dữ liệu: mọi lựa chọn có nhãn hai thứ tiếng, màu hợp lệ, kiểu tóc/phông có thật trong bộ vẽ
+  const data = await ev(`(()=>{ const bad=[]; for(const t of PR_TABS){ if(!t.vi||!t.en) bad.push(t.id); for(const g of t.groups){ if(!(g.k in PR_DEF)) bad.push('key '+g.k);
+      if(g.cols){ if(!g.cols.every(c=>/^#[0-9a-f]{6}$/.test(c)) || new Set(g.cols).size!==g.cols.length || !g.cols.includes(PR_DEF[g.k])) bad.push('cols '+g.k); }
+      else { if(!g.opts.every(o=>o[1]&&o[2]&&o[3]) || !g.opts.some(o=>o[0]===PR_DEF[g.k])) bad.push('opts '+g.k); } } }
+    for(const o of PR_TABS[0].groups[0].opts) if(!PrPortrait.hairs.includes(o[0])) bad.push('hair '+o[0]);
+    for(const o of PR_TABS[5].groups[0].opts) if(o[0]!=='none' && !PrPortrait.decors.includes(o[0])) bad.push('decor '+o[0]); return bad; })()`);
+  eq(data.join(' | '), '', 'Dữ liệu lựa chọn hợp lệ');
+  // bấm thật: sang nhóm Váy, chọn màu thứ 3 → váy đổi màu; sang Trang điểm chọn son thứ 3 → môi đổi màu; đổi kiểu tóc + màu tóc
+  const b = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const tab=id=>document.querySelector('#stage .pr-tab[data-id="'+id+'"]').click(), sw=(k,i)=>document.querySelectorAll('#stage .pr-group[data-k="'+k+'"] button')[i];
+    tab('dress'); await w(150); const d3=sw('dress',2); d3.click(); await w(200); const dress=[__px(330,700), d3.dataset.v, sw('dress',2).classList.contains('on')];
+    tab('makeup'); await w(150); const l3=sw('lip',2); l3.click(); await w(200); const lip=[__px(400,411), l3.dataset.v];
+    tab('hair'); await w(150); sw('hair',3).click(); await w(150); const h2=sw('hairC',2); h2.click(); await w(200); const hair=[__px(568,254), h2.dataset.v, $('#stage').__princess.state().hair];
+    tab('bg'); await w(150); const g2=sw('bg',1); g2.click(); await w(200); const bg=[__px(6,6), g2.dataset.v];
+    return {dress, lip, hair, bg}; })()`);
+  eq(b.dress[0], b.dress[1], 'Chọn màu váy → váy đổi màu'); assert(b.dress[2], 'Màu đang chọn được đánh dấu'); eq(b.lip[0], b.lip[1], 'Chọn son → môi đổi màu');
+  eq(b.hair[0], b.hair[1], 'Chọn màu tóc → tóc đổi màu'); eq(b.hair[2], 'wavy', 'Đổi được kiểu tóc'); eq(b.bg[0], b.bg[1], 'Chọn phông → nền đổi màu');
+  // bỏ vương miện / vòng cổ / hoa tai, đổi ngẫu nhiên, bấm Xong: không lỗi, không sao, không rương
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const P=$('#stage').__princess; for(const [k,v] of [['tiara',false],['flowers',true],['neck','none'],['ear',false],['blush',''],['decor','none'],['hair','braid'],['hair','updo'],['bodice','bow']]){ P.set(k,v); await w(60); }
+    document.querySelector('#stage .pr-rand').click(); await w(200); document.querySelector('#stage .pr-done').click(); await w(1200); })()`);
+  assert(!(await ev(`!!document.querySelector('#stage .chestwrap')`)), 'Không có rương'); eq(await ev(`stars`), stars0, 'Không cộng sao');
+  // tự lưu: đặt một bộ rõ ràng, về nhà, mở lại còn nguyên; dữ liệu hỏng thì về mặc định
+  await ev(`(async()=>{ const P=$('#stage').__princess; P.set('dress','#ef5350'); P.set('hair','braid'); P.set('neck','heart'); await new Promise(r=>setTimeout(r,100)); goHome(); })()`); await sleep(500);
+  await ev(`openGame('princess')`); await sleep(700);
+  const c = await ev(`(()=>{ const P=$('#stage').__princess.state(); return {dress:P.dress, hair:P.hair, neck:P.neck, px:(${PX.replace('window.__px=', '')})(330,700)}; })()`);
+  eq(c.dress + c.hair + c.neck, '#ef5350braidheart', 'Mở lại còn nguyên lựa chọn'); eq(c.px, '#ef5350', 'Hình vẽ lại đúng màu đã lưu');
+  eq(await ev(`JSON.stringify(prClean({dress:'javascript:1', hair:'zzz', tiara:'x'}))===JSON.stringify(PR_DEF)`), true, 'Dữ liệu lưu bị hỏng thì dùng mặc định');
+  // điện thoại dọc và ngang: hình + bảng chọn nằm gọn, nút đủ lớn
+  for (const vp of ['phone', 'phoneLand']) {
+    await viewport(vp); await boot({ clear: false }); await ev(`openGame('princess')`); await sleep(900);
+    const f = await ev(`(()=>{ const cv=document.querySelector('#stage .pr-cv').getBoundingClientRect(), pal=document.querySelector('#stage .pr-pal').getBoundingClientRect(), bs=[...document.querySelectorAll('#stage .pr-tab, #stage .pr-row button, #stage .pr-done, #stage .pr-rand')].map(b=>b.getBoundingClientRect());
+      return {cv:Math.round(cv.width), sq:Math.abs(cv.width-cv.height)<2, in:cv.left>=0&&cv.top>=0&&cv.right<=innerWidth+1&&cv.bottom<=innerHeight+1&&pal.right<=innerWidth+1&&pal.bottom<=innerHeight+1, min:Math.round(Math.min(...bs.map(r=>Math.min(r.width,r.height)))), over:document.documentElement.scrollWidth<=innerWidth+1}; })()`);
+    assert(f.sq && f.cv >= 150 && f.in && f.over, vp + ': hình và bảng chọn nằm gọn trong màn hình: ' + JSON.stringify(f)); assert(f.min >= 44, vp + ': nút nhỏ nhất ' + f.min + 'px');
+    await shot('princess-' + vp);
+  }
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('rhyme: Tàu vần lớp 1–2 – chạm thẻ có tiếng đúng vần để xếp lên toa; nhầm thì đọc vần của tiếng đó, không trừ; nhầm 2 lần có bàn tay chỉ; 4 chuyến thì ra rương', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  assert(!(await ev(`availGames().includes('rhyme')`)), 'Mầm non chưa thấy Tàu vần');
+  await ev(`settings.level='3'`); assert(!(await ev(`availGames().includes('rhyme')`)), 'Lớp 3 không còn Tàu vần');
+  await ev(`settings.level='1'`); assert(await ev(`availGames().includes('rhyme') && doorGames('words').includes('rhyme')`), 'Lớp 1 thấy Tàu vần ở cửa Chữ và số');
+  // dữ liệu: 300 chuyến ngẫu nhiên đều hợp lệ – đủ 6 thẻ, 1–3 thẻ đúng, thẻ đúng thuộc vần, thẻ nhiễu thuộc vần khác, không trùng tiếng
+  const data = await ev(`(()=>{ const bad=[]; const vans=new Set(); for(let k=0;k<300;k++){ const T=rhymeTrip([]); vans.add(T.van); const E=VAN1.find(x=>x[0]===T.van), mine=E[1].map(w=>w[2]);
+      if(T.cards.length!==6) bad.push(T.van+': '+T.cards.length+' thẻ'); const ok=T.cards.filter(c=>c.ok); if(ok.length!==T.need || T.need<1 || T.need>3) bad.push(T.van+': need');
+      if(!ok.every(c=>mine.includes(c.syl) && c.van===T.van)) bad.push(T.van+': thẻ đúng sai vần'); if(T.cards.some(c=>!c.ok && (c.van===T.van || mine.includes(c.syl)))) bad.push(T.van+': nhiễu trùng vần');
+      if(new Set(T.cards.map(c=>c.syl)).size!==6) bad.push(T.van+': trùng tiếng'); if(T.cards.some(c=>!c.e || !c.syl)) bad.push(T.van+': thiếu hình'); }
+    const not=rhymeTrip(VAN1.slice(1).map(x=>x[0])).van; return {bad:[...new Set(bad)], vans:vans.size, total:VAN1.length, not, first:VAN1[0][0]}; })()`);
+  eq(data.bad.slice(0, 6).join(' | '), '', 'Mọi chuyến tàu hợp lệ'); assert(data.vans >= data.total * 0.9, `Dùng gần hết bảng vần: ${data.vans}/${data.total}`); eq(data.not, data.first, 'Tránh được các vần vừa chơi');
+  await ev(`openGame('rhyme')`); await waitFor(`$('#stage').__rhyme && !$('#stage').__rhyme.busy()`, 5000);
+  const a = await ev(`(()=>{ const R=$('#stage').__rhyme, g=document.querySelector('#stage .rh-grid').getBoundingClientRect(), cs=[...document.querySelectorAll('#stage .rh-card')].map(c=>c.getBoundingClientRect());
+    return {van:R.van(), eng:document.querySelector('#stage .rh-eng b').textContent, wag:document.querySelectorAll('#stage .rh-wagon').length, need:R.need(), cards:cs.length, dots:document.querySelectorAll('#stage .rh-dots i').length,
+      fit:cs.every(r=>r.width>=80&&r.height>=56&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1), over:document.documentElement.scrollWidth<=innerWidth+1}; })()`);
+  eq(a.eng, a.van, 'Đầu tàu ghi vần'); eq(a.wag, a.need, 'Số toa = số tiếng cần tìm'); eq(a.cards, 6, 'Có 6 thẻ'); eq(a.dots, 4, 'Một lượt 4 chuyến'); assert(a.fit && a.over, 'Thẻ đủ lớn, nằm trong màn hình');
+  await shot('rhyme-ipad');
+  // nhầm 2 lần: thẻ bị khoá, không mất gì, bàn tay chỉ thẻ đúng
+  const w = await ev(`(async()=>{ const wt=ms=>new Promise(r=>setTimeout(r,ms)); const R=$('#stage').__rhyme; const bad=R.cards().map((c,i)=>c.ok?-1:i).filter(i=>i>=0); R.pick(bad[0]); await wt(300); const one={miss:R.miss(), off:R.cards()[bad[0]].off, found:R.found()};
+    R.pick(bad[0]); await wt(100); const again=R.miss(); R.pick(bad[1]); await wt(2400); return {one, again, miss:R.miss(), hand:!!document.querySelector('.hand')}; })()`);
+  eq(w.one.miss, 1, 'Ghi nhận 1 lần nhầm'); assert(w.one.off, 'Thẻ nhầm bị khoá'); eq(w.one.found, 0, 'Nhầm không được tính'); eq(w.again, 1, 'Chạm lại thẻ đã khoá không tính thêm'); eq(w.miss, 2, 'Nhầm lần 2'); assert(w.hand, 'Nhầm 2 lần: bàn tay chỉ một thẻ đúng');
+  const stars0 = await ev(`stars`);
+  for (let t = 0; t < 4; t++) {
+    await waitFor(`$('#stage').__rhyme.trip()===${t} && !$('#stage').__rhyme.busy()`, 8000);
+    const r = await ev(`(async()=>{ const wt=ms=>new Promise(r=>setTimeout(r,ms)); const R=$('#stage').__rhyme, van=R.van(); const ok=R.cards().map((c,i)=>c.ok&&!c.off?i:-1).filter(i=>i>=0); for(const i of ok){ R.pick(i); await wt(250); }
+      return {van, found:R.found(), need:R.need(), full:document.querySelectorAll('#stage .rh-wagon.full').length}; })()`);
+    eq(r.found, r.need, `Chuyến ${t + 1} (vần ${r.van}): tìm đủ tiếng`); eq(r.full, r.need, `Chuyến ${t + 1}: các toa đã có hàng`);
+  }
+  assert(await hasChest(9000), 'Hết 4 chuyến thì ra rương');
+  const end = await ev(`({info:(document.querySelector('#stage .chestinfo')||{}).textContent||'', stars})`);
+  assert(/nhầm 2 lần/.test(end.info), 'Rương ghi số tiếng đúng và số lần nhầm: "' + end.info + '"'); eq(end.stars, stars0 + 1, 'Xong lượt được 1 sao');
+  for (const vp of ['phone', 'phoneLand']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'1'}))` }); await ev(`openGame('rhyme')`); await waitFor(`$('#stage').__rhyme && !$('#stage').__rhyme.busy()`, 5000); await sleep(300);
+    const f = await ev(`(()=>{ const cs=[...document.querySelectorAll('#stage .rh-card, #stage .rh-ask')].map(c=>c.getBoundingClientRect()), tr=document.querySelector('#stage .rh-train').getBoundingClientRect();
+      return {min:Math.round(Math.min(...cs.map(r=>Math.min(r.width,r.height)))), in:cs.every(r=>r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1), train:tr.left>=-1&&tr.right<=innerWidth+1, over:document.documentElement.scrollWidth<=innerWidth+1}; })()`);
+    assert(f.min >= 44 && f.in && f.train && f.over, vp + ': thẻ và đoàn tàu nằm gọn trong màn hình: ' + JSON.stringify(f));
+    await shot('rhyme-' + vp);
+  }
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('learn-adapt: Học tiếp tự điều chỉnh theo tỉ lệ đúng ngay lần đầu – giỏi thì đi nhanh, vừa sức thì luyện đủ, dưới ngưỡng thì luyện lại; ngưỡng là tham số chỉnh được', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  const lv = await ev(`[[0,0],[3,0],[4,0],[5,1],[9,1],[8,2],[10,2],[5,3],[2,4],[3,2],[20,6],[2,1]].map(([a,b])=>Path.level(a,b)).join(',')`);
+  //            chưa làm · 3/3 chưa đủ · 4/4 vững nhanh · 5/6=83% đang học · 9/10=90% vững · 8/10 vừa sức chưa đủ 12 · 10/12=83% vững · 5/8=62% luyện lại · 2/6 luyện lại · 3/5 chưa đủ 6 câu · 20/26=77% vững · 2/3
+  eq(lv, 'new,learning,solid,learning,solid,learning,solid,hard,hard,learning,solid,learning', 'Mức của chủ đề theo [đúng, sai] lần đầu');
+  const r = await ev(`(async()=>{ const o={}, T={q:'Con gì?',a:'Mèo',opts:['Mèo','Chó']}; store.set('review',null); store.set('path',null);
+    const ts=Path.topics('math'), t0=ts[0].topic, t1=ts[1].topic, t2=ts[2].topic;
+    for(let i=0;i<4;i++) Review.hit('math:1','a'+i,t0);                                  // chủ đề 1: 4/4 → vững nhanh
+    for(let i=0;i<4;i++) Review.hit('math:1','b'+i,t1); for(let i=0;i<4;i++) Review.miss('math:1','c'+i,T,t1);   // chủ đề 2: 4/8 = 50% → luyện lại
+    const now=Path.topics('math'); o.l0=now[0].level; o.l1=now[1].level; o.l2=now[2].level; o.rate1=now[1].rate; o.firstOpen=now.find(x=>!x.solid).topic===t1;
+    // chỉ để Toán: không còn câu tới hạn/chủ đề yếu chen vào thì lộ trình chọn chủ đề 2 và nói rõ là luyện lại
+    store.set('review', Object.assign(store.get('review',{}), {items:[]}));
+    const s=store.get('review'); for(const k in s.topics){ if(s.topics[k].topic===t1){ const d=Object.keys(s.topics[k].d)[0]; s.topics[k].d[d]=[5,3]; } } store.set('review', s);   // 5/8 = 62%: dưới ngưỡng nhưng không vào danh sách "hay sai"
+    ORDER.forEach(id=>{ if(id!=='math' && id!=='memory') settings.enabled[id]=false; });
+    const p=Path.plan(); o.kind=p.kind; o.game=p.game; o.topic=p.topic===t1; o.again=p.again; o.why=p.why[0];
+    // chỉnh ngưỡng: hạ BAND_LOW xuống 0.6 thì 62% không còn là "luyện lại"
+    const keep=Path.BAND_LOW; Path.BAND_LOW=0.6; o.tuned=Path.topics('math')[1].level; Path.BAND_LOW=keep;
+    ORDER.forEach(id=>settings.enabled[id]=true); return o; })()`);
+  eq(r.l0 + ',' + r.l1 + ',' + r.l2, 'solid,hard,new', 'Chủ đề 1 vững nhanh (4/4), chủ đề 2 cần luyện lại (50%), chủ đề 3 chưa làm'); eq(r.rate1, 0.5, 'Tỉ lệ đúng lần đầu'); assert(r.firstOpen, 'Chủ đề chưa vững đầu tiên là chủ đề 2');
+  eq(r.kind + ':' + r.game, 'path:math', 'Học tiếp chọn Toán theo lộ trình'); assert(r.topic && r.again === true, 'Chọn lại chủ đề dưới ngưỡng'); assert(/luyện lại/.test(r.why), 'Lời dẫn nói rõ là luyện lại: ' + r.why);
+  eq(r.tuned, 'learning', 'Ngưỡng là tham số: đổi BAND_LOW thì mức đổi theo');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('parent-adapt: trang bố mẹ có câu gợi ý hỏi con hôm nay (theo bài vừa học) và bảng tỉ lệ đúng lần đầu từng chủ đề', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  const g = await ev(`(()=>{ const a=talkPrompt(), b=talkPrompt(); return {src:a.src, same:a.text===b.text, len:a.text.length, n:TALK_GENERIC.length, ok:TALK_GENERIC.every(x=>x[0]&&x[1])}; })()`);
+  eq(g.src, 'generic', 'Chưa có dữ liệu: câu hỏi chung'); assert(g.same && g.len > 15, 'Cùng một ngày luôn ra cùng một câu'); assert(g.n >= 7 && g.ok, 'Có ít nhất 7 câu chung, đủ hai thứ tiếng');
+  const r = await ev(`(async()=>{ const T={q:'Con gì?',a:'Mèo',opts:['Mèo','Chó']}, ts=Path.topics('math'), t0=ts[0].topic, t1=ts[1].topic;
+    for(let i=0;i<4;i++) Review.hit('math:1','a'+i,t0); for(let i=0;i<5;i++) Review.hit('math:1','b'+i,t1); for(let i=0;i<3;i++) Review.miss('math:1','c'+i,T,t1);
+    const st=Path.state(); st.done['math:1|'+t0]=st.day; store.set('path', st);
+    const tp=talkPrompt(); $('#home').hidden=true; $('#parent').hidden=false; renderParent(); await new Promise(r=>setTimeout(r,400));
+    const q=document.querySelector('#parent .talkq'), rows=[...document.querySelectorAll('#parent .pathrow')], m=rows.find(x=>x.textContent.includes(GAMES.math.vi)), tps=m ? [...m.querySelectorAll('.pathtopic')] : [];
+    const cell=i=>tps[i] ? {n:tps[i].querySelector('.pt-n').textContent, p:tps[i].querySelector('.pt-p').textContent, l:tps[i].className} : null;
+    return {src:tp.src, has:tp.text.includes(t0) && tp.text.includes(GAMES.math.vi), q:q ? q.textContent : '', qsrc:q && q.dataset.src, nrows:rows.length, ntp:tps.length, nts:ts.length, c0:cell(0), c1:cell(1), c2:cell(2), t0, t1,
+      hint:[...document.querySelectorAll('#parent .phint')].some(x=>/90%/.test(x.textContent) && /75/.test(x.textContent))}; })()`);
+  eq(r.src, 'topic', 'Có bài vừa học hôm nay: hỏi về bài đó'); assert(r.has, 'Câu hỏi nhắc đúng môn và chủ đề'); assert(r.q.includes(r.t0) && r.qsrc === 'topic', 'Trang bố mẹ hiện câu gợi ý: ' + r.q);
+  assert(r.nrows >= 1 && r.ntp === r.nts, `Bảng chủ đề của Toán đủ ${r.nts} dòng, có ${r.ntp}`);
+  eq(r.c0.n + '|' + r.c0.p, r.t0 + '|100%', 'Chủ đề 1: đúng lần đầu 100%'); assert(/lv-solid/.test(r.c0.l), 'Chủ đề 1 ghi "đã vững"');
+  eq(r.c1.p, '63%', 'Chủ đề 2: 5/8 = 63%'); assert(/lv-hard/.test(r.c1.l), 'Chủ đề 2 ghi "cần luyện lại"'); eq(r.c2.p, '–', 'Chủ đề chưa làm để trống'); assert(r.hint, 'Có lời giải thích các ngưỡng 75% / 90%');
+  // tên chủ đề có ký tự lạ không chèn được mã vào trang; điện thoại không tràn ngang
+  await viewport('phone'); await ev(`renderParent()`); await sleep(300);
+  const ph = await ev(`(()=>{ const d=document.querySelector('#parent .pathdet'); d.open=true; const r=d.getBoundingClientRect(); return {in:r.right<=innerWidth+1, over:document.documentElement.scrollWidth<=innerWidth+1, sum:d.querySelector('summary').getBoundingClientRect().height}; })()`);
+  assert(ph.in && ph.over, 'Điện thoại: bảng chủ đề không tràn ngang'); assert(ph.sum >= 44, 'Nút "Xem từng chủ đề" đủ lớn: ' + ph.sum);
+  await shot('parent-adapt-phone');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

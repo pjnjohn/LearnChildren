@@ -354,3 +354,37 @@
 @keyframes du-twirl{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
 @media (max-width:640px) and (orientation:portrait){ .du-wrap{flex-direction:column} .du-side{flex:none;max-width:100%} .du .du-bubble::before{display:none} }
 @media (prefers-reduced-motion:reduce){ .du-board.du-twirl{animation:none} }
+
+/* ===== 👸 Trang điểm công chúa (js/princess.js) ===== */
+.pr{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;width:100%}
+.pr-head{flex:none;width:100%;box-sizing:border-box}
+.pr-done{margin-left:auto;min-height:48px;padding:8px 18px;border-radius:999px;background:#ffd9e8;color:#7a2a4d;font-weight:900;font-size:clamp(16px,2.3vw,22px);box-shadow:0 4px 0 #e7a9c4}
+.pr-main{flex:1;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column;gap:8px}
+.pr-wrap{flex:1;min-height:0;min-width:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pr-cv{border-radius:22px;box-shadow:0 6px 0 var(--sh);background:#fff;touch-action:manipulation}
+.pr-cv.pr-pop{animation:prpop .25s}
+.pr-cv.pr-twirl{animation:prtwirl .9s}
+@keyframes prpop{50%{transform:scale(1.02)}}
+@keyframes prtwirl{30%{transform:rotate(-4deg) scale(1.04)}65%{transform:rotate(4deg) scale(1.04)}}
+.pr-pal{flex:none;width:100%;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:20px;padding:8px;box-shadow:0 4px 0 var(--sh)}
+.pr-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.pr-tab{flex:1 0 28%;min-width:56px;min-height:56px;padding:4px 10px;border-radius:16px;background:#f7eef3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:var(--text)}
+.pr-tab .ic{font-size:24px;line-height:1.1}.pr-tab .nm{font-size:12px;white-space:nowrap}
+.pr-tab.on{background:#ffd9e8;box-shadow:inset 0 0 0 3px #e58bb0}
+.pr-row{display:flex;flex-wrap:wrap;gap:10px 14px;padding:4px 2px 6px;min-height:68px;align-items:center}
+.pr-group{display:flex;flex-wrap:wrap;gap:8px;padding-right:14px;border-right:2px dashed #ecd9e3;min-width:0}
+.pr-group:last-child{border-right:0}
+.pr-sw,.pr-opt{width:54px;height:54px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #d8c7d0}
+.pr-opt{border-radius:16px;background:#f7eef3;font-size:28px;line-height:1}
+.pr-sw.on,.pr-opt.on{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px #e0508a;transform:scale(1.06)}
+@media (orientation:landscape) and (max-height:560px){
+  .pr-main{flex-direction:row}
+  .pr-pal{width:52%;min-height:0}
+  .pr-row{flex-wrap:wrap;overflow-y:auto;overflow-x:hidden;align-content:flex-start;flex:1;min-height:0}
+  .pr-group{border-right:0;padding-right:0;flex-wrap:wrap}
+  .pr-tab{min-height:46px}.pr-tab .nm{display:none}
+  .pr-sw,.pr-opt{width:46px;height:46px}
+}
+@media (min-width:700px) and (min-height:600px){ .pr-sw,.pr-opt{width:60px;height:60px} .pr-done{min-height:56px} .pr .pr-rand{min-width:56px;min-height:56px} .pr-row{min-height:76px} }
+@media (min-width:700px){ .pr-tab{flex:1 0 auto} }
+@media (max-width:699px) and (orientation:portrait){ .pr-sw,.pr-opt{width:46px;height:46px} .pr-tab{min-height:48px} .pr-tab .ic{font-size:20px} }
