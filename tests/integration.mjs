@@ -3597,6 +3597,33 @@ test('pics-portrait: tranh chân dung công chúa nét mảnh, nhiều chi tiế
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== TRANH LÂU ĐÀI NÉT MẢNH (bản 86) ===================== */
+test('pics-castle: tranh lâu đài nét mảnh – vẽ không lỗi, nhiều vùng khép kín để tô (tháp, mái, cửa sổ, cờ…), nền không loang vào lâu đài, đứng đầu nhóm Lâu đài & phép thuật', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const N=800, out=[]; const P=PICS.filter(p=>p.cat==='fairy' && p.fine);
+    for(const p of P){ const cv=document.createElement('canvas'); cv.width=cv.height=N; const c=cv.getContext('2d'); c.lineWidth=9; c.lineCap='round'; c.lineJoin='round'; c.strokeStyle='#2d2d3a';
+      let err=''; try{ p.draw(c); }catch(e){ err=e.message; }
+      const L=c.getImageData(0,0,N,N).data, lab=new Int32Array(N*N), sizes=[0]; let n=0; const st=new Int32Array(N*N);
+      for(let s0=0;s0<N*N;s0++){ if(lab[s0] || L[s0*4+3]>=100) continue; n++; let sp=0, sz=0; st[sp++]=s0; lab[s0]=n;
+        while(sp){ const q=st[--sp], x=q%N; sz++; let t;
+          if(x>0){ t=q-1; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } } if(x<N-1){ t=q+1; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } }
+          if(q>=N){ t=q-N; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } } if(q<N*N-N){ t=q+N; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } } }
+        sizes.push(sz); }
+      out.push({en:p.en, vi:p.vi, err, regions:sizes.filter(z=>z>=150).length, big:Math.max(...sizes)/(N*N), lw:c.lineWidth, url:cv.toDataURL()}); }
+    return out; })()`);
+  assert(r.length >= 3, 'Có ít nhất 3 tranh lâu đài nét mảnh, có ' + r.length);
+  for (const p of r) {
+    eq(p.err, '', p.en + ': vẽ không lỗi'); assert(p.vi && p.vi.length > 5, p.en + ': có tên tiếng Việt');
+    assert(p.regions >= 40, p.en + ': tranh chi tiết, có ít nhất 40 vùng tô được, có ' + p.regions);
+    assert(p.big < 0.6, p.en + ': nền không loang vào lâu đài (' + (p.big * 100).toFixed(0) + '%)'); eq(p.lw, 9, p.en + ': trả lại cỡ nét cho tranh sau');
+  }
+  assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('pics-castle.js'))`), 'File tranh mới có trong bộ nhớ offline (sw.js)');
+  eq(await ev(`PICS.filter(p=>p.cat==='fairy')[0].fine===true`), true, 'Tranh nét mảnh đứng đầu nhóm Lâu đài & phép thuật');
+  await ev(`(()=>{ const urls=${JSON.stringify(r.map(p => p.url))}; const d=document.createElement('div'); d.id='__castles'; d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-wrap:wrap'; urls.forEach(u=>{ const i=new Image(); i.src=u; i.style.cssText='width:50vh;height:50vh;border:1px solid #ccc;background:#fff'; d.appendChild(i); }); document.body.appendChild(d); })()`);
+  await sleep(400); await shot('castle-pictures'); await ev(`document.getElementById('__castles').remove()`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;
