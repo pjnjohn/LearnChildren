@@ -885,6 +885,80 @@ const write9 = bank('Viết: nghị luận xã hội, phân tích tác phẩm, t
   ['Khi trình bày ý kiến trước lớp về một vấn đề có tính thời sự, em nên làm gì?','Nêu rõ quan điểm, có lí lẽ, bằng chứng và sẵn sàng trao đổi lại',['Đọc thật nhanh cho xong','Chỉ nhìn vào giấy','Không trả lời câu hỏi']],
   ['Kết bài của bài văn phân tích một đoạn thơ nên làm gì?','Khẳng định giá trị của đoạn thơ và nêu cảm nghĩ của người viết',['Mở ra một đề tài khác hẳn','Chép lại đoạn thơ','Kể tiểu sử tác giả thật dài']]]);
 const VIET9_X = [doc9, doc9, doc9, genre9, genre9, quote9, quote9, compound9, compound9, short9, short9, pun9, pun9, word9, word9, write9, write9];
+/* NGỮ VĂN LỚP 10 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại (thần thoại, sử thi, thơ Đường luật, thơ hai-cư, chèo, tuồng, truyện, nghị luận, văn bản thông tin),
+   lỗi dùng từ và trật tự từ, chêm xen – liệt kê, trích dẫn – cước chú – phương tiện phi ngôn ngữ, tác giả Nguyễn Trãi và văn học trung đại, viết – nói và nghe. */
+const DOC10 = [
+  ['Thuở ấy chưa có trời đất, chỉ là một vùng hỗn độn tối tăm. Bỗng xuất hiện một vị thần khổng lồ. Thần đội trời lên cao, đào đất đắp thành cột chống. Khi trời đã cao và khô, thần phá cột đi, ném đất đá khắp nơi thành núi, thành đảo.','Đoạn truyện thuộc thể loại nào và nhằm giải thích điều gì?','Thần thoại, giải thích sự hình thành trời đất, núi non',['Truyện cười, phê phán thói lười','Truyện ngụ ngôn, khuyên chăm học','Truyện trinh thám, tìm thủ phạm']],
+  ['Người tù trưởng trẻ bước ra giữa bãi. Chàng vung khiên, một bước vượt qua con suối, hai bước đã lên đỉnh đồi. Mỗi lần khiên vung lên, gió nổi như bão, cây rừng nghiêng ngả. Cả buôn làng kéo đến xem, đông như đàn ong về tổ.','Hình ảnh người anh hùng trong đoạn văn được xây dựng bằng thủ pháp nào?','Phóng đại, so sánh để tôn vinh sức mạnh phi thường',['Tả thực tỉ mỉ từng chi tiết đời thường','Châm biếm, giễu cợt','Nói giảm nói tránh']],
+  ['Một chiếc lá rụng. Rồi lại một chiếc nữa. Người thợ già dừng tay, nhìn ra khoảng sân vắng. Cả đời ông đã làm ra bao nhiêu chiếc trống cho hội làng, mà giờ chẳng còn đứa trẻ nào đến xin học nghề.','Tâm trạng của người thợ già là gì?','Buồn, tiếc nuối vì nghề truyền thống thiếu người kế tục',['Vui vì sắp được nghỉ ngơi','Tức giận với lũ trẻ','Hồi hộp chờ hội làng']],
+  ['Theo báo cáo, mỗi năm thế giới thải ra hàng trăm triệu tấn rác nhựa, trong đó một phần đáng kể trôi ra đại dương. Hạt vi nhựa đã được tìm thấy trong muối ăn, nước uống và cả trong cơ thể người. Giảm nhựa dùng một lần là việc mỗi người có thể bắt đầu ngay hôm nay.','Mục đích chính của đoạn văn là gì?','Cung cấp thông tin về ô nhiễm nhựa và kêu gọi hành động',['Kể một câu chuyện cổ','Miêu tả vẻ đẹp đại dương','Quảng cáo muối ăn']],
+  ['Có người bảo: tuổi trẻ thì cứ vui chơi, việc lớn để sau. Nhưng chính những năm tháng này mới là lúc trí nhớ tốt nhất, sức khoẻ dồi dào nhất. Bỏ lỡ nó, sau này có muốn học cũng khó bằng. Tuổi trẻ không phải để chờ đợi, mà để bắt đầu.','Người viết dùng cách lập luận nào?','Nêu ý kiến trái chiều rồi bác bỏ bằng lí lẽ',['Chỉ kể chuyện','Chỉ miêu tả','Liệt kê số liệu không bình luận']],
+  ['Ao cũ. Con ếch nhảy vào. Vang tiếng nước. Chỉ ba dòng ngắn mà mở ra cả một khoảnh khắc tĩnh lặng: cái ao lâu đời, một chuyển động nhỏ, và âm thanh làm nổi bật sự im ắng xung quanh.','Đoạn văn đang nói về đặc điểm của thể thơ nào?','Thơ hai-cư: rất ngắn, gợi nhiều hơn tả, nắm bắt một khoảnh khắc',['Thơ lục bát','Sử thi','Thơ song thất lục bát']],
+  ['Cô gái trong vở chèo bước ra, tay cầm quạt, mắt liếc ngang, miệng hát lẳng lơ. Người xem cười ồ. Nhưng đằng sau vẻ lẳng lơ ấy là khát khao rất thật: được yêu và được sống theo ý mình giữa lề thói khắt khe.','Người viết nhìn nhận nhân vật thế nào?','Cảm thông với khát vọng hạnh phúc chính đáng của nhân vật',['Lên án gay gắt','Thờ ơ','Chỉ thấy buồn cười']],
+  ['Ông giáo già nghỉ hưu vẫn giữ thói quen dậy từ năm giờ sáng. Không còn giáo án để soạn, ông ra ban công tưới mấy chậu hoa, rồi ngồi chép lại vào sổ tên những học trò cũ mà ông còn nhớ. Mỗi cái tên, ông dừng bút một lúc lâu.','Chi tiết "mỗi cái tên, ông dừng bút một lúc lâu" gợi điều gì?','Tình cảm sâu nặng và nỗi nhớ học trò của người thầy',['Ông bị mỏi tay','Ông quên cách viết chữ','Ông không thích viết']],
+];
+const doc10 = () => { const [t,q,a,w]=pick(DOC10);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre10 = bank('Đặc điểm thể loại lớp 10', [
+  ['Thần thoại là loại truyện thế nào?','Truyện kể về các vị thần, giải thích nguồn gốc thế giới và con người thời nguyên thuỷ',['Truyện kể về người thật việc thật hiện nay','Truyện cười về thói hư tật xấu','Truyện viễn tưởng về tương lai']],
+  ['Sử thi là thể loại thế nào?','Tác phẩm tự sự dài, kể về người anh hùng và những sự kiện lớn của cộng đồng',['Bài thơ ngắn ba dòng','Truyện cười ngắn','Bài nghị luận xã hội']],
+  ['"Đăm Săn" là sử thi của dân tộc nào?','Ê-đê',['Mường','Thái','Kinh']],
+  ['"Ô-đi-xê" và "I-li-át" là sử thi của nước nào?','Hy Lạp',['Ấn Độ','Ai Cập','Trung Quốc']],
+  ['"Ra-ma-ya-na" là sử thi của nước nào?','Ấn Độ',['Hy Lạp','Nhật Bản','Lào']],
+  ['Thơ hai-cư có nguồn gốc từ nước nào?','Nhật Bản',['Trung Quốc','Việt Nam','Hàn Quốc']],
+  ['Chèo là loại hình nghệ thuật gì?','Sân khấu dân gian kết hợp hát, múa, diễn, phổ biến ở đồng bằng Bắc Bộ',['Một thể thơ Đường luật','Một loại tranh dân gian','Một điệu hò Nam Bộ']],
+  ['Tuồng thường khai thác đề tài nào?','Đề tài lịch sử, cung đình hoặc dân gian với lối diễn ước lệ, cách điệu',['Đời sống hiện đại ở thành phố','Khoa học viễn tưởng','Phóng sự điều tra']],
+  ['Người kể chuyện ngôi thứ ba là người thế nào?','Ẩn mình, gọi nhân vật bằng tên hoặc "anh ấy, cô ấy…" và có thể biết hết mọi việc',['Xưng "tôi" và là nhân vật trong truyện','Là người đọc','Là tác giả ngoài đời']],
+  ['Điểm nhìn trong truyện là gì?','Vị trí quan sát, cảm nhận của người kể chuyện hoặc nhân vật',['Nơi câu chuyện xảy ra','Số trang của truyện','Tên của nhân vật chính']],
+  ['Trong thơ, "chủ thể trữ tình" là gì?','Người thể hiện cảm xúc, suy nghĩ trong bài thơ',['Người đọc bài thơ','Nhà xuất bản','Nhân vật phản diện']],
+  ['Thơ Đường luật có những yêu cầu nào?','Quy định chặt chẽ về số câu, số chữ, niêm, luật, vần, đối',['Không có quy định nào','Chỉ cần đủ sáu chữ và tám chữ','Phải có lời thoại']],
+  ['Văn bản nghị luận dùng yếu tố biểu cảm để làm gì?','Tăng sức thuyết phục, tác động đến tình cảm người đọc',['Thay thế hoàn toàn lí lẽ','Làm rối lập luận','Kéo dài bài viết']],
+  ['Bản tin là loại văn bản gì?','Văn bản thông tin đưa tin về sự kiện mới, ngắn gọn, chính xác',['Truyện ngắn','Bài thơ','Kịch bản chèo']]]);
+const err10 = classify('Lỗi dùng từ và trật tự từ', s=>`<b>${s}</b><br><small>Câu mắc lỗi gì?</small>`, [
+  ['lỗi lặp từ',['Bài thơ của bạn Lan là một bài thơ rất hay vì bài thơ có nhiều hình ảnh.','Truyện Tấm Cám là truyện em thích vì truyện có nhiều chi tiết kì ảo của truyện.','Cuốn sách này là cuốn sách bổ ích nên em đọc cuốn sách nhiều lần.','Nhân vật Thánh Gióng là nhân vật anh hùng, nhân vật ấy đánh giặc.','Bạn Nam học giỏi nên bạn Nam được bạn bè quý bạn Nam.']],
+  ['lỗi dùng từ không đúng nghĩa',['Bạn ấy có nhiều yếu điểm cần sửa như lười học, hay nói chuyện riêng.','Chúng em đi thăm quan viện bảo tàng thành phố.','Ông ấy là người rất cứu cánh, luôn giúp mọi người.','Anh ấy rất khẳng khái, lúc nào cũng rụt rè trước đám đông.','Bác bảo vệ làm việc rất bàng quang với công việc được giao.']],
+  ['lỗi trật tự từ',['Bạn ấy là học sinh một giỏi của lớp.','Mẹ mua cho em chiếc áo ở chợ bằng len.','Em rất thích những quyển của bố sách.','Bạn Lan hát hay rất trong buổi văn nghệ.','Chúng em hôm qua đã thăm bảo tàng thành phố lịch sử.']]]);
+const list10 = classify('Chêm xen, liệt kê', s=>`${s}<br><small>Câu dùng biện pháp nào ở phần in đậm?</small>`, [
+  ['chêm xen',['Cô bé <b>(lúc ấy mới lên mười)</b> đã biết nấu cơm giúp mẹ.','Thành phố này – <b>nơi tôi sinh ra</b> – đang đổi thay từng ngày.','Bạn Hùng <b>(người vừa đoạt giải nhất)</b> rất khiêm tốn.','Ông tôi, <b>tôi vẫn nhớ rõ</b>, thường kể chuyện vào buổi tối.','Món quà ấy – <b>dù chỉ là một tấm thiệp</b> – làm tôi xúc động.']],
+  ['liệt kê',['Trong vườn có <b>hoa hồng, hoa cúc, hoa lan, hoa huệ</b>.','Chợ quê bán đủ thứ: <b>rau, cá, bánh trái, nón lá</b>.','Bạn ấy giỏi <b>Toán, Văn, Anh và cả thể thao</b>.','Trên bàn bày <b>sách vở, bút thước, lọ mực, hộp màu</b>.','Tuổi thơ tôi gắn với <b>cánh diều, dòng sông, triền đê, luỹ tre</b>.']]]);
+const cite10 = bank('Trích dẫn, cước chú, phương tiện phi ngôn ngữ', [
+  ['Trích dẫn trực tiếp cần được trình bày thế nào?','Chép nguyên văn, đặt trong dấu ngoặc kép và ghi rõ nguồn',['Diễn đạt lại theo ý mình, không ghi nguồn','Viết in hoa toàn bộ','Bỏ tên tác giả']],
+  ['Trích dẫn gián tiếp là gì?','Thuật lại ý của người khác bằng lời của mình, có ghi nguồn',['Chép nguyên văn trong ngoặc kép','Tự nghĩ ra ý rồi gán cho người khác','Chỉ ghi số trang']],
+  ['Cước chú là gì?','Lời giải thích, chú thích đặt ở cuối trang cho một từ ngữ hay chi tiết trong văn bản',['Tiêu đề của văn bản','Phần mở bài','Tên nhà xuất bản']],
+  ['Dấu ngoặc vuông có ba chấm […] trong một đoạn trích có nghĩa là gì?','Một phần văn bản đã được lược bớt (tỉnh lược)',['Chỗ in bị lỗi','Phần quan trọng nhất','Chỗ cần đọc to']],
+  ['Phương tiện giao tiếp phi ngôn ngữ gồm những gì?','Hình ảnh, số liệu, biểu đồ, sơ đồ, cử chỉ, nét mặt…',['Chỉ có từ ngữ','Chỉ có dấu câu','Chỉ có vần điệu']],
+  ['Dùng biểu đồ trong văn bản thông tin có tác dụng gì?','Trình bày số liệu trực quan, dễ so sánh',['Trang trí','Thay nhan đề','Kéo dài văn bản']],
+  ['Khi thuyết trình, ánh mắt và cử chỉ có vai trò gì?','Hỗ trợ lời nói, tạo sự kết nối với người nghe',['Không có vai trò','Làm người nghe mất tập trung','Thay hoàn toàn lời nói']],
+  ['Vì sao cần ghi nguồn khi dùng tài liệu của người khác?','Để tôn trọng quyền sở hữu trí tuệ và giúp người đọc kiểm chứng',['Để bài dài hơn','Vì thói quen','Không cần thiết']],
+  ['Danh mục "Tài liệu tham khảo" thường đặt ở đâu trong một báo cáo?','Cuối báo cáo',['Ngay dòng đầu tiên','Giữa phần nội dung','Ở bìa trước']],
+  ['Yếu tố Hán Việt "tri" trong "tri thức, tri kỉ" có nghĩa là gì?','biết',['yêu','lớn','nhìn']],
+  ['Yếu tố Hán Việt "nhân" trong "nhân dân, nhân loại" có nghĩa là gì?','người',['lòng thương','nguyên do','nhân lên']],
+  ['Từ nào dùng đúng trong câu: "Chúng em đi ___ di tích lịch sử"?','tham quan',['thăm quan','tham quang','thăm quang']]]);
+const author10 = bank('Nguyễn Trãi và văn học trung đại', [
+  ['Nguyễn Trãi có hiệu là gì?','Ức Trai',['Bạch Vân cư sĩ','Thanh Hiên','Tố Như']],
+  ['Tác phẩm nào của Nguyễn Trãi được coi là bản tuyên ngôn độc lập thứ hai của dân tộc?','Bình Ngô đại cáo',['Quốc âm thi tập','Ức Trai thi tập','Dư địa chí']],
+  ['"Bình Ngô đại cáo" được viết sau thắng lợi của cuộc khởi nghĩa nào?','Khởi nghĩa Lam Sơn chống quân Minh',['Kháng chiến chống quân Nguyên','Khởi nghĩa Tây Sơn','Kháng chiến chống quân Tống']],
+  ['Tư tưởng cốt lõi của "Bình Ngô đại cáo" là gì?','Nhân nghĩa gắn với yêu nước, thương dân',['Hưởng nhàn, lánh đời','Ca ngợi thiên nhiên','Tình yêu đôi lứa']],
+  ['"Quốc âm thi tập" của Nguyễn Trãi được viết bằng chữ gì?','Chữ Nôm',['Chữ Hán','Chữ Quốc ngữ','Chữ Phạn']],
+  ['Nguyễn Trãi được UNESCO vinh danh là gì?','Danh nhân văn hoá thế giới',['Nhà toán học vĩ đại','Nhà thám hiểm','Hoạ sĩ nổi tiếng']],
+  ['Bài thơ "Thuật hoài" (Tỏ lòng) của Phạm Ngũ Lão thể hiện điều gì?','Hào khí Đông A và khát vọng lập công của người tráng sĩ thời Trần',['Nỗi buồn chia li','Cảnh đẹp mùa thu','Tình yêu làng quê']],
+  ['"Phú sông Bạch Đằng" là tác phẩm của ai?','Trương Hán Siêu',['Nguyễn Trãi','Nguyễn Du','Nguyễn Bỉnh Khiêm']],
+  ['Bài thơ "Nhàn" của Nguyễn Bỉnh Khiêm đề cao lối sống nào?','Sống hoà hợp với tự nhiên, xa lánh danh lợi',['Bon chen danh lợi','Hưởng thụ xa hoa','Chinh chiến sa trường']],
+  ['"Chuyện chức phán sự đền Tản Viên" thuộc tác phẩm nào của Nguyễn Dữ?','Truyền kì mạn lục',['Lĩnh Nam chích quái','Việt điện u linh','Thượng kinh kí sự']],
+  ['Văn học trung đại Việt Nam được viết chủ yếu bằng những loại chữ nào?','Chữ Hán và chữ Nôm',['Chữ Quốc ngữ và chữ Pháp','Chữ Phạn và chữ Khơ-me','Chỉ chữ Quốc ngữ']],
+  ['"Hào khí Đông A" là cách gọi tinh thần của thời đại nào?','Thời Trần',['Thời Lý','Thời Lê sơ','Thời Nguyễn']]]);
+const write10 = bank('Viết, nói và nghe lớp 10', [
+  ['Bài văn nghị luận phân tích, đánh giá một tác phẩm truyện cần làm gì?','Nêu chủ đề, phân tích nội dung và nghệ thuật, đưa ra đánh giá có lí lẽ, dẫn chứng',['Chỉ tóm tắt cốt truyện','Chỉ khen hay','Chép lại tác phẩm']],
+  ['Bài luận thuyết phục người khác từ bỏ một thói quen cần có gì?','Nêu rõ thói quen, tác hại, lợi ích khi từ bỏ và lời khuyên cụ thể',['Lời trách mắng','Mệnh lệnh ngắn gọn','Chuyện cười']],
+  ['Báo cáo kết quả nghiên cứu về một vấn đề cần đảm bảo điều gì?','Có đề tài rõ, phương pháp, kết quả, kết luận và tài liệu tham khảo',['Chỉ nêu cảm nghĩ','Không cần số liệu','Viết như một bài thơ']],
+  ['Bản nội quy hoặc bản hướng dẫn nơi công cộng cần viết thế nào?','Ngắn gọn, rõ ràng, dễ thực hiện, trình bày theo từng mục',['Dài dòng, nhiều hình ảnh ẩn dụ','Dùng nhiều từ địa phương khó hiểu','Không chia mục']],
+  ['Bài luận về bản thân nên thể hiện điều gì?','Nét riêng, trải nghiệm và giá trị của người viết một cách chân thực',['Thành tích của người khác','Những điều bịa đặt cho hay','Danh sách điểm số']],
+  ['Khi nghe bạn thuyết trình, em nên làm gì?','Lắng nghe, ghi chép ý chính và nêu câu hỏi, nhận xét với thái độ tôn trọng',['Nói chuyện riêng','Ngắt lời liên tục','Chê bai ngoại hình']],
+  ['Khi thảo luận về một vấn đề có ý kiến khác nhau, điều gì quan trọng nhất?','Tôn trọng người nói, tranh luận bằng lí lẽ và bằng chứng',['Nói to hơn người khác','Bảo vệ ý mình bằng mọi giá','Công kích cá nhân']],
+  ['Trong bài nghị luận, bằng chứng thuyết phục là bằng chứng thế nào?','Chính xác, tiêu biểu, có nguồn rõ ràng và gắn với lí lẽ',['Càng nhiều càng tốt dù không liên quan','Do người viết tự nghĩ ra','Lấy từ tin đồn']],
+  ['Giới thiệu, đánh giá một tác phẩm trước lớp nên kết thúc bằng gì?','Tóm lại đánh giá của mình và khuyến khích người nghe tìm đọc',['Đọc lại toàn bộ tác phẩm','Xin lỗi vì nói dở','Chuyển sang đề tài khác']],
+  ['Sau khi viết xong bản nháp, bước tiếp theo là gì?','Đọc lại, chỉnh sửa bố cục, lập luận, diễn đạt và chính tả',['Nộp ngay','Xoá hết viết lại từ đầu','Thêm thật nhiều trang trí']]]);
+const VIET10_X = [doc10, doc10, doc10, genre10, genre10, err10, err10, list10, list10, cite10, cite10, author10, author10, write10, write10];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
@@ -895,7 +969,7 @@ const VIET = {
   7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK, ...VIET7_X],
   8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE, ...VIET8_X],
   9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE, ...VIET9_X],
-  10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet],
+  10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet, ...VIET10_X],
   11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE],
   12:[worksQ(12), MODE, rhetQ, worksQ(11), STYLE, ARGUE, MOVE, GENRE]
 };
