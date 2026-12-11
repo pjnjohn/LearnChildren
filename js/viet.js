@@ -737,6 +737,79 @@ const write7 = bank('Viết: tóm tắt, phân tích nhân vật, nghị luận,
   ['Viết bài văn kể lại sự việc có thật liên quan đến nhân vật lịch sử, cần lưu ý gì?','Sự việc, thời gian, nhân vật phải chính xác; có thể kết hợp miêu tả',['Tự bịa thêm sự kiện','Đổi năm tháng cho hay','Không cần nêu tên nhân vật']],
   ['Văn bản tường trình dùng để làm gì?','Trình bày lại đúng sự việc đã xảy ra để người có trách nhiệm xem xét',['Bày tỏ tình cảm với bạn','Kể chuyện tưởng tượng','Quảng cáo sản phẩm']]]);
 const VIET7_X = [doc7, doc7, doc7, genre7, genre7, adv7, adv7, expand7, expand7, rhet7, rhet7, link7, link7, write7, write7];
+/* NGỮ VĂN LỚP 8 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại (truyện lịch sử, thơ Đường luật, truyện cười, hài kịch, thơ trào phúng, thơ tự do, nghị luận, văn bản thông tin),
+   từ tượng hình – từ tượng thanh, kiểu đoạn văn (diễn dịch, quy nạp, song song), thành phần biệt lập, đảo ngữ – câu hỏi tu từ, nghĩa tường minh – hàm ẩn – biệt ngữ – từ địa phương,
+   câu khẳng định – câu phủ định, viết. */
+const DOC8 = [
+  ['Đêm ấy, chủ tướng không ngủ. Ngoài sông, gió bấc thổi từng cơn, sóng vỗ vào mạn thuyền. Ông cho gọi viên tướng trẻ đến, trải tấm bản đồ ra và chỉ vào khúc sông có bãi cọc ngầm: "Nước lên, ta nhử giặc vào. Nước rút, ta đánh."','Kế đánh giặc của chủ tướng dựa vào điều gì?','Con nước lên xuống và bãi cọc ngầm dưới lòng sông',['Số quân đông gấp bội','Thuyền chiến to hơn của giặc','Chờ giặc tự rút về nước']],
+  ['Anh chàng nọ mới may được cái áo đẹp, đứng ở cửa từ sáng đến chiều mà chẳng ai hỏi han. Thấy một người chạy qua tìm con lợn sổng chuồng, anh vội giơ vạt áo ra: "Từ lúc tôi mặc cái áo mới này, tôi chẳng thấy con lợn nào chạy qua đây cả!"','Tiếng cười trong truyện phê phán thói xấu nào?','Thói khoe khoang',['Thói lười biếng','Thói tham ăn','Thói nói dối để trốn việc']],
+  ['Bà tôi có một khu vườn nhỏ. Sáng nào bà cũng dậy sớm, lom khom nhặt từng chiếc lá úa, tưới từng gốc rau. Bà bảo: "Cây cũng như người, có thương thì nó mới tốt." Tôi lớn lên từ những bữa canh rau hái trong vườn ấy.','Câu nói của bà thể hiện điều gì?','Tình yêu thương, sự chăm chút bà dành cho cây cối và con cháu',['Bà muốn bán rau lấy tiền','Bà không thích trồng cây','Bà muốn cháu nghỉ học về làm vườn']],
+  ['Rạn san hô được ví như "rừng mưa nhiệt đới của đại dương". Chỉ chiếm chưa đến một phần trăm diện tích đáy biển, chúng là nơi sinh sống của khoảng một phần tư các loài sinh vật biển. Khi nước biển ấm lên, san hô bị tẩy trắng và có thể chết hàng loạt.','Văn bản trên thuộc loại nào?','Văn bản thông tin giải thích một hiện tượng tự nhiên',['Truyện cười','Thơ trào phúng','Hài kịch']],
+  ['Chiếc lá cuối cùng vẫn bám trên cành sau đêm mưa gió. Cô gái ốm nhìn nó và thôi nghĩ đến cái chết. Cô không biết rằng chiếc lá ấy do một hoạ sĩ già vẽ lên tường trong đêm bão, và ông đã ngã bệnh vì đêm ấy.','Chi tiết chiếc lá được vẽ trong đêm bão cho thấy điều gì?','Lòng yêu thương và sự hi sinh thầm lặng của người hoạ sĩ già',['Người hoạ sĩ muốn nổi tiếng','Chiếc lá thật không bao giờ rụng','Cô gái tự vẽ chiếc lá']],
+  ['Có người cho rằng đọc sách giấy đã lỗi thời. Tôi không nghĩ vậy. Trang sách giấy buộc ta đọc chậm, nghĩ lâu, không bị những dòng thông báo cắt ngang. Một nghiên cứu cho thấy người đọc trên giấy nhớ mạch truyện tốt hơn người đọc trên màn hình.','Câu nào nêu ý kiến (luận điểm) của người viết?','Đọc sách giấy không hề lỗi thời',['Một nghiên cứu cho thấy người đọc trên giấy nhớ tốt hơn','Có người cho rằng đọc sách giấy đã lỗi thời','Trang sách có những dòng thông báo']],
+  ['Ông lang nọ nổi tiếng "mát tay". Hễ ai hỏi bệnh gì, ông cũng kê đúng một đơn: uống nước lã. Người làng hỏi sao bệnh nào cũng một thuốc, ông vênh mặt: "Thuốc của tôi chưa làm chết ai bao giờ!"','Câu trả lời của ông lang gây cười vì đâu?','Ông lấy việc "không hại ai" để che cái dốt nghề của mình',['Ông chữa khỏi mọi bệnh','Ông rất thương người nghèo','Nước lã là thuốc quý']],
+  ['Quê tôi mùa nước nổi. Đồng trắng một màu, chỉ còn ngọn điên điển vàng lắc lư trên sóng. Cha chống xuồng đi giăng lưới từ khi trời còn mờ sao. Má ở nhà phơi mớ cá linh, mùi nắng và mùi cá quyện vào nhau, thành mùi của tuổi thơ tôi.','Đoạn văn thể hiện tình cảm gì của người viết?','Nỗi nhớ thương, gắn bó với quê hương mùa nước nổi',['Sự sợ hãi trước lũ lụt','Mong muốn rời bỏ quê hương','Sự thờ ơ với cảnh vật']],
+];
+const doc8 = () => { const [t,q,a,w]=pick(DOC8);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre8 = bank('Đặc điểm thể loại lớp 8', [
+  ['Truyện lịch sử là loại truyện thế nào?','Lấy đề tài lịch sử làm nội dung chính, có hư cấu nghệ thuật',['Kể chuyện loài vật biết nói','Kể chuyện tương lai xa','Chỉ ghi chép năm tháng, không có nhân vật']],
+  ['Bài thơ thất ngôn bát cú Đường luật có bao nhiêu câu, mỗi câu bao nhiêu chữ?','8 câu, mỗi câu 7 chữ',['4 câu, mỗi câu 7 chữ','8 câu, mỗi câu 5 chữ','6 câu, mỗi câu 8 chữ']],
+  ['Bài thơ thất ngôn tứ tuyệt có bao nhiêu câu?','4 câu',['8 câu','6 câu','2 câu']],
+  ['Bố cục phổ biến của bài thơ thất ngôn bát cú gồm những phần nào?','Đề – thực – luận – kết',['Mở bài – thân bài – kết bài','Khai – thừa – chuyển – hợp','Sáng – trưa – chiều – tối']],
+  ['Trong thơ thất ngôn bát cú, phép đối thường nằm ở những cặp câu nào?','Hai câu thực và hai câu luận',['Hai câu đề và hai câu kết','Câu 1 và câu 8','Không có phép đối']],
+  ['Truyện cười nhằm mục đích gì?','Gây cười để giải trí hoặc phê phán thói hư tật xấu',['Kể về nguồn gốc dân tộc','Ca ngợi người anh hùng','Giải thích hiện tượng tự nhiên']],
+  ['Hài kịch dùng tiếng cười để làm gì?','Phê phán, chế giễu cái xấu, cái lố bịch trong đời sống',['Ca ngợi thiên nhiên','Kể chuyện lịch sử','Miêu tả phong cảnh']],
+  ['Thơ trào phúng là loại thơ thế nào?','Dùng tiếng cười để châm biếm, đả kích thói hư tật xấu',['Chỉ tả cảnh thiên nhiên','Chỉ nói về tình bạn','Viết để hát ru']],
+  ['Thơ tự do có đặc điểm gì?','Không bị ràng buộc về số chữ, số câu, vần',['Luôn có 8 câu 7 chữ','Luôn theo thể lục bát','Bắt buộc có phép đối']],
+  ['Trong văn nghị luận, luận đề là gì?','Vấn đề, tư tưởng chính được bàn luận trong văn bản',['Một dẫn chứng cụ thể','Lời kể của nhân vật','Câu thơ mở đầu']],
+  ['Trong văn nghị luận, bằng chứng dùng để làm gì?','Làm sáng tỏ lí lẽ và luận điểm',['Trang trí cho bài văn dài hơn','Thay thế cho ý kiến','Gây cười']],
+  ['Văn bản thông tin giải thích một hiện tượng tự nhiên thường trình bày theo cách nào?','Nêu hiện tượng, giải thích nguyên nhân, diễn biến, kết quả',['Kể một truyện cười','Đối đáp bằng thơ','Chia hồi, chia cảnh như kịch']],
+  ['Cốt truyện đơn tuyến là cốt truyện thế nào?','Chỉ có một mạch sự kiện',['Có nhiều mạch sự kiện đan xen','Không có sự kiện nào','Chỉ có đối thoại']],
+  ['Mâu thuẫn trào phúng trong tác phẩm thường là mâu thuẫn giữa những gì?','Giữa cái bên ngoài tốt đẹp và bản chất bên trong xấu xa, lố bịch',['Giữa hai người bạn thân','Giữa mùa xuân và mùa hạ','Giữa thơ và văn xuôi']]]);
+const sound8 = classify('Từ tượng hình, từ tượng thanh', w=>`Từ <b>«${w}»</b> là từ gì?`, [
+  ['từ tượng hình',['lom khom','khẳng khiu','lênh khênh','rón rén','ngoằn ngoèo','lấp lánh','mấp mô','thướt tha','lững thững','xộc xệch','chót vót','liêu xiêu']],
+  ['từ tượng thanh',['róc rách','ầm ầm','lách tách','rì rào','khúc khích','ư ử','tí tách','ào ào','sột soạt','thình thịch','lộp độp','xào xạc']]]);
+const para8 = classify('Kiểu đoạn văn', s=>`<span style="font-size:.85em;font-weight:600">${s}</span><br><small>Đoạn văn được tổ chức theo kiểu nào?</small>`, [
+  ['đoạn văn diễn dịch (câu chủ đề ở đầu đoạn)',['Đọc sách đem lại nhiều lợi ích. Sách mở rộng hiểu biết. Sách bồi dưỡng tâm hồn. Sách còn giúp ta rèn cách diễn đạt.','Mùa thu ở quê tôi rất đẹp. Trời xanh và cao. Gió heo may se lạnh. Hương cốm thoảng trên những con đường làng.','Bạn Minh là người chu đáo. Bạn luôn nhớ sinh nhật mọi người. Bạn nhường chỗ cho em nhỏ. Bạn chép bài giúp bạn ốm.','Thể thao rất tốt cho sức khoẻ. Chạy bộ giúp tim khoẻ. Bơi lội giúp cơ thể dẻo dai. Chơi bóng rèn sự nhanh nhẹn.']],
+  ['đoạn văn quy nạp (câu chủ đề ở cuối đoạn)',['Sách mở rộng hiểu biết. Sách bồi dưỡng tâm hồn. Sách giúp ta rèn cách diễn đạt. Vì vậy, đọc sách đem lại rất nhiều lợi ích.','Trời xanh và cao. Gió heo may se lạnh. Hương cốm thoảng trên đường làng. Mùa thu quê tôi đẹp như thế đấy.','Rác nhựa trôi đầy sông. Khói xe phủ kín phố. Rừng bị chặt phá từng ngày. Tất cả cho thấy môi trường đang kêu cứu.','Bạn ấy đến sớm quét lớp. Bạn ấy giảng bài cho bạn yếu. Bạn ấy chưa bao giờ nói dối. Bởi thế, cả lớp đều quý bạn ấy.']],
+  ['đoạn văn song song (không có câu chủ đề)',['Buổi sáng, sân trường rộn tiếng cười. Buổi trưa, hàng phượng đứng im trong nắng. Buổi chiều, tiếng trống tan học vang lên.','Mẹ nhóm bếp nấu cơm. Bố sửa lại cái hàng rào. Chị quét sân. Em bé chơi với chú mèo.','Ngoài đồng, lúa đang trổ bông. Bên sông, mấy chiếc thuyền nằm nghỉ. Trên đê, lũ trẻ thả diều.','Hoa mai nở vàng ở phương Nam. Hoa đào khoe sắc ở phương Bắc. Hoa ban trắng núi rừng Tây Bắc.']]]);
+const isol8 = classify('Thành phần biệt lập', s=>`${s}<br><small>Phần in đậm là thành phần biệt lập nào?</small>`, [
+  ['thành phần tình thái',['<b>Có lẽ</b> trời sắp mưa.','<b>Chắc chắn</b> bạn ấy sẽ đến.','<b>Hình như</b> em quên mang sách.','<b>Dường như</b> mùa thu đã về.','<b>Theo tôi</b>, ta nên đi sớm.']],
+  ['thành phần cảm thán',['<b>Ôi</b>, bông hoa đẹp quá!','<b>Trời ơi</b>, chỉ còn năm phút nữa!','<b>Chao ôi</b>, cảnh biển thật hùng vĩ!','<b>Than ôi</b>, mùa hè đã hết thật rồi!','<b>Ồ</b>, bạn đến rồi à!']],
+  ['thành phần gọi – đáp',['<b>Lan ơi</b>, đi học thôi!','<b>Thưa cô</b>, em xin phép vào lớp.','<b>Này</b>, cậu cầm giúp tớ quyển vở.','<b>Vâng</b>, con sẽ về sớm ạ.','<b>Các em ơi</b>, trật tự nào!']],
+  ['thành phần chêm xen (phụ chú)',['Bạn Nam <b>(lớp trưởng lớp tôi)</b> học rất giỏi.','Hà Nội – <b>thủ đô của nước ta</b> – có nhiều hồ đẹp.','Cậu bé nhút nhát ấy <b>(có ai ngờ)</b> lại đoạt giải nhất.','Bác Tư, <b>người trồng cây gạo đầu làng</b>, năm nay đã tám mươi.','Quyển sách này <b>(tôi mới mua hôm qua)</b> rất hay.']]]);
+const rhet8 = classify('Đảo ngữ, câu hỏi tu từ', s=>`${s}<br><small>Câu dùng biện pháp tu từ nào?</small>`, [
+  ['đảo ngữ',['Lom khom dưới núi, tiều vài chú.','Xanh om cổ thụ tròn xoe tán.','Đẹp biết bao những cánh đồng quê mẹ!','Thấp thoáng sau luỹ tre những mái nhà ngói đỏ.','Lác đác bên sông, chợ mấy nhà.','Rực rỡ trên cành những chùm phượng đỏ.']],
+  ['câu hỏi tu từ',['Mẹ không thương con thì còn thương ai?','Ai mà chẳng yêu quê hương mình?','Chẳng lẽ ta lại bỏ cuộc giữa chừng sao?','Có ai lớn lên mà không cần đến thầy cô?','Trời đẹp thế này, sao nỡ ngồi trong nhà?','Thời gian trôi đi rồi, có bao giờ trở lại?']]]);
+const impl8 = bank('Nghĩa tường minh, hàm ẩn; biệt ngữ, từ ngữ địa phương', [
+  ['Nghĩa tường minh là gì?','Phần thông báo được diễn đạt trực tiếp bằng từ ngữ trong câu',['Phần nghĩa phải suy ra','Nghĩa của từ địa phương','Nghĩa trong từ điển Hán Việt']],
+  ['Nghĩa hàm ẩn là gì?','Phần thông báo không nói ra trực tiếp, người nghe phải suy ra',['Phần nghĩa nói thẳng trong câu','Nghĩa của từ tượng thanh','Nghĩa gốc của từ']],
+  ['Bạn rủ đi chơi, em đáp: "Mai tớ kiểm tra Toán rồi." Nghĩa hàm ẩn của câu trả lời là gì?','Tớ không đi được vì phải ôn bài',['Tớ rất thích môn Toán','Mai được nghỉ học','Tớ sẽ đi chơi ngay']],
+  ['Mẹ nhìn đồng hồ và nói: "Mười giờ đêm rồi đấy con." Mẹ muốn nhắc điều gì?','Con nên đi ngủ',['Con hãy xem đồng hồ giúp mẹ','Đồng hồ bị hỏng','Trời sắp sáng']],
+  ['Biệt ngữ xã hội là gì?','Từ ngữ chỉ dùng trong một nhóm xã hội nhất định',['Từ ngữ cả nước đều dùng','Từ mượn tiếng nước ngoài','Từ chỉ có trong thơ cổ']],
+  ['Từ ngữ địa phương là gì?','Từ ngữ chỉ dùng ở một hoặc một số vùng nhất định',['Từ ngữ dùng trong cả nước','Từ ngữ của giới trẻ trên mạng','Từ ngữ khoa học']],
+  ['Từ "má" (miền Nam) cùng nghĩa với từ toàn dân nào?','mẹ',['bà','chị','cô']],
+  ['Từ "heo" (miền Nam) cùng nghĩa với từ nào?','lợn',['gà','chó','bò']],
+  ['Từ "mô" trong câu "Anh đi mô rứa?" nghĩa là gì?','đâu',['gì','ai','sao']],
+  ['Từ "trái thơm" (miền Nam) chỉ quả gì?','quả dứa',['quả na','quả ổi','quả cam']],
+  ['Khi viết đơn hoặc bài văn nghị luận, em nên dùng từ ngữ thế nào?','Dùng từ ngữ toàn dân, tránh lạm dụng biệt ngữ và từ địa phương',['Dùng thật nhiều biệt ngữ cho vui','Viết tắt như nhắn tin','Chỉ dùng từ địa phương']],
+  ['"Chiếc lá vàng rơi." và "Chiếc lá vàng lìa cành." – từ "lìa" gợi thêm sắc thái gì?','Sự chia lìa, tiếc nuối',['Sự vui tươi','Sự nhanh nhẹn','Sự ồn ào']]]);
+const neg8 = classify('Câu khẳng định, câu phủ định', s=>`<b>${s}</b><br><small>Đây là câu khẳng định hay câu phủ định?</small>`, [
+  ['câu khẳng định',['Hôm nay trời nắng đẹp.','Em đã làm xong bài tập.','Bạn Lan hát rất hay.','Mẹ vừa đi chợ về.','Ngoài sân có hai con chim sẻ.','Cả lớp đều đồng ý.']],
+  ['câu phủ định',['Em chưa làm xong bài tập.','Hôm nay trời không mưa.','Bạn ấy chẳng nói gì cả.','Đây không phải là sách của tôi.','Tôi chưa từng đến Huế.','Làm gì có chuyện đó!']]]);
+const write8 = bank('Viết: kể chuyến đi, phân tích tác phẩm, nghị luận, thuyết minh, kiến nghị', [
+  ['Bài văn kể lại một chuyến đi hoặc một hoạt động xã hội nên kết hợp những yếu tố nào?','Kể, miêu tả và biểu cảm',['Chỉ liệt kê giờ giấc','Chỉ chép lại lời người khác','Chỉ nêu số liệu']],
+  ['Khi phân tích một bài thơ, em cần làm rõ điều gì?','Nội dung, chủ đề và những nét đặc sắc về nghệ thuật',['Chỉ chép lại cả bài thơ','Chỉ kể tiểu sử tác giả','Chỉ đếm số chữ']],
+  ['Mở bài của bài văn nghị luận về một vấn đề đời sống cần có gì?','Nêu vấn đề cần bàn luận',['Kể hết các dẫn chứng','Lời cảm ơn người đọc','Danh sách tài liệu']],
+  ['Bài văn thuyết minh giải thích một hiện tượng tự nhiên cần đảm bảo điều gì?','Thông tin chính xác, khách quan, trình bày rõ ràng',['Tưởng tượng thật bay bổng','Viết bằng thơ lục bát','Kể theo cảm xúc cá nhân']],
+  ['Văn bản kiến nghị dùng để làm gì?','Trình bày ý kiến, nguyện vọng về một vấn đề cần giải quyết gửi đến người có thẩm quyền',['Kể một câu chuyện cười','Tả một cảnh đẹp','Giới thiệu một cuốn sách']],
+  ['Khi viết bài giới thiệu một cuốn sách, em nên nêu gì?','Tên sách, tác giả, nội dung chính và điểm đặc sắc',['Chỉ nêu giá tiền','Chép lại toàn bộ sách','Chỉ tả bìa sách']],
+  ['Khi dùng ý kiến hoặc số liệu của người khác trong bài viết, em cần làm gì?','Ghi rõ nguồn trích dẫn',['Coi như của mình','Sửa số liệu cho đẹp','Không cần nhắc đến']],
+  ['Trước khi nộp bài viết, bước nào không nên bỏ qua?','Đọc lại, sửa lỗi chính tả, dùng từ và đặt câu',['Viết thêm cho thật dài','Xoá phần kết bài','Đổi sang chữ in hoa']],
+  ['Khi thảo luận nhóm, gặp ý kiến khác mình, em nên làm gì?','Lắng nghe, tôn trọng và phản hồi bằng lí lẽ',['Ngắt lời ngay','Im lặng bỏ về','Chê bai người nói']],
+  ['Đoạn văn ghi lại cảm nghĩ về một bài thơ nên bắt đầu bằng gì?','Giới thiệu bài thơ, tác giả và cảm nghĩ chung',['Một câu hỏi không liên quan','Lời chào tạm biệt','Danh sách các bài thơ khác']]]);
+const VIET8_X = [doc8, doc8, doc8, genre8, genre8, sound8, sound8, para8, para8, isol8, isol8, rhet8, rhet8, impl8, impl8, neg8, write8, write8];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
@@ -745,7 +818,7 @@ const VIET = {
   5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN, ...VIET5_X],
   6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK, ...VIET6_X],
   7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK, ...VIET7_X],
-  8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE],
+  8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE, ...VIET8_X],
   9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE],
   10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet],
   11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE],

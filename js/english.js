@@ -728,6 +728,144 @@ const ENG7_COUNTRY = dlg4('English-speaking countries: articles|English-speaking
   ['The maple leaf is the symbol of ___.', 'Canada', ['New Zealand', 'England', 'the USA'], '🍁']]);
 const ENG7_X = [ENG7_HOBBY, ENG7_HOBBY, ENG7_HEALTH, ENG7_HEALTH, ENG7_COMMUNITY, ENG7_COMMUNITY, ENG7_ARTS, ENG7_ARTS, ENG7_FOOD, ENG7_FOOD, ENG7_SCHOOL, ENG7_SCHOOL,
   ENG7_TRAFFIC, ENG7_TRAFFIC, ENG7_FILM, ENG7_FILM, ENG7_FEST, ENG7_FEST, ENG7_ENERGY, ENG7_ENERGY, ENG7_TRAVEL, ENG7_TRAVEL, ENG7_COUNTRY, ENG7_COUNTRY];
+/* TIẾNG ANH LỚP 8 (CT 2018): thời gian rảnh (động từ chỉ sự yêu thích + V-ing / to V), cuộc sống ở nông thôn (so sánh hơn của trạng từ), thanh thiếu niên (câu đơn, câu ghép),
+   các dân tộc Việt Nam (câu hỏi, danh từ đếm được – không đếm được), phong tục và truyền thống (mạo từ), lối sống (tương lai đơn, câu điều kiện loại 1),
+   bảo vệ môi trường (mệnh đề trạng ngữ chỉ thời gian), mua sắm (trạng từ tần suất, hiện tại đơn chỉ tương lai), thiên tai (quá khứ tiếp diễn),
+   giao tiếp trong tương lai (giới từ, đại từ sở hữu), khoa học và công nghệ (câu tường thuật), sự sống trên hành tinh khác (câu hỏi tường thuật). */
+const ENG8_LEISURE = dlg4('Leisure time: verbs of liking|Leisure time: verbs of liking', [
+  ['My brother is fond of ___ puzzles.', 'doing', ['do', 'does', 'did'], '🧩'],
+  ['She is keen ___ knitting scarves.', 'on', ['in', 'at', 'of'], '🧶'],
+  ['I\'m not interested ___ computer games.', 'in', ['on', 'at', 'with'], '🎮'],
+  ['Mai is crazy ___ pop music.', 'about', ['on', 'in', 'at'], '🎧'],
+  ['They detest ___ up early at the weekend.', 'getting', ['get', 'gets', 'got'], '⏰'],
+  ['He prefers ___ books to watching TV.', 'reading', ['read', 'reads', 'to reading'], '📚'],
+  ['What do you do in your leisure time?', 'I usually go cycling with my friends.', ['I am a student.', 'I went cycling yesterday.', 'Yes, I do.'], '🚴'],
+  ['My dad enjoys ___ DIY at weekends.', 'doing', ['do', 'to doing', 'does'], '🔨'],
+  ['We love ___ out with our friends.', 'hanging', ['hang', 'hangs', 'hung'], '👫'],
+  ['Do you fancy ___ to the cinema tonight?', 'going', ['go', 'goes', 'went'], '🎬']]);
+const ENG8_COUNTRY = dlg4('Life in the countryside: comparative adverbs|Life in the countryside: comparative adverbs', [
+  ['A horse can run ___ than a buffalo.', 'faster', ['more fast', 'fastest', 'fastly'], '🐎'],
+  ['People in the countryside live ___ than people in the city.', 'more simply', ['simplier', 'more simple', 'most simply'], '🏡'],
+  ['Mai speaks English ___ than her brother.', 'better', ['more well', 'gooder', 'best'], '🗣️'],
+  ['Farmers get up ___ than office workers.', 'earlier', ['more early', 'earliest', 'more earlier'], '🌅'],
+  ['The combine harvester works ___ than people do.', 'more quickly', ['quicklier', 'most quickly', 'more quick'], '🚜'],
+  ['My grandfather drives ___ than my father.', 'more carefully', ['carefullier', 'more careful', 'most careful'], '🚗'],
+  ['What do farmers do at harvest time?', 'They harvest the rice and dry it.', ['They go to the supermarket.', 'They are harvesting now.', 'Yes, they do.'], '🌾'],
+  ['The children helped their parents ___ the buffaloes.', 'herd', ['fly', 'catch', 'read'], '🐃'],
+  ['The air in the village is ___ than in the city.', 'fresher', ['more fresh', 'freshest', 'freshly'], '🍃'],
+  ['It rained ___ this year than last year.', 'more heavily', ['heavier', 'more heavy', 'most heavy'], '🌧️']]);
+const ENG8_TEEN = dlg4('Teenagers: simple and compound sentences|Teenagers: simple and compound sentences', [
+  ['I wanted to join the club, ___ I was too busy.', 'but', ['so', 'or', 'because'], '🙋'],
+  ['She felt stressed, ___ she talked to her teacher.', 'so', ['but', 'or', 'although'], '😟'],
+  ['You can post a photo, ___ you can send a message.', 'or', ['so', 'but', 'because'], '📱'],
+  ['He likes chess, ___ he joined the chess club.', 'so', ['but', 'or', 'however'], '♟️'],
+  ['Mai is shy; ___, she has a lot of friends.', 'however', ['therefore', 'otherwise', 'so'], '😊'],
+  ['Study harder; ___, you may fail the exam.', 'otherwise', ['however', 'therefore', 'and'], '📝'],
+  ['Tom was ill; ___, he stayed at home.', 'therefore', ['however', 'otherwise', 'but'], '🤒'],
+  ['What should you do when someone bullies you online?', 'Tell a trusted adult.', ['Bully them back.', 'Keep it secret.', 'Share your password.'], '🛡️'],
+  ['Teens sometimes feel ___ from their parents and friends.', 'pressure', ['pressing', 'pressed', 'press'], '😥'],
+  ['Which is a simple sentence?', 'Minh plays the guitar well.', ['Minh plays the guitar, and Lan sings.', 'Minh plays the guitar, but he can\'t sing.', 'Minh sings, so we listen.'], '🎸']]);
+const ENG8_ETHNIC = dlg4('Ethnic groups of Viet Nam: questions, nouns|Ethnic groups of Viet Nam: questions, nouns', [
+  ['___ ethnic groups are there in Viet Nam? — Fifty-four.', 'How many', ['How much', 'How often', 'How far'], '🇻🇳'],
+  ['___ do the Tay people live? — Mostly in the northern mountains.', 'Where', ['When', 'Who', 'What'], '⛰️'],
+  ['___ is a stilt house made of? — Wood and bamboo.', 'What', ['Where', 'Who', 'When'], '🏠'],
+  ['___ group has the largest population? — The Kinh.', 'Which', ['Where', 'When', 'How'], '👪'],
+  ['How ___ rice do they grow on the terraced fields?', 'much', ['many', 'few', 'a few'], '🌾'],
+  ['How ___ festivals do the Hmong have every year?', 'many', ['much', 'little', 'a little'], '🎉'],
+  ['Which noun is uncountable?', 'information', ['costume', 'village', 'festival'], '📖'],
+  ['Do the Thai people live in stilt houses?', 'Yes, they do.', ['Yes, they are.', 'Yes, they live.', 'Yes, they does.'], '🏡'],
+  ['A ___ house is the largest house in a Bahnar village.', 'communal', ['common', 'community', 'commune'], '🏘️'],
+  ['Women in the village ___ beautiful cloth by hand.', 'weave', ['cook', 'plant', 'drive'], '🧵']]);
+const ENG8_CUSTOM = dlg4('Our customs and traditions: articles|Our customs and traditions: articles', [
+  ['We have ___ tradition of visiting our grandparents at Tet.', 'a', ['an', '(no article)', 'these'], '👵'],
+  ['It is ___ old custom in my family.', 'an', ['a', '(no article)', 'these'], '🏮'],
+  ['___ Moon looks bright and round at the Mid-Autumn Festival.', 'The', ['A', 'An', 'Some'], '🌕'],
+  ['Children get ___ lucky money at Tet.', '(no article)', ['a', 'an', 'many'], '🧧'],
+  ['My mother is ___ engineer.', 'an', ['a', 'some', '(no article)'], '👩‍🔧'],
+  ['People offer food to their ancestors to show ___.', 'respect', ['respectful', 'respected', 'respecting'], '🙏'],
+  ['What do Vietnamese people often do before Tet?', 'They clean and decorate their houses.', ['They break things for luck.', 'They sweep the floor on the first day.', 'They go to school.'], '🧹'],
+  ['In Viet Nam, you should use ___ hands to pass things to older people.', 'both', ['none', 'either', 'neither'], '🤲'],
+  ['We should ___ the customs of the places we visit.', 'respect', ['break', 'forget', 'laugh at'], '🌏'],
+  ['___ Kinh are the largest ethnic group in Viet Nam.', 'The', ['A', 'An', 'Much'], '🇻🇳']]);
+const ENG8_LIFE = dlg4('Lifestyles: will, first conditional|Lifestyles: will, first conditional', [
+  ['If it ___ tomorrow, we will stay at home.', 'rains', ['will rain', 'rained', 'rain'], '🌧️'],
+  ['If you eat more vegetables, you ___ healthier.', 'will feel', ['feel', 'felt', 'feeling'], '🥦'],
+  ['Unless you hurry, you ___ the bus.', 'will miss', ['miss', 'missed', 'won\'t miss'], '🚌'],
+  ['I think people ___ more online lessons in the future.', 'will have', ['have', 'had', 'having'], '💻'],
+  ['If she ___ hard, she will pass the exam.', 'studies', ['will study', 'studied', 'study'], '📖'],
+  ['We ___ late if we don\'t leave now.', 'will be', ['are', 'were', 'be'], '⏰'],
+  ['In some countries people greet each other by ___.', 'bowing', ['bow', 'bows', 'bowed'], '🙇'],
+  ['Will you come to my party on Sunday?', 'Yes, I will.', ['Yes, I do.', 'Yes, I am.', 'Yes, I come.'], '🎂'],
+  ['If you don\'t sleep enough, you ___ tired.', 'will be', ['are being', 'were', 'be'], '😴'],
+  ['Many people in the city have a busy ___.', 'lifestyle', ['lifetime', 'lifeboat', 'lifeguard'], '🏙️']]);
+const ENG8_ENVIRON = dlg4('Environmental protection: time clauses|Environmental protection: time clauses', [
+  ['Turn off the lights ___ you leave the room.', 'before', ['until', 'while', 'so'], '💡'],
+  ['I will call you ___ I arrive.', 'as soon as', ['until', 'while', 'so that'], '📞'],
+  ['We waited ___ the rain stopped.', 'until', ['as soon as', 'while', 'before that'], '☔'],
+  ['___ I was walking in the park, I saw a lot of rubbish.', 'While', ['Until', 'As soon as', 'So'], '🚮'],
+  ['After we ___ the beach, it looked much nicer.', 'cleaned', ['clean', 'will clean', 'are cleaning'], '🏖️'],
+  ['Cutting down trees destroys the ___ of many animals.', 'habitats', ['habits', 'holidays', 'hobbies'], '🌳'],
+  ['We should ___ single-use plastic bags.', 'avoid', ['enjoy', 'collect more', 'throw away more'], '🛍️'],
+  ['Many ___ species need our protection.', 'endangered', ['dangerous', 'danger', 'endanger'], '🐼'],
+  ['What can we do to save energy?', 'Turn off devices when we don\'t use them.', ['Leave the TV on all night.', 'Open the fridge all day.', 'Use more plastic.'], '🔌'],
+  ['When I ___ home, I will water the plants.', 'get', ['will get', 'got', 'getting'], '🌱']]);
+const ENG8_SHOP = dlg4('Shopping: adverbs of frequency, timetables|Shopping: adverbs of frequency, timetables', [
+  ['My mother ___ goes to the open-air market in the morning.', 'usually', ['usual', 'is usually', 'use'], '🧺'],
+  ['The supermarket ___ at 8 a.m. every day.', 'opens', ['open', 'is opening', 'opened'], '🏪'],
+  ['The sale ___ next Friday.', 'starts', ['start', 'started', 'starting'], '🏷️'],
+  ['How often do you go shopping?', 'Once a week.', ['For a week.', 'Last week.', 'In a week ago.'], '🛒'],
+  ['She ___ buys things online because she likes touching them first.', 'never', ['always', 'ever', 'every day'], '📦'],
+  ['You can ___ at an open-air market to get a lower price.', 'bargain', ['borrow', 'bake', 'break'], '💬'],
+  ['How much is this T-shirt?', 'It\'s 120,000 dong.', ['It\'s blue.', 'It\'s size M.', 'It\'s mine.'], '👕'],
+  ['A ___ store is small and usually open all day and night.', 'convenience', ['convenient', 'convenience\'s', 'conveniently'], '🏬'],
+  ['The bus to the shopping centre ___ at 9.15.', 'leaves', ['leave', 'leaving', 'is leave'], '🚌'],
+  ['Shopaholics are people who are ___ to shopping.', 'addicted', ['afraid', 'allergic', 'angry'], '🛍️']]);
+const ENG8_DISASTER = dlg4('Natural disasters: past continuous|Natural disasters: past continuous', [
+  ['We ___ dinner when the earthquake happened.', 'were having', ['had', 'are having', 'have'], '🍽️'],
+  ['What were you doing at 8 p.m. yesterday?', 'I was watching the news.', ['I watch the news.', 'I am watching the news.', 'I will watch the news.'], '📺'],
+  ['While she ___, the storm hit the village.', 'was sleeping', ['sleeps', 'is sleeping', 'slept'], '🌀'],
+  ['They ___ football when it started to rain heavily.', 'were playing', ['play', 'are playing', 'played'], '⚽'],
+  ['A ___ is a very strong wind that moves in a circle.', 'tornado', ['flood', 'drought', 'landslide'], '🌪️'],
+  ['A long period without rain is called a ___.', 'drought', ['flood', 'storm', 'tsunami'], '☀️'],
+  ['The flood ___ many houses and roads.', 'destroyed', ['built', 'painted', 'visited'], '🌊'],
+  ['What should you do during an earthquake?', 'Hide under a strong table.', ['Run to the window.', 'Use the lift.', 'Stand next to tall shelves.'], '🏚️'],
+  ['Rescue workers ___ for victims all night.', 'were searching', ['are searching', 'search', 'searches'], '🚑'],
+  ['Was it raining when you left home?', 'Yes, it was.', ['Yes, it did.', 'Yes, it is.', 'Yes, it were.'], '🌧️']]);
+const ENG8_COMM = dlg4('Communication in the future: prepositions, possessives|Communication in the future: prepositions, possessives', [
+  ['We will have a video call ___ 8 p.m.', 'at', ['in', 'on', 'for'], '🎥'],
+  ['The meeting is ___ Monday morning.', 'on', ['in', 'at', 'by'], '📅'],
+  ['People will use holograms to communicate ___ 2050.', 'in', ['on', 'at', 'to'], '🔮'],
+  ['This tablet is not mine. It is ___.', 'hers', ['her', 'she', 'her\'s'], '📱'],
+  ['Is this phone ___? — Yes, it is.', 'yours', ['your', 'you', 'your\'s'], '☎️'],
+  ['Our classroom is big, but ___ is bigger.', 'theirs', ['their', 'them', 'they'], '🏫'],
+  ['She sent me a text ___ of calling me.', 'instead', ['because', 'in front', 'out'], '💬'],
+  ['An emoji is a small ___ that shows a feeling.', 'picture', ['letter', 'sound', 'call'], '😀'],
+  ['What will people use to talk across languages in the future?', 'Translation machines.', ['Carrier pigeons.', 'Smoke signals.', 'Paper letters only.'], '🌐'],
+  ['The webcam is ___ top of the computer screen.', 'on', ['in', 'at', 'under'], '💻']]);
+const ENG8_SCITECH = dlg4('Science and technology: reported speech|Science and technology: reported speech', [
+  ['"I am tired." → He said that he ___ tired.', 'was', ['is', 'am', 'were'], '😪'],
+  ['"We will build a robot." → They said they ___ build a robot.', 'would', ['will', 'can', 'are'], '🤖'],
+  ['"I like science." → Lan said she ___ science.', 'liked', ['like', 'likes', 'is liking'], '🔬'],
+  ['"I can fix it." → Tom said he ___ fix it.', 'could', ['can', 'will', 'may'], '🔧'],
+  ['"I\'m working here today." → She said she was working ___ that day.', 'there', ['here', 'this', 'now'], '🏢'],
+  ['"We are doing an experiment now." → They said they were doing an experiment ___.', 'then', ['now', 'today', 'tomorrow'], '⚗️'],
+  ['Thomas Edison ___ the light bulb.', 'invented', ['discovered', 'explored', 'found out'], '💡'],
+  ['Marie Curie ___ radium.', 'discovered', ['invented', 'made up', 'built'], '🧪'],
+  ['Face ___ lets you unlock a phone with your face.', 'recognition', ['recognise', 'recognised', 'recognising'], '🙂'],
+  ['"I will come tomorrow." → He said he would come ___.', 'the next day', ['tomorrow', 'yesterday', 'the day before'], '📆']]);
+const ENG8_PLANET = dlg4('Life on other planets: reported questions|Life on other planets: reported questions', [
+  ['"Where do you live?" → He asked me where I ___.', 'lived', ['live', 'do live', 'did I live'], '🏠'],
+  ['"Is Mars hot?" → She asked ___ Mars was hot.', 'if', ['that', 'what', 'did'], '🔴'],
+  ['"What are you doing?" → He asked me what I ___ doing.', 'was', ['am', 'is', 'are'], '🧑‍🚀'],
+  ['"Can you see Venus?" → She asked me if I ___ see Venus.', 'could', ['can', 'will', 'may'], '🔭'],
+  ['Which planet is the closest to the Sun?', 'Mercury', ['Venus', 'Mars', 'Jupiter'], '☀️'],
+  ['Which is the largest planet in our solar system?', 'Jupiter', ['Saturn', 'Earth', 'Neptune'], '🌌'],
+  ['Mars is also called the ___ Planet.', 'Red', ['Blue', 'Green', 'White'], '🚀'],
+  ['A creature from another planet is called an ___.', 'alien', ['astronaut', 'animal', 'author'], '👽'],
+  ['"Do you believe in UFOs?" → He asked me whether I ___ in UFOs.', 'believed', ['believe', 'do believe', 'am believing'], '🛸'],
+  ['"When will the spaceship land?" → They asked when the spaceship ___ land.', 'would', ['will', 'does', 'is'], '🌍']]);
+const ENG8_X = [ENG8_LEISURE, ENG8_LEISURE, ENG8_COUNTRY, ENG8_COUNTRY, ENG8_TEEN, ENG8_TEEN, ENG8_ETHNIC, ENG8_ETHNIC, ENG8_CUSTOM, ENG8_CUSTOM, ENG8_LIFE, ENG8_LIFE,
+  ENG8_ENVIRON, ENG8_ENVIRON, ENG8_SHOP, ENG8_SHOP, ENG8_DISASTER, ENG8_DISASTER, ENG8_COMM, ENG8_COMM, ENG8_SCITECH, ENG8_SCITECH, ENG8_PLANET, ENG8_PLANET];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
@@ -737,7 +875,7 @@ const ENG = {
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning, ...ENG5_X],
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP, ...ENG6_X],
   7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO, ...ENG7_X],
-  8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN],
+  8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN, ...ENG8_X],
   9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS],
   10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT],
   11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, TAGS, MODALS],
