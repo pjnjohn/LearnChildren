@@ -5,31 +5,32 @@
    ========================================================= */
 /* [tiếng Việt kèm loại từ, tiếng Anh số ít, số nhiều] */
 const CKN = {
-  '🥚':['quả trứng','egg','eggs'], '🧈':['miếng bơ','butter','butter'], '🍓':['quả dâu','strawberry','strawberries'], '🍌':['quả chuối','banana','bananas'],
-  '🍎':['quả táo','apple','apples'], '🍇':['quả nho','grape','grapes'], '🍊':['quả cam','orange','oranges'], '🧊':['viên đá','ice cube','ice cubes'],
+  '🥚':['quả trứng','egg','eggs'], '🍓':['quả dâu','strawberry','strawberries'], '🍌':['quả chuối','banana','bananas'],
+  '🍎':['quả táo','apple','apples'], '🍇':['quả nho','grape','grapes'], '🍊':['quả cam','orange','oranges'], '🍋':['quả chanh','lemon','lemons'],
   '🍅':['quả cà chua','tomato','tomatoes'], '🧀':['miếng phô mai','piece of cheese','pieces of cheese'], '🍄':['cây nấm','mushroom','mushrooms'],
-  '🫑':['quả ớt chuông','pepper','peppers'], '🥬':['cây rau cải','leaf of greens','greens'], '🍤':['con tôm','shrimp','shrimps'], '🍚':['bát cơm','bowl of rice','bowls of rice'],
+  '🥬':['cây rau cải','leaf of greens','greens'], '🍤':['con tôm','shrimp','shrimps'], '🍚':['bát cơm','bowl of rice','bowls of rice'],
   '🥕':['củ cà rốt','carrot','carrots'], '🍞':['lát bánh mì','slice of bread','slices of bread'], '🍫':['miếng sô-cô-la','piece of chocolate','pieces of chocolate'],
   '🎃':['quả bí đỏ','pumpkin','pumpkins'], '🥔':['củ khoai tây','potato','potatoes'], '🍦':['viên kem','scoop of ice cream','scoops of ice cream'], '🍒':['quả anh đào','cherry','cherries'],
   '🍪':['cái bánh quy','cookie','cookies'], '🧂':['chút muối','salt','salt'], '🍉':['miếng dưa hấu','watermelon','watermelon'], '🥥':['quả dừa','coconut','coconuts'], '🥒':['quả dưa chuột','cucumber','cucumbers'],
-  '🌽':['bắp ngô','corn','corn'], '🍜':['vắt mì','noodles','noodles'], '🫐':['quả việt quất','blueberry','blueberries'], '🍯':['thìa mật ong','honey','honey'], '🥭':['quả xoài','mango','mangoes'],
-  '🧦':['chiếc tất','sock','socks'], '👟':['chiếc giày','shoe','shoes'], '🔑':['chìa khóa','key','keys'], '🧸':['gấu bông','teddy bear','teddy bears'], '📕':['quyển sách','book','books'], '🪀':['cái yo-yo','yo-yo','yo-yos']
+  '🌽':['bắp ngô','corn','corn'], '🍜':['vắt mì','noodles','noodles'], '🍯':['thìa mật ong','honey','honey'], '🥭':['quả xoài','mango','mangoes'],
+  '🧦':['chiếc tất','sock','socks'], '👟':['chiếc giày','shoe','shoes'], '🔑':['chìa khóa','key','keys'], '🧸':['gấu bông','teddy bear','teddy bears'], '📕':['quyển sách','book','books']
 };
 const ckName = (e, n=1) => { const x=CKN[e]; if(!x) return ''; return LANG==='en' ? (n>1 ? x[2] : x[1]) : x[0]; };
-const CK_SILLY = ['🧦','👟','🔑','🧸','📕','🪀'];
+const CK_SILLY = ['🧦','👟','🔑','🧸','📕','🎈'];
+CKN['🎈']=['quả bóng bay','balloon','balloons']; CKN['🍯']=['thìa mật ong','honey','honey'];
 const CK_VESSEL = {bowl:['bát','bowl'], pot:['nồi','pot'], pan:['chảo','pan'], glass:['cốc','glass'], tray:['khay','tray'], plate:['đĩa','plate']};
 const CK_FRIENDS = [['🐻','bạn gấu','Bear'],['🐰','bạn thỏ','Bunny'],['🐼','bạn gấu trúc','Panda'],['🐱','bạn mèo','Kitty'],['🐶','bạn cún','Puppy'],['🦊','bạn cáo','Fox'],['🐨','bạn gấu túi','Koala'],['🐷','bạn heo','Piggy'],['🐸','bạn ếch','Froggy'],['🐵','bạn khỉ','Monkey']];
 /* bước: add {e,n} · pour {e (chai), vi,en, c (màu), lv (mức %)} · cut {e, n (số nhát)} · stir {c (màu sau khi khuấy)} · heat {a: stove|oven|blender, to (thành món)} */
 const RECIPES = [
   {id:'cake', ic:'🎂', vi:'Bánh kem dâu', en:'Strawberry cake', v:'bowl', steps:[
-    {k:'add', e:'🥚', n:2}, {k:'pour', e:'🥛', vi:'sữa', en:'milk', c:'#f6efe2', lv:35}, {k:'add', e:'🧈', n:1}, {k:'stir', c:'#f1dcae'},
+    {k:'add', e:'🥚', n:2}, {k:'pour', e:'🥛', vi:'sữa', en:'milk', c:'#f6efe2', lv:35}, {k:'add', e:'🍯', n:1}, {k:'stir', c:'#f1dcae'},
     {k:'heat', a:'oven', to:'🎂'}, {k:'add', e:'🍓', n:3}]},
   {id:'salad', ic:'🥗', vi:'Sa-lát trái cây', en:'Fruit salad', v:'bowl', steps:[
     {k:'cut', e:'🍌', n:2}, {k:'cut', e:'🍎', n:2}, {k:'add', e:'🍇', n:4}, {k:'add', e:'🍓', n:2}, {k:'pour', e:'🥛', vi:'sữa chua', en:'yogurt', c:'#fbf6ee', lv:30}, {k:'stir'}]},
-  {id:'juice', ic:'🧃', vi:'Nước cam', en:'Orange juice', v:'glass', steps:[
-    {k:'cut', e:'🍊', n:2, c:'#f5c58a', lv:45}, {k:'add', e:'🍊', n:2, c:'#f3bb7a', lv:65}, {k:'add', e:'🧊', n:3}, {k:'stir', c:'#f3bd80'}]},
+  {id:'juice', ic:'🍹', vi:'Nước cam', en:'Orange juice', v:'glass', steps:[
+    {k:'cut', e:'🍊', n:2, c:'#f5c58a', lv:45}, {k:'add', e:'🍊', n:2, c:'#f3bb7a', lv:65}, {k:'add', e:'🍋', n:1}, {k:'stir', c:'#f3bd80'}]},
   {id:'pizza', ic:'🍕', vi:'Bánh pizza', en:'Pizza', v:'tray', steps:[
-    {k:'pour', e:'🥫', vi:'sốt cà chua', en:'tomato sauce', c:'#e2a493', lv:30}, {k:'add', e:'🧀', n:3}, {k:'add', e:'🍄', n:3}, {k:'add', e:'🫑', n:2}, {k:'heat', a:'oven', to:'🍕'}]},
+    {k:'pour', e:'🥫', vi:'sốt cà chua', en:'tomato sauce', c:'#e2a493', lv:30}, {k:'add', e:'🧀', n:3}, {k:'add', e:'🍄', n:3}, {k:'add', e:'🌽', n:3}, {k:'heat', a:'oven', to:'🍕'}]},
   {id:'noodle', ic:'🍜', vi:'Mì nước', en:'Noodle soup', v:'pot', steps:[
     {k:'pour', e:'💧', vi:'nước', en:'water', c:'#cfe3ee', lv:60}, {k:'heat', a:'stove'}, {k:'add', e:'🍜', n:1}, {k:'add', e:'🥚', n:1}, {k:'add', e:'🥬', n:2}, {k:'add', e:'🍤', n:3}, {k:'stir', c:'#ecd9b4'}]},
   {id:'friedrice', ic:'🍛', vi:'Cơm rang trứng', en:'Egg fried rice', v:'pan', steps:[
@@ -39,7 +40,7 @@ const RECIPES = [
   {id:'sandwich', ic:'🥪', vi:'Bánh mì kẹp', en:'Sandwich', v:'plate', steps:[
     {k:'add', e:'🍞', n:1}, {k:'add', e:'🥬', n:1}, {k:'cut', e:'🍅', n:2}, {k:'add', e:'🧀', n:1}, {k:'cut', e:'🥒', n:2}, {k:'add', e:'🍞', n:1}]},
   {id:'cookie', ic:'🍪', vi:'Bánh quy sô-cô-la', en:'Chocolate cookies', v:'bowl', steps:[
-    {k:'add', e:'🥚', n:1}, {k:'add', e:'🧈', n:1}, {k:'pour', e:'🥛', vi:'sữa', en:'milk', c:'#f6efe2', lv:30}, {k:'add', e:'🍫', n:3}, {k:'stir', c:'#e4c8a4'}, {k:'heat', a:'oven', to:'🍪'}]},
+    {k:'add', e:'🥚', n:1}, {k:'add', e:'🍯', n:1}, {k:'pour', e:'🥛', vi:'sữa', en:'milk', c:'#f6efe2', lv:30}, {k:'add', e:'🍫', n:3}, {k:'stir', c:'#e4c8a4'}, {k:'heat', a:'oven', to:'🍪'}]},
   {id:'soup', ic:'🍲', vi:'Canh bí đỏ', en:'Pumpkin soup', v:'pot', steps:[
     {k:'cut', e:'🎃', n:2}, {k:'cut', e:'🥕', n:2}, {k:'add', e:'🥔', n:2}, {k:'pour', e:'💧', vi:'nước', en:'water', c:'#cfe3ee', lv:60}, {k:'heat', a:'stove'}, {k:'stir', c:'#f0c08c'}]},
   {id:'sundae', ic:'🍨', vi:'Ly kem', en:'Ice cream sundae', v:'glass', steps:[
@@ -47,11 +48,11 @@ const RECIPES = [
   {id:'egg', ic:'🍳', vi:'Trứng ốp la', en:'Fried eggs', v:'pan', steps:[
     {k:'heat', a:'stove'}, {k:'add', e:'🥚', n:2}, {k:'add', e:'🧂', n:1}, {k:'cut', e:'🍅', n:2}]},
   {id:'che', ic:'🍧', vi:'Chè hoa quả', en:'Fruit dessert', v:'glass', steps:[
-    {k:'cut', e:'🍉', n:2}, {k:'cut', e:'🥭', n:2}, {k:'pour', e:'🥥', vi:'nước cốt dừa', en:'coconut milk', c:'#f8f4ea', lv:45}, {k:'add', e:'🧊', n:3}, {k:'stir'}]},
+    {k:'cut', e:'🍉', n:2}, {k:'cut', e:'🥭', n:2}, {k:'pour', e:'🥥', vi:'nước cốt dừa', en:'coconut milk', c:'#f8f4ea', lv:45}, {k:'add', e:'🍓', n:3}, {k:'stir'}]},
   {id:'corn', ic:'🌽', vi:'Ngô luộc', en:'Boiled corn', v:'pot', steps:[
     {k:'pour', e:'💧', vi:'nước', en:'water', c:'#cfe3ee', lv:60}, {k:'add', e:'🌽', n:3}, {k:'add', e:'🧂', n:1}, {k:'heat', a:'stove'}]},
-  {id:'yogurt', ic:'🫐', vi:'Sữa chua hoa quả', en:'Fruit yogurt', v:'bowl', steps:[
-    {k:'pour', e:'🥛', vi:'sữa chua', en:'yogurt', c:'#fbf6ee', lv:45}, {k:'add', e:'🫐', n:4}, {k:'cut', e:'🍌', n:2}, {k:'pour', e:'🍯', vi:'mật ong', en:'honey', c:'#f3dc9c', lv:52}, {k:'stir', c:'#f1e6d0'}]}
+  {id:'yogurt', ic:'🥛', vi:'Sữa chua hoa quả', en:'Fruit yogurt', v:'bowl', steps:[
+    {k:'pour', e:'🥛', vi:'sữa chua', en:'yogurt', c:'#fbf6ee', lv:45}, {k:'add', e:'🍇', n:4}, {k:'cut', e:'🍌', n:2}, {k:'pour', e:'🍯', vi:'mật ong', en:'honey', c:'#f3dc9c', lv:52}, {k:'stir', c:'#f1e6d0'}]}
 ];
 const CK_HEAT = {stove:['🔥','Bật bếp','Turn on'], oven:['♨️','Cho vào lò','Bake'], blender:['🌀','Bấm xay','Blend']};
 function startCook(stage){

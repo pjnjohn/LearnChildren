@@ -9,8 +9,8 @@ const mwait = ms => new Promise(r=>setTimeout(r, ms));
 /* tên các hình dùng trong mini-game: [tiếng Việt, tiếng Anh] (tiếng Việt kèm loại từ để đọc "cho 3 quả trứng") */
 const MNAME = {
   '👁️':['mắt','eye'], '👃':['mũi','nose'], '👄':['miệng','mouth'], '👂':['tai','ear'], '🦶':['bàn chân','foot'], '✋':['bàn tay','hand'], '🦷':['răng','tooth'],
-  '🎩':['mũ','hat'], '🥕':['củ cà rốt','carrot'], '🧣':['khăn quàng','scarf'], '⚫':['cúc áo','button'], '🧹':['cây chổi','broom'], '🩴':['dép tông','flip-flops'], '🍦':['kem','ice cream'], '🌂':['ô','umbrella'],
-  '👒':['mũ rộng vành','sun hat'], '🕶️':['kính râm','sunglasses'], '👕':['áo phông','T-shirt'], '🩳':['quần đùi','shorts'], '🧤':['găng tay','gloves'], '🥾':['giày ủng','boots'], '☂️':['ô','umbrella'],
+  '🎩':['mũ','hat'], '🥕':['củ cà rốt','carrot'], '🧣':['khăn quàng','scarf'], '⚫':['cúc áo','button'], '🧹':['cây chổi','broom'], '👡':['dép xăng-đan','sandals'], '👙':['đồ bơi','swimsuit'], '🍦':['kem','ice cream'], '🌂':['ô','umbrella'],
+  '👒':['mũ rộng vành','sun hat'], '🕶️':['kính râm','sunglasses'], '👕':['áo phông','T-shirt'], '🧤':['găng tay','gloves'], '🥾':['giày ủng','boots'], '☂️':['ô','umbrella'],
   '🧥':['áo khoác','coat'], '👖':['quần dài','trousers'], '👢':['ủng','rain boots'],
   '🍽️':['cái đĩa','plate'], '🍚':['bát cơm','bowl of rice'], '🥢':['đôi đũa','chopsticks'], '🥄':['cái thìa','spoon'], '🥛':['cốc sữa','glass of milk'], '🧦':['chiếc tất','sock'], '🔑':['chìa khóa','key'], '🧸':['gấu bông','teddy bear'],
   '📕':['quyển sách đỏ','red book'], '📗':['quyển sách xanh lá','green book'], '📘':['quyển sách xanh dương','blue book'], '🚗':['ô tô đồ chơi','toy car'], '⚽':['quả bóng','ball'], '👗':['váy','dress'],
@@ -22,7 +22,7 @@ const MNAME = {
   '🐠':['cá vàng','goldfish'], '🐡':['cá nóc','pufferfish'], '🐢':['con rùa','turtle'], '🦀':['con cua','crab'], '🐙':['bạch tuộc','octopus'], '🐚':['vỏ ốc','shell'], '🐄':['con bò','cow'], '🐓':['con gà','rooster'],
   '🌷':['hoa tulip','tulip'], '🍄':['cây nấm','mushroom'], '🐞':['bọ rùa','ladybug'], '🦋':['con bướm','butterfly'], '☀️':['ông mặt trời','sun'],
   '🎈':['bóng bay','balloon'], '🌳':['cái cây','tree'], '🐕':['con chó','dog'], '✏️':['bút chì','pencil'], '📏':['thước kẻ','ruler'], '📒':['quyển vở','notebook'], '🖍️':['bút sáp','crayon'], '🍳':['cái chảo','pan'],
-  '⛱️':['ô che nắng','beach umbrella'], '🏰':['lâu đài cát','sandcastle'], '🦆':['con vịt','duck'], '🐈':['con mèo','cat'], '🪁':['con diều','kite'], '🌈':['cầu vồng','rainbow'], '🌙':['mặt trăng','moon'], '🦉':['con cú','owl']
+  '⛱️':['ô che nắng','beach umbrella'], '🏰':['lâu đài cát','sandcastle'], '🦆':['con vịt','duck'], '🐈':['con mèo','cat'], '🌈':['cầu vồng','rainbow'], '🌙':['mặt trăng','moon'], '🦉':['con cú','owl']
 };
 const mname = e => { const n=MNAME[e]; return n ? tr(n[0], n[1]) : ''; };
 const Mini = {
@@ -161,19 +161,19 @@ const PLACE_SCENES = [
   {id:'snow', ic:'⛄', vi:'Người tuyết', en:'Snowman', say:['Mình cùng trang trí người tuyết nào!','Let\'s dress up the snowman!'],
     deco:[{c:'pf-sky-w', x:0, y:0, w:100, h:100}, {c:'pf-snow', x:33, y:52, w:34, h:42}, {c:'pf-snow', x:38, y:24, w:24, h:31}, {e:'❄️', x:12, y:16, s:7}, {e:'❄️', x:86, y:28, s:6}],
     slots:[{e:'🎩',x:50,y:17,s:13},{e:'🥕',x:52,y:40,s:8},{e:'🧣',x:50,y:56,s:13},{e:'⚫',x:50,y:68,s:5},{e:'⚫',x:50,y:80,s:5},{e:'🧹',x:78,y:64,s:15}],
-    extra:['🩴','🍦','🌂'], done:['Người tuyết đẹp quá!','What a lovely snowman!']},
+    extra:['👡','🍦','🌂'], done:['Người tuyết đẹp quá!','What a lovely snowman!']},
   {id:'sunny', ic:'☀️', vi:'Trời nắng mặc gì?', en:'Sunny day clothes', rule:true, say:['Trời nắng to! Bé chọn đồ mát cho bạn nhé!','It\'s sunny! Choose cool clothes!'],
     deco:[{c:'pf-sky-s', x:0, y:0, w:100, h:100}, {e:'☀️', x:12, y:15, s:13, cls:'mg-spin'}, ...KID_BODY],
-    slots:[{e:'👒',x:50,y:8,s:13},{e:'🕶️',x:50,y:20,s:8},{e:'👕',x:50,y:44,s:17},{e:'🩳',x:50,y:70,s:13},{e:'🩴',x:50,y:91,s:12}],
+    slots:[{e:'👒',x:50,y:8,s:13},{e:'🕶️',x:50,y:20,s:8},{e:'👕',x:50,y:44,s:17},{e:'👡',x:50,y:91,s:12}],
     extra:['🧣','🧤','🥾','🧥'], done:['Mặc thế này mát lắm!','Nice and cool!']},
   {id:'rainy', ic:'🌧️', vi:'Trời mưa mặc gì?', en:'Rainy day clothes', rule:true, say:['Trời mưa rồi! Bé chọn đồ đi mưa cho bạn nhé!','It\'s raining! Choose rainy-day things!'],
     deco:[{c:'pf-sky-r', x:0, y:0, w:100, h:100}, {e:'🌧️', x:14, y:15, s:13}, {e:'🌧️', x:86, y:13, s:11}, ...KID_BODY],
     slots:[{e:'☂️',x:76,y:30,s:16},{e:'🧥',x:50,y:44,s:17},{e:'👖',x:50,y:72,s:14},{e:'👢',x:50,y:91,s:12}],
-    extra:['🕶️','🩴','🩳','👒'], done:['Đi mưa không sợ ướt nữa!','Ready for the rain!']},
+    extra:['🕶️','👡','👙','👒'], done:['Đi mưa không sợ ướt nữa!','Ready for the rain!']},
   {id:'cold', ic:'❄️', vi:'Trời lạnh mặc gì?', en:'Cold day clothes', rule:true, say:['Trời lạnh quá! Bé mặc ấm cho bạn nhé!','Brr, it\'s cold! Dress warmly!'],
     deco:[{c:'pf-sky-w', x:0, y:0, w:100, h:100}, {e:'❄️', x:12, y:15, s:9}, {e:'❄️', x:88, y:22, s:7}, ...KID_BODY],
     slots:[{e:'🧣',x:50,y:31,s:12},{e:'🧥',x:50,y:47,s:17},{e:'🧤',x:74,y:46,s:11},{e:'👖',x:50,y:72,s:14},{e:'🥾',x:50,y:91,s:12}],
-    extra:['🩳','🩴','🕶️','👒'], done:['Ấm áp quá!','Nice and warm!']},
+    extra:['👙','👡','🕶️','👒'], done:['Ấm áp quá!','Nice and warm!']},
   {id:'table', ic:'🍽️', vi:'Dọn mâm cơm', en:'Set the table', say:['Đến giờ ăn rồi! Bé bày bàn ăn nhé!','Dinner time! Set the table!'],
     deco:[{c:'pf-table', x:6, y:30, w:88, h:56}],
     slots:[{e:'🍽️',x:38,y:58,s:18},{e:'🍚',x:62,y:56,s:13},{e:'🥢',x:18,y:58,s:11},{e:'🥄',x:82,y:58,s:10},{e:'🥛',x:50,y:38,s:10}],

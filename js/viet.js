@@ -415,10 +415,10 @@ const doc2 = () => { const [t,q,a,w]=pick(DOC2);
    dấu hai chấm, gạch ngang, ngoặc kép, chấm hỏi, chấm than, phẩy; từ ngữ theo chủ điểm; từ địa phương. */
 const VAN3 = [
   [['ăc','ăt'], [['đặc biệt','đặt biệt','⭐'],['đặt tên','đặc tên','📛'],['lắc đầu','lắt đầu','🙅'],['cắt cỏ','cắc cỏ','✂️'],['giặt quần áo','giặc quần áo','🧺'],['dắt tay','dắc tay','🤝'],['thắc mắc','thắt mắc','❓'],['mặc áo','mặt áo','👕']]],
-  [['oc','ooc'], [['quần soóc','quần sóc','🩳'],['con sóc','con soóc','🐿️'],['ngọc trai','ngoọc trai','🦪'],['mọc lên','moọc lên','🌱'],['xe rơ-moóc','xe rơ-móc','🚛'],['học bài','hoọc bài','📚']]],
+  [['oc','ooc'], [['quần soóc','quần sóc','👖'],['con sóc','con soóc','🐿️'],['ngọc trai','ngoọc trai','📿'],['mọc lên','moọc lên','🌱'],['xe rơ-moóc','xe rơ-móc','🚛'],['học bài','hoọc bài','📚']]],
   [['oen','en'], [['nhoẻn miệng cười','nhẻn miệng cười','😊'],['hoen gỉ','hen gỉ','🔩'],['cái kèn','cái koèn','🎺'],['đèn sáng','đoèn sáng','💡'],['màu đen','màu đoen','⚫'],['khen ngợi','khoen ngợi','👏']]],
-  [['ay','ây'], [['máy bay','máy bây','✈️'],['đám mây','đám may','☁️'],['cây cối','cay cối','🌳'],['say sưa','sây sưa','😌'],['dây thừng','day thừng','🪢'],['chạy nhảy','chậy nhảy','🏃'],['thợ xây','thợ xay','👷'],['cối xay gió','cối xây gió','🌬️']]],
-  [['iêu','ươu'], [['con hươu','con hiêu','🦌'],['cánh diều','cánh dươu','🪁'],['buổi chiều','buổi chươu','🌇'],['năng khiếu','năng khướu','🎨'],['chim khướu','chim khiếu','🐦'],['cái chiếu','cái chướu','🛏️']]],
+  [['ay','ây'], [['máy bay','máy bây','✈️'],['đám mây','đám may','☁️'],['cây cối','cay cối','🌳'],['say sưa','sây sưa','😌'],['bàn tay','bàn tây','✋'],['chạy nhảy','chậy nhảy','🏃'],['thợ xây','thợ xay','👷'],['cối xay gió','cối xây gió','🌬️']]],
+  [['iêu','ươu'], [['con hươu','con hiêu','🦌'],['nhiều kẹo','nhươu kẹo','🍬'],['buổi chiều','buổi chươu','🌇'],['năng khiếu','năng khướu','🎨'],['chim khướu','chim khiếu','🐦'],['cái chiếu','cái chướu','🛏️']]],
   [['uôi','ui'], [['quả chuối','quả chúi','🍌'],['núi cao','nuối cao','⛰️'],['buổi sáng','bủi sáng','🌅'],['cái túi','cái tuổi','👜'],['tuổi thơ','tủi thơ','🧒'],['vui vẻ','vuối vẻ','😄'],['hạt muối','hạt múi','🧂']]]];
 const van3 = () => { const [L, ws]=pick(VAN3), [r,w,e]=pick(ws), sw=Math.random()<0.5;
   return {topic:'Chính tả: '+L.join(' / '), q:`<span class="emo">${e}</span><br>Từ nào viết đúng chính tả?`, a:r, opts:sw?[r,w]:[w,r]}; };

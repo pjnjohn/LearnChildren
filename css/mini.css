@@ -186,6 +186,10 @@
 .cl-towel{display:inline-block;width:calc(var(--u)*11);height:calc(var(--u)*8);border-radius:calc(var(--u)*1.2);background:repeating-linear-gradient(90deg,#f1c8d0 0 calc(var(--u)*1.6),#fae4e9 0 calc(var(--u)*3.2))}
 .mg-item .cl-towel{width:62%;height:46%;background:repeating-linear-gradient(90deg,#f1c8d0 0 6px,#fae4e9 0 12px)}
 .cl-toolicon{cursor:default}
+/* bàn chải đánh răng vẽ bằng CSS: cán xanh nhạt, đầu lông trắng */
+.cl-brushi{position:relative;display:inline-block;width:1em;height:.9em}
+.cl-brushi::before{content:'';position:absolute;left:4%;top:56%;width:92%;height:16%;border-radius:99px;background:#8fc3dd;rotate:-28deg}
+.cl-brushi i{position:absolute;left:58%;top:8%;width:30%;height:26%;border-radius:12% 12% 4% 4%;rotate:-28deg;background:repeating-linear-gradient(90deg,#fff 0 18%,#dcecf5 18% 26%);box-shadow:0 .06em 0 #8fc3dd}
 .cl-prog{opacity:0;transition:opacity .3s}
 .cl-prog.on{opacity:1}
 .cl-hint{position:absolute;font-size:calc(var(--u)*9);pointer-events:none;z-index:6;animation:cl-hint 1s infinite}

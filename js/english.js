@@ -250,7 +250,7 @@ const hello3Q = () => { const k=rnd(5), nm=pick(['Mai','Nam','Linh','Minh','Hoa'
 const EN_HOBBY = [['🎤','singing'],['💃','dancing'],['🎨','drawing'],['🏊','swimming'],['📖','reading'],['🏃','running'],['🍳','cooking'],['🖌️','painting'],['🚴','cycling'],['⚽','playing football']];
 const hobbyQ = () => { const [e,w]=pick(EN_HOBBY);
   return ePick('My hobbies|My hobbies', "🔊 <b>What's your hobby?</b>", `I like ${w}.`, oth3(EN_HOBBY.map(x=>x[1]), w, 2, v=>`I like ${v}.`), "What's your hobby?", e); };
-const EN_ORDER = [['🧍','Stand up, please.','Đứng lên'],['🪑','Sit down, please.','Ngồi xuống'],['📖','Open your book, please.','Mở sách ra'],['📕','Close your book, please.','Gấp sách lại'],
+const EN_ORDER = [['🙋','Stand up, please.','Đứng lên'],['💺','Sit down, please.','Ngồi xuống'],['📖','Open your book, please.','Mở sách ra'],['📕','Close your book, please.','Gấp sách lại'],
   ['🤫','Be quiet, please.','Giữ trật tự'],['👋','Come here, please.','Lại đây'],['✋','Raise your hand, please.','Giơ tay lên'],['👂','Listen, please.','Lắng nghe']];
 const orderQ = () => { const [e,s,vi]=pick(EN_ORDER);
   return Math.random()<0.5 ? ePick('Classroom instructions|Classroom instructions', `🔊 <b>${s}</b><br>${tr('Cô giáo bảo em làm gì?','What does the teacher want?')}`, e+' '+vi, oth3(EN_ORDER, EN_ORDER.find(x=>x[1]===s), 2, x=>x[0]+' '+x[2]), s)
@@ -273,7 +273,7 @@ const familyQ = () => { const [e,w]=pick(EN_FAM3), k=rnd(2);
 const EN_ROOM = [['🛋️','living room'],['🛏️','bedroom'],['🍳','kitchen'],['🛁','bathroom'],['🌷','garden']];
 const roomQ = () => { const [e,w]=pick(EN_ROOM);
   return ePick('My house|My house', `${e}<br>🔊 <b>Where's Mum?</b>`, `She's in the ${w}.`, oth3(EN_ROOM.map(x=>x[1]), w, 2, v=>`She's in the ${v}.`), "Where's Mum?"); };
-const EN_BED = [['🛏️','bed'],['💡','lamp'],['🪑','chair'],['🚪','door'],['🖼️','picture'],['📚','bookcase']];
+const EN_BED = [['🛏️','bed'],['💡','lamp'],['💺','chair'],['🚪','door'],['🖼️','picture'],['📚','bookcase']];
 const bedroomQ = () => { const [e,w]=pick(EN_BED), n=randInt(1,3), A=n===1?`There is a ${w}.`:`There are ${NUMW[n]} ${w==='bookcase'?'bookcases':w+'s'}.`;
   const B=n===1?`There are two ${w}s.`:`There is a ${w}.`;
   return ePick('My bedroom|My bedroom', `<span class="emo" style="font-size:.7em">${e.repeat(n)}</span><br>${tr('Câu nào đúng?','Which is right?')}`, A, [B, n===3?`There are two ${w==='bookcase'?'bookcases':w+'s'}.`:`There are three ${w==='bookcase'?'bookcases':w+'s'}.`], ''); };

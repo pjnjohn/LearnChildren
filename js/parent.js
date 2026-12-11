@@ -130,7 +130,7 @@ function renderParent(){
     // nghe thử đúng giọng vừa chọn: câu có trong lõi đã thu, bỏ khoá "giọng máy" của trò vừa chơi
     const hear=()=>{ unlockAudio(); Pack.tts=false; say('Chào bé! Bé muốn chơi trò gì nào?'); };
     const pv=el('button','pbtn','▶ Nghe thử'); pv.id='voicePreview'; pv.onclick=hear;
-    const vw=el('span'); vw.append(selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); hear(); renderParent(); }), ' ', pv);
+    const vw=el('span'); vw.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%'; vw.append(selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); hear(); renderParent(); }), ' ', pv);
     sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn dùng cho Đếm số, Chữ cái, Tập tô; các trò khác đọc bằng giọng của máy để mỗi trò chỉ một giọng)</small>', vw));
     if(Pack.map){
       const dl=el('button','pbtn','⬇️ Tải về để chơi offline'), st=el('span',null,'');

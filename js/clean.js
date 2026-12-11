@@ -1,17 +1,18 @@
 'use strict';
 /* =========================================================
-   🪥 BÉ SẠCH SẼ – đánh răng, rửa tay, tắm cún, rửa xe…
+   🧼 BÉ SẠCH SẼ – đánh răng, rửa tay, tắm cún, rửa xe…
    Bé di ngón tay lên vết bẩn (dụng cụ chạy theo tay): bẩn mờ dần → nổi bọt → xả nước hết bọt → lau khô.
    Bước: give (kéo đồ vào chỗ) · tap (bấm) · scrub (chà bẩn, foam:true thì nổi bọt) · rinse (xả bọt) · dry (lau giọt nước)
    ========================================================= */
+const CL_BRUSH = '<span class="cl-brushi"><i></i></span>';   // bàn chải đánh răng vẽ bằng CSS (iPad cũ không có emoji bàn chải)
 const CL_SCENES = [
   {id:'teeth', ic:'🦷', vi:'Đánh răng', en:'Brush teeth', bg:'cl-bg-pink',
     build(b){ const m=el('div','mg-shape cl-mouth'); m.style.cssText='left:6%;top:14%;width:74%;height:74%';
       const t1=el('div','cl-teeth top'), t2=el('div','cl-teeth bot'); for(let i=0;i<6;i++){ t1.appendChild(el('i')); t2.appendChild(el('i')); } m.append(t1, t2); b.appendChild(m);
-      const br=Mini.put(el('div','mg-deco cl-brush','🪥'), 90, 82, 13); b.appendChild(br); return {brush:br}; },
+      const br=Mini.put(el('div','mg-deco cl-brush', CL_BRUSH), 90, 80, 13); b.appendChild(br); return {brush:br}; },
     zones:[[16,30,70,46],[16,57,70,73]],
     steps:[{k:'give', a:'🧴', to:'brush', vi:'Bóp kem đánh răng lên bàn chải nhé!', en:'Put toothpaste on the brush!'},
-           {k:'scrub', tool:'🪥', dirt:'germ', n:6, foam:true, vi:'Chải răng nào! Bé di bàn chải lên các bạn vi khuẩn nhé!', en:'Brush away the germs!'},
+           {k:'scrub', tool:'brush', dirt:'germ', n:6, foam:true, vi:'Chải răng nào! Bé di bàn chải lên các bạn vi khuẩn nhé!', en:'Brush away the germs!'},
            {k:'rinse', tool:'🥛', vi:'Súc miệng cho sạch bọt nào!', en:'Rinse out the foam!'}],
     done:['Răng trắng tinh rồi! Bé nhớ đánh răng sáng và tối nhé!','Sparkly clean teeth! Brush morning and night!']},
   {id:'hands', ic:'🙌', vi:'Rửa tay', en:'Wash hands', bg:'cl-bg-blue',
@@ -44,7 +45,7 @@ const CL_SCENES = [
     steps:[{k:'scrub', tool:'🧽', dirt:'food', n:6, foam:true, vi:'Ăn xong rồi, mình rửa bát nhé! Bé cọ sạch thức ăn nào!', en:'Scrub off the food!'},
            {k:'rinse', tool:'💧', vi:'Tráng nước cho sạch bọt nào!', en:'Rinse the dishes!'}],
     done:['Bát đĩa sạch bong! Bé giúp mẹ giỏi quá!','Sparkling dishes! What a great helper!']},
-  {id:'window', ic:'🪟', vi:'Lau cửa kính', en:'Clean the window', bg:'cl-bg-cream',
+  {id:'window', ic:'🌤️', vi:'Lau cửa kính', en:'Clean the window', bg:'cl-bg-cream',
     build(b){ const w=el('div','mg-shape cl-window'); w.style.cssText='left:14%;top:6%;width:72%;height:88%'; for(let i=0;i<4;i++) w.appendChild(el('i')); b.appendChild(w); return {}; },
     zones:[[20,12,80,88]],
     steps:[{k:'tap', e:'🧴', fx:'spray', vi:'Xịt nước lau kính nào!', en:'Spray the window!'},
@@ -61,7 +62,7 @@ const CL_SCENES = [
   {id:'shoes', ic:'👟', vi:'Đánh giày', en:'Clean the shoes', bg:'cl-bg-cream',
     build(b){ b.append(Mini.put(el('div','mg-deco','👟'), 32, 56, 40), Mini.put(el('div','mg-deco','👟'), 70, 60, 40)); return {}; },
     zones:[[16,46,48,68],[54,50,86,72]],
-    steps:[{k:'scrub', tool:'🪥', dirt:'mud', n:6, foam:true, vi:'Giày dính bùn rồi! Bé chải sạch nhé!', en:'Brush off the mud!'},
+    steps:[{k:'scrub', tool:'brush', dirt:'mud', n:6, foam:true, vi:'Giày dính bùn rồi! Bé chải sạch nhé!', en:'Brush off the mud!'},
            {k:'rinse', tool:'💧', vi:'Rửa sạch bọt nào!', en:'Rinse off the foam!'},
            {k:'dry', tool:'towel', vi:'Lau khô giày nhé!', en:'Dry the shoes!'}],
     done:['Giày sạch tinh tươm!','Clean as new!']},
@@ -87,7 +88,8 @@ function startClean(stage){
     const spot=(kind, x, y, hp)=>{ const s=el('div','cl-spot k-'+kind, kind==='germ' ? '🦠' : kind==='drop' ? '💧' : '');
       s.x=x; s.y=y; s.hp=s.hp0=hp; s.kind=kind; s.style.left=x+'%'; s.style.top=y+'%'; if(kind==='germ') s.style.animationDelay=(Math.random()*0.8)+'s';
       board.appendChild(s); spots.push(s); return s; };
-    const setTool=t=>{ tool.innerHTML = t==='towel' ? '<span class="cl-towel"></span>' : t; };
+    const toolHTML=t=>t==='towel' ? '<span class="cl-towel"></span>' : t==='brush' ? CL_BRUSH : t;
+    const setTool=t=>{ tool.innerHTML=toolHTML(t); };
     const progress=()=>{ const tot=spots.reduce((a,s)=>a+s.hp0,0), left=spots.reduce((a,s)=>a+Math.max(0,s.hp),0); barIn.style.width=(tot ? (1-left/tot)*100 : 0)+'%'; };
     let finishStep=null, lastP=null, down=false;
     const hitAt=(cx, cy)=>{
@@ -115,7 +117,7 @@ function startClean(stage){
       Mini.fire(board,'pointerdown',cx,cy); for(let k=0;k<6;k++) Mini.fire(board,'pointermove',cx+(k%2?7:-7),cy+(k%3)*3); Mini.fire(board,'pointerup',cx,cy); } await mwait(200); } };
 
     function stepScrub(st){ return new Promise(done=>{
-      cur=st; spots=[]; mode=st.k; setTool(st.tool); tray.innerHTML=''; tray.appendChild(el('div','mg-item cl-toolicon', st.tool==='towel' ? '<span class="cl-towel"></span>' : st.tool));
+      cur=st; spots=[]; mode=st.k; setTool(st.tool); tray.innerHTML=''; tray.appendChild(el('div','mg-item cl-toolicon', toolHTML(st.tool)));
       hp0 = lv===0 ? 3 : 4;
       if(st.k==='scrub') points(lv===0 ? Math.max(4, st.n-2) : st.n).forEach(([x,y])=>spot(st.dirt, x, y, hp0));
       if(st.k==='rinse'){ const old=[...board.querySelectorAll('.cl-spot.k-foam')]; old.forEach(o=>{ spots.push(o); o.hp=o.hp0=2; }); if(!old.length) points(5).forEach(([x,y])=>spot('foam', x, y, 2)); }
@@ -157,4 +159,4 @@ function startClean(stage){
     stage.__auto=async n=>{ let k=0; for(let g=0; g<80 && !stage.querySelector('.mg-done'); g++){ if(n!=null && k>=n) break; if(stage.__step){ const f=stage.__step; stage.__step=null; await f(); k++; } await mwait(300); } };
   });
 }
-GAMES.clean = {ic:'🪥', vi:'Bé sạch sẽ', en:'Squeaky clean', bg:'#86b6c9', start:startClean, mascot:false};
+GAMES.clean = {ic:'🧼', vi:'Bé sạch sẽ', en:'Squeaky clean', bg:'#86b6c9', start:startClean, mascot:false};
