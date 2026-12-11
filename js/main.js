@@ -41,8 +41,8 @@ function renderHome(){
     if(Quest.goldReady()){ const gb=el('button','qgold','🏆 '+tr('Xong nhiệm vụ! Mở rương vàng','Quests done! Open the golden chest')); gb.onclick=()=>{ sfx.boing(); Reward.showGold(); }; sec.appendChild(gb); }
     box.appendChild(sec);
   }
-  HOME_GROUPS.forEach(gr=>{
-    const ids=avail.filter(id=>groupOf(id)===gr.id); if(!ids.length) return;
+  homeLayout().forEach(gr=>{
+    const ids=doorGames(gr.id); if(!ids.length) return;
     const sec=el('section','hsec'), h=el('h2','htitle',`${gr.ic} ${tr(gr.vi,gr.en)}`), grid=el('div','tgrid');
     sec.style.setProperty('--hc', deepBg(gr.c)); h.onclick=()=>say(tr(gr.vi,gr.en));
     ids.forEach(id=>grid.appendChild(tile(id)));
@@ -51,22 +51,17 @@ function renderHome(){
   renderVoiceNotice();
   showStars();
 }
-const HOME_GROUPS = [
-  {id:'learn',  ic:'📚', vi:'Học',      en:'Learn',  c:'#42a5f5', ids:['math','viet','english','science','life','clock','count','letters','animals','trace']},
-  {id:'create', ic:'🎨', vi:'Sáng tạo', en:'Create', c:'#ab47bc', ids:['color','numpaint','music','stories','bedtime']},
-  {id:'mini',   ic:'🎪', vi:'Mini game', en:'Mini games', c:'#b48fb4', ids:['place','cook','clean','dance','design'], quest:false},   // chơi tự do: không tính lượt, không vào nhiệm vụ hôm nay
-  {id:'play',   ic:'🧩', vi:'Trò chơi', en:'Games',  c:'#66bb6a', ids:[]}
-];
 const dayKey = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
-const groupOf=id=>(HOME_GROUPS.find(g=>g.ids.includes(id))||HOME_GROUPS[HOME_GROUPS.length-1]).id;
 function availGames(){ const lv=levelNum(); return ORDER.filter(id=>GAMES[id] && settings.enabled[id]!==false && lv>=(GAMES[id].minLevel||0) && lv<=(GAMES[id].maxLevel??99)); }
-function questPicks(){ return todayPicks(availGames(), groupOf); }
+function questPicks(){ return todayPicks(availGames()); }
 function todayDone(){ return Quest.today().done; }
 function markToday(id){ Quest.mark(id); }
-function todayPicks(avail, groupOf){
+// mỗi ô nhiệm vụ (học, vẽ/truyện, trò chơi) lấy 1 trò từ các cửa cùng loại; cửa Đóng vai không vào nhiệm vụ
+function todayPicks(avail){
   let h=0; for(const ch of dayKey()+(settings.level||'')) h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{ h=(h*1103515245+12345)>>>0; return h/4294967296; };
-  return HOME_GROUPS.filter(gr=>gr.quest!==false).map(gr=>{ const c=avail.filter(id=>groupOf(id)===gr.id); return c.length ? c[Math.floor(rnd()*c.length)] : null; }).filter(Boolean);
+  const L=homeLayout();
+  return ['learn','create','play'].map(q=>{ const c=L.filter(d=>d.quest===q).flatMap(d=>d.ids).filter(id=>avail.includes(id)); return c.length ? c[Math.floor(rnd()*c.length)] : null; }).filter(Boolean);
 }
 function renderVoiceNotice(){
   const n=$('#voiceNotice'), has=Voices.has(LANG);

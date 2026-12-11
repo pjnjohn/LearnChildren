@@ -1,0 +1,47 @@
+'use strict';
+/* =========================================================
+   MÀN HÌNH CHÍNH 5 CỬA: cách chia trò mặc định + cách xếp riêng từng bé
+   (bố mẹ sắp xếp ở trang bố mẹ; lưu ở store 'homeLayout', riêng từng bé)
+   ========================================================= */
+const DOORS = [
+  {id:'words',   ic:'🔤', vi:'Chữ và số',    en:'Letters & numbers', c:'#5c9bd5', quest:'learn',  ids:['math','viet','count','letters','trace','clock']},
+  {id:'explore', ic:'🌍', vi:'Khám phá',     en:'Discover',          c:'#5aa17a', quest:'learn',  ids:['english','science','animals','life']},
+  {id:'create',  ic:'🎨', vi:'Vẽ và truyện', en:'Art & stories',     c:'#a77bc0', quest:'create', ids:['color','numpaint','dots','music','stories','bedtime']},
+  {id:'play',    ic:'🧩', vi:'Trò chơi',     en:'Games',             c:'#d9925b', quest:'play',   ids:['memory','puzzle','sort','shapes','compare']},
+  {id:'mini',    ic:'🎪', vi:'Đóng vai',     en:'Pretend play',      c:'#b48fb4', quest:null,     ids:['place','cook','clean','dance','design']}   // chơi tự do: không vào nhiệm vụ hôm nay
+];
+// cửa mặc định của một trò (trò mới chưa xếp vào đâu thì vào "Trò chơi")
+const homeDefaultDoor = id => (DOORS.find(d=>d.ids.includes(id)) || DOORS.find(d=>d.id==='play')).id;
+
+function homeLayout(){
+  const saved = store.get('homeLayout', null) || {};
+  const ok = id => ORDER.includes(id) && !!GAMES[id];
+  const doorIds = DOORS.map(d=>d.id);
+  // thứ tự cửa: theo bản lưu (bỏ id lạ), cửa còn thiếu nối vào cuối
+  const order = [...new Set([...(Array.isArray(saved.doors)?saved.doors:[]).filter(id=>doorIds.includes(id)), ...doorIds])];
+  // trò thuộc cửa nào: bản lưu (cửa ghi sau thắng), trò chưa có thì về cửa mặc định
+  const at = {}, list = {};
+  const sIds = saved.ids && typeof saved.ids==='object' ? saved.ids : {};
+  Object.keys(sIds).filter(d=>doorIds.includes(d)).forEach(d=>{ (Array.isArray(sIds[d])?sIds[d]:[]).filter(ok).forEach(id=>{ at[id]=d; }); });
+  ORDER.filter(ok).forEach(id=>{ if(!at[id]) at[id]=homeDefaultDoor(id); });
+  const rank = id => { const d=DOORS.find(x=>x.id===at[id]), i=d ? d.ids.indexOf(id) : -1; return i>=0 ? i : 100+ORDER.indexOf(id); };
+  doorIds.forEach(d=>{
+    const mine = ORDER.filter(id=>ok(id) && at[id]===d);
+    const kept = [...new Set((Array.isArray(sIds[d])?sIds[d]:[]).filter(id=>mine.includes(id)))];
+    list[d] = [...kept, ...mine.filter(id=>!kept.includes(id)).sort((a,b)=>rank(a)-rank(b))];
+  });
+  const custom = Array.isArray(saved.custom) ? saved.custom : [];
+  return order.map(id=>{ const D=DOORS.find(d=>d.id===id); return {...D, ids:list[id], custom:custom.includes(id)}; });
+}
+function saveHomeLayout(L){ store.set('homeLayout', L ? {doors:L.doors, ids:L.ids, custom:L.custom} : null); }
+function doorOf(id){ const d=homeLayout().find(d=>d.ids.includes(id)); return d ? d.id : homeDefaultDoor(id); }
+// trò hiện cho bé trong một cửa; cửa bố mẹ chưa tự xếp thì đưa trò vừa chơi gần nhất lên đầu
+function doorGames(doorId){
+  const d = homeLayout().find(x=>x.id===doorId); if(!d) return [];
+  const avail = availGames(), ids = d.ids.filter(id=>avail.includes(id));
+  if(d.custom) return ids;
+  const lp = store.get('lastPlayed', {}) || {};
+  const last = ids.filter(id=>lp[id]).sort((a,b)=>lp[b]-lp[a])[0];
+  return last ? [last, ...ids.filter(id=>id!==last)] : ids;
+}
+function markPlayed(id){ const lp = store.get('lastPlayed', {}) || {}; lp[id]=Date.now(); store.set('lastPlayed', lp); }

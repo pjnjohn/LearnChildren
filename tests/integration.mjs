@@ -1963,8 +1963,7 @@ const MG_FIT = `(()=>{ const st=document.getElementById('stage').getBoundingClie
   return out; })()`;
 test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm vụ hôm nay; dữ liệu cảnh hợp lệ', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(()=>{ const sec=[...document.querySelectorAll('.hsec')].find(s=>/Mini game/.test(s.textContent));
-    const tiles=sec ? [...sec.querySelectorAll('.tile .tn')].map(t=>t.textContent) : [];
+  const r = await ev(`(()=>{ const tiles=doorGames('mini');
     const bad=[]; const nm=e=>MNAME[e];
     PLACE_SCENES.forEach(s=>s.slots.forEach(sl=>(sl.want||[sl.e]).forEach(e=>{ if(!nm(e)) bad.push('place '+s.id+' '+e); })));
     RECIPES.forEach(R=>R.steps.forEach(st=>{ if(!['add','pour','cut','stir','heat'].includes(st.k)) bad.push('cook kind '+st.k); if((st.k==='add'||st.k==='cut') && !CKN[st.e]) bad.push('cook name '+st.e); if(st.k==='heat' && !CK_HEAT[st.a]) bad.push('heat '+st.a); }));
@@ -2122,6 +2121,30 @@ test('mini-design: kéo đồ vào phòng, đổi màu, hoàn tác; tự lưu, v
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
     await ev(`goHome()`);
   }
+});
+
+/* ===================== MÀN HÌNH CHÍNH 5 CỬA (bản 57) ===================== */
+test('home-layout: cửa mặc định, cách xếp lưu riêng, bỏ id lạ, trò mới vào cửa mặc định', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const o={}; const P=id=>homeLayout().find(d=>d.id===id);
+    o.ids=DOORS.map(d=>d.id).join();
+    o.once=ORDER.filter(id=>GAMES[id]).every(id=>homeLayout().filter(d=>d.ids.includes(id)).length===1);
+    saveHomeLayout({doors:['mini','play','words','explore','create'], ids:{play:['puzzle','memory','zz']}, custom:['play']});
+    o.first=homeLayout()[0].id; o.play2=P('play').ids.slice(0,2).join(); o.zz=P('play').ids.includes('zz'); o.sort=P('play').ids.includes('sort'); o.custom=P('play').custom;
+    o.allIn=homeLayout().map(d=>d.id).join();
+    saveHomeLayout({ids:{mini:['place','cook','clean','dance','design','memory']}, custom:['mini']}); o.moved=doorOf('memory'); o.notInPlay=!P('play').ids.includes('memory');
+    const k0=KID; KID='p9'; o.other=homeLayout()[0].id; o.otherMem=doorOf('memory'); KID=k0;
+    saveHomeLayout(null); o.reset=homeLayout().map(d=>d.id).join(); o.resetMem=doorOf('memory');
+    return o; })()`);
+  eq(r.ids, 'words,explore,create,play,mini', 'Thứ tự cửa mặc định');
+  eq(r.once, true, 'Mỗi trò nằm đúng 1 cửa');
+  eq(r.first, 'mini', 'Thứ tự cửa đã lưu'); eq(r.play2, 'puzzle,memory', 'Giữ thứ tự trò bố mẹ xếp');
+  eq(r.zz, false, 'Bỏ id lạ'); eq(r.sort, true, 'Trò thiếu vào cửa mặc định'); eq(r.custom, true, 'Cửa đã tự xếp có custom');
+  eq(r.allIn, 'mini,play,words,explore,create', 'Đủ 5 cửa');
+  eq(r.moved, 'mini', 'Chuyển trò sang cửa khác'); eq(r.notInPlay, true, 'Trò đã chuyển không còn ở cửa cũ');
+  eq(r.other, 'words', 'Bé khác dùng cách xếp riêng'); eq(r.otherMem, 'play', 'Bé khác: Lật thẻ vẫn ở cửa mặc định');
+  eq(r.reset, 'words,explore,create,play,mini', 'Về mặc định'); eq(r.resetMem, 'play', 'Về mặc định: Lật thẻ về Trò chơi');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 /* ===================== CHẠY ===================== */

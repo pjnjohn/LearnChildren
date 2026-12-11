@@ -103,8 +103,8 @@ function renderParent(){
   /* trò chơi */
   const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'),'games');
   sg.appendChild(el('p','phint',tr('Chạm để bật / tắt. Trò bị tắt sẽ không hiện ở màn hình chính.','Tap to show / hide a game on the home screen.')));
-  HOME_GROUPS.forEach(G=>{
-    const ids=ORDER.filter(id=>GAMES[id] && (G.ids.includes(id) || (G.id==='play' && !HOME_GROUPS.some(H=>H.ids.includes(id)))));
+  homeLayout().forEach(G=>{
+    const ids=G.ids;
     if(!ids.length) return;
     sg.appendChild(el('h3',null,`${G.ic} ${tr(G.vi,G.en)}`));
     const grid=el('div','gtoggles');
@@ -331,8 +331,8 @@ function weeklyReport(box){
   if(weakG){ const G=GAMES[weakG[0]]; tips.push(tr(`Bé còn hay nhầm ở <b>${G.ic} ${G.vi}</b>. Bố mẹ ngồi chơi cùng bé vài lượt nhé.`, `Your child still struggles with <b>${G.ic} ${G.en}</b>. Try playing it together.`)); }
   const weakItems=Object.values(stats.known).filter(v=>v.bad>=2 && v.bad>=v.ok).sort((a,b)=>b.bad-a.bad).slice(0,6);
   if(weakItems.length) tips.push(tr('Những mục bé hay sai: ','Often missed: ')+weakItems.map(v=>`${v.e} ${v.label}`).join(', ')+'.');
-  const learnIds=(HOME_GROUPS.find(g=>g.id==='learn')||{ids:[]}).ids, learnT=learnIds.reduce((a,g)=>a+(play[g]||0),0), allT=Object.values(play).reduce((a,b)=>a+b,0);
-  if(allT>600 && learnT/allT<0.25) tips.push(tr('Tuần này bé chủ yếu chơi vẽ, nhạc và trò chơi. Thử gợi ý bé chơi thêm các trò trong khu 📚 Học.', 'Mostly creative play this week. Encourage a few 📚 Learn games too.'));
+  const learnIds=homeLayout().filter(d=>d.quest==='learn').flatMap(d=>d.ids), learnT=learnIds.reduce((a,g)=>a+(play[g]||0),0), allT=Object.values(play).reduce((a,b)=>a+b,0);
+  if(allT>600 && learnT/allT<0.25) tips.push(tr('Tuần này bé chủ yếu chơi vẽ, nhạc và trò chơi. Thử gợi ý bé chơi thêm các trò trong cửa 🔤 Chữ và số và 🌍 Khám phá.', 'Mostly creative play this week. Encourage a few 🔤 Letters & numbers or 🌍 Discover games too.'));
   if(mins>0 && active<=2) tips.push(tr('Chơi đều mỗi ngày 10–15 phút sẽ nhớ lâu hơn chơi dồn một lúc.', 'Short daily sessions (10–15 min) help more than one long session.'));
   if(pct!=null && pct>=90 && tot[0]+tot[1]>=30) tips.push(tr('Bé làm đúng rất nhiều 🎉. Có thể nâng cấp độ cho bé ở nút 🎓.', 'Very high accuracy 🎉. Consider raising the level with the 🎓 button.'));
   if(!mins) tips.push(tr('Tuần này bé chưa chơi. Báo cáo sẽ có khi bé chơi.', 'No play this week yet.'));
