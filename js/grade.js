@@ -47,7 +47,7 @@ function gradeGame(stage, o){
     if(only){ const g1=gens.filter(can); if(g1.length){ gens=g1.map(only1); tks=tks.filter(can).map(only1); } else only=null; }
     chip.hidden=!only; chip.textContent=only?'🎯 '+only:'';
     let tries=0;
-    const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a); q.opts=[...new Set(q.opts.map(String))]; }while(q.opts.length<2 && ++tries<30); return q; };
+    const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a).normalize('NFC'); q.opts=[...new Set(q.opts.map(x=>String(x).normalize('NFC')))];   /* chuẩn hoá dấu: hai chuỗi nhìn giống nhau luôn là một lựa chọn */ }while(q.opts.length<2 && ++tries<30); return q; };
     quiz(area, {
       choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks,
       review: currentGame+':'+grade, noDue: !!only, validTarget: q => q && typeof q.q==='string' && q.a!=null && Array.isArray(q.opts) && q.opts.length>=2 && q.opts.map(String).includes(String(q.a)),

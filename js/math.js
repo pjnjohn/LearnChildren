@@ -698,12 +698,15 @@ const g4Frac = () => { const tp=top4('Phân số','Fractions'), k=rnd(5);
   if(k===3){ const d1=randInt(2,6), m=randInt(2,4), d2=d1*m, a=randInt(1,d1-1), b=randInt(1,d2-1); const L=a*m, s=L>b?'>':L<b?'<':'=';
     return G4(tp, `${FR(a,d1)} ☐ ${FR(b,d2)}`, {a:s, opts:['>','<','=']}, {ex:T2(`Quy đồng: ${FR(a,d1)} = ${FR(L,d2)}`,`Common denominator: ${FR(a,d1)} = ${FR(L,d2)}`)}); }
   const d=randInt(3,9), n=randInt(1,d-1); return G4(tp, T2(`Phân số ${FR(d+n,d)} so với 1 thì:`,`Compared with 1, ${FR(d+n,d)} is:`), opt(T2('lớn hơn 1','greater than 1'), [T2('bé hơn 1','less than 1'), T2('bằng 1','equal to 1')])); };
+/* giá trị của một phân số / số viết bằng chữ ("8/8" → 1): lựa chọn sai không được bằng giá trị với đáp án */
+const frVal = x => { const t=plain(String(x)).replace(/\s/g,''), m=t.match(/^(-?\d+)\/(\d+)$/); return m && +m[2] ? +m[1]/+m[2] : parseFloat(t.replace(',','.')); };
+const frOther = ans => x => Math.abs(frVal(x)-frVal(ans))>1e-9;
 const g4FracOp = () => { const tp=top4('Cộng, trừ, nhân, chia phân số','Operations with fractions'), k=rnd(5);
   if(k===0){ const d1=randInt(2,6), m=randInt(2,3), d2=d1*m, a=randInt(1,d1-1), b=randInt(1,d2-1); const ans=fr(a*m+b, d2);
-    return G4(tp, `${FR(a,d1)} + ${FR(b,d2)} = ?`, opt(ans, [FR(a+b,d1+d2), FR(a+b,d2), fr(a*m+b+1,d2)].filter(x=>x!==ans))); }
-  if(k===1){ const d=randInt(4,12), a=randInt(2,d-1), b=randInt(1,a-1); const ans=fr(a-b,d); return G4(tp, `${FR(a,d)} − ${FR(b,d)} = ?`, opt(ans, [FR(a-b,0+d*2), FR(a+b,d), fr(a-b+1,d)].filter(x=>x!==ans))); }
-  if(k===2){ const a=randInt(1,5), b=randInt(a+1,7), c=randInt(1,5), d=randInt(c+1,7); const ans=fr(a*c,b*d); return G4(tp, `${FR(a,b)} × ${FR(c,d)} = ?`, opt(ans, [fr(a*d,b*c), FR(a+c,b+d), fr(a*c,b+d)].filter(x=>x!==ans))); }
-  if(k===3){ const a=randInt(1,5), b=randInt(a+1,7), c=randInt(1,5), d=randInt(c+1,7); const ans=fr(a*d,b*c); return G4(tp, `${FR(a,b)} : ${FR(c,d)} = ?`, opt(ans, [fr(a*c,b*d), fr(b*c,a*d), FR(a+d,b+c)].filter(x=>x!==ans)), {ex:T2('Nhân với phân số đảo ngược.','Multiply by the reciprocal.')}); }
+    return G4(tp, `${FR(a,d1)} + ${FR(b,d2)} = ?`, opt(ans, [FR(a+b,d1+d2), FR(a+b,d2), fr(a*m+b+1,d2)].filter(frOther(ans)))); }
+  if(k===1){ const d=randInt(4,12), a=randInt(2,d-1), b=randInt(1,a-1); const ans=fr(a-b,d); return G4(tp, `${FR(a,d)} − ${FR(b,d)} = ?`, opt(ans, [FR(a-b,0+d*2), FR(a+b,d), fr(a-b+1,d)].filter(frOther(ans)))); }
+  if(k===2){ const a=randInt(1,5), b=randInt(a+1,7), c=randInt(1,5), d=randInt(c+1,7); const ans=fr(a*c,b*d); return G4(tp, `${FR(a,b)} × ${FR(c,d)} = ?`, opt(ans, [fr(a*d,b*c), FR(a+c,b+d), fr(a*c,b+d)].filter(frOther(ans)))); }
+  if(k===3){ const a=randInt(1,5), b=randInt(a+1,7), c=randInt(1,5), d=randInt(c+1,7); const ans=fr(a*d,b*c); return G4(tp, `${FR(a,b)} : ${FR(c,d)} = ?`, opt(ans, [fr(a*c,b*d), fr(b*c,a*d), FR(a+d,b+c)].filter(frOther(ans))), {ex:T2('Nhân với phân số đảo ngược.','Multiply by the reciprocal.')}); }
   const d=pick([2,3,4,5]), n=randInt(1,d-1), whole=d*randInt(3,15); return G4(tp, T2(`${FR(n,d)} của ${whole} là:`,`${FR(n,d)} of ${whole} is:`), opt(whole/d*n, uniq([whole/d, whole*n, whole-whole/d*n, whole/d*n+1]).filter(x=>x!==whole/d*n).slice(0,3))); };
 /* 5. hình học */
 const G4_GEO = bank('Góc, đường thẳng vuông góc, song song|Angles, perpendicular and parallel lines', [

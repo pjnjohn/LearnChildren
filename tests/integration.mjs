@@ -2919,6 +2919,28 @@ test('hint-ladder: câu chọn sai lần 1 ô sai mờ đi, lần 2 nhắc lại
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('answer-audit: không câu nào có lựa chọn sai mà thực ra bằng đáp án đúng (cùng chữ sau khi chuẩn hoá dấu, hoặc cùng giá trị số như 8/8 và 1)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const txt=x=>plain(String(x)).normalize('NFC').replace(/\\s+/g,' ').trim();
+    const num=x=>{ let t=txt(x).replace(/\\s/g,''); let m;
+      if((m=t.match(/^(-?\\d+)\\/(\\d+)$/)) && +m[2]) return +m[1]/+m[2];
+      if((m=t.match(/^-?\\d+([.,]\\d+)?$/))) return parseFloat(t.replace(',','.'));
+      if((m=t.match(/^(-?\\d+([.,]\\d+)?)%$/))) return parseFloat(m[1].replace(',','.'))/100;
+      return null; };
+    const T=[], N=[], C=[]; const banks={MATH, VIET, ENG, SCI};
+    for(const [bn,B] of Object.entries(banks)) for(const gr of Object.keys(B)) B[gr].forEach((f,fi)=>{ let t=0,n=0,c=0, ex='';
+      for(let i=0;i<300;i++){ let q; try{ q=f(i%9); }catch(e){ continue; } if(!q || !q.opts) continue; const a=String(q.a), o=[...new Set(q.opts.map(String))].filter(x=>x!==a);
+        if(o.some(x=>txt(x)===txt(a))){ t++; ex=plain(q.q).slice(0,50)+' → '+a+' | '+o.join(' / '); }
+        else if(o.some(x=>txt(x).toLowerCase()===txt(a).toLowerCase())){ c++; if(!ex) ex=plain(q.q).slice(0,50)+' → '+a+' | '+o.join(' / '); }
+        else if(num(a)!=null && o.some(x=>num(x)!=null && Math.abs(num(x)-num(a))<1e-9)){ n++; if(!ex) ex=plain(q.q).slice(0,60)+' → '+a+' | '+o.join(' / '); } }
+      if(t) T.push(bn+gr+'#'+fi+' x'+t+': '+ex); if(c) C.push(bn+gr+'#'+fi+' x'+c+': '+ex); if(n) N.push(bn+gr+'#'+fi+' x'+n+': '+ex); });
+    return {T,C,N}; })()`);
+  eq(r.T.length, 0, 'Lựa chọn sai trùng chữ với đáp án: ' + r.T.slice(0,4).join(' || '));
+  eq(r.N.length, 0, 'Lựa chọn sai bằng giá trị với đáp án: ' + r.N.slice(0,4).join(' || '));
+  assert(r.C.length >= 1, 'Câu hỏi viết hoa vẫn phải phân biệt chữ hoa/thường');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {
