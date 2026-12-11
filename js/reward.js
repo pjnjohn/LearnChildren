@@ -68,7 +68,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
       chest.textContent = pick(['🎉','🌈','🎆','🦄','🎊']); drawMeter(g.fill);
       const n = Reward.roundsToNext();
       talk = g.full ? tr('Bé đã sưu tập đủ sticker rồi, giỏi quá!','You collected every sticker, amazing!')
-           : g.capped ? tr('Mai bé quay lại nhận sticker tiếp nhé!','Come back tomorrow for more stickers!')
+           : g.capped ? tr('Hôm nay bé nhận đủ sticker rồi, giỏi quá!','That\'s all the stickers for today, well done!')   // bản 89: không hẹn trẻ quay lại
            : tr(`Còn ${n} lượt nữa là có sticker!`, `${n} more rounds for a sticker!`);
       msg.textContent = talk;
     }

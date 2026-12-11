@@ -118,6 +118,7 @@ function startLogic(stage){
     closeOv(); ov=el('div','lg-ov lg-done'); const card=el('div','lg-card'), row=el('div','lg-stars'), btns=el('div','lg-btns');
     for(let i=0;i<3;i++) row.appendChild(el('span','lg-star'+(i<s?' on':''),'⭐'));
     const l1=tr(`Bé đi ${mv} bước.`, `You used ${mv} moves.`);
+    if(!recordsOn()){ rec=false; old=0; }   // bố mẹ tắt kỷ lục: chỉ nói số bước ít nhất của màn
     const l2 = s===3 ? tr('Ít bước nhất luôn!','The fewest moves!') : rec && old ? tr(`Kỷ lục mới của bé! Lần trước là ${old} bước.`, `Your new best! Last time it was ${old}.`) : old ? tr(`Kỷ lục của bé là ${old} bước.`, `Your best is ${old} moves.`) : tr(`Ít nhất là ${lv.best} bước. Bé thử lại xem!`, `The best is ${lv.best}. Try again!`);
     card.append(row, el('div','lg-line', '👣 '+l1), el('div','lg-line2'+(rec && old ? ' rec' : ''), (rec && old ? '🏅 ' : '')+l2), btns);
     const add=(t,cls,fn)=>{ const b=el('button','btn '+cls, t); b.onclick=()=>{ sfx.tap(); stopSpeech(); fn(); }; btns.appendChild(b); return b; };
@@ -135,7 +136,7 @@ function startLogic(stage){
     rb.onclick=()=>{ sfx.tap(); startRound(); };
     head.append(el('span','lg-ovt','🗺️ '+tr('Bản đồ sân băng','Ice map')), rb, x);
     for(let n=1;n<=LG_MAP_N;n++){ const pb=+D.best[n]||0, open=n===1 || !!D.best[n-1], L=pb ? lgUnpack(D.lv[n]) : null;
-      const b=el('button','lg-node'+(pb?' done':open?' next':' lock'), open ? `<b>${n}</b><small>${pb ? '⭐'.repeat(L ? lgStars(pb, L.best) : 1) : '▶️'}</small>`+(pb ? `<em>👣 ${pb}</em>` : '') : `<b>${n}</b><small>🔒</small>`);
+      const b=el('button','lg-node'+(pb?' done':open?' next':' lock'), open ? `<b>${n}</b><small>${pb ? '⭐'.repeat(L ? lgStars(pb, L.best) : 1) : '▶️'}</small>`+(pb && recordsOn() ? `<em>👣 ${pb}</em>` : '') : `<b>${n}</b><small>🔒</small>`);
       b.dataset.n=n; b.setAttribute('aria-label', tr(`Màn ${n}`, `Level ${n}`)+(pb ? tr(`, kỷ lục ${pb} bước`, `, best ${pb} moves`) : ''));
       if(open) b.onclick=()=>{ sfx.boing(); playMap(n); }; else b.onclick=()=>{ sfx.tap(); animateOnce(b,'no'); say(tr('Bé qua màn trước đã nhé!','Finish the level before first!')); };
       nodes.appendChild(b); }
@@ -177,7 +178,7 @@ function startLogic(stage){
   function end(){
     lv=null; const old=+store.get('logicBest', 0)||0, isBest=total>old; if(isBest) store.set('logicBest', total);
     addStar();
-    const line=tr(`Bé được ${total}/${ROUND*3} sao nhỏ!`, `You got ${total}/${ROUND*3} little stars!`) + (isBest && old ? tr(' Kỷ lục mới!',' New record!') : '');
+    const line=tr(`Bé được ${total}/${ROUND*3} sao nhỏ!`, `You got ${total}/${ROUND*3} little stars!`) + (isBest && old && recordsOn() ? tr(' Kỷ lục mới!',' New record!') : '');
     Reward.showChest(stage, {again(){ if(dead) return; stage.innerHTML=''; stage.appendChild(root); idx=0; total=0; last=null; [...dots.children].forEach(d=>{ d.className=''; d.textContent=''; }); fit(); load(); }, home: goHome, info: line});
   }
   hintB.onclick=async()=>{

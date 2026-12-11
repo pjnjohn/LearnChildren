@@ -3693,6 +3693,23 @@ test('cando: chủ đề vừa vững thì màn rương có thẻ "Bé làm đư
   assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('cando.js'))`), 'File mới có trong bộ nhớ offline');
 });
 
+/* ===================== TẮT KỶ LỤC, KHÔNG HẸN QUAY LẠI (bản 89) ===================== */
+test('records-off: bố mẹ tắt kỷ lục thì bản đồ Trượt về đích không hiện số bước của bé (vẫn còn sao), số liệu vẫn lưu; màn rương không hẹn bé "mai quay lại"', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const has = await ev(`(()=>{ renderParent && renderParent(); return [...document.querySelectorAll('#parent .row, #parent label, #parent div')].some(x=>/Hiện kỷ lục của bé/.test(x.textContent)); })()`);
+  assert(has, 'Trang bố mẹ có công tắc Hiện kỷ lục'); await ev(`$('#parent').hidden=true`);
+  await ev(`store.set('logicMap', {lv:{}, best:{1:7, 2:9}})`);
+  const nodes = async () => { await ev(`openGame('logic')`); await sleep(800); await ev(`document.querySelector('#stage .lg-mapb').click()`); await sleep(300);
+    const r = await ev(`({em:document.querySelectorAll('#stage .lg-node em').length, done:document.querySelectorAll('#stage .lg-node.done').length})`); await ev(`goHome()`); await sleep(300); return r; };
+  const on = await nodes(); eq(on.em + ',' + on.done, '2,2', 'Mặc định: màn đã qua hiện số bước của bé');
+  await ev(`settings.records=false; saveSettings()`);
+  const off = await nodes(); eq(off.em + ',' + off.done, '0,2', 'Tắt kỷ lục: không hiện số bước, màn đã qua vẫn đánh dấu');
+  eq(await ev(`JSON.stringify(store.get('logicMap').best)`), '{"1":7,"2":9}', 'Số liệu vẫn được giữ');
+  await ev(`delete settings.records; saveSettings()`);
+  const src = await ev(`fetch('js/reward.js').then(r=>r.text())`); assert(!/Mai bé quay lại|Come back tomorrow/.test(src), 'Màn rương không hẹn bé quay lại ngày mai');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;

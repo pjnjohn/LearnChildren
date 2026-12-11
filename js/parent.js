@@ -118,6 +118,7 @@ function renderParent(){
     settings.limitMin, v=>{ settings.limitMin=+v; saveSettings(); })));
   st.append(row(tr('Gấu nhắc bé nghỉ sau khi chơi liền','Bear suggests a break after'), selectEl([[0,tr('Không nhắc','Off')],[10,'10'],[15,'15'],[20,'20'],[30,'30'],[45,'45']].map(([v,t])=>[v, v?t+tr(' phút',' min'):t]),
     Rest.mins(), v=>{ settings.breakMin=+v; saveSettings(); })));
+  st.append(row(tr('Hiện kỷ lục của bé (số lần đúng nhiều nhất, số bước ít nhất)','Show personal bests (most correct, fewest moves)'), switchEl(settings.records!==false, v=>{ settings.records=v; saveSettings(); })));
   st.appendChild(el('p','phint',tr('Gấu chỉ gợi ý nghỉ ở chỗ dừng tự nhiên (hết lượt, hết truyện) và gợi ý một việc ngoài màn hình. Bé chọn nghỉ hay chơi thêm, không bị khoá.','The bear only suggests a break at natural stopping points and offers an off-screen idea. Nothing is locked.')));
   const more=el('button','pbtn','➕ '+tr('Cho chơi thêm 10 phút hôm nay','Allow 10 more minutes today'));
   more.onclick=()=>{ const k=todayKey(); stats.bonus[k]=(stats.bonus[k]||0)+10; saveStats(); more.textContent='✅ '+tr('Đã thêm 10 phút','Added 10 minutes'); };

@@ -124,7 +124,7 @@ function startReflex(stage, kind){
       const line=tr(`${K.done[0]} ${hits} lần!`, `${K.done[1]} ${hits} right!`);
       const res=el('div','rx-result'), card=el('div','rx-card'), row=el('div','rx-stars');
       for(let i=0;i<3;i++){ const st=el('span','rx-star'+(i<s?' on':''),'⭐'); st.style.animationDelay=(0.25+i*0.3)+'s'; row.appendChild(st); }
-      card.append(row, el('div','rx-line', line)); if(TIMED && oldH) card.appendChild(el('div','rx-best'+(hits>oldH?' rec':''), hits>oldH ? tr(`🏅 Kỷ lục mới của bé! Lần trước ${oldH} lần.`, `🏅 Your new best! Last time ${oldH}.`) : tr(`🏅 Kỷ lục của bé: ${oldH} lần`, `🏅 Your best: ${oldH}`)));
+      card.append(row, el('div','rx-line', line)); if(!recordsOn()){} else if(TIMED && oldH) card.appendChild(el('div','rx-best'+(hits>oldH?' rec':''), hits>oldH ? tr(`🏅 Kỷ lục mới của bé! Lần trước ${oldH} lần.`, `🏅 Your new best! Last time ${oldH}.`) : tr(`🏅 Kỷ lục của bé: ${oldH} lần`, `🏅 Your best: ${oldH}`)));
       else if(isBest && s>1) card.appendChild(el('div','rx-best', tr('🏅 Kỷ lục mới!','🏅 New best!')));
       res.appendChild(card); field.appendChild(res);
       say([praise(), line]);
