@@ -173,6 +173,8 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 
 | Trò | Hiện có | Hướng làm sâu |
 |---|---|---|
+| ✅ **Rà chấm đáp án** (bản 64) | Kiểm tra tự động quét mọi câu Toán, Tiếng Việt, Tiếng Anh, Khoa học: không lựa chọn sai nào được trùng chữ (sau khi chuẩn hoá dấu) hay bằng giá trị với đáp án (vd. 8/8 và 1). |  |
+| ⭐ **Rương có thông tin + vùng chạm** (bản 65) | Màn rương nói rõ "Bé đúng ngay 4 trên 5 câu!". Mọi nút trong trò cao tối thiểu 56px trên iPad, 44px trên điện thoại (có kiểm tra tự động). |  |
 | 👆 **Thang gợi ý + bàn tay chỉ** (bản 63) | Mọi câu chọn đáp án: sai lần 1 ô vừa chọn mờ đi, lần 2 gấu đọc lại câu hỏi, hết lựa chọn sai thì ô đúng sáng lên có bàn tay chỉ và chờ bé tự chạm. Nghe và đưa cũng 3 nấc (đọc tên món, làm mờ bớt món sai, bàn tay làm mẫu đường kéo). Bàn tay làm mẫu khi mở Nghe và đưa, Chạm nhanh, Đầu bếp nhí và khi bé lưỡng lự. |  |
 | 🎈 **Chạm nhanh** (bản 61) | Bóng bay mang hình bay lên; nghe "Chạm vào con mèo!" rồi chạm đúng bóng. Lớp 1+ ván 45 giây; mầm non (bản 62) không đồng hồ, bay chậm, đủ 8 lần đúng là xong. Nhầm không bị trừ (gấu đọc tên hình vừa chạm), 4 giây chưa trúng thì hiện hình gợi ý. Hết ván 1–3 sao, nhớ kỷ lục từng bé, rồi mở rương. |  |
 | 👨‍🍳 **Đầu bếp nhí** (bản 61) | Trái cây, rau củ, món ăn được tung lên; nghe "Cắt quả táo!" rồi vuốt ngang qua đúng món, món tách đôi. Cùng luật giờ và sao như Chạm nhanh. |  |
