@@ -284,7 +284,10 @@ const SCI3_X = [
   bank('Hoạt động sản xuất|Work and production', [
     ['Trồng lúa, nuôi lợn, nuôi cá là hoạt động gì?|Growing rice and raising pigs and fish is…','Nông nghiệp|Farming (agriculture)',['Công nghiệp|Industry','Thương mại|Trade','Du lịch|Tourism']],
     ['Làm ra vải, xe máy, ti vi trong nhà máy là hoạt động gì?|Making cloth, motorbikes and TVs in factories is…','Công nghiệp|Industry',['Nông nghiệp|Farming','Du lịch|Tourism','Giáo dục|Education']],
-    ['Bán hàng ở chợ, siêu thị là hoạt động gì?|Selling goods at markets and supermarkets is…','Thương mại|Trade',['Nông nghiệp|Farming','Công nghiệp|Industry','Thể thao|Sport']]])
+    ['Bán hàng ở chợ, siêu thị là hoạt động gì?|Selling goods at markets and supermarkets is…','Thương mại|Trade',['Nông nghiệp|Farming','Công nghiệp|Industry','Thể thao|Sport']],
+    ['Chăm sóc, bảo vệ rừng, trồng cây gây rừng là hoạt động gì?|Planting and protecting forests is…','Lâm nghiệp|Forestry',['Công nghiệp|Industry','Thương mại|Trade','Du lịch|Tourism']],
+    ['Đánh bắt cá ngoài biển, nuôi tôm là hoạt động gì?|Catching fish at sea and raising shrimp is…','Thuỷ sản|Fishing',['Công nghiệp|Industry','Thương mại|Trade','Lâm nghiệp|Forestry']],
+    ['Khi đốt rơm rạ, xả rác ra sông, sản xuất có thể gây ra điều gì?|Burning straw or dumping waste in rivers can cause…','Ô nhiễm môi trường|Pollution',['Không khí sạch hơn|Cleaner air','Nhiều cá hơn|More fish','Cây tốt hơn|Healthier plants']]])
 ];
 
 /* ---- Lớp 4 (Khoa học 4) ---- */
@@ -429,7 +432,11 @@ SCI3_X.push(
   bank('Họ nội, họ ngoại|Our extended family', [
     ['Anh trai của bố em gọi là gì?|What do you call your father\'s older brother?','Bác|Uncle',['Chú|Younger uncle','Cậu|Uncle (mum\'s side)','Ông|Grandfather']],
     ['Họ hàng bên bố gọi là họ gì?|Relatives on your father\'s side are called…','Họ nội|Paternal family',['Họ ngoại|Maternal family','Hàng xóm|Neighbours','Bạn bè|Friends']],
-    ['Họ hàng bên mẹ gọi là họ gì?|Relatives on your mother\'s side are called…','Họ ngoại|Maternal family',['Họ nội|Paternal family','Bạn học|Classmates','Thầy cô|Teachers']]]));
+    ['Họ hàng bên mẹ gọi là họ gì?|Relatives on your mother\'s side are called…','Họ ngoại|Maternal family',['Họ nội|Paternal family','Bạn học|Classmates','Thầy cô|Teachers']],
+    ['Em trai của mẹ em gọi là gì?|What do you call your mother\'s younger brother?','Cậu|Uncle (mum\'s side)',['Chú|Younger uncle (dad\'s side)','Bác|Older uncle','Dượng|Uncle by marriage']],
+    ['Em gái của bố em gọi là gì?|What do you call your father\'s younger sister?','Cô|Aunt (dad\'s side)',['Dì|Aunt (mum\'s side)','Mợ|Aunt by marriage','Bà|Grandmother']],
+    ['Em gái của mẹ em gọi là gì?|What do you call your mother\'s younger sister?','Dì|Aunt (mum\'s side)',['Cô|Aunt (dad\'s side)','Thím|Aunt by marriage','Bà|Grandmother']],
+    ['Bố mẹ của mẹ em là ai?|Who are your mother\'s parents?','Ông bà ngoại|Maternal grandparents',['Ông bà nội|Paternal grandparents','Cô chú|Aunt and uncle','Anh chị|Brother and sister']]]));
 
 /* thêm câu cho mầm non – lớp 5 (mỗi lớp ≥ 60 câu khác nhau, xem test content-science) */
 /* KHÁM PHÁ XÃ HỘI – MẦM NON (mẫu giáo 5–6 tuổi): gia đình, trường mầm non, nghề nghiệp, lễ hội (Tết, Trung thu),
@@ -773,6 +780,85 @@ const SCI2_TASKS = [
 ];
 
 SCI[2].push(...SCI2);
+/* TN&XH LỚP 3 (CT 2018, TT 101/2026) – bổ sung các chủ đề còn thiếu: giữ vệ sinh xung quanh nhà, hoạt động và an toàn ở trường,
+   di tích – cảnh quan quê hương, bộ phận và cách di chuyển của động vật, lớp phủ cơ thể (lông vũ, lông mao, vảy), vai trò và bảo vệ
+   thực vật – động vật, tránh xa chất gây nghiện, bề mặt Trái Đất và quả địa cầu.
+   TIN HỌC VÀ CÔNG NGHỆ LỚP 3 (môn mới từ lớp 3): bộ phận máy tính, dùng chuột – bàn phím, an toàn khi dùng máy tính và Internet,
+   thông tin quanh em, tệp – thư mục; sản phẩm tự nhiên và công nghệ, đèn học – quạt điện – máy thu thanh – ti vi an toàn, làm đồ dùng học tập. */
+const SCI3_Y = [
+  bank('Giữ vệ sinh xung quanh nhà|Keeping our home clean', [
+    ['Rác trong nhà nên bỏ vào đâu?|Where should rubbish at home go?','🗑️ Thùng rác có nắp|🗑️ A bin with a lid',['🌊 Xuống ao, hồ|🌊 Into the pond','🛣️ Ra đường|🛣️ Onto the street','🛏️ Gầm giường|🛏️ Under the bed']],
+    ['Vì sao phải giữ sân, ngõ quanh nhà sạch sẽ?|Why keep the yard and lane around your home clean?','Để không có ruồi muỗi, cả nhà khỏe mạnh|So there are no flies or mosquitoes and everyone stays healthy',['Để có nhiều rác hơn|To have more rubbish','Để bị ốm|To get ill','Không cần giữ sạch|There is no need']],
+    ['Việc nào giúp không cho muỗi đẻ trứng quanh nhà?|What stops mosquitoes laying eggs around the house?','Đậy kín bể nước, đổ nước đọng|Cover water tanks and empty standing water',['Để chum vại hở nắp|Leave water jars open','Vứt vỏ lon khắp sân|Throw cans around the yard','Không dọn rác|Never clear rubbish']],
+    ['Em có thể làm gì để giữ nhà sạch?|What can you do to keep your home clean?','🧹 Quét nhà, gấp chăn, xếp đồ gọn|🧹 Sweep, fold blankets, tidy up',['🧸 Vứt đồ chơi khắp nơi|🧸 Leave toys everywhere','🍬 Bỏ vỏ kẹo xuống sàn|🍬 Drop sweet wrappers','🐾 Đi giày bẩn lên giường|🐾 Walk on the bed in muddy shoes']]]),
+  bank('Hoạt động và an toàn ở trường|Activities and safety at school', [
+    ['Khi chơi ở sân trường, việc nào an toàn?|Which is safe in the school yard?','Chơi trò nhẹ nhàng như nhảy dây, đá cầu|Gentle games like skipping or shuttlecock',['Trèo cây, trèo tường|Climbing trees or walls','Xô đẩy bạn ở cầu thang|Pushing friends on the stairs','Ném đá vào nhau|Throwing stones']],
+    ['Khi đi tham quan cùng lớp, em cần làm gì?|What should you do on a class trip?','Đi theo đoàn, nghe lời thầy cô|Stay with the group and listen to the teacher',['Tự ý tách đoàn đi chơi|Wander off alone','Chạy ra đường|Run into the road','Bỏ rác bừa bãi|Drop litter']],
+    ['Hoạt động nào kết nối nhà trường với xã hội?|Which activity links the school with the community?','Quyên góp sách vở giúp bạn vùng khó khăn|Collecting books for children in need',['Ngủ trong giờ học|Sleeping in class','Viết bậy lên bàn|Scribbling on desks','Ngắt hoa trong vườn trường|Picking flowers in the school garden']],
+    ['Truyền thống của nhà trường là gì?|What is a school tradition?','Những việc tốt đẹp nhà trường làm và giữ gìn qua nhiều năm|Good things the school has done and kept for many years',['Món ăn ở căng tin|Food in the canteen','Màu sơn của lớp học|The colour of the classroom','Số bàn ghế trong lớp|The number of desks']],
+    ['Sau giờ lao động trồng cây ở trường, em cần làm gì?|After planting trees at school, what should you do?','🧼 Rửa tay sạch, cất dụng cụ gọn gàng|🧼 Wash your hands and put the tools away',['Để dụng cụ bừa bãi|Leave the tools lying around','Lau tay vào áo bạn|Wipe your hands on a friend','Ăn ngay không rửa tay|Eat without washing']]]),
+  bank('Di tích lịch sử, cảnh quan thiên nhiên|Historic sites and natural landscapes', [
+    ['Văn Miếu – Quốc Tử Giám ở đâu?|Where is the Temple of Literature?','Hà Nội|Hanoi',['Huế|Hue','Cần Thơ|Can Tho','Đà Lạt|Da Lat']],
+    ['Vịnh Hạ Long nổi tiếng thuộc tỉnh nào?|Which province is famous Ha Long Bay in?','Quảng Ninh|Quang Ninh',['Hà Giang|Ha Giang','Cà Mau|Ca Mau','Lâm Đồng|Lam Dong']],
+    ['Cố đô Huế là loại cảnh quan gì?|What kind of place is the old capital of Hue?','Di tích lịch sử – văn hoá|A historic and cultural site',['Một khu rừng nguyên sinh|An ancient forest','Một bãi biển|A beach','Một cánh đồng lúa|A rice field']],
+    ['Khi đến thăm di tích, em nên làm gì?|What should you do when visiting a historic site?','Giữ trật tự, không vẽ bậy, không xả rác|Be quiet, don\'t scribble, don\'t litter',['Khắc tên lên tường|Carve your name on the wall','Leo trèo lên tượng|Climb the statues','Hái hoa, bẻ cành|Pick flowers and break branches']],
+    ['Phong Nha – Kẻ Bàng nổi tiếng với điều gì?|What is Phong Nha – Ke Bang famous for?','Hang động đẹp|Beautiful caves',['Nhà cao tầng|Tall buildings','Sân bay lớn|A big airport','Chợ nổi|Floating markets']],
+    ['Cảnh quan thiên nhiên nào do con người làm ra?|Which landscape was made by people?','Ruộng bậc thang|Terraced rice fields',['Núi lửa|A volcano','Thác nước|A waterfall','Biển cả|The sea']]]),
+  bank('Bộ phận và cách di chuyển của động vật|How animals move', [
+    ['Con cá dùng bộ phận nào để bơi?|What does a fish use to swim?','Vây và đuôi|Fins and tail',['Cánh|Wings','Chân|Legs','Mỏ|Beak']],
+    ['Con chim di chuyển bằng cách nào?|How does a bird move?','Bay bằng cánh và đi bằng chân|It flies with wings and walks on legs',['Bơi bằng vây|It swims with fins','Bò bằng bụng|It crawls on its belly','Chỉ nhảy bằng đuôi|It jumps on its tail']],
+    ['Con rắn di chuyển bằng cách nào?|How does a snake move?','Bò bằng thân|It slides on its body',['Bay bằng cánh|It flies with wings','Chạy bằng 4 chân|It runs on 4 legs','Bơi bằng vây|It swims with fins']],
+    ['Con ngựa có mấy chân?|How many legs does a horse have?','4',['2','6','8']],
+    ['Con côn trùng (bướm, ong, kiến) có mấy chân?|How many legs does an insect (butterfly, bee, ant) have?','6',['4','8','2']],
+    ['Con nhện có mấy chân?|How many legs does a spider have?','8',['6','4','10']],
+    ['Bộ phận chung bên ngoài của hầu hết động vật là gì?|What outside parts do most animals have?','Đầu, mình và cơ quan di chuyển|Head, body and parts for moving',['Rễ, thân, lá|Roots, stem, leaves','Hoa và quả|Flowers and fruits','Chỉ có đầu|Only a head']]]),
+  classify('Lớp phủ cơ thể động vật|Animal coverings', w=>T(`Con <b>${w}</b> có cơ thể được phủ bởi gì?|What covers the body of a <b>${w}</b>?`), [
+    ['Lông vũ|Feathers',['gà|hen','vịt|duck','chim sẻ|sparrow','đại bàng|eagle','vẹt|parrot','công|peacock']],
+    ['Lông mao|Fur',['mèo|cat','chó|dog','thỏ|rabbit','gấu|bear','cừu|sheep','ngựa|horse']],
+    ['Vảy|Scales',['cá chép|carp','rắn|snake','cá sấu|crocodile','thằn lằn|lizard','cá rô|perch','tắc kè|gecko']]]),
+  bank('Vai trò và bảo vệ thực vật, động vật|Why plants and animals matter', [
+    ['Cây xanh cho con người những gì?|What do plants give people?','Thức ăn, gỗ, không khí trong lành|Food, wood and fresh air',['Chỉ có rác|Only rubbish','Khói bụi|Smoke and dust','Tiếng ồn|Noise']],
+    ['Con bò cho con người những gì?|What do cows give people?','Sữa, thịt và sức kéo|Milk, meat and pulling carts',['Mật ong|Honey','Trứng|Eggs','Lông vũ|Feathers']],
+    ['Con ong cho con người sản phẩm gì?|What do bees give people?','🍯 Mật ong|🍯 Honey',['🥛 Sữa|🥛 Milk','🧶 Len|🧶 Wool','🥚 Trứng|🥚 Eggs']],
+    ['Việc nào bảo vệ động vật hoang dã?|Which action protects wild animals?','Không săn bắt, không mua bán động vật quý hiếm|Never hunt or trade rare animals',['Bắt chim về nuôi nhốt|Catch birds to keep in cages','Phá rừng làm nhà|Cut down forests','Đốt rừng|Burn the forest']],
+    ['Việc nào giúp bảo vệ cây xanh?|Which action helps protect trees?','🌱 Trồng và tưới cây, không bẻ cành|🌱 Plant and water trees, don\'t break branches',['Khắc chữ lên thân cây|Carve words into trees','Đốt lá cây bừa bãi|Burn leaves everywhere','Giẫm lên bồn hoa|Trample flower beds']]]),
+  bank('Tránh xa chất gây nghiện|Staying away from harmful substances', [
+    ['Hút thuốc lá có hại gì?|How does smoking harm you?','Gây bệnh phổi, tim cho người hút và người xung quanh|It causes lung and heart illness for smokers and people nearby',['Giúp khỏe hơn|It makes you stronger','Giúp học giỏi|It helps you learn','Không có hại gì|It is harmless']],
+    ['Có người lạ mời em hút thử thuốc lá điện tử, em làm gì?|A stranger offers you an e-cigarette to try. What do you do?','Từ chối và kể với bố mẹ, thầy cô|Say no and tell your parents or teacher',['Thử một chút cho biết|Try a little','Giấu đi dùng sau|Hide it for later','Rủ bạn cùng thử|Ask a friend to try it too']],
+    ['Trẻ em có nên uống rượu, bia không?|Should children drink alcohol?','Không, vì rất có hại cho cơ thể đang lớn|No, it is very harmful for a growing body',['Có, uống nhiều cho khỏe|Yes, a lot is healthy','Có, khi đi ăn cỗ|Yes, at parties','Có, mỗi ngày một ít|Yes, a little every day']],
+    ['Em có thể làm gì khi thấy người thân hút thuốc trong nhà?|What can you do if a relative smokes inside the house?','Nhẹ nhàng khuyên người thân ra ngoài hoặc bỏ thuốc|Kindly ask them to go outside or to stop smoking',['Ngồi gần để ngửi khói|Sit close to the smoke','Châm thuốc giúp|Light it for them','Không quan tâm|Ignore it']]]),
+  bank('Bề mặt Trái Đất, quả địa cầu|Earth\'s surface and the globe', [
+    ['Trên Trái Đất có mấy châu lục?|How many continents are there on Earth?','6',['4','5','7']],
+    ['Trên Trái Đất có mấy đại dương?|How many oceans are there on Earth?','4',['2','6','8']],
+    ['Đại dương lớn nhất là đại dương nào?|Which is the biggest ocean?','Thái Bình Dương|The Pacific Ocean',['Ấn Độ Dương|The Indian Ocean','Đại Tây Dương|The Atlantic Ocean','Bắc Băng Dương|The Arctic Ocean']],
+    ['Việt Nam nằm ở châu lục nào?|Which continent is Viet Nam in?','Châu Á|Asia',['Châu Âu|Europe','Châu Phi|Africa','Châu Mỹ|America']],
+    ['Quả địa cầu là gì?|What is a globe?','Mô hình thu nhỏ của Trái Đất|A small model of the Earth',['Một quả bóng đá|A football','Mặt Trời thu nhỏ|A small Sun','Một hành tinh khác|Another planet']],
+    ['Trên quả địa cầu, màu xanh dương chỉ gì?|On a globe, what does blue show?','Biển và đại dương|Seas and oceans',['Núi cao|High mountains','Rừng cây|Forests','Sa mạc|Deserts']],
+    ['Vùng đất rộng, bằng phẳng gọi là gì?|A wide, flat area of land is called…','Đồng bằng|A plain',['Núi|A mountain','Đồi|A hill','Sông|A river']],
+    ['Phần lớn bề mặt Trái Đất được che phủ bởi gì?|What covers most of the Earth\'s surface?','Nước|Water',['Cát|Sand','Băng tuyết|Ice and snow','Rừng|Forests']]]),
+  // TIN HỌC VÀ CÔNG NGHỆ
+  bank('Tin học: máy tính và cách dùng|Computing: using a computer', [
+    ['Bộ phận nào hiện ra chữ và hình ảnh?|Which part shows words and pictures?','🖥️ Màn hình|🖥️ The screen',['⌨️ Bàn phím|⌨️ The keyboard','🖱️ Chuột|🖱️ The mouse','🔌 Dây điện|🔌 The cable']],
+    ['Bộ phận nào dùng để gõ chữ?|Which part do we use to type letters?','⌨️ Bàn phím|⌨️ The keyboard',['🖥️ Màn hình|🖥️ The screen','🖱️ Chuột|🖱️ The mouse','🔈 Loa|🔈 The speaker']],
+    ['Nháy đúp chuột là gì?|What is a double-click?','Nhấn nút trái chuột 2 lần thật nhanh|Pressing the left mouse button twice quickly',['Nhấn nút phải 1 lần|Pressing the right button once','Lắc chuột thật mạnh|Shaking the mouse','Nhấc chuột lên cao|Lifting the mouse up']],
+    ['Kéo thả chuột là gì?|What is drag and drop?','Nhấn giữ nút trái, di chuyển chuột rồi thả ra|Hold the left button, move the mouse, then let go',['Nhấn nút phải 2 lần|Press the right button twice','Gõ phím cách|Press the space bar','Tắt máy tính|Turn off the computer']],
+    ['Trên bàn phím, hai phím nào có gờ nhỏ để đặt ngón trỏ?|Which two keys have small bumps for your index fingers?','F và J|F and J',['A và L|A and L','Q và P|Q and P','Z và M|Z and M']],
+    ['Hàng phím chứa A, S, D, F, J, K, L gọi là gì?|What is the row with A, S, D, F, J, K, L called?','Hàng phím cơ sở|The home row',['Hàng phím số|The number row','Hàng phím dưới|The bottom row','Hàng phím trên|The top row']],
+    ['Ngồi dùng máy tính thế nào là đúng?|How should you sit at a computer?','Lưng thẳng, mắt cách màn hình khoảng 50–80 cm|Back straight, eyes about 50–80 cm from the screen',['Dí sát mắt vào màn hình|Eyes right up to the screen','Nằm bò ra bàn|Lying on the desk','Vừa ăn vừa gõ phím|Eating while typing']],
+    ['Thư mục trong máy tính dùng để làm gì?|What is a folder on a computer for?','📁 Sắp xếp, cất giữ các tệp cho dễ tìm|📁 Keeping files tidy so they are easy to find',['Làm máy chạy nhanh hơn|Making the computer faster','Phát nhạc|Playing music','Sạc pin|Charging the battery']],
+    ['Khi lên mạng gặp người lạ hỏi địa chỉ nhà, em làm gì?|A stranger online asks for your home address. What do you do?','Không trả lời, báo bố mẹ ngay|Don\'t answer, tell your parents at once',['Gửi địa chỉ cho họ|Send them your address','Hẹn gặp họ|Arrange to meet them','Gửi ảnh của mình|Send your photo']],
+    ['Thông tin em nhận được khi nghe tiếng trống trường là gì?|What information does the school drum give you?','Đến giờ vào học hoặc ra chơi|It is time to start lessons or have a break',['Trời sắp mưa|It will rain soon','Có khách đến nhà|A guest is coming','Đến giờ đi ngủ|It is bedtime']]]),
+  bank('Công nghệ: đồ dùng quanh em|Technology: things around us', [
+    ['Vật nào là sản phẩm công nghệ (do con người làm ra)?|Which is a technology product (made by people)?','💡 Bóng đèn|💡 A light bulb',['🌳 Cái cây|🌳 A tree','⛰️ Ngọn núi|⛰️ A mountain','🌊 Dòng sông|🌊 A river']],
+    ['Vật nào có sẵn trong tự nhiên?|Which thing comes from nature?','☀️ Mặt Trời|☀️ The Sun',['📺 Ti vi|📺 A TV','🚲 Xe đạp|🚲 A bike','📱 Điện thoại|📱 A phone']],
+    ['Đặt đèn học thế nào cho đúng?|Where should a desk lamp be placed?','Phía trước, bên tay trái (với người viết tay phải)|In front, on the left (for right-handed writers)',['Sau lưng|Behind you','Chiếu thẳng vào mắt|Shining into your eyes','Dưới gầm bàn|Under the desk']],
+    ['Khi dùng quạt điện, việc nào nguy hiểm?|Which is dangerous when using an electric fan?','Thò ngón tay vào lồng quạt|Putting your fingers into the fan',['Bật quạt số nhỏ|Using a low speed','Tắt quạt khi ra khỏi phòng|Turning it off when you leave','Để quạt cách xa người|Keeping it at a distance']],
+    ['Máy thu thanh (radio) dùng để làm gì?|What is a radio for?','📻 Nghe tin tức, âm nhạc|📻 Listening to news and music',['Xem phim có hình|Watching films','Nấu cơm|Cooking rice','Giặt quần áo|Washing clothes']],
+    ['Xem ti vi thế nào là tốt cho mắt?|How should you watch TV to protect your eyes?','Ngồi xa màn hình, không xem quá lâu|Sit far from the screen and don\'t watch too long',['Ngồi sát màn hình|Sit very close','Xem cả ngày|Watch all day','Xem trong phòng tối om|Watch in a dark room']],
+    ['Thấy dây điện bị hở, em làm gì?|You see a broken electric wire. What do you do?','Không chạm vào, báo người lớn|Don\'t touch it, tell an adult',['Dùng tay quấn lại|Wrap it with your hand','Lấy que chọc vào|Poke it with a stick','Kéo dây ra|Pull the wire out']],
+    ['Để làm ống đựng bút từ vỏ hộp, em cần dụng cụ gì?|To make a pencil pot from an empty box, what tools do you need?','✂️ Kéo, keo dán, giấy màu|✂️ Scissors, glue, coloured paper',['🔥 Bật lửa|🔥 A lighter','🔪 Dao sắc|🔪 A sharp knife','⚡ Ổ cắm điện|⚡ A power socket']]])
+];
+SCI[3].push(...SCI3_Y);
 const SCI_TASKS = {
   mn: [
     labFloat, labMix,
@@ -820,7 +906,7 @@ const SCI_TASKS = {
 };
 function startScience(stage){
   gradeGame(stage, {bank:SCI, tasks:SCI_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => (g==='mn'||g<=2) ? plain(q.q) : '',
-    sayRight: (q,g) => (g==='mn'||g<=2) && !isEmo(q.a) ? [q.a] : ''});
+    say: (q,g) => (g==='mn'||g<=3) ? plain(q.q) : '',
+    sayRight: (q,g) => (g==='mn'||g<=3) && !isEmo(q.a) ? [q.a] : ''});
 }
 GAMES.science = {ic:'🔬', vi:'Khoa học', en:'Science', bg:'#66bb6a', start:startScience};

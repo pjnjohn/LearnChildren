@@ -268,7 +268,29 @@ const startLife = (()=>{
     ['🗣️',1,'Bị bạn bắt nạt thì kể với thầy cô, bố mẹ.','Tell a teacher or your parents if someone bullies you.','Người lớn sẽ giúp bé. Bé không phải chịu một mình.','Grown-ups will help. You are not alone.',2],
     ['🌳',1,'Không bẻ cây, hái hoa ở công viên.','Don\'t break branches or pick flowers in the park.','Nơi công cộng là của mọi người, cùng giữ gìn nhé.','Public places belong to everyone.',2],
     ['🚌',1,'Nhường ghế cho người già trên xe buýt.','Give your seat to an older person on the bus.','Bé thật lịch sự ở nơi công cộng.','Very polite in public places.',2],
-    ['🔊',0,'Nói to, chạy nhảy trong bệnh viện.','Shout and run in the hospital.','Bệnh viện cần yên tĩnh cho người ốm nghỉ ngơi.','Hospitals need quiet so sick people can rest.',2]
+    ['🔊',0,'Nói to, chạy nhảy trong bệnh viện.','Shout and run in the hospital.','Bệnh viện cần yên tĩnh cho người ốm nghỉ ngơi.','Hospitals need quiet so sick people can rest.',2],
+    // Đạo đức lớp 3 (phần tử thứ 7 = 3: chỉ hỏi bé từ lớp 3): yêu Tổ quốc, quan tâm hàng xóm, ham học hỏi, giữ lời hứa,
+    // tích cực hoàn thành nhiệm vụ, khắc phục khó khăn, bảo quản đồ dùng, an toàn giao thông, xử lí bất hoà, khám phá bản thân
+    ['🇻🇳',1,'Đứng nghiêm trang, hát to Quốc ca khi chào cờ.','Stand still and sing the national anthem at the flag ceremony.','Đó là cách em thể hiện tình yêu Tổ quốc.','That is how you show love for your country.',3],
+    ['🗣️',0,'Nói chuyện, cười đùa trong giờ chào cờ.','Chat and giggle during the flag ceremony.','Giờ chào cờ cần nghiêm trang.','The flag ceremony needs everyone to be serious.',3],
+    ['🏘️',1,'Chào hỏi, giúp đỡ hàng xóm khi cần.','Greet your neighbours and help them when they need it.','Hàng xóm láng giềng quan tâm nhau thật ấm áp.','Caring neighbours make a warm community.',3],
+    ['🔊',0,'Bật nhạc thật to buổi trưa làm phiền hàng xóm.','Play loud music at lunchtime and disturb the neighbours.','Buổi trưa mọi người cần nghỉ ngơi.','People need to rest at lunchtime.',3],
+    ['❓',1,'Hỏi thầy cô khi chưa hiểu bài.','Ask your teacher when you don\'t understand.','Ham học hỏi giúp em tiến bộ mỗi ngày.','Asking questions helps you improve every day.',3],
+    ['😑',0,'Chưa hiểu bài nhưng ngại không hỏi.','Not understand the lesson but be too shy to ask.','Đừng ngại hỏi, ai cũng từng chưa biết.','Don\'t be shy: everyone has to learn.',3],
+    ['🤙',1,'Giữ đúng lời hứa với bạn.','Keep your promise to a friend.','Giữ lời hứa thì được mọi người tin yêu.','People trust you when you keep your promises.',3],
+    ['📕',0,'Hứa trả truyện cho bạn rồi quên mãi không trả.','Promise to return a friend\'s book and never do it.','Hứa thì phải làm, nếu chưa làm được thì xin lỗi bạn.','Do what you promise, or say sorry if you can\'t.',3],
+    ['🧑‍🏫',1,'Làm trực nhật lớp đầy đủ khi đến lượt.','Do your classroom duty properly when it\'s your turn.','Hoàn thành nhiệm vụ là người có trách nhiệm.','Finishing your jobs shows you are responsible.',3],
+    ['🙅',0,'Bỏ dở việc nhóm, để bạn làm hết.','Leave your group work for others to finish.','Mỗi bạn cùng góp sức thì việc nhóm mới tốt.','Group work goes well when everyone helps.',3],
+    ['💪',1,'Gặp bài khó thì cố gắng nghĩ thêm, nhờ hướng dẫn.','Keep trying when a task is hard, and ask for help.','Kiên trì vượt khó, em sẽ làm được.','Keep going and you will get there.',3],
+    ['😩',0,'Gặp bài khó là bỏ cuộc ngay.','Give up as soon as something is hard.','Khó khăn sẽ qua nếu em cố gắng.','Hard things get easier if you keep trying.',3],
+    ['🧴',1,'Cất đồ dùng cá nhân gọn gàng sau khi dùng.','Put your things away tidily after using them.','Đồ dùng được bảo quản thì dùng lâu, đỡ tốn tiền.','Looked-after things last longer.',3],
+    ['🖍️',0,'Vẽ bậy lên tường, lên bàn ghế trong nhà.','Scribble on the walls and furniture at home.','Bé giữ gìn đồ dùng của gia đình nhé.','Look after the things in your home.',3],
+    ['⛑️',1,'Đội mũ bảo hiểm khi ngồi sau xe máy.','Wear a helmet on the back of a motorbike.','Mũ bảo hiểm bảo vệ đầu của em.','A helmet protects your head.',3],
+    ['🚸',0,'Chạy băng qua đường khi đèn đỏ.','Run across the road on a red light.','Đi bộ qua đường ở vạch kẻ, khi có đèn xanh.','Cross at the zebra crossing when the light is green.',3],
+    ['🚗',1,'Thắt dây an toàn khi ngồi ô tô.','Fasten your seat belt in the car.','Dây an toàn giữ em an toàn khi xe phanh gấp.','Seat belts keep you safe if the car stops suddenly.',3],
+    ['🤝',1,'Khi cãi nhau với bạn, bình tĩnh nói chuyện và làm lành.','When you argue with a friend, talk calmly and make up.','Bình tĩnh nói chuyện giúp hai bạn hiểu nhau.','Talking calmly helps you understand each other.',3],
+    ['👊',0,'Đánh bạn khi bạn làm mình bực.','Hit a friend who annoys you.','Đánh nhau không giải quyết được gì.','Fighting never solves anything.',3],
+    ['🌟',1,'Biết điểm mạnh của mình và cố gắng sửa điểm yếu.','Know your strengths and work on your weak points.','Hiểu bản thân giúp em tự tin hơn.','Knowing yourself helps you feel confident.',3]
   ];
   // việc có đánh dấu lớp (phần tử 7) chỉ hỏi bé từ lớp đó
   const dosFor = lv => DOS.filter(d => !(d[6] > lv));

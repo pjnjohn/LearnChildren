@@ -236,11 +236,71 @@ const dayListen = () => { const i=rnd(7), others=shuffle(DAYS.filter((_,j)=>j!==
 const ENG2_X = [countEn(20), numWord, dayListen, dayAfter, canQ, canQ, whereQ, whereQ, likeQ, likeQ, feelQ,
   listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(VEHICLES,'Phương tiện|Transport'), listenPick(ANIMALS,'Con vật|Animals'), classQ, patternQ, letterQ];
 
+/* TIẾNG ANH LỚP 3 (bắt buộc, 140 tiết/năm theo TT 101/2026; chủ đề theo SGK lớp 3): chào hỏi – tên – tuổi, cơ thể,
+   sở thích, trường lớp và lời cô giáo, đồ dùng học tập, giờ ra chơi, gia đình, nghề nghiệp, ngôi nhà, phòng ngủ,
+   bữa ăn, thú cưng, đồ chơi, đang làm gì, ở sở thú. Câu nào cũng đọc to bằng giọng tiếng Anh. */
+const ePick = (topic, q, a, wrongs, sayEn, emo='') => ({topic, q:(emo?`<span class="emo">${emo}</span><br>`:'')+q, a, opts:[a,...wrongs], sayEn});
+const oth3 = (list, x, n=2, f=v=>v) => shuffle(list.filter(v=>v!==x)).slice(0,n).map(f);
+const hello3Q = () => { const k=rnd(5), nm=pick(['Mai','Nam','Linh','Minh','Hoa','Ben','Lucy']), age=randInt(7,10);
+  if(k===0) return ePick('Hello!|Hello!', '🔊 <b>What\'s your name?</b>', `My name's ${nm}.`, [`I'm ${age}.`, "I'm fine, thank you."], "What's your name?", '🙋');
+  if(k===3) return ePick('Hello!|Hello!', '🔊 <b>Nice to meet you.</b>', 'Nice to meet you, too.', ['I\'m fine.', 'Yes, it is.'], 'Nice to meet you.', '🤝');
+  if(k===4) return ePick('Hello!|Hello!', '🔊 <b>Goodbye. See you later.</b>', 'Bye. See you later.', ['Hello. How are you?', 'My name\'s '+nm+'.'], 'Goodbye. See you later.', '👋');
+  if(k===1) return ePick('How old are you?|How old are you?', `🎂 ${age}<br>🔊 <b>How old are you?</b>`, `I'm ${age} years old.`, [`I'm ${age+1} years old.`, `My name's ${nm}.`], 'How old are you?');
+  return ePick('Hello!|Hello!', '🔊 <b>How do you spell your name?</b>', `${nm.toUpperCase().split('').join('-')}.`, [`I'm ${age}.`, 'Yes, it is.'], 'How do you spell your name?', '🔤'); };
+const EN_HOBBY = [['🎤','singing'],['💃','dancing'],['🎨','drawing'],['🏊','swimming'],['📖','reading'],['🏃','running'],['🍳','cooking'],['🖌️','painting'],['🚴','cycling'],['⚽','playing football']];
+const hobbyQ = () => { const [e,w]=pick(EN_HOBBY);
+  return ePick('My hobbies|My hobbies', "🔊 <b>What's your hobby?</b>", `I like ${w}.`, oth3(EN_HOBBY.map(x=>x[1]), w, 2, v=>`I like ${v}.`), "What's your hobby?", e); };
+const EN_ORDER = [['🧍','Stand up, please.','Đứng lên'],['🪑','Sit down, please.','Ngồi xuống'],['📖','Open your book, please.','Mở sách ra'],['📕','Close your book, please.','Gấp sách lại'],
+  ['🤫','Be quiet, please.','Giữ trật tự'],['👋','Come here, please.','Lại đây'],['✋','Raise your hand, please.','Giơ tay lên'],['👂','Listen, please.','Lắng nghe']];
+const orderQ = () => { const [e,s,vi]=pick(EN_ORDER);
+  return Math.random()<0.5 ? ePick('Classroom instructions|Classroom instructions', `🔊 <b>${s}</b><br>${tr('Cô giáo bảo em làm gì?','What does the teacher want?')}`, e+' '+vi, oth3(EN_ORDER, EN_ORDER.find(x=>x[1]===s), 2, x=>x[0]+' '+x[2]), s)
+    : ePick('Classroom instructions|Classroom instructions', tr(`Cô giáo muốn cả lớp <b>${vi.toLowerCase()}</b>. Cô nói gì?`,`The teacher wants the class to do this: ${e}`), s, oth3(EN_ORDER.map(x=>x[1]), s), '', e); };
+const permitQ = () => { const [q,a]=pick([['May I come in?','Yes, you can.'],['May I go out?','Yes, you can.'],['May I open the window?','Yes, you can.'],['May I ask a question?','Yes, you can.']]);
+  return ePick('May I…?|May I…?', `🔊 <b>${q}</b>`, a, ['Yes, it is.', "I'm eight."], q, '🙋'); };
+const EN_SCHOOL3 = [['✏️','pencil'],['🖊️','pen'],['📏','ruler'],['🎒','school bag'],['📕','book'],['🧽','eraser'],['✂️','scissors'],['🖍️','crayon']];
+const thingQ = () => { const [e,w]=pick(EN_SCHOOL3.filter(x=>x[1]!=='scissors')), yes=Math.random()<0.5, ask=yes?w:pick(EN_SCHOOL3.filter(x=>x[1]!==w&&x[1]!=='scissors'))[1];
+  return ePick('School things|School things', `🔊 <b>Is this your ${ask}?</b>`, yes?'Yes, it is.':"No, it isn't.", [yes?"No, it isn't.":'Yes, it is.', 'Yes, I do.'], `Is this your ${ask}?`, e); };
+const EN_BREAK = [['⚽','play football'],['♟️','play chess'],['🏀','play basketball'],['🙈','play hide-and-seek'],['💬','chat with my friends'],['🏸','play badminton']];
+const breakQ = () => { const [e,w]=pick(EN_BREAK);
+  return ePick('Break time|Break time', '🔊 <b>What do you do at break time?</b>', `I ${w}.`, oth3(EN_BREAK.map(x=>x[1]), w, 2, v=>`I ${v}.`), 'What do you do at break time?', e); };
+const EN_JOB = [['👨‍⚕️','doctor','He'],['👩‍⚕️','nurse','She'],['👩‍🏫','teacher','She'],['👨‍🌾','farmer','He'],['👨‍🍳','cook','He'],['👩‍✈️','pilot','She'],['👨‍🚒','firefighter','He'],['👮','police officer','She'],['🧑‍🔧','worker','He'],['👨‍✈️','driver','He']];
+const jobQ = () => { const [e,w,p]=pick(EN_JOB), an=/^[aeiou]/.test(w)?'an':'a';
+  return ePick('Jobs|Jobs', `🔊 <b>What's ${p==='He'?'his':'her'} job?</b>`, `${p}'s ${an} ${w}.`, oth3(EN_JOB.map(x=>x[1]), w, 2, v=>`${p}'s ${/^[aeiou]/.test(v)?'an':'a'} ${v}.`), `What's ${p==='He'?'his':'her'} job?`, e); };
+const EN_FAM3 = [['👨','father'],['👩','mother'],['👦','brother'],['👧','sister'],['👴','grandfather'],['👵','grandmother']];
+const familyQ = () => { const [e,w]=pick(EN_FAM3), k=rnd(2);
+  if(k===0) return ePick('My family|My family', "🔊 <b>Who's that?</b>", `It's my ${w}.`, oth3(EN_FAM3.map(x=>x[1]), w, 2, v=>`It's my ${v}.`), "Who's that?", e);
+  const age=randInt(5,15); return ePick('My family|My family', `${e} ${age}<br>🔊 <b>How old is your ${w}?</b>`, `${/father|brother|grandfather/.test(w)?'He':'She'}'s ${age}.`, [`${/father|brother|grandfather/.test(w)?'He':'She'}'s ${age+2}.`, `I'm ${age}.`], `How old is your ${w}?`); };
+const EN_ROOM = [['🛋️','living room'],['🛏️','bedroom'],['🍳','kitchen'],['🛁','bathroom'],['🌷','garden']];
+const roomQ = () => { const [e,w]=pick(EN_ROOM);
+  return ePick('My house|My house', `${e}<br>🔊 <b>Where's Mum?</b>`, `She's in the ${w}.`, oth3(EN_ROOM.map(x=>x[1]), w, 2, v=>`She's in the ${v}.`), "Where's Mum?"); };
+const EN_BED = [['🛏️','bed'],['💡','lamp'],['🪑','chair'],['🚪','door'],['🖼️','picture'],['📚','bookcase']];
+const bedroomQ = () => { const [e,w]=pick(EN_BED), n=randInt(1,3), A=n===1?`There is a ${w}.`:`There are ${NUMW[n]} ${w==='bookcase'?'bookcases':w+'s'}.`;
+  const B=n===1?`There are two ${w}s.`:`There is a ${w}.`;
+  return ePick('My bedroom|My bedroom', `<span class="emo" style="font-size:.7em">${e.repeat(n)}</span><br>${tr('Câu nào đúng?','Which is right?')}`, A, [B, n===3?`There are two ${w==='bookcase'?'bookcases':w+'s'}.`:`There are three ${w==='bookcase'?'bookcases':w+'s'}.`], ''); };
+const EN_FOOD3 = [['🍞','some bread'],['🍚','some rice'],['🥛','some milk'],['🍜','some noodles'],['🍌','a banana'],['🥚','an egg'],['🐟','some fish']];
+const tableQ = () => { const [e,w]=pick(EN_FOOD3);
+  return ePick('At the dining table|At the dining table', `🔊 <b>Would you like ${w}?</b>`, 'Yes, please.', ['Yes, I am.', "It's red."], `Would you like ${w}?`, e); };
+const EN_PET = [['🐶','dog'],['🐱','cat'],['🐠','goldfish'],['🦜','parrot'],['🐰','rabbit'],['🐹','hamster']];
+const petQ = () => { const [e,w]=pick(EN_PET), n=randInt(1,3), pl=n===1?w:(w==='goldfish'?'goldfish':w+'s');
+  return ePick('My pets|My pets', `<span class="emo" style="font-size:.7em">${e.repeat(n)}</span><br>🔊 <b>How many ${w==='goldfish'?'goldfish':w+'s'} do you have?</b>`, `I have ${NUMW[n]} ${pl}.`,
+    [`I have ${NUMW[n+1]} ${w==='goldfish'?'goldfish':w+'s'}.`, n===1?`I have three ${w==='goldfish'?'goldfish':w+'s'}.`:`I have one ${w}.`], `How many ${w==='goldfish'?'goldfish':w+'s'} do you have?`); };
+const EN_DOING = [['📖','reading'],['✍️','writing'],['🎨','drawing'],['🎤','singing'],['💃','dancing'],['🍽️','eating'],['🏊','swimming'],['🧹','cleaning the room']];
+const doingQ = () => { const [e,w]=pick(EN_DOING);
+  return ePick('What are you doing?|What are you doing?', '🔊 <b>What are you doing?</b>', `I'm ${w}.`, oth3(EN_DOING.map(x=>x[1]), w, 2, v=>`I'm ${v}.`), 'What are you doing?', e); };
+const EN_ZOO = [['🐒','monkey','climbing'],['🐘','elephant','walking'],['🐯','tiger','running'],['🦁','lion','sleeping'],['🐻','bear','eating'],['🦒','giraffe','eating leaves'],['🐊','crocodile','swimming']];
+const zooQ = () => { const [e,w,d]=pick(EN_ZOO), k=rnd(2), an=/^[aeiou]/.test(w)?'an':'a';
+  if(k===0) return ePick('At the zoo|At the zoo', "🔊 <b>What's that?</b>", `It's ${an} ${w}.`, oth3(EN_ZOO.map(x=>x[1]), w, 2, v=>`It's ${/^[aeiou]/.test(v)?'an':'a'} ${v}.`), "What's that?", e);
+  return ePick('At the zoo|At the zoo', `🔊 <b>What's the ${w} doing?</b>`, `It's ${d}.`, oth3([...new Set(EN_ZOO.map(x=>x[2]))], d, 2, v=>`It's ${v}.`), `What's the ${w} doing?`, e); };
+const bodyQ3 = () => { const [e,w]=pick([['👃','nose'],['👀','eyes'],['👂','ears'],['✋','hands'],['🦶','feet'],['👄','mouth'],['🦷','teeth']]);
+  const L=['nose','eyes','ears','hands','feet','mouth','teeth'];
+  return ePick('My body|My body', `${tr('Cô giáo nói:','The teacher says:')} 🔊 <b>Touch your ${w}!</b><br>${tr('Em chạm vào đâu?','What do you touch?')}`, e, oth3(['👃','👀','👂','✋','🦶','👄','🦷'], e, 3), `Touch your ${w}!`); };
+const ENG3_X = [hello3Q, hello3Q, hobbyQ, hobbyQ, orderQ, orderQ, permitQ, thingQ, breakQ, jobQ, jobQ, familyQ, roomQ, bedroomQ, tableQ, petQ, doingQ, doingQ, zooQ, zooQ, bodyQ3];
+
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), ...ENG2_X],
-  3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord],
+  3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning],
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning],
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP],

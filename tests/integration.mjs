@@ -1417,6 +1417,33 @@ test('content-other-2: TN&XH, Tiếng Anh, Đạo đức lớp 2 đủ chủ đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-other-3: TN&XH, Tin học & Công nghệ, Tiếng Anh, Đạo đức lớp 3 đủ chủ đề chương trình, câu hợp lệ, đọc to; việc lớp 3 không hỏi bé lớp 2', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const sci={}, eng={}, bad=[], mute=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI[3]) for(let i=0;i<120;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang; if(lang==='vi'){ sci[t]=sci[t]||new Set(); sci[t].add(plain(q.q)); }
+        const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push('sci '+lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+        if(/\\|/.test(q.q+q.a+o.join(''))) bad.push('sci thiếu dịch: '+plain(q.q)); }
+      for(const f of ENG[3]) for(let i=0;i<120;i++){ const q=f(0); const t=T(q.topic); if(lang==='vi'){ eng[t]=eng[t]||new Set(); eng[t].add(plain(q.q)); }
+        const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push('eng '+lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+        if(/\\|/.test(q.q+q.a+o.join(''))) bad.push('eng thiếu dịch: '+plain(q.q)); } }
+    LANG='vi'; const c=o=>{ const x={}; for(const k in o) x[k]=o[k].size; return x; };
+    const d3=LIFE_DOS_FOR(3).filter(d=>d[6]===3), d2=LIFE_DOS_FOR(2).filter(d=>d[6]===3);
+    const sayOn = typeof startScience==='function' && /g<=3/.test(startScience.toString());
+    return {sci:c(sci), eng:c(eng), bad:[...new Set(bad)].slice(0,8), d3:d3.length, d3good:d3.filter(d=>d[1]).length, d2:d2.length, sayOn}; })()`);
+  for (const t of ['Giữ vệ sinh xung quanh nhà', 'Hoạt động và an toàn ở trường', 'Di tích lịch sử, cảnh quan thiên nhiên', 'Họ nội, họ ngoại', 'Phòng cháy, gọi trợ giúp', 'Hoạt động sản xuất',
+    'Rễ, thân, lá, hoa, quả', 'Bộ phận và cách di chuyển của động vật', 'Lớp phủ cơ thể động vật', 'Vai trò và bảo vệ thực vật, động vật', 'Tiêu hoá, tuần hoàn, thần kinh', 'Tránh xa chất gây nghiện',
+    'Phương hướng', 'Trái Đất, Mặt Trời, Mặt Trăng', 'Bề mặt Trái Đất, quả địa cầu', 'Các đới khí hậu', 'Tin học: máy tính và cách dùng', 'Công nghệ: đồ dùng quanh em'])
+    assert((r.sci[t] || 0) >= 4, `TN&XH / Tin học – Công nghệ 3 thiếu/ít "${t}": ${r.sci[t] || 0}`);
+  for (const t of ['Hello!', 'How old are you?', 'My hobbies', 'Classroom instructions', 'May I…?', 'School things', 'Break time', 'Jobs', 'My family', 'My house', 'My bedroom', 'At the dining table', 'My pets', 'What are you doing?', 'At the zoo', 'My body'])
+    assert((r.eng[t] || 0) >= 3, `Tiếng Anh 3 thiếu/ít "${t}": ${r.eng[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.d3 >= 18 && r.d3good >= 9, 'Đạo đức lớp 3 còn ít việc nên/không nên: ' + r.d3);
+  eq(r.d2, 0, 'Việc Đạo đức lớp 3 không được hỏi bé lớp 2');
+  assert(r.sayOn, 'TN&XH lớp 3 phải được đọc to như Toán, Tiếng Việt lớp 3');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('voice-lock: giọng chốt khi mở trò – trò thường đọc giọng máy từ câu đầu, trò packVoice đọc giọng thu; không đổi qua đổi lại', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
