@@ -718,7 +718,7 @@ function quiz(area, o){
       track(true, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
       if(rid && !miss) Review.hit(rid, String(keyOf(target)), target.topic);
       if(!isT && o.onRight) o.onRight(prompt, target, b);
-      if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); }, 450); }
+      if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); if(typeof Surprise!=='undefined') Surprise.pop(prompt); }, 450); }
       done++; drawTrail();
       // sang câu tiếp: tự động sau lời khen, hoặc bé chạm vào màn hình để qua nhanh
       const tRight=Date.now(); let gone=false;

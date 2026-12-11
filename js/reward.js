@@ -50,8 +50,9 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
   chest.onclick = () => {
     if(opened) return; opened = true;
     const g = Reward.grant(); stopSpeech(); const gold = Quest.goldReady();
-    chest.classList.add('open'); chest.disabled = true;
-    burstAt(chest, 24); confetti(); Mascot.cheer(); sfx.sparkle && sfx.sparkle();
+    const kind = typeof Surprise!=='undefined' ? Surprise.chest() : ['', null];   // mỗi lần mở một kiểu hoạt cảnh (thưởng vẫn theo luật cũ)
+    chest.classList.add('open'); if(kind[0]) chest.classList.add(kind[0]); chest.disabled = true;
+    burstAt(chest, 24, kind[1] || undefined); confetti(); Mascot.cheer(); sfx.sparkle && sfx.sparkle();
     let talk;
     if(g.sticker){
       chest.innerHTML = `<span class="stk-new">${g.sticker}</span>`;
@@ -74,6 +75,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
     a.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); again(); };
     h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
     btns.append(a, h);
+    if(typeof Jokes!=='undefined') Jokes.attach(box, btns);   // lớp 1–5: gấu đố vui, nghe hay bỏ qua tuỳ bé
     // bài mở từ nút Học tiếp: mời đi tiếp lộ trình
     if(typeof Path!=='undefined' && Path.active && Path.plan()){ const nx = el('button','btn pathnext',tr('▶️ Bài tiếp theo','▶️ Next lesson'));
       nx.onclick = () => { if(Path.busy) return; sfx.tap(); stopSpeech(); Path.go(true); }; btns.prepend(nx); }

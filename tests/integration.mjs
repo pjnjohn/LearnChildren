@@ -2799,6 +2799,49 @@ test('corner: Góc của bé ở màn chính – gấu nhờ tô một tranh, t�
   }
 });
 
+test('surprise: câu bí ẩn đúng thì con vật nhảy ra, rương mở mỗi lần một kiểu, lớp 1–5 có đố vui ở màn rương (nghe đáp án, câu nữa, không lặp), mầm non và lớp 6+ không có', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    // con vật bất ngờ: hiện rồi tự biến mất, hai lần liền không trùng con
+    const s1 = await ev(`(()=>{ const a=Surprise.pop(document.querySelector('#tiles')), b=Surprise.pop(document.querySelector('#tiles')); const r=a.getBoundingClientRect();
+      return {n:document.querySelectorAll('.surprise').length, same:a.querySelector('.sp-a').textContent===b.querySelector('.sp-a').textContent, txt:a.querySelector('.sp-t').textContent, inView:r.left>=0 && r.right<=innerWidth+1}; })()`);
+    eq(s1.n, 2, vp + ': con vật phải hiện ra'); eq(s1.same, false, vp + ': hai lần liền phải khác con'); assert(s1.txt.length > 2 && s1.inView, vp + ': con vật có tiếng kêu và nằm trong màn hình');
+    await sleep(2000); eq(await ev(`document.querySelectorAll('.surprise').length`), 0, vp + ': con vật tự biến mất');
+    assert(await ev(`fetch('js/core.js').then(r=>r.text()).then(t=>t.includes('Surprise.pop(prompt); }, 450)'))`), vp + ': câu bí ẩn đúng ngay phải gọi con vật bất ngờ');
+    // kiểu mở rương: luôn hợp lệ, không lặp kiểu vừa rồi
+    const ck = await ev(`(()=>{ const L=[]; for(let i=0;i<30;i++) L.push(Surprise.chest()[0]); return {rep:L.some((x,i)=>i && x===L[i-1]), kinds:new Set(L).size}; })()`);
+    eq(ck.rep, false, vp + ': kiểu mở rương không lặp liền nhau'); assert(ck.kinds >= 4, vp + ': có ít nhất 4 kiểu mở rương, thấy ' + ck.kinds);
+    // lớp 2: rương có đố vui
+    const openChest = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openGame('clock'); await w(700); const tk=Reward.tracker($('#stage .area')||$('#stage'), 1); tk.step(()=>{}); await w(250);
+      const before=!!document.querySelector('#stage .chestjoke'); document.querySelector('#stage .chestwrap .chest').click(); await w(350);
+      const c=document.querySelector('#stage .chestwrap .chest'); return {before, open:c.classList.contains('open'), joke:!!document.querySelector('#stage .chestjoke .jokebtn'), again:!!([...document.querySelectorAll('#stage .chestbtns .btn')].find(b=>/🔁/.test(b.textContent)))}; })()`;
+    await ev(`settings.level=2; saveSettings()`);
+    const c2 = await ev(openChest);
+    eq(c2.before, false, vp + ': chưa mở rương thì chưa có đố vui'); assert(c2.open && c2.again, vp + ': rương mở, vẫn có nút chơi lượt nữa'); assert(c2.joke, vp + ': lớp 2 phải có nút Đố vui');
+    await ev(`document.querySelector('#stage .jokebtn').click()`); await sleep(250);
+    const q1 = await ev(`({q:(document.querySelector('#stage .jokeq')||{}).textContent||'', ans:!!document.querySelector('#stage .jokeans'), a:!!document.querySelector('#stage .jokea'), h:document.querySelector('#stage .jokeans').getBoundingClientRect().height})`);
+    assert(q1.q.length > 10 && q1.ans && !q1.a, vp + ': hiện câu đố, chưa lộ đáp án: ' + q1.q); assert(q1.h >= 44, vp + ': nút đáp án đủ to: ' + q1.h);
+    await ev(`document.querySelector('#stage .jokeans').click()`); await sleep(250);
+    const a1 = await ev(`({a:(document.querySelector('#stage .jokea')||{}).textContent||'', more:!!document.querySelector('#stage .jokemore'), fit:document.querySelector('#stage .jokecard').getBoundingClientRect().right<=innerWidth+1})`);
+    assert(a1.a.trim().length > 2 && a1.more && a1.fit, vp + ': chạm thì nghe đáp án, có nút Câu nữa, không tràn màn: ' + JSON.stringify(a1));
+    await ev(`document.querySelector('#stage .jokemore').click()`); await sleep(250);
+    const q2 = await ev(`(document.querySelector('#stage .jokeq')||{}).textContent||''`);
+    assert(q2 && q2 !== q1.q, vp + ': câu nữa phải là câu khác');
+    // không lặp cho tới khi hết vòng; đủ đáp án và hình; tiếng Anh có bộ riêng
+    const all = await ev(`(()=>{ store.set('jokeSeen', null); const L=[]; for(let i=0;i<JOKES_VI.length+5;i++) L.push(Jokes.next()[0]); const first=L.slice(0,JOKES_VI.length);
+      const bad=[...JOKES_VI,...JOKES_EN].filter(j=>!(j.length===3 && j[0].length>8 && j[1].length>1 && j[2])).length;
+      LANG='en'; const en=Jokes.next()[0]; LANG='vi';
+      return {uniq:new Set(first).size, n:JOKES_VI.length, rep:L.some((x,i)=>i && x===L[i-1]), bad, en:JOKES_EN.some(j=>j[0]===en), dupVi:JOKES_VI.length-new Set(JOKES_VI.map(j=>j[0])).size}; })()`);
+    eq(all.uniq, all.n, vp + ': hết một vòng mới lặp lại'); eq(all.rep, false, vp + ': không lặp liền nhau khi sang vòng mới'); eq(all.bad, 0, vp + ': câu đố nào cũng đủ câu hỏi, đáp án, hình');
+    assert(all.n >= 40 && all.en && all.dupVi === 0, vp + ': đủ 40 câu tiếng Việt không trùng, tiếng Anh có bộ riêng');
+    // mầm non và lớp 6: không có đố vui
+    for (const lv of ['mn', 6]) { await ev(`goHome(); settings.level=${JSON.stringify(lv)}; saveSettings()`); await sleep(300);
+      const c = await ev(openChest); assert(c.open, vp + ': rương vẫn mở ở lớp ' + lv); eq(c.joke, false, vp + ': lớp ' + lv + ' không có đố vui'); }
+    await ev(`goHome(); settings.level='mn'; saveSettings(); store.set('jokeSeen', null)`); await sleep(300);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, không có trò đóng vai, chuyển trò sang cửa khác vẫn đúng slot của cửa mới', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};
