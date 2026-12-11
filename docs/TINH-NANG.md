@@ -179,6 +179,20 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 
 ---
 
+## D2. Nhóm "🎪 Mini game" (bản 54)
+
+Chơi tự do: **không tính lượt, không rương, không sao, không vào Nhiệm vụ hôm nay**. Mở trò là màn chọn cảnh (có 🎲 "Chọn giúp bé"); cảnh đang làm dở được lưu, vào lại có **▶️ Làm tiếp** hoặc **🔄 Làm mới**. Mỗi bé lưu riêng.
+
+| Trò | Hiện có | Hướng làm sâu |
+|---|---|---|
+| 🧸 **Gắn đúng chỗ** | 17 cảnh: khuôn mặt, người tuyết, mặc đồ trời nắng / mưa / lạnh, dọn mâm cơm, dọn phòng, con vật về nhà, xe đi đâu, cây thông, bánh sinh nhật, bể cá, khu vườn, trên trời – dưới đất, soạn cặp, đi biển, bầu trời đêm. Mầm non có bóng mờ gợi ý; lớp 1+ thêm đồ gây nhiễu, cảnh cần suy luận không hiện bóng mờ. | Cảnh theo mùa / lễ hội. |
+| 🍳 **Bếp của bé** | 15 món (bánh kem, sa-lát, nước cam, pizza, mì, cơm rang, sinh tố, bánh mì kẹp, bánh quy, canh bí, ly kem, trứng ốp la, chè, ngô luộc, sữa chua). Bước: cho nguyên liệu (đếm), đổ, vuốt để cắt, xoay tay để khuấy, nướng / nấu / xay, mời bạn thú ăn. Đồ nghịch (chiếc tất…) cho vào thì bạn cười. | Món theo vùng miền; bé tự chọn nguyên liệu. |
+| 🪥 **Bé sạch sẽ** | 9 cảnh: đánh răng, rửa tay, tắm cún, rửa xe, rửa bát, lau kính, bé tắm, chải giày, lau bàn. Chà bẩn → nổi bọt → xả nước → lau khô. | Hẹn giờ đánh răng 2 phút có nhạc. |
+| 💃 **Sàn nhảy** | 3 kiểu: bắt chước chuỗi động tác (dài dần), theo nhạc (bấm đúng nhịp, bỏ lỡ không bị trừ), nhảy tự do. Nhạc lấy từ thư viện bài hát của app; 16 bạn nhảy (chạm để đổi). | Bé tự ghép bài nhảy rồi xem lại. |
+| 🎨 **Bé thiết kế** | 7 chủ đề: phòng ngủ, phòng khách, nhà bếp, ngôi nhà, khu vườn, đáy biển, thời trang. Kéo / chạm đồ để đặt, kéo ra ngoài để bỏ, to – nhỏ, lật, đưa lên trên, hoàn tác; đổi màu tường, sàn, trời, nhà (bảng màu dịu). Thời trang: người mẫu, 8 nhóm đồ, đổi màu từng món, phông nền. Tự lưu mỗi thao tác; "Tác phẩm của bé" để mở lại hoặc xoá (tối đa 30). | Chụp ảnh tác phẩm để bố mẹ lưu; thêm chủ đề lớp học, lâu đài. |
+
+---
+
 ## E. Trang bố mẹ
 
 - 📊 Báo cáo tuần của từng bé; 🧠 bé đã học được gì (theo chủ đề).

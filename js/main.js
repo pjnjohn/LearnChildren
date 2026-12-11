@@ -2,7 +2,7 @@
 /* =========================================================
    MÀN HÌNH CHÍNH & ĐIỀU HƯỚNG
    ========================================================= */
-const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock'];
+const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design'];
 const levelNum = () => settings.level==='mn' ? 0 : (+settings.level||0);
 const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Preschool') : tr('🎓 Lớp ','🎓 Grade ')+settings.level;
 let cleanup=null;
@@ -54,6 +54,7 @@ function renderHome(){
 const HOME_GROUPS = [
   {id:'learn',  ic:'📚', vi:'Học',      en:'Learn',  c:'#42a5f5', ids:['math','viet','english','science','life','clock','count','letters','animals','trace']},
   {id:'create', ic:'🎨', vi:'Sáng tạo', en:'Create', c:'#ab47bc', ids:['color','numpaint','music','stories','bedtime']},
+  {id:'mini',   ic:'🎪', vi:'Mini game', en:'Mini games', c:'#b48fb4', ids:['place','cook','clean','dance','design'], quest:false},   // chơi tự do: không tính lượt, không vào nhiệm vụ hôm nay
   {id:'play',   ic:'🧩', vi:'Trò chơi', en:'Games',  c:'#66bb6a', ids:[]}
 ];
 const dayKey = () => { const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
@@ -65,7 +66,7 @@ function markToday(id){ Quest.mark(id); }
 function todayPicks(avail, groupOf){
   let h=0; for(const ch of dayKey()+(settings.level||'')) h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{ h=(h*1103515245+12345)>>>0; return h/4294967296; };
-  return HOME_GROUPS.map(gr=>{ const c=avail.filter(id=>groupOf(id)===gr.id); return c.length ? c[Math.floor(rnd()*c.length)] : null; }).filter(Boolean);
+  return HOME_GROUPS.filter(gr=>gr.quest!==false).map(gr=>{ const c=avail.filter(id=>groupOf(id)===gr.id); return c.length ? c[Math.floor(rnd()*c.length)] : null; }).filter(Boolean);
 }
 function renderVoiceNotice(){
   const n=$('#voiceNotice'), has=Voices.has(LANG);
