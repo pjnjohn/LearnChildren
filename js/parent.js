@@ -86,7 +86,7 @@ function renderParent(){
   /* lộ trình Học tiếp: mỗi môn theo lớp đã vững bao nhiêu chủ đề */
   { const rows=Object.keys(PATH_BANKS).filter(g=>GAMES[g] && availGames().includes(g)).map(g=>{ const ts=Path.topics(g), gr=Path.grade(g); if(!ts.length) return null;
       const n=ts.filter(t=>t.solid).length, nx=ts.find(t=>!t.solid), G=GAMES[g];
-      const r=el('div','pathrow',`<b>${G.ic} ${tr(G.vi,G.en)} · ${gr==='mn'?tr('Mầm non','Preschool'):tr('lớp ','grade ')+gr}</b><span class="pathbar"><i style="width:${Math.round(n/ts.length*100)}%"></i></span><span class="pathn">${tr('vững','solid')} ${n}/${ts.length}</span><span class="pathnx">${nx ? tr('Tiếp theo: ','Next: ')+nx.topic : tr('Đã vững hết!','All solid!')}</span>`);
+      const r=el('div','pathrow',`<b>${G.ic} ${tr(G.vi,G.en)} · ${gr==='mn'?tr('Mầm non','Preschool'):tr('lớp ','grade ')+gr}</b><span class="pathbar"><i style="width:${Math.round(n/ts.length*100)}%"></i></span><span class="pathn">${tr('vững','solid')} ${n}/${ts.length}</span><span class="pathnx">${nx ? tr('Tiếp theo: ','Next: ')+Path.esc(nx.topic) : tr('Đã vững hết!','All solid!')}</span>`);
       return r; }).filter(Boolean);
     if(rows.length){ const sp=sec('🧭 '+tr('Lộ trình học (nút Học tiếp)','Learning path (Keep learning button)'));
       sp.appendChild(el('p','phint',tr('Nút ▶️ Học tiếp ở màn hình chính tự chọn bài: ôn câu tới hạn, luyện chủ đề bé hay sai, rồi đi lần lượt các chủ đề. Một chủ đề là "vững" khi bé làm từ 6 câu và đúng từ 80% trong 30 ngày.',

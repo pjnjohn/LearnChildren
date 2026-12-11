@@ -51,7 +51,7 @@ function renderHome(){
   // ▶️ Học tiếp: app chọn hộ bài vừa sức (xem path.js); dòng nhỏ cho biết bài sắp mở
   const nextUp=Path.plan();
   if(nextUp){
-    const G=GAMES[nextUp.game], b=el('button','learnnext',`<span class="lnic">▶️</span><span class="lnt">${tr('Học tiếp','Keep learning')}</span><span class="lnwhy">${G.ic} ${tr(G.vi,G.en)}${nextUp.topic ? ' · '+nextUp.topic : ''}</span>`);
+    const G=GAMES[nextUp.game], b=el('button','learnnext',`<span class="lnic">▶️</span><span class="lnt">${tr('Học tiếp','Keep learning')}</span><span class="lnwhy">${G.ic} ${tr(G.vi,G.en)}${nextUp.topic ? ' · '+Path.esc(nextUp.topic) : ''}</span>`);
     b.style.background=deepBg('#5aa17a');
     b.onclick=()=>{ if(Path.busy) return; sfx.boing(); b.classList.add('going'); Path.go(true); };
     box.appendChild(b);

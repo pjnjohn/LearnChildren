@@ -8,6 +8,9 @@
    ========================================================= */
 const PATH_BANKS = {math:'MATH', viet:'VIET', english:'ENG', science:'SCI'};   // môn theo lớp → tên ngân hàng câu hỏi
 const Path = {
+  esc:s=>String(s).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';'),   // tên chủ đề có thể đến từ dữ liệu đã lưu
+  _tok:0,           // đổi khi bé bấm chỗ khác trong lúc gấu đang dẫn → huỷ việc mở bài
+  cancel(){ this._tok++; this.busy=false; },
   active:false,     // trò đang mở là do nút Học tiếp mở → rương cuối lượt có "Bài tiếp theo"
   busy:false,       // đang đọc lời dẫn, chưa mở trò (chặn bấm đúp)
   SOLID_N:6, SOLID_RATE:0.8, RUN:2,
@@ -44,8 +47,8 @@ const Path = {
       }
       this._cache[ck]=names;
     }
-    const id=game+':'+grade;
-    return names.map(topic=>{ const [ok,bad]=Review.topicStat(id, topic); return {topic, ok, bad, solid: ok+bad>=this.SOLID_N && ok/(ok+bad)>=this.SOLID_RATE}; });
+    const stats=Review.topicStats(game+':'+grade);
+    return names.map(topic=>{ const [ok,bad]=stats[topic] || [0,0]; return {topic, ok, bad, solid: ok+bad>=this.SOLID_N && ok/(ok+bad)>=this.SOLID_RATE}; });
   },
   state(){
     const s=store.get('path', null), today=todayKey();
@@ -62,6 +65,7 @@ const Path = {
     const oldest=ids=>ids.map((id,i)=>[id,i]).sort((a,b)=>(+lp[a[0]]||0)-(+lp[b[0]]||0) || a[1]-b[1]).map(x=>x[0]);
     const learn=oldest(fresh(learnAll)), rest=oldest(fresh(restAll));
     const nm=id=>[GAMES[id].vi, GAMES[id].en];
+    if(!learnAll.length) return null;   // không còn trò học: không có bài (nút ẩn)
     const brk=()=>{ const g=rest[0], n=nm(g); return {game:g, topic:null, kind:'break', why:[`Nghỉ một chút, mình chơi ${n[0]} nhé!`, `Break time! Let's play ${n[1]}!`]}; };
     // 1. giờ nghỉ
     if(st.run>=this.RUN && rest.length) return brk();
@@ -75,8 +79,9 @@ const Path = {
       return {game:w.game, topic:w.topic, kind:'weak', why:[`Mình luyện thêm ${w.topic} nhé!`, `Let's practise ${w.topic}!`]};
     }
     // 4. đi tiếp lộ trình
-    if(!learn.length) return rest.length ? brk() : null;
-    const g=learn[0], n=nm(g), next=this.topics(g).find(t=>!t.solid), topic=next ? next.topic : null;
+    const g=learn[0], n=nm(g), gr=this.grade(g), open=this.topics(g).filter(t=>!t.solid);
+    // chủ đề chưa vững đầu tiên; hôm nay luyện rồi thì sang chủ đề chưa vững kế tiếp (bé đang yếu không gặp mãi một chủ đề)
+    const next=open.find(t=>st.done[g+':'+gr+'|'+t.topic]!==st.day) || open[0], topic=next ? next.topic : null;
     return {game:g, topic, kind:'path', why: topic ? [`Mình học ${n[0]}: ${topic} nhé!`, `Let's learn ${n[1]}: ${topic}!`] : [`Mình học ${n[0]} nhé!`, `Let's learn ${n[1]}!`]};
   },
   /* mở bài tiếp theo. speak=true: gấu đọc lời dẫn xong (tối đa ~2,5 giây) rồi mới mở */
@@ -92,8 +97,13 @@ const Path = {
       openGame(p.game); this.active=true;
     };
     if(!speak){ open(); return; }
-    this.busy=true; const s=session;
+    this.busy=true; const s=session, tok=++this._tok;
+    // bé bấm bất cứ chỗ nào khác trong lúc chờ (cửa, lớp, ngôn ngữ, sổ sticker…) → thôi không mở bài nữa
+    const stop=()=>{ if(this._tok===tok) this.cancel(); };
+    setTimeout(()=>document.addEventListener('click', stop, {capture:true, once:true}), 0);
     Promise.race([Promise.resolve(say(tr(p.why[0], p.why[1]))).catch(()=>{}), new Promise(r=>setTimeout(r, 2600))])
-      .then(()=>{ this.busy=false; if(session===s) open(); });
+      .then(()=>{ document.removeEventListener('click', stop, {capture:true});
+        if(this._tok!==tok) return;
+        this.busy=false; if(session===s && availGames().includes(p.game)) open(); });
   }
 };

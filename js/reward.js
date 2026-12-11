@@ -75,7 +75,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel}){
     btns.append(a, h);
     // bài mở từ nút Học tiếp: mời đi tiếp lộ trình
     if(typeof Path!=='undefined' && Path.active && Path.plan()){ const nx = el('button','btn pathnext',tr('▶️ Bài tiếp theo','▶️ Next lesson'));
-      nx.onclick = () => { if(Path.busy) return; sfx.tap(); stopSpeech(); nx.disabled = true; Path.go(true); }; btns.prepend(nx); }
+      nx.onclick = () => { if(Path.busy) return; sfx.tap(); stopSpeech(); Path.go(true); }; btns.prepend(nx); }
     if(gold){ const gb = el('button','btn gold',tr('🏆 Rương vàng','🏆 Golden chest')); gb.onclick = () => { sfx.tap(); stopSpeech(); Reward.showGold(); }; btns.prepend(gb); }
   };
 };
