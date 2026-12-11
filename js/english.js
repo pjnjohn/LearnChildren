@@ -334,7 +334,7 @@ const ENG4_SCHOOL = dlg4('My school|My school', [
   ['Where is the computer room?', "It's on the second floor.", ["It's at seven o'clock.", "It's on Friday.", "It's Maths."], '💻'],
   ['What do you do at break time?', 'I play badminton.', ['I plays badminton.', 'I am badminton.', 'I playing badminton.'], '🏸'],
   ['What do you do on Sports Day?', 'We play football.', ['We plays football.', "It's in May.", 'We are football.'], '⚽']]);
-const EN_LOOK = [['👧','has long hair'],['👦','has short hair'],['🧒','has round eyes'],['👴','is old'],['👶','is young'],['🧍','is tall'],['💪','is strong'],['😊','is friendly']];
+const EN_LOOK = [['👧','has long hair'],['👦','has short hair'],['🧒','has round eyes'],['👴','is old'],['👶','is young'],['🙆','is tall'],['💪','is strong'],['😊','is friendly']];
 const lookQ = () => { const [e,p]=pick(EN_LOOK), k=rnd(2), tp='Describing people|Describing people';
   if(k===0) return ePick(tp, `🔊 <b>What does your friend look like?</b> ${tr('(Điền từ)','(Fill in)')}<br><b>She ___ ${p.replace(/^(has|is) /,'')}.</b>`, p.split(' ')[0], p.startsWith('has')?['have','is','are']:['has','are','have'], 'What does she look like?', e);
   const adj=pick([['tall','taller'],['short','shorter'],['old','older'],['young','younger'],['strong','stronger'],['big','bigger'],['small','smaller']]);
@@ -344,7 +344,7 @@ const jobQ4 = () => { const [e,j,w]=pick(EN_JOBS4), k=rnd(2), an=/^[aeiou]/.test
   if(k===0) return ePick(tp, '🔊 <b>What does your mother do?</b>', `She's ${an} ${j}.`, oth3(EN_JOBS4.map(x=>x[1]), j, 3, v=>`She's ${/^[aeiou]/.test(v)?'an':'a'} ${v}.`), 'What does your mother do?', e);
   const wp=v=>`${v==='office'?'In an':v==='school'||v==='police station'?'At a':'In a'} ${v}.`;
   return ePick(tp, `🔊 <b>Where does ${an} ${j} work?</b>`, wp(w), oth3([...new Set(EN_JOBS4.map(x=>x[2]))], w, 3, wp), `Where does ${an} ${j} work?`, e); };
-const EN_FOOD4 = [['🍜','noodles'],['🍚','rice'],['🍞','bread'],['🍗','chicken'],['🐟','fish'],['🥗','salad'],['🥛','milk'],['🧃','orange juice'],['💧','water'],['🍋','lemonade']];
+const EN_FOOD4 = [['🍜','noodles'],['🍚','rice'],['🍞','bread'],['🍗','chicken'],['🐟','fish'],['🥗','salad'],['🥛','milk'],['🍹','orange juice'],['💧','water'],['🍋','lemonade']];
 const foodQ4 = () => { const [e,f]=pick(EN_FOOD4), drink=['milk','orange juice','water','lemonade'].includes(f), k=rnd(3), tp='Food, drinks and prices|Food, drinks and prices';
   if(k===0) return ePick(tp, `🔊 <b>What would you like to ${drink?'drink':'eat'}?</b>`, `I'd like some ${f}, please.`, oth3(EN_FOOD4.filter(x=>['milk','orange juice','water','lemonade'].includes(x[1])!==drink).map(x=>x[1]), f, 2, v=>`I'd like some ${v}, please.`).concat(['Yes, I do.']), `What would you like to ${drink?'drink':'eat'}?`, e);
   if(k===1){ const p=pick([5,10,15,20,25,30,50]); const W={5:'five',10:'ten',15:'fifteen',20:'twenty',25:'twenty-five',30:'thirty',50:'fifty'};
@@ -394,7 +394,7 @@ const ENG5_ME = dlg4('All about me|All about me', [
   ['Who do you live with?', 'I live with my parents.', ['I live in a flat.', 'I live at my parents.', 'I lives with my parents.'], '👨‍👩‍👧'],
   ["Can you tell me about yourself?", "I'm in Grade 5 and I like reading.", ["Yes, I can swim.", "It's my school.", "She's my friend."], '🙋'],
   ['Which floor is your flat on?', "It's on the third floor.", ["It's in the third floor.", "It's at three floor.", "It's the three floor."], '🏢']]);
-const EN_FREQ = [['always','🟢🟢🟢🟢'],['usually','🟢🟢🟢⚪'],['often','🟢🟢⚪⚪'],['sometimes','🟢⚪⚪⚪'],['never','⚪⚪⚪⚪']];
+const EN_FREQ = [['always','⚫⚫⚫⚫'],['usually','⚫⚫⚫⚪'],['often','⚫⚫⚪⚪'],['sometimes','⚫⚪⚪⚪'],['never','⚪⚪⚪⚪']];
 const EN_ACT5 = ['do morning exercise','brush my teeth','read books','go fishing','surf the Internet','watch TV','play chess','go to the library','help my parents','go swimming'];
 const freqQ = () => { const [w,e]=pick(EN_FREQ), k=rnd(3), a=pick(k===1||w==='never' ? ['go fishing','go swimming','go to the library','play chess'] : EN_ACT5), tp='Daily routines: how often|Daily routines: how often';
   if(k===0) return ePick(tp, `${e}<br>${tr('Điền từ','Fill in')}: <b>I ___ ${a}.</b>`, w, oth3(EN_FREQ.map(x=>x[0]), w, 3), `I ${w} ${a}.`);

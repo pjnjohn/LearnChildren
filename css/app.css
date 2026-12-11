@@ -62,7 +62,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none;padding
   color:#fff;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.2);box-shadow:0 7px 0 rgba(0,0,0,.18);filter:var(--tile-f);animation:popin .4s backwards}
 .learnnext .lnic{font-size:clamp(30px,5vh,46px);line-height:1;text-shadow:none}
 .learnnext .lnt{font-size:clamp(24px,3.8vh,36px)}
-.learnnext .lnwhy{font-size:clamp(14px,2.2vh,20px);font-weight:800;background:rgba(255,255,255,.25);border-radius:999px;padding:3px 14px;text-shadow:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.learnnext .lnwhy{font-size:clamp(14px,2.2vh,20px);font-weight:800;background:rgba(0,0,0,.3);border-radius:999px;padding:3px 14px;text-shadow:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .learnnext:active,.learnnext.going{transform:translateY(5px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .chestbtns .pathnext{background:#5aa17a;color:#fff}
 /* màn chính 5 cửa lớn (bản 57): vừa 1 màn trên iPad, cửa giãn đầy phần còn lại */
