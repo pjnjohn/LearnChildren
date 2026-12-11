@@ -132,6 +132,12 @@ function renderParent(){
     const pv=el('button','pbtn','▶ Nghe thử'); pv.id='voicePreview'; pv.onclick=hear;
     const vw=el('span'); vw.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%'; vw.append(selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); hear(); renderParent(); }), ' ', pv);
     sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn dùng cho Đếm số, Chữ cái, Tập tô; các trò khác đọc bằng giọng của máy để mỗi trò chỉ một giọng)</small>', vw));
+    { // các trò hỏi đáp đọc bằng giọng máy: chỉ ngay chỗ này cách có giọng máy hay (iPhone/iPad: Linh Nâng cao)
+      const dv=Voices.best('vi'), good=Voices.isGood(dv);
+      const hb=el('button','pbtn', good ? '▶ Nghe giọng máy' : '✨ Cài giọng Linh Nâng cao'); hb.id='deviceVoiceTip';
+      hb.onclick=good ? ()=>{ unlockAudio(); Pack.tts=true; say('Bé ơi, năm cộng ba bằng mấy?').then(()=>{ Pack.tts=false; }); } : showVoiceHelp;
+      sa.append(row(good ? `Câu hỏi ở các trò khác đọc bằng giọng máy: <b>${dv.name}</b> (giọng hay, chuẩn dấu)`
+        : `Câu hỏi ở các trò khác đọc bằng giọng máy${dv?': <b>'+dv.name+'</b> (bản rút gọn)':''}. <small>Tải giọng <b>Linh Nâng cao</b> miễn phí trong Cài đặt của iPhone/iPad để câu hỏi đọc hay và chuẩn dấu hơn, dùng được cả khi không có mạng.</small>`, hb)); }
     if(Pack.map){
       const dl=el('button','pbtn','⬇️ Tải về để chơi offline'), st=el('span',null,'');
       // app tự tải phần còn thiếu mỗi lần mở; nút này để bố mẹ tải tiếp ngay (vd. vừa có mạng lại)
