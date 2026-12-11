@@ -106,6 +106,35 @@ test('files: mọi script trong index.html đều có thật và nằm trong dan
   }
 });
 
+test('sw: bộ nhớ đệm của máy báo lỗi (WebKit internal error) thì vẫn mở được app từ mạng; file giọng chỉ ghi 1 lần', async () => {
+  const vm = await import('node:vm');
+  const run = async ({ broken = false, offline = false, url = 'https://x.io/app/index.html', cache = 'default', have = false } = {}) => {
+    const puts = [], H = {};
+    const store = { match: async () => { if (broken) throw new Error('UnknownError: WebKit encountered an internal error'); return have ? new Response('cached', { status: 200 }) : undefined; },
+      put: async (rq) => { if (broken) throw new Error('UnknownError: WebKit encountered an internal error'); puts.push(String(rq.url || rq)); }, addAll: async () => {} };
+    const ctx = { self: { location: { origin: 'https://x.io' }, addEventListener: (t, f) => { H[t] = f; }, skipWaiting() {}, clients: { claim() {} } },
+      caches: { open: async () => { if (broken) throw new Error('UnknownError: WebKit encountered an internal error'); return store; }, match: (...a) => store.match(...a), keys: async () => [] },
+      fetch: async () => { if (offline) throw new TypeError('offline'); return new Response('net', { status: 200 }); }, Request, Response, URL, Promise, console };
+    vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), ctx);
+    let p; H.fetch({ request: { method: 'GET', url, cache }, respondWith: x => { p = x; } });
+    const res = await p; await new Promise(r => setTimeout(r, 20));
+    return { body: res && res.text ? await res.text().catch(() => '') : String(res), ok: !!(res && typeof res.status === 'number'), puts };
+  };
+  const a = await run({ broken: true });
+  eq(a.body, 'net', 'Bộ nhớ đệm hỏng: trang phải lấy từ mạng, không được trắng/báo lỗi');
+  const b = await run({ broken: true, url: 'https://x.io/app/voice/hoaimy/ab.mp3' });
+  eq(b.body, 'net', 'Bộ nhớ đệm hỏng: file giọng vẫn lấy từ mạng');
+  const c = await run({ offline: true });
+  assert(c.ok, 'Mất mạng và chưa có trong bộ nhớ: vẫn phải trả về một Response, không phải undefined');
+  eq((await run({ offline: true, have: true })).body, 'cached', 'Mất mạng: app vẫn mở từ bộ nhớ (chơi offline)');
+  eq((await run({ offline: true, have: true, url: 'https://x.io/app/voice/hoaimy/ab.mp3' })).body, 'cached', 'Mất mạng: giọng đã tải vẫn phát từ bộ nhớ');
+  eq((await run({ have: true })).body, 'cached', 'Có mạng: vẫn lấy bộ nhớ trước cho nhanh, cập nhật ngầm sau');
+  const d = await run({ url: 'https://x.io/app/voice/hoaimy/ab.mp3', cache: 'no-store' });
+  eq(d.puts.length, 0, 'Tải giọng ngầm (app tự lưu): service worker không ghi trùng lần nữa');
+  const e = await run({ url: 'https://x.io/app/voice/hoaimy/ab.mp3' });
+  eq(e.puts.length, 1, 'Phát giọng chưa tải: service worker lưu lại 1 lần');
+});
+
 test('files: số phiên bản trong core.js và tên bộ nhớ đệm sw.js hợp lệ', async () => {
   const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert(/const APP_VERSION = '\d{4}-\d\d-\d\d · \d+'/.test(core), 'APP_VERSION sai định dạng');
@@ -1325,6 +1354,48 @@ test('content-viet-2: Tiếng Việt lớp 2 có đọc hiểu, chính tả âm 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-math-3: Toán lớp 3 đủ mạch chương trình (số đến 100 000, làm tròn, La Mã, nhân chia, chia có dư, gấp/giảm, một phần mấy, biểu thức, hai bước tính, hình, chu vi, diện tích, đo lường, thời gian, tiền, thống kê – xác suất), câu nào cũng đọc to', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[], mute=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[3]) for(let i=0;i<200;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); if(!q.say) mute.push(plain(q.q)); }
+        const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+        if(/\\|/.test(q.q+q.a+o.join('')+(q.say||''))) bad.push(lang+' thiếu dịch: '+plain(q.q));
+        if(/\\d[\\u00a0 ]\\d{3}/.test(q.say||'')) bad.push('đọc số có dấu cách: '+q.say); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[[1005,'một nghìn không trăm linh năm'],[2050,'hai nghìn không trăm năm mươi'],[3500,'ba nghìn năm trăm'],[21000,'hai mươi mốt nghìn'],[45615,'bốn mươi lăm nghìn sáu trăm mười lăm'],[99999,'chín mươi chín nghìn chín trăm chín mươi chín']].filter(([n,w])=>numVi5(n)!==w);
+    return {out, bad:[...new Set(bad)].slice(0,8), mute:[...new Set(mute)].slice(0,5), reads, fmt:fmtN(45615)}; })()`);
+  for (const t of ['Số đến 100 000', 'Hàng chục nghìn, nghìn, trăm, chục, đơn vị', 'So sánh các số trong phạm vi 100 000', 'Làm tròn số', 'Số La Mã', 'Cộng, trừ trong phạm vi 100 000', 'Tính nhẩm',
+    'Bảng nhân 2–9', 'Bảng chia 2–9', 'Nhân với số có một chữ số', 'Chia cho số có một chữ số', 'Phép chia có dư', 'Gấp lên, giảm đi một số lần', 'Số lớn gấp mấy lần số bé', 'Một phần mấy',
+    'Tính giá trị biểu thức', 'Tìm thừa số, số bị chia, số chia', 'Bài toán giải bằng hai bước tính', 'Điểm, trung điểm, góc', 'Hình tròn', 'Hình phẳng và hình khối', 'Chu vi', 'Diện tích',
+    'Mi-li-mét, gam, mi-li-lít', 'Nhiệt độ', 'Xem đồng hồ', 'Tháng, năm', 'Tiền Việt Nam', 'Bảng số liệu', 'Khả năng xảy ra'])
+    assert((r.out[t] || 0) >= 6, `Toán 3 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.mute.length, 0, 'Câu lớp 3 không được đọc to: ' + r.mute.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số sai: ' + JSON.stringify(r.reads));
+  eq(r.fmt, '45\u00a0615', 'Số từ 10 000 viết cách nhóm 3 chữ số như SGK');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-viet-3: Tiếng Việt lớp 3 có đọc hiểu, chính tả âm đầu – vần – hỏi/ngã, viết hoa, từ giống nghĩa / trái nghĩa, so sánh, câu kể – hỏi – cảm – khiến, dấu câu, chủ điểm, từ địa phương – không còn bài kiểu câu lớp 2', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
+    for(const f of VIET[3]) for(let i=0;i<200;i++){ const q=f(0), t=T(q.topic).replace(/^Chính tả: .*/,'Chính tả'); per[t]=per[t]||new Set(); per[t].add(plain(q.q));
+      const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(plain(q.q)+' → '+q.a+' / '+o.join(','));
+      if(t==='Từ có nghĩa giống nhau'){ const w=(plain(q.q).match(/"([^"]+)"/)||[])[1]; const ok=o.filter(x=>SYN3.some(p=>(p[0]===w&&p[1]===x)||(p[1]===w&&p[0]===x))); if(ok.length!==1) bad.push('giống nghĩa nhiều đáp án: '+w+' / '+o.join(',')); } }
+    const out={}; for(const k in per) out[k]=per[k].size;
+    const v=VAN3.flatMap(([L,ws])=>ws.filter(([r,w])=>r===w));
+    return {out, bad:[...new Set(bad)].slice(0,6), v, has2:VIET[3].includes(sentType2)||VIET[3].includes(punct2)}; })()`);
+  for (const t of ['Đọc hiểu', 'Chính tả', 'Viết hoa tên riêng', 'Từ có nghĩa giống nhau', 'Từ trái nghĩa', 'Biện pháp so sánh', 'Câu kể, câu hỏi, câu cảm, câu khiến', 'Dấu câu', 'Từ ngữ theo chủ điểm', 'Từ địa phương', 'Từ chỉ sự vật, hoạt động, đặc điểm'])
+    assert((r.out[t] || 0) >= 10, `Tiếng Việt 3 thiếu/ít "${t}": ${r.out[t] || 0}`);
+  assert((r.out['Chính tả'] || 0) >= 60, 'Chính tả lớp 3 còn ít: ' + r.out['Chính tả']);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.v.length, 0, 'Từ đúng và từ sai trùng nhau: ' + JSON.stringify(r.v));
+  eq(r.has2, false, 'Lớp 3 không còn bài kiểu câu / dấu câu mức lớp 2');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-other-2: TN&XH, Tiếng Anh, Đạo đức lớp 2 đủ chủ đề chương trình, câu hợp lệ; việc lớp 2 không hỏi bé lớp 1', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ LANG='vi'; const tops=(B)=>{ const per={}, bad=[]; for(const f of B) for(let i=0;i<120;i++){ const q=f(0), t=T(q.topic); per[t]=(per[t]||new Set()).add(plain(q.q));
@@ -1346,25 +1417,74 @@ test('content-other-2: TN&XH, Tiếng Anh, Đạo đức lớp 2 đủ chủ đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('voice-lock: mỗi trò chỉ một giọng – đã phải dùng giọng máy thì các câu sau trong trò cũng giọng máy; vào trò mới mới thử lại giọng thu', async () => {
+test('voice-lock: giọng chốt khi mở trò – trò thường đọc giọng máy từ câu đầu, trò packVoice đọc giọng thu; không đổi qua đổi lại', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
-    window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
+    let slow=false; window.playClip=u=>{ if(slow){ slow=false; return Promise.reject(new Error('slow')); } log.push('clip:'+u.split('/').pop()); return Promise.resolve(); };
+    window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
     Pack.map={'giỏi quá':'gioi.mp3','5':'n5.mp3','cộng':'cong.mp3','3':'n3.mp3','bằng mấy':'bm.mp3'}; Pack.base='voice/x/'; settings.callName='bé';
     const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
-    openGame('math'); await new Promise(r=>setTimeout(r,300)); stopSpeech();
-    const out={ a:await run('Giỏi quá!'), b:await run('Con rồng tím bay qua núi.'), c:await run('Giỏi quá!'), d:await run('5 cộng 3 bằng mấy?'),
-      mixed:'' };
-    goHome(); out.e=await run('Giỏi quá!');
-    openGame('math'); await new Promise(r=>setTimeout(r,300)); stopSpeech(); out.mixed=await run('Giỏi quá! Con rồng tím bay qua núi.'); out.f=await run('Giỏi quá!');
+    const open=async id=>{ openGame(id); await new Promise(r=>setTimeout(r,300)); stopSpeech(); };
+    const out={};
+    await open('math'); out.a=await run('Giỏi quá!'); out.b=await run('5 cộng 3 bằng mấy?');
+    goHome(); out.home=await run('Giỏi quá!');
+    await open('count'); out.c=await run('Giỏi quá!'); out.d=await run('5 cộng 3 bằng mấy?'); out.e=await run('Con rồng tím bay qua núi.'); out.f=await run('Giỏi quá!');
+    await open('count'); slow=true; out.g=await run('Giỏi quá!'); out.h=await run('Giỏi quá!');
     window.playClip=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob; settings.callName=on; goHome(); return out; })()`);
-  eq(r.a, 'clip:gioi.mp3', 'Mở trò: câu có giọng thu thì phát giọng thu');
-  eq(r.b, 'tts:Con rồng tím bay qua núi.', 'Câu chưa thu: giọng máy');
-  eq(r.c, 'tts:Giỏi quá!', 'Sau đó lời khen cũng giọng máy (không đổi giọng giữa chừng)');
-  eq(r.d, 'tts:5 cộng 3 bằng mấy?', 'Câu ghép mảnh được cũng giọng máy khi trò đã chuyển sang giọng máy');
-  eq(r.e, 'clip:gioi.mp3', 'Về màn hình chính: thử lại giọng thu');
-  eq(r.mixed, 'tts:Giỏi quá! Con rồng tím bay qua núi.', 'Một đoạn có câu chưa thu: cả đoạn giọng máy');
-  eq(r.f, 'tts:Giỏi quá!', 'và giữ giọng máy');
+  eq(r.a, 'tts:Giỏi quá!', 'Trò thường: câu đầu đã là giọng máy (không mở đầu bằng giọng thu rồi đổi)');
+  eq(r.b, 'tts:5 cộng 3 bằng mấy?', 'Trò thường: câu ghép mảnh được cũng giọng máy');
+  eq(r.home, 'clip:gioi.mp3', 'Màn hình chính: giọng thu');
+  eq(r.c, 'clip:gioi.mp3', 'Trò packVoice: giọng thu');
+  eq(r.d, 'clip:n5.mp3 | clip:cong.mp3 | clip:n3.mp3 | clip:bm.mp3', 'Trò packVoice: ghép mảnh bằng giọng thu');
+  eq(r.e, 'tts:Con rồng tím bay qua núi.', 'Lưới an toàn: câu chưa thu thì giọng máy');
+  eq(r.f, 'tts:Giỏi quá!', 'và giữ giọng máy tới hết trò');
+  eq(r.g, 'tts:Giỏi quá!', 'File giọng tải chậm: đọc giọng máy');
+  eq(r.h, 'tts:Giỏi quá!', 'và câu sau không quay lại giọng thu (không đổi qua đổi lại)');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('voice-preview: trang bố mẹ có nút nghe thử ngay cạnh ô chọn giọng Nữ/Nam, đọc bằng đúng giọng thu đã chọn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const log=[]; const oc=window.playClip, or=window.speakRaw;
+    settings.voicePack='namminh'; await Pack.load(); Pack.tts=true;   // vd vừa thoát một trò đọc giọng máy
+    window.playClip=u=>{ log.push('clip:'+u.split('/')[1]); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
+    openParent(); await w(300); [...document.querySelectorAll('.pnavb')].find(b=>/Giọng|Âm thanh|🔊|🗣️/.test(b.textContent))?.click(); await w(200);
+    const b=document.querySelector('#voicePreview'); if(!b){ closeParent(); return {none:true}; }
+    b.click(); await w(400); const out={log:log.slice(), label:b.textContent};
+    window.playClip=oc; window.speakRaw=or; closeParent(); return out; })()`);
+  assert(!r.none, 'Không có nút nghe thử giọng thu sẵn (#voicePreview)');
+  assert(r.log.length > 0 && r.log.every(x => x === 'clip:namminh'), 'Nghe thử phải đọc bằng giọng NamMinh đã chọn: ' + r.log.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('voice-packgame: Đếm số, Chữ cái, Tập tô đọc trọn bằng giọng thu (mọi câu có trong lõi đã thu, gọi "con" lẫn "bé")', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const said=[], tts=[];
+    settings.voicePack='hoaimy'; settings.callName='con'; await Pack.load();
+    window.playClip=()=>Promise.resolve(); window.speakRaw=(t,l)=>{ if((l||LANG)==='vi') tts.push(currentGame+': '+t); return Promise.resolve(); };
+    const st=window.speakText; window.speakText=(t,l,g)=>{ if(l==='vi') said.push([currentGame,t]); return st(t,l,g); };
+    const play=async n=>{ let done=0, spins=0; while(done<n && spins<120){ spins++;
+      if(document.querySelector('.chestwrap')) return;   // hết lượt
+      const fb=document.querySelector('#stage .fbox'); if(fb && fb.__auto && !fb.__did){ fb.__did=true; await fb.__auto(); await w(700); done++; continue; }
+      const bs=[...document.querySelectorAll('#stage .choice')].filter(b=>!b.classList.contains('right'));
+      if(!bs.length || document.querySelector('#stage .choice.right')){ await w(150); continue; }
+      const bad=bs.find(b=>!b.__ok); if(bad && done%3===0){ bad.click(); await w(200); }
+      const ok=bs.find(b=>b.__ok); if(ok){ ok.click(); await w(700); done++; } else await w(150); } };
+    openGame('count'); await w(500); await play(5);
+    document.querySelectorAll('#stage .obj').forEach(b=>b.click()); await w(100);
+    goHome(); openGame('letters'); await w(400);
+    for(const c of [...document.querySelectorAll('#stage .cell')]){ c.click(); await w(20); document.querySelectorAll('.pop').forEach(p=>p.remove()); }
+    document.querySelectorAll('#stage .tab')[1]?.click(); await w(400); await play(5);
+    goHome(); openGame('trace'); await w(400);
+    for(let t=0;t<3;t++){ document.querySelectorAll('#stage .tab')[t]?.click(); await w(300);
+      for(let i=0;i<(t===0?10:t===1?29:56);i++){ const bt=[...document.querySelectorAll('#stage .ttools button')]; const sp=bt.find(b=>b.textContent.includes('🔊')), nx=bt.find(b=>/▶/.test(b.textContent)); sp&&sp.click(); await w(20); nx&&nx.click(); await w(30); } }
+    goHome(); window.speakText=st;
+    const miss={}; for(const c of ['con','bé']){ settings.callName=c; miss[c]=[...new Set(said.filter(([g,t])=>!splitSent(t).every(packable)).map(([g,t])=>g+': '+t))].slice(0,10); }
+    settings.callName='con'; const games=[...new Set(said.map(x=>x[0]))];
+    return {miss, tts:[...new Set(tts)].slice(0,10), n:said.length, games}; })()`);
+  assert(r.n > 60 && ['count', 'letters', 'trace'].every(g => r.games.includes(g)), 'Phải chơi đủ 3 trò: ' + r.n + ' ' + r.games);
+  for (const c of ['con', 'bé']) eq(r.miss[c].join(' || '), '', `Gọi "${c}": các câu này chưa có trong lõi giọng thu (thêm vào tools/core_voice.mjs mục 5 rồi thu)`);
+  eq(r.tts.join(' || '), '', 'Các câu này đã đọc bằng giọng máy');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

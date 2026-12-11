@@ -409,10 +409,75 @@ const DOC2 = [
 const doc2 = () => { const [t,q,a,w]=pick(DOC2);
   return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
 
+/* TIẾNG VIỆT LỚP 3 (CT 2018, TT 101/2026 không đổi môn Tiếng Việt): đọc hiểu đoạn văn theo chủ điểm, chính tả âm đầu (s/x, ch/tr, l/n, r/d/gi)
+   và vần khó (ăc/ăt, oc/ooc, oen/en, ay/ây, iêu/ươu, uôi/ui), dấu hỏi/ngã, viết hoa tên riêng, từ có nghĩa giống nhau / trái ngược,
+   từ chỉ sự vật – hoạt động – đặc điểm, biện pháp so sánh (sự vật nào so sánh với gì, từ so sánh), câu kể – hỏi – cảm – khiến,
+   dấu hai chấm, gạch ngang, ngoặc kép, chấm hỏi, chấm than, phẩy; từ ngữ theo chủ điểm; từ địa phương. */
+const VAN3 = [
+  [['ăc','ăt'], [['đặc biệt','đặt biệt','⭐'],['đặt tên','đặc tên','📛'],['lắc đầu','lắt đầu','🙅'],['cắt cỏ','cắc cỏ','✂️'],['giặt quần áo','giặc quần áo','🧺'],['dắt tay','dắc tay','🤝'],['thắc mắc','thắt mắc','❓'],['mặc áo','mặt áo','👕']]],
+  [['oc','ooc'], [['quần soóc','quần sóc','🩳'],['con sóc','con soóc','🐿️'],['ngọc trai','ngoọc trai','🦪'],['mọc lên','moọc lên','🌱'],['xe rơ-moóc','xe rơ-móc','🚛'],['học bài','hoọc bài','📚']]],
+  [['oen','en'], [['nhoẻn miệng cười','nhẻn miệng cười','😊'],['hoen gỉ','hen gỉ','🔩'],['cái kèn','cái koèn','🎺'],['đèn sáng','đoèn sáng','💡'],['màu đen','màu đoen','⚫'],['khen ngợi','khoen ngợi','👏']]],
+  [['ay','ây'], [['máy bay','máy bây','✈️'],['đám mây','đám may','☁️'],['cây cối','cay cối','🌳'],['say sưa','sây sưa','😌'],['dây thừng','day thừng','🪢'],['chạy nhảy','chậy nhảy','🏃'],['thợ xây','thợ xay','👷'],['cối xay gió','cối xây gió','🌬️']]],
+  [['iêu','ươu'], [['con hươu','con hiêu','🦌'],['cánh diều','cánh dươu','🪁'],['buổi chiều','buổi chươu','🌇'],['năng khiếu','năng khướu','🎨'],['chim khướu','chim khiếu','🐦'],['cái chiếu','cái chướu','🛏️']]],
+  [['uôi','ui'], [['quả chuối','quả chúi','🍌'],['núi cao','nuối cao','⛰️'],['buổi sáng','bủi sáng','🌅'],['cái túi','cái tuổi','👜'],['tuổi thơ','tủi thơ','🧒'],['vui vẻ','vuối vẻ','😄'],['hạt muối','hạt múi','🧂']]]];
+const van3 = () => { const [L, ws]=pick(VAN3), [r,w,e]=pick(ws), sw=Math.random()<0.5;
+  return {topic:'Chính tả: '+L.join(' / '), q:`<span class="emo">${e}</span><br>Từ nào viết đúng chính tả?`, a:r, opts:sw?[r,w]:[w,r]}; };
+/* từ có nghĩa giống nhau (lớp 3) */
+const SYN3 = [['chăm chỉ','siêng năng'],['to lớn','khổng lồ'],['bao la','mênh mông'],['xinh đẹp','xinh xắn'],['thông minh','sáng dạ'],['vui vẻ','vui tươi'],['nhanh nhẹn','lanh lợi'],
+  ['gan dạ','can đảm'],['yêu thương','thương yêu'],['quê hương','quê nhà'],['trẻ em','trẻ con'],['đất nước','non sông'],['lặng im','im lặng'],['cần cù','chịu khó']];
+const syn3 = () => { const P=pick(SYN3), rev=Math.random()<0.5, w=rev?P[1]:P[0], a=rev?P[0]:P[1];
+  const others=shuffle(ANTONYM.flat().filter(x=>!SYN3.flat().includes(x))).slice(0,3);
+  return {topic:'Từ có nghĩa giống nhau', q:`Từ nào có nghĩa giống với <b>"${w}"</b>?`, a, opts:[a,...others]}; };
+/* so sánh: [câu, sự vật được so sánh, so sánh với, từ so sánh] */
+const CMP3 = [['Mặt trăng tròn như quả bóng.','mặt trăng','quả bóng','như'],['Mắt bé sáng như sao.','mắt bé','sao','như'],['Tóc bà trắng như mây.','tóc bà','mây','như'],
+  ['Trẻ em như búp trên cành.','trẻ em','búp trên cành','như'],['Tiếng suối trong như tiếng hát xa.','tiếng suối','tiếng hát xa','như'],['Quả cam vàng tựa mặt trời nhỏ.','quả cam','mặt trời nhỏ','tựa'],
+  ['Cây bàng là chiếc ô xanh khổng lồ.','cây bàng','chiếc ô xanh khổng lồ','là'],['Bông hoa giấy đỏ như ngọn lửa.','bông hoa giấy','ngọn lửa','như'],['Hạt mưa rơi lộp độp như tiếng trống.','hạt mưa rơi','tiếng trống','như'],
+  ['Dòng sông uốn khúc như dải lụa.','dòng sông','dải lụa','như'],['Ông trăng tròn tựa cái đĩa bạc.','ông trăng','cái đĩa bạc','tựa'],['Đàn cò trắng như những bông hoa bay.','đàn cò','những bông hoa bay','như']];
+const cmp3 = () => { const [s,a,b,w]=pick(CMP3), k=rnd(2);
+  if(k===0){ const others=shuffle(CMP3.filter(x=>x[2]!==b).map(x=>x[2])).slice(0,3);
+    return {topic:'Biện pháp so sánh', q:`<i>${s}</i><br>Trong câu, <b>${a}</b> được so sánh với gì?`, a:b, opts:[b,...others]}; }
+  return {topic:'Biện pháp so sánh', q:`<i>${s}</i><br>Từ dùng để so sánh trong câu là từ nào?`, a:w, opts:[...new Set([w,'như','tựa','là','và'])].slice(0,4)}; };
+/* dấu câu lớp 3 */
+const BL = '<u>&nbsp;?&nbsp;</u>';
+const punct3 = bank('Dấu câu', [
+  [`Mẹ dặn em${BL} "Đi học nhớ đội mũ nhé!"`,':',[',','.','?']],[`Cô giáo hỏi${BL} "Em nào xung phong lên bảng?"`,':',[',','.','!']],
+  [`Trong vườn có nhiều loài hoa${BL} hoa hồng, hoa cúc, hoa lan.`,':',['?','!','.']],[`Em thích những môn học${BL} Toán, Tiếng Việt, Mĩ thuật.`,':',['?','!','.']],
+  [`Ôi, bầu trời đầy sao đẹp quá${BL}`,'!',['.','?',':']],[`Bạn đã làm xong bài tập chưa${BL}`,'?',['.','!',':']],[`Sáng nay${BL} em dậy sớm tập thể dục.`,',',['?','!',':']],
+  [`Các em hãy giữ gìn vệ sinh lớp học${BL}`,'!',['?',':',',']],[`Bạn Lan nói: ${BL}Mình rất thích đọc truyện.${BL}`,'" "',['( )','- -','! !']],
+  ['Lời nói của nhân vật thường được đặt sau dấu gì?','Dấu hai chấm',['Dấu chấm hỏi','Dấu phẩy','Dấu chấm']],
+  ['Dấu gạch ngang ở đầu dòng dùng để làm gì?','Đánh dấu lời nói của nhân vật',['Kết thúc câu hỏi','Ngăn cách các từ cùng loại','Thể hiện cảm xúc']],
+  ['Dấu ngoặc kép trong câu: Bạn Lan nói: "Mình rất vui." dùng để làm gì?','Đánh dấu lời nói trực tiếp',['Kết thúc câu','Ngăn cách các ý','Hỏi điều chưa biết']],
+  ['Dấu chấm than thường đặt ở cuối kiểu câu nào?','Câu cảm, câu khiến',['Câu hỏi','Câu kể','Không đặt ở cuối câu']],
+  ['Dấu hai chấm trong câu: "Nhà em nuôi nhiều con vật: gà, vịt, mèo." dùng để làm gì?','Báo hiệu phần liệt kê',['Kết thúc câu','Thể hiện câu hỏi','Thể hiện cảm xúc']]]);
+/* từ ngữ theo chủ điểm lớp 3 */
+const theme3 = classify('Từ ngữ theo chủ điểm', w=>`<b>"${w}"</b> thuộc chủ điểm nào?`, [
+  ['trường học',['khai giảng','thư viện','sân trường','bạn bè','thầy cô','đồng phục','giờ ra chơi','bảng lớp']],
+  ['gia đình',['ông bà','cha mẹ','anh chị em','bữa cơm','sum họp','con cháu','mái ấm','chăm sóc']],
+  ['cộng đồng',['hàng xóm','làng xóm','khu phố','giúp đỡ','đoàn kết','tình nguyện','chia sẻ','nhà văn hoá']],
+  ['thiên nhiên',['núi rừng','sông suối','bầu trời','cầu vồng','mây trắng','biển cả','cánh đồng','muông thú']],
+  ['quê hương, đất nước',['Tổ quốc','non sông','lá cờ đỏ','thủ đô','di tích','anh hùng','Hồ Gươm','dân tộc']]]);
+/* đọc hiểu lớp 3 */
+const DOC3 = [
+  ['Ngày khai giảng, sân trường rực rỡ cờ hoa. Tiếng trống trường vang lên "tùng, tùng, tùng". Em đứng trong hàng, lòng vừa hồi hộp vừa vui sướng vì được gặp lại thầy cô và bạn bè.','Ngày khai giảng, bạn nhỏ cảm thấy thế nào?','Vừa hồi hộp vừa vui sướng',['Buồn bã, lo lắng','Mệt mỏi, buồn ngủ','Tức giận']],
+  ['Ông nội em là một người làm vườn chăm chỉ. Sáng nào ông cũng dậy sớm tưới cây, nhổ cỏ. Nhờ ông chăm sóc, khu vườn lúc nào cũng xanh tốt, quanh năm có hoa thơm quả ngọt.','Vì sao khu vườn lúc nào cũng xanh tốt?','Nhờ ông chăm sóc',['Vì trời mưa nhiều','Vì vườn rất rộng','Vì không ai vào vườn']],
+  ['Cả xóm cùng nhau dọn dẹp con đường làng. Người quét rác, người nhổ cỏ, các bạn nhỏ nhặt giấy vụn. Chỉ một buổi sáng, con đường đã sạch đẹp. Ai cũng vui vì đã góp sức.','Con đường làng sạch đẹp nhờ đâu?','Cả xóm cùng nhau dọn dẹp',['Một người dọn một mình','Trời mưa rửa sạch','Không ai làm gì']],
+  ['Mùa thu, bầu trời trong xanh và cao vời vợi. Những đám mây trắng trôi lững lờ. Gió heo may thổi nhẹ, mang theo hương cốm thơm dịu.','Gió heo may mang theo hương gì?','Hương cốm',['Hương hoa sen','Hương bánh chưng','Hương hoa đào']],
+  ['Chú gấu con tham ăn, lén lấy hết mật ong của bạn sóc. Bị đau bụng, gấu con được sóc mang thuốc đến. Gấu con xấu hổ, xin lỗi sóc và hứa không bao giờ như thế nữa.','Câu chuyện khuyên em điều gì?','Biết nhận lỗi và không lấy đồ của người khác',['Nên ăn thật nhiều mật ong','Không nên chơi với bạn','Nên giấu đồ của bạn']],
+  ['Hồ Gươm nằm giữa lòng thủ đô Hà Nội. Giữa hồ có Tháp Rùa cổ kính. Cầu Thê Húc màu son đỏ dẫn vào đền Ngọc Sơn. Đây là niềm tự hào của người dân Thủ đô.','Cầu Thê Húc có màu gì?','Màu son đỏ',['Màu xanh lá','Màu trắng','Màu vàng']],
+  ['Trái Đất là ngôi nhà chung của muôn loài. Để bảo vệ Trái Đất, em tắt điện khi ra khỏi phòng, không vứt rác bừa bãi và trồng thêm nhiều cây xanh.','Bạn nhỏ làm gì để bảo vệ Trái Đất?','Tắt điện, không xả rác, trồng cây',['Bật điện cả ngày','Vứt rác xuống sông','Chặt cây làm đồ chơi']],
+  ['Mẹ ốm phải nằm nghỉ. Hương tự nấu cháo, rót nước mời mẹ uống thuốc. Tối đến, em ngồi bên giường quạt cho mẹ ngủ. Mẹ cảm động ôm em vào lòng.','Khi mẹ ốm, Hương đã làm gì?','Nấu cháo, mời mẹ uống thuốc, quạt cho mẹ',['Đi chơi với bạn','Xem ti vi suốt buổi','Không làm gì cả']],
+  ['Đêm ấy, trời mưa to. Bác bảo vệ trường vẫn đi kiểm tra từng lớp học, đóng cửa sổ để sách vở của học sinh không bị ướt. Sáng hôm sau, cả lớp đến cảm ơn bác.','Vì sao cả lớp đến cảm ơn bác bảo vệ?','Bác đóng cửa sổ giữ cho sách vở không bị ướt',['Bác cho cả lớp kẹo','Bác dạy cả lớp hát','Bác sửa bàn ghế mới']],
+  ['Cây hoa phượng đứng ở góc sân trường. Mùa hè, hoa phượng nở đỏ rực như những đốm lửa. Tiếng ve kêu râm ran báo hiệu mùa thi đã đến.','Hoa phượng nở đỏ rực được so sánh với gì?','Những đốm lửa',['Những ngôi sao','Những đám mây','Những chiếc lá']],
+  ['Trong giờ kiểm tra, Nam quên mang bút. Minh liền đưa cho Nam chiếc bút dự phòng của mình. Nam cảm ơn bạn và nghĩ: "Có bạn tốt thật là vui!"','Minh đã giúp Nam điều gì?','Cho Nam mượn bút',['Làm bài hộ Nam','Nhắc bài cho Nam','Đưa Nam về nhà']],
+  ['Ruộng bậc thang ở vùng núi phía Bắc đẹp như những nấc thang lên trời. Mùa lúa chín, cả sườn núi vàng óng. Người dân nơi đây rất chăm chỉ và hiếu khách.','Mùa lúa chín, sườn núi có màu gì?','Vàng óng',['Xanh mướt','Trắng xoá','Đỏ rực']]];
+const doc3 = () => { const [t,q,a,w]=pick(DOC3);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const SENT3 = ['Em chăm chỉ học bài.','Cả lớp đi tham quan.','Bà kể chuyện cổ tích.','Hoa phượng nở đỏ rực.','Bố em trồng cây.','Chú mèo ngủ say.','Em giúp mẹ nấu cơm.'];
+
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
-  3:[antoQ, findCompare, wordKind2, sentType2, punct2, spellInit, hoiNga, localQ, SENT34, properQ],
+  3:[doc3, doc3, van3, van3, spellInit, spellInit, hoiNga, properQ, syn3, antoQ, cmp3, findCompare, wordKind2, SENT34, SENT34, punct3, punct3, theme3, localQ],
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB],
   5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN],
   6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK],
@@ -478,6 +543,8 @@ const VIET_TASKS = {
   ],
   3: [
     ()=>vMatch('Từ trái nghĩa', 'Bé nối mỗi từ với từ trái nghĩa của nó nhé!', ANTONYM, 4),
+    ()=>vMatch('Từ có nghĩa giống nhau', 'Bé nối mỗi từ với từ có nghĩa giống nó nhé!', SYN3, 4),
+    vSent(SENT3),
     ()=>vGroup('Từ chỉ sự vật, hoạt động, đặc điểm', 'Bé kéo mỗi từ vào đúng giỏ: sự vật, hoạt động hay đặc điểm.',
       [{name:'Sự vật', ic:'📦', words:W_SV},{name:'Hoạt động', ic:'🏃', words:W_HD},{name:'Đặc điểm', ic:'🎨', words:W_DD}], 2),
     vSent(SENT1)
@@ -496,7 +563,7 @@ const VIET_TASKS = {
 };
 function startViet(stage){
   gradeGame(stage, {bank:VIET, tasks:VIET_TASKS, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => g<=2 ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
-    sayRight: (q,g) => g<=2 && q.a.length>2 ? [{lang:'vi', text:q.a}] : ''});
+    say: (q,g) => g<=3 ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
+    sayRight: (q,g) => g<=3 && q.a.length>2 ? [{lang:'vi', text:q.a}] : ''});
 }
 GAMES.viet = {ic:'📖', vi:'Tiếng Việt', en:'Vietnamese', bg:'#ef5350', start:startViet, minLevel:1};

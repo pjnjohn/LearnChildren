@@ -26,7 +26,7 @@ Chọn cấp độ bằng nút 🎓 trên màn hình chính:
 - **iPad/iPhone:** có sẵn giọng Linh. Muốn hay hơn: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Việt → tải bản Nâng cao.
 - **Windows + Edge:** có sẵn giọng HoaiMy/NamMinh khi có mạng.
 - **Windows + Chrome:** Chrome không có giọng Việt riêng. Cần thêm ngôn ngữ Tiếng Việt kèm Giọng nói trong Cài đặt Windows, rồi khởi động lại Chrome.
-- **Giọng đọc sẵn — Nữ HoaiMy (mặc định) hoặc Nam NamMinh:** khoảng 3.400 câu bạn Gấu hay nói đã được đọc sẵn thành file âm thanh (thư mục `voice/hoaimy` và `voice/namminh`), nên đọc chuẩn dấu trên mọi máy, kể cả iPhone. Câu nào chưa có sẵn (VD phép tính với số ngẫu nhiên) thì dùng giọng của máy. Chọn Nữ / Nam / Giọng của máy trong trang bố mẹ → mục 🔊; bấm **⬇️ Tải về để chơi offline** để lưu hết giọng vào máy. Máy chỉ tải câu nào được đọc tới, không tải hết một lúc.
+- **Giọng đọc sẵn — Nữ HoaiMy hoặc Nam NamMinh (mặc định là giọng của máy):** phần lõi (số, chữ cái, vần, lời khen, hướng dẫn chung và trọn câu của trò Đếm số, Chữ cái, Tập tô) đã được đọc sẵn thành file âm thanh, khoảng 18 MB mỗi giọng. **Mỗi trò chỉ một giọng, chốt ngay khi mở trò:** Đếm số, Chữ cái, Tập tô đọc bằng giọng đã chọn; các trò khác (bài học theo lớp, truyện, khoa học…) đọc bằng giọng của máy từ câu đầu đến hết, không đổi giọng giữa chừng. Chọn Nữ / Nam / Giọng của máy trong trang bố mẹ → mục 🗣️; app tự tải giọng về để chơi offline.
 - **Gọi bé là:** giọng Linh trên iPhone đọc "bé" thành "bớ", nên mặc định bạn Gấu gọi bé là "con". Đổi trong trang bố mẹ (gõ tên ở nhà của bé, hoặc "bé").
 - Nếu máy không có giọng tiếng Việt, game sẽ không đọc to và hiện chữ trong bong bóng của bạn Gấu 🐻, để không đọc sai bằng giọng nước ngoài.
 

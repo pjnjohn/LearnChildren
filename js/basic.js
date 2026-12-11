@@ -285,8 +285,8 @@ function startPuzzle(stage){
 }
 
 Object.assign(GAMES, {
-  count:   {ic:'🔢', vi:'Đếm số',    en:'Counting', bg:'#ff8a65', start:startCount, maxLevel:1},
-  letters: {ic:'🔤', vi:'Chữ cái',   en:'ABC',      bg:'#64b5f6', maxLevel:2, start:s=>tabbed(s,[[tr('👀 Học chữ','👀 Learn'),learnLetters],[tr('🎯 Tìm chữ','🎯 Find'),quizLetters]])},
+  count:   {ic:'🔢', vi:'Đếm số',    en:'Counting', bg:'#ff8a65', start:startCount, maxLevel:1, packVoice:true},
+  letters: {ic:'🔤', vi:'Chữ cái',   en:'ABC',      bg:'#64b5f6', maxLevel:2, packVoice:true, start:s=>tabbed(s,[[tr('👀 Học chữ','👀 Learn'),learnLetters],[tr('🎯 Tìm chữ','🎯 Find'),quizLetters]])},
   animals: {ic:'🦁', vi:'Nhận biết', en:'Words',    bg:'#ffb74d', maxLevel:3, start:s=>tabbed(s, CATS.map(c=>[c.ic+' '+catName(c), area=>categoryView(area,c)]))},
   puzzle:  {ic:'🧩', vi:'Ghép hình', en:'Puzzle',   bg:'#81c784', start:startPuzzle, mascot:false}
 });

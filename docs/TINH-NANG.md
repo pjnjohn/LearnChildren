@@ -18,6 +18,7 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 | **Chạm để qua nhanh** | Trả lời đúng rồi, chạm màn hình là sang câu tiếp ngay. | — |
 | **Kiểu câu mới** *(bước 2)* | Trộn trong lượt: kéo vào ô trống / vào giỏ, ghép cặp, xếp thứ tự, tìm trong cảnh động, phân nhóm. Mỗi lượt có ít nhất 2 kiểu, không có 3 câu liền cùng kiểu. *(bản 40)* Thêm **ghép vần** (âm đầu + vần + dấu, Tiếng Việt lớp 1), **que tính** (bó chục + que lẻ, lớp 2 cộng có nhớ tự bó), **thí nghiệm ảo** (nổi/chìm, pha màu, nam châm — đoán trước rồi xem). | Vẽ nối, nghe – chọn, đố hình bóng, mini-game tính giờ. |
 | **Giọng đọc** | Giọng thu sẵn HoaiMy (nữ) / NamMinh (nam). Thiếu file thì đọc bằng giọng máy. Bố mẹ thu giọng và chụp ảnh thật cho từng mục. *(bản 40)* **Giọng ghép mảnh:** câu có số không có file thì ghép "khung câu + số" (152 mảnh phủ khoảng 5.600 câu) — mảnh đã gộp vào `tools/sentences.json`, chạy `make_voice.py tools/sentences.json` như thường là có giọng. | Ghép cả tên con vật / đồ vật. |
+| **Một trò một giọng** (bản 53) | Giọng chốt khi mở trò: Đếm số, Chữ cái, Tập tô đọc trọn bằng HoaiMy/NamMinh (lõi đã thu đủ câu, cả cách gọi "con"); trò khác đọc giọng máy từ đầu đến cuối. File chậm thì chuyển hẳn sang giọng máy, không đổi qua đổi lại. | — |
 | **Tự tải giọng** (bản 38) | Mở app thì tải ngầm file giọng còn thiếu; file chậm quá 1,2 giây thì đọc giọng máy ngay. | — |
 | **Nhiều bé** | Mỗi bé có hồ sơ riêng: sao, sticker, rương, tiến độ, lớp, cách gọi ("con", tên bé). | Ảnh đại diện riêng; bảng thành tích so với chính mình tuần trước. |
 | **Nhiệm vụ hôm nay** *(bản 40)* | 3 việc mỗi ngày (mỗi khu 1 trò), xong khi hết 1 lượt (trò không có lượt: chơi đủ 1 phút). Xong cả 3: chuỗi ngày 🔥 tăng (mỗi tuần được lỡ 1 ngày ❄️) và mở **rương vàng** (thêm 1 sticker, tối đa 4/ngày). Mỗi bé riêng. | Thưởng mốc chuỗi 7 / 30 ngày. |
@@ -33,7 +34,7 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 - **Nội dung:** bám chương trình GDPT 2018, mỗi lớp 4–6 dạng bài:
   - Lớp 1: cộng/trừ trong 10, cộng không nhớ trong 100, so sánh số.
   - Lớp 2: cộng/trừ có nhớ trong 100, bảng nhân 2, bảng chia 5, toán lời văn.
-  - Lớp 3: bảng nhân/chia 2–9, nhân với số có 1 chữ số, cộng trong 1000, chu vi hình chữ nhật.
+  - Lớp 3 *(bản 53, đủ mạch chương trình, câu nào cũng đọc to)*: số đến 100 000 (đọc, viết, cấu tạo, so sánh, làm tròn), số La Mã, cộng trừ trong 100 000, bảng nhân/chia 2–9, nhân/chia với số có 1 chữ số, chia có dư, gấp lên/giảm đi, gấp mấy lần, một phần mấy, biểu thức, tìm thừa số – số bị chia – số chia, bài toán hai bước, trung điểm – góc vuông, hình tròn, hình – khối, chu vi, diện tích cm², mm – g – ml, nhiệt độ, đồng hồ đến phút, tháng – năm, tiền Việt Nam, bảng số liệu, khả năng xảy ra.
   - Lớp 4: nhân 2 chữ số, chia 1 chữ số, phân số cùng mẫu, trung bình cộng.
   - Lớp 5: số thập phân, tỉ số phần trăm, diện tích tam giác/hình thang.
   - Lớp 6–12: số nguyên, luỹ thừa, phương trình, Pythagore, lượng giác, đạo hàm, tích phân, xác suất…
@@ -52,7 +53,8 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 ### 2. 📖 Tiếng Việt (lớp 1 → 12)
 - **Nội dung:**
   - Lớp 1: chính tả c/k, g/gh, ng/ngh, dấu thanh, đếm tiếng, tập đọc.
-  - Lớp 2–3: từ chỉ sự vật/hoạt động/đặc điểm, kiểu câu, dấu câu, trái nghĩa, so sánh.
+  - Lớp 2: đọc hiểu, chính tả âm đầu và vần, viết hoa, từ cùng nghĩa, chủ điểm, dấu câu, kiểu câu.
+  - Lớp 3 *(bản 53)*: đọc hiểu theo chủ điểm, chính tả âm đầu – vần khó (ăc/ăt, oc/ooc, oen/en, ay/ây, iêu/ươu, uôi/ui) – hỏi/ngã, viết hoa tên riêng, từ có nghĩa giống nhau / trái ngược, so sánh (so sánh với gì, từ so sánh), câu kể – hỏi – cảm – khiến, dấu hai chấm – gạch ngang – ngoặc kép, chủ điểm, từ địa phương.
   - Lớp 4–5: từ loại, thành ngữ – tục ngữ, nhân hoá, chủ ngữ – vị ngữ, đồng nghĩa, quan hệ từ, câu ghép.
   - Lớp 6–12: tác giả – tác phẩm, tu từ, Hán Việt, thể thơ…
 - **Kiểu câu mới** *(bước 2)*:

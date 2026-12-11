@@ -95,8 +95,21 @@ HUONG-DAN.md          hướng dẫn cho phụ huynh;  TAI-LIEU-DU-AN.md: tài l
 
 ## 6. Giọng đọc thu sẵn (HoaiMy nữ, NamMinh nam)
 
-App ưu tiên phát file mp3 thu sẵn. Câu nào chưa có file thì dùng giọng của máy.
-Bố mẹ chọn giọng trong tab **🗣️ Giọng đọc**.
+Mặc định app đọc bằng giọng của máy. Bố mẹ có thể chọn giọng thu sẵn trong tab **🗣️ Giọng đọc**.
+
+**Từ bản 50, giọng thu sẵn chỉ có phần lõi** (`tools/core_voice.mjs` → `tools/core.json`, khoảng 1.800 câu, khoảng 18 MB mỗi giọng): số 0–1000, khung câu có số, lời khen và hướng dẫn chung, chữ cái, vần, và **trọn câu của các trò `packVoice`** (Đếm số, Chữ cái, Tập tô). Mỗi câu có chữ "bé" được thu cả bản "con".
+
+**Một trò một giọng, chốt khi mở trò (bản 53):** trò có `packVoice:true` trong `GAMES` đọc giọng thu; mọi trò khác đọc giọng máy từ câu đầu tới hết. Lưới an toàn: trong trò giọng thu, câu nào không phát được (gọi bé bằng tên riêng, file tải chậm) thì từ đó tới hết trò đọc giọng máy, không đổi qua đổi lại. Test `voice-packgame` chơi thử 3 trò và báo câu nào chưa có trong lõi.
+
+**Thêm câu cho trò giọng thu:** thêm mẫu câu vào mục 5 của `tools/core_voice.mjs`, rồi:
+```
+node tools/core_voice.mjs
+python tools/make_voice.py tools/core.json hoaimy
+python tools/make_voice.py tools/core.json namminh
+```
+(Trên Windows đặt `PYTHONIOENCODING=utf-8` trước khi chạy `make_voice.py`. Chạy lần lượt từng giọng, đừng chạy 2 lệnh cùng lúc.)
+
+Phần dưới đây là cách làm cũ (thu toàn bộ câu), giữ để tham khảo.
 
 **Tự tải khi mở app:** mỗi lần mở, app so các file của giọng đang chọn với bộ nhớ của máy. Thiếu file nào thì tải ngầm file đó (câu ngắn trước, 4 file một lúc), đủ rồi thì không tải gì. Mất mạng thì dừng, có mạng lại hoặc lần mở sau thì tải tiếp. Tab **🗣️ Giọng đọc** hiện "đã có X / Y câu". Một giọng khoảng 113 MB. Câu nào file chưa về sau 1,2 giây thì app đọc bằng giọng máy, không để bé chờ trong im lặng. Khi chạy thử trên máy tính (localhost), app không tự tải.
 
@@ -211,6 +224,7 @@ Loại `error/load xxx.js` nghĩa là máy không tải được file. Thường
 | iPad chưa nhận bản mới | Mở app lúc có mạng, đợi vài giây, đóng hẳn rồi mở lại. Xem phiên bản trong *Cài đặt chung → Thông tin* |
 | Không có tiếng | Tăng âm lượng. Kiểm tra *Cài đặt chung → Hiệu ứng âm thanh*. Chạm vào màn hình một lần (iPad cần chạm để bật âm thanh) |
 | Giọng đọc là giọng máy, không phải HoaiMy/NamMinh | Câu đó chưa có file thu sẵn, xem mục 6 để tạo bù. Hoặc máy chưa tải xong: *Giọng đọc → Tải về để chơi offline* |
+| Màn trắng / "WebKit encountered an internal error" khi mở app trên iPad | Bộ nhớ đệm của iOS báo lỗi. Từ bản 53, `sw.js` gặp lỗi bộ nhớ thì lấy thẳng từ mạng thay vì làm hỏng trang, và file giọng chỉ ghi vào bộ nhớ 1 lần (test `sw:`). Nếu vẫn bị: xoá biểu tượng, mở lại bằng Safari rồi *Thêm vào MH chính* |
 | `git push` treo | Mạng chậm hoặc quá nhiều mp3. Dừng (Ctrl+C), đẩy từng commit: `git push origin <mã>:main` |
 | GitHub Actions ❌ | Mở tab Actions, xem bước lỗi. Thường do repo quá 1 GB: xoá bớt file thừa |
 | Test báo lỗi | Xem ảnh trong `tests/out/` và dòng mô tả. Sửa rồi chạy lại |

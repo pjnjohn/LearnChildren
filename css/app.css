@@ -210,6 +210,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .mq.long{font-size:clamp(20px,3vw,32px);max-width:900px;margin:0 auto}
 .mq .emo,.choice .emo{font-size:1.9em;line-height:1.1}
 .mq small{font-size:.6em;color:var(--sub)}
+.mq .mtbl{margin:.3em auto;border-collapse:collapse;font-size:.85em}
+.mq .mtbl td{border:2px solid var(--sub);padding:.15em .6em}
+.mq .mtbl tr:first-child td{font-weight:700;color:var(--sub)}
 .choice.wide{text-transform:none}
 
 /* ===== phòng vẽ ===== */

@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-11 · 52';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-11 · 53';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme, R=document.documentElement; if(t==='light'||t==='dark') R.dataset.theme=t; else delete R.dataset.theme;
   /* data-mode = chế độ đang hiện thật (tự động theo máy hoặc bố mẹ chọn): CSS các bài kéo-thả dùng [data-mode=dark] */
@@ -375,7 +375,9 @@ const VoiceSync = {
     this.total=all.length; this.have=all.length-miss.length;
     return miss.sort((a,b)=>(len[a]??999)-(len[b]??999));
   },
-  start(){ if(this.running) return this.running; this.running=this.run().catch(()=>{}).finally(()=>{ this.running=null; this.emit(); }); return this.running; },
+  start(){ if(this.running) return this.running;
+    // xin máy giữ bộ nhớ lâu dài, để iOS không tự xoá giọng đã tải khi máy cần chỗ
+    try{ if(!this.asked && navigator.storage && navigator.storage.persist){ this.asked=true; navigator.storage.persist().catch(()=>{}); } }catch(e){} this.running=this.run().catch(()=>{}).finally(()=>{ this.running=null; this.emit(); }); return this.running; },
   async run(){
     const miss=await this.missing(); this.emit(); if(!miss.length) return;
     const c=await caches.open(this.CACHE), base=Pack.base, name=Pack.name; let fails=0;
@@ -407,9 +409,11 @@ function playClip(url, g=speakGen){   // g: lượt nói; tải xong mà đã sa
 const noEmo = t => String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu,' ').replace(/\s+/g,' ').trim();
 const ttsSay = (t, lang) => { const x=noEmo(callBe(t)); return x ? speakRaw(x, lang) : Promise.resolve(); };
 /* đọc một đoạn: tiếng Việt thì ưu tiên từng câu NamMinh */
-/* MỘT TRÒ MỘT GIỌNG: giọng thu sẵn chỉ có phần lõi (số, chữ cái, lời khen…). Hễ một câu phải đọc bằng giọng máy
-   (chưa thu, hoặc gọi bé bằng tên riêng – lõi chỉ thu sẵn cách gọi "bé" và "con") thì cả đoạn và mọi câu sau trong trò đều đọc giọng máy.
-   Pack.tts bật lại về false khi mở trò mới / về màn hình chính (main.js). */
+/* MỘT TRÒ MỘT GIỌNG, CHỐT KHI MỞ TRÒ: giọng thu sẵn chỉ có phần lõi (số, chữ cái, lời khen + trọn câu của vài trò).
+   Trò có GAMES[id].packVoice (Đếm số, Chữ cái, Tập tô – lõi đã thu đủ câu) đọc giọng thu; mọi trò khác đọc giọng máy
+   từ câu đầu tới hết (main.js đặt Pack.tts khi mở trò). Màn hình chính: giọng thu.
+   Lưới an toàn: câu nào không phát được bằng giọng thu (gọi bé bằng tên riêng, file tải chậm…) thì từ đó tới hết trò đọc giọng máy,
+   không đổi qua đổi lại. */
 const packable = s => { const c=callBe(s); return !!(Pack.file(c) || Pack.split(c)); };
 async function speakText(t, lang, g){
   if(lang!=='vi' || !Pack.on()) return ttsSay(t, lang);
@@ -422,7 +426,7 @@ async function speakText(t, lang, g){
       if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x, g); }catch(e){ ok=false; break; } }
         if(ok) continue; } }
     if(g!==speakGen) return;   // đã sang câu khác trong lúc chờ file giọng: không đọc câu cũ bằng giọng máy
-    await ttsSay(s0, 'vi');
+    Pack.tts=true; await ttsSay(s0, 'vi');   // file chậm/lỗi: chuyển hẳn sang giọng máy, không quay lại giọng thu ở câu sau
   }
 }
 

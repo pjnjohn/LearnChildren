@@ -127,7 +127,11 @@ function renderParent(){
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
     const opts=[...Object.entries(PACKS).filter(([n])=>Pack.avail[n]).map(([n,l])=>[n,l+' (đọc sẵn, chuẩn dấu)']), ['off','Giọng của máy']];
-    sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn chỉ gồm số, chữ cái, vần, lời khen; câu bài học dùng giọng của máy)</small>', selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); say('Chào bé! Bé muốn chơi trò gì nào?'); renderParent(); })));
+    // nghe thử đúng giọng vừa chọn: câu có trong lõi đã thu, bỏ khoá "giọng máy" của trò vừa chơi
+    const hear=()=>{ unlockAudio(); Pack.tts=false; say('Chào bé! Bé muốn chơi trò gì nào?'); };
+    const pv=el('button','pbtn','▶ Nghe thử'); pv.id='voicePreview'; pv.onclick=hear;
+    const vw=el('span'); vw.append(selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); hear(); renderParent(); }), ' ', pv);
+    sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn dùng cho Đếm số, Chữ cái, Tập tô; các trò khác đọc bằng giọng của máy để mỗi trò chỉ một giọng)</small>', vw));
     if(Pack.map){
       const dl=el('button','pbtn','⬇️ Tải về để chơi offline'), st=el('span',null,'');
       // app tự tải phần còn thiếu mỗi lần mở; nút này để bố mẹ tải tiếp ngay (vd. vừa có mạng lại)
@@ -141,13 +145,13 @@ function renderParent(){
   }
   const vv=Voices.best(LANG);
   const test=el('button','pbtn','▶ '+tr('Nghe thử','Test'));
-  test.onclick=()=>{ unlockAudio(); say(tr('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.','Hello! One, two, three. The cat says meow.')); };
+  test.onclick=()=>{ unlockAudio(); Pack.tts=true; say(tr('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.','Hello! One, two, three. The cat says meow.')).then(()=>{ Pack.tts=false; }); };   // thử giọng của máy
   const mine=Voices.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(LANG));
   if(mine.length>1){
     const opts=[['',tr('Tự chọn giọng tốt nhất','Pick the best automatically')], ...mine.map(v=>[v.name, v.name+(v.localService?'':tr(' (cần mạng)',' (online)'))])];
     sa.append(row(tr('Giọng đọc','Voice'), selectEl(opts, (settings.voices||{})[LANG]||'', v=>{ settings.voices=Object.assign({},settings.voices,{[LANG]:v}); saveSettings(); unlockAudio(); say(tr('Bé ơi, con mèo kêu meo meo.','Hello! The cat says meow.')); renderParent(); })));
   }
-  sa.append(row(tr('Giọng đọc đang dùng: ','Voice in use: ')+`<b>${vv?vv.name:tr('⚠️ Chưa có giọng phù hợp','⚠️ No matching voice')}</b>`, test));
+  sa.append(row(tr('Giọng của máy đang dùng: ','Device voice in use: ')+`<b>${vv?vv.name:tr('⚠️ Chưa có giọng phù hợp','⚠️ No matching voice')}</b>`, test));
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
   else if(LANG==='vi' && !Voices.isGood(vv)) {
     const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;

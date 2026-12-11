@@ -1,6 +1,6 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
-const CACHE = 'be-hoc-vui-v55';
+const CACHE = 'be-hoc-vui-v56';
 const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './css/app.css', './css/report.css',
   './js/core.js', './js/formats.js', './js/telemetry.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/memory.js', './js/compare.js',
@@ -17,20 +17,27 @@ self.addEventListener('activate', e => {
 });
 
 // Lấy từ bộ nhớ trước (chạy được khi offline), đồng thời cập nhật ngầm khi có mạng.
+// Bộ nhớ đệm của iOS đôi khi báo "WebKit encountered an internal error": khi đó KHÔNG được làm hỏng trang (màn trắng / trang lỗi),
+// mà lấy thẳng từ mạng. Lỗi ghi bộ nhớ thì bỏ qua.
+const fromNet = rq => fetch(rq).catch(() => Response.error());
+const safe = p => Promise.resolve().then(p).catch(() => undefined);
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  if (new URL(e.request.url).origin !== self.location.origin) return;   // thống kê, link ngoài: để trình duyệt tự xử lý
-  if (/\/voice\/[^/]+\/[^/]+\.mp3$/.test(new URL(e.request.url).pathname)) {   // file giọng: không đổi nội dung → lấy từ bộ nhớ, thiếu thì tải và lưu
-    e.respondWith(caches.open(VOICE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;   // thống kê, link ngoài: để trình duyệt tự xử lý
+  if (/\/voice\/[^/]+\/[^/]+\.mp3$/.test(url.pathname)) {   // file giọng: không đổi nội dung → lấy từ bộ nhớ, thiếu thì tải
+    e.respondWith(safe(() => caches.open(VOICE).then(c => c.match(e.request))).then(hit => hit || fetch(e.request).then(res => {
+      // app tự tải ngầm (cache: 'no-store') thì app tự lưu → ở đây không ghi trùng (ghi dồn dập dễ làm WebKit báo lỗi)
+      if (res.ok && e.request.cache !== 'no-store') { const cp = res.clone(); safe(() => caches.open(VOICE).then(c => c.put(e.request, cp))); }
+      return res;
+    }).catch(() => Response.error())));
     return;
   }
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(cached => {
-      const net = fetch(e.request).then(res => {
-        if (res && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
-        return res;
-      }).catch(() => cached);
-      return cached || net;
-    })
-  );
+  e.respondWith(safe(() => caches.match(e.request, { ignoreSearch: true })).then(cached => {
+    const net = fetch(e.request).then(res => {
+      if (res && res.ok) { const cp = res.clone(); safe(() => caches.open(CACHE).then(c => c.put(e.request, cp))); }
+      return res;
+    }).catch(() => cached || Response.error());
+    return cached || net;
+  }).catch(() => fromNet(e.request)));
 });

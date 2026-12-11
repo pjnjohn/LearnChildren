@@ -75,8 +75,8 @@ function renderVoiceNotice(){
   const b=el('button',null,tr('Cách cài','How to fix')); b.onclick=showVoiceHelp; n.appendChild(b);
 }
 function openGame(id){
-  stopAll(); currentGame=id; Pack.tts=false;   // mỗi trò thử lại giọng thu sẵn (xem speakText)
   const g=GAMES[id];
+  stopAll(); currentGame=id; Pack.tts=!g.packVoice;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
