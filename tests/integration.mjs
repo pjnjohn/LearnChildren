@@ -2750,6 +2750,55 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
   }
 });
 
+test('corner: Góc của bé ở màn chính – gấu nhờ tô một tranh, tô xong tranh treo ngay trong phòng và gấu cảm ơn, chạm tranh mở lại đúng tranh, công chúa và sticker cũng được bày; iPad vẫn vừa một màn', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`(async()=>{ for(const r of await Art.list()) await Art.del(r.id); store.set('corner', null); })()`); await ev(`renderHome()`); await sleep(500);
+    const h = await ev(`(()=>{ const t=document.querySelector('#tiles'), c=t.querySelector('.corner'); if(!c) return null; const bs=[...c.querySelectorAll('button')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect());
+      return {ready:c.dataset.ready, fit:t.scrollHeight<=t.clientHeight+2, minS:Math.min(...bs.map(r=>Math.min(r.width,r.height))), bear:!!c.querySelector('.cn-bear'), ask:store.get('corner',{}).ask, askShown:!c.querySelector('.cn-ask').hidden, empty:!!c.querySelector('.cn-empty'), arts:c.querySelectorAll('.cn-art:not(.cn-empty)').length, order:[...t.children].map(x=>x.className.split(' ')[0]).join()}; })()`);
+    assert(h, vp + ': màn chính phải có Góc của bé'); eq(h.ready, '1', vp + ': góc đã nạp xong');
+    assert(h.bear && h.askShown && h.ask && h.ask.t === 'pic', vp + ': lần đầu gấu nhờ tô một bức tranh: ' + JSON.stringify(h.ask));
+    assert(h.empty && h.arts === 0, vp + ': chưa có tranh thì có khung trống mời tô');
+    assert(/^learnnext,corner,/.test(h.order), vp + ': góc nằm ngay dưới nút Học tiếp: ' + h.order);
+    assert(h.minS >= (vp === 'ipad' ? 56 : 44), vp + ': vật chạm trong góc đủ to, nhỏ nhất ' + h.minS);
+    if (vp === 'ipad') assert(h.fit, 'iPad: có Góc của bé màn chính vẫn phải vừa 1 màn');
+    // gấu nói lời nhờ, không tự mở trò
+    await ev(`document.querySelector('.corner .cn-bear').click()`); await sleep(200);
+    eq(await ev(`currentGame`), null, vp + ': chạm gấu chỉ nghe lời nhờ, không mở trò');
+    // chạm ô nhờ → mở Phòng vẽ đúng tranh; tô rồi về
+    await ev(`document.querySelector('.corner .cn-ask').click()`); await sleep(700);
+    eq(await ev(`currentGame`), 'color', vp + ': chạm ô nhờ mở Phòng vẽ'); eq(await ev(`Corner.want`), null, vp + ': Phòng vẽ đã nhận tranh cần mở');
+    await ev(`(()=>{ const c=document.querySelector('.canvasbox canvas'), r=c.getBoundingClientRect(), o={clientX:r.left+r.width*0.5, clientY:r.top+r.height*0.5, bubbles:true, pointerId:1};
+      for(const [fx,fy] of [[.5,.5],[.1,.1],[.9,.9],[.3,.7]]){ o.clientX=r.left+r.width*fx; o.clientY=r.top+r.height*fy; c.dispatchEvent(new PointerEvent('pointerdown',o)); c.dispatchEvent(new PointerEvent('pointerup',o)); } })()`);
+    await sleep(400); await ev(`goHome()`); await sleep(1500);
+    const d = await ev(`(()=>{ const c=document.querySelector('#tiles .corner'), st=store.get('corner',{}); return {thanked:c.dataset.thanked, n:st.n, ask:st.ask, arts:[...c.querySelectorAll('.cn-art:not(.cn-empty)')].map(b=>b.dataset.pic), isNew:!!c.querySelector('.cn-art.cn-new'), empty:!!c.querySelector('.cn-empty')}; })()`);
+    eq(d.arts.length, 1, vp + ': tranh vừa tô phải treo trong phòng'); eq(d.arts[0], h.ask.pic, vp + ': đúng tranh gấu nhờ');
+    eq(d.thanked, '1', vp + ': gấu cảm ơn khi bé làm xong'); eq(d.n, 1, vp + ': đếm 1 lời nhờ đã xong'); assert(d.isNew && !d.empty, vp + ': tranh mới sáng lên, hết khung trống');
+    assert(d.ask && JSON.stringify(d.ask) !== JSON.stringify(h.ask), vp + ': có lời nhờ mới khác lời cũ: ' + JSON.stringify(d.ask));
+    // về màn chính lần nữa: không cảm ơn lại
+    await ev(`renderHome()`); await sleep(600);
+    eq(await ev(`document.querySelector('#tiles .corner').dataset.thanked || ''`), '', vp + ': không cảm ơn lặp lại');
+    // chạm tranh → mở lại đúng tranh, màu đã tô còn nguyên
+    await ev(`document.querySelector('.corner .cn-art').click()`); await sleep(1200);
+    const re = await ev(`(()=>{ const c=document.querySelector('.canvasbox canvas'), x=c.getContext('2d'), N=c.width; let col=0; for(const [fx,fy] of [[.5,.5],[.1,.1],[.9,.9],[.3,.7]]){ const p=x.getImageData(Math.floor(N*fx),Math.floor(N*fy),1,1).data; if(p[0]<250||p[1]<250||p[2]<250) col++; } return {g:currentGame, col}; })()`);
+    eq(re.g, 'color', vp + ': chạm tranh mở Phòng vẽ'); assert(re.col >= 1, vp + ': mở lại phải thấy màu bé đã tô');
+    await ev(`goHome()`); await sleep(900);
+    // công chúa, căn phòng, sticker được bày; chạm công chúa mở trò
+    await ev(`Mini.set('princess', Object.assign({}, PR_DEF, {hair:'braid'})); Mini.set('designs', [{id:'w1', t:Date.now(), d:{theme:'bed', c:{wall:'#dde7f4',floor:'#d9b48f',pat:'stars'}, items:[{e:'🛏️',s:30,x:40,y:60}]}}]); store.set('stkOwned', ['🐱','🐶']); renderHome()`); await sleep(700);
+    const m = await ev(`(()=>{ const c=document.querySelector('#tiles .corner'); return {pr:!!c.querySelector('.cn-pr canvas'), dz:!!c.querySelector('.cn-dz'), stk:(c.querySelector('.cn-stk')||{}).textContent||'', ask:store.get('corner',{}).ask}; })()`);
+    assert(m.pr && m.dz && /🐱/.test(m.stk), vp + ': công chúa, căn phòng, sticker phải có trong góc: ' + JSON.stringify(m));
+    await ev(`document.querySelector('.corner .cn-pr').click()`); await sleep(600);
+    eq(await ev(`currentGame`), 'princess', vp + ': chạm công chúa mở Trang điểm công chúa'); await ev(`goHome()`); await sleep(500);
+    // bố mẹ tắt hết trò sáng tạo thì không có góc
+    await ev(`['color','princess','design'].forEach(id=>settings.enabled[id]=false); renderHome()`); await sleep(300);
+    eq(await ev(`!!document.querySelector('#tiles .corner')`), false, vp + ': không có trò sáng tạo nào thì ẩn góc');
+    await ev(`['color','princess','design'].forEach(id=>delete settings.enabled[id]); Mini.set('princess', null); Mini.set('designs', []); store.set('corner', null); renderHome()`); await sleep(400);
+    await ev(`(async()=>{ for(const r of await Art.list()) await Art.del(r.id); })()`);
+    await shot('corner-' + vp);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, không có trò đóng vai, chuyển trò sang cửa khác vẫn đúng slot của cửa mới', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};

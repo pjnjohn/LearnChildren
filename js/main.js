@@ -57,6 +57,8 @@ function renderHome(){
     b.onclick=()=>{ if(Path.busy) return; sfx.boing(); b.classList.add('going'); Path.go(true); };
     box.appendChild(b);
   }
+  // 🏠 Góc của bé: bày tranh, công chúa, căn phòng bé tự làm + lời nhờ nhỏ của gấu (xem corner.js)
+  { const cn=Corner.render(); box.classList.toggle('hascorner', !!cn); if(cn) box.appendChild(cn); }
   // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì chuỗi ngày 🔥 tăng và mở được rương vàng
   const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){

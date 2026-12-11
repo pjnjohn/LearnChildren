@@ -1004,3 +1004,30 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .rh-card.no{opacity:.45;box-shadow:inset 0 0 0 3px #e9b0a8}
 .rh-card.rh-shake{animation:shake .35s}
 @media (orientation:landscape) and (max-height:520px){ .rh-grid{grid-template-columns:repeat(6,1fr)} .rh-card .emo{font-size:clamp(24px,12vh,44px)} .rh-eng{height:74px} .rh-wagon{height:64px} .rh-top{min-height:44px} }
+
+/* ===== 🏠 Góc của bé (màn chính): dải phòng nhỏ bày đồ bé tự làm ===== */
+.corner{--ch:clamp(72px,11.5vh,112px);flex:none;display:flex;align-items:center;gap:clamp(8px,1.4vw,16px);height:calc(var(--ch) + 16px);margin-bottom:clamp(8px,1.6vh,16px);padding:8px clamp(8px,1.4vw,16px);border-radius:24px;
+  background:linear-gradient(#fff4dc 0 72%,#e9c9a0 72% 100%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.06),0 4px 0 rgba(0,0,0,.08);overflow:hidden}
+.corner button{font-family:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cn-bear{flex:none;width:var(--ch);height:var(--ch);border-radius:50%;background:#ffe0a8;font-size:calc(var(--ch)*.6);line-height:1;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.cn-ask{flex:none;position:relative;width:var(--ch);height:var(--ch);border-radius:18px;background:#fff;border:3px dashed #e39a4f!important;display:grid;place-items:center;padding:0;overflow:visible;animation:cnWig 3.2s ease-in-out infinite}
+.cn-ask[hidden]{display:none}
+.cn-ask canvas{width:82%;height:82%;border-radius:10px;opacity:.75}
+.cn-plus{position:absolute;right:-6px;bottom:-6px;width:calc(var(--ch)*.36);height:calc(var(--ch)*.36);border-radius:50%;background:#5aa17a;display:grid;place-items:center;font-size:calc(var(--ch)*.2);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.cn-wall{flex:1 1 auto;min-width:0;height:calc(var(--ch) + 16px);display:flex;align-items:center;gap:clamp(12px,1.8vw,20px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 10px}
+.cn-wall::-webkit-scrollbar{display:none}
+.cn-it{flex:none;position:relative;width:calc(var(--ch) - 12px);height:calc(var(--ch) - 12px);border-radius:12px;background:#fff;padding:0;display:grid;place-items:center;box-shadow:0 0 0 4px #c98f55,0 5px 0 4px rgba(0,0,0,.12);overflow:hidden;color:#3a3a5a}
+.cn-it:nth-child(odd){transform:rotate(-2deg)} .cn-it:nth-child(even){transform:rotate(2deg)}
+.cn-it img,.cn-it canvas{width:100%;height:100%;object-fit:cover;display:block}
+.corner .cn-it:active,.corner .cn-bear:active,.corner .cn-ask:active{transform:scale(.94)}
+.cn-big{font-size:calc(var(--ch)*.46);line-height:1} .cn-sm{position:absolute;left:0;right:0;bottom:2px;font-size:calc(var(--ch)*.17);line-height:1;text-align:center;white-space:nowrap}
+.cn-dz{background:#e8f1fb} .cn-stk{background:#fdf1f7;box-shadow:0 0 0 4px #d9a3c0,0 5px 0 4px rgba(0,0,0,.12)} .cn-shelf{font-size:calc(var(--ch)*.24);letter-spacing:1px;white-space:nowrap}
+.cn-empty{background:#fffaf0;overflow:visible}
+.cn-hop{animation:cnHop .6s ease}
+.cn-new{animation:cnNew 1.2s ease 2}
+@keyframes cnHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-12%) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+@keyframes cnNew{0%,100%{box-shadow:0 0 0 4px #c98f55,0 5px 0 4px rgba(0,0,0,.12)}50%{box-shadow:0 0 0 7px #ffd54f,0 0 22px 8px rgba(255,213,79,.8)}}
+@keyframes cnWig{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-5deg)}95%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.cn-ask{animation:none}}
+/* máy tính bảng cầm ngang: có Góc của bé thì 5 cửa xếp một hàng để cả màn chính vẫn vừa một màn */
+@media (min-aspect-ratio:1/1) and (min-width:900px){.hascorner .doors{flex-wrap:nowrap}.hascorner .door{width:auto;flex:1 1 0;min-width:0}.hascorner .door .dn{font-size:clamp(18px,3vh,30px)}.hascorner .door .dmini{letter-spacing:1px;padding:2px 8px;font-size:clamp(14px,2vh,20px)}}

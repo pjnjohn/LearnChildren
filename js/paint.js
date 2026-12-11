@@ -373,7 +373,10 @@ function startPaint(stage){
     box.style.width=box.style.height=Math.max(180,s)+'px';
   }
   window.addEventListener('resize', size);
-  size(); load();
+  /* mở từ Góc của bé: vào thẳng tranh bé chạm (tô tiếp) hoặc tranh gấu nhờ */
+  const want=Corner.take(); let wantId;
+  if(want){ const i = want.pic ? PICS.findIndex(x=>x.en===want.pic) : PICS.findIndex(x=>x.blank); if(i>=0){ pi=i; wantId=want.id; } }
+  size(); load(wantId);
   return ()=>{ window.removeEventListener('resize', size); saveNow(); };
 }
 GAMES.color = {ic:'🎨', vi:'Phòng vẽ', en:'Art Studio', bg:'#ba68c8', start:startPaint, mascot:false};

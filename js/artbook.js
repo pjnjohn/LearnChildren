@@ -27,7 +27,9 @@ const Art = {
     return new Promise(res=>{ const t=this.db.transaction('art','readwrite'); t.objectStore('art').delete(this.key(id)); t.oncomplete=res; t.onerror=res; }); },
   toBlob(cv){ return new Promise(res=>cv.toBlob(b=>res(b),'image/png')); },
   /* lưu lớp màu + ảnh nhỏ (màu + nét) */
-  async save(id, pic, colorCanvas, lineCanvas){
+  busy:null,   // lần lưu đang chạy (Góc của bé chờ nó xong rồi mới đọc danh sách tranh)
+  save(id, pic, colorCanvas, lineCanvas){ const p=this._save(id, pic, colorCanvas, lineCanvas).catch(()=>{}); this.busy=p; return p; },
+  async _save(id, pic, colorCanvas, lineCanvas){
     const ctx=colorCanvas.getContext('2d'), d=ctx.getImageData(0,0,colorCanvas.width,colorCanvas.height).data;
     let painted=false; for(let i=0;i<d.length;i+=64){ if(d[i]<250||d[i+1]<250||d[i+2]<250){ painted=true; break; } }
     if(!painted){ await this.del(id); return; }   // trang trắng tinh thì khỏi lưu
