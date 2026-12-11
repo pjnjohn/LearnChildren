@@ -313,7 +313,9 @@ function startPaint(stage){
       g.innerHTML=''; g.scrollTop=0;
       PICS.forEach((pc,i)=>{ if(pc.cat!==gcat) return;
         const t=document.createElement('canvas'); t.width=t.height=160; const x=t.getContext('2d');
-        x.fillStyle='#fff'; x.fillRect(0,0,160,160); x.scale(0.2,0.2); x.lineWidth=14; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#2d2d3a'; pc.draw(x);
+        x.fillStyle='#fff'; x.fillRect(0,0,160,160); x.scale(0.2,0.2); x.lineWidth=14; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#2d2d3a'; x.save(); pc.draw(x); x.restore();
+        // tranh kiểu mới đục lỗ trong suốt bên trong nét (shape) → lót giấy trắng phía dưới, không thì giao diện tối lộ nền nút thành khối đen
+        x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='destination-over'; x.fillStyle='#fff'; x.fillRect(0,0,160,160);
         t.style.cssText='width:70%;border-radius:12px';
         const b=el('button','cell'+(i===pi?' cur':'')); b.append(t, el('span','pn',tr(pc.vi,pc.en)));
         b.onclick=()=>pick(i); g.appendChild(b);

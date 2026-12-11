@@ -2197,6 +2197,25 @@ test('voice-default: mặc định dùng giọng máy, không tự tải file gi
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('paint-picker: chọn tranh – ảnh thu nhỏ luôn có giấy trắng kín (giao diện tối không thành khối đen), nút "Tranh của bé" chữ đậm trên nền vàng, điện thoại thấy đủ các nhóm', async () => {
+  await viewport('phone'); await boot(); pageErrors = [];
+  await ev(`document.documentElement.dataset.theme='dark'; openGame('color')`); await sleep(700);
+  await ev(`[...document.querySelectorAll('.tool')].find(x=>x.textContent.includes('🖼')).click()`); await sleep(400);
+  await ev(`[...document.querySelectorAll('.gbtn')].find(x=>x.dataset.g==='pr').click()`); await sleep(500);
+  const r = await ev(`(()=>{ const cs=[...document.querySelectorAll('.grid.pics canvas')]; let holes=0;
+    for (const c of cs) { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; for (let i=3;i<d.length;i+=4) if (d[i]<255) { holes++; break; } }
+    const card=document.querySelector('.card.gallery').getBoundingClientRect(), bs=[...document.querySelectorAll('.ggroups .gbtn')];
+    const cut=bs.filter(b=>{ const q=b.getBoundingClientRect(); return q.left<card.left-1 || q.right>card.right+1 || q.height<44; }).length;
+    const m=getComputedStyle(document.querySelector('.gbtn.mine'));
+    return {n:cs.length, holes, groups:bs.length, cut, mine:m.color+' / '+m.backgroundColor}; })()`);
+  assert(r.n >= 10, 'Có ảnh thu nhỏ tranh công chúa: ' + r.n);
+  eq(r.holes, 0, 'Ảnh thu nhỏ không còn chỗ trong suốt');
+  eq(r.groups, 4, 'Đủ 4 nút nhóm'); eq(r.cut, 0, 'Không nút nhóm nào bị cắt hoặc quá nhỏ trên điện thoại');
+  eq(r.mine, 'rgb(58, 58, 90) / rgb(255, 243, 196)', 'Nút "Tranh của bé": chữ đậm trên nền vàng nhạt ở giao diện tối');
+  await ev(`delete document.documentElement.dataset.theme`);
+  eq(pageErrors.length, 0, 'Không có lỗi: ' + pageErrors.join(' | '));
+});
+
 test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đóng', async () => {
   await viewport('ipad'); await boot();
   eq(await ev(`actx && actx.state`), 'running', 'AudioContext sau khi bấm ▶');
