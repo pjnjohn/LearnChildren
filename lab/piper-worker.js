@@ -1,6 +1,8 @@
 /* Luồng riêng (Web Worker) chạy giọng AI: tải giọng, nạp mô hình, tạo tiếng nói đều ở đây
    → màn hình (luồng chính) không bao giờ bị đứng. Trang gọi qua postMessage {id, op, args}. */
 const log = m => postMessage({log: m});
+let step = '';
+self.addEventListener('unhandledrejection', e => log('⚠️ Lỗi ngầm trong luồng giọng: ' + (e.reason && e.reason.message || e.reason)));
 /* Bộ máy tự ghép (không dùng OPFS, không cần đa luồng – chạy được trên GitHub Pages và Safari iPhone):
    espeak-ng (WebAssembly) đổi chữ → âm vị, onnxruntime-web chạy mô hình Piper, giọng lưu trong Cache API */
 const ORT_V = '1.20.1', ORT = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_V}/dist/`;
@@ -32,12 +34,13 @@ const tts = {
   async remove(v){ const c = await caches.open(CACHE); await c.delete(HF + PATHS[v]); await c.delete(HF + PATHS[v] + '.json'); delete sessions[v]; },
   async session(v, onProg){
     if (sessions[v]) return sessions[v];
-    await lib(); await this.download(v, onProg);
+    step = 'nạp thư viện'; await lib(); step = 'tải giọng'; await this.download(v, onProg);
     const cfg = await (await cachedFetch(HF + PATHS[v] + '.json')).json();
-    const model = new Uint8Array(await (await cachedFetch(HF + PATHS[v])).arrayBuffer());
-    const t0 = performance.now(); const s = await ort.InferenceSession.create(model, {executionProviders:['wasm']});
+    step = 'đọc file giọng'; let model = new Uint8Array(await (await cachedFetch(HF + PATHS[v])).arrayBuffer());
+    step = 'nạp mô hình vào bộ nhớ'; const t0 = performance.now(); const s = await ort.InferenceSession.create(model, {executionProviders:['wasm']});
     log(`Nạp mô hình ${v} (${(model.length/1048576).toFixed(1)} MB) mất ${Math.round(performance.now() - t0)} ms`);
-    return (sessions[v] = {s, cfg});
+    const mb = model.length; model = null;   // bỏ bản sao, đỡ tốn bộ nhớ trên iPhone
+    return (sessions[v] = {s, cfg, mb});
   },
   async phonemize(text, voice){
     const wasm = URL.createObjectURL(new Blob([await (await cachedFetch(PH + '.wasm')).arrayBuffer()], {type:'application/wasm'})), data = URL.createObjectURL(await (await cachedFetch(PH + '.data')).blob());
@@ -48,7 +51,7 @@ const tts = {
   },
   async predict({text, voiceId}, onProg){
     const {s, cfg} = await this.session(voiceId, onProg);
-    const ph = await this.phonemize(text, cfg.espeak.voice), inf = cfg.inference;
+    step = 'đổi chữ ra âm (espeak)'; const ph = await this.phonemize(text, cfg.espeak.voice), inf = cfg.inference;
     // mã âm phải theo bảng của chính giọng đó (phoneme_id_map), như piper: ^ + (âm, _)… + $
     const M = cfg.phoneme_id_map, ids = [...M['^']];
     for (const p of [...(ph.phonemes || []).flat().join('')]) if (M[p]) ids.push(...M[p], ...M['_']);
@@ -57,7 +60,7 @@ const tts = {
       input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)])),
       scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, inf.length_scale, inf.noise_w])) };
     if (cfg.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]));
-    const out = await s.run(feeds); return {pcm: out.output.data, rate: cfg.audio.sample_rate};
+    step = 'tạo tiếng nói'; const out = await s.run(feeds); return {pcm: out.output.data, rate: cfg.audio.sample_rate};
   }
 };
 
@@ -71,5 +74,5 @@ self.onmessage = async e => {
     else if (op === 'remove') r = await tts.remove(args.v);
     else if (op === 'predict') { r = await tts.predict(args, prog); postMessage({id, ok: r}, [r.pcm.buffer]); return; }
     postMessage({id, ok: r});
-  } catch (err) { postMessage({id, err: String(err && err.message || err)}); }
+  } catch (err) { postMessage({id, err: `[bước: ${step}] ${(err && (err.name + ': ' + err.message)) || err}`}); }
 };
