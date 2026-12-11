@@ -1451,6 +1451,184 @@ const g10Prob = () => { const tp=T2('Xác suất cổ điển','Classical probab
     [T2('Chọn ngẫu nhiên một số tự nhiên từ 1 đến 20. Xác suất chọn được số chia hết cho 5 là:','A whole number from 1 to 20 is chosen at random. The probability that it is a multiple of 5 is:'), '1/5', ['1/4','1/20','1/10']]]);
   return G4(tp, q, o7(ans, wr)); };
 const MATH10 = [g10Set, g10Set, g10Ineq2, g10Tri, g10Tri, g10Vec, g10Vec, g10Vec, g10Stat, g10Stat, g10Quad, g10Quad, g10Quad, g10Line, g10Line, g10Line, g10Count, g10Count, g10Prob, g10Prob].map(safe4);
+/* TOÁN LỚP 11 (CT 2018): góc lượng giác – công thức lượng giác, hàm số và phương trình lượng giác, dãy số – tổng cấp số cộng, cấp số nhân, giới hạn – hàm số liên tục,
+   luỹ thừa – hàm số mũ – phương trình mũ và lôgarit, quy tắc tính đạo hàm – tiếp tuyến – đạo hàm cấp hai, quan hệ song song trong không gian,
+   quan hệ vuông góc – khoảng cách – thể tích, mẫu số liệu ghép nhóm, quy tắc cộng và nhân xác suất. */
+const sh11 = a => a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const cf11 = a => a===1 ? '' : a===-1 ? '−' : m9(a);
+const g11Angle = () => { const tp=T2('Góc lượng giác và công thức lượng giác','Trigonometric angles and formulas'), k=rnd(7);
+  const D=[[30,'π/6'],[45,'π/4'],[60,'π/3'],[90,'π/2'],[120,'2π/3'],[135,'3π/4'],[150,'5π/6'],[180,'π'],[270,'3π/2'],[360,'2π']];
+  if(k===0){ const [d,r]=pick(D); return G4(tp, T2(`Góc ${d}° đổi sang radian bằng:`,`${d}° in radians is:`), o7(r, sh11(D.map(x=>x[1])))); }
+  if(k===1){ const [d,r]=pick(D); return G4(tp, T2(`Góc ${r} rad đổi sang độ bằng:`,`${r} rad in degrees is:`), o7(d+'°', sh11(D.map(x=>x[0]+'°')))); }
+  if(k===2){ const [e,v]=pick([['sin 120°','√3/2'],['cos 120°','−1/2'],['sin 150°','1/2'],['cos 150°','−√3/2'],['sin 135°','√2/2'],['cos 135°','−√2/2'],['tan 135°','−1'],['cos 180°','−1'],['sin 270°','−1'],['sin 180°','0'],['cos 90°','0'],['tan 45°','1']]);
+    return G4(tp, `${e} = ?`, o7(v, sh11(['1/2','−1/2','√3/2','−√3/2','√2/2','−√2/2','1','−1','0']))); }
+  if(k===3){ const [a,b,c]=pick([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17]]), t=rnd(2);
+    return G4(tp, T2(`Cho sin α = ${a}/${c} và 90° < α < 180°. ${t?'tan':'cos'} α = ?`,`Given sin α = ${a}/${c} and 90° < α < 180°. ${t?'tan':'cos'} α = ?`),
+      t ? o7(`−${a}/${b}`, [`${a}/${b}`,`−${b}/${a}`,`${b}/${a}`,`−${b}/${c}`]) : o7(`−${b}/${c}`, [`${b}/${c}`,`−${a}/${c}`,`${a}/${b}`,`−${a}/${b}`]),
+      {ex:T2('Góc phần tư thứ II: sin α > 0, cos α < 0, tan α < 0.','Second quadrant: sin α > 0, cos α < 0, tan α < 0.')}); }
+  if(k===4){ const [p,q]=pick([[1,3],[1,4],[2,3],[3,5],[1,5],[2,5]]);
+    return G4(tp, T2(`Cho sin α = ${p}/${q}. cos 2α = ?`,`Given sin α = ${p}/${q}. cos 2α = ?`), o7(fr(q*q-2*p*p,q*q), [fr(2*p,q), fr(q*q-p*p,q*q), fr(p*p,q*q), '−'+fr(q*q-2*p*p,q*q), fr(2*p*p,q*q)]), {ex:'cos 2α = 1 − 2sin²α'}); }
+  if(k===5){ const R=randInt(2,9), al=randInt(2,5); return G4(tp, T2(`Trên đường tròn bán kính ${R} cm, cung có số đo ${al} rad dài bao nhiêu?`,`On a circle of radius ${R} cm, how long is an arc of ${al} rad?`), o7(`${R*al} cm`, [`${R+al} cm`,`${R*al*2} cm`,`${R*R*al} cm`,`${R*al+R} cm`]), {ex:'l = R · α'}); }
+  const [q,ans,wr]=pick([['sin²α + cos²α = ?','1',['0','2','sin 2α']],['sin 2α = ?','2 sin α cos α',['sin²α − cos²α','2 sin α','sin α + cos α']],
+    ['cos 2α = ?','cos²α − sin²α',['2 sin α cos α','cos²α + sin²α','2 cos α']],['cos(a + b) = ?','cos a cos b − sin a sin b',['cos a cos b + sin a sin b','sin a cos b + cos a sin b','cos a + cos b']],
+    ['sin(a + b) = ?','sin a cos b + cos a sin b',['sin a cos b − cos a sin b','cos a cos b − sin a sin b','sin a + sin b']],['sin(π − α) = ?','sin α',['−sin α','cos α','−cos α']],
+    ['cos(−α) = ?','cos α',['−cos α','sin α','−sin α']],['sin(π/2 − α) = ?','cos α',['sin α','−cos α','−sin α']],
+    [T2('Một vòng tròn lượng giác ứng với bao nhiêu radian?','How many radians make one full turn?'),'2π',['π','360','π/2']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Trig = () => { const tp=T2('Hàm số lượng giác và phương trình lượng giác','Trigonometric functions and equations'), k=rnd(5);
+  if(k===0){ const a=randInt(2,6), b=randInt(-5,5)||3, mx=rnd(2);
+    return G4(tp, T2(`Giá trị ${mx?'lớn':'nhỏ'} nhất của hàm số y = ${a} sin x ${sg8(b)} là:`,`The ${mx?'greatest':'least'} value of y = ${a} sin x ${sg8(b)} is:`), o7(m9(mx?a+b:b-a), [mx?b-a:a+b, a, b, a*b, a+b+1, b-a-1].map(m9)), {ex:'−1 ≤ sin x ≤ 1'}); }
+  if(k===1){ const n=randInt(2,6), f=pick(['sin','cos']), per=(u,v)=>{ const g=gcd(u,v), p=u/g, d=v/g; return `${p===1?'':p}π${d===1?'':'/'+d}`; };
+    return G4(tp, T2(`Chu kì tuần hoàn của hàm số y = ${f} ${n}x là:`,`The period of y = ${f} ${n}x is:`), o7(per(2,n), ['2π', `${n}π`, `${2*n}π`, per(1,n), per(4,n)])); }
+  const [q,ans,wr]=pick([[T2('Tập xác định của hàm số y = tan x là:','The domain of y = tan x is:'), 'x ≠ π/2 + kπ', ['x ≠ kπ','x ≠ k2π','ℝ']],
+    [T2('Tập xác định của hàm số y = cot x là:','The domain of y = cot x is:'), 'x ≠ kπ', ['x ≠ π/2 + kπ','x ≠ π/2 + k2π','ℝ']],
+    [T2('Chu kì tuần hoàn của hàm số y = tan x là:','The period of y = tan x is:'), 'π', ['2π','π/2','4π']],
+    [T2('Hàm số nào là hàm số chẵn?','Which function is even?'), 'y = cos x', ['y = sin x','y = tan x','y = cot x']],
+    [T2('Tập giá trị của hàm số y = cos x là:','The range of y = cos x is:'), '[−1; 1]', ['ℝ','[0; 1]','(−1; 1)']],
+    [T2('Nghiệm của phương trình sin x = 1 là:','The solutions of sin x = 1 are:'), 'x = π/2 + k2π', ['x = k2π','x = kπ','x = π/2 + kπ']],
+    [T2('Nghiệm của phương trình cos x = 1 là:','The solutions of cos x = 1 are:'), 'x = k2π', ['x = π/2 + k2π','x = kπ','x = π + k2π']],
+    [T2('Nghiệm của phương trình sin x = 0 là:','The solutions of sin x = 0 are:'), 'x = kπ', ['x = k2π','x = π/2 + kπ','x = π/2 + k2π']],
+    [T2('Nghiệm của phương trình cos x = 0 là:','The solutions of cos x = 0 are:'), 'x = π/2 + kπ', ['x = kπ','x = k2π','x = π/2 + k2π']],
+    [T2('Nghiệm của phương trình tan x = 1 là:','The solutions of tan x = 1 are:'), 'x = π/4 + kπ', ['x = π/4 + k2π','x = π/2 + kπ','x = kπ']],
+    [T2('Nghiệm của phương trình cos x = 1/2 là:','The solutions of cos x = 1/2 are:'), 'x = ±π/3 + k2π', ['x = ±π/6 + k2π','x = ±π/3 + kπ','x = π/3 + kπ']],
+    [T2('Nghiệm của phương trình sin x = 1/2 là:','The solutions of sin x = 1/2 are:'), T2('x = π/6 + k2π hoặc x = 5π/6 + k2π','x = π/6 + k2π or x = 5π/6 + k2π'), [T2('x = π/3 + k2π hoặc x = 2π/3 + k2π','x = π/3 + k2π or x = 2π/3 + k2π'), 'x = ±π/6 + k2π', 'x = π/6 + kπ']],
+    [T2('Phương trình nào vô nghiệm?','Which equation has no solution?'), 'sin x = 2', ['sin x = 1/2','cos x = −1','tan x = 5']],
+    [T2('Phương trình cos x = m có nghiệm khi nào?','When does cos x = m have solutions?'), '−1 ≤ m ≤ 1', ['m ≥ 0','m ≠ 0',T2('Với mọi m','For every m')]]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Seq = () => { const tp=T2('Dãy số, tổng cấp số cộng và cấp số nhân','Sequences and sums of arithmetic and geometric progressions'), k=rnd(6), U=n=>`u<sub>${n}</sub>`;
+  if(k===0){ const a=randInt(2,5), b=randInt(-9,9)||4, n=randInt(3,9); return G4(tp, T2(`Cho dãy số ${U('n')} = ${a}n² ${sg8(b)}. ${U(n)} = ?`,`Given ${U('n')} = ${a}n² ${sg8(b)}. ${U(n)} = ?`), o7(m9(a*n*n+b), [a*n+b, a*n*n, a*n*n-b, (a*n)**2+b, a*n*n+b+a].map(m9))); }
+  if(k===1){ const u=randInt(-5,9), d=randInt(-3,6)||2, n=randInt(5,12), S=n*(2*u+(n-1)*d)/2;
+    return G4(tp, T2(`Cấp số cộng có ${U(1)} = ${m9(u)}, d = ${m9(d)}. Tổng ${n} số hạng đầu là:`,`An arithmetic progression has ${U(1)} = ${m9(u)}, d = ${m9(d)}. The sum of the first ${n} terms is:`), o7(m9(S), [u+(n-1)*d, n*u, S+d, S-u, n*(u+(n-1)*d), S+n].map(m9)), {ex:'S<sub>n</sub> = n(2u₁ + (n − 1)d)/2'}); }
+  if(k===2){ const u=randInt(1,3), q=pick([2,3]), n=randInt(3,6), S=u*(q**n-1)/(q-1);
+    return G4(tp, T2(`Cấp số nhân có ${U(1)} = ${u}, q = ${q}. Tổng ${n} số hạng đầu là:`,`A geometric progression has ${U(1)} = ${u}, q = ${q}. The sum of the first ${n} terms is:`), o7(S, [u*q**n, u*q**(n-1), S+1, S-u, u*q*n, S+q]), {ex:'S<sub>n</sub> = u₁(qⁿ − 1)/(q − 1)'}); }
+  if(k===3){ const u=randInt(-6,9), d=randInt(-5,7)||3, n=randInt(4,10); return G4(tp, T2(`Cấp số cộng có ${U(1)} = ${m9(u)} và ${U(n)} = ${m9(u+(n-1)*d)}. Công sai d = ?`,`An arithmetic progression has ${U(1)} = ${m9(u)} and ${U(n)} = ${m9(u+(n-1)*d)}. The common difference d = ?`), o7(m9(d), [d+1, d-1, -d, (n-1)*d, d+2, d*2].map(m9))); }
+  if(k===4){ const u=randInt(1,5), q=pick([2,3,4,-2,-3]); return G4(tp, T2(`Cấp số nhân có ${U(2)} = ${m9(u*q)} và ${U(3)} = ${m9(u*q*q)}. Công bội q = ?`,`A geometric progression has ${U(2)} = ${m9(u*q)} and ${U(3)} = ${m9(u*q*q)}. The common ratio q = ?`), o7(m9(q), [-q, q+1, q-1, u*q*q-u*q, u, q*q].map(m9))); }
+  const [q,ans,wr]=pick([[T2('Dãy số nào là cấp số cộng?','Which sequence is an arithmetic progression?'), '2; 5; 8; 11', ['1; 2; 4; 8','1; 4; 9; 16','1; 1; 2; 3']],
+    [T2('Dãy số nào là cấp số nhân?','Which sequence is a geometric progression?'), '3; 6; 12; 24', ['2; 4; 6; 8','1; 4; 9; 16','1; 3; 6; 10']],
+    [T2('Dãy số nào là dãy số tăng?','Which sequence is increasing?'), `${U('n')} = 2n + 1`, [`${U('n')} = 5 − n`, `${U('n')} = (−1)ⁿ`, `${U('n')} = 1/n`]],
+    [T2('Dãy số nào là dãy số giảm?','Which sequence is decreasing?'), `${U('n')} = 1/n`, [`${U('n')} = n²`, `${U('n')} = (−1)ⁿ`, `${U('n')} = 3n − 2`]],
+    [T2('Ba số a, b, c theo thứ tự lập thành cấp số cộng khi nào?','Three numbers a, b, c in order form an arithmetic progression when:'), 'a + c = 2b', ['ac = b²','a + b = c','a + c = b']],
+    [T2('Ba số a, b, c theo thứ tự lập thành cấp số nhân khi nào?','Three numbers a, b, c in order form a geometric progression when:'), 'ac = b²', ['a + c = 2b','ab = c','ac = 2b']],
+    [T2(`Dãy số ${U('n')} = 1/n bị chặn dưới bởi số nào?`,`The sequence ${U('n')} = 1/n is bounded below by:`), '0', ['1','2','10']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Limit = () => { const tp=T2('Giới hạn và hàm số liên tục','Limits and continuous functions'), k=rnd(7);
+  if(k===0){ const a=randInt(1,9), c=randInt(2,9), b=randInt(-9,9)||5, d=randInt(1,9); return G4(tp, `lim (${cf11(a)}n ${sg8(b)})/(${c}n ${sg8(d)}) = ?`, o7(fr(a,c), [m9(fr(b,d)), fr(c,a), '0', '+∞', fr(a+1,c)]), {ex:T2('Chia cả tử và mẫu cho n.','Divide top and bottom by n.')}); }
+  if(k===1){ const a=randInt(2,9), b=randInt(1,9), d=randInt(1,9), up=rnd(2);
+    return G4(tp, up ? `lim (${a}n² ${sg8(b)})/(n ${sg8(d)}) = ?` : `lim (${a}n ${sg8(b)})/(n² ${sg8(d)}) = ?`, o7(up?'+∞':'0', [up?'0':'+∞', a, fr(b,d), a+b, '−∞'])); }
+  if(k===2){ const a=randInt(1,4), b=randInt(-5,5)||2, c=randInt(-9,9)||1, x=randInt(-3,4)||2, v=a*x*x+b*x+c;
+    return G4(tp, `lim<sub>x→${m9(x)}</sub> (${cf11(a)}x² ${tx8(b)} ${sg8(c)}) = ?`, o7(m9(v), [v+a, v-b, a*x+b*x+c, v+1, v-2, -v].map(m9))); }
+  if(k===3){ const a=randInt(1,9); return G4(tp, `lim<sub>x→${a}</sub> (x² − ${a*a})/(x − ${a}) = ?`, o7(2*a, [a, 0, a*a, '+∞', 2*a+1]), {ex:`x² − ${a*a} = (x − ${a})(x + ${a})`}); }
+  if(k===4){ const u=randInt(1,9), d=pick([2,3,4,5]); return G4(tp, T2(`Tổng của cấp số nhân lùi vô hạn có u₁ = ${u}, q = 1/${d} là:`,`The sum of the infinite geometric series with u₁ = ${u}, q = 1/${d} is:`), o7(fr(u*d,d-1), [fr(u,d-1), u*d, fr(u*(d-1),d), fr(u*d,d+1), u+1]), {ex:'S = u₁/(1 − q)'}); }
+  if(k===5){ const a=randInt(1,9); return G4(tp, T2(`Hàm số f(x) = (x² − ${a*a})/(x − ${a}) khi x ≠ ${a} và f(${a}) = m. Hàm số liên tục tại x = ${a} khi m bằng:`,`f(x) = (x² − ${a*a})/(x − ${a}) for x ≠ ${a} and f(${a}) = m. f is continuous at x = ${a} when m equals:`), o7(2*a, [a, 0, a*a, 2*a+1, a+1])); }
+  const [q,ans,wr]=pick([[T2('lim qⁿ = 0 khi nào?','When is lim qⁿ = 0?'), '∣q∣ < 1', ['∣q∣ > 1','q = 1','q > 1']],['lim 1/n = ?','0',['1','+∞','−1']],['lim (1/2)ⁿ = ?','0',['1/2','1','+∞']],['lim 2ⁿ = ?','+∞',['0','2','1']],
+    [T2('Hàm số f liên tục tại x₀ khi nào?','When is f continuous at x₀?'), 'lim<sub>x→x₀</sub> f(x) = f(x₀)', ['f(x₀) = 0','lim<sub>x→x₀</sub> f(x) = 0',T2('f(x₀) không xác định','f(x₀) does not exist')]],
+    [T2('Hàm số nào liên tục trên ℝ?','Which function is continuous on ℝ?'), 'y = x³ − 2x + 1', ['y = 1/x','y = tan x','y = 1/(x − 2)']],
+    ['lim<sub>x→0⁺</sub> 1/x = ?','+∞',['0','−∞','1']],['lim<sub>x→+∞</sub> 1/x = ?','0',['+∞','1','−∞']],
+    [T2('Hàm số y = 1/(x − 3) gián đoạn tại điểm nào?','Where is y = 1/(x − 3) discontinuous?'), 'x = 3', ['x = 0','x = −3','x = 1']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Exp = () => { const tp=T2('Luỹ thừa, hàm số mũ, phương trình mũ và lôgarit','Powers, exponential functions, exponential and logarithmic equations'), k=rnd(7), P=(b,e)=>`${b}<sup>${e}</sup>`, L=(a,x)=>`log<sub>${a}</sub> ${x}`;
+  if(k===0){ const [b,e,v]=pick([[8,'2/3',4],[27,'2/3',9],[16,'3/4',8],[4,'3/2',8],[9,'3/2',27],[25,'1/2',5],[32,'2/5',4],[81,'3/4',27],[8,'1/3',2],[16,'1/4',2],[27,'1/3',3],[4,'5/2',32]]);
+    return G4(tp, `${P(b,e)} = ?`, o7(v, sh11([2,3,4,5,6,8,9,12,16,18,27,32]))); }
+  if(k===1){ const a=pick([2,3,5]), n=randInt(2,a===2?8:a===3?5:4); return G4(tp, T2(`Giải phương trình ${P(a,'x')} = ${a**n}.`,`Solve ${P(a,'x')} = ${a**n}.`), o7(`x = ${n}`, [n+1,n-1,n+2,a*n,a**n/a].map(v=>`x = ${v}`))); }
+  if(k===2){ const a=pick([2,3]), n=randInt(3,5), b=randInt(1,6); return G4(tp, T2(`Giải phương trình ${P(a,'x + '+b)} = ${a**n}.`,`Solve ${P(a,'x + '+b)} = ${a**n}.`), o7(m9(`x = ${n-b}`), [n+b, n, b-n===n-b?n+1:b-n, n-b+1, n-b-1].map(v=>m9(`x = ${v}`)))); }
+  if(k===3){ const a=pick([2,3,5,10]), n=randInt(1,a===2?6:a===3?4:3); return G4(tp, T2(`Giải phương trình ${L(a,'x')} = ${n}.`,`Solve ${L(a,'x')} = ${n}.`), o7(`x = ${a**n}`, [a*n, n**a, a**(n+1), a+n, a**n+a, a**n-1].map(v=>`x = ${v}`)), {ex:`x = ${P(a,n)}`}); }
+  if(k===4){ const a=pick([2,3]), m=randInt(1,4), n=randInt(1,4); return G4(tp, `${L(a,a**m)} + ${L(a,a**n)} = ?`, o7(m+n, [m*n, m+n+1, m+n-1, a*(m+n), m+n+2]), {ex:T2('Tổng hai lôgarit cùng cơ số bằng lôgarit của tích.','The sum of two logs with the same base is the log of the product.')}); }
+  if(k===5){ const n=randInt(2,5), half=rnd(2);
+    return half ? G4(tp, T2(`Giải bất phương trình ${P('(1/2)','x')} > 1/${2**n}.`,`Solve ${P('(1/2)','x')} > 1/${2**n}.`), o7(`x < ${n}`, [`x > ${n}`,`x < −${n}`,`x > −${n}`,`x < ${2**n}`]), {ex:T2('Cơ số nhỏ hơn 1 nên bất phương trình đổi chiều.','The base is less than 1, so the inequality reverses.')})
+      : G4(tp, T2(`Giải bất phương trình ${P(2,'x')} > ${2**n}.`,`Solve ${P(2,'x')} > ${2**n}.`), o7(`x > ${n}`, [`x < ${n}`,`x > ${2**n}`,`x ≥ ${n}`,`x > ${n+1}`])); }
+  const [q,ans,wr]=pick([[T2(`Hàm số y = ${P('a','x')} đồng biến trên ℝ khi nào?`,`When is y = ${P('a','x')} increasing on ℝ?`), 'a > 1', ['0 < a < 1','a < 0','a = 1']],
+    [T2(`Tập xác định của hàm số y = ${L('a','x')} là:`,`The domain of y = ${L('a','x')} is:`), '(0; +∞)', ['ℝ','[0; +∞)','(−∞; 0)']],
+    [T2(`Tập giá trị của hàm số y = ${P('a','x')} là:`,`The range of y = ${P('a','x')} is:`), '(0; +∞)', ['ℝ','[0; +∞)','(1; +∞)']],
+    [`${L('a','(bc)')} = ?`, `${L('a','b')} + ${L('a','c')}`, [`${L('a','b')} · ${L('a','c')}`, `${L('a','b')} − ${L('a','c')}`, `${L('a','(b + c)')}`]],
+    [`${L('a','(b/c)')} = ?`, `${L('a','b')} − ${L('a','c')}`, [`${L('a','b')} + ${L('a','c')}`, `${L('a','b')} / ${L('a','c')}`, `${L('a','(b − c)')}`]],
+    [`${P('a','m')} · ${P('a','n')} = ?`, P('a','m + n'), [P('a','mn'), P('a','m − n'), P('(2a)','m + n')]],[`(${P('a','m')})<sup>n</sup> = ?`, P('a','mn'), [P('a','m + n'), P('a','m − n'), P('a','m/n')]],
+    [`${L('a','1')} = ?`, '0', ['1','a','−1']],[`${L('a','a')} = ?`, '1', ['0','a','2']],
+    [T2(`Đồ thị hàm số y = ${P('a','x')} luôn đi qua điểm nào?`,`Which point does the graph of y = ${P('a','x')} always pass through?`), '(0; 1)', ['(1; 0)','(0; 0)','(1; 1)']],
+    [T2(`Đồ thị hàm số y = ${L('a','x')} luôn đi qua điểm nào?`,`Which point does the graph of y = ${L('a','x')} always pass through?`), '(1; 0)', ['(0; 1)','(0; 0)','(1; 1)']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Deriv = () => { const tp=T2('Quy tắc tính đạo hàm, tiếp tuyến, đạo hàm cấp hai','Differentiation rules, tangents and second derivatives'), k=rnd(7);
+  if(k===0){ const a=randInt(2,6), n=randInt(3,6); return G4(tp, `(${a}x${SUP6(n)})′ = ?`, o7(`${a*n}x${SUP6(n-1)}`, [`${a}x${SUP6(n-1)}`, `${a*n}x${SUP6(n)}`, `${a*(n-1)}x${SUP6(n-1)}`, `${n}x${SUP6(n-1)}`])); }
+  if(k===1){ const b=randInt(-6,6)||3, x=randInt(-3,4)||1, v=2*x+b; return G4(tp, T2(`Hệ số góc của tiếp tuyến với đồ thị y = x² ${tx8(b)} tại điểm có hoành độ x₀ = ${m9(x)} là:`,`The slope of the tangent to y = x² ${tx8(b)} at x₀ = ${m9(x)} is:`), o7(m9(v), [x*x+b*x, 2*x, x+b, v+1, v-1, -v].map(m9)), {ex:T2('Hệ số góc k = y′(x₀).','Slope k = y′(x₀).')}); }
+  if(k===2){ const a=randInt(1,3), b=randInt(-4,4)||2, x=randInt(-2,3)||1, v=6*a*x+2*b; return G4(tp, T2(`Cho f(x) = ${cf11(a)}x³ ${b<0?'−':'+'} ${cf11(Math.abs(b))}x². f″(${m9(x)}) = ?`,`Given f(x) = ${cf11(a)}x³ ${b<0?'−':'+'} ${cf11(Math.abs(b))}x². f″(${m9(x)}) = ?`), o7(m9(v), [3*a*x*x+2*b*x, 6*a*x, v+2, v-2, 6*a+2*b===v?v+6:6*a+2*b, -v].map(m9)), {ex:`f″(x) = ${6*a}x ${sg8(2*b)}`}); }
+  if(k===3){ const a=randInt(2,7), t=rnd(3), E=s=>`e<sup>${s}</sup>`;
+    return t===0 ? G4(tp, `(sin ${a}x)′ = ?`, o7(`${a}cos ${a}x`, [`cos ${a}x`, `−${a}cos ${a}x`, `${a}sin ${a}x`, `−${a}sin ${a}x`]))
+      : t===1 ? G4(tp, `(cos ${a}x)′ = ?`, o7(`−${a}sin ${a}x`, [`${a}sin ${a}x`, `−sin ${a}x`, `${a}cos ${a}x`, `−${a}cos ${a}x`]))
+      : G4(tp, `(${E(a+'x')})′ = ?`, o7(`${a}${E(a+'x')}`, [E(a+'x'), `${a}x${E(a+'x − 1')}`, `${a}${E('x')}`, `${E(a+'x')}/${a}`])); }
+  if(k===4){ const a=randInt(2,5), b=randInt(-7,7)||1, n=randInt(2,4), u=`(${a}x ${sg8(b)})`; return G4(tp, `[${u}${SUP6(n)}]′ = ?`, o7(`${n*a}${u}${n>2?SUP6(n-1):''}`, [`${n}${u}${n>2?SUP6(n-1):''}`, `${n*a}${u}${SUP6(n)}`, `${a}${u}${n>2?SUP6(n-1):''}`, `${n*a}x${n>2?SUP6(n-1):''}`]), {ex:T2('Đạo hàm của hàm hợp: (uⁿ)′ = n·uⁿ⁻¹·u′.','Chain rule: (uⁿ)′ = n·uⁿ⁻¹·u′.')}); }
+  if(k===5){ const a=randInt(2,5), b=randInt(1,9), t=randInt(1,5), v=2*a*t+b; return G4(tp, T2(`Một vật chuyển động theo phương trình s(t) = ${a}t² + ${b}t (s tính bằng mét, t tính bằng giây). Vận tốc tức thời tại t = ${t} s là:`,`An object moves with s(t) = ${a}t² + ${b}t (s in metres, t in seconds). Its instantaneous velocity at t = ${t} s is:`), o7(`${v} m/s`, [a*t*t+b*t, 2*a, a*t+b, v+b, 2*a*t, v+1].map(x=>`${x} m/s`)), {ex:`v(t) = s′(t) = ${2*a}t + ${b}`}); }
+  const [q,ans,wr]=pick([['(u · v)′ = ?','u′v + uv′',['u′v′','u′v − uv′','u′ + v′']],['(u/v)′ = ?','(u′v − uv′)/v²',['u′/v′','(u′v + uv′)/v²','(uv′ − u′v)/v']],['(u + v)′ = ?','u′ + v′',['u′v′','u′v + uv′','u′ − v′']],
+    ['(tan x)′ = ?','1/cos²x',['−1/sin²x','cos x','1/sin²x']],[T2('(c)′ = ? (c là hằng số)','(c)′ = ? (c is a constant)'),'0',['1','c','x']],['(x)′ = ?','1',['0','x','2x']],
+    [T2('Về mặt hình học, f′(x₀) là gì?','Geometrically, what is f′(x₀)?'), T2('Hệ số góc của tiếp tuyến tại điểm có hoành độ x₀','The slope of the tangent at x₀'), [T2('Tung độ của điểm tiếp xúc','The y-coordinate of the point'), T2('Diện tích dưới đồ thị','The area under the graph'), T2('Giá trị lớn nhất của hàm số','The maximum value')]],
+    [T2('Gia tốc tức thời của chuyển động s = s(t) là gì?','What is the instantaneous acceleration of s = s(t)?'), T2('Đạo hàm cấp hai s″(t)','The second derivative s″(t)'), [T2('Đạo hàm cấp một s′(t)','The first derivative s′(t)'), T2('Chính s(t)','s(t) itself'), T2('Tích s(t) · t','The product s(t) · t')]],
+    [T2('Phương trình tiếp tuyến của đồ thị y = f(x) tại điểm (x₀; y₀) là:','The tangent to y = f(x) at (x₀; y₀) is:'), 'y = f′(x₀)(x − x₀) + y₀', ['y = f′(x₀)(x + x₀) + y₀','y = f(x₀)(x − x₀)','y = f′(x₀)x']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Par = () => { const tp=T2('Quan hệ song song trong không gian','Parallelism in space'), k=rnd(4);
+  if(k===0){ const n=randInt(3,8), py=rnd(2), [w,we,v]=pick(py ? [['mặt','faces',n+1],['cạnh','edges',2*n],['đỉnh','vertices',n+1]] : [['mặt','faces',n+2],['cạnh','edges',3*n],['đỉnh','vertices',2*n]]);
+    return G4(tp, T2(`Hình ${py?'chóp':'lăng trụ'} có đáy là đa giác ${n} cạnh thì có bao nhiêu ${w}?`,`How many ${we} does a ${py?'pyramid':'prism'} with a ${n}-sided base have?`), o7(v, [n, n+1, n+2, 2*n, 3*n, 2*n+1, 2*n+2])); }
+  const [q,ans,wr]=pick([[T2('Qua ba điểm không thẳng hàng xác định được bao nhiêu mặt phẳng?','How many planes pass through three non-collinear points?'), T2('Đúng một','Exactly one'), [T2('Hai','Two'), T2('Ba','Three'), T2('Vô số','Infinitely many')]],
+    [T2('Hình tứ diện có bao nhiêu cạnh?','How many edges does a tetrahedron have?'), '6', ['4','8','12']],
+    [T2('Hai đường thẳng chéo nhau là hai đường thẳng thế nào?','What are skew lines?'), T2('Không cùng nằm trong bất kì mặt phẳng nào','Lines that lie in no common plane'), [T2('Cắt nhau tại một điểm','Lines that meet at a point'), T2('Song song với nhau','Parallel lines'), T2('Trùng nhau','Coincident lines')]],
+    [T2('Hai đường thẳng phân biệt trong không gian có bao nhiêu vị trí tương đối?','How many relative positions can two distinct lines in space have?'), T2('3 (cắt nhau, song song, chéo nhau)','3 (intersecting, parallel, skew)'), [T2('2 (cắt nhau, song song)','2 (intersecting, parallel)'), T2('1 (chéo nhau)','1 (skew)'), T2('4 (cắt, song song, chéo, vuông góc)','4 (intersecting, parallel, skew, perpendicular)')]],
+    [T2('Đường thẳng d không nằm trong (P) và song song với một đường thẳng nằm trong (P). Khi đó:','Line d is not in (P) and is parallel to a line in (P). Then:'), T2('d song song với (P)','d is parallel to (P)'), [T2('d cắt (P)','d meets (P)'), T2('d nằm trong (P)','d lies in (P)'), T2('d vuông góc với (P)','d is perpendicular to (P)')]],
+    [T2('Hai mặt phẳng phân biệt có một điểm chung thì chúng có:','Two distinct planes with a common point have:'), T2('Một đường thẳng chung đi qua điểm đó','A common line through that point'), [T2('Đúng một điểm chung','Exactly one common point'), T2('Đúng hai điểm chung','Exactly two common points'), T2('Không có điểm chung nào khác','No other common point')]],
+    [T2('Trong hình hộp ABCD.A′B′C′D′, mặt phẳng (ABCD) song song với mặt phẳng nào?','In the parallelepiped ABCD.A′B′C′D′, which plane is parallel to (ABCD)?'), '(A′B′C′D′)', ['(ABB′A′)','(BCC′B′)','(ADD′A′)']],
+    [T2('Trong hình hộp ABCD.A′B′C′D′, đường thẳng AB chéo nhau với đường thẳng nào?','In the parallelepiped ABCD.A′B′C′D′, which line is skew to AB?'), 'CC′', ['CD','AD','A′B′']],
+    [T2('Cho tứ diện ABCD, M và N lần lượt là trung điểm của AB và AC. Đường thẳng MN song song với mặt phẳng nào?','In tetrahedron ABCD, M and N are the midpoints of AB and AC. MN is parallel to which plane?'), '(BCD)', ['(ABC)','(ABD)','(ACD)']],
+    [T2('Hai mặt phẳng song song bị cắt bởi mặt phẳng thứ ba thì hai giao tuyến thế nào?','A third plane cuts two parallel planes. The two lines of intersection are:'), T2('Song song với nhau','Parallel'), [T2('Cắt nhau','Intersecting'), T2('Chéo nhau','Skew'), T2('Vuông góc với nhau','Perpendicular')]],
+    [T2('Phép chiếu song song biến hai đường thẳng song song thành:','A parallel projection maps two parallel lines to:'), T2('Hai đường thẳng song song hoặc trùng nhau','Two parallel or coincident lines'), [T2('Hai đường thẳng cắt nhau','Two intersecting lines'), T2('Hai đường thẳng chéo nhau','Two skew lines'), T2('Hai đường tròn','Two circles')]],
+    [T2('Hình biểu diễn của một hình chữ nhật qua phép chiếu song song thường là hình gì?','Under parallel projection, a rectangle is usually drawn as a:'), T2('Hình bình hành','Parallelogram'), [T2('Hình tròn','Circle'), T2('Tam giác','Triangle'), T2('Hình thang cân','Isosceles trapezium')]],
+    [T2('Cho hình chóp S.ABCD có đáy là hình bình hành. Giao tuyến của (SAB) và (SCD) là đường thẳng qua S và song song với:','Pyramid S.ABCD has a parallelogram base. The intersection of (SAB) and (SCD) is the line through S parallel to:'), 'AB', ['AD','AC','BD']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Perp = () => { const tp=T2('Quan hệ vuông góc, khoảng cách, thể tích','Perpendicularity, distance and volume'), k=rnd(7);
+  if(k===0){ const B=randInt(6,30), h=randInt(3,12); if(B*h%3) return null; return G4(tp, T2(`Khối chóp có diện tích đáy ${B} cm² và chiều cao ${h} cm. Thể tích bằng:`,`A pyramid has base area ${B} cm² and height ${h} cm. Its volume is:`), o7(`${B*h/3} cm³`, [B*h, B*h/3+B, B+h, B*h/3*2, B*h/3+h].map(v=>`${v} cm³`)), {ex:'V = B · h / 3'}); }
+  if(k===1){ const B=randInt(6,30), h=randInt(3,12); return G4(tp, T2(`Khối lăng trụ có diện tích đáy ${B} cm² và chiều cao ${h} cm. Thể tích bằng:`,`A prism has base area ${B} cm² and height ${h} cm. Its volume is:`), o7(`${B*h} cm³`, [B*h*2, B+h, B*h+B, B*h-h, 2*(B+h)].map(v=>`${v} cm³`)), {ex:'V = B · h'}); }
+  if(k===2){ const a=randInt(2,9); return G4(tp, T2(`Hình lập phương cạnh ${a} cm có độ dài đường chéo bằng:`,`A cube of edge ${a} cm has a space diagonal of:`), o7(`${a}√3 cm`, [`${a}√2 cm`, `${3*a} cm`, `${2*a} cm`, `${a} cm`])); }
+  if(k===3){ const [a,b,c,d]=pick([[1,2,2,3],[2,3,6,7],[1,4,8,9],[2,6,9,11],[4,4,7,9],[3,4,12,13],[2,10,11,15],[6,6,7,11]]);
+    return G4(tp, T2(`Hình hộp chữ nhật có ba kích thước ${a} cm, ${b} cm, ${c} cm. Độ dài đường chéo bằng:`,`A cuboid measures ${a} cm, ${b} cm and ${c} cm. Its space diagonal is:`), o7(`${d} cm`, [a+b+c, d+1, d-1, d+2, a*b*c].map(v=>`${v} cm`)), {ex:`√(${a}² + ${b}² + ${c}²) = ${d}`}); }
+  if(k===4){ const a=pick([3,6,9]), h=randInt(2,9); if(h===a) return null; const v=rnd(2);
+    return v ? G4(tp, T2(`Hình chóp S.ABCD có đáy là hình vuông cạnh ${a} cm, SA vuông góc với đáy, SA = ${h} cm. Thể tích khối chóp bằng:`,`Pyramid S.ABCD has a square base of side ${a} cm, SA perpendicular to the base and SA = ${h} cm. Its volume is:`), o7(`${a*a*h/3} cm³`, [a*a*h, a*h, a*a*h/3+a, a*a*h/3*2].map(x=>`${x} cm³`)))
+      : G4(tp, T2(`Hình chóp S.ABCD có đáy là hình vuông cạnh ${a} cm, SA vuông góc với đáy, SA = ${h} cm. Khoảng cách từ S đến mặt phẳng (ABCD) bằng:`,`Pyramid S.ABCD has a square base of side ${a} cm, SA perpendicular to the base and SA = ${h} cm. The distance from S to plane (ABCD) is:`), o7(`${h} cm`, [a, a+h, a*h, h+1].map(x=>`${x} cm`))); }
+  if(k===5){ const [s,g]=pick([['a√2',45],['a√6',60],['a√6/3',30]]);
+    return G4(tp, T2(`Hình chóp S.ABCD có đáy là hình vuông cạnh a, SA vuông góc với đáy và SA = ${s}. Góc giữa SC và mặt phẳng đáy bằng:`,`Pyramid S.ABCD has a square base of side a, SA perpendicular to the base and SA = ${s}. The angle between SC and the base is:`), o7(g+'°', [30,45,60,90].map(x=>x+'°')), {ex:T2('Góc cần tìm là góc SCA; AC = a√2.','The angle is SCA; AC = a√2.')}); }
+  const [q,ans,wr]=pick([[T2('Đường thẳng d vuông góc với mặt phẳng (P) khi nào?','When is line d perpendicular to plane (P)?'), T2('d vuông góc với hai đường thẳng cắt nhau nằm trong (P)','d is perpendicular to two intersecting lines in (P)'), [T2('d vuông góc với một đường thẳng nằm trong (P)','d is perpendicular to one line in (P)'), T2('d song song với một đường thẳng nằm trong (P)','d is parallel to a line in (P)'), T2('d cắt (P) tại một điểm','d meets (P) at a point')]],
+    [T2('Góc giữa hai đường thẳng trong không gian có số đo trong khoảng nào?','The angle between two lines in space lies between:'), T2('Từ 0° đến 90°','0° and 90°'), [T2('Từ 0° đến 180°','0° and 180°'), T2('Từ 90° đến 180°','90° and 180°'), T2('Từ 0° đến 360°','0° and 360°')]],
+    [T2('Hai mặt phẳng vuông góc với nhau khi nào?','When are two planes perpendicular?'), T2('Mặt phẳng này chứa một đường thẳng vuông góc với mặt phẳng kia','One plane contains a line perpendicular to the other'), [T2('Chúng không có điểm chung','They have no common point'), T2('Chúng cắt nhau theo một đường thẳng','They meet in a line'), T2('Chúng cùng song song với một đường thẳng','Both are parallel to one line')]],
+    [T2('Trong hình lập phương ABCD.A′B′C′D′, đường thẳng AA′ vuông góc với mặt phẳng nào?','In cube ABCD.A′B′C′D′, AA′ is perpendicular to which plane?'), '(ABCD)', ['(ABB′A′)','(ADD′A′)','(ACC′A′)']],
+    [T2('Khoảng cách từ điểm M đến mặt phẳng (P) là gì?','What is the distance from point M to plane (P)?'), T2('Độ dài đoạn MH, với H là hình chiếu vuông góc của M trên (P)','The length MH, where H is the foot of the perpendicular from M to (P)'), [T2('Độ dài đoạn nối M với một điểm bất kì của (P)','The length from M to any point of (P)'), T2('Độ dài lớn nhất từ M đến (P)','The greatest length from M to (P)'), T2('Luôn bằng 0','Always 0')]],
+    [T2('Hình chóp đều có chân đường cao trùng với điểm nào của đáy?','In a regular pyramid, the foot of the height is the base\'s:'), T2('Tâm của đáy','Centre'), [T2('Một đỉnh của đáy','Vertex'), T2('Trung điểm một cạnh đáy','Midpoint of an edge'), T2('Một điểm ngoài đáy','A point outside the base')]],
+    [T2('Trong hình lập phương, góc giữa hai đường thẳng AB và CC′ bằng:','In a cube, the angle between lines AB and CC′ is:'), '90°', ['0°','45°','60°']],
+    [T2('Thể tích khối lập phương cạnh a bằng:','The volume of a cube of edge a is:'), 'a³', ['3a','a²','6a²']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Stat = () => { const tp=T2('Mẫu số liệu ghép nhóm','Grouped data'), k=rnd(6), w=pick([10,2,4]), a0=pick(w===10?[0,10,20,40,50]:[0,2,4,8]), f=[1,2,3,4].map(()=>randInt(1,8)), n=f.reduce((s,x)=>s+x,0),
+    G=i=>`[${a0+w*i}; ${a0+w*(i+1)})`, tbl=f.map((x,i)=>`${G(i)}: ${x}`).join(' · '), vi=`Cho mẫu số liệu ghép nhóm (nhóm: tần số) ${tbl}.`, en=`Grouped data (class: frequency) ${tbl}.`;
+  if(k===0){ const S=f.reduce((s,x,i)=>s+x*(a0+w*i+w/2),0); if(S*10%n) return null; const m=S/n;
+    return G4(tp, T2(`${vi} Số trung bình của mẫu số liệu là:`,`${en} The mean is:`), o7(dec(m), [m-w/2, m+w/2, m+1, m-1, m+w].filter(v=>v>0).map(dec)), {ex:T2('Lấy giá trị đại diện (trung điểm) của mỗi nhóm nhân với tần số, cộng lại rồi chia cho cỡ mẫu.','Multiply each class midpoint by its frequency, add up and divide by the sample size.')}); }
+  if(k===1){ const M=Math.max(...f); if(f.filter(x=>x===M).length>1) return null; return G4(tp, T2(`${vi} Nhóm chứa mốt là:`,`${en} The modal class is:`), o7(G(f.indexOf(M)), [0,1,2,3].map(G)), {ex:T2('Nhóm chứa mốt là nhóm có tần số lớn nhất.','The modal class has the highest frequency.')}); }
+  if(k===2){ let c=0, g=-1; for(let i=0;i<4;i++){ c+=f[i]; if(c===n/2) return null; if(c>n/2){ g=i; break; } } return G4(tp, T2(`${vi} Nhóm chứa trung vị là:`,`${en} The class containing the median is:`), o7(G(g), [0,1,2,3].map(G)), {ex:T2(`Cỡ mẫu n = ${n}; cộng dồn tần số đến khi vượt n/2.`,`Sample size n = ${n}; add up frequencies until you pass n/2.`)}); }
+  if(k===3) return G4(tp, T2(`${vi} Cỡ mẫu bằng:`,`${en} The sample size is:`), o7(n, [4, n+1, n-1, Math.max(...f), n+4, n*2]));
+  if(k===4){ const i=rnd(4); return G4(tp, T2(`Giá trị đại diện của nhóm ${G(i)} là:`,`The representative value (midpoint) of the class ${G(i)} is:`), o7(a0+w*i+w/2, [a0+w*i, a0+w*(i+1), w, a0+w*i+w/2+1, 2*a0+w*(2*i+1)])); }
+  const [q,ans,wr]=pick([[T2('Tứ phân vị thứ hai Q₂ của mẫu số liệu chính là:','The second quartile Q₂ of a data set is the:'), T2('Trung vị','Median'), [T2('Mốt','Mode'), T2('Số trung bình','Mean'), T2('Giá trị lớn nhất','Maximum')]],
+    [T2('Mốt của mẫu số liệu ghép nhóm thuộc nhóm nào?','In which class does the mode of grouped data lie?'), T2('Nhóm có tần số lớn nhất','The class with the highest frequency'), [T2('Nhóm đầu tiên','The first class'), T2('Nhóm cuối cùng','The last class'), T2('Nhóm có tần số nhỏ nhất','The class with the lowest frequency')]],
+    [T2('Độ dài của nhóm [a; b) là:','The width of the class [a; b) is:'), 'b − a', ['a + b','(a + b)/2','a · b']],
+    [T2('Tứ phân vị chia mẫu số liệu đã sắp xếp thành mấy phần có số phần tử bằng nhau?','Quartiles split ordered data into how many equal parts?'), '4', ['2','3','10']],
+    [T2('Trong mẫu số liệu ghép nhóm, giá trị đại diện của một nhóm là:','In grouped data, the representative value of a class is its:'), T2('Trung điểm của nhóm','Midpoint'), [T2('Đầu mút trái','Lower bound'), T2('Đầu mút phải','Upper bound'), T2('Tần số của nhóm','Frequency')]]]);
+  return G4(tp, q, o7(ans, wr)); };
+const g11Prob = () => { const tp=T2('Quy tắc cộng và quy tắc nhân xác suất','Addition and multiplication rules of probability'), k=rnd(7), a=randInt(2,8), b=randInt(2,8), D=v=>dec(v/100);
+  if(k===0) return G4(tp, T2(`A và B là hai biến cố độc lập, P(A) = ${D(a*10)}, P(B) = ${D(b*10)}. P(AB) = ?`,`A and B are independent, P(A) = ${D(a*10)}, P(B) = ${D(b*10)}. P(AB) = ?`), o7(D(a*b), [D(10*(a+b)-a*b), D(5*(a+b)), D(a*10), D(b*10), D(a*b+10), D(a*b+5)]), {ex:'P(AB) = P(A) · P(B)'});
+  if(k===1){ if(a+b>9) return null; return G4(tp, T2(`A và B là hai biến cố xung khắc, P(A) = ${D(a*10)}, P(B) = ${D(b*10)}. P(A ∪ B) = ?`,`A and B are mutually exclusive, P(A) = ${D(a*10)}, P(B) = ${D(b*10)}. P(A ∪ B) = ?`), o7(D(10*(a+b)), [D(a*b), D(10*(a+b)-a*b), D(10*Math.abs(a-b)+5), D(100-10*(a+b)), D(10*(a+b)+5)]), {ex:'P(A ∪ B) = P(A) + P(B)'}); }
+  if(k===2){ const c=randInt(1,Math.min(a,b)-1); if(a+b-c>9 || c<1) return null; return G4(tp, T2(`Cho P(A) = ${D(a*10)}, P(B) = ${D(b*10)}, P(AB) = ${D(c*10)}. P(A ∪ B) = ?`,`Given P(A) = ${D(a*10)}, P(B) = ${D(b*10)}, P(AB) = ${D(c*10)}. P(A ∪ B) = ?`), o7(D(10*(a+b-c)), [10*(a+b), a*b, 10*(a+b-c)+5, 10*(a+b-c)-5, 10*c+5, 10*(a+b-c)-10].filter(v=>v>0 && v<100).map(D)), {ex:'P(A ∪ B) = P(A) + P(B) − P(AB)'}); }
+  if(k===3){ const one=rnd(2), v=one ? 100-(10-a)*(10-b) : a*b;
+    return G4(tp, T2(`Hai xạ thủ bắn độc lập vào một bia, xác suất bắn trúng lần lượt là ${D(a*10)} và ${D(b*10)}. Xác suất để ${one?'ít nhất một người':'cả hai người'} bắn trúng là:`,`Two shooters fire independently at a target with hit probabilities ${D(a*10)} and ${D(b*10)}. The probability that ${one?'at least one hits':'both hit'} is:`), o7(D(v), [D(one?a*b:100-(10-a)*(10-b)), D((10-a)*(10-b)), D(5*(a+b)), D(v<95?v+5:v-5), D(v>10?v-10:v+10)])); }
+  if(k===4) return G4(tp, T2(`Cho P(A) = ${D(a*10)}. Xác suất của biến cố đối của A là:`,`Given P(A) = ${D(a*10)}. The probability of the complement of A is:`), o7(D(100-a*10), [D(a*10), D(a*a), D(100-a*10+5), '1', D(a*5)]));
+  if(k===5){ const r=randInt(2,6), g=randInt(2,6), t=r+g; return G4(tp, T2(`Hộp có ${r} bi đỏ và ${g} bi xanh. Lấy lần lượt 2 bi, không hoàn lại. Xác suất để cả hai bi đều đỏ là:`,`A box has ${r} red and ${g} blue balls. Two are drawn one after another without replacement. The probability that both are red is:`), o7(fr(r*(r-1),t*(t-1)), [fr(r*r,t*t), fr(r,t), fr(r-1,t-1), fr(2*r,t*(t-1)), fr(r*g,t*(t-1))]), {ex:`${r}/${t} · ${r-1}/${t-1}`}); }
+  const [q,ans,wr]=pick([[T2('Hai biến cố xung khắc là hai biến cố thế nào?','What are mutually exclusive events?'), T2('Không thể đồng thời xảy ra','Events that cannot both happen'), [T2('Luôn cùng xảy ra','Events that always happen together'), T2('Có xác suất bằng nhau','Events with equal probability'), T2('Có tổng xác suất bằng 2','Events whose probabilities add to 2')]],
+    [T2('Hai biến cố độc lập là hai biến cố thế nào?','What are independent events?'), T2('Việc xảy ra của biến cố này không ảnh hưởng đến xác suất của biến cố kia','One happening does not change the probability of the other'), [T2('Không thể đồng thời xảy ra','They cannot both happen'), T2('Luôn cùng xảy ra','They always happen together'), T2('Có xác suất bằng 0','Both have probability 0')]],
+    [T2('Biến cố A ∪ B (biến cố hợp) xảy ra khi nào?','When does the union A ∪ B occur?'), T2('A xảy ra hoặc B xảy ra','When A or B occurs'), [T2('Cả A và B không xảy ra','When neither occurs'), T2('Chỉ khi cả A và B cùng xảy ra','Only when both occur'), T2('Không bao giờ','Never')]],
+    [T2('Biến cố AB (biến cố giao) xảy ra khi nào?','When does the intersection AB occur?'), T2('Cả A và B cùng xảy ra','When both A and B occur'), [T2('A xảy ra hoặc B xảy ra','When A or B occurs'), T2('Chỉ A xảy ra','When only A occurs'), T2('Cả A và B không xảy ra','When neither occurs')]],
+    [T2('Nếu A và B xung khắc thì P(AB) bằng:','If A and B are mutually exclusive, P(AB) equals:'), '0', ['1','P(A) · P(B)','P(A) + P(B)']],
+    [T2('Gieo một đồng xu cân đối hai lần. Xác suất cả hai lần đều ra mặt sấp là:','A fair coin is tossed twice. The probability of two tails is:'), '1/4', ['1/2','1/3','3/4']]]);
+  return G4(tp, q, o7(ans, wr)); };
+const MATH11 = [g11Angle, g11Angle, g11Trig, g11Trig, g11Seq, g11Seq, g11Limit, g11Limit, g11Limit, g11Exp, g11Exp, g11Exp, g11Deriv, g11Deriv, g11Deriv, g11Par, g11Par, g11Perp, g11Perp, g11Stat, g11Stat, g11Prob, g11Prob].map(safe4);
 const MATH = {
   mn: [mnAdd, mnAdd, mnSub, mnSub, mnBond, mnBond, mnNext, mnBig, mnMore, mnMore, mnPattern, mnPattern, mnPos, mnPos, MN_MEASURE, MN_TIME, mnDay, MN_SEASON, MN_3D],
   1: [
@@ -1513,7 +1691,7 @@ const MATH = {
       return Q(tr('Giá trị lượng giác','Trig values'), `${T[0]} = ?`, strOpts(T[1],['1/2','√3/2','√2/2','1','0','√3'])); },
     ()=>{ const [p,q,h]=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]); const x1=randInt(-5,5), y1=randInt(-5,5); return Q(tr('Khoảng cách hai điểm','Distance between points'), `A(${x1}; ${y1}), B(${x1+p}; ${y1+q}). AB = ?`, numOpts(h,3)); }
   ],
-  11: [
+  11: [...MATH11,
     ()=>{ const u=randInt(-5,10), d=randInt(-4,6)||2, n=randInt(5,15); return Q(tr('Cấp số cộng','Arithmetic sequences'), tr(`u₁ = ${u}, d = ${d}. u${n} = ?`,`u₁ = ${u}, d = ${d}. u${n} = ?`).replace(`u${n}`,`u<sub>${n}</sub>`), numOpts(u+(n-1)*d,Math.abs(d)||3,String,true), {ex:`u<sub>n</sub> = u₁ + (n − 1)d = ${u+(n-1)*d}`}); },
     ()=>{ const u=randInt(1,5), q=pick([2,3,-2]), n=randInt(3,6); return Q(tr('Cấp số nhân','Geometric sequences'), `u₁ = ${u}, q = ${q}. u<sub>${n}</sub> = ?`, strOpts(String(u*q**(n-1)),[String(u*q**n),String(u*q*(n-1)),String(u+q*(n-1))])); },
     ()=>{ const a=pick([2,3,5,10]), k=randInt(-2,4); const v=a**k; const vs = k<0 ? `1/${a**-k}` : String(v); return Q(tr('Lôgarit','Logarithms'), `log<sub>${a}</sub> ${vs} = ?`, numOpts(k,2,String,true)); },

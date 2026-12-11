@@ -959,6 +959,72 @@ const write10 = bank('Viết, nói và nghe lớp 10', [
   ['Giới thiệu, đánh giá một tác phẩm trước lớp nên kết thúc bằng gì?','Tóm lại đánh giá của mình và khuyến khích người nghe tìm đọc',['Đọc lại toàn bộ tác phẩm','Xin lỗi vì nói dở','Chuyển sang đề tài khác']],
   ['Sau khi viết xong bản nháp, bước tiếp theo là gì?','Đọc lại, chỉnh sửa bố cục, lập luận, diễn đạt và chính tả',['Nộp ngay','Xoá hết viết lại từ đầu','Thêm thật nhiều trang trí']]]);
 const VIET10_X = [doc10, doc10, doc10, genre10, genre10, err10, err10, list10, list10, cite10, cite10, author10, author10, write10, write10];
+/* NGỮ VĂN LỚP 11 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại (truyện ngắn hiện đại, thơ có yếu tố tượng trưng, truyện thơ Nôm, kí, bi kịch, văn tế, nghị luận),
+   ngôn ngữ nói – ngôn ngữ viết, lỗi về thành phần câu, lặp cấu trúc – phép đối, Nguyễn Du và các tác giả lớp 11, viết – nói và nghe. */
+const DOC11 = [
+  ['Bà cụ bán nước đầu ngõ không biết chữ, nhưng nhớ tên từng đứa trẻ trong xóm. Đứa nào đi học về ngang qua, bà cũng hỏi một câu: "Hôm nay cô khen hay chê?". Chẳng đứa nào nói dối bà được lâu, vì bà nhìn mặt là biết.','Chi tiết "bà nhìn mặt là biết" cho thấy điều gì về bà cụ?','Bà quan tâm và hiểu lũ trẻ trong xóm rất sâu sắc',['Bà có phép lạ','Bà hay tò mò chuyện người khác','Bà không tin ai cả']],
+  ['Anh trở về làng sau mười năm. Con đường đất ngày xưa đã thành đường nhựa, cây gạo đầu đình không còn. Chỉ có tiếng gà trưa là vẫn thế. Anh đứng lại rất lâu, như thể sợ bước thêm một bước thì tiếng gà ấy cũng sẽ mất.','Tiếng gà trưa trong đoạn văn có ý nghĩa gì?','Là điều thân thuộc còn lại nối nhân vật với quê hương, tuổi thơ',['Là âm thanh làm anh khó chịu','Là dấu hiệu trời sắp mưa','Là tiếng gọi anh đi làm']],
+  ['Sương xuống. Con thuyền nhỏ như tan dần vào màu trắng đục. Người chèo thuyền không nhìn thấy bờ, chỉ nghe tiếng mái chèo của chính mình. Trong khoảnh khắc ấy, ông không còn phân biệt được mình đang đi hay đang đứng yên.','Hình ảnh sương và con thuyền chủ yếu gợi điều gì?','Trạng thái mơ hồ, lạc lõng của con người trước cuộc đời',['Niềm vui được mùa cá','Sự giàu có của làng chài','Một buổi sáng nhộn nhịp']],
+  ['Mạng xã hội cho ta cảm giác đang kết nối với hàng nghìn người. Nhưng số bạn bè trên màn hình không nói lên điều gì về số người sẽ đến khi ta ốm. Kết nối thật cần thời gian, sự có mặt và cả những lần im lặng ngồi bên nhau.','Luận điểm chính của đoạn văn là gì?','Kết nối trên mạng không thay thế được sự gắn bó thật ngoài đời',['Nên xoá hết tài khoản mạng xã hội','Càng nhiều bạn trên mạng càng hạnh phúc','Không nên có bạn bè']],
+  ['Người ta thường khen người nói giỏi, ít ai khen người nghe giỏi. Vậy mà nghe mới là việc khó: phải gác ý mình lại, phải kiên nhẫn, phải chấp nhận rằng người kia có thể đúng. Một xã hội chỉ toàn người nói sẽ rất ồn ào mà chẳng ai hiểu ai.','Tác giả đề cao điều gì?','Khả năng lắng nghe người khác',['Tài hùng biện','Sự im lặng tuyệt đối','Việc tranh cãi đến cùng']],
+  ['Năm giờ sáng, chợ cá đã họp. Những chiếc thuyền cập bến, cá đổ ra sọt còn giãy. Tiếng mặc cả, tiếng cười, tiếng nước xối. Chị Tư vừa cân cá vừa kể chuyện đứa con trai mới đỗ đại học, giọng vang hơn mọi ngày.','Đoạn kí ghi lại điều gì?','Không khí lao động sôi nổi và niềm vui đời thường của người dân chài',['Một trận bão lớn','Cảnh chợ chiều vắng vẻ','Một cuộc cãi vã']],
+  ['Ông vua già đứng giữa lâu đài vừa xây xong. Công trình đẹp đến mức không ai dám nói to. Nhưng ngoài cổng thành, những người thợ kiệt sức đang nằm la liệt. Ông có cái đẹp trong tay, và mất lòng dân từ lúc nào không biết.','Mâu thuẫn chính trong đoạn văn là gì?','Giữa khát vọng cái đẹp và nỗi khổ của con người làm ra nó',['Giữa hai người thợ','Giữa nhà vua và kẻ thù ngoại xâm','Giữa mùa đông và mùa hè']],
+  ['Hỡi ôi! Người đã đi rồi, mà ruộng còn dang dở. Khi sống, người chỉ biết cày cuốc; đến lúc giặc tới, người cầm tầm vông mà xông lên. Chẳng ai dạy người binh thư, chỉ có lòng thương làng nước dạy người đứng dậy.','Giọng điệu chủ đạo của đoạn văn là gì?','Xót thương và ngợi ca người đã hi sinh',['Châm biếm, giễu cợt','Vui tươi, hóm hỉnh','Lạnh lùng, khách quan']],
+];
+const doc11 = () => { const [t,q,a,w]=pick(DOC11);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre11 = bank('Đặc điểm thể loại lớp 11', [
+  ['Truyện ngắn hiện đại thường có đặc điểm gì?','Dung lượng nhỏ, ít nhân vật, tập trung vào một tình huống, một khoảnh khắc có ý nghĩa',['Rất dài, hàng trăm nhân vật','Bắt buộc viết bằng văn vần','Luôn có yếu tố thần kì']],
+  ['Tình huống truyện là gì?','Hoàn cảnh đặc biệt làm bộc lộ tính cách nhân vật và chủ đề tác phẩm',['Tên của nhân vật chính','Số chương của truyện','Lời giới thiệu của nhà xuất bản']],
+  ['Điểm nhìn bên trong là cách kể thế nào?','Kể qua cảm nhận, suy nghĩ của chính nhân vật',['Kể từ bên ngoài, không biết nhân vật nghĩ gì','Kể bằng lời của người đọc','Kể bằng số liệu']],
+  ['Truyện thơ Nôm là thể loại thế nào?','Tác phẩm tự sự dài viết bằng thơ, chữ Nôm, thường theo thể lục bát',['Bài thơ bốn câu chữ Hán','Vở kịch nói hiện đại','Bài báo ngắn']],
+  ['"Truyện Kiều" thuộc thể loại nào?','Truyện thơ Nôm',['Tiểu thuyết chương hồi','Sử thi','Kịch nói']],
+  ['Yếu tố tượng trưng trong thơ là gì?','Hình ảnh gợi lên ý nghĩa sâu xa, vượt ra ngoài nghĩa cụ thể của nó',['Số liệu chính xác','Lời thoại của nhân vật','Chú thích cuối trang']],
+  ['Kí là thể loại có đặc điểm nổi bật nào?','Ghi chép người thật, việc thật kết hợp với cảm xúc, suy nghĩ của người viết',['Hoàn toàn hư cấu','Chỉ gồm lời thoại','Bắt buộc có vần']],
+  ['Tuỳ bút khác phóng sự ở điểm nào?','Tuỳ bút đậm chất trữ tình, cái tôi của người viết; phóng sự thiên về thông tin, sự kiện',['Tuỳ bút viết bằng thơ','Phóng sự là truyện cổ tích','Hai thể loại giống hệt nhau']],
+  ['Bi kịch là thể loại kịch thế nào?','Thể hiện xung đột gay gắt, nhân vật chính thường thất bại hoặc chết nhưng để lại giá trị cao đẹp',['Luôn kết thúc vui vẻ','Chỉ để gây cười','Không có xung đột']],
+  ['Văn tế là loại văn dùng trong hoàn cảnh nào?','Đọc khi cúng tế để bày tỏ lòng tiếc thương người đã mất',['Chúc mừng đám cưới','Quảng cáo hàng hoá','Thông báo thời tiết']],
+  ['Trong văn bản nghị luận, "luận đề" là gì?','Vấn đề chính được bàn luận trong toàn bài',['Một dẫn chứng cụ thể','Câu kết bài','Tên tác giả']],
+  ['Thơ tự do có đặc điểm gì?','Không bị ràng buộc về số câu, số chữ, vần, nhịp',['Mỗi câu đúng bảy chữ','Bắt buộc tám câu','Luôn theo thể lục bát']],
+  ['Trong kịch, "xung đột kịch" là gì?','Sự va chạm, mâu thuẫn giữa các nhân vật, các lực lượng hoặc trong nội tâm nhân vật',['Lời giới thiệu vở kịch','Trang phục diễn viên','Ánh sáng sân khấu']],
+  ['Văn bản thông tin tổng hợp thường kết hợp những gì?','Chữ viết với hình ảnh, số liệu, biểu đồ, sơ đồ',['Chỉ có vần điệu','Chỉ có lời thoại','Chỉ có hình vẽ']]]);
+const speech11 = classify('Ngôn ngữ nói và ngôn ngữ viết', s=>`<b>${s}</b><br><small>Đây là đặc điểm của ngôn ngữ nào?</small>`, [
+  ['ngôn ngữ nói',['Dùng ngữ điệu, cử chỉ, nét mặt để hỗ trợ.','Người nghe có thể hỏi lại ngay.','Hay dùng từ đưa đẩy như "à", "ờ", "thì", "là".','Câu thường ngắn, có khi tỉnh lược.','Hay dùng khẩu ngữ, từ địa phương.','Lời đã nói ra khó sửa lại.']],
+  ['ngôn ngữ viết',['Dùng dấu câu, kí hiệu, bảng biểu để hỗ trợ.','Người viết có thời gian lựa chọn, gọt giũa câu chữ.','Người đọc có thể đọc đi đọc lại nhiều lần.','Câu thường dài, nhiều thành phần, chặt chẽ.','Tránh dùng khẩu ngữ, từ địa phương.','Được trình bày thành đoạn, thành mục rõ ràng.']]]);
+const err11 = classify('Lỗi về thành phần câu', s=>`<b>${s}</b><br><small>Câu mắc lỗi gì?</small>`, [
+  ['thiếu chủ ngữ',['Qua tác phẩm đã cho ta thấy số phận người nông dân.','Với truyện ngắn này đã để lại ấn tượng sâu sắc.','Từ câu chuyện trên cho thấy lòng tốt luôn được đền đáp.','Bằng giọng văn nhẹ nhàng đã chinh phục người đọc.','Trong bài thơ đã thể hiện tình yêu quê hương.']],
+  ['thiếu vị ngữ',['Nhân vật chính, một cô gái nghèo nhưng giàu lòng tự trọng.','Những trang văn viết về tuổi thơ ở làng quê.','Bạn Lan, học sinh giỏi nhất lớp em.','Hình ảnh người mẹ tảo tần trong bài thơ.','Cuốn sách mà em đọc tuần trước.']],
+  ['thiếu cả chủ ngữ và vị ngữ',['Để đạt kết quả tốt trong kì thi sắp tới.','Mỗi khi mùa xuân về trên quê hương.','Bằng tất cả tình yêu thương của mình.','Vào một buổi sáng mùa thu năm ấy.','Sau khi đọc xong tác phẩm.']]]);
+const rep11 = classify('Lặp cấu trúc và phép đối', s=>`<b>"${s}"</b><br><small>Câu dùng biện pháp nào?</small>`, [
+  ['lặp cấu trúc',['Chúng ta học để biết, học để làm, học để chung sống.','Đọc sách để hiểu người, đọc sách để hiểu mình, đọc sách để hiểu đời.','Sách mở cho ta chân trời mới, sách dạy ta cách làm người, sách đưa ta đến với bạn bè.','Vườn này là của chúng em, sân này là của chúng em, trường này là của chúng em.','Yêu làng thì giữ lấy làng, yêu nước thì giữ lấy nước, yêu mình thì giữ lấy lời hứa.']],
+  ['phép đối',['Trên đồng cạn, dưới đồng sâu.','Chân cứng đá mềm.','Lên thác xuống ghềnh.','Ăn gió nằm sương.','Bán anh em xa, mua láng giềng gần.']]]);
+const author11 = bank('Nguyễn Du và các tác giả lớp 11', [
+  ['Nguyễn Du có tên chữ và hiệu là gì?','Tố Như, Thanh Hiên',['Ức Trai','Bạch Vân cư sĩ','Hải Thượng Lãn Ông']],
+  ['"Truyện Kiều" có tên gốc là gì?','Đoạn trường tân thanh',['Chinh phụ ngâm','Cung oán ngâm khúc','Lục Vân Tiên']],
+  ['"Truyện Kiều" được viết theo thể thơ nào?','Lục bát',['Song thất lục bát','Thất ngôn bát cú','Ngũ ngôn']],
+  ['Giá trị nhân đạo của "Truyện Kiều" thể hiện ở điều gì?','Cảm thương số phận con người, trân trọng tài năng, phẩm giá và khát vọng hạnh phúc',['Ca ngợi chiến tranh','Đề cao đồng tiền','Khuyên con người cam chịu']],
+  ['Nguyễn Du được UNESCO vinh danh là gì?','Danh nhân văn hoá thế giới',['Nhà toán học lớn','Nhà thám hiểm','Nhà soạn nhạc']],
+  ['"Văn tế nghĩa sĩ Cần Giuộc" là tác phẩm của ai?','Nguyễn Đình Chiểu',['Nguyễn Du','Nguyễn Khuyến','Cao Bá Quát']],
+  ['"Văn tế nghĩa sĩ Cần Giuộc" dựng lên hình tượng nào?','Người nông dân nghĩa sĩ đánh giặc cứu nước',['Vị vua anh minh','Nhà nho ở ẩn','Người lái buôn giàu có']],
+  ['Nguyễn Khuyến nổi tiếng với chùm thơ về mùa nào?','Mùa thu',['Mùa xuân','Mùa hạ','Mùa đông']],
+  ['Hồ Xuân Hương được mệnh danh là gì?','Bà Chúa thơ Nôm',['Ông hoàng thơ tình','Nhà thơ của làng cảnh Việt Nam','Thi tiên']],
+  ['Truyện ngắn "Chí Phèo" của Nam Cao phản ánh điều gì?','Bi kịch người nông dân bị tha hoá và bị cự tuyệt quyền làm người',['Cuộc sống sung túc ở nông thôn','Chiến công ngoài mặt trận','Tình yêu tuổi học trò']],
+  ['Vở kịch "Vũ Như Tô" là tác phẩm của ai?','Nguyễn Huy Tưởng',['Lưu Quang Vũ','Nam Cao','Thạch Lam']],
+  ['Tuỳ bút "Ai đã đặt tên cho dòng sông?" viết về dòng sông nào?','Sông Hương',['Sông Hồng','Sông Đà','Sông Cửu Long']],
+  ['"Chữ người tử tù" của Nguyễn Tuân ca ngợi điều gì?','Cái đẹp, cái tài và thiên lương của con người',['Sức mạnh của đồng tiền','Quyền lực nhà tù','Chiến thắng quân sự']],
+  ['Truyện "Hai đứa trẻ" của Thạch Lam nổi bật ở điều gì?','Chất trữ tình, không có cốt truyện gay cấn, giàu cảm xúc tinh tế',['Nhiều tình tiết li kì','Giọng văn châm biếm mạnh','Cốt truyện trinh thám']]]);
+const write11 = bank('Viết, nói và nghe lớp 11', [
+  ['Bài nghị luận về một vấn đề xã hội trong tác phẩm văn học cần làm gì?','Nêu vấn đề từ tác phẩm, phân tích và liên hệ với đời sống bằng lí lẽ, bằng chứng',['Chỉ tóm tắt tác phẩm','Chỉ kể chuyện bản thân','Chép lời phê bình có sẵn']],
+  ['Văn bản thuyết minh có lồng ghép các yếu tố miêu tả, tự sự, biểu cảm, nghị luận nhằm mục đích gì?','Làm cho thông tin sinh động, hấp dẫn và thuyết phục hơn',['Thay thế hẳn thông tin','Kéo dài bài viết','Che giấu số liệu']],
+  ['Báo cáo nghiên cứu về một vấn đề tự nhiên, xã hội cần bảo đảm điều gì?','Dữ liệu chính xác, phương pháp rõ ràng, trích dẫn nguồn đầy đủ',['Chỉ nêu ý kiến riêng','Không cần tài liệu tham khảo','Dùng thông tin chưa kiểm chứng']],
+  ['Khi viết bài thuyết phục người khác về một quan điểm, cần chú ý điều gì?','Dự đoán ý kiến trái chiều và phản bác bằng lí lẽ',['Bỏ qua ý kiến khác','Dùng lời lẽ gay gắt','Lặp lại một ý nhiều lần']],
+  ['Bài giới thiệu một tác phẩm nghệ thuật (phim, tranh, bài hát) nên có gì?','Thông tin về tác phẩm, điểm đặc sắc và cảm nhận, đánh giá của người viết',['Chỉ có tên tác phẩm','Toàn bộ kịch bản','Giá vé']],
+  ['Khi thuyết trình có dùng phương tiện hỗ trợ (hình ảnh, slide), nên làm thế nào?','Chọn phương tiện gọn, rõ, đúng trọng tâm và không đọc nguyên văn từ slide',['Đưa thật nhiều chữ lên slide','Quay lưng về người nghe','Chiếu hình không liên quan']],
+  ['Trong thảo luận, tranh biện, thái độ nào là phù hợp?','Tôn trọng người khác, lắng nghe và phản hồi dựa trên lập luận',['Chế giễu người khác ý','Không cho ai nói','Bỏ về khi bị phản bác']],
+  ['Đạo văn là gì?','Lấy ý tưởng, câu chữ của người khác làm của mình mà không ghi nguồn',['Trích dẫn có ghi nguồn','Viết theo ý mình','Tham khảo nhiều tài liệu và ghi rõ']],
+  ['Lập dàn ý trước khi viết giúp gì?','Sắp xếp ý mạch lạc, tránh thiếu ý, lạc đề',['Làm bài dài hơn','Thay cho việc viết bài','Không có tác dụng']],
+  ['Khi tóm tắt một văn bản nghị luận, cần giữ lại điều gì?','Luận đề, các luận điểm chính và lí lẽ, bằng chứng tiêu biểu',['Mọi chi tiết nhỏ','Chỉ câu mở đầu','Chỉ các con số']]]);
+const VIET11_X = [doc11, doc11, doc11, genre11, genre11, speech11, speech11, err11, err11, rep11, rep11, author11, author11, write11, write11];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
@@ -970,7 +1036,7 @@ const VIET = {
   8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE, ...VIET8_X],
   9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE, ...VIET9_X],
   10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet, ...VIET10_X],
-  11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE],
+  11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE, ...VIET11_X],
   12:[worksQ(12), MODE, rhetQ, worksQ(11), STYLE, ARGUE, MOVE, GENRE]
 };
 /* =========================================================

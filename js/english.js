@@ -1151,6 +1151,141 @@ const ENG10_ECOTOUR = dlg4('Ecotourism: conditional sentences types 1 and 2|Ecot
   ['Mass tourism can ___ natural habitats.', 'damage', ['manage', 'bandage', 'package'], '⚠️']]);
 const ENG10_X = [ENG10_FAMILY, ENG10_FAMILY, ENG10_HUMANENV, ENG10_HUMANENV, ENG10_MUSIC, ENG10_MUSIC, ENG10_COMMUNITY, ENG10_COMMUNITY, ENG10_INVENT, ENG10_INVENT,
   ENG10_GENDER, ENG10_GENDER, ENG10_ORG, ENG10_ORG, ENG10_LEARN, ENG10_LEARN, ENG10_PROTECT, ENG10_PROTECT, ENG10_ECOTOUR, ENG10_ECOTOUR];
+/* TIẾNG ANH LỚP 11 (CT 2018): sống lâu sống khoẻ (quá khứ đơn – hiện tại hoàn thành), khoảng cách thế hệ (must, have to, should), thành phố tương lai (động từ trạng thái, động từ nối),
+   ASEAN và Việt Nam (danh động từ), nóng lên toàn cầu (mệnh đề phân từ), giữ gìn di sản (mệnh đề to-infinitive), lựa chọn sau khi ra trường (danh động từ và phân từ hoàn thành),
+   trở nên tự lập (câu chẻ), vấn đề xã hội (từ nối), hệ sinh thái (danh từ ghép). */
+const ENG11_HEALTH = dlg4('A long and healthy life: past simple and present perfect|A long and healthy life: past simple and present perfect', [
+  ['My grandfather ___ smoking ten years ago.', 'gave up', ['has given up', 'gives up', 'giving up'], '🚭'],
+  ['I ___ regular exercise since I was twelve.', 'have done', ['did', 'do', 'am doing'], '🏃'],
+  ['She ___ any fast food for three months.', 'hasn\'t eaten', ['didn\'t eat', 'doesn\'t eat', 'isn\'t eating'], '🍔'],
+  ['We ___ to the gym yesterday.', 'went', ['have gone', 'go', 'gone'], '🏋️'],
+  ['Life ___ has increased thanks to better medical care.', 'expectancy', ['expectation', 'experience', 'expense'], '📈'],
+  ['A balanced ___ includes plenty of fruit and vegetables.', 'diet', ['date', 'debt', 'duty'], '🥗'],
+  ['Regular exercise helps you stay ___.', 'fit', ['fat', 'flat', 'fix'], '💪'],
+  ['Antibiotics are used to treat infections caused by ___.', 'bacteria', ['batteries', 'bakeries', 'barriers'], '💊'],
+  ['How long have you practised yoga?', 'For two years.', ['Two years ago.', 'In two years.', 'Since two years.'], '🧘'],
+  ['You should ___ down on sugar.', 'cut', ['put', 'sit', 'turn'], '🍬'],
+  ['Have you ever tried meditation?', 'Yes, I have.', ['Yes, I did.', 'Yes, I do.', 'Yes, I am.'], '😌'],
+  ['Getting enough sleep is good for your ___ health.', 'mental', ['metal', 'medal', 'meal'], '😴']]);
+const ENG11_GENGAP = dlg4('The generation gap: must, have to, should|The generation gap: must, have to, should', [
+  ['You ___ respect your parents\' opinions. It\'s a good thing to do.', 'should', ['mustn\'t', 'don\'t have to', 'shouldn\'t'], '👨‍👩‍👧'],
+  ['Students ___ wear uniforms at my school. It\'s a rule.', 'have to', ['shouldn\'t', 'don\'t have to', 'mustn\'t'], '👔'],
+  ['You ___ use your phone during the exam. It\'s forbidden.', 'mustn\'t', ['don\'t have to', 'should', 'have to'], '📵'],
+  ['Tomorrow is Sunday, so I ___ get up early.', 'don\'t have to', ['mustn\'t', 'have to', 'must'], '🛌'],
+  ['A ___ family has three or more generations living together.', 'extended', ['nuclear', 'single', 'expanded'], '🏠'],
+  ['A ___ family consists of parents and their children.', 'nuclear', ['extended', 'unclear', 'numerous'], '👪'],
+  ['The difference in attitudes between older and younger people is the generation ___.', 'gap', ['gate', 'gas', 'gift'], '↔️'],
+  ['My parents and I often have ___ about my hairstyle.', 'conflicts', ['contracts', 'concerts', 'contests'], '💇'],
+  ['Teenagers want to be ___ and make their own decisions.', 'independent', ['dependent', 'independence', 'depend'], '🦋'],
+  ['My grandparents hold ___ views about marriage.', 'traditional', ['tradition', 'traditionally', 'trade'], '👵'],
+  ['What should I do when I disagree with my parents?', 'You should talk to them calmly.', ['You must shout.', 'You don\'t have to talk.', 'Yes, you should.'], '💬'],
+  ['Parents shouldn\'t ___ their ideas on their children.', 'impose', ['oppose', 'compose', 'suppose'], '🙅']]);
+const ENG11_CITY = dlg4('Cities of the future: stative and linking verbs|Cities of the future: stative and linking verbs', [
+  ['I ___ smart cities will be common in 2050.', 'think', ['am thinking', 'thinking', 'am think'], '🏙️'],
+  ['This idea ___ interesting.', 'sounds', ['is sounding', 'sound', 'sounding'], '💡'],
+  ['The air in the city centre ___ fresh today.', 'smells', ['is smelling', 'smell', 'smelling'], '🌬️'],
+  ['She ___ a new apartment in the eco-city now.', 'owns', ['is owning', 'own', 'owning'], '🏢'],
+  ['The new park looks ___.', 'beautiful', ['beautifully', 'beauty', 'beautify'], '🌳'],
+  ['He seems ___ with his life in the smart city.', 'happy', ['happily', 'happiness', 'happier than'], '😊'],
+  ['City ___ are people who live in a city.', 'dwellers', ['drivers', 'dealers', 'divers'], '🚶'],
+  ['Smart cities use modern technology to improve the ___.', 'infrastructure', ['instruction', 'information desk', 'introduction'], '🛣️'],
+  ['Roof gardens make buildings more ___.', 'sustainable', ['suitable', 'sustain', 'suspicious'], '🌿'],
+  ['AI ___ can help control traffic.', 'technology', ['technician', 'technical', 'technique of'], '🚦'],
+  ['What will future cities be like?', 'They will be greener and smarter.', ['They like green.', 'Yes, they will.', 'They are liking it.'], '🌆'],
+  ['Public transport reduces traffic ___.', 'congestion', ['connection', 'collection', 'conclusion'], '🚌']]);
+const ENG11_ASEAN = dlg4('ASEAN and Viet Nam: gerunds|ASEAN and Viet Nam: gerunds', [
+  ['___ part in ASEAN youth programmes is a great experience.', 'Taking', ['Take', 'Took', 'Taken'], '🌏'],
+  ['She is interested in ___ about other cultures.', 'learning', ['learn', 'to learning', 'learnt'], '📚'],
+  ['They enjoy ___ with students from other countries.', 'working', ['work', 'to work', 'worked'], '🤝'],
+  ['He suggested ___ for the ASEAN scholarship.', 'applying', ['apply', 'to apply', 'applied'], '🎓'],
+  ['___ in a foreign country helps you become more confident.', 'Living', ['Live', 'Lived', 'Lives'], '✈️'],
+  ['ASEAN aims to promote peace and ___ in the region.', 'stability', ['stable', 'stabilise', 'stably'], '🕊️'],
+  ['Viet Nam is an active ___ of ASEAN.', 'member', ['remember', 'number', 'manner'], '🇻🇳'],
+  ['The programme promotes cultural ___ among young people.', 'exchange', ['change', 'exercise', 'excuse'], '🎎'],
+  ['Young ___ will represent Viet Nam at the conference.', 'leaders', ['readers', 'ladders', 'letters'], '🎤'],
+  ['Where is the ASEAN Secretariat?', 'In Jakarta.', ['In 1967.', 'Yes, it is.', 'By plane.'], '🏢'],
+  ['The ASEAN ___ was signed to create a legal framework for the bloc.', 'Charter', ['Chapter', 'Character', 'Chart'], '📜'],
+  ['We look forward to ___ you at the forum.', 'seeing', ['see', 'saw', 'seen'], '👋']]);
+const ENG11_WARMING = dlg4('Global warming: participle clauses|Global warming: participle clauses', [
+  ['___ fossil fuels, factories release a lot of CO₂.', 'Burning', ['Burnt', 'Burn', 'To burning'], '🏭'],
+  ['___ by rising sea levels, many islands may disappear.', 'Threatened', ['Threatening', 'Threaten', 'To threaten'], '🏝️'],
+  ['___ that the Earth is getting warmer, scientists called for action.', 'Knowing', ['Known', 'Know', 'Knew'], '🌡️'],
+  ['___ in 2015, the Paris Agreement aims to limit global warming.', 'Signed', ['Signing', 'Sign', 'To sign'], '📝'],
+  ['___ trees, we can absorb more carbon dioxide.', 'Planting', ['Planted', 'Plant', 'Plants'], '🌱'],
+  ['Carbon dioxide is a greenhouse ___.', 'gas', ['glass', 'grass', 'gap'], '💨'],
+  ['Global warming leads to the melting of polar ___.', 'ice caps', ['ice creams', 'ice cubes', 'ice rinks'], '⛄'],
+  ['Burning coal and oil produces carbon ___.', 'emissions', ['missions', 'admissions', 'permissions'], '⛽'],
+  ['Solar and wind power are ___ energy sources.', 'renewable', ['removable', 'reliable to', 'remarkable'], '☀️'],
+  ['Farm animals such as cows release ___ into the atmosphere.', 'methane', ['oxygen', 'nitrogen', 'helium'], '🐄'],
+  ['What are the consequences of global warming?', 'More extreme weather and rising sea levels.', ['Yes, it is warming.', 'It is a gas.', 'Since 2015.'], '🌊'],
+  ['Cutting down forests ___ to climate change.', 'contributes', ['distributes', 'attributes', 'contrasts'], '🌲']]);
+const ENG11_HERITAGE = dlg4('Preserving our heritage: to-infinitive clauses|Preserving our heritage: to-infinitive clauses', [
+  ['Trang An was the first site in Viet Nam ___ as a mixed World Heritage Site.', 'to be recognised', ['recognising', 'recognise', 'to recognising'], '🏞️'],
+  ['Many tourists come to Hoi An ___ its ancient houses.', 'to see', ['see', 'seeing', 'saw'], '🏮'],
+  ['He was the last person ___ the museum.', 'to leave', ['leaving of', 'leave', 'left'], '🏛️'],
+  ['The best way ___ our heritage is to educate young people.', 'to preserve', ['preserving of', 'preserve', 'preserved'], '🛡️'],
+  ['We raised money ___ the old temple.', 'to restore', ['restoring', 'restored', 'restores'], '⛩️'],
+  ['Ha Long Bay is famous for its natural ___.', 'landscape', ['landlord', 'landing', 'landmine'], '⛵'],
+  ['Quan ho singing is part of our ___ cultural heritage.', 'intangible', ['invisible ink', 'intelligent', 'intentional'], '🎶'],
+  ['The Hue Monuments Complex is a ___ site.', 'historic', ['history', 'historian', 'historically'], '🏯'],
+  ['We should promote folk ___ to young people.', 'singing', ['sinking', 'signing', 'swinging'], '🎤'],
+  ['Visitors must not ___ the ancient walls.', 'damage', ['manage', 'bandage', 'package'], '🚫'],
+  ['How can we protect our heritage?', 'By raising people\'s awareness.', ['Yes, we can.', 'It is in Hue.', 'Since 1993.'], '💭'],
+  ['Crowdfunding is a good idea ___ money for heritage projects.', 'to raise', ['raising of', 'raise', 'raised'], '💰']]);
+const ENG11_EDU = dlg4('Education options for school-leavers: perfect gerunds and participles|Education options for school-leavers: perfect gerunds and participles', [
+  ['___ secondary school, he went to a vocational college.', 'Having finished', ['Have finished', 'Finished of', 'To finishing'], '🎓'],
+  ['She is proud of ___ a scholarship.', 'having won', ['have won', 'won', 'to win'], '🏅'],
+  ['___ the entrance exam, she was admitted to university.', 'Having passed', ['Have passed', 'Pass', 'To passing'], '📝'],
+  ['He regretted not ___ harder at school.', 'having studied', ['have studied', 'study', 'to studying'], '😔'],
+  ['___ all the options, they decided to study abroad.', 'Having considered', ['Have considered', 'Consider', 'To considering'], '🤔'],
+  ['A ___ school teaches practical job skills.', 'vocational', ['vacation', 'vocal', 'various'], '🔧'],
+  ['After finishing school, you can go to university to get a bachelor\'s ___.', 'degree', ['agree', 'decree', 'decrease'], '📜'],
+  ['An ___ lets you learn a trade while working.', 'apprenticeship', ['appointment', 'appearance', 'application form'], '🛠️'],
+  ['Higher ___ includes colleges and universities.', 'education', ['educate', 'educational', 'educated'], '🏫'],
+  ['School-___ have many options after graduation.', 'leavers', ['lovers', 'livers', 'levers'], '🚪'],
+  ['What are you going to do after leaving school?', 'I\'m going to study at a vocational school.', ['I left school.', 'Yes, I am.', 'It is a school.'], '🧭'],
+  ['Academic ___ are needed to enter university.', 'qualifications', ['quantities', 'quarrels', 'questions only'], '📚']]);
+const ENG11_INDEP = dlg4('Becoming independent: cleft sentences|Becoming independent: cleft sentences', [
+  ['It was my mother ___ taught me how to manage money.', 'that', ['which', 'whom', 'what'], '💵'],
+  ['It is time-management skills ___ teenagers need most.', 'that', ['who', 'what', 'where'], '⏰'],
+  ['It was in 2020 ___ she started living on her own.', 'that', ['which', 'when it', 'what'], '🏡'],
+  ['It is my brother ___ does the cooking every day.', 'who', ['which', 'whom', 'what'], '🍳'],
+  ['It was a part-time job ___ helped him become confident.', 'that', ['who', 'what', 'whom'], '💼'],
+  ['Being ___ means you can look after yourself.', 'independent', ['independence', 'depend', 'dependently'], '💪'],
+  ['You should learn to ___ your time well.', 'manage', ['damage', 'message', 'massage'], '📅'],
+  ['Doing a part-time job helps you earn your own ___ money.', 'pocket', ['packet', 'bucket', 'rocket'], '👛'],
+  ['Making a to-do list helps you get ___.', 'organised', ['organise', 'organisation', 'organ'], '📝'],
+  ['He is ___; he always keeps his promises.', 'reliable', ['unreliable', 'rely', 'reliably'], '🤝'],
+  ['How can I become more independent?', 'You should learn basic life skills.', ['Yes, you can.', 'It is independent.', 'I am independent.'], '🧭'],
+  ['Self-___ learners decide what and how to study.', 'motivated', ['motivate', 'motivation', 'motive'], '🚀']]);
+const ENG11_SOCIAL = dlg4('Social issues: linking words|Social issues: linking words', [
+  ['___ he was bullied, he didn\'t tell anyone.', 'Although', ['Because', 'So', 'Therefore'], '😞'],
+  ['Many students feel stressed ___ peer pressure.', 'because of', ['because', 'although', 'so'], '😣'],
+  ['Cyberbullying is serious; ___, schools must take action.', 'therefore', ['although', 'because', 'but also'], '💻'],
+  ['___ poverty, many children cannot go to school.', 'Because of', ['Because', 'Although', 'However'], '🏚️'],
+  ['Some people are rich. ___, many others live in poverty.', 'However', ['Therefore', 'Because', 'Moreover so'], '⚖️'],
+  ['Alcohol is harmful. ___, it can cause accidents.', 'Moreover', ['However', 'Although', 'But'], '🍺'],
+  ['___ means using electronic devices to hurt or threaten someone.', 'Cyberbullying', ['Cybersecurity', 'Cyberspace', 'Cycling'], '📱'],
+  ['Pressure from friends to behave like them is called ___ pressure.', 'peer', ['pear', 'pair', 'pier'], '👥'],
+  ['A social ___ campaign helps people understand an issue.', 'awareness', ['aware', 'award', 'away'], '📢'],
+  ['Body ___ means criticising someone\'s appearance.', 'shaming', ['shaping', 'sharing', 'shaking'], '🙈'],
+  ['What should you do if you are bullied?', 'Tell a teacher or a parent.', ['Bully others.', 'Keep it secret for ever.', 'Yes, I should.'], '🆘'],
+  ['Crime, poverty and overpopulation are social ___.', 'issues', ['tissues', 'missions', 'insects'], '🌍']]);
+const ENG11_ECO = dlg4('The ecosystem: compound nouns|The ecosystem: compound nouns', [
+  ['Cuc Phuong is the oldest ___ park in Viet Nam.', 'national', ['nation', 'nationality', 'native'], '🏞️'],
+  ['A ___ chain shows what eats what in nature.', 'food', ['fool', 'foot', 'flood'], '🔗'],
+  ['Tropical ___ are home to many species.', 'rainforests', ['raincoats', 'rainbows', 'raindrops'], '🌴'],
+  ['___ life includes animals and plants that live in the sea.', 'Marine', ['Machine', 'Margin', 'Marble'], '🐠'],
+  ['Coral ___ are damaged by warmer sea water.', 'reefs', ['roofs', 'reeds', 'ropes'], '🐚'],
+  ['___ is the variety of living things in an area.', 'Biodiversity', ['Biography', 'Biology book', 'Bilingual'], '🦋'],
+  ['A natural ___ is the place where an animal or plant lives.', 'habitat', ['habit', 'harbour', 'hobby'], '🦊'],
+  ['The giant panda is an ___ species.', 'endangered', ['dangerous', 'danger', 'endanger'], '🐼'],
+  ['Flora and ___ means the plants and animals of a region.', 'fauna', ['farmer', 'fashion', 'future'], '🌺'],
+  ['Cutting down trees causes soil ___.', 'erosion', ['emotion', 'election', 'edition'], '⛰️'],
+  ['Why are ecosystems important?', 'They keep nature in balance.', ['Yes, they are.', 'In the forest.', 'They are importing.'], '⚖️'],
+  ['Living ___ such as plants, animals and bacteria interact in an ecosystem.', 'organisms', ['organisers', 'organs only', 'orchards'], '🧫']]);
+const ENG11_X = [ENG11_HEALTH, ENG11_HEALTH, ENG11_GENGAP, ENG11_GENGAP, ENG11_CITY, ENG11_CITY, ENG11_ASEAN, ENG11_ASEAN, ENG11_WARMING, ENG11_WARMING,
+  ENG11_HERITAGE, ENG11_HERITAGE, ENG11_EDU, ENG11_EDU, ENG11_INDEP, ENG11_INDEP, ENG11_SOCIAL, ENG11_SOCIAL, ENG11_ECO, ENG11_ECO];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
@@ -1163,7 +1298,7 @@ const ENG = {
   8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN, ...ENG8_X],
   9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS, ...ENG9_X],
   10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, ...ENG10_X],
-  11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, TAGS, MODALS],
+  11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, TAGS, MODALS, ...ENG11_X],
   12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN, REPORTED, PHRASAL, ADJPREP, CONNECT, INVERSION, MODALS]
 };
 /* =========================================================
