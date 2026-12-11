@@ -3222,6 +3222,76 @@ test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe t
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('logic: Trượt về đích – màn do luồng riêng sinh ra luôn giải được và không bao giờ kẹt; đi ít bước nhất được 3 sao; gợi ý chỉ hướng; lớp nhỏ không thấy trò; chặn luồng riêng vẫn chơi được; thoát trò thì dừng luồng', async () => {
+  // bộ giải viết lại trong test (không dùng lõi của app) để đối chiếu số bước ít nhất
+  const REF = `window.__ref=(lv,from)=>{ const n=lv.size, W=new Set(lv.walls), D=[[0,-1],[0,1],[-1,0],[1,0]];
+    const go=(p,[dx,dy])=>{ let x=p%n, y=Math.floor(p/n); while(true){ const a=x+dx, b=y+dy; if(a<0||b<0||a>=n||b>=n||W.has(b*n+a)) break; x=a; y=b; } return y*n+x; };
+    const seen=new Map([[from,0]]), q=[from]; while(q.length){ const p=q.shift(); for(const d of D){ const t=go(p,d); if(!seen.has(t)){ seen.set(t,seen.get(p)+1); q.push(t); } } } return seen; }`;
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'1'}))` }); pageErrors = [];
+  assert(!(await ev(`availGames().includes('logic')`)), 'Lớp 1 chưa thấy trò logic');
+  await ev(`settings.level='3'`);
+  assert(await ev(`availGames().includes('logic') && DOORS.find(d=>d.id==='play').ids.includes('logic')`), 'Lớp 3 thấy trò ở cửa Trò chơi');
+  // màn dự phòng: 12 màn, số bước ghi sẵn đúng với bộ giải đối chiếu, không màn nào có chỗ kẹt
+  await ev(REF);
+  const pre = await ev(`(()=>{ const bad=[]; let n=0; for(const size in LG_LEVELS) for(const lv of LG_LEVELS[size]){ n++; const r=__ref(lv, lv.start); if(r.get(lv.goal)!==lv.best) bad.push(size+':best'); for(const s of r.keys()) if(!__ref(lv,s).has(lv.goal)) bad.push(size+':kẹt@'+s); if(lv.size!=size) bad.push('size'); } return {n, bad}; })()`);
+  eq(pre.n, 12, 'Có 12 màn dự phòng'); eq(pre.bad.join(' '), '', 'Màn dự phòng: số bước ít nhất đúng, không có chỗ kẹt');
+  await ev(`openGame('logic')`); await waitFor(`!!($('#stage').__logic && $('#stage').__logic.level())`, 5000); await sleep(600);
+  const a = await ev(`(()=>{ const L=$('#stage').__logic, lv=L.level(), r=__ref(lv, lv.start); let stuck=0; for(const s of r.keys()) if(!__ref(lv,s).has(lv.goal)) stuck++;
+    const b=document.querySelector('#stage .lg-board').getBoundingClientRect(), ar=[...document.querySelectorAll('#stage .lg-arrow')].map(x=>x.getBoundingClientRect());
+    return {worker:L.viaWorker(), live:LG.live, size:lv.size, best:lv.best, ref:r.get(lv.goal), stuck, cells:document.querySelectorAll('#stage .lg-cell').length, walls:document.querySelectorAll('#stage .lg-cell.wall').length, nw:lv.walls.length,
+      inView:b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1, arrows:ar.length, big:ar.every(r=>r.width>=56&&r.height>=56&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1), dots:document.querySelectorAll('#stage .lg-dots i').length}; })()`);
+  eq(a.worker, true, 'Màn do luồng riêng (Worker) sinh ra'); eq(a.live, 1, 'Đang có đúng 1 luồng riêng');
+  eq(a.size, 5, 'Lớp 3: sân 5×5'); eq(a.best, a.ref, 'Số bước ít nhất khớp bộ giải đối chiếu'); eq(a.stuck, 0, 'Không có chỗ nào bị kẹt');
+  eq(a.cells, 25, 'Vẽ đủ 25 ô'); eq(a.walls, a.nw, 'Vẽ đúng số tường'); assert(a.inView, 'Sân nằm gọn trong màn hình'); eq(a.arrows, 4, 'Có 4 nút mũi tên'); assert(a.big, 'Nút mũi tên đủ lớn và trong màn hình'); eq(a.dots, 4, 'Một lượt 4 màn');
+  await shot('logic-ipad');
+  // đi vào tường: không tính bước
+  const blocked = await ev(`(async()=>{ const L=$('#stage').__logic, lv=L.level(); const d=['U','D','L','R'].find(k=>LogicCore.slide(lv,L.pos(),k)===L.pos()); if(!d) return 'none'; await L.go(d); return L.moves(); })()`);
+  assert(blocked === 'none' || blocked === 0, 'Trượt vào tường không tính bước');
+  // gợi ý: bàn tay chỉ đúng nút hướng nên đi, không mất gì
+  const h = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const L=$('#stage').__logic; document.querySelector('#stage .lg-hint').click(); await w(700);
+    const on=document.querySelector('#stage .lg-arrow.hint'); return {dir:on&&on.dataset.d, want:LogicCore.hint(L.level(), L.pos()).dir, hand:!!document.querySelector('.hand'), moves:L.moves()}; })()`);
+  eq(h.dir, h.want, 'Gợi ý sáng đúng nút hướng'); assert(h.hand, 'Bàn tay chỉ vào nút'); eq(h.moves, 0, 'Xin gợi ý không tính bước');
+  // màn 1: đi đúng lời giải ngắn nhất → 3 sao; màn 2: đi vòng thêm → ít sao hơn; rồi hết lượt ra rương
+  const r1 = await ev(`(async()=>{ const L=$('#stage').__logic; for(const d of LogicCore.solve(Object.assign({},L.level(),{start:L.pos()}))) await L.go(d); return L.last(); })()`);
+  eq(r1.stars, 3, 'Đi ít bước nhất được 3 sao'); eq(r1.moves, r1.best, 'Số bước bằng số ít nhất');
+  await waitFor(`$('#stage').__logic.index()===1 && !!$('#stage').__logic.level()`, 6000); await sleep(500);
+  const r2 = await ev(`(async()=>{ const L=$('#stage').__logic, lv=L.level(); let extra=0;
+    for(let i=0;i<3;i++){ const opt=LogicCore.hint(lv,L.pos()).dir; const d=['U','D','L','R'].find(k=>k!==opt && LogicCore.slide(lv,L.pos(),k)!==L.pos() && LogicCore.slide(lv,L.pos(),k)!==lv.goal); if(!d) break; await L.go(d); extra++; }
+    for(const d of LogicCore.solve(Object.assign({},lv,{start:L.pos()}))) await L.go(d); return Object.assign({extra}, L.last()); })()`);
+  assert(r2.moves >= r2.best, 'Số bước không thể ít hơn số ít nhất'); eq(r2.stars, r2.moves === r2.best ? 3 : r2.moves <= r2.best + 2 ? 2 : 1, `Sao theo số bước thừa (${r2.moves}/${r2.best})`);
+  for (let i = 2; i < 4; i++) {
+    await waitFor(`$('#stage').__logic.index()===${i} && !!$('#stage').__logic.level()`, 6000); await sleep(400);
+    const bi = await ev(`(async()=>{ const L=$('#stage').__logic; const lv=L.level(); for(const d of LogicCore.solve(lv)) await L.go(d); return {best:lv.best, ref:__ref(lv,lv.start).get(lv.goal)}; })()`);
+    eq(bi.best, bi.ref, `Màn ${i + 1}: số bước ít nhất khớp`);
+  }
+  assert(await hasChest(8000), 'Hết 4 màn thì ra rương');
+  const end = await ev(`({info:(document.querySelector('#stage .chestinfo')||{}).textContent||'', best:store.get('logicBest',0), kid:KID_KEYS.includes('logicBest')})`);
+  assert(/\/12/.test(end.info), 'Rương ghi số sao nhỏ trên 12: "' + end.info + '"'); assert(end.best >= 3 && end.best <= 12, 'Nhớ kỷ lục: ' + end.best); assert(end.kid, 'Kỷ lục lưu riêng từng bé');
+  await ev(`goHome()`); await sleep(400);
+  eq(await ev(`LG.live`), 0, 'Thoát trò thì luồng riêng được dừng');
+  // độ khó theo lớp
+  for (const [lvl, size] of [['2', 5], ['5', 6], ['7', 7]]) {
+    await ev(`settings.level='${lvl}'`); await ev(`openGame('logic')`); await waitFor(`!!($('#stage').__logic && $('#stage').__logic.level())`, 5000);
+    eq(await ev(`$('#stage').__logic.level().size`), size, `Lớp ${lvl}: sân ${size}×${size}`);
+  }
+  await ev(`goHome()`); await sleep(300);
+  // luồng riêng bị chặn: vẫn chơi được bằng màn dự phòng; điện thoại dọc vừa màn hình; vuốt để đi
+  await viewport('phone'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'3'}))` }); await ev(`window.__noWorker=true`);
+  await ev(`openGame('logic')`); await waitFor(`!!($('#stage').__logic && $('#stage').__logic.level())`, 6000); await sleep(600);
+  const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const L=$('#stage').__logic, lv=L.level(), b=document.querySelector('#stage .lg-board'), r=b.getBoundingClientRect();
+    const ar=[...document.querySelectorAll('#stage .lg-arrow, #stage .lg-hint, #stage .lg-reset')].map(x=>x.getBoundingClientRect());
+    const pre=LG_LEVELS[5].some(p=>p.start===lv.start && p.goal===lv.goal && p.walls.join()===lv.walls.join());
+    const d=LogicCore.hint(lv,L.pos()).dir, v={U:[0,-80],D:[0,80],L:[-80,0],R:[80,0]}[d], o={bubbles:true,pointerId:1,isPrimary:true}, cx=r.left+r.width/2, cy=r.top+r.height/2;
+    b.dispatchEvent(new PointerEvent('pointerdown',Object.assign({clientX:cx,clientY:cy},o))); b.dispatchEvent(new PointerEvent('pointerup',Object.assign({clientX:cx+v[0],clientY:cy+v[1]},o))); await w(900);
+    return {worker:L.viaWorker(), pre, moves:L.moves(), at:L.pos(), want:LogicCore.slide(lv,lv.start,d), fit:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1, ctl:ar.every(q=>q.width>=44&&q.height>=44&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1), over:document.documentElement.scrollWidth<=innerWidth+1}; })()`);
+  eq(f.worker, false, 'Không có luồng riêng'); assert(f.pre, 'Dùng màn dự phòng'); eq(f.moves, 1, 'Vuốt trên sân = đi 1 bước'); eq(f.at, f.want, 'Vuốt đi đúng hướng');
+  assert(f.fit && f.ctl && f.over, 'Điện thoại: sân và nút nằm trong màn hình: ' + JSON.stringify(f));
+  await shot('logic-phone');
+  await ev(`document.querySelector('#stage .lg-reset').click()`); await sleep(300);
+  eq(await ev(`$('#stage').__logic.moves()+':'+($('#stage').__logic.pos()===$('#stage').__logic.level().start)`), '0:true', 'Nút làm lại đưa bạn về chỗ xuất phát');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {

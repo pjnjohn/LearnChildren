@@ -7,7 +7,7 @@ const DOORS = [
   {id:'words',   ic:'🔤', vi:'Chữ và số',    en:'Letters & numbers', c:'#5c9bd5', quest:'learn',  ids:['math','viet','count','letters','trace','clock']},
   {id:'explore', ic:'🌍', vi:'Khám phá',     en:'Discover',          c:'#5aa17a', quest:'learn',  ids:['english','science','animals','life']},
   {id:'create',  ic:'🎨', vi:'Vẽ và truyện', en:'Art & stories',     c:'#a77bc0', quest:'create', ids:['color','numpaint','dots','music','stories','bedtime']},
-  {id:'play',    ic:'🧩', vi:'Trò chơi',     en:'Games',             c:'#d9925b', quest:'play',   ids:['tapfast','chef','memory','puzzle','sort','shapes','compare']},
+  {id:'play',    ic:'🧩', vi:'Trò chơi',     en:'Games',             c:'#d9925b', quest:'play',   ids:['tapfast','chef','logic','memory','puzzle','sort','shapes','compare']},
   {id:'mini',    ic:'🎪', vi:'Đóng vai',     en:'Pretend play',      c:'#b48fb4', quest:null,     ids:['place','fetch','dressup','cook','clean','dance','design']}   // chơi tự do: không vào nhiệm vụ hôm nay
 ];
 // cửa mặc định của một trò (trò mới chưa xếp vào đâu thì vào "Trò chơi")
