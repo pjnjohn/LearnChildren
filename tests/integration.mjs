@@ -1483,6 +1483,33 @@ test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + b�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('aivoice: giọng AI chốt theo trò (sẵn sàng giữa trò thì trò đó vẫn giọng cũ), đọc mọi câu bằng giọng AI, tạo trước đoạn sau, lỗi thì đọc như cũ, giữ tối đa 40 câu', async () => {
+  await viewport('phone'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('settings')||'{}'), {voicePack:'ai'})));` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const out={}, log=[];
+    const ob=window.speakRaw; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
+    let fail=false; AIVoice.call=(op,args)=>{ if(op==='predict'){ log.push('ai:'+args.text); return fail ? Promise.reject(new Error('boom')) : Promise.resolve({pcm:new Float32Array(441), rate:22050}); } return Promise.resolve(true); };
+    AIVoice.prepare=()=>{}; AIVoice.ready=false; AIVoice.turn++; AIVoice.cache.clear();
+    const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
+    const open=async id=>{ openGame(id); await new Promise(r=>setTimeout(r,300)); stopSpeech(); };
+    out.wanted=AIVoice.wanted();
+    await open('math'); out.notReady=await run('Bé ơi, năm cộng ba bằng mấy?');
+    AIVoice.ready=true; out.readyMidGame=await run('Hai cộng hai bằng mấy?');
+    goHome(); await new Promise(r=>setTimeout(r,200)); await open('math'); out.nextGame=await run('Giỏi quá! Con làm đúng rồi.');
+    await open('count'); out.packGame=await run('Có bao nhiêu con mèo?');
+    fail=true; out.fail=await run('Trái Đất quay quanh Mặt Trời.'); out.err=AIVoice.err; out.readyAfterFail=AIVoice.ready;
+    fail=false; AIVoice.ready=true; AIVoice.err=''; AIVoice.turn++; AIVoice.cache.clear();
+    for(let i=0;i<60;i++) AIVoice.synth('câu số '+i).catch(()=>{}); out.cache=AIVoice.cache.size;
+    window.speakRaw=ob; return out; })()`);
+  assert(r.wanted, 'Đã chọn giọng AI');
+  assert(/^tts:/.test(r.notReady) && !/ai:/.test(r.notReady), 'Chưa sẵn sàng → đọc như cũ: ' + r.notReady);
+  assert(!/ai:/.test(r.readyMidGame), 'Sẵn sàng giữa trò → trò đó vẫn giọng cũ (một trò một giọng): ' + r.readyMidGame);
+  eq(r.nextGame, 'ai:Giỏi quá! | ai:Con làm đúng rồi.', 'Trò mở sau: giọng AI, đọc từng đoạn');
+  assert(/^ai:/.test(r.packGame) && !/tts:/.test(r.packGame), 'Đếm số cũng đọc giọng AI (cả app một giọng): ' + r.packGame);
+  assert(/tts:Trái Đất/.test(r.fail) && /boom/.test(r.err) && !r.readyAfterFail, 'Lỗi giọng AI → đọc giọng máy, tắt giọng AI: ' + JSON.stringify(r));
+  eq(r.cache, 40, 'Giữ tối đa 40 câu đã tạo');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('voice-lock: giọng chốt khi mở trò – trò thường đọc giọng máy từ câu đầu, trò packVoice đọc giọng thu; không đổi qua đổi lại', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;

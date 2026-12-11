@@ -117,13 +117,20 @@ function renderParent(){
   sa.append(row(tr('Tốc độ đọc','Speech speed'), selectEl([[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],[1,tr('Nhanh','Fast')]], settings.rate, v=>{ settings.rate=+v; saveSettings(); say(tr('Xin chào bé!','Hello there!')); })));
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
-    const opts=[...Object.entries(PACKS).filter(([n])=>Pack.avail[n]).map(([n,l])=>[n,l+' (đọc sẵn, chuẩn dấu)']), ['off','Giọng của máy']];
+    const opts=[...Object.entries(PACKS).filter(([n])=>Pack.avail[n]).map(([n,l])=>[n,l+' (đọc sẵn, chuẩn dấu)']), ['ai','🧪 Giọng AI – đọc mọi câu (thử nghiệm, tải ~80 MB)'], ['off','Giọng của máy']];
     // nghe thử đúng giọng vừa chọn: câu có trong lõi đã thu, bỏ khoá "giọng máy" của trò vừa chơi
     const hear=()=>{ unlockAudio(); Pack.tts=false; say('Chào bé! Bé muốn chơi trò gì nào?'); };
     const pv=el('button','pbtn','▶ Nghe thử'); pv.id='voicePreview'; pv.onclick=hear;
-    const vw=el('span'); vw.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%'; vw.append(selectEl(opts, Pack.name||'off', async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); hear(); renderParent(); }), ' ', pv);
+    const vw=el('span'); vw.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%'; vw.append(selectEl(opts, settings.voicePack==='ai' ? 'ai' : (Pack.name||'off'), async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); AIVoice.prepare(); hear(); renderParent(); }), ' ', pv);
     sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn dùng cho Đếm số, Chữ cái, Tập tô; các trò khác đọc bằng giọng của máy để mỗi trò chỉ một giọng)</small>', vw));
-    { // các trò hỏi đáp đọc bằng giọng máy: chỉ ngay chỗ này cách có giọng máy hay (iPhone/iPad: Linh Nâng cao)
+    if(settings.voicePack==='ai'){   // giọng AI: trạng thái tải / sẵn sàng / lỗi
+      const st=el('span'); st.id='aiVoiceStatus';
+      const show=s=>{ st.textContent = s.ready ? '✅ Giọng AI đã sẵn sàng – mọi trò mở từ giờ đọc bằng giọng AI' : s.loading ? `⬇️ Đang tải ngầm ${s.pct}% (chỉ tải lúc ở màn hình chính, bé vẫn chơi bình thường)`
+        : s.err ? '⚠️ Giọng AI lỗi, đang đọc giọng của máy: '+s.err : '⏳ Sẽ tải ngầm khi về màn hình chính'; };
+      AIVoice.onchange=show; show(AIVoice.status());
+      const rm=el('button','pbtn','🗑️ Xoá giọng AI'); rm.onclick=async()=>{ await AIVoice.remove(); settings.voicePack='off'; saveSettings(); await Pack.load(); renderParent(); };
+      const w=el('span'); w.append(st, ' ', rm); sa.append(row('Giọng AI <small>(Piper, chạy ngay trong máy, dùng được offline)</small>', w));
+    } else     { // các trò hỏi đáp đọc bằng giọng máy: chỉ ngay chỗ này cách có giọng máy hay (iPhone/iPad: Linh Nâng cao)
       const dv=Voices.best('vi'), good=Voices.isGood(dv);
       const hb=el('button','pbtn', good ? '▶ Nghe giọng máy' : '✨ Cài giọng Linh Nâng cao'); hb.id='deviceVoiceTip';
       hb.onclick=good ? ()=>{ unlockAudio(); Pack.tts=true; say('Bé ơi, năm cộng ba bằng mấy?').then(()=>{ Pack.tts=false; }); } : showVoiceHelp;
