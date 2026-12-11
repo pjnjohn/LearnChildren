@@ -227,4 +227,4 @@ function startDesign(stage){
   requestAnimationFrame(menu);
   return ()=>clean();
 }
-GAMES.design = {ic:'🎨', vi:'Bé thiết kế', en:'Little designer', bg:'#c9a0a8', start:startDesign, mascot:false};
+GAMES.design = {ic:'🏠', vi:'Bé thiết kế', en:'Little designer', bg:'#c9a0a8', start:startDesign, mascot:false};

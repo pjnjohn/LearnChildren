@@ -11,6 +11,13 @@ function stopAll(){
   stopSpeech(); Mascot.quiet();
   document.querySelectorAll('.pop:not(#start):not(.timeup)').forEach(p=>p.remove());
 }
+let currentDoor=null;   // cửa đang mở ở màn chính (null = màn chính 5 cửa)
+function openDoor(id){
+  const ids=doorGames(id), D=homeLayout().find(d=>d.id===id);
+  if(ids.length===1){ currentDoor=null; openGame(ids[0]); return; }
+  currentDoor=id; renderHome(); $('#tiles').scrollTop=0;
+  say([tr(D.vi,D.en), tr('Bé chọn một trò nhé!','Pick a game!')]);
+}
 function renderHome(){
   $('#homeTitle').textContent = tr('🌈 Bé Học Vui','🌈 Happy Learning');
   $('#langBtn').textContent = LANG==='en' ? 'EN' : 'VI';
@@ -18,15 +25,29 @@ function renderHome(){
   const box=$('#tiles'); box.innerHTML='';
   $('#levelBtn').textContent = levelShort();
   renderKidBtn();
-  const avail=availGames();
+  if(currentDoor && doorGames(currentDoor).length<2) currentDoor=null;   // cửa đã hết trò (bố mẹ tắt, đổi lớp): về màn chính
+  box.classList.toggle('doorpage', !!currentDoor); box.classList.toggle('doorhome', !currentDoor);
   let n=0;
   const tile=(id,cls='tile')=>{
     const g=GAMES[id], done=cls.includes('today') && todayDone().includes(id);
     const t=el('button',cls+(done?' done':''),`<span class="ic">${g.ic}</span><span class="tn">${tr(g.vi,g.en)}</span>${done?'<span class="tick">✅</span>':''}`);
     t.style.background=deepBg(g.bg); t.style.animationDelay=(n++*0.04)+'s';
-    t.onclick=()=>{ sfx.boing(); openGame(id); };
+    t.onclick=()=>{ sfx.boing(); if(cls.includes('today')) currentDoor=doorOf(id); openGame(id); };
     return t;
   };
+  if(currentDoor){
+    const D=homeLayout().find(d=>d.id===currentDoor), picks=Quest.active();
+    const head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${D.ic} ${tr(D.vi,D.en)}`);
+    head.style.setProperty('--hc', deepBg(D.c));
+    back.onclick=()=>{ sfx.whoosh(); currentDoor=null; renderHome(); };
+    h.onclick=()=>say(tr(D.vi,D.en));
+    head.append(back,h);
+    const grid=el('div','dgrid');
+    doorGames(currentDoor).forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
+    box.append(head,grid);
+    renderVoiceNotice(); showStars();
+    return;
+  }
   // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì chuỗi ngày 🔥 tăng và mở được rương vàng
   const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){
@@ -41,13 +62,16 @@ function renderHome(){
     if(Quest.goldReady()){ const gb=el('button','qgold','🏆 '+tr('Xong nhiệm vụ! Mở rương vàng','Quests done! Open the golden chest')); gb.onclick=()=>{ sfx.boing(); Reward.showGold(); }; sec.appendChild(gb); }
     box.appendChild(sec);
   }
-  homeLayout().forEach(gr=>{
-    const ids=doorGames(gr.id); if(!ids.length) return;
-    const sec=el('section','hsec'), h=el('h2','htitle',`${gr.ic} ${tr(gr.vi,gr.en)}`), grid=el('div','tgrid');
-    sec.style.setProperty('--hc', deepBg(gr.c)); h.onclick=()=>say(tr(gr.vi,gr.en));
-    ids.forEach(id=>grid.appendChild(tile(id)));
-    sec.append(h,grid); box.appendChild(sec);
+  // 5 cửa lớn: bấm vào mới thấy trò (bé chỉ phải chọn giữa vài thứ)
+  const doors=el('div','doors');
+  homeLayout().forEach(D=>{
+    const ids=doorGames(D.id); if(!ids.length) return;
+    const d=el('button','door',`<span class="dic">${D.ic}</span><span class="dn">${tr(D.vi,D.en)}</span><span class="dmini">${ids.slice(0,6).map(id=>GAMES[id].ic).join('')}</span>`);
+    d.dataset.id=D.id; d.style.background=deepBg(D.c); d.style.animationDelay=(n++*0.05)+'s';
+    d.onclick=()=>{ sfx.boing(); openDoor(D.id); };
+    doors.appendChild(d);
   });
+  box.appendChild(doors);
   renderVoiceNotice();
   showStars();
 }
@@ -72,7 +96,7 @@ function renderVoiceNotice(){
 }
 function openGame(id){
   const g=GAMES[id];
-  stopAll(); currentGame=id; Pack.tts=!g.packVoice;   // chốt giọng cả trò ngay khi mở (xem speakText)
+  stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id);   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');

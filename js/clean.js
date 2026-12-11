@@ -159,4 +159,4 @@ function startClean(stage){
     stage.__auto=async n=>{ let k=0; for(let g=0; g<80 && !stage.querySelector('.mg-done'); g++){ if(n!=null && k>=n) break; if(stage.__step){ const f=stage.__step; stage.__step=null; await f(); k++; } await mwait(300); } };
   });
 }
-GAMES.clean = {ic:'🧼', vi:'Bé sạch sẽ', en:'Squeaky clean', bg:'#86b6c9', start:startClean, mascot:false};
+GAMES.clean = {ic:'🛁', vi:'Bé sạch sẽ', en:'Squeaky clean', bg:'#86b6c9', start:startClean, mascot:false};

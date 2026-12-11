@@ -152,9 +152,10 @@ test('voice: mọi câu trong index.json của từng giọng đều có file mp
 
 test('boot: app mở không lỗi, đủ trò chơi, nạp được giọng đọc', async () => {
   await viewport('ipad'); await boot();
-  const r = await ev(`({games:ORDER.filter(g=>GAMES[g]).length, order:ORDER.length, tiles:document.querySelectorAll('#home .tile').length, pack:Pack.name, ver:APP_VERSION})`);
+  const r = await ev(`({games:ORDER.filter(g=>GAMES[g]).length, order:ORDER.length, doors:document.querySelectorAll('#home .door').length, inDoors:homeLayout().reduce((a,d)=>a+d.ids.length,0), pack:Pack.name, ver:APP_VERSION})`);
   eq(r.games, r.order, 'Trò trong ORDER phải có trong GAMES');
-  assert(r.tiles >= r.order, `Màn hình chính chỉ có ${r.tiles} ô trò chơi`);
+  eq(r.inDoors, r.order, 'Mọi trò phải nằm trong đúng 1 cửa');
+  assert(r.doors >= 4, `Màn hình chính chỉ có ${r.doors} cửa`);
   await waitFor(`Pack.name!==null || Object.keys(Pack.avail).length>=2`);
 });
 
@@ -984,7 +985,7 @@ test('final-fix: chuỗi ngày qua 2 tuần, dữ liệu chuỗi hỏng, ôn l�
   eq(`${st.d},${st.lostView},${st.e}`, '2,0,1', 'Lỡ T7 + CN (cùng một tuần) thì mất chuỗi');
   // 2. dữ liệu chuỗi hỏng: màn hình chính vẫn hiện
   const bad = await ev(`(async()=>{ store.set('streak',{n:'x',last:5,freezeWeek:{}}); let err=null; try{ Quest.streak(); Quest.mark('zz'); goHome(); }catch(e){ err=e.message; }
-    await new Promise(r=>setTimeout(r,300)); return {err, tiles:document.querySelectorAll('#tiles .tile').length}; })()`);
+    await new Promise(r=>setTimeout(r,300)); return {err, tiles:document.querySelectorAll('#tiles .tile, #tiles .door').length}; })()`);
   eq(bad.err, null, 'Dữ liệu chuỗi hỏng không được làm lỗi'); assert(bad.tiles > 5, 'Màn hình chính vẫn hiện trò');
   // 3. ôn lại theo ngôn ngữ: câu sai bằng tiếng Việt không hiện khi đang dùng tiếng Anh
   const lg = await ev(`(()=>{ __setDay('2026-12-20'); store.set('review',null); LANG='vi'; Review.miss('science:1','k1',{q:'Con gì?',a:'Mèo',opts:['Mèo','Chó'],topic:'Động vật'},'Động vật');
@@ -2145,6 +2146,43 @@ test('home-layout: cửa mặc định, cách xếp lưu riêng, bỏ id lạ, t
   eq(r.other, 'words', 'Bé khác dùng cách xếp riêng'); eq(r.otherMem, 'play', 'Bé khác: Lật thẻ vẫn ở cửa mặc định');
   eq(r.reset, 'words,explore,create,play,mini', 'Về mặc định'); eq(r.resetMem, 'play', 'Về mặc định: Lật thẻ về Trò chơi');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, 🏠 về trang nhóm, cửa rỗng ẩn, cửa 1 trò mở thẳng', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const h = await ev(`(()=>{ const t=document.querySelector('#tiles'); return {doors:[...t.querySelectorAll('.door')].map(d=>d.dataset.id).join(), fit:t.scrollHeight<=t.clientHeight+2, quest:t.querySelectorAll('.quest-sec .tile').length, oldTiles:t.querySelectorAll('.hsec:not(.quest-sec) .tile').length}; })()`);
+    eq(h.doors, 'words,explore,create,play,mini', vp + ': 5 cửa theo thứ tự mặc định');
+    eq(h.quest, 3, vp + ': vẫn có 3 nhiệm vụ hôm nay'); eq(h.oldTiles, 0, vp + ': màn chính không còn lưới trò');
+    if (vp === 'ipad') assert(h.fit, 'iPad: màn chính phải vừa 1 màn, không cuộn');
+    await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(400);
+    const g = await ev(`(()=>{ const ts=[...document.querySelectorAll('#tiles .dgrid .tile')]; return {n:ts.length, back:!!document.querySelector('#tiles .door-back'), minH:Math.min(...ts.map(t=>t.getBoundingClientRect().height)), names:ts.map(t=>t.querySelector('.tn').textContent), door:!!document.querySelector('#tiles .door')}; })()`);
+    assert(g.n >= 2 && g.n <= 6, vp + ': trang nhóm có 2–6 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
+    assert(g.minH >= (vp === 'ipad' ? 150 : 110), vp + ': ô trong trang nhóm phải to, thấp nhất ' + g.minH);
+    await ev(`[...document.querySelectorAll('#tiles .dgrid .tile')].find(t=>t.textContent.includes('Lật thẻ')).click()`); await sleep(600);
+    eq(await ev(`currentGame`), 'memory', vp + ': mở Lật thẻ');
+    await ev(`document.querySelector('#back').click()`); await sleep(500);
+    const b = await ev(`({names:[...document.querySelectorAll('#tiles .dgrid .tile .tn')].map(t=>t.textContent), home:!$('#home').hidden})`);
+    assert(b.home && b.names.length, vp + ': 🏠 phải về trang nhóm'); eq(b.names[0], 'Lật thẻ', vp + ': trò vừa chơi xếp đầu');
+    await ev(`document.querySelector('#tiles .door-back').click()`); await sleep(400);
+    eq(await ev(`document.querySelectorAll('#tiles .door').length`), 5, vp + ': ⬅️ về màn chính');
+    // cửa rỗng ẩn, cửa 1 trò mở thẳng
+    await ev(`['english','science','animals','life'].forEach(id=>settings.enabled[id]=false); renderHome()`);
+    eq(await ev(`[...document.querySelectorAll('#tiles .door')].map(d=>d.dataset.id).includes('explore')`), false, vp + ': cửa không còn trò phải ẩn');
+    await ev(`settings.enabled.english=true; renderHome(); document.querySelector('#tiles .door[data-id="explore"]').click()`); await sleep(600);
+    eq(await ev(`currentGame`), 'english', vp + ': cửa chỉ 1 trò thì mở thẳng trò');
+    await ev(`goHome()`); await sleep(300);
+    eq(await ev(`document.querySelectorAll('#tiles .door').length`), 5, vp + ': thoát trò của cửa 1 trò thì về màn chính');
+    await ev(`['science','animals','life'].forEach(id=>settings.enabled[id]=true); renderHome()`);
+    // đổi ngôn ngữ khi đang ở trang nhóm
+    await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(300);
+    await ev(`setLang('en')`); await sleep(300);
+    const en = await ev(`({t:(document.querySelector('#tiles .dtitle')||{}).textContent||'', n:document.querySelectorAll('#tiles .dgrid .tile').length})`);
+    assert(/Games/.test(en.t) && en.n >= 2, vp + ': đổi tiếng Anh ở trang nhóm: ' + en.t);
+    await ev(`setLang('vi')`); await ev(`document.querySelector('#tiles .door-back').click()`);
+    await sleep(1200); await shot('home-doors-' + vp);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
 });
 
 /* ===================== CHẠY ===================== */
