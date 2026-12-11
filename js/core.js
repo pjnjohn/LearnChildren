@@ -117,8 +117,20 @@ function unlockAudio(gesture=true){   // gesture=false: pointerdown (iOS chưa c
   if(gesture) primeSfx(); if(typeof Music!=='undefined') Music.sync();
 }
 // chạm vào màn hình là đánh thức âm thanh (cần cử chỉ của người dùng thì iPad mới cho phát)
-['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ const g=ev!=='pointerdown'; if(!actx || actx.state!=='running') unlockAudio(g); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); if(g) primeSfx(); Music.sync(); } }, {passive:true, capture:true}));
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') wakeAudio(); if(typeof Music!=='undefined') Music.sync(); });
+/* iPhone: đưa app ra nền rồi mở lại (không tắt hẳn) → Safari hay để AudioContext báo "running" nhưng câm, giọng máy thì kẹt hàng đợi.
+   Cú chạm đầu tiên sau khi quay lại: bật lại phiên âm thanh, gỡ kẹt và mồi lại giọng máy, tạm dừng rồi chạy lại AudioContext;
+   sau đó nếu đồng hồ của nó vẫn đứng im thì tạo AudioContext mới (cú chạm kế tiếp sẽ cho nó chạy). */
+let audioAway=false;
+function reviveAudio(){
+  audioAway=false; actxStuck=0; mediaSession();
+  try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); speechSynthesis.resume(); const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } }catch(e){}
+  const c=actx; if(!c || c.state!=='running') return;
+  const t0=c.currentTime;
+  try{ c.suspend().then(()=>c.resume()).catch(()=>{}); }catch(e){}
+  setTimeout(()=>{ if(actx===c && (c.state!=='running' || c.currentTime===t0)) makeCtx(); }, 700);
+}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ const g=ev!=='pointerdown'; if(g && audioAway) reviveAudio(); if(!actx || actx.state!=='running') unlockAudio(g); else { actxStuck=0; if(silentEl && silentEl.paused) silentEl.play().catch(()=>{}); if(g) primeSfx(); Music.sync(); } }, {passive:true, capture:true}));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') wakeAudio(); else audioAway=true; if(typeof Music!=='undefined') Music.sync(); });
 window.addEventListener('pageshow', ()=>wakeAudio());
 function getNoise(){
   if(!noiseBuffer && actx){

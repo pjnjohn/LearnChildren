@@ -2208,6 +2208,28 @@ test('audio: âm thanh tự chạy lại khi bị tạm dừng hoặc bị đón
   eq(await ev(`actx.state`), 'running', 'Sau khi bị đóng + chạm');
 });
 
+test('audio-resume: app ra nền rồi mở lại → cú chạm đầu tiên làm mới âm thanh; AudioContext báo chạy nhưng đứng đồng hồ thì được thay mới', async () => {
+  await viewport('phone'); await boot(); pageErrors = [];
+  const away = `(()=>{ for (const v of ['hidden','visible']) { Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v}); document.dispatchEvent(new Event('visibilitychange')); } delete document.visibilityState; })()`;
+  await ev(`window.__sus=0; window.__spk=0; { const c=actx, os=c.suspend.bind(c); c.suspend=()=>{ __sus++; return os(); }; const sp=speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak=u=>{ __spk++; return sp(u); }; }`);
+  await ev(`document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(200);
+  eq(await ev(`__sus`), 0, 'Chưa ra nền thì cú chạm không đụng tới AudioContext');
+  await ev(away); eq(await ev(`audioAway`), true, 'Ra nền được ghi nhận');
+  await ev(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`);
+  eq(await ev(`audioAway`), true, 'pointerdown chưa phải cú chạm cho âm thanh trên iPhone → chưa làm mới');
+  await ev(`window.__c0=actx; document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(1100);
+  eq(await ev(`__sus`), 1, 'Cú chạm đầu tiên sau khi quay lại: tạm dừng rồi chạy lại AudioContext đúng một lần');
+  assert(await ev(`__spk`) >= 1, 'Giọng máy được mồi lại');
+  eq(await ev(`actx===__c0 && actx.state`), 'running', 'AudioContext còn khoẻ thì giữ nguyên và đang chạy');
+  await ev(`document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(200);
+  eq(await ev(`__sus`), 1, 'Các cú chạm sau không làm lại');
+  await ev(away); await ev(`Object.defineProperty(actx,'currentTime',{configurable:true,get:()=>5}); document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(1100);
+  eq(await ev(`actx!==__c0`), true, 'Đồng hồ đứng im → tạo AudioContext mới');
+  await ev(`document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(400);
+  eq(await ev(`actx.state`), 'running', 'AudioContext mới chạy sau cú chạm kế tiếp');
+  eq(pageErrors.length, 0, 'Không có lỗi: ' + pageErrors.join(' | '));
+});
+
 /* giả lập luật iPhone: thẻ <audio> chưa từng phát trong một cú chạm thì play() bị từ chối */
 const IOS_AUDIO = `window.__gesture=false; window.__plays=[]; window.__tones=0;
   const op=HTMLMediaElement.prototype.play;
