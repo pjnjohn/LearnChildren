@@ -898,6 +898,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .rx-score{min-width:76px;text-align:center;padding:6px 14px;border-radius:999px;background:var(--card);color:var(--text);font-weight:800;font-size:clamp(17px,2.8vmin,24px);box-shadow:0 4px 0 var(--sh)}
 .rx-time{flex:none;height:10px;margin:4px 16px 0;border-radius:999px;background:rgba(0,0,0,.18);overflow:hidden}
 .rx-time i{display:block;height:100%;width:100%;border-radius:999px;background:#fff}
+.rx-goal{flex:none;display:flex;justify-content:center;gap:8px;margin-top:6px}
+.rx-goal i{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.16)}
+.rx-goal i.on{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.45)}
 .rx-field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
 .rx-obj{position:absolute;left:0;top:0;width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;will-change:transform;pointer-events:none}
 .rx-e{position:relative;font-size:calc(var(--s)*.62);line-height:1}

@@ -3,7 +3,7 @@
    TRÒ PHẢN XẠ (cửa Trò chơi) – khung trò × chủ đề, dùng bộ hình chung ở data.js
    🎈 Chạm nhanh: bóng bay mang hình bay lên; nghe "Chạm vào con mèo!" rồi chạm đúng bóng.
    👨‍🍳 Đầu bếp nhí: đồ ăn được tung lên; nghe "Cắt quả táo!" rồi vuốt ngang qua đúng món.
-   Mỗi ván 40–45 giây. Nhầm không bị trừ (gấu đọc tên hình vừa chạm). Hết giờ: 1–3 sao, rồi rương như các trò khác.
+   Lớp 1+: mỗi ván 45 giây. Mầm non: không đồng hồ, bay chậm, đủ 8 lần đúng là xong. Nhầm không bị trừ (gấu đọc tên hình vừa chạm). Hết giờ: 1–3 sao, rồi rương như các trò khác.
    Hình động chạy bằng requestAnimationFrame, dừng hẳn khi thoát trò; tab ẩn thì đứng yên.
    ========================================================= */
 const RX_KIND = {
@@ -19,14 +19,17 @@ function startReflex(stage, kind){
 
   function build(){
     stop(); stage.innerHTML='';
-    const mn=levelNum()===0, DUR=(mn?40:45)*1000, GOAL=mn?8:12, MAXO=mn?4:6, EVERY = kind==='tap' ? (mn?1150:820) : (mn?1050:760);
+    // mầm non: chơi thong thả – không đồng hồ, hình bay chậm, đủ GOAL lần đúng là xong (trẻ dưới 5 tuổi khó phản xạ nhanh)
+    const mn=levelNum()===0, TIMED=!mn, DUR=45*1000, GOAL=mn?8:12, MAXO=mn?3:6, EVERY = kind==='tap' ? (mn?1700:820) : (mn?1600:760);
+    const RISE = mn ? 9.5 : 4.6, GRAV = mn ? 0.4 : 1.05;   // 🎈 số giây bay hết sân · 👨‍🍳 trọng lực (phần chiều cao sân / giây²)
     const cat=pick(K.cats().filter(c=>c!==lastCat)); lastCat=cat;
     const pool=shuffle(cat.items.slice()).slice(0, mn?5:7);
     let hits=0, miss=0, onWant=0, want=null, wantAt=0, hinted=false, t0=0, prev=0, spawnAt=0, ended=false, W=1, H=1, S=80;
 
     const root=el('div','rx rx-'+kind), hud=el('div','rx-hud'), ask=el('button','rx-ask',''), hint=el('span','rx-hint',''), score=el('div','rx-score','✔️ 0');
-    const time=el('div','rx-time','<i></i>'), field=el('div','rx-field');
-    hud.append(ask, score); root.append(hud, time, field); stage.appendChild(root);
+    const time=el('div','rx-time','<i></i>'), field=el('div','rx-field'), goal=el('div','rx-goal', '<i></i>'.repeat(GOAL));
+    hud.append(ask, score); root.append(hud, TIMED ? time : goal, field); stage.appendChild(root);
+    const drawGoal=()=>[...goal.children].forEach((d,i)=>d.classList.toggle('on', i<hits));
     const bar=time.firstChild;
     const size=()=>{ W=field.clientWidth||1; H=field.clientHeight||1; S=Math.max(60, Math.min(124, Math.min(W,H)*0.19)); field.style.setProperty('--s', S+'px'); };
     size();
@@ -46,10 +49,10 @@ function startReflex(stage, kind){
         n.firstChild.style.background=pick(RX_BAL);
         // chọn cột ít bị trùng với bóng vừa thả
         let x=0; for(let i=0;i<6;i++){ x=S*0.7+Math.random()*(W-S*1.4); if(!objs.some(p=>Math.abs(p.x-x)<S*0.9 && p.y>H-S*1.6)) break; }
-        o.x=x; o.y=H+S*0.7; o.vy=-(H+S*1.6)/(mn?6.2:4.6);
+        o.x=x; o.y=H+S*0.7; o.vy=-(H+S*1.6)/RISE;
       } else {
         const fromLeft=Math.random()<0.5; o.x = fromLeft ? S*0.8+Math.random()*W*0.3 : W-S*0.8-Math.random()*W*0.3; o.y=H+S*0.6;
-        const top=H*(0.16+Math.random()*0.26), g=H*(mn?0.75:1.05); o.g=g;            // đỉnh đường bay cách mép trên 16–42%
+        const top=H*(0.16+Math.random()*0.26), g=H*GRAV; o.g=g;            // đỉnh đường bay cách mép trên 16–42%
         o.vy=-Math.sqrt(2*g*(o.y-top)); const tUp=-o.vy/g; o.vx=((fromLeft?1:-1)*(W*0.18+Math.random()*W*0.22))/(tUp*2);
         o.vr=(Math.random()-0.5)*220;
       }
@@ -65,7 +68,8 @@ function startReflex(stage, kind){
       if(kind==='chef'){ // tách đôi rơi xuống
         [-1,1].forEach(d=>{ const h=el('div','rx-half '+(d<0?'l':'r'), `<span class="rx-e">${pic(o.a[0])}</span>`); h.style.left=(o.x-S/2)+'px'; h.style.top=(o.y-S/2)+'px'; h.style.setProperty('--d', d); field.appendChild(h); setTimeout(()=>h.remove(), 650); });
       }
-      drop(o);
+      drop(o); drawGoal();
+      if(!TIMED && hits>=GOAL){ later(finish, 350); return; }
       if(onWant>=3) newWant(now); else if(Math.random()<0.3) say(praise());
     }
     function bad(o, now){
@@ -103,15 +107,15 @@ function startReflex(stage, kind){
         if(!o.dead) place(o);
       }
       objs=objs.filter(o=>!o.dead);
-      if(ts-wantAt>10000) newWant(ts);
+      if(ts-wantAt>(mn?16000:10000)) newWant(ts);
       else if(!hinted && ts-wantAt>4000){ hinted=true; drawAsk(); }
-      bar.style.width=Math.max(0, 100-t0/DUR*100)+'%';
-      if(t0>=DUR) finish();
+      if(TIMED){ bar.style.width=Math.max(0, 100-t0/DUR*100)+'%'; if(t0>=DUR) finish(); }
     }
     function finish(){
       if(ended) return; ended=true; stop(); stopSpeech();
       field.querySelectorAll('.rx-half,.rx-trail').forEach(n=>n.remove());
-      const s = hits>=GOAL && miss<=2 ? 3 : hits>=Math.ceil(GOAL*0.6) ? 2 : 1;
+      const s = !TIMED ? (hits<GOAL ? 1 : miss<=3 ? 3 : 2)                    // thong thả: xong ván là ít nhất 2 sao
+        : hits>=GOAL && miss<=2 ? 3 : hits>=Math.ceil(GOAL*0.6) ? 2 : 1;
       const best=store.get('reflexBest', {}), B = best && typeof best==='object' && !Array.isArray(best) ? best : {};
       const isBest = s>(+B[id]||0); if(isBest){ B[id]=s; store.set('reflexBest', B); }
       addStar(); sfx.win();
@@ -125,7 +129,7 @@ function startReflex(stage, kind){
     }
     endRound=finish;
     // kiểm thử: chạm / vuốt thật vào một hình đúng (ok) hoặc sai, đặt đứng yên giữa sân
-    stage.__reflex={ want:()=>want && want[0], score:()=>({hits, miss}), objs:()=>objs.length, end:()=>finish(),
+    stage.__reflex={ timed:()=>TIMED, speed:()=> kind==='tap' ? 1/RISE : GRAV, want:()=>want && want[0], score:()=>({hits, miss}), objs:()=>objs.length, end:()=>finish(),
       hit:async ok=>{ const now=performance.now(), a = ok ? want : pool.find(x=>x!==want); size();
         const o=spawn(now, a, {x:W*0.5, y:H*0.5}); objs.forEach(p=>{ if(p!==o && Math.hypot(p.x-o.x,p.y-o.y)<S*1.6){ p.dead=true; p.n.remove(); } }); objs=objs.filter(p=>!p.dead);
         const r=field.getBoundingClientRect(), cx=r.left+o.x, cy=r.top+o.y, F=(t,x,y)=>field.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,isPrimary:true,clientX:x,clientY:y}));

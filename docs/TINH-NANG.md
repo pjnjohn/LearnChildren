@@ -173,7 +173,7 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 
 | Trò | Hiện có | Hướng làm sâu |
 |---|---|---|
-| 🎈 **Chạm nhanh** (bản 61) | Bóng bay mang hình bay lên; nghe "Chạm vào con mèo!" rồi chạm đúng bóng. Ván 40–45 giây, nhầm không bị trừ (gấu đọc tên hình vừa chạm), 4 giây chưa trúng thì hiện hình gợi ý. Hết ván 1–3 sao, nhớ kỷ lục từng bé, rồi mở rương. |  |
+| 🎈 **Chạm nhanh** (bản 61) | Bóng bay mang hình bay lên; nghe "Chạm vào con mèo!" rồi chạm đúng bóng. Lớp 1+ ván 45 giây; mầm non (bản 62) không đồng hồ, bay chậm, đủ 8 lần đúng là xong. Nhầm không bị trừ (gấu đọc tên hình vừa chạm), 4 giây chưa trúng thì hiện hình gợi ý. Hết ván 1–3 sao, nhớ kỷ lục từng bé, rồi mở rương. |  |
 | 👨‍🍳 **Đầu bếp nhí** (bản 61) | Trái cây, rau củ, món ăn được tung lên; nghe "Cắt quả táo!" rồi vuốt ngang qua đúng món, món tách đôi. Cùng luật giờ và sao như Chạm nhanh. |  |
 | 🃏 **Lật thẻ** | *(bước 2)* Bé chọn 2, 3, 4, 6 hoặc 8 cặp, giữ đúng số đã chọn; lưới tự vừa màn hình. Mỗi bàn = 1 lượt. | Thẻ chữ – hình, thẻ tiếng Anh – hình; chế độ 2 người chơi. |
 | 🧺 **Phân loại** | Kéo đồ vật vào đúng giỏ. Mỗi bàn = 1 lượt. | Phân loại theo màu, theo kích cỡ, theo chất liệu. |

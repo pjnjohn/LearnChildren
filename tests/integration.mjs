@@ -2816,6 +2816,28 @@ test('reflex: nghe từ rồi chạm bóng / vuốt cắt đúng món, nhầm kh
   }
 });
 
+test('reflex-mn: mầm non chơi thong thả – không đồng hồ, hình bay chậm hơn, đủ 8 lần đúng thì xong ván, nhầm nhiều vẫn được sao', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  for (const g of ['tapfast', 'chef']) {
+    await ev(`openGame('${g}')`); await sleep(2600);
+    const a = await ev(`(()=>{ const R=$('#stage').__reflex, t=document.querySelector('#stage .rx-time'); return {timed:R.timed(), bar:!!t && getComputedStyle(t).display!=='none', speed:R.speed(), goal:document.querySelectorAll('#stage .rx-goal i').length}; })()`);
+    eq(a.timed, false, g + ': mầm non không tính giờ'); eq(a.bar, false, g + ': không có thanh thời gian'); eq(a.goal, 8, g + ': có 8 chấm tiến độ');
+    await ev(`settings.level=1`); await ev(`openGame('${g}')`); await sleep(2600);
+    const b = await ev(`({timed:$('#stage').__reflex.timed(), speed:$('#stage').__reflex.speed()})`);
+    eq(b.timed, true, g + ': lớp 1 vẫn tính giờ'); assert(a.speed <= b.speed * 0.72, g + ': mầm non bay chậm hơn rõ (' + a.speed.toFixed(2) + ' so với ' + b.speed.toFixed(2) + ')');
+    await ev(`settings.level='mn'`); await ev(`openGame('${g}')`); await sleep(2600);
+    // nhầm 4 lần, đúng 7 lần: chưa xong; đúng lần thứ 8: xong ván, vẫn được ít nhất 2 sao
+    await ev(`(async()=>{ const R=$('#stage').__reflex; for(let i=0;i<4;i++){ await R.hit(false); await mwait(750); } for(let i=0;i<7;i++) await R.hit(true); })()`);
+    const c = await ev(`({done:!!document.querySelector('#stage .rx-result'), on:document.querySelectorAll('#stage .rx-goal i.on').length})`);
+    eq(c.done, false, g + ': 7 lần đúng thì chưa xong'); eq(c.on, 7, g + ': 7 chấm đã sáng');
+    await ev(`$('#stage').__reflex.hit(true)`); await sleep(500);
+    const d = await ev(`({done:!!document.querySelector('#stage .rx-result'), on:document.querySelectorAll('#stage .rx-result .rx-star.on').length})`);
+    assert(d.done, g + ': đủ 8 lần đúng thì xong ván'); assert(d.on >= 2, g + ': nhầm 4 lần vẫn được ít nhất 2 sao, được ' + d.on);
+    eq(pageErrors.length, 0, g + ': Lỗi JS: ' + pageErrors[0]);
+    await ev(`goHome()`);
+  }
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {
