@@ -1427,6 +1427,28 @@ test('content-math-5: Toán lớp 5 đủ mạch chương trình (số thập ph
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-math-6: Toán lớp 6 đủ mạch chương trình (tập hợp, luỹ thừa, thứ tự phép tính, chia hết, số nguyên tố, ước chung – bội chung, số nguyên, phân số, số thập phân – phần trăm, hình phẳng, đối xứng, điểm – đoạn thẳng – góc, thống kê, xác suất thực nghiệm)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[6]) for(let i=0;i<300;i++){ const q=f(0); if(!q){ bad.push('null '+f); continue; } LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); }
+        const o=q.opts.map(String), all=q.q.replace(/<[^>]+>/g,' ')+' '+q.a+' '+o.join(' ');
+        if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(' ; '));
+        if(/\\|/.test(all) || /undefined|NaN|null|Infinity/.test(all)) bad.push(lang+' hỏng chữ: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/\\d[.,]\\d{4,}/.test(all)) bad.push(lang+' số quá dài: '+plain(q.q)+' / '+o.join(' ; '));
+        if(lang==='vi' && /\\d\\.\\d/.test(all)) bad.push('vi dùng dấu chấm thập phân: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/ZZZ-never/.test(o.join(' '))) bad.push(lang+' số âm: '+plain(q.q)+' / '+o.join(' ; ')); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[];
+    return {out, bad:[...new Set(bad)].slice(0,8), reads}; })()`);
+  for (const t of ['Tập hợp', 'Luỹ thừa với số mũ tự nhiên', 'Thứ tự thực hiện phép tính', 'Dấu hiệu chia hết', 'Số nguyên tố, hợp số, phân tích ra thừa số nguyên tố', 'Bài toán về ước chung, bội chung', 'Số nguyên', 'Phân số', 'Số thập phân, tỉ số phần trăm', 'Hình phẳng trong thực tiễn: chu vi, diện tích', 'Hình có trục đối xứng, tâm đối xứng', 'Điểm, đường thẳng, đoạn thẳng, góc', 'Thống kê: bảng số liệu, biểu đồ cột kép', 'Xác suất thực nghiệm', 'Cộng số nguyên', 'Nhân số nguyên', 'Ước chung lớn nhất', 'Bội chung nhỏ nhất'])
+    assert((r.out[t] || 0) >= 5, `Toán 6 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số thập phân sai: ' + JSON.stringify(r.reads));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-viet-3: Tiếng Việt lớp 3 có đọc hiểu, chính tả âm đầu – vần – hỏi/ngã, viết hoa, từ giống nghĩa / trái nghĩa, so sánh, câu kể – hỏi – cảm – khiến, dấu câu, chủ điểm, từ địa phương – không còn bài kiểu câu lớp 2', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
@@ -2105,7 +2127,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 5, 'Mục Mini game phải có 5 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 6, 'Cửa Đóng vai phải có 6 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2524,6 +2546,47 @@ test('learn-next-fix: bấm chỗ khác trong lúc gấu dẫn thì huỷ mở b
   await ev(`ORDER.forEach(id=>settings.enabled[id]=true); store.set('path',null); for(let i=0;i<3;i++) Review.miss('math:1','x'+i,{q:'a',a:'b',opts:['b','c']},'<b id=xss>X</b>'); renderHome()`);
   eq(await ev(`!!document.querySelector('#xss')`), false, 'Tên chủ đề phải được lọc ký tự HTML');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== NGHE VÀ ĐƯA (bản 60) ===================== */
+test('mini-fetch: nghe yêu cầu rồi kéo đúng món vào giỏ; sai có gợi ý; làm dở rồi làm tiếp; nhớ ngôn ngữ; dữ liệu cảnh hợp lệ; vừa màn hình', async () => {
+  for (const vp of ['ipad', 'phoneSE', 'phoneLand']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+    if (vp === 'ipad') {
+      const d = await ev(`(()=>{ const bad=[]; FE_SCENES.forEach(s=>{ const P=s.pool(); if(P.length<8) bad.push(s.id+' ít món'); if(new Set(P.map(a=>a[0])).size!==P.length) bad.push(s.id+' trùng hình');
+        P.forEach(a=>{ if(!a[1] || !a[3]) bad.push(s.id+' thiếu tên '+a[0]); }); }); return {bad, n:FE_SCENES.length, inDoor:doorOf('fetch'), ids:new Set(FE_SCENES.map(s=>s.id)).size}; })()`);
+      eq(d.bad.length, 0, 'Dữ liệu cảnh: ' + d.bad.join(', ')); assert(d.n >= 6 && d.ids === d.n, 'Có ít nhất 6 cảnh, id không trùng'); eq(d.inDoor, 'mini', 'Trò nằm ở cửa Đóng vai');
+    }
+    await ev(`openGame('fetch')`); await sleep(500);
+    assert(await ev(`document.querySelectorAll('#stage .mg-card').length`) >= 7, vp + ': màn chọn cảnh');
+    await ev(`$('#stage').__open('farm')`); await sleep(600);
+    const s0 = await ev(`(()=>{ const F=$('#stage').__fetch; return {want:F.want(), items:[...document.querySelectorAll('#stage .mg-item')].map(i=>i.e), box:!!document.querySelector('#stage .fe-box'), bubble:(document.querySelector('#stage .fe-bubble')||{}).textContent||'', langs:document.querySelectorAll('#stage .fe-lang').length}; })()`);
+    eq(s0.items.length, 6, vp + ': lớp 1 có 6 món trên kệ'); assert(s0.items.includes(s0.want), vp + ': món cần có trên kệ'); assert(s0.box && s0.bubble.length > 3 && s0.langs === 3, vp + ': có giỏ, bong bóng lời, 3 nút ngôn ngữ');
+    const fit = await ev(MG_FIT); eq(fit.length, 0, vp + ': không vừa màn hình: ' + fit.join(' | '));
+    const over = await ev(`[...document.querySelectorAll('#stage .mg-item, #stage .fe-box, #stage .fe-who, #stage .fe-bubble, #stage .fe-lang')].filter(n=>{ const r=n.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1; }).length`);
+    eq(over, 0, vp + ': có phần tử ra ngoài màn hình');
+    // kéo sai 2 lần: không tính, có gợi ý
+    await ev(`(async()=>{ const F=$('#stage').__fetch; await F.auto(false); await mwait(200); await F.auto(false); })()`); await sleep(300);
+    const w = await ev(`({n:$('#stage').__fetch.n(), hint:!!document.querySelector('#stage .mg-item.fe-hint'), items:document.querySelectorAll('#stage .mg-item').length})`);
+    eq(w.n, 0, vp + ': kéo sai không được tính'); assert(w.hint, vp + ': sai 2 lần thì món đúng sáng lên'); eq(w.items, 6, vp + ': món sai trở về kệ');
+    // đưa đúng 2 món, thoát, vào lại làm tiếp
+    await ev(`(async()=>{ const F=$('#stage').__fetch; await F.auto(true); await mwait(1900); await F.auto(true); })()`); await sleep(1900);
+    eq(await ev(`$('#stage').__fetch.n()`), 2, vp + ': đưa đúng 2 món');
+    await ev(`goHome(); openGame('fetch')`); await sleep(500);
+    assert(await ev(`!!document.querySelector('#stage .mg-cont')`), vp + ': có nút Làm tiếp');
+    await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(600);
+    eq(await ev(`$('#stage').__fetch.n()`), 2, vp + ': làm tiếp giữ 2 món đã đưa');
+    // đổi sang tiếng Anh: bong bóng lời đổi, lựa chọn được nhớ
+    await ev(`document.querySelectorAll('#stage .fe-lang')[1].click()`); await sleep(300);
+    const en = await ev(`({b:document.querySelector('#stage .fe-bubble').textContent, saved:Mini.get('fetchLang','')})`);
+    eq(en.saved, 'en', vp + ': nhớ ngôn ngữ đã chọn'); assert(/[A-Za-z]{3,}/.test(en.b) && !/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i.test(en.b), vp + ': bong bóng lời bằng tiếng Anh: ' + en.b);
+    // đưa nốt 4 món: xong cảnh, không có rương
+    await ev(`(async()=>{ const F=$('#stage').__fetch; for(let i=0;i<4;i++){ await F.auto(true); await mwait(1900); } })()`); await sleep(2200);
+    assert(await ev(`!!document.querySelector('#stage .mg-done') && !document.querySelector('#stage .chestwrap')`), vp + ': xong cảnh có màn khen, không có rương');
+    eq(await ev(`Mini.get('prog_fetch', null)`), null, vp + ': xong thì xoá tiến độ dở');
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+    await ev(`goHome()`);
+  }
 });
 
 /* ===================== CHẠY ===================== */

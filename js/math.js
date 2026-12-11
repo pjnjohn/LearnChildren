@@ -866,6 +866,108 @@ const g5Word = () => { const tp=T2('Giải bài toán','Word problems'), k=rnd(3
   const a=randInt(12,40), b=randInt(6,a-2), fence=(a+b)*2; return G4(tp, T2(`Mảnh vườn hình chữ nhật dài ${a} m, rộng ${b} m. Người ta trồng rau trên 50% diện tích. Diện tích trồng rau là:`,`A garden is ${a} m by ${b} m. Vegetables cover 50% of it. That area is:`), uOpt(a*b/2, [a*b, fence, a*b/4, a*b/2+b, fence/2], 'm²')); };
 const MATH5 = [g5Read, g5Read, g5Place, g5DecFrac, g5DecFrac, g5Cmp, g5Round, g5AddSub, g5AddSub, g5Mul, g5Mul, g5Div, g5Div, g5Mental, g5Ratio, g5Ratio, g5Percent, g5Percent, g5SumRatio, g5Scale,
   g5AreaUnit, g5VolUnit, g5Tri, g5Trap, g5Circle, g5Circle, g5Box, g5Box, g5TimeOp, g5TimeOp, g5Speed, g5Speed, g5Pie, g5Prob, g5Word, g5Word].map(safe4);
+/* TOÁN LỚP 6 (CT 2018): tập hợp, luỹ thừa, thứ tự thực hiện phép tính, dấu hiệu chia hết, số nguyên tố – hợp số – phân tích ra thừa số nguyên tố,
+   số nguyên (so sánh, cộng trừ nhân chia, dấu ngoặc), phân số (rút gọn, so sánh, bốn phép tính, hỗn số, phân số của một số), số thập phân – làm tròn – tỉ số phần trăm,
+   hình phẳng trong thực tiễn (chu vi, diện tích), đối xứng, điểm – đường thẳng – đoạn thẳng – trung điểm – góc, thống kê, xác suất thực nghiệm. */
+const g6Set = () => { const tp=T2('Tập hợp','Sets'), k=rnd(4);
+  if(k===0){ const n=randInt(4,9); return G4(tp, T2(`Tập hợp A = {x ∈ ℕ ∣ x < ${n}} có bao nhiêu phần tử?`,`How many elements does A = {x ∈ ℕ ∣ x < ${n}} have?`), opt(n, [n-1, n+1, n-2])); }
+  if(k===1){ const xs=asc(distinct(4,()=>randInt(1,12))), y=randInt(1,12), inn=xs.includes(y); return G4(tp, T2(`Cho A = {${xs.join('; ')}}. Khẳng định nào đúng?`,`Let A = {${xs.join('; ')}}. Which is true?`), opt(`${y} ${inn?'∈':'∉'} A`, [`${y} ${inn?'∉':'∈'} A`, `${xs[0]} ∉ A`, `${xs[3]} ∉ A`])); }
+  if(k===2){ const a=randInt(2,6), b=a+randInt(3,6); return G4(tp, T2(`Viết tập hợp B = {x ∈ ℕ ∣ ${a} < x ≤ ${b}} bằng cách liệt kê phần tử, số nhỏ nhất của B là:`,`List B = {x ∈ ℕ ∣ ${a} < x ≤ ${b}}. Its smallest element is:`), opt(a+1, [a, b, a-1])); }
+  return G4(tp, T2('Kí hiệu ℕ* chỉ tập hợp nào?','What does ℕ* mean?'), opt(T2('Các số tự nhiên khác 0','Natural numbers except 0'), [T2('Các số nguyên âm','Negative integers'), T2('Các số tự nhiên kể cả 0','Natural numbers including 0'), T2('Các phân số','Fractions')])); };
+const SUP6 = n => String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+const g6Pow = () => { const tp=T2('Luỹ thừa với số mũ tự nhiên','Powers'), k=rnd(4), a=randInt(2,9);
+  if(k===0){ const n=a<=3?randInt(2,5):a<=5?randInt(2,3):2; return G4(tp, `${a}${SUP6(n)} = ?`, opt(a**n, uniq([a*n, a**n+a, a**(n+1), a**n-1, a+n]).filter(x=>x!==a**n).slice(0,3))); }
+  const m=randInt(2,6), n=randInt(2,5);
+  if(k===1) return G4(tp, `${a}${SUP6(m)} · ${a}${SUP6(n)} = ?`, opt(`${a}${SUP6(m+n)}`, [`${a}${SUP6(m*n)}`, `${a*a}${SUP6(m+n)}`, `${a}${SUP6(Math.abs(m-n)||1)}`]), {ex:T2('Nhân hai luỹ thừa cùng cơ số: giữ cơ số, cộng số mũ.','Same base: keep the base, add the exponents.')});
+  if(k===2){ const M=m+n; return G4(tp, `${a}${SUP6(M)} : ${a}${SUP6(n)} = ?`, opt(`${a}${SUP6(m)}`, uniq([`${a}${SUP6(M+n)}`, `1${SUP6(m)}`, `${a}${SUP6(M*n)}`, `${a}${SUP6(m+1)}`]).slice(0,3)), {ex:T2('Chia hai luỹ thừa cùng cơ số: giữ cơ số, trừ số mũ.','Same base: keep the base, subtract the exponents.')}); }
+  return G4(tp, T2(`Viết gọn tích ${Array(m).fill(a).join(' · ')} dưới dạng luỹ thừa:`,`Write ${Array(m).fill(a).join(' · ')} as a power:`), opt(`${a}${SUP6(m)}`, [`${m}${SUP6(a)}`, `${a}${SUP6(m+1)}`, `${a*m}`].filter(x=>x!==`${a}${SUP6(m)}`))); };
+const g6Order = () => { const tp=T2('Thứ tự thực hiện phép tính','Order of operations'), k=rnd(3), a=randInt(2,9), b=randInt(2,6), c=randInt(2,9), d=randInt(2,5);
+  if(k===0){ const r=a+b*b*c; return G4(tp, `${a} + ${b}² · ${c} = ?`, opt(r, uniq([(a+b*b)*c, a+b*2*c, (a+b)**2*c, r+c]).filter(x=>x!==r).slice(0,3))); }
+  if(k===1){ const r=d*(a+b)-c; return G4(tp, `${d} · (${a} + ${b}) − ${c} = ?`, opt(r, uniq([d*a+b-c, d*(a+b-c), d*a+b+c, r+d]).filter(x=>x!==r).slice(0,3))); }
+  const x=randInt(2,9), r=100-(a*x); if(r<=0) return null; return G4(tp, `{100 − [${a} · (${x+b} − ${b})]} = ?`, opt(r, uniq([100-a*(x+b)+b, 100-a*x-b, a*x, r+a]).filter(v=>v!==r && v>=0).slice(0,3))); };
+const g6Div = () => { const tp=T2('Dấu hiệu chia hết','Divisibility rules'), d=pick([2,3,5,9]), k=rnd(3);
+  if(k<2){ let ns; for(let g=0;g<50;g++){ ns=distinct(4,()=>randInt(100,9999)); if(ns.filter(x=>x%d===0).length===1) break; ns=null; } if(!ns) return null;
+    return G4(tp, T2(`Số nào chia hết cho ${d}?`,`Which number is divisible by ${d}?`), {a:String(ns.find(x=>x%d===0)), opts:ns.map(String)}); }
+  const base=randInt(10,99), ok=[0,1,2,3,4,5,6,7,8,9].filter(x=>(base*10+x)%9===0); if(ok.length!==1) return null;
+  return G4(tp, T2(`Tìm chữ số * để số ${base}* chia hết cho 9:`,`Find the digit * so that ${base}* is divisible by 9:`), opt(ok[0], uniq([(ok[0]+1)%10, (ok[0]+3)%10, (ok[0]+9-2)%10]).filter(x=>x!==ok[0]))); };
+const PRIMES6 = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+const g6Prime = () => { const tp=T2('Số nguyên tố, hợp số, phân tích ra thừa số nguyên tố','Primes and prime factorisation'), k=rnd(4);
+  if(k===0){ const p=pick(PRIMES6.filter(x=>x>10)), cs=distinct(3,()=>{ let c; do{ c=randInt(12,99); }while(PRIMES6.includes(c)); return c; }); if(cs.length<3) return null;
+    return G4(tp, T2('Số nào là số nguyên tố?','Which is a prime number?'), {a:String(p), opts:[p,...cs].map(String)}); }
+  if(k===1){ const ps=[pick([2,2,3]),pick([2,3,5]),pick([3,5,7])].sort((a,b)=>a-b), n=ps[0]*ps[1]*ps[2]; const f=a=>{ const m={}; a.forEach(x=>m[x]=(m[x]||0)+1); return Object.keys(m).map(x=>m[x]>1?`${x}${SUP6(m[x])}`:x).join(' · '); };
+    return G4(tp, T2(`Phân tích ${n} ra thừa số nguyên tố:`,`Write ${n} as a product of primes:`), opt(f(ps), uniq([`${ps[0]} · ${ps[1]*ps[2]}`, `${ps[0]*ps[1]} · ${ps[2]}`, f([ps[0],ps[1],ps[2]+2])]).filter(x=>x!==f(ps)))); }
+  if(k===2) return G4(tp, T2('Số nguyên tố nhỏ nhất là số nào?','What is the smallest prime number?'), opt(2, [0, 1, 3]));
+  const c=pick([9,15,21,25,27,33,35,49,51,57,91]); return G4(tp, T2(`Số ${c} là số nguyên tố hay hợp số?`,`Is ${c} prime or composite?`), opt(T2('Hợp số','Composite'), [T2('Số nguyên tố','Prime'), T2('Không phải cả hai','Neither')])); };
+const g6GcdWord = () => { const tp=T2('Bài toán về ước chung, bội chung','GCD and LCM problems'), k=rnd(2);
+  if(k===0){ const g=pick([4,5,6,8,9,12]), a=g*randInt(2,5), b=g*randInt(2,5); if(a===b || gcd(a,b)!==g) return null;
+    return G4(tp, T2(`Có ${a} quyển vở và ${b} cái bút chia đều vào các phần quà. Chia được nhiều nhất bao nhiêu phần quà?`,`${a} notebooks and ${b} pens are shared equally into gift packs. What is the largest number of packs?`), opt(g, uniq([g/2, g*2, Math.abs(a-b), 2]).filter(x=>x!==g && Number.isInteger(x) && x>0).slice(0,3)), {ex:T2(`Số phần quà là ƯCLN(${a}, ${b}).`,`The answer is GCD(${a}, ${b}).`)}); }
+  const a=pick([4,6,8,10,12]), b=pick([5,9,15,18]), L=lcm(a,b); return G4(tp, T2(`Hai bạn cùng trực nhật hôm nay. Bạn An cứ ${a} ngày trực một lần, bạn Bình cứ ${b} ngày trực một lần. Sau ít nhất bao nhiêu ngày hai bạn lại cùng trực?`,`An is on duty every ${a} days and Binh every ${b} days. Both are on duty today. After how many days will they next be on duty together?`), opt(L, uniq([a*b, a+b, L*2, L/2]).filter(x=>x!==L && Number.isInteger(x)).slice(0,3)), {ex:T2(`Số ngày là BCNN(${a}, ${b}).`,`The answer is LCM(${a}, ${b}).`)}); };
+const g6Int = () => { const tp=T2('Số nguyên','Integers'), k=rnd(6), a=randInt(-20,20), b=randInt(-20,20);
+  if(k===0){ if(a===b) return null; return G4(tp, `${a} ☐ ${b}`, {a:a>b?'>':'<', opts:['>','<','=']}); }
+  if(k===1) return G4(tp, `${sgn(a)} − ${sgn(b)} = ?`, opt(a-b, uniq([a+b, b-a, -a-b, a-b+1]).filter(x=>x!==a-b).slice(0,3)));
+  if(k===2){ const q=randInt(-9,9), d=pick([-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9]); if(!q) return null; return G4(tp, `${sgn(q*d)} : ${sgn(d)} = ?`, opt(q, uniq([-q, q+1, q*d, d]).filter(x=>x!==q).slice(0,3))); }
+  if(k===3){ const ns=distinct(4,()=>randInt(-15,15)); if(ns.length<4) return null; const s=asc(ns); return G4(tp, T2(`Sắp xếp theo thứ tự tăng dần: ${ns.join('; ')}`,`Put in increasing order: ${ns.join('; ')}`), opt(s.join('; '), uniq([s.slice().reverse().join('; '), ns.slice().sort((x,y)=>Math.abs(x)-Math.abs(y)).join('; '), [s[1],s[0],s[2],s[3]].join('; ')]).filter(x=>x!==s.join('; ')))); }
+  if(k===4){ const c=randInt(2,20), d=randInt(2,20); return G4(tp, T2(`Bỏ dấu ngoặc: ${c} − (${d} − x) = ?`,`Remove the brackets: ${c} − (${d} − x) = ?`), opt(`${c} − ${d} + x`, [`${c} − ${d} − x`, `${c} + ${d} − x`, `${c} + ${d} + x`]), {ex:T2('Trước ngoặc có dấu "−": đổi dấu các số hạng trong ngoặc.','A minus before brackets changes every sign inside.')}); }
+  const t=randInt(-9,5), dlt=randInt(3,12); return G4(tp, T2(`Buổi sáng nhiệt độ là ${t}°C, buổi trưa tăng thêm ${dlt}°C. Nhiệt độ buổi trưa là:`,`It is ${t}°C in the morning and rises by ${dlt}°C by noon. The noon temperature is:`), opt(`${t+dlt}°C`, uniq([`${t-dlt}°C`, `${dlt-t+1}°C`, `${-(t+dlt)-1}°C`, `${t+dlt+2}°C`]).filter(x=>x!==`${t+dlt}°C`).slice(0,3))); };
+const g6Frac = () => { const tp=T2('Phân số','Fractions'), k=rnd(6);
+  if(k===0){ const n=randInt(1,6), d=randInt(n+1,9), g=randInt(2,7), s=pick([1,-1]), ans=fr(s*n*g,d*g); return G4(tp, T2(`Rút gọn phân số ${s*n*g}/${d*g}:`,`Simplify ${s*n*g}/${d*g}:`), opt(ans, uniq([fr(-s*n*g,d*g), `${s*n}/${d*g}`, `${s*n*g}/${d}`, fr(s*(n+1),d)]).filter(x=>x!==ans).slice(0,3))); }
+  if(k===1){ const b=randInt(2,9), d=randInt(2,9), a=randInt(-8,8), c=randInt(-8,8); if(!a||!c||b===d) return null; const L=a*d, R=c*b; return G4(tp, `${a}/${b} ☐ ${c}/${d}`, {a:L>R?'>':L<R?'<':'=', opts:['>','<','=']}); }
+  if(k===2){ const b=randInt(2,8), d=randInt(2,8), a=randInt(-7,7), c=randInt(1,7); if(!a) return null; const ans=fr(a*d-c*b,b*d); return G4(tp, `${a}/${b} − ${c}/${d} = ?`, opt(ans, uniq([fr(a*d+c*b,b*d), fr(a-c,b-d||1), fr(a*c,b*d), fr(a*d-c*b+1,b*d)]).filter(x=>x!==ans).slice(0,3))); }
+  if(k===3){ const b=randInt(2,8), d=randInt(2,8), a=randInt(-7,7), c=randInt(-7,7); if(!a||!c) return null; const ans=fr(a*d,b*c); return G4(tp, `${a}/${b} : ${sgn(c)}/${d} = ?`.replace(`${sgn(c)}/${d}`, c<0?`(${c}/${d})`:`${c}/${d}`), opt(ans, uniq([fr(a*c,b*d), fr(b*c,a*d), fr(-a*d,b*c), fr(a*d+1,b*c)]).filter(x=>x!==ans).slice(0,3))); }
+  if(k===4){ const w=randInt(1,6), d=randInt(2,7), m=randInt(1,d-1); return G4(tp, T2(`Viết phân số ${w*d+m}/${d} dưới dạng hỗn số:`,`Write ${w*d+m}/${d} as a mixed number:`), opt(`${w} ${m}/${d}`, uniq([`${m} ${w}/${d}`, `${w+1} ${m}/${d}`, `${w} ${d}/${m}`]).filter(x=>x!==`${w} ${m}/${d}`))); }
+  const d=pick([3,4,5,6,8]), n=randInt(1,d-1), whole=d*randInt(4,20), part=whole/d*n;
+  return Math.random()<0.5 ? G4(tp, T2(`${n}/${d} của ${whole} là:`,`${n}/${d} of ${whole} is:`), opt(part, uniq([whole/d, whole-part, part+n, part+d, whole*n, part*2]).filter(x=>x!==part).slice(0,3)))
+    : G4(tp, T2(`Tìm một số biết ${n}/${d} của nó bằng ${part}:`,`${n}/${d} of a number is ${part}. Find the number:`), opt(whole, uniq([part*d, part+d, whole+d, whole*2, whole-d, part*n]).filter(x=>x!==whole && x>0).slice(0,3)), {ex:T2('Lấy giá trị chia cho phân số.','Divide the value by the fraction.')}); };
+const g6Dec = () => { const tp=T2('Số thập phân, tỉ số phần trăm','Decimals and percentages'), k=rnd(4);
+  if(k===0){ const a=-randInt(11,999)/10, b=randInt(11,999)/10; return G4(tp, `${dec(a)} + ${dec(b)} = ?`.replace(dec(a), `(${dec(a)})`), dOpt6(r3(a+b), [r3(b-a), r3(a-b), r3(a+b+1), r3(-(a+b))])); }
+  if(k===1){ const n=randInt(1000,99999)/1000, [f,vi,en]=pick([[10,'hàng phần mười','one decimal place'],[100,'hàng phần trăm','two decimal places'],[1,'hàng đơn vị','the nearest unit']]), r=Math.round(n*f)/f;
+    return G4(tp, T2(`Làm tròn ${dec(n)} đến ${vi}:`,`Round ${dec(n)} to ${en}:`), dOpt6(r, [Math.floor(n*f)/f, Math.ceil(n*f)/f, r+1/f, r-1/f])); }
+  if(k===2){ const b=pick([20,25,40,50,80]), a=randInt(1,b-1); return G4(tp, T2(`Tỉ số phần trăm của ${a} và ${b} là:`,`${a} as a percentage of ${b} is:`), opt(dec(r3(a*100/b))+'%', uniq([dec(r3(a*10/b))+'%', `${a}%`, dec(r3(b*100/a))+'%', dec(r3(a*100/b+5))+'%']).filter(x=>x!==dec(r3(a*100/b))+'%').slice(0,3))); }
+  const price=pick([120,150,200,240,300,450])*1000, p=pick([10,15,20,25,30]); return G4(tp, T2(`Một chiếc áo giá ${D4(price)} đồng, giảm giá ${p}%. Số tiền được giảm là:`,`A shirt costs ${D4(price)} dong and is ${p}% off. The discount is:`), opt(D4(price*p/100), uniq([price-price*p/100, price*p/1000, price*p/10, p*1000]).filter(x=>x!==price*p/100).map(D4).slice(0,3))); };
+const dOpt6 = (a, wrongs) => opt(dec(a), uniq(wrongs.map(r3)).filter(x=>x!==a).slice(0,3).map(dec));
+const g6Shape = () => { const tp=T2('Hình phẳng trong thực tiễn: chu vi, diện tích','Plane shapes: perimeter and area'), k=rnd(6), a=randInt(4,15), b=randInt(3,12), h=randInt(2,10);
+  if(k===0) return G4(tp, T2(`Hình thoi có hai đường chéo dài ${a*2} cm và ${b} cm. Diện tích là:`,`A rhombus has diagonals ${a*2} cm and ${b} cm. Its area is:`), opt(`${a*b} cm²`, uniq([a*2*b, (a*2+b)*2, a*b*4, a*b+b]).filter(x=>x!==a*b).slice(0,3).map(x=>`${x} cm²`)), {ex:T2('S = tích hai đường chéo chia 2','Area = product of diagonals ÷ 2')});
+  if(k===1) return G4(tp, T2(`Hình bình hành có cạnh đáy ${a} m, chiều cao tương ứng ${h} m. Diện tích là:`,`A parallelogram has base ${a} m and height ${h} m. Its area is:`), opt(`${a*h} m²`, uniq([a*h/2, (a+h)*2, a*h*2, a+h]).filter(x=>x!==a*h).slice(0,3).map(x=>`${dec(x)} m²`)));
+  if(k===2){ const c=randInt(2,a-1); return G4(tp, T2(`Hình thang cân có hai đáy ${a} cm và ${c} cm, chiều cao ${h*2} cm. Diện tích là:`,`An isosceles trapezium has parallel sides ${a} cm and ${c} cm and height ${h*2} cm. Its area is:`), opt(`${(a+c)*h} cm²`, uniq([(a+c)*h*2, a*c*h, (a+c)*h/2, (a+c+h*2)*2]).filter(x=>x!==(a+c)*h).slice(0,3).map(x=>`${dec(x)} cm²`))); }
+  if(k===3) return G4(tp, T2(`Lục giác đều có cạnh ${a} cm. Chu vi là:`,`A regular hexagon has side ${a} cm. Its perimeter is:`), opt(`${a*6} cm`, [`${a*5} cm`, `${a*8} cm`, `${a*a} cm`]));
+  if(k===4){ const [q,ans,wr]=pick([[T2('Tam giác đều có mấy cạnh bằng nhau?','How many equal sides does an equilateral triangle have?'),'3',['2','1','0']],[T2('Mỗi góc của tam giác đều bằng bao nhiêu độ?','How big is each angle of an equilateral triangle?'),'60°',['90°','45°','120°']],
+    [T2('Lục giác đều có mấy đường chéo chính?','How many main diagonals does a regular hexagon have?'),'3',['6','2','9']],[T2('Hai đường chéo của hình chữ nhật có đặc điểm gì?','What is true of the diagonals of a rectangle?'),T2('Bằng nhau và cắt nhau tại trung điểm mỗi đường','Equal and bisect each other'),[T2('Vuông góc với nhau','Perpendicular'),T2('Song song với nhau','Parallel'),T2('Không cắt nhau','Never meet')]],
+    [T2('Hai đường chéo của hình thoi có đặc điểm gì?','What is true of the diagonals of a rhombus?'),T2('Vuông góc với nhau','Perpendicular'),[T2('Song song với nhau','Parallel'),T2('Luôn bằng nhau','Always equal'),T2('Không cắt nhau','Never meet')]]]); return G4(tp, q, opt(ans, wr)); }
+  return G4(tp, T2(`Mảnh vườn hình chữ nhật dài ${a+b} m, rộng ${b} m. Cần bao nhiêu mét lưới để rào quanh vườn?`,`A garden is ${a+b} m by ${b} m. How many metres of fence go around it?`), opt(`${(a+2*b)*2} m`, uniq([(a+b)*b, a+2*b, (a+2*b)*4, (a+b)*2]).filter(x=>x!==(a+2*b)*2).slice(0,3).map(x=>`${x} m`))); };
+const G6_SYM = bank('Hình có trục đối xứng, tâm đối xứng|Line and point symmetry', [
+  ['Hình tròn có bao nhiêu trục đối xứng?|How many lines of symmetry does a circle have?','Vô số|Infinitely many',['1','2','4']],
+  ['Hình vuông có mấy trục đối xứng?|How many lines of symmetry does a square have?','4',['2','1','0']],
+  ['Hình chữ nhật (không phải hình vuông) có mấy trục đối xứng?|How many lines of symmetry does a non-square rectangle have?','2',['4','1','0']],
+  ['Tam giác đều có mấy trục đối xứng?|How many lines of symmetry does an equilateral triangle have?','3',['1','2','6']],
+  ['Lục giác đều có mấy trục đối xứng?|How many lines of symmetry does a regular hexagon have?','6',['3','4','12']],
+  ['Hình nào sau đây KHÔNG có tâm đối xứng?|Which shape has NO centre of symmetry?','Tam giác đều|Equilateral triangle',['Hình bình hành|Parallelogram','Hình tròn|Circle','Hình thoi|Rhombus']],
+  ['Tâm đối xứng của hình bình hành là điểm nào?|Where is the centre of symmetry of a parallelogram?','Giao điểm hai đường chéo|Where the diagonals cross',['Một đỉnh của hình|A vertex','Trung điểm một cạnh|The midpoint of a side','Không có|It has none']],
+  ['Chữ cái in hoa nào có trục đối xứng?|Which capital letter has a line of symmetry?','A',['F','G','R']],
+  ['Chữ cái in hoa nào có tâm đối xứng?|Which capital letter has a centre of symmetry?','S',['A','T','E']],
+  ['Hình thang cân có mấy trục đối xứng?|How many lines of symmetry does an isosceles trapezium have?','1',['2','0','4']]]);
+const g6Geo = () => { const tp=T2('Điểm, đường thẳng, đoạn thẳng, góc','Points, lines, segments and angles'), k=rnd(6);
+  if(k===0){ const ab=randInt(3,12), bc=randInt(2,9); return G4(tp, T2(`Điểm B nằm giữa A và C, AB = ${ab} cm, BC = ${bc} cm. Độ dài AC là:`,`B lies between A and C, AB = ${ab} cm, BC = ${bc} cm. AC is:`), opt(`${ab+bc} cm`, uniq([Math.abs(ab-bc)||1, ab*bc, ab+bc+1]).map(x=>`${x} cm`))); }
+  if(k===1){ const m=randInt(2,15); return G4(tp, T2(`M là trung điểm của đoạn thẳng AB, AB = ${m*2} cm. Độ dài AM là:`,`M is the midpoint of AB and AB = ${m*2} cm. AM is:`), opt(`${m} cm`, [`${m*2} cm`, `${m*4} cm`, `${m+2} cm`])); }
+  if(k===2){ const n=randInt(3,6), ans=n*(n-1)/2; return G4(tp, T2(`Cho ${n} điểm, trong đó không có ba điểm nào thẳng hàng. Vẽ được bao nhiêu đường thẳng đi qua hai trong các điểm đó?`,`Given ${n} points, no three in a line, how many lines pass through two of them?`), opt(ans, uniq([n, n*(n-1), ans+1, n*2]).filter(x=>x!==ans).slice(0,3))); }
+  if(k===3){ const d=pick([15,30,45,60,75,89,90,91,100,120,135,150,179,180]), kind=d<90?T2('Góc nhọn','Acute'):d===90?T2('Góc vuông','Right'):d<180?T2('Góc tù','Obtuse'):T2('Góc bẹt','Straight');
+    return G4(tp, T2(`Góc có số đo ${d}° là góc gì?`,`An angle of ${d}° is:`), {a:kind, opts:[T2('Góc nhọn','Acute'),T2('Góc vuông','Right'),T2('Góc tù','Obtuse'),T2('Góc bẹt','Straight')]}); }
+  if(k===4) return G4(tp, T2('Qua hai điểm phân biệt A và B vẽ được bao nhiêu đường thẳng?','How many straight lines pass through two different points A and B?'), opt(T2('Đúng một đường thẳng','Exactly one'), [T2('Hai đường thẳng','Two'), T2('Vô số đường thẳng','Infinitely many'), T2('Không có','None')]));
+  const h=pick([1,2,3,4,5,6]); return G4(tp, T2(`Lúc ${h} giờ đúng, kim giờ và kim phút tạo thành góc bao nhiêu độ?`,`At exactly ${h} o'clock, what angle do the clock hands make?`), opt(`${h*30}°`, uniq([`${h*15}°`, `${h*60>360?h*20:h*60}°`, `${h*30+30}°`, `${h*10}°`]).filter(x=>x!==`${h*30}°`).slice(0,3))); };
+const g6Stat = () => { const tp=T2('Thống kê: bảng số liệu, biểu đồ cột kép','Statistics: tables and double bar charts'), names=LANG==='en'?['Maths','Literature','English','Science']:['Toán','Ngữ văn','Tiếng Anh','KHTN'];
+  const A=distinct(4,()=>randInt(3,15)), B=distinct(4,()=>randInt(3,15)); if(A.length<4||B.length<4) return null; const c=['6A','6B'];
+  const tbl=`<table class="mtbl"><tr><td>${T2('Môn','Subject')}</td>${names.map(n=>`<td>${n}</td>`).join('')}</tr><tr><td>${c[0]}</td>${A.map(n=>`<td>${n}</td>`).join('')}</tr><tr><td>${c[1]}</td>${B.map(n=>`<td>${n}</td>`).join('')}</tr></table>`;
+  const head=T2('Số học sinh thích mỗi môn học của hai lớp','Pupils in two classes who like each subject'), k=rnd(4), i=rnd(4);
+  if(k===0) return G4(tp, `${head}${tbl}${T2(`Lớp ${c[0]} có bao nhiêu bạn thích ${names[i]}?`,`How many pupils in ${c[0]} like ${names[i]}?`)}`, opt(A[i], uniq([B[i], A[i]+B[i], A[(i+1)%4], A[(i+2)%4], A[i]+1]).filter(x=>x!==A[i]).slice(0,3)));
+  if(k===1) return G4(tp, `${head}${tbl}${T2(`Cả hai lớp có bao nhiêu bạn thích ${names[i]}?`,`How many pupils in both classes like ${names[i]}?`)}`, opt(A[i]+B[i], uniq([A[i], B[i], Math.abs(A[i]-B[i])||1, A[i]+B[i]+1]).filter(x=>x!==A[i]+B[i]).slice(0,3)));
+  if(k===2){ const mx=Math.max(...B); return G4(tp, `${head}${tbl}${T2(`Môn nào được lớp ${c[1]} thích nhiều nhất?`,`Which subject is most popular in ${c[1]}?`)}`, {a:names[B.indexOf(mx)], opts:names}); }
+  const s=A.reduce((x,y)=>x+y,0); return G4(tp, `${head}${tbl}${T2(`Tổng số lượt chọn của lớp ${c[0]} là:`,`The total number of choices in ${c[0]} is:`)}`, opt(s, uniq([s+1, s-A[0], B.reduce((x,y)=>x+y,0), s+2]).filter(x=>x!==s).slice(0,3))); };
+const g6Prob = () => { const tp=T2('Xác suất thực nghiệm','Experimental probability'), n=pick([20,25,40,50,100]), h=randInt(3,n-3), k=rnd(3);
+  if(k===0) return G4(tp, T2(`Tung đồng xu ${n} lần, có ${h} lần xuất hiện mặt ngửa. Xác suất thực nghiệm xuất hiện mặt ngửa là:`,`A coin is tossed ${n} times and lands heads ${h} times. The experimental probability of heads is:`), opt(fr(h,n), uniq([fr(n-h,n), fr(h,n-h), '1/2', fr(h+1,n)]).filter(x=>x!==fr(h,n)).slice(0,3)));
+  if(k===1) return G4(tp, T2(`Gieo xúc xắc ${n} lần, có ${h} lần ra mặt chẵn. Xác suất thực nghiệm ra mặt lẻ là:`,`A dice is rolled ${n} times and shows an even number ${h} times. The experimental probability of an odd number is:`), opt(fr(n-h,n), uniq([fr(h,n), fr(n-h,h), '1/2', fr(n-h+1,n)]).filter(x=>x!==fr(n-h,n)).slice(0,3)));
+  const [q,ans,wr]=pick([[T2('Gieo một con xúc xắc, có bao nhiêu kết quả có thể xảy ra?','Rolling a dice, how many outcomes are possible?'),'6',['2','3','12']],[T2('Tung một đồng xu, tập hợp các kết quả có thể là:','Tossing a coin, the set of possible outcomes is:'),T2('{sấp; ngửa}','{tails; heads}'),[T2('{sấp}','{tails}'),'{1; 2; 3; 4; 5; 6}',T2('{ngửa}','{heads}')]],
+    [T2('Sự kiện "gieo xúc xắc được mặt 7 chấm" là sự kiện thế nào?','The event "rolling a 7 on a dice" is:'),T2('Không thể xảy ra','Impossible'),[T2('Chắc chắn xảy ra','Certain'),T2('Có thể xảy ra','Possible'),T2('Xảy ra một nửa số lần','Happens half the time')]]]);
+  return G4(tp, q, opt(ans, wr)); };
+const MATH6 = [g6Set, g6Pow, g6Pow, g6Order, g6Div, g6Prime, g6Prime, g6GcdWord, g6Int, g6Int, g6Int, g6Frac, g6Frac, g6Frac, g6Dec, g6Dec, g6Shape, g6Shape, G6_SYM, g6Geo, g6Geo, g6Stat, g6Prob].map(safe4);
 const MATH = {
   mn: [mnAdd, mnAdd, mnSub, mnSub, mnBond, mnBond, mnNext, mnBig, mnMore, mnMore, mnPattern, mnPattern, mnPos, mnPos, MN_MEASURE, MN_TIME, mnDay, MN_SEASON, MN_3D],
   1: [
@@ -887,7 +989,7 @@ const MATH = {
       g3Expr, g3Find, g3Word2, g3Word2, g3Geo, g3Geo, g3Perim, g3Area, g3Measure, g3Measure, g3Time, g3Time, g3Money, g3Table, g3Chance],
   4: MATH4,
   5: MATH5,
-  6: [
+  6: [...MATH6,
     ()=>{ const a=randInt(-20,20), b=randInt(-20,20); return Q(tr('Cộng số nguyên','Adding integers'), `${a} + ${sgn(b)} = ?`, numOpts(a+b,5,String,true)); },
     ()=>{ const a=randInt(-12,12), b=randInt(-12,12); return Q(tr('Nhân số nguyên','Multiplying integers'), `${sgn(a)} × ${sgn(b)} = ?`, strOpts(String(a*b),[String(-a*b),String(a*b+a),String(a+b),String(a*b-b)].filter(x=>x!==String(a*b)))); },
     ()=>{ const g=randInt(2,12), a=g*randInt(2,9), b=g*randInt(2,9); const G=gcd(a,b); return Q(tr('Ước chung lớn nhất','Greatest common divisor'), `ƯCLN(${a}, ${b}) = ?`.replace('ƯCLN',tr('ƯCLN','GCD')), strOpts(String(G),[String(G*2),String(Math.max(1,G/2|0)),String(a*b/G),'1',String(G+1)])); },
