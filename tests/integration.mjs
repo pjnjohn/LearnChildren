@@ -3107,6 +3107,37 @@ test('mini-dressup: nghe cả câu rồi kéo đúng món lên người bạn, m
   }
 });
 
+test('pics-portrait: tranh chân dung công chúa nét mảnh, nhiều chi tiết; mọi vùng khép kín (đổ màu không loang từ mặt ra tóc, từ nền vào người); có trong mục Công chúa và bộ nhớ offline', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const N=800, out=[]; const P=PICS.filter(p=>/^portrait: /.test(p.en));
+    for(const p of P){ const cv=document.createElement('canvas'); cv.width=cv.height=N; const c=cv.getContext('2d'); c.lineWidth=9; c.lineCap='round'; c.lineJoin='round'; c.strokeStyle='#2d2d3a';
+      let err=''; try{ p.draw(c); }catch(e){ err=e.message; }
+      const L=c.getImageData(0,0,N,N).data, lab=new Int32Array(N*N), sizes=[0]; let n=0; const st=new Int32Array(N*N);
+      for(let s0=0;s0<N*N;s0++){ if(lab[s0] || L[s0*4+3]>=100) continue; n++; let sp=0, sz=0; st[sp++]=s0; lab[s0]=n;
+        while(sp){ const q=st[--sp], x=q%N; sz++; let t;
+          if(x>0){ t=q-1; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } } if(x<N-1){ t=q+1; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } }
+          if(q>=N){ t=q-N; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } } if(q<N*N-N){ t=q+N; if(!lab[t] && L[t*4+3]<100){ lab[t]=n; st[sp++]=t; } } }
+        sizes.push(sz); }
+      const at=(x,y)=>lab[y*N+x], frac=id=>sizes[id]/(N*N);
+      const face=at(316,392), iris=at(473,312), bg=at(4,400), dress=at(292,722);
+      out.push({en:p.en, vi:p.vi, cat:p.cat, err, regions:sizes.filter(z=>z>=150).length, face:frac(face), iris:frac(iris), bg:frac(bg), dress:frac(dress), sep:new Set([face,iris,bg,dress]).size, lw:c.lineWidth}); }
+    return out; })()`);
+  assert(r.length >= 5, 'Có ít nhất 5 tranh chân dung, có ' + r.length);
+  for (const p of r) {
+    eq(p.err, '', p.en + ': vẽ không lỗi'); eq(p.cat, 'princess', p.en + ': thuộc mục Công chúa'); assert(p.vi && p.vi.length > 5, p.en + ': có tên tiếng Việt');
+    assert(p.regions >= 30, p.en + ': tranh chi tiết, có ít nhất 30 vùng tô được, có ' + p.regions);
+    assert(p.face > 0.015 && p.face < 0.09, p.en + ': vùng da mặt khép kín (' + (p.face * 100).toFixed(1) + '% tranh)');
+    assert(p.iris > 0.0001 && p.iris < 0.004, p.en + ': tròng mắt là vùng tô riêng (' + (p.iris * 100).toFixed(2) + '%)');
+    assert(p.bg < 0.6, p.en + ': nền không loang vào người (' + (p.bg * 100).toFixed(0) + '%)'); assert(p.dress > 0.003 && p.dress < 0.12, p.en + ': thân váy khép kín (' + (p.dress * 100).toFixed(1) + '%)');
+    eq(p.sep, 4, p.en + ': mặt, mắt, nền, váy là 4 vùng khác nhau'); eq(p.lw, 9, p.en + ': vẽ xong trả lại cỡ nét cho tranh sau');
+  }
+  eq(new Set(await ev(`PICS.map(p=>p.en)`)).size, await ev(`PICS.length`), 'Tên tranh không trùng nhau');
+  assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('pics-pr-portrait.js'))`), 'File tranh mới có trong bộ nhớ offline (sw.js)');
+  eq(await ev(`PICS.filter(p=>p.cat==='princess')[0].en`), r[0].en, 'Tranh chân dung đứng đầu mục Công chúa');
+  await ev(`openGame('color')`); await sleep(1500); await shot('portrait-color-game');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {

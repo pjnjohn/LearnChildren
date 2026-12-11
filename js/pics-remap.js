@@ -25,6 +25,8 @@
     {id:'mid',       ic:'🏮', vi:'Trung thu',  en:'Mid-Autumn'},
     {id:'halloween', ic:'🎃', vi:'Halloween',  en:'Halloween'},
     {id:'bday',      ic:'🎂', vi:'Sinh nhật & tiệc', en:'Birthday & party'});
+  /* tranh chân dung nét mảnh (fine) đứng đầu nhóm Công chúa: đưa lên ngay sau các trang trắng */
+  { const fine=PICS.filter(p=>p.fine), rest=PICS.filter(p=>!p.fine), at=rest.findIndex(p=>!p.blank); PICS.length=0; PICS.push(...rest.slice(0, at<0?rest.length:at), ...fine, ...(at<0?[]:rest.slice(at))); }
 })();
 const PIC_GROUPS = [
   {id:'pr',    ic:'👸', vi:'Công chúa', en:'Princess', cats:['princess','dress','jewel','shoes','beauty','fairy']},
