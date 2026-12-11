@@ -83,6 +83,16 @@ function renderParent(){
   /* báo cáo tuần */
   weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
 
+  /* lộ trình Học tiếp: mỗi môn theo lớp đã vững bao nhiêu chủ đề */
+  { const rows=Object.keys(PATH_BANKS).filter(g=>GAMES[g] && availGames().includes(g)).map(g=>{ const ts=Path.topics(g), gr=Path.grade(g); if(!ts.length) return null;
+      const n=ts.filter(t=>t.solid).length, nx=ts.find(t=>!t.solid), G=GAMES[g];
+      const r=el('div','pathrow',`<b>${G.ic} ${tr(G.vi,G.en)} · ${gr==='mn'?tr('Mầm non','Preschool'):tr('lớp ','grade ')+gr}</b><span class="pathbar"><i style="width:${Math.round(n/ts.length*100)}%"></i></span><span class="pathn">${tr('vững','solid')} ${n}/${ts.length}</span><span class="pathnx">${nx ? tr('Tiếp theo: ','Next: ')+nx.topic : tr('Đã vững hết!','All solid!')}</span>`);
+      return r; }).filter(Boolean);
+    if(rows.length){ const sp=sec('🧭 '+tr('Lộ trình học (nút Học tiếp)','Learning path (Keep learning button)'));
+      sp.appendChild(el('p','phint',tr('Nút ▶️ Học tiếp ở màn hình chính tự chọn bài: ôn câu tới hạn, luyện chủ đề bé hay sai, rồi đi lần lượt các chủ đề. Một chủ đề là "vững" khi bé làm từ 6 câu và đúng từ 80% trong 30 ngày.',
+        'The ▶️ Keep learning button picks the next lesson: due reviews, weak topics, then each topic in order. A topic is "solid" after 6+ answers with 80%+ correct in 30 days.')));
+      rows.forEach(r=>sp.appendChild(r)); } }
+
   /* thời gian */
   const st=sec('⏱️ '+tr('Giới hạn giờ chơi mỗi ngày','Daily screen time'),'time');
   st.append(row(tr(`Hôm nay bé đã chơi: <b>${Math.round(usedToday()/60)} phút</b>`, `Played today: <b>${Math.round(usedToday()/60)} min</b>`)));

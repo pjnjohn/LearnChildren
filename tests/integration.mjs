@@ -2379,6 +2379,43 @@ test('learn-next-plan: chọn bài theo thứ tự ưu tiên, không lặp trò,
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('learn-next-ui: nút Học tiếp mở bài đúng plan, có chip chủ đề; rương có Bài tiếp theo chỉ khi đi từ Học tiếp; trang bố mẹ có lộ trình', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+    const h = await ev(`(()=>{ const b=document.querySelector('#tiles .learnnext'), p=Path.plan(), t=document.querySelector('#tiles'); return {btn:!!b, why:b ? b.querySelector('.lnwhy').textContent : '', name:GAMES[p.game].vi, game:p.game, topic:p.topic, fit:t.scrollHeight<=t.clientHeight+2, h:b ? b.getBoundingClientRect().height : 0, over:b ? b.getBoundingClientRect().right>innerWidth+1 : false}; })()`);
+    assert(h.btn, vp + ': có nút Học tiếp'); assert(h.why.includes(h.name), vp + ': dòng xem trước có tên trò: ' + h.why);
+    assert(h.h >= 56 && !h.over, vp + ': nút to, không tràn (cao ' + h.h + ')');
+    if (vp === 'ipad') assert(h.fit, 'iPad: màn chính có nút Học tiếp vẫn vừa 1 màn: ' + await ev(`(()=>{ const t=document.querySelector('#tiles'); return [t.scrollHeight,t.clientHeight,...[...t.children].map(c=>c.className.split(' ')[0]+':'+Math.round(c.getBoundingClientRect().height))].join(' '); })()`));
+    await ev(`document.querySelector('#tiles .learnnext').click()`);
+    await waitFor(`currentGame==='${h.game}'`, 5000); await sleep(400);
+    assert(await ev(`Path.active`), vp + ': Path.active sau khi bấm nút');
+    if (h.topic) assert((await ev(`(document.querySelector('#stage .focuschip')||{}).textContent||''`)).includes(h.topic), vp + ': mở đúng chủ đề ' + h.topic);
+    // rương cuối lượt có "Bài tiếp theo"
+    await ev(`Reward.showChest($('#stage'),{again(){},home:goHome}); document.querySelector('#stage .chest').click()`); await sleep(300);
+    assert(await ev(`!!document.querySelector('#stage .chestbtns .pathnext')`), vp + ': rương có nút Bài tiếp theo');
+    const nx = await ev(`Path.plan().game`);
+    await ev(`document.querySelector('#stage .chestbtns .pathnext').click()`);
+    await waitFor(`currentGame==='${nx}'`, 5000);
+    assert(nx !== h.game, vp + ': bài tiếp theo là trò khác');
+    // mở trò thường: rương không có nút
+    await ev(`goHome(); openGame('memory'); Reward.showChest($('#stage'),{again(){},home:goHome}); document.querySelector('#stage .chest').click()`); await sleep(300);
+    eq(await ev(`!!document.querySelector('#stage .chestbtns .pathnext')`), false, vp + ': trò mở thường thì rương không có Bài tiếp theo');
+    await ev(`goHome()`); await sleep(1200); await shot('learn-next-' + vp);
+    // không còn trò nào: nút ẩn
+    await ev(`ORDER.forEach(id=>settings.enabled[id]=false); renderHome()`);
+    eq(await ev(`!!document.querySelector('#tiles .learnnext')`), false, vp + ': không có bài thì ẩn nút');
+    await ev(`ORDER.forEach(id=>settings.enabled[id]=true); renderHome()`);
+    // trang bố mẹ
+    await ev(`ptab='prog'; openParent()`); await sleep(400);
+    const pr = await ev(`[...document.querySelectorAll('.pathrow')].map(r=>r.textContent)`);
+    assert(pr.length >= 1 && pr.every(x => /\d+\/\d+/.test(x)), vp + ': trang bố mẹ có lộ trình: ' + pr.join(' | '));
+    const w = await ev(`[...document.querySelectorAll('.ppane:not([hidden]) .pathrow')].filter(e=>e.getBoundingClientRect().right>innerWidth+2).length`);
+    eq(w, 0, vp + ': lộ trình không tràn ngang');
+    await ev(`closeParent()`);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {

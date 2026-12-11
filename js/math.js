@@ -748,8 +748,8 @@ const g4Chart = () => { const ns=distinct(4,()=>randInt(2,12)*5); if(ns.length<4
   const t=ns.reduce((a,b)=>a+b,0); return G4(tp, `${head}${bars}${T2('Trung bình mỗi ngày cho mượn bao nhiêu quyển?','On average, how many books per day?')}`, numOpts(t/4, 5)); };
 const g4Count = () => { const h=randInt(3,9), n=10, tp=top4('Kiểm đếm số lần lặp lại của một khả năng','Counting outcomes'), k=rnd(2);
   if(k===0) return G4(tp, T2(`Tung đồng xu ${n} lần, được ${h} lần mặt sấp. Có bao nhiêu lần mặt ngửa?`,`A coin is tossed ${n} times and lands heads ${h} times. How many tails?`), numOpts(n-h, 2));
-  const r=randInt(2,6), b=randInt(2,6), y=randInt(1,4), tot=r+b+y; return G4(tp, T2(`Bốc bóng trong hộp ${tot} lần, ghi lại: 🔴 ${r} lần, 🔵 ${b} lần, 🟡 ${y} lần. Màu nào được bốc nhiều lần nhất?`,`Balls drawn ${tot} times: 🔴 ${r}, 🔵 ${b}, 🟡 ${y}. Which colour came up most?`),
-    r===b||r===y||b===y ? null : {a:[['🔴',r],['🔵',b],['🟡',y]].sort((p,q)=>q[1]-p[1])[0][0], opts:['🔴','🔵','🟡']}); };
+  const r=randInt(2,6), b=randInt(2,6), y=randInt(1,4), tot=r+b+y; return G4(tp, T2(`Bốc bóng trong hộp ${tot} lần, ghi lại: 🔴 ${r} lần, 🔵 ${b} lần, ⚫ ${y} lần. Màu nào được bốc nhiều lần nhất?`,`Balls drawn ${tot} times: 🔴 ${r}, 🔵 ${b}, ⚫ ${y}. Which colour came up most?`),
+    r===b||r===y||b===y ? null : {a:[['🔴',r],['🔵',b],['⚫',y]].sort((p,q)=>q[1]-p[1])[0][0], opts:['🔴','🔵','⚫']}); };
 const safe4 = f => () => { for(let i=0;i<20;i++){ const q=f(); if(q && q.a!=null && q.opts && q.opts.length>=2 && q.opts.map(String).includes(String(q.a))) return q; } return f(); };
 const MATH4 = [g4Read, g4Read, g4Place, g4Cmp, g4Round, g4Even, g4AddSub, g4Props, g4Mul, g4Mul, g4Div, g4Div, g4Letter, g4Avg, g4SumDiff, g4SumDiff, g4Word, g4Word,
   g4Frac, g4Frac, g4FracOp, g4FracOp, G4_GEO, G4_GEO, G4_SHAPE, g4Mass, g4Area, g4Time, g4Chart, g4Count].map(safe4);

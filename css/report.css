@@ -47,6 +47,13 @@
 .gtog .gts::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
 .gtog.on{opacity:1;border-color:#7cc896}
 .gtog.on .gts{background:#7cc896}.gtog.on .gts::after{left:17px}
+/* lộ trình Học tiếp (bản 58) */
+.pathrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px dashed rgba(128,128,128,.3);font-size:14px}
+.pathrow b{flex:1 1 150px;min-width:0}
+.pathbar{flex:1 1 120px;height:12px;border-radius:999px;background:rgba(128,128,128,.25);overflow:hidden;min-width:80px}
+.pathbar i{display:block;height:100%;background:#7cc896;border-radius:999px}
+.pathn{font-weight:800;white-space:nowrap}
+.pathnx{flex:1 1 100%;opacity:.8;min-width:0;overflow-wrap:anywhere}
 /* sắp xếp 5 cửa màn hình chính (bản 57) */
 .harr{display:flex;flex-direction:column;gap:12px}
 .harr-door{border-radius:18px;background:var(--bg1);border:3px solid var(--hc,#ccc);padding:8px 10px;transition:box-shadow .15s}
