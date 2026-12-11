@@ -135,6 +135,17 @@ test('sw: bộ nhớ đệm của máy báo lỗi (WebKit internal error) thì v
   eq(e.puts.length, 1, 'Phát giọng chưa tải: service worker lưu lại 1 lần');
 });
 
+test('files: cập nhật app không xoá giọng AI và giọng thu sẵn đã tải (sw.js giữ lại hai bộ nhớ đó khi dọn bản cũ)', async () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), wk = fs.readFileSync(path.join(ROOT, 'js/aivoice-worker.js'), 'utf8');
+  const ai = (wk.match(/const CACHE = '([^']+)'/) || [])[1];
+  assert(ai, 'Không tìm thấy tên bộ nhớ giọng AI trong aivoice-worker.js');
+  const keep = {}; for (const m of sw.matchAll(/const (\w+) = '(be-hoc-vui-[^']+)'/g)) keep[m[1]] = m[2];
+  const filt = (sw.match(/ks\.filter\(k => ([^)]+)\)\.map\(k => caches\.delete/) || [])[1] || '';
+  const kept = [...filt.matchAll(/k !== (\w+)/g)].map(m => keep[m[1]]);
+  assert(kept.includes(ai), `sw.js xoá bộ nhớ giọng AI "${ai}" mỗi lần cập nhật (đang giữ: ${kept.join(', ')})`);
+  assert(kept.includes('be-hoc-vui-voice'), 'sw.js phải giữ giọng thu sẵn');
+});
+
 test('files: số phiên bản trong core.js và tên bộ nhớ đệm sw.js hợp lệ', async () => {
   const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert(/const APP_VERSION = '\d{4}-\d\d-\d\d · \d+'/.test(core), 'APP_VERSION sai định dạng');
@@ -1444,6 +1455,28 @@ test('content-math-6: Toán lớp 6 đủ mạch chương trình (tập hợp, l
     return {out, bad:[...new Set(bad)].slice(0,8), reads}; })()`);
   for (const t of ['Tập hợp', 'Luỹ thừa với số mũ tự nhiên', 'Thứ tự thực hiện phép tính', 'Dấu hiệu chia hết', 'Số nguyên tố, hợp số, phân tích ra thừa số nguyên tố', 'Bài toán về ước chung, bội chung', 'Số nguyên', 'Phân số', 'Số thập phân, tỉ số phần trăm', 'Hình phẳng trong thực tiễn: chu vi, diện tích', 'Hình có trục đối xứng, tâm đối xứng', 'Điểm, đường thẳng, đoạn thẳng, góc', 'Thống kê: bảng số liệu, biểu đồ cột kép', 'Xác suất thực nghiệm', 'Cộng số nguyên', 'Nhân số nguyên', 'Ước chung lớn nhất', 'Bội chung nhỏ nhất'])
     assert((r.out[t] || 0) >= 5, `Toán 6 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số thập phân sai: ' + JSON.stringify(r.reads));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-math-7: Toán lớp 7 đủ mạch chương trình (số hữu tỉ, luỹ thừa, số thực, góc – đường thẳng song song, tam giác, tỉ lệ thức, đại lượng tỉ lệ, đa thức một biến, thống kê, xác suất, quan hệ trong tam giác, hình khối)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[7]) for(let i=0;i<300;i++){ const q=f(0); if(!q){ bad.push('null '+f); continue; } LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); }
+        const o=q.opts.map(String), all=q.q.replace(/<[^>]+>/g,' ')+' '+q.a+' '+o.join(' ');
+        if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(' ; '));
+        if(/\\|/.test(all) || /undefined|NaN|null|Infinity/.test(all)) bad.push(lang+' hỏng chữ: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/\\d[.,]\\d{4,}/.test(all)) bad.push(lang+' số quá dài: '+plain(q.q)+' / '+o.join(' ; '));
+        if(lang==='vi' && /\\d\\.\\d/.test(all)) bad.push('vi dùng dấu chấm thập phân: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/ZZZ-never/.test(o.join(' '))) bad.push(lang+' số âm: '+plain(q.q)+' / '+o.join(' ; ')); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[];
+    return {out, bad:[...new Set(bad)].slice(0,8), reads}; })()`);
+  for (const t of ['Số hữu tỉ: so sánh, nhân, chia, tìm x', 'Luỹ thừa của số hữu tỉ', 'Số thực: số vô tỉ, căn bậc hai, giá trị tuyệt đối, làm tròn', 'Góc ở vị trí đặc biệt, hai đường thẳng song song', 'Tam giác: góc ngoài, tam giác bằng nhau, tam giác cân', 'Tỉ lệ thức, dãy tỉ số bằng nhau', 'Đại lượng tỉ lệ thuận, tỉ lệ nghịch', 'Biểu thức đại số, đa thức một biến', 'Thống kê: biểu đồ hình quạt tròn, biểu đồ đoạn thẳng', 'Biến cố và xác suất của biến cố', 'Quan hệ giữa các yếu tố trong tam giác, các đường đồng quy', 'Hình hộp chữ nhật, hình lập phương, hình lăng trụ đứng', 'Luỹ thừa', 'Tỉ lệ thức', 'Căn bậc hai số học', 'Tổng ba góc trong tam giác', 'Cộng số hữu tỉ'])
+    assert((r.out[t] || 0) >= 5, `Toán 7 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
   eq(r.reads.length, 0, 'Đọc số thập phân sai: ' + JSON.stringify(r.reads));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
