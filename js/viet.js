@@ -810,6 +810,81 @@ const write8 = bank('Viết: kể chuyến đi, phân tích tác phẩm, nghị 
   ['Khi thảo luận nhóm, gặp ý kiến khác mình, em nên làm gì?','Lắng nghe, tôn trọng và phản hồi bằng lí lẽ',['Ngắt lời ngay','Im lặng bỏ về','Chê bai người nói']],
   ['Đoạn văn ghi lại cảm nghĩ về một bài thơ nên bắt đầu bằng gì?','Giới thiệu bài thơ, tác giả và cảm nghĩ chung',['Một câu hỏi không liên quan','Lời chào tạm biệt','Danh sách các bài thơ khác']]]);
 const VIET8_X = [doc8, doc8, doc8, genre8, genre8, sound8, sound8, para8, para8, isol8, isol8, rhet8, rhet8, impl8, impl8, neg8, write8, write8];
+/* NGỮ VĂN LỚP 9 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại (truyện truyền kì, truyện thơ Nôm, thơ song thất lục bát, thơ tám chữ, bi kịch, truyện trinh thám, nghị luận, văn bản thông tin),
+   cách dẫn trực tiếp – gián tiếp, câu đơn – câu ghép, câu rút gọn – câu đặc biệt, chơi chữ – điệp thanh – điệp vần – điển tích điển cố,
+   nghĩa mới của từ – từ mượn – chữ Nôm – chữ Quốc ngữ, viết. */
+const DOC9 = [
+  ['Người thiếu phụ ôm con đứng trên bến sông. Chồng nàng đi lính đã ba năm, không một lá thư. Đêm đêm, nàng chỉ cái bóng mình trên vách mà bảo con: "Cha con đấy." Nàng đâu ngờ, chính cái bóng ấy sau này lại gây nên nỗi oan của đời mình.','Chi tiết "cái bóng" có vai trò gì trong câu chuyện?','Vừa thể hiện tình thương con, nỗi nhớ chồng, vừa là đầu mối gây ra nỗi oan',['Chỉ để tả cảnh ban đêm','Cho thấy người vợ không thương con','Không có vai trò gì']],
+  ['Viên thanh tra cúi xuống bậu cửa sổ. Lớp bụi phủ đều, chỉ riêng một góc sạch bong. Ông mỉm cười: "Kẻ trộm không vào bằng cửa chính. Và hắn thuận tay trái." Cả phòng ngơ ngác nhìn ông.','Đoạn văn mang đặc điểm của thể loại nào?','Truyện trinh thám: có vụ án, manh mối và người điều tra suy luận',['Truyện truyền kì','Bi kịch','Thơ song thất lục bát']],
+  ['Mỗi ngày, một người dùng điện thoại trung bình chạm vào màn hình hơn hai nghìn lần. Chúng ta mở máy không phải vì cần, mà vì quen tay. Muốn làm chủ thời gian, trước hết phải làm chủ ngón tay cái của mình.','Người viết muốn thuyết phục điều gì?','Cần dùng điện thoại có chủ đích, đừng để thói quen điều khiển',['Nên vứt bỏ điện thoại','Chạm màn hình càng nhiều càng tốt','Điện thoại không ảnh hưởng gì đến thời gian']],
+  ['Nhà vua đứng giữa toà lâu đài nguy nga do mình sai dựng nên. Ngoài kia, dân chúng đói khổ đang nổi dậy. Ông yêu cái đẹp, nhưng cái đẹp ấy xây bằng mồ hôi và nước mắt của muôn người. Lửa bốc lên. Ông không chạy.','Xung đột chính trong đoạn kịch là gì?','Xung đột giữa khát vọng nghệ thuật của một người và lợi ích, đời sống của nhân dân',['Xung đột giữa hai anh em ruột','Xung đột giữa hai nước láng giềng','Không có xung đột nào']],
+  ['Bà kể rằng ngày xưa cả làng chỉ có một cái giếng. Chiều chiều, người ta ra gánh nước, chuyện trò rôm rả. Bây giờ nhà nào cũng có vòi nước riêng. Nước tiện hơn, nhưng tiếng cười bên giếng thì đã vắng.','Người viết nuối tiếc điều gì?','Sự gắn bó, gần gũi giữa người với người trong làng',['Việc phải đi gánh nước vất vả','Nước giếng ngọt hơn nước máy','Làng thiếu nước sạch']],
+  ['Rừng ngập mặn được ví như bức tường xanh ven biển. Bộ rễ chằng chịt giữ đất, cản sóng, giảm sức tàn phá của bão. Đây còn là nơi sinh sản của tôm, cua, cá. Mất rừng ngập mặn, vùng ven biển mất đi tấm lá chắn tự nhiên.','Thông tin chính của đoạn văn là gì?','Vai trò bảo vệ bờ biển và nuôi dưỡng sinh vật của rừng ngập mặn',['Cách nấu các món từ tôm, cua','Lịch sử hình thành các cơn bão','Cách xây tường bê tông chắn sóng']],
+  ['Cậu học trò nghèo đi bộ mười cây số mỗi ngày đến trường. Đôi dép mòn vẹt, nhưng quyển vở lúc nào cũng phẳng phiu. Có người hỏi sao không nghỉ học đi làm, cậu đáp: "Cháu đang đi làm đấy ạ. Cháu làm cho ngày mai."','Câu trả lời của cậu bé cho thấy điều gì?','Cậu coi việc học là cách xây dựng tương lai và rất quyết tâm',['Cậu muốn nghỉ học','Cậu không hiểu câu hỏi','Cậu đang đi làm thuê']],
+  ['Thuở trước, chàng thư sinh trên đường đi thi gặp cướp giữa đường. Chẳng nề hiểm nguy, chàng bẻ cây làm gậy, xông vào cứu người bị nạn. Xong việc, chàng từ chối mọi lễ tạ, nói rằng thấy việc nghĩa mà không làm thì chẳng đáng mặt anh hùng.','Nhân vật chàng thư sinh hiện lên với phẩm chất gì?','Dũng cảm, trọng nghĩa, không màng đền ơn',['Nhút nhát, sợ hãi','Tham của cải','Thờ ơ với người gặp nạn']],
+];
+const doc9 = () => { const [t,q,a,w]=pick(DOC9);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre9 = bank('Đặc điểm thể loại lớp 9', [
+  ['Truyện truyền kì là loại truyện thế nào?','Truyện văn xuôi trung đại có yếu tố kì ảo đan xen với hiện thực',['Truyện cười dân gian','Truyện kể về tương lai','Truyện chỉ có đối thoại']],
+  ['Truyện thơ Nôm là gì?','Truyện kể bằng thơ, viết bằng chữ Nôm, thường theo thể lục bát',['Truyện viết bằng tiếng Pháp','Truyện văn xuôi hiện đại','Truyện tranh']],
+  ['"Truyện Kiều" của Nguyễn Du được viết theo thể thơ nào?','Lục bát',['Song thất lục bát','Thất ngôn bát cú','Thơ tự do']],
+  ['Một khổ thơ song thất lục bát gồm những câu nào?','Hai câu 7 chữ, rồi một câu 6 chữ và một câu 8 chữ',['Bốn câu 7 chữ','Hai câu 6 chữ, hai câu 8 chữ','Tám câu 7 chữ']],
+  ['Thơ tám chữ là thể thơ thế nào?','Mỗi dòng có tám chữ, ngắt nhịp và gieo vần linh hoạt',['Mỗi bài có tám dòng','Mỗi khổ có tám chữ','Chỉ có tám bài']],
+  ['Bi kịch là thể loại kịch thế nào?','Thể hiện xung đột gay gắt không thể hoà giải, nhân vật chính thường thất bại hoặc hi sinh',['Dùng tiếng cười chế giễu thói xấu','Kể chuyện loài vật','Chỉ có nhân vật trẻ em']],
+  ['Truyện trinh thám thường xoay quanh điều gì?','Một vụ án bí ẩn và quá trình điều tra, suy luận để tìm ra sự thật',['Tình yêu quê hương','Cuộc sống loài vật','Phong tục ngày Tết']],
+  ['Trong truyện, lời đối thoại là gì?','Lời các nhân vật nói với nhau',['Lời nhân vật tự nói với mình trong ý nghĩ','Lời người kể chuyện tả cảnh','Lời đề từ']],
+  ['Lời độc thoại nội tâm là gì?','Lời nhân vật nói với chính mình, diễn ra trong suy nghĩ',['Lời hai nhân vật trao đổi','Lời người dẫn chương trình','Lời chú thích của nhà xuất bản']],
+  ['Bút pháp ước lệ tượng trưng trong thơ trung đại là gì?','Dùng hình ảnh thiên nhiên đẹp, cao quý để gợi tả vẻ đẹp con người',['Tả thật chi tiết như ảnh chụp','Chỉ dùng số liệu','Không dùng hình ảnh']],
+  ['Bút pháp tả cảnh ngụ tình là gì?','Mượn cảnh vật để gửi gắm tâm trạng của nhân vật',['Chỉ tả cảnh, không có cảm xúc','Chỉ kể việc','Chỉ nêu ý kiến']],
+  ['Trong văn nghị luận, vì sao cần nêu và bác bỏ ý kiến trái chiều?','Để lập luận chặt chẽ, toàn diện và thuyết phục hơn',['Để bài viết dài hơn','Để chê người khác','Để đổi chủ đề']],
+  ['Văn bản giới thiệu một danh lam thắng cảnh hoặc di tích lịch sử thuộc loại văn bản nào?','Văn bản thông tin',['Truyện truyền kì','Bi kịch','Thơ tám chữ']],
+  ['Bài phỏng vấn thường được trình bày dưới hình thức nào?','Hỏi – đáp giữa người phỏng vấn và người được phỏng vấn',['Một bài thơ lục bát','Một bảng số liệu','Một vở kịch nhiều hồi']]]);
+const quote9 = classify('Cách dẫn trực tiếp, cách dẫn gián tiếp', s=>`${s}<br><small>Câu dùng cách dẫn nào?</small>`, [
+  ['cách dẫn trực tiếp',['Mẹ dặn: "Con nhớ mang áo mưa nhé."','Bác Hồ dạy: "Có tài mà không có đức là người vô dụng."','Bạn Lan reo lên: "Tớ được điểm mười rồi!"','Cô giáo hỏi: "Ai xung phong lên bảng?"','Ông bà ta có câu: "Uống nước nhớ nguồn."','Em tự nhủ: "Mình phải cố gắng hơn."']],
+  ['cách dẫn gián tiếp',['Mẹ dặn tôi nhớ mang áo mưa.','Cô giáo khuyên chúng em nên đọc sách mỗi ngày.','Bạn Lan khoe rằng bạn ấy được điểm mười.','Bố bảo là cuối tuần cả nhà sẽ về quê.','Bác sĩ nói rằng bà cần nghỉ ngơi nhiều hơn.','Thầy nhắc cả lớp nộp bài đúng hạn.']]]);
+const compound9 = classify('Câu đơn, câu ghép', s=>`<b>${s}</b><br><small>Đây là câu đơn hay câu ghép?</small>`, [
+  ['câu đơn',['Chim hót líu lo trên cành.','Sáng nay, em đi học rất sớm.','Những bông hoa cúc vàng nở rộ trong vườn.','Bạn Minh và bạn Lan đang đọc sách.','Mùa xuân đã về trên khắp bản làng.','Dòng sông quê em hiền hoà chảy.']],
+  ['câu ghép',['Trời mưa to nên đường ngập nước.','Mẹ nấu cơm, bố tưới cây.','Vì em chăm học nên em tiến bộ nhanh.','Gió càng to, lửa càng bốc cao.','Tuy nhà xa nhưng bạn ấy chưa bao giờ đi muộn.','Nếu trời nắng thì chúng em sẽ đi cắm trại.','Mây tan và mặt trời ló ra.']]]);
+const short9 = classify('Câu rút gọn, câu đặc biệt', s=>`${s}<br><small>Câu in đậm là câu gì?</small>`, [
+  ['câu rút gọn',['– Bao giờ cậu về quê? – <b>Ngày mai.</b>','– Ai trực nhật hôm nay? – <b>Bạn Nam.</b>','<b>Học ăn, học nói, học gói, học mở.</b>','– Cậu thích môn gì nhất? – <b>Môn Văn.</b>','<b>Ăn quả nhớ kẻ trồng cây.</b>','– Con làm bài xong chưa? – <b>Xong rồi ạ.</b>']],
+  ['câu đặc biệt',['<b>Mưa.</b> Cả con phố ướt sũng.','<b>Một buổi chiều cuối thu.</b> Lá vàng rơi đầy lối ngõ.','<b>Ôi!</b> Em không tin vào mắt mình nữa.','<b>Tiếng trống.</b> Cả sân trường ùa ra.','<b>Mùa hè năm ấy.</b> Chúng tôi chia tay mái trường.','<b>Trời ơi!</b> Cả cánh đồng hoa nở vàng rực.']]]);
+const pun9 = bank('Chơi chữ, điệp thanh, điệp vần, điển tích, điển cố', [
+  ['Chơi chữ là biện pháp tu từ thế nào?','Lợi dụng đặc sắc về âm, về nghĩa của từ để tạo sắc thái dí dỏm, hài hước',['Lặp lại một từ nhiều lần','Gọi tên sự vật bằng tên sự vật khác có nét tương đồng','Nói quá sự thật']],
+  ['Câu đố "Con ngựa đá con ngựa đá" chơi chữ dựa vào hiện tượng gì?','Từ đồng âm ("đá" là hành động và "đá" là chất liệu)',['Từ trái nghĩa','Nói lái','Điệp vần']],
+  ['Trong câu ca dao có bà già hỏi thầy bói "lợi chăng", thầy đáp "lợi thì có lợi nhưng răng không còn", từ "lợi" được chơi chữ theo cách nào?','Dùng từ đồng âm: "lợi" là lợi ích và "lợi" là phần thịt bao quanh chân răng',['Dùng từ trái nghĩa','Dùng cách nói lái','Dùng từ láy']],
+  ['Cách nói "cá đối – cối đá", "mèo cái – mái kèo" là kiểu chơi chữ nào?','Nói lái',['Dùng từ đồng âm','Dùng từ trái nghĩa','Điệp thanh']],
+  ['Điệp thanh là biện pháp tu từ thế nào?','Lặp lại thanh điệu (thường cùng thanh bằng hoặc thanh trắc) để tạo nhạc tính',['Lặp lại cả câu thơ','Lặp lại dấu câu','Lặp lại tên tác giả']],
+  ['Điệp vần là biện pháp tu từ thế nào?','Lặp lại những tiếng có phần vần giống nhau để tăng sức biểu cảm và nhạc tính',['Lặp lại thanh điệu','Lặp lại số chữ trong dòng','Lặp lại nhan đề']],
+  ['Điển tích, điển cố là gì?','Câu chuyện, sự việc hoặc câu chữ trong sách xưa được dẫn lại một cách cô đúc',['Từ mới xuất hiện gần đây','Từ ngữ địa phương','Tiếng lóng của giới trẻ']],
+  ['Dùng điển tích, điển cố có tác dụng gì?','Làm lời văn hàm súc, trang nhã, giàu sức gợi',['Làm câu văn dài dòng','Làm sai nghĩa của câu','Thay cho dấu câu']],
+  ['Thành ngữ "nằm gai nếm mật" bắt nguồn từ điển tích, có nghĩa là gì?','Chịu đựng gian khổ để nuôi chí lớn',['Ăn uống sung sướng','Ngủ quên trong rừng','Thích đồ ngọt']],
+  ['Câu "Bà Ba béo bán bánh bèo bên bờ biển" tạo ấn tượng nhờ đâu?','Lặp lại phụ âm đầu "b" (điệp âm)',['Dùng từ trái nghĩa','Dùng điển cố','Dùng câu hỏi tu từ']]]);
+const word9 = bank('Nghĩa mới của từ, từ mượn, chữ Nôm, chữ Quốc ngữ', [
+  ['Từ "chuột" trong "con chuột máy tính" là ví dụ về hiện tượng gì?','Từ ngữ có thêm nghĩa mới',['Từ địa phương','Từ tượng thanh','Điển cố']],
+  ['Từ "lướt" trong "lướt mạng" được dùng theo nghĩa nào?','Nghĩa mới, chuyển từ nghĩa gốc "di chuyển nhanh trên bề mặt"',['Nghĩa gốc','Nghĩa của từ Hán Việt','Không có nghĩa']],
+  ['Từ nào là từ mượn tiếng Anh?','in-tơ-nét (Internet)',['giang sơn','quốc gia','bàn ghế']],
+  ['Từ nào là từ mượn tiếng Pháp?','xà phòng',['máy tính','sơn hà','học tập']],
+  ['Vì sao tiếng Việt mượn từ của ngôn ngữ khác?','Để gọi tên những sự vật, khái niệm mới mà tiếng Việt chưa có từ thích hợp',['Vì tiếng Việt nghèo nàn','Để câu văn khó hiểu hơn','Vì bắt buộc']],
+  ['Khi dùng từ mượn, cần lưu ý điều gì?','Không lạm dụng, chỉ dùng khi thật sự cần thiết',['Dùng càng nhiều càng tốt','Thay hết từ thuần Việt','Viết sai chính tả cho lạ']],
+  ['Chữ Nôm là gì?','Chữ viết do người Việt sáng tạo dựa trên chữ Hán để ghi tiếng Việt',['Chữ cái La-tinh ghi âm tiếng Việt','Chữ viết của người Pháp','Chữ tượng hình Ai Cập']],
+  ['Chữ Quốc ngữ là gì?','Chữ viết dùng chữ cái La-tinh để ghi âm tiếng Việt',['Chữ Hán dùng ở Việt Nam','Chữ Nôm cải tiến','Chữ Phạn']],
+  ['Tác phẩm nào được viết bằng chữ Nôm?','Truyện Kiều (Nguyễn Du)',['Tắt đèn (Ngô Tất Tố)','Lão Hạc (Nam Cao)','Lặng lẽ Sa Pa (Nguyễn Thành Long)']],
+  ['Yếu tố Hán Việt "quốc" trong "quốc gia, quốc kì" có nghĩa là gì?','nước',['nhà','vua','cờ']],
+  ['Yếu tố Hán Việt "thiên" trong "thiên nhiên, thiên tai" có nghĩa là gì?','trời',['nghìn','dời đi','nghiêng']],
+  ['Ngôn ngữ phát triển theo những cách chủ yếu nào?','Tạo từ ngữ mới, thêm nghĩa mới cho từ và mượn từ ngữ của tiếng nước ngoài',['Bỏ hết từ cũ','Chỉ mượn tiếng nước ngoài','Không bao giờ thay đổi']]]);
+const write9 = bank('Viết: nghị luận xã hội, phân tích tác phẩm, thuyết minh, quảng cáo', [
+  ['Bài nghị luận về một vấn đề cần giải quyết trong đời sống của học sinh nên có gì?','Nêu vấn đề, phân tích nguyên nhân, tác hại và đề xuất giải pháp khả thi',['Chỉ kể một câu chuyện vui','Chỉ chép số liệu','Chỉ nêu cảm xúc']],
+  ['Khi phân tích một tác phẩm truyện, cần làm rõ những gì?','Chủ đề, nhân vật, tình huống và những nét đặc sắc về nghệ thuật',['Chỉ tóm tắt cốt truyện','Chỉ nêu tên tác giả','Chỉ đếm số trang']],
+  ['Bài văn thuyết minh về một danh lam thắng cảnh cần có những thông tin nào?','Vị trí, lịch sử, đặc điểm nổi bật và giá trị của thắng cảnh',['Chỉ cảm xúc của người viết','Chỉ giá vé','Chỉ danh sách món ăn']],
+  ['Văn bản quảng cáo cần đạt yêu cầu nào?','Ngắn gọn, hấp dẫn, trung thực về sản phẩm hoặc hoạt động',['Nói quá sự thật','Càng dài càng tốt','Không cần tên sản phẩm']],
+  ['Khi viết truyện kể sáng tạo, điều gì làm truyện hấp dẫn?','Tình huống bất ngờ, nhân vật có cá tính, chi tiết chọn lọc',['Liệt kê sự việc theo giờ','Không có nhân vật','Chép lại truyện có sẵn']],
+  ['Dùng sơ đồ, bảng biểu, hình ảnh trong bài thuyết minh có tác dụng gì?','Giúp thông tin trực quan, dễ hiểu hơn',['Để trang trí cho đẹp','Để thay toàn bộ lời văn','Không có tác dụng']],
+  ['Đạo văn là gì?','Lấy bài viết, ý tưởng của người khác làm của mình mà không ghi nguồn',['Viết văn về đạo đức','Trích dẫn có ghi nguồn','Tham khảo ý kiến thầy cô']],
+  ['Trong bài nghị luận, câu chủ đề của đoạn văn có vai trò gì?','Nêu ý chính của cả đoạn',['Kể một ví dụ','Chào người đọc','Kết thúc bài viết']],
+  ['Khi trình bày ý kiến trước lớp về một vấn đề có tính thời sự, em nên làm gì?','Nêu rõ quan điểm, có lí lẽ, bằng chứng và sẵn sàng trao đổi lại',['Đọc thật nhanh cho xong','Chỉ nhìn vào giấy','Không trả lời câu hỏi']],
+  ['Kết bài của bài văn phân tích một đoạn thơ nên làm gì?','Khẳng định giá trị của đoạn thơ và nêu cảm nghĩ của người viết',['Mở ra một đề tài khác hẳn','Chép lại đoạn thơ','Kể tiểu sử tác giả thật dài']]]);
+const VIET9_X = [doc9, doc9, doc9, genre9, genre9, quote9, quote9, compound9, compound9, short9, short9, pun9, pun9, word9, word9, write9, write9];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
@@ -819,7 +894,7 @@ const VIET = {
   6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK, ...VIET6_X],
   7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK, ...VIET7_X],
   8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE, ...VIET8_X],
-  9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE],
+  9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE, ...VIET9_X],
   10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet],
   11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE],
   12:[worksQ(12), MODE, rhetQ, worksQ(11), STYLE, ARGUE, MOVE, GENRE]
