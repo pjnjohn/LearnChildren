@@ -3435,6 +3435,7 @@ test('touch-size: nút và vật chạm được trong các trò đủ to cho ta
   eq(bad.length, 0, 'Vùng chạm nhỏ (' + bad.length + '): ' + bad.slice(0, 40).join(' | '));
 });
 
+/* ===================== GIAI ĐOẠN 2 – MẶC ĐỒ THEO DỊP (bản 66) ===================== */
 test('mini-dressup: nghe cả câu rồi kéo đúng món lên người bạn, món nằm đúng chỗ; sai 3 nấc; làm dở rồi làm tiếp; xong không có rương; dữ liệu dịp hợp lệ; cảnh bác sĩ và lắp xe; vừa màn hình', async () => {
   for (const vp of ['ipad', 'phoneSE', 'phoneLand']) {
     await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
@@ -3479,6 +3480,7 @@ test('mini-dressup: nghe cả câu rồi kéo đúng món lên người bạn, m
   }
 });
 
+/* ===================== TRANH CHÂN DUNG CÔNG CHÚA (bản 67) ===================== */
 test('pics-portrait: tranh chân dung công chúa nét mảnh, nhiều chi tiết; mọi vùng khép kín (đổ màu không loang từ mặt ra tóc, từ nền vào người); có trong mục Công chúa và bộ nhớ offline', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const N=800, out=[]; const P=PICS.filter(p=>/^portrait: /.test(p.en));
@@ -3510,6 +3512,7 @@ test('pics-portrait: tranh chân dung công chúa nét mảnh, nhiều chi tiế
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;
   await viewport('ipad'); await boot({ setup: `store.set('puzSize', 4)` }); pageErrors = []; await ev(DRAG);
@@ -3547,6 +3550,7 @@ test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe t
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== TRÒ LOGIC: TRƯỢT VỀ ĐÍCH (bản 69) ===================== */
 test('logic: Trượt về đích – màn do luồng riêng sinh ra luôn giải được và không bao giờ kẹt; đi ít bước nhất được 3 sao; gợi ý chỉ hướng; lớp nhỏ không thấy trò; chặn luồng riêng vẫn chơi được; thoát trò thì dừng luồng', async () => {
   // bộ giải viết lại trong test (không dùng lõi của app) để đối chiếu số bước ít nhất
   const REF = `window.__ref=(lv,from)=>{ const n=lv.size, W=new Set(lv.walls), D=[[0,-1],[0,1],[-1,0],[1,0]];
@@ -3617,6 +3621,7 @@ test('logic: Trượt về đích – màn do luồng riêng sinh ra luôn giả
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== TRANG ĐIỂM CÔNG CHÚA (bản 70) ===================== */
 test('mini-princess: Trang điểm công chúa ở cửa Đóng vai – đổi tóc, váy, son, trang sức thì hình đổi theo đúng màu; không sao, không rương; tự lưu, mở lại còn nguyên; vừa mọi màn hình', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   assert(await ev(`doorGames('mini').includes('princess') && !questPicks().includes('princess')`), 'Trò nằm ở cửa Đóng vai, không vào nhiệm vụ hôm nay');
@@ -3668,6 +3673,7 @@ test('mini-princess: Trang điểm công chúa ở cửa Đóng vai – đổi t
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== TÀU VẦN (bản 71) ===================== */
 test('rhyme: Tàu vần lớp 1–2 – chạm thẻ có tiếng đúng vần để xếp lên toa; nhầm thì đọc vần của tiếng đó, không trừ; nhầm 2 lần có bàn tay chỉ; 4 chuyến thì ra rương', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   assert(!(await ev(`availGames().includes('rhyme')`)), 'Mầm non chưa thấy Tàu vần');
@@ -3710,6 +3716,7 @@ test('rhyme: Tàu vần lớp 1–2 – chạm thẻ có tiếng đúng vần đ
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== HỌC TIẾP TỰ ĐIỀU CHỈNH + TRANG BỐ MẸ (bản 72–73) ===================== */
 test('learn-adapt: Học tiếp tự điều chỉnh theo tỉ lệ đúng ngay lần đầu – giỏi thì đi nhanh, vừa sức thì luyện đủ, dưới ngưỡng thì luyện lại; ngưỡng là tham số chỉnh được', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
   const lv = await ev(`[[0,0],[3,0],[4,0],[5,1],[9,1],[8,2],[10,2],[5,3],[2,4],[3,2],[20,6],[2,1]].map(([a,b])=>Path.level(a,b)).join(',')`);
