@@ -476,6 +476,133 @@ const ENG5_SCHOOL = dlg4('Lessons and learning English|Lessons and learning Engl
   ['How do you practise reading?', 'I read English comic books.', ['I sing English songs.', 'I write emails.', 'I watch cartoons.'], '📖']]);
 const ENG5_X = [ENG5_ME, ENG5_ME, freqQ, freqQ, dreamQ, dreamQ, ENG5_TRIP, ENG5_TRIP, sickQ, sickQ, ENG5_SAFE, ENG5_FEST, ENG5_FEST, fcastQ, ENG5_WAY, ENG5_WAY, cmpQ5, cmpQ5, ENG5_BOOK, ENG5_BOOK, ENG5_SCHOOL];
 
+/* TIẾNG ANH LỚP 6 (CT 2018): trường mới, ngôi nhà (there is / there are, giới từ), bạn bè (ngoại hình – tính cách, hiện tại tiếp diễn chỉ kế hoạch), khu phố (so sánh hơn),
+   kì quan thiên nhiên (must / mustn't), Tết (should, some / any), truyền hình (từ để hỏi, từ nối), thể thao (quá khứ đơn, câu mệnh lệnh), thành phố trên thế giới (sở hữu),
+   ngôi nhà tương lai (will / might), thế giới xanh (mạo từ, câu điều kiện loại 1), rô-bốt (can / could, so sánh nhất). */
+const ENG6_SCHOOL = dlg4('My new school|My new school', [
+  ['What subjects do you have on Monday?', 'I have maths, English and science.', ['I have a new calculator.', "It's on Monday.", 'I go to school by bike.'], '📚'],
+  ['Mai ___ her homework after school every day.', 'does', ['do', 'is doing', 'doing'], '✏️'],
+  ['We ___ football in the playground at break time.', 'play', ['plays', 'do', 'have'], '⚽'],
+  ['Students at my school ___ a uniform every day.', 'wear', ['wears', 'study', 'have got'], '👕'],
+  ['What do you usually do at break time?', 'I chat with my friends.', ["I'm chatting with my friends now.", 'I chatted yesterday.', "It's ten o'clock."], '🗣️'],
+  ['My brother ___ judo on Saturday mornings.', 'does', ['plays', 'has', 'studies'], '🥋'],
+  ['Does your school have a library?', 'Yes, it does.', ['Yes, it is.', 'Yes, it has.', 'Yes, I do.'], '🏫'],
+  ['They ___ lunch in the school canteen.', 'have', ['play', 'do', 'study'], '🍱'],
+  ['How do you get to school?', 'I walk to school.', ['I go to school at seven.', "I'm in class 6A.", 'I like my school.'], '🚶']]);
+const ENG6_HOUSE = dlg4('My house: there is / there are|My house: there is / there are', [
+  ['There ___ a sofa and two armchairs in the living room.', 'is', ['are', 'have', 'be'], '🛋️'],
+  ['There ___ three bedrooms in my house.', 'are', ['is', 'has', 'be'], '🏠'],
+  ['Where is the cat?', "It's under the table.", ["It's a black cat.", 'There are two cats.', "They're on the sofa."], '🐱'],
+  ['The clock is ___ the wall.', 'on', ['in', 'under', 'between'], '🕰️'],
+  ['The lamp is ___ the bed and the wardrobe.', 'between', ['on', 'in', 'under'], '💡'],
+  ['___ there any pictures in your bedroom?', 'Are', ['Is', 'Do', 'Have'], '🖼️'],
+  ['Is there a fridge in the kitchen?', 'Yes, there is.', ['Yes, there are.', 'Yes, it has.', 'Yes, they are.'], '🍳'],
+  ['My grandparents live in a ___ house in the mountains.', 'stilt', ['fridge', 'cupboard', 'pillow'], '🏡'],
+  ["There ___ any chairs in the hall.", "aren't", ["isn't", "don't", "haven't"], '🚪']]);
+const ENG6_FRIEND = dlg4('My friends: appearance and personality|My friends: appearance and personality', [
+  ['What does your best friend look like?', 'She is tall and has long black hair.', ['She likes music.', 'She is kind and friendly.', 'She is twelve.'], '👧'],
+  ["What's he like?", "He's kind and hard-working.", ['He likes football.', "He's twelve years old.", 'He has short hair.'], '🧑'],
+  ['Lan always helps her classmates. She is very ___.', 'kind', ['shy', 'lazy', 'noisy'], '🤝'],
+  ['Minh never talks much in class. He is ___.', 'shy', ['funny', 'talkative', 'active'], '🙈'],
+  ['Nam ___ short brown hair and big eyes.', 'has', ['is', 'have', 'are'], '👦'],
+  ['What are you doing this Saturday?', "I'm visiting my grandparents.", ['I visit my grandparents every week.', 'I visited them last week.', "It's Saturday."], '📅'],
+  ['She ___ to the cinema with her friends tonight.', 'is going', ['go', 'goes', 'going'], '🎬'],
+  ['Mai tells great jokes. She is really ___.', 'funny', ['serious', 'careful', 'shy'], '😄'],
+  ['He always does his homework before dinner. He is ___.', 'hard-working', ['lazy', 'funny', 'shy'], '📖']]);
+const ENG6_NEIGH = dlg4('My neighbourhood: comparing|My neighbourhood: comparing', [
+  ['A city is ___ than a village.', 'noisier', ['noisy', 'more noisy', 'noisiest'], '🏙️'],
+  ['This street is ___ than that one.', 'narrower', ['narrow', 'more narrow', 'narrowest'], '🛣️'],
+  ['Houses in the city are ___ than houses in the countryside.', 'more expensive', ['expensiver', 'expensive', 'most expensive'], '💰'],
+  ['Living in the countryside is ___ than living in the city.', 'more peaceful', ['peacefuler', 'peaceful', 'most peaceful'], '🌾'],
+  ['Excuse me, where is the nearest post office?', 'Go straight and turn left at the traffic lights.', ["It's nine o'clock.", 'I like the post office.', 'Yes, I can.'], '📮'],
+  ['Is your neighbourhood better than mine?', 'Yes, it is.', ['Yes, it does.', 'Yes, I do.', 'Yes, they are.'], '🏘️'],
+  ['The weather today is ___ than yesterday.', 'hotter', ['hoter', 'more hot', 'hottest'], '☀️'],
+  ['The square in my town is ___ than the park.', 'more crowded', ['crowdeder', 'crowded', 'most crowded'], '👥'],
+  ['Go ___ the bridge and you will see the temple.', 'across', ['between', 'under', 'in'], '🌉']]);
+const ENG6_WONDER = dlg4("Natural wonders: must / mustn't|Natural wonders: must / mustn't", [
+  ['You ___ be quiet in the pagoda.', 'must', ["mustn't", 'can', 'are'], '⛩️'],
+  ['You ___ drop litter in the forest.', "mustn't", ['must', 'should', 'have to'], '🌳'],
+  ['You ___ take a compass when you go into the forest.', 'must', ["mustn't", "can't", "don't"], '🧭'],
+  ['Ha Long Bay is one of the natural ___ of Viet Nam.', 'wonders', ['waterfalls', 'backpacks', 'plasters'], '🏝️'],
+  ['Which is countable?', 'a backpack', ['some water', 'some rice', 'some money'], '🎒'],
+  ['How ___ water do we need for the trip?', 'much', ['many', 'any', 'a'], '💧'],
+  ['How ___ islands are there in Ha Long Bay?', 'many', ['much', 'any', 'some'], '⛵'],
+  ['It is very cold on the mountain, so you ___ bring a warm coat.', 'must', ["mustn't", "can't", "don't"], '🧥'],
+  ['What must we bring to the desert?', 'We must bring a lot of water.', ["We mustn't bring water.", 'We bring a boat.', 'Yes, we must.'], '🏜️']]);
+const ENG6_TET = dlg4('Tet holiday: should, some / any|Tet holiday: should, some / any', [
+  ['Children ___ help their parents clean the house before Tet.', 'should', ["shouldn't", "mustn't", "can't"], '🧹'],
+  ['You ___ break things at Tet.', "shouldn't", ['should', 'must', 'can'], '🏺'],
+  ['Are there ___ peach flowers in your house at Tet?', 'any', ['some', 'a', 'much'], '🌸'],
+  ['My mother buys ___ fruit for Tet.', 'some', ['any', 'a', 'many'], '🍊'],
+  ["We don't have ___ banh chung left.", 'any', ['some', 'a', 'many'], '🍃'],
+  ['What do children get at Tet?', 'They get lucky money.', ['They get homework.', 'They get up late.', 'They got a cold.'], '🧧'],
+  ['At Tet, people often ___ their relatives.', 'visit', ['break', 'fight', 'forget'], '👨‍👩‍👧'],
+  ['Should we fight at Tet?', "No, we shouldn't.", ['Yes, we should.', "No, we don't.", "No, we aren't."], '🕊️'],
+  ['People watch ___ at midnight on New Year\'s Eve.', 'fireworks', ['homework', 'furniture', 'rubbish'], '🎆']]);
+const ENG6_TV = dlg4('Television: question words and linking words|Television: question words and linking words', [
+  ['___ is your favourite TV programme? – Animal Planet.', 'What', ['Where', 'When', 'Who'], '📺'],
+  ['___ do you watch TV? – In the evening.', 'When', ['What', 'Who', 'How many'], '🌙'],
+  ['___ is the weatherman on VTV1? – Mr Hung.', 'Who', ['What', 'When', 'Where'], '🌦️'],
+  ['___ hours a day do you watch TV? – About one hour.', 'How many', ['How much', 'How often', 'How long ago'], '⏰'],
+  ['___ do you like cartoons? – Because they are funny.', 'Why', ['What', 'Where', 'When'], '😂'],
+  ['I like cartoons, ___ my sister likes game shows.', 'but', ['so', 'because', 'or'], '🎮'],
+  ['I was tired, ___ I went to bed early.', 'so', ['but', 'because', 'or'], '😴'],
+  ['She watches the news ___ she wants to know what is happening.', 'because', ['so', 'but', 'or'], '📰'],
+  ['A person who watches television is a ___.', 'viewer', ['newsreader', 'director', 'weatherman'], '👀'],
+  ['___ is the studio? – In Ha Noi.', 'Where', ['Who', 'When', 'Why'], '🎥']]);
+const ENG6_SPORT = dlg4('Sports and games: past simple|Sports and games: past simple', [
+  ['We ___ badminton in the park yesterday.', 'played', ['play', 'plays', 'are playing'], '🏸'],
+  ['She ___ to the gym last Sunday.', 'went', ['goes', 'go', 'goed'], '🏋️'],
+  ['Did you watch the football match last night?', 'Yes, I did.', ['Yes, I do.', 'Yes, I was.', 'Yes, I watched.'], '⚽'],
+  ['Our team ___ the match two days ago.', 'won', ['win', 'wins', 'winned'], '🏆'],
+  ['He ___ swim when he was five.', "couldn't", ["can't", "doesn't", "isn't"], '🏊'],
+  ["___ talk in the library.", "Don't", ["Doesn't", 'Not', "Aren't"], '🤫'],
+  ['___ up, please. It is time for morning exercise.', 'Stand', ['Stands', 'Standing', 'Stood'], '🤸'],
+  ['How often do you do karate?', 'Twice a week.', ['Two days ago.', 'For two hours.', 'At the gym.'], '🥋'],
+  ['Which sport needs a racket?', 'tennis', ['swimming', 'running', 'boxing'], '🎾'],
+  ['They ___ at home last night. They were at the stadium.', "weren't", ["wasn't", "didn't", "aren't"], '🏟️']]);
+const ENG6_CITY = dlg4('Cities of the world: possessives|Cities of the world: possessives', [
+  ['This is my book. It is ___.', 'mine', ['my', 'me', 'I'], '📕'],
+  ['That is her bike. It is ___.', 'hers', ['her', 'she', "her's"], '🚲'],
+  ['These are our seats. They are ___.', 'ours', ['our', 'us', 'we'], '💺'],
+  ['Is this ___ umbrella?', 'your', ['yours', 'you', "you're"], '☂️'],
+  ['___ city is very old and beautiful.', 'Their', ['Theirs', 'They', 'Them'], '🏰'],
+  ['Which city is the capital of the United Kingdom?', 'London', ['Sydney', 'New York', 'Bangkok'], '💂'],
+  ['The Eiffel Tower is a famous ___ in Paris.', 'landmark', ['continent', 'postcard', 'weather'], '🗼'],
+  ["What's the weather like in Sydney in December?", "It's hot and sunny.", ["It's in Australia.", "It's a big city.", 'I like it.'], '🌞'],
+  ["This camera is not mine. It's ___.", 'his', ['he', 'him', "he's"], '📷']]);
+const ENG6_FUTURE = dlg4('Houses in the future: will / might|Houses in the future: will / might', [
+  ['In the future, robots ___ do the housework for us.', 'will', ['are', 'did', 'does'], '🤖'],
+  ["My future house ___ have a garden. It will be on the ocean.", "won't", ['will', "isn't", "doesn't"], '🌊'],
+  ['Will your house be in space?', "No, it won't.", ["No, it isn't.", "No, it doesn't.", "No, I'm not."], '🚀'],
+  ["I'm not sure. We ___ live on the Moon one day.", 'might', ['will be', 'are', 'did'], '🌙'],
+  ['My house will have a smart TV to ___ me send and receive emails.', 'help', ['helps', 'helping', 'helped'], '📺'],
+  ['Where will your future house be?', 'It will be by the sea.', ['It is by the sea.', 'It was by the sea.', 'Yes, it will.'], '🏖️'],
+  ['It ___ rain tomorrow, so take an umbrella just in case.', 'might', ['is', 'does', 'was'], '🌧️'],
+  ['A ___ uses energy from the sun.', 'solar panel', ['dishwasher', 'washing machine', 'fridge'], '🔆'],
+  ['What will a robot do in your house?', 'It will clean the floors and cook meals.', ['It cleaned the floors.', 'It cleans every day.', 'Yes, it will.'], '🧽']]);
+const ENG6_GREEN = dlg4('Our greener world: if|Our greener world: if', [
+  ['If we plant more trees, the air ___ cleaner.', 'will be', ['is being', 'was', 'be'], '🌳'],
+  ['If you ___ the tap, you will save water.', 'turn off', ['will turn off', 'turned off', 'turning off'], '🚰'],
+  ['If people travel by bike, there ___ less air pollution.', 'will be', ['is', 'was', 'were'], '🚲'],
+  ['The three Rs are reduce, reuse and ___.', 'recycle', ['rebuild', 'return', 'repeat'], '♻️'],
+  ['___ Earth goes around ___ Sun.', 'The / the', ['A / a', 'An / the', 'A / the'], '🌍'],
+  ['I have ___ apple and ___ banana in my bag.', 'an / a', ['a / an', 'a / a', 'the / an'], '🍎'],
+  ['What will happen if we cut down the forests?', 'Many animals will lose their homes.', ['Many animals lose their homes yesterday.', 'There are more animals.', 'Yes, we will.'], '🌲'],
+  ['We should use ___ bags instead of plastic bags.', 'reusable', ['dirty', 'noisy', 'dangerous'], '🛍️'],
+  ["If it ___ tomorrow, we won't go on the picnic.", 'rains', ['will rain', 'rained', 'raining'], '🌧️']]);
+const ENG6_ROBOT = dlg4('Robots: can / could|Robots: can / could', [
+  ['My robot ___ cook, but it can\'t sing.', 'can', ["can't", 'could not', 'is'], '🤖'],
+  ["When I was three, I ___ read or write.", "couldn't", ["can't", "don't", "am not"], '👶'],
+  ['Could you ride a bike when you were six?', 'Yes, I could.', ['Yes, I can.', 'Yes, I did.', 'Yes, I do.'], '🚲'],
+  ['Home robots can ___ the housework.', 'do', ['does', 'doing', 'did'], '🧹'],
+  ['This is ___ robot in the show.', 'the smartest', ['smarter', 'the smarter', 'most smart'], '🏅'],
+  ['Robot A is the ___ of the three robots.', 'tallest', ['taller', 'tall', 'most tall'], '📏'],
+  ['What can a doctor robot do?', 'It can help sick people.', ['It can build houses.', 'It could guard the house.', 'Yes, it can.'], '🏥'],
+  ['Robots can work in factories and ___ heavy things.', 'lift', ['lifts', 'lifting', 'lifted'], '🏭'],
+  ['Can robots understand our feelings now?', "No, they can't.", ["No, they don't.", "No, they aren't.", "No, they couldn't yesterday."], '💭']]);
+const ENG6_X = [ENG6_SCHOOL, ENG6_SCHOOL, ENG6_HOUSE, ENG6_HOUSE, ENG6_FRIEND, ENG6_FRIEND, ENG6_NEIGH, ENG6_NEIGH, ENG6_WONDER, ENG6_WONDER, ENG6_TET, ENG6_TET,
+  ENG6_TV, ENG6_TV, ENG6_SPORT, ENG6_SPORT, ENG6_CITY, ENG6_CITY, ENG6_FUTURE, ENG6_FUTURE, ENG6_GREEN, ENG6_GREEN, ENG6_ROBOT, ENG6_ROBOT];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
@@ -483,7 +610,7 @@ const ENG = {
   3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning, ...ENG4_X],
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning, ...ENG5_X],
-  6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP],
+  6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP, ...ENG6_X],
   7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO],
   8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN],
   9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS],

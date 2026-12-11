@@ -604,13 +604,86 @@ const write5 = bank('Viết: tả cảnh, tả người, nêu ý kiến, chươn
   ['Câu văn nào giàu hình ảnh hơn?','Mặt trời đỏ rực như quả cầu lửa từ từ nhô lên khỏi mặt biển.',['Mặt trời mọc.','Buổi sáng có mặt trời.','Mặt trời ở trên biển.']]]);
 const VIET5_X = [doc5, doc5, doc5, sense5, sense5, pair5, pair5, diep5, diep5, respect5, theme5, theme5, write5, write5];
 
+/* NGỮ VĂN LỚP 6 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại (truyền thuyết, cổ tích, đồng thoại, thơ lục bát, kí, nghị luận, văn bản thông tin),
+   từ đơn – từ phức, cụm danh từ – cụm động từ – cụm tính từ, ẩn dụ – hoán dụ, từ mượn và nghĩa của từ, trạng ngữ, dấu câu, viết. */
+const DOC6 = [
+  ['Sáng nào bà cũng dậy từ lúc gà gáy để nhóm bếp. Khói bếp quyện mùi rơm khô bay khắp gian nhà nhỏ. Tôi nằm trong chăn, nghe tiếng củi nổ lách tách mà thấy lòng ấm lạ. Sau này đi xa, mỗi lần ngửi mùi khói, tôi lại nhớ bà đến nao lòng.','Điều gì khiến nhân vật "tôi" nhớ bà khi đi xa?','Mùi khói bếp',['Tiếng gà gáy','Chiếc chăn ấm','Gian nhà nhỏ']],
+  ['Chú dế con lần đầu rời hang. Chú tưởng mình khoẻ nhất bãi cỏ nên chê bác xén tóc chậm chạp, cười chị cào cào gầy gò. Đến khi trời đổ mưa, chính bác xén tóc đã nhường cho chú chỗ trú dưới chiếc lá khô. Dế con cúi đầu, không dám nhìn bác.','Vì sao dế con cúi đầu, không dám nhìn bác xén tóc?','Vì xấu hổ, hối hận do đã chê bai bác',['Vì sợ trời mưa','Vì bị bác mắng','Vì buồn ngủ']],
+  ['Chợ nổi họp từ lúc trời còn mờ sương. Ghe xuồng chen nhau, mỗi chiếc treo một cây sào cao, trên đó buộc thứ hàng mình bán. Muốn mua khóm thì tìm ghe treo khóm, muốn mua bí thì tìm ghe treo bí. Người mua không cần hỏi, cứ nhìn cây sào là biết.','Cây sào treo trên ghe dùng để làm gì?','Cho người mua biết ghe bán thứ gì',['Để chống ghe đi nhanh','Để phơi quần áo','Để buộc ghe vào bờ']],
+  ['Có người cho rằng đọc sách bây giờ không cần nữa vì đã có mạng Internet. Tôi không nghĩ vậy. Đọc lướt trên mạng cho ta tin tức nhanh, nhưng một cuốn sách hay buộc ta dừng lại, suy nghĩ và tưởng tượng. Sự chậm rãi ấy làm tâm hồn ta sâu hơn.','Ý kiến của người viết là gì?','Vẫn cần đọc sách dù đã có Internet',['Không cần đọc sách nữa','Không nên dùng Internet','Chỉ nên đọc tin tức']],
+  ['Ngày xưa có hai anh em nhà nọ. Cha mẹ mất, người anh lấy hết ruộng vườn, chỉ để cho em một túp lều và cây khế. Người em chăm cây, khế ra quả ngọt. Một hôm có con chim lạ đến ăn khế và hứa trả ơn bằng vàng.','Chi tiết nào cho thấy người anh tham lam?','Lấy hết ruộng vườn, chỉ để lại túp lều và cây khế',['Chăm sóc cây khế','Cho chim ăn khế','Nhường em phần hơn']],
+  ['Nước ngọt chỉ chiếm một phần rất nhỏ lượng nước trên Trái Đất, mà phần lớn lại nằm trong băng ở hai cực. Lượng nước con người dùng được vì thế rất ít. Trong khi đó, dân số tăng, nhà máy nhiều thêm, nước sạch ngày càng thiếu.','Văn bản muốn cảnh báo điều gì?','Nước sạch đang ngày càng thiếu',['Băng ở hai cực quá nhiều','Dân số đang giảm','Nước biển sắp cạn']],
+  ['Con đường về quê ngoại\nUốn quanh mấy rặng tre\nMùa hè hoa gạo đỏ\nRơi đầy lối em về.','Hình ảnh nào gợi mùa hè trong đoạn thơ?','Hoa gạo đỏ rơi đầy lối',['Rặng tre uốn quanh','Con đường về quê','Nhà của ngoại']],
+  ['Lần đầu tự đi xe buýt đến trường, tôi run lắm. Tôi đếm từng trạm, tay nắm chặt vé. Xe dừng, tôi bước xuống đúng cổng trường và suýt reo lên. Hoá ra điều mình sợ chỉ lớn khi mình chưa thử làm.','Nhân vật "tôi" rút ra điều gì sau chuyến đi?','Nỗi sợ sẽ nhỏ lại khi mình dám thử',['Không nên đi xe buýt','Đi học rất mệt','Phải luôn có người đưa đón']],
+  ['Sau cơn bão, hòn đảo nhỏ như vừa được tắm gội. Hàng phi lao ven bờ xanh hẳn lên, nước biển trong đến mức nhìn thấy cả đàn cá nhỏ. Mấy chiếc thuyền lại giương buồm ra khơi. Bọn trẻ chạy ùa xuống bãi nhặt vỏ ốc sóng đánh dạt vào.','Đoạn văn tả cảnh đảo vào lúc nào?','Sau cơn bão',['Giữa mùa đông','Lúc nửa đêm','Trong cơn mưa']],
+];
+const doc6 = () => { const [t,q,a,w]=pick(DOC6);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre6 = bank('Đặc điểm thể loại', [
+  ['Truyền thuyết là loại truyện dân gian thế nào?','Kể về nhân vật, sự kiện có liên quan đến lịch sử, có yếu tố kì ảo',['Mượn chuyện loài vật để nêu bài học','Kể chuyện gây cười','Ghi chép sự việc có thật vừa xảy ra']],
+  ['Truyện cổ tích thường kết thúc thế nào?','Có hậu: người tốt được đền đáp, kẻ ác bị trừng phạt',['Kẻ ác chiến thắng','Không có kết thúc','Nhân vật chính biến mất']],
+  ['Truyện đồng thoại có đặc điểm gì?','Nhân vật thường là loài vật, đồ vật được nhân hoá',['Nhân vật là các vị vua','Chỉ viết bằng thơ','Ghi lại sự việc có thật']],
+  ['Một cặp câu thơ lục bát gồm mấy tiếng?','Câu trên 6 tiếng, câu dưới 8 tiếng',['Mỗi câu 5 tiếng','Mỗi câu 7 tiếng','Câu trên 8 tiếng, câu dưới 6 tiếng']],
+  ['Trong thơ lục bát, tiếng thứ sáu của câu sáu vần với tiếng nào của câu tám?','Tiếng thứ sáu',['Tiếng thứ tám','Tiếng thứ hai','Tiếng thứ nhất']],
+  ['Hồi kí là thể loại thế nào?','Kể lại những sự việc có thật mà người viết đã trải qua trong quá khứ',['Kể chuyện tưởng tượng về tương lai','Truyện có loài vật biết nói','Bài thơ sáu – tám']],
+  ['Du kí ghi lại điều gì?','Những điều người viết thấy, nghe, nghĩ trong một chuyến đi',['Chuyện thần tiên','Lời hát ru','Công thức nấu ăn']],
+  ['Trong văn nghị luận, lí lẽ và bằng chứng dùng để làm gì?','Làm sáng tỏ, thuyết phục người đọc về ý kiến',['Tả cảnh cho đẹp','Kể chuyện cho vui','Tạo vần điệu']],
+  ['Sa pô của một văn bản thông tin là gì?','Đoạn ngắn ngay dưới nhan đề, tóm tắt nội dung chính',['Tên tác giả','Bức ảnh minh hoạ','Số trang']],
+  ['Người kể chuyện xưng "tôi" là kể theo ngôi thứ mấy?','Ngôi thứ nhất',['Ngôi thứ ba','Ngôi thứ hai','Không theo ngôi nào']],
+  ['Chi tiết Thánh Gióng vươn vai thành tráng sĩ là loại chi tiết gì?','Chi tiết kì ảo',['Chi tiết có thật','Chi tiết gây cười','Chi tiết tả cảnh']]]);
+const word6 = classify('Từ đơn và từ phức', w=>`<b>"${w}"</b> là từ đơn hay từ phức?`, [
+  ['từ đơn',['nhà','sông','mưa','ăn','chạy','đẹp','xanh','núi','hoa','học','vui','gió','trăng','đọc']],
+  ['từ phức',['sách vở','bàn ghế','xinh xắn','lấp lánh','nhà cửa','học sinh','quê hương','long lanh','ăn uống','xanh biếc','bánh chưng','rì rào','núi rừng','chăm chỉ']]]);
+const phrase6 = classify('Cụm danh từ, cụm động từ, cụm tính từ', s=>`<b>"${s}"</b> là cụm từ loại nào?`, [
+  ['cụm danh từ',['ba con trâu ấy','một túp lều nát trên bờ biển','những cánh đồng lúa chín','tất cả học sinh lớp 6A','mấy quyển sách cũ này','hai ngôi nhà nhỏ ven sông']],
+  ['cụm động từ',['đang chạy rất nhanh','đã đọc xong cuốn truyện','sẽ về thăm quê','hãy làm bài cẩn thận','vẫn ngồi học trong lớp','đùa nghịch ở sau nhà']],
+  ['cụm tính từ',['rất chăm chỉ','đẹp như tranh','xanh ngắt một màu','vẫn còn trẻ lắm','hơi lạnh một chút','cao hơn năm ngoái']]]);
+const meta6 = classify('Ẩn dụ và hoán dụ', s=>`${s}<br><small>Phần in đậm dùng biện pháp tu từ nào?</small>`, [
+  ['ẩn dụ',['<b>Thuyền</b> về có nhớ <b>bến</b> chăng?','Ngày ngày <b>mặt trời</b> đi qua trên lăng, thấy một <b>mặt trời</b> trong lăng rất đỏ.','Về thăm nhà Bác làng Sen, có hàng râm bụt <b>thắp lên lửa hồng</b>.','Ăn quả nhớ <b>kẻ trồng cây</b>.','Gần <b>mực</b> thì đen, gần <b>đèn</b> thì sáng.','Cha lại dắt con đi trên cát mịn, <b>ánh nắng chảy đầy vai</b>.']],
+  ['hoán dụ',['<b>Áo chàm</b> đưa buổi phân li.','Vì sao <b>Trái Đất</b> nặng ân tình, nhắc mãi tên Người Hồ Chí Minh.','<b>Bàn tay</b> ta làm nên tất cả.','Cả <b>làng</b> ra đình xem hội.','Nhà có năm <b>miệng ăn</b>.','<b>Một cây</b> làm chẳng nên non, <b>ba cây</b> chụm lại nên hòn núi cao.']]]);
+const borrow6 = bank('Từ mượn và nghĩa của từ', [
+  ['Bộ phận từ mượn quan trọng nhất trong tiếng Việt có nguồn gốc từ đâu?','Tiếng Hán',['Tiếng Anh','Tiếng Pháp','Tiếng Nga']],
+  ['Từ nào là từ mượn tiếng Pháp?','xà phòng',['giang sơn','nhi đồng','ruộng vườn']],
+  ['Từ nào là từ mượn tiếng Anh?','in-tơ-nét',['phụ nữ','sơn hà','cây cối']],
+  ['Từ nào là từ thuần Việt?','đàn bà',['phụ nữ','nhi đồng','phu nhân']],
+  ['Vì sao không nên lạm dụng từ mượn?','Để giữ gìn sự trong sáng của tiếng Việt',['Vì từ mượn khó viết','Vì từ mượn đều sai','Vì tiếng Việt không có từ mượn']],
+  ['Trong câu "Mùa <b>xuân</b> là Tết trồng cây", từ "xuân" có nghĩa là gì?','Mùa đầu tiên của năm',['Tuổi trẻ','Tuổi của một người','Niềm vui']],
+  ['Muốn hiểu nghĩa một từ lạ, cách nào đáng tin cậy nhất?','Tra từ điển',['Đoán bừa','Bỏ qua','Hỏi người cũng không biết']],
+  ['"Thuỷ" trong "thuỷ thủ", "tàu thuỷ" có nghĩa là gì?','Nước',['Lửa','Núi','Gió']],
+  ['Từ đa nghĩa là từ thế nào?','Có hai nghĩa trở lên, các nghĩa có liên quan với nhau',['Chỉ có một nghĩa','Giống âm nhưng nghĩa không liên quan gì','Không có nghĩa']],
+  ['"Đường" trong "con đường" và "đường ăn" là hiện tượng gì?','Từ đồng âm',['Từ đa nghĩa','Từ đồng nghĩa','Từ trái nghĩa']]]);
+const adv6 = classify('Trạng ngữ', s=>`${s}<br><small>Trạng ngữ in đậm bổ sung ý nghĩa gì?</small>`, [
+  ['thời gian',['<b>Sáng sớm</b>, sương phủ kín mặt hồ.','<b>Mùa hè năm ấy</b>, tôi về quê ngoại.','<b>Khi trống tan trường vang lên</b>, chúng tôi ùa ra sân.','<b>Hôm qua</b>, lớp em đi tham quan bảo tàng.']],
+  ['nơi chốn',['<b>Trên cành cây</b>, chim hót líu lo.','<b>Ngoài đồng</b>, lúa đã chín vàng.','<b>Dưới gốc bàng</b>, mấy bạn đang đọc truyện.','<b>Trong vườn</b>, hoa cúc nở rộ.']],
+  ['nguyên nhân',['<b>Vì mưa to</b>, trận bóng phải hoãn.','<b>Nhờ chăm chỉ</b>, Nam tiến bộ rõ rệt.','<b>Do chủ quan</b>, thỏ thua rùa.','<b>Tại lười ôn bài</b>, cậu ấy bị điểm kém.']],
+  ['mục đích',['<b>Để có sức khoẻ</b>, em tập thể dục mỗi sáng.','<b>Vì tương lai</b>, chúng ta phải chăm học.','<b>Để bảo vệ môi trường</b>, lớp em trồng thêm cây.','<b>Nhằm giúp bạn nghèo</b>, cả trường quyên góp sách vở.']]]);
+const punct6 = bank('Dấu câu: dấu chấm phẩy, dấu ngoặc kép', [
+  ['Dấu chấm phẩy thường dùng để làm gì?','Ngăn cách các vế của một câu ghép phức tạp hoặc các bộ phận liệt kê phức tạp',['Kết thúc câu hỏi','Kết thúc câu cảm','Mở đầu lời nói trực tiếp']],
+  ['Dấu ngoặc kép trong câu «Bác nói: "Tôi chỉ có một ham muốn…"» dùng để làm gì?','Đánh dấu lời dẫn trực tiếp',['Đánh dấu phần chú thích','Kết thúc câu','Ngăn cách các vế câu']],
+  ['Trong câu «Nó "giỏi" đến mức bài nào cũng sai», dấu ngoặc kép cho biết điều gì?','Từ được hiểu theo nghĩa mỉa mai, khác nghĩa thông thường',['Đó là tên riêng','Đó là lời dẫn trực tiếp','Đó là từ viết sai']],
+  ['Tên tác phẩm trong câu nào được đánh dấu đúng?','Em rất thích truyện "Dế Mèn phiêu lưu kí".',['Em rất thích truyện Dế Mèn; phiêu lưu kí.','Em rất thích truyện: Dế Mèn phiêu lưu kí?','Em rất thích, truyện Dế Mèn phiêu lưu kí!']],
+  ['Câu nào dùng dấu chấm phẩy hợp lí?','Mẹ đi chợ mua rau, cá; bố ở nhà sửa cửa, tưới cây.',['Mẹ đi; chợ mua rau.','Bố; ở nhà sửa cửa.','Em; rất thích đọc sách.']],
+  ['Dấu phẩy trong câu "Hôm qua, lớp em đi cắm trại." dùng để làm gì?','Ngăn cách trạng ngữ với chủ ngữ và vị ngữ',['Kết thúc câu','Đánh dấu lời nói','Ngăn cách hai câu']],
+  ['Dấu hai chấm trong câu "Lớp có ba tổ: tổ Một, tổ Hai, tổ Ba." dùng để làm gì?','Báo hiệu phần liệt kê, giải thích ở sau',['Kết thúc câu kể','Thể hiện cảm xúc','Đánh dấu tên riêng']],
+  ['Cuối câu "Bạn đã đọc truyện Thánh Gióng chưa" cần dấu gì?','Dấu chấm hỏi',['Dấu chấm phẩy','Dấu ngoặc kép','Dấu chấm than']]]);
+const write6 = bank('Viết: kể lại trải nghiệm, tả cảnh sinh hoạt, trình bày ý kiến', [
+  ['Khi kể lại một trải nghiệm của bản thân, em dùng ngôi kể nào?','Ngôi thứ nhất, xưng "tôi" hoặc "em"',['Ngôi thứ ba','Không xưng hô','Xưng tên một nhân vật cổ tích']],
+  ['Bài kể lại một trải nghiệm cần có điều gì ở phần kết?','Cảm xúc, bài học rút ra từ trải nghiệm',['Giới thiệu nhân vật','Danh sách dụng cụ','Một câu chuyện khác']],
+  ['Khi kể lại một truyền thuyết bằng lời của mình, em cần làm gì?','Giữ đúng cốt truyện, diễn đạt bằng lời văn của em',['Chép nguyên văn từng chữ','Đổi hết tên nhân vật','Thay đổi kết thúc theo ý thích']],
+  ['Tả cảnh sinh hoạt nên theo trình tự nào?','Từ bao quát đến cụ thể, hoặc theo thời gian',['Lộn xộn tuỳ ý','Chỉ tả một chi tiết','Chỉ nêu cảm nghĩ']],
+  ['Bài văn trình bày ý kiến về một hiện tượng cần có gì?','Ý kiến rõ ràng, lí lẽ và bằng chứng thuyết phục',['Thật nhiều từ láy','Một bài thơ dài','Lời thoại của nhân vật']],
+  ['Khi viết đoạn văn ghi lại cảm xúc về một bài thơ lục bát, câu mở đoạn nên nêu gì?','Tên bài thơ, tác giả và cảm xúc chung',['Tiểu sử dài của tác giả','Tóm tắt một truyện khác','Danh sách các bài thơ em biết']],
+  ['Biên bản cuộc họp lớp cần ghi những gì?','Thời gian, địa điểm, thành phần, nội dung và kết luận',['Chỉ ghi tên người viết','Cảm xúc của người viết','Một câu chuyện vui']],
+  ['Trước khi viết bài, bước nào giúp bài mạch lạc?','Tìm ý và lập dàn ý',['Viết ngay phần kết','Chép bài mẫu','Trang trí lề vở']],
+  ['Viết xong bài, em nên làm gì?','Đọc lại, sửa lỗi chính tả, dùng từ và diễn đạt',['Nộp ngay không đọc lại','Xé bỏ viết bài khác','Đếm số chữ rồi thôi']]]);
+const VIET6_X = [doc6, doc6, doc6, genre6, genre6, word6, phrase6, phrase6, meta6, meta6, borrow6, borrow6, adv6, adv6, punct6, write6, write6];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
   3:[doc3, doc3, van3, van3, spellInit, spellInit, hoiNga, properQ, syn3, antoQ, cmp3, findCompare, wordKind2, SENT34, SENT34, punct3, punct3, theme3, localQ],
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB, ...VIET4_X],
   5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN, ...VIET5_X],
-  6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK],
+  6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK, ...VIET6_X],
   7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK],
   8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE],
   9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE],
