@@ -2454,6 +2454,7 @@ const SCI11_Y = [
     ['Khí hậu chủ yếu của Đông Nam Á là gì?|What is the main climate of Southeast Asia?','Nhiệt đới gió mùa và xích đạo|Tropical monsoon and equatorial',['Ôn đới lục địa|Temperate continental','Hàn đới|Polar','Hoang mạc|Desert']],
     ['Cây lương thực chính của Đông Nam Á là gì?|What is the main food crop of Southeast Asia?','Lúa gạo|Rice',['Lúa mì|Wheat','Khoai tây|Potatoes','Lúa mạch|Barley']],
     ['ASEAN được thành lập năm nào?|When was ASEAN founded?','Năm 1967|1967',['Năm 1945|1945','Năm 1995|1995','Năm 1975|1975']],
+    ['ASEAN hiện có bao nhiêu quốc gia thành viên (sau khi kết nạp Đông Ti-mo năm 2025)?|How many member states does ASEAN have now (after Timor-Leste joined in 2025)?','11',['10','9','12']],
     ['Con sông nào chảy qua nhiều nước Đông Nam Á lục địa nhất?|Which river flows through the most mainland Southeast Asian countries?','Sông Mê Công|The Mekong',['Sông Hồng|The Red River','Sông Chao Phray-a|The Chao Phraya','Sông I-ra-oa-đi|The Irrawaddy']],
     ['Tây Nam Á nổi tiếng với nguồn tài nguyên nào?|What resource is Southwest Asia famous for?','Dầu mỏ và khí tự nhiên|Oil and natural gas',['Rừng mưa nhiệt đới|Tropical rainforest','Than đá|Coal','Nước ngọt dồi dào|Plentiful fresh water']],
     ['Khí hậu chủ yếu của Tây Nam Á là gì?|What is the main climate of Southwest Asia?','Khô hạn, nhiều hoang mạc|Arid, with many deserts',['Xích đạo ẩm|Humid equatorial','Ôn đới hải dương|Temperate oceanic','Hàn đới|Polar']],

@@ -1204,6 +1204,7 @@ const ENG11_ASEAN = dlg4('ASEAN and Viet Nam: gerunds|ASEAN and Viet Nam: gerund
   ['The programme promotes cultural ___ among young people.', 'exchange', ['change', 'exercise', 'excuse'], '🎎'],
   ['Young ___ will represent Viet Nam at the conference.', 'leaders', ['readers', 'ladders', 'letters'], '🎤'],
   ['Where is the ASEAN Secretariat?', 'In Jakarta.', ['In 1967.', 'Yes, it is.', 'By plane.'], '🏢'],
+  ['How many member states does ASEAN have?', 'Eleven.', ['Ten.', 'In 1967.', 'In Jakarta.'], '🌏'],
   ['The ASEAN ___ was signed to create a legal framework for the bloc.', 'Charter', ['Chapter', 'Character', 'Chart'], '📜'],
   ['We look forward to ___ you at the forum.', 'seeing', ['see', 'saw', 'seen'], '👋']]);
 const ENG11_WARMING = dlg4('Global warming: participle clauses|Global warming: participle clauses', [
