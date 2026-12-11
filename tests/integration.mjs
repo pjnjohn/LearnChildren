@@ -3718,7 +3718,9 @@ test('mini-princess: Trang điểm công chúa ở cửa Đóng vai – đổi t
   const a = await ev(`(()=>{ const P=$('#stage').__princess.state(); const cv=document.querySelector('#stage .pr-cv').getBoundingClientRect(), pal=document.querySelector('#stage .pr-pal').getBoundingClientRect();
     return {dress:__px(330,700), want:P.dress, bg:__px(6,6), wbg:P.bg, tabs:document.querySelectorAll('#stage .pr-tab').length, opts:document.querySelectorAll('#stage .pr-row button').length,
       sq:Math.abs(cv.width-cv.height)<2, big:cv.width>=300, inView:cv.left>=0&&cv.right<=innerWidth+1&&pal.bottom<=innerHeight+1&&cv.bottom<=pal.top+1, w:cv.width}; })()`);
-  eq(a.dress, a.want, 'Váy tô đúng màu đang chọn'); eq(a.bg, a.wbg, 'Nền đúng màu đang chọn'); eq(a.tabs, 6, 'Có 6 nhóm lựa chọn'); assert(a.opts >= 8, 'Nhóm đầu có đủ lựa chọn: ' + a.opts);
+  // bản 85: tô có đổ bóng nên so màu gần đúng (mỗi kênh lệch ≤ 48); mặc định là cảnh lâu đài vẽ như tranh, không phải nền trơn
+  const near = (x, y, k = 48) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = h(x), B = h(y); return A.every((v, i) => Math.abs(v - B[i]) <= k); };
+  assert(near(a.dress, a.want), 'Váy tô gần đúng màu đang chọn: ' + a.dress + ' / ' + a.want); assert(a.bg !== a.wbg, 'Mặc định có cảnh lâu đài, không phải nền trơn'); eq(a.tabs, 6, 'Có 6 nhóm lựa chọn'); assert(a.opts >= 8, 'Nhóm đầu có đủ lựa chọn: ' + a.opts);
   assert(a.sq && a.big && a.inView, 'iPad: hình vuông, đủ lớn, không đè lên bảng chọn: ' + JSON.stringify(a));
   await shot('princess-ipad');
   // dữ liệu: mọi lựa chọn có nhãn hai thứ tiếng, màu hợp lệ, kiểu tóc/phông có thật trong bộ vẽ
@@ -3726,17 +3728,26 @@ test('mini-princess: Trang điểm công chúa ở cửa Đóng vai – đổi t
       if(g.cols){ if(!g.cols.every(c=>/^#[0-9a-f]{6}$/.test(c)) || new Set(g.cols).size!==g.cols.length || !g.cols.includes(PR_DEF[g.k])) bad.push('cols '+g.k); }
       else { if(!g.opts.every(o=>o[1]&&o[2]&&o[3]) || !g.opts.some(o=>o[0]===PR_DEF[g.k])) bad.push('opts '+g.k); } } }
     for(const o of PR_TABS[0].groups[0].opts) if(!PrPortrait.hairs.includes(o[0])) bad.push('hair '+o[0]);
-    for(const o of PR_TABS[5].groups[0].opts) if(o[0]!=='none' && !PrPortrait.decors.includes(o[0])) bad.push('decor '+o[0]); return bad; })()`);
+    for(const o of PR_TABS[5].groups.find(g=>g.k==='decor').opts) if(o[0]!=='none' && !PrPortrait.decors.includes(o[0])) bad.push('decor '+o[0]);
+    for(const o of PR_TABS[5].groups.find(g=>g.k==='scene').opts) if(o[0]!=='plain' && !PRS.list.includes(o[0])) bad.push('scene '+o[0]); return bad; })()`);
   eq(data.join(' | '), '', 'Dữ liệu lựa chọn hợp lệ');
   // bấm thật: sang nhóm Váy, chọn màu thứ 3 → váy đổi màu; sang Trang điểm chọn son thứ 3 → môi đổi màu; đổi kiểu tóc + màu tóc
   const b = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const tab=id=>document.querySelector('#stage .pr-tab[data-id="'+id+'"]').click(), sw=(k,i)=>document.querySelectorAll('#stage .pr-group[data-k="'+k+'"] button')[i];
     tab('dress'); await w(150); const d3=sw('dress',2); d3.click(); await w(200); const dress=[__px(330,700), d3.dataset.v, sw('dress',2).classList.contains('on')];
     tab('makeup'); await w(150); const l3=sw('lip',2); l3.click(); await w(200); const lip=[__px(400,411), l3.dataset.v];
     tab('hair'); await w(150); sw('hair',3).click(); await w(150); const h2=sw('hairC',2); h2.click(); await w(200); const hair=[__px(568,254), h2.dataset.v, $('#stage').__princess.state().hair];
-    tab('bg'); await w(150); const g2=sw('bg',1); g2.click(); await w(200); const bg=[__px(6,6), g2.dataset.v];
+    tab('bg'); await w(150); sw('scene',4).click(); await w(150); const g2=sw('bg',1); g2.click(); await w(200); const bg=[__px(6,6), g2.dataset.v];
     return {dress, lip, hair, bg}; })()`);
-  eq(b.dress[0], b.dress[1], 'Chọn màu váy → váy đổi màu'); assert(b.dress[2], 'Màu đang chọn được đánh dấu'); eq(b.lip[0], b.lip[1], 'Chọn son → môi đổi màu');
-  eq(b.hair[0], b.hair[1], 'Chọn màu tóc → tóc đổi màu'); eq(b.hair[2], 'wavy', 'Đổi được kiểu tóc'); eq(b.bg[0], b.bg[1], 'Chọn phông → nền đổi màu');
+  assert(near(b.dress[0], b.dress[1]), 'Chọn màu váy → váy đổi màu: ' + b.dress); assert(b.dress[2], 'Màu đang chọn được đánh dấu'); assert(near(b.lip[0], b.lip[1]), 'Chọn son → môi đổi màu: ' + b.lip);
+  assert(near(b.hair[0], b.hair[1], 60), 'Chọn màu tóc → tóc đổi màu: ' + b.hair); eq(b.hair[2], 'wavy', 'Đổi được kiểu tóc'); eq(b.bg[0], b.bg[1], 'Nền trơn: chọn phông → nền đổi màu');
+  // bản 85: mỗi cảnh vẽ như tranh – nhiều màu khác nhau (dải chuyển màu), góc trên khác nền trơn, màu phông bé chọn nhuộm bầu trời
+  for (const sc of ['castle', 'ballroom', 'garden', 'night']) {
+    const r = await ev(`(async()=>{ const P=$('#stage').__princess; P.set('scene','${sc}'); await new Promise(r=>setTimeout(r,250)); const cv=document.querySelector('#stage .pr-cv'), d=cv.getContext('2d').getImageData(0,0,800,800).data, cols=new Set();
+      for(let y=0;y<800;y+=20) for(let x=0;x<800;x+=20){ const i=(y*800+x)*4; cols.add((d[i]>>3)+','+(d[i+1]>>3)+','+(d[i+2]>>3)); } return {n:cols.size, tl:__px(6,6)}; })()`);
+    assert(r.n >= 120, sc + ': tranh có chuyển màu, nhiều sắc độ (' + r.n + ')'); await shot('princess-scene-' + sc);
+  }
+  const tint = await ev(`(async()=>{ const P=$('#stage').__princess, w=()=>new Promise(r=>setTimeout(r,200)); P.set('scene','castle'); P.set('bg','#fdf1f7'); await w(); const a=__px(6,6); P.set('bg','#eefaf0'); await w(); return [a, __px(6,6)]; })()`);
+  assert(tint[0] !== tint[1], 'Màu phông nhuộm bầu trời của cảnh: ' + tint);
   // bỏ vương miện / vòng cổ / hoa tai, đổi ngẫu nhiên, bấm Xong: không lỗi, không sao, không rương
   await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const P=$('#stage').__princess; for(const [k,v] of [['tiara',false],['flowers',true],['neck','none'],['ear',false],['blush',''],['decor','none'],['hair','braid'],['hair','updo'],['bodice','bow']]){ P.set(k,v); await w(60); }
     document.querySelector('#stage .pr-rand').click(); await w(200); document.querySelector('#stage .pr-done').click(); await w(1200); })()`);
@@ -3745,7 +3756,7 @@ test('mini-princess: Trang điểm công chúa ở cửa Đóng vai – đổi t
   await ev(`(async()=>{ const P=$('#stage').__princess; P.set('dress','#ef5350'); P.set('hair','braid'); P.set('neck','heart'); await new Promise(r=>setTimeout(r,100)); goHome(); })()`); await sleep(500);
   await ev(`openGame('princess')`); await sleep(700);
   const c = await ev(`(()=>{ const P=$('#stage').__princess.state(); return {dress:P.dress, hair:P.hair, neck:P.neck, px:(${PX.replace('window.__px=', '')})(330,700)}; })()`);
-  eq(c.dress + c.hair + c.neck, '#ef5350braidheart', 'Mở lại còn nguyên lựa chọn'); eq(c.px, '#ef5350', 'Hình vẽ lại đúng màu đã lưu');
+  eq(c.dress + c.hair + c.neck, '#ef5350braidheart', 'Mở lại còn nguyên lựa chọn'); assert(near(c.px, '#ef5350'), 'Hình vẽ lại đúng màu đã lưu: ' + c.px);
   eq(await ev(`JSON.stringify(prClean({dress:'javascript:1', hair:'zzz', tiara:'x'}))===JSON.stringify(PR_DEF)`), true, 'Dữ liệu lưu bị hỏng thì dùng mặc định');
   // điện thoại dọc và ngang: hình + bảng chọn nằm gọn, nút đủ lớn
   for (const vp of ['phone', 'phoneLand']) {

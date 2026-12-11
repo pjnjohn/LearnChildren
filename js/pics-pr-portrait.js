@@ -5,8 +5,27 @@
 const U=(x,y,R,f,m=1)=>c=>{ c.save(); c.translate(x,y); c.scale(R*m,R); f(c); c.restore(); };
 const DARK='#2d2d3a';
 /* chế độ có màu (trò Trang điểm công chúa): PAL = bảng màu theo tên vùng, T(tên) đặt vùng sắp vẽ. Tranh tô màu thì PAL = null: vùng được để trống. */
-let PAL=null, TONE='';
+let PAL=null, TONE='', PAINT=false;
 const T=t=>{ TONE=t; };
+/* bản 85: vẽ "như tranh sơn" cho trò Trang điểm công chúa – mỗi vùng tô bằng dải chuyển màu (sáng từ trên trái), viền cùng tông đậm hơn thay cho nét đen,
+   thêm bóng dưới cằm, ánh trên tóc, bóng môi, ánh mắt, nếp váy satin. Tranh tô màu (PAL = null) không đổi. Toạ độ tuyệt đối: tâm mặt (400,290), 1 đơn vị = 120px. */
+const PX0=400, PY0=290, PR=120;
+const hx=h=>{ const m=/^#([0-9a-f]{6})$/i.exec(h||''); if(!m) return null; const n=parseInt(m[1],16); return [n>>16&255,n>>8&255,n&255]; };
+const mix=(h,t,k)=>{ const a=hx(h); if(!a) return h; const b=t==='w'?[255,255,255]:t==='k'?[28,12,30]:hx(t);
+  return '#'+a.map((v,i)=>Math.max(0,Math.min(255,Math.round(v+(b[i]-v)*k))).toString(16).padStart(2,'0')).join(''); };
+const lin=(c,x0,y0,x1,y1,stops)=>{ const g=c.createLinearGradient(x0,y0,x1,y1); stops.forEach(([t,col])=>g.addColorStop(t,col)); return g; };
+const GRAD={
+  skin:(c,b)=>{ const g=c.createRadialGradient(PX0-0.32*PR,PY0-0.4*PR,0.08*PR,PX0,PY0+0.3*PR,3.4*PR);
+    g.addColorStop(0,mix(b,'w',.32)); g.addColorStop(.3,b); g.addColorStop(.62,mix(b,'k',.07)); g.addColorStop(1,mix(b,'k',.2)); return g; },
+  hair:(c,b)=>lin(c,PX0-1.2*PR,PY0-1.9*PR,PX0+0.6*PR,PY0+4.8*PR,[[0,mix(b,'w',.24)],[.2,b],[.55,mix(b,'k',.12)],[.8,b],[1,mix(b,'k',.3)]]),
+  dress:(c,b)=>lin(c,PX0-2.7*PR,0,PX0+2.7*PR,0,[[0,mix(b,'k',.25)],[.28,b],[.43,mix(b,'w',.2)],[.58,b],[.8,mix(b,'k',.1)],[1,mix(b,'k',.3)]]),
+  frill:(c,b)=>lin(c,0,PY0+1.9*PR,0,PY0+3.8*PR,[[0,mix(b,'w',.5)],[.5,b],[1,mix(b,'k',.14)]]),
+  gold:(c,b)=>lin(c,PX0-0.9*PR,PY0-2.4*PR,PX0+0.9*PR,PY0-0.8*PR,[[0,mix(b,'w',.55)],[.3,b],[.48,mix(b,'k',.3)],[.62,mix(b,'w',.4)],[1,mix(b,'k',.2)]]),
+  jewel:(c,b)=>lin(c,0,PY0-2.4*PR,0,PY0+2.6*PR,[[0,mix(b,'w',.45)],[.5,b],[1,mix(b,'k',.2)]]),
+  white:()=>'#fbfafd'
+};
+const fillOf=c=>{ const b=PAL[TONE]||'#fff'; return PAINT && GRAD[TONE] && hx(b) ? GRAD[TONE](c,b) : b; };
+const lineOf=w=>w>=1.5 ? 'rgba(45,20,35,.9)' : 'rgba(90,45,60,.5)';
 /* đường khép kín đối xứng qua trục dọc: nửa phải từ (x0,y0); đoạn [x,y] | [qx,qy,x,y] | [c1x,c1y,c2x,c2y,x,y]; nửa trái tự lật gương */
 const sp=(x0,y0,segs)=>c=>{ const C=[]; let px=x0,py=y0; c.moveTo(x0,y0);
   for(const s of segs){ let a; if(s.length===2) a=[px,py,s[0],s[1],s[0],s[1]];
@@ -21,16 +40,18 @@ const bumps=(pts,k)=>c=>{ c.moveTo(...pts[0]); for(let i=1;i<pts.length;i++){ co
 function kit(c, x, y, R){
   const base=c.lineWidth, lw=base*0.6;          // nét mảnh hơn tranh thường; ảnh thu nhỏ (nét 14) vẫn theo tỉ lệ
   c.lineWidth=lw;
-  const S=(f,m=1)=>{ if(!PAL) return shape(c, U(x,y,R,f,m)); c.beginPath(); U(x,y,R,f,m)(c); c.fillStyle=PAL[TONE]||'#fff'; c.fill(); c.stroke(); };
-  const L=(f,w=1,m=1)=>{ c.beginPath(); U(x,y,R,f,m)(c); c.save(); c.lineWidth=lw*w; c.stroke(); c.restore(); };
+  const S=(f,m=1)=>{ if(!PAL) return shape(c, U(x,y,R,f,m)); c.beginPath(); U(x,y,R,f,m)(c); c.fillStyle=fillOf(c); c.fill();
+    if(PAINT){ const b=PAL[TONE]; c.save(); c.strokeStyle=hx(b) ? mix(b,'k',.42) : 'rgba(90,45,60,.5)'; c.lineWidth=lw*0.55; c.stroke(); c.restore(); } else c.stroke(); };
+  const L=(f,w=1,m=1)=>{ c.beginPath(); U(x,y,R,f,m)(c); c.save(); c.lineWidth=lw*w*(PAINT?0.75:1); if(PAINT) c.strokeStyle=lineOf(w); c.stroke(); c.restore(); };
   const F=(f,col,m=1)=>{ c.beginPath(); U(x,y,R,f,m)(c); c.fillStyle=col; c.fill(); };
-  const K={S, L, F, both:fn=>{ fn(1); fn(-1); }, done:()=>{ c.lineWidth=base; }};
+  const K={S, L, F, c, both:fn=>{ fn(1); fn(-1); }, done:()=>{ c.lineWidth=base; }};
   /* bản sao của bộ bút, mọi nét dịch xuống dy đơn vị và phóng s lần quanh trục giữa */
   K.at=(dy,s=1)=>{ const w=f=>c2=>{ c2.translate(0,dy); c2.scale(s,s); f(c2); }; const K2={S:(f,m)=>S(w(f),m), L:(f,ww,m)=>L(w(f),ww,m), F:(f,col,m)=>F(w(f),col,m), both:K.both}; return K2; };
   return K;
 }
 const ell=(x,y,rx,ry,rot=0)=>c=>c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);
-const gem=(K,x,y,s)=>{ T('gem'); K.S(c=>{ c.moveTo(x,y-s); c.lineTo(x+s*0.7,y); c.lineTo(x,y+s); c.lineTo(x-s*0.7,y); c.closePath(); }); };
+const gem=(K,x,y,s)=>{ T('gem'); K.S(c=>{ c.moveTo(x,y-s); c.lineTo(x+s*0.7,y); c.lineTo(x,y+s); c.lineTo(x-s*0.7,y); c.closePath(); });
+  if(PAINT){ K.F(c=>{ c.moveTo(x,y-s*0.85); c.lineTo(x+s*0.32,y-s*0.1); c.lineTo(x-s*0.32,y-s*0.1); c.closePath(); },'rgba(255,255,255,.55)'); K.F(ell(x-s*0.2,y+s*0.35,s*0.09,s*0.09),'rgba(255,255,255,.8)'); } };
 const spark=(K,x,y,s)=>{ T('spark'); K.S(c=>{ c.moveTo(x,y-s); c.quadraticCurveTo(x+s*0.15,y-s*0.15,x+s,y); c.quadraticCurveTo(x+s*0.15,y+s*0.15,x,y+s); c.quadraticCurveTo(x-s*0.15,y+s*0.15,x-s,y); c.quadraticCurveTo(x-s*0.15,y-s*0.15,x,y-s); c.closePath(); }); };
 const rose=(K,x,y,r)=>{ T('flower'); for(let i=0;i<5;i++){ const a=i*Math.PI*2/5-Math.PI/2; K.S(ell(x+Math.cos(a)*r*0.62,y+Math.sin(a)*r*0.62,r*0.52,r*0.44,a)); }
   T('flowerc'); K.S(ell(x,y,r*0.42,r*0.42)); K.L(c=>{ c.arc(x,y,r*0.2,0.3,Math.PI*1.7); },0.8); };
@@ -41,9 +62,11 @@ function face(K, o={}){
   T('skin'); K.S(sp(0,-1.25,[[0.66,-1.27,1.07,-0.8,1.06,-0.15],[1.05,0.55,0.76,1.0,0.3,1.2],[0.13,1.28,0,1.28]]));
   const ex=0.47, ey=0.2;
   K.both(m=>{
-    if(PAL && PAL.blush) K.F(ell(ex+0.2,ey+0.52,0.26,0.15), PAL.blush, m);
+    if(PAL && PAL.blush){ if(PAINT){ const g=K.c.createRadialGradient(PX0+m*(ex+0.2)*PR,PY0+(ey+0.52)*PR,0,PX0+m*(ex+0.2)*PR,PY0+(ey+0.52)*PR,0.34*PR);
+        g.addColorStop(0,PAL.blush); g.addColorStop(1,PAL.blush.replace(/[\d.]+\)$/,'0)')); K.F(ell(ex+0.2,ey+0.52,0.36,0.24), g, m); } else K.F(ell(ex+0.2,ey+0.52,0.26,0.15), PAL.blush, m); }
     T('white'); K.S(c=>{ c.moveTo(ex-0.31,ey+0.05); c.quadraticCurveTo(ex-0.03,ey-0.42,ex+0.32,ey-0.02); c.quadraticCurveTo(ex+0.03,ey+0.32,ex-0.31,ey+0.05); c.closePath(); },m);   // lòng trắng
     T('eye'); K.S(ell(ex,ey-0.02,0.19,0.215),m);                                                                                            // tròng mắt (tô được)
+    if(PAINT){ K.F(ell(ex,ey+0.06,0.15,0.11),'rgba(255,255,255,.28)',m); K.F(ell(ex,ey-0.12,0.19,0.1),'rgba(30,15,40,.22)',m); }        // tròng sáng dần xuống dưới, mí trên đổ bóng
     K.F(ell(ex,ey-0.02,0.095,0.115),DARK,m); K.F(ell(ex+0.07,ey-0.11,0.06,0.06),'#fff',m); K.F(ell(ex-0.075,ey+0.08,0.03,0.03),'#fff',m);
     K.L(c=>{ c.moveTo(ex-0.33,ey+0.06); c.quadraticCurveTo(ex-0.03,ey-0.46,ex+0.34,ey-0.05); c.quadraticCurveTo(ex+0.4,ey-0.02,ex+0.46,ey-0.12); },2.0,m);       // mí trên đậm + đuôi mắt
     K.L(c=>{ c.moveTo(ex+0.3,ey-0.14); c.quadraticCurveTo(ex+0.4,ey-0.2,ex+0.45,ey-0.3); c.moveTo(ex+0.2,ey-0.23); c.quadraticCurveTo(ex+0.28,ey-0.32,ex+0.3,ey-0.42); },1.1,m);   // mi cong
@@ -54,6 +77,8 @@ function face(K, o={}){
   K.L(c=>{ c.moveTo(-0.02,0.6); c.quadraticCurveTo(0.05,0.68,-0.03,0.7); },0.8);                                                                    // mũi
   T('lip'); K.S(c=>{ c.moveTo(-0.22,0.9); c.quadraticCurveTo(-0.1,0.85,0,0.89); c.quadraticCurveTo(0.1,0.85,0.22,0.9); c.quadraticCurveTo(0,1.22,-0.22,0.9); c.closePath(); });   // môi cười
   K.L(c=>{ c.moveTo(-0.22,0.9); c.quadraticCurveTo(0,0.97,0.22,0.9); },0.7);
+  if(PAINT){ K.F(ell(0.1,0.99,0.065,0.025,-0.15),'rgba(255,255,255,.55)');                                              // bóng môi
+    K.F(ell(0.05,0.66,0.06,0.03),'rgba(120,60,50,.14)'); K.F(ell(-0.02,0.52,0.035,0.1),'rgba(255,255,255,.22)'); }   // cánh mũi, sống mũi sáng
 }
 /* ---------- cổ, vai, váy trễ vai có bèo, tay phồng, vòng cổ ---------- */
 function bust(K0, o={}){
@@ -61,11 +86,14 @@ function bust(K0, o={}){
   // da: cổ + vai + ngực
   T('skin'); K.S(c=>{ c.moveTo(-0.3,1.0); c.lineTo(-0.33,1.7); c.bezierCurveTo(-0.8,2.05,-1.7,2.0,-2.05,2.55); c.lineTo(-2.2,5.0); c.lineTo(2.2,5.0); c.lineTo(2.05,2.55);
     c.bezierCurveTo(1.7,2.0,0.8,2.05,0.33,1.7); c.lineTo(0.3,1.0); c.closePath(); });
+  if(PAINT) K.F(ell(0,1.32,0.46,0.24),'rgba(110,45,40,.16)');                                                                // bóng dưới cằm
   K.both(m=>K.L(c=>{ c.moveTo(0.34,1.98); c.quadraticCurveTo(0.8,2.12,1.15,2.1); },0.7,m));                                // xương quai xanh
   // thân váy
   T('dress'); K.S(c=>{ c.moveTo(-1.62,2.78); c.quadraticCurveTo(-0.8,3.2,0,2.92); c.quadraticCurveTo(0.8,3.2,1.62,2.78); c.lineTo(1.5,5.0); c.lineTo(-1.5,5.0); c.closePath(); });
   K.L(c=>{ c.moveTo(0,2.98); c.lineTo(0,5.0); },0.8);
   K.both(m=>K.L(c=>{ c.moveTo(0.55,3.1); c.quadraticCurveTo(0.7,4.0,0.6,5.0); },0.7,m));
+  if(PAINT) K.both(m=>{ K.F(c=>{ c.moveTo(0.9,3.0); c.quadraticCurveTo(1.05,4.0,0.95,5.0); c.lineTo(1.12,5.0); c.quadraticCurveTo(1.2,4.0,1.02,3.0); c.closePath(); },'rgba(255,255,255,.16)',m);   // nếp satin
+    K.F(c=>{ c.moveTo(0.28,3.05); c.quadraticCurveTo(0.4,4.0,0.3,5.0); c.lineTo(0.42,5.0); c.quadraticCurveTo(0.5,4.0,0.36,3.02); c.closePath(); },'rgba(40,10,30,.12)',m); });
   if(o.bodice==='gems'){ [3.45,3.95,4.45].forEach(v=>gem(K,0,v,0.12)); }
   if(o.bodice==='bow'){ T('bow'); K.both(m=>K.S(c=>{ c.moveTo(0,3.3); c.bezierCurveTo(0.2,3.0,0.62,3.05,0.6,3.32); c.bezierCurveTo(0.62,3.6,0.2,3.62,0,3.3); c.closePath(); },m)); K.S(ell(0,3.3,0.11,0.13)); }
   // bèo cổ váy
@@ -140,7 +168,12 @@ const HAIR = {
 /* một bức chân dung: tóc sau → vai váy → mặt → tóc trước → vương miện → trang sức → nền */
 function portrait(c, o){
   const K=kit(c, 400, 290, 120), H=HAIR[o.hair];
-  T('hair'); H.back(K); bust(K, o); face(K, o); T('hair'); H.front(K);
+  T('hair'); H.back(K); bust(K, o); face(K, o);
+  if(PAINT) K.F(c=>{ c.moveTo(-0.95,-0.7); c.bezierCurveTo(-0.6,-1.05,0.6,-1.05,0.95,-0.7); c.lineTo(0.95,-0.45); c.bezierCurveTo(0.6,-0.8,-0.6,-0.8,-0.95,-0.45); c.closePath(); },'rgba(90,40,40,.13)');   // tóc đổ bóng lên trán
+  T('hair'); H.front(K);
+  if(PAINT && PAL.hair){ c.save(); c.globalAlpha=.32; c.strokeStyle=mix(PAL.hair,'w',.7); c.lineCap='round';                                   // ánh sáng trên tóc
+    [[0.98,-2.45,-1.4,0.07],[0.86,-2.3,-1.55,0.045]].forEach(([r,a0,a1,w])=>{ c.lineWidth=w*PR; c.beginPath(); c.ellipse(PX0,PY0-0.42*PR,r*PR*1.08,r*PR,0,a0,a1); c.stroke(); });
+    c.restore(); }
   if(o.tiara!==false) tiara(K, o.hair==='updo' ? -1.22 : -1.2);
   if(o.ear!==false) earring(K);
   if(o.extra) o.extra(K);
@@ -156,9 +189,9 @@ const DECOR = {
   snow:K=>{ snow(K,-2.85,-1.85,0.34); snow(K,2.85,-1.85,0.34); snow(K,-2.9,0.3,0.26); snow(K,2.9,0.3,0.26); snow(K,-2.7,-0.9,0.18); snow(K,2.7,-0.9,0.18); }
 };
 window.PrPortrait = { hairs:Object.keys(HAIR), decors:Object.keys(DECOR),
-  draw(c, o, pal){ PAL=pal||null;
+  draw(c, o, pal){ PAL=pal||null; PAINT=!!(pal && o.paint);
     try{ portrait(c, Object.assign({}, o, {extra:K=>{ if(o.flowers){ rose(K,-1.0,-1.25,0.26); rose(K,1.0,-1.25,0.26); } if(DECOR[o.decor]) DECOR[o.decor](K); }})); }
-    finally{ PAL=null; TONE=''; } } };
+    finally{ PAL=null; TONE=''; PAINT=false; } } };
 
 PICS.push(
   {cat:'princess', v2:true, fine:true, vi:'chân dung công chúa tóc mây', en:'portrait: flowing hair', draw(c){
