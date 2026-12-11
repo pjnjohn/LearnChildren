@@ -2932,6 +2932,7 @@ test('reflex-mn: mầm non chơi thong thả – không đồng hồ, hình bay 
   }
 });
 
+/* ===================== THANG GỢI Ý + BÀN TAY CHỈ (bản 63) ===================== */
 test('hint-ladder: câu chọn sai lần 1 ô sai mờ đi, lần 2 nhắc lại câu hỏi, lần 3 ô đúng sáng lên có bàn tay chỉ và chờ bé tự chạm; Nghe và đưa cũng 3 nấc; bàn tay tự biến mất khi thoát trò', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   // trò 4 lựa chọn: Con vật
@@ -2966,6 +2967,7 @@ test('hint-ladder: câu chọn sai lần 1 ô sai mờ đi, lần 2 nhắc lại
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== RÀ CHẤM ĐÁP ÁN (bản 64) ===================== */
 test('answer-audit: không câu nào có lựa chọn sai mà thực ra bằng đáp án đúng (cùng chữ sau khi chuẩn hoá dấu, hoặc cùng giá trị số như 8/8 và 1)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ LANG='vi'; const txt=x=>plain(String(x)).normalize('NFC').replace(/\\s+/g,' ').trim();
@@ -2988,6 +2990,7 @@ test('answer-audit: không câu nào có lựa chọn sai mà thực ra bằng �
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== SAO CÓ THÔNG TIN + VÙNG CHẠM (bản 65) ===================== */
 test('round-info: hết lượt, màn rương nói rõ bé đúng ngay mấy câu (không chỉ "hết lượt rồi")', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   await ev(`openGame('compare')`); await waitFor(`document.querySelectorAll('#stage .choice').length>=2`, 6000);
@@ -3004,7 +3007,6 @@ test('round-info: hết lượt, màn rương nói rõ bé đúng ngay mấy câ
   assert(fit, 'Màn rương vẫn vừa màn hình');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
-
 test('touch-size: nút và vật chạm được trong các trò đủ to cho tay bé (iPad ≥ 56px, điện thoại ≥ 44px)', async () => {
   const bad = [];
   for (const [vp, min] of [['ipad', 56], ['phoneSE', 44]]) {
