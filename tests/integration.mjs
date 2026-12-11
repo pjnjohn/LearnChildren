@@ -401,7 +401,7 @@ test('rewards: truyện chạm đúp chỉ 1 rương, xoay máy không mất rư
     for(let k=0;k<30;k++){ await w(100); maxQ=Math.max(maxQ, document.querySelectorAll('.squiz').length); } return {maxQ, stars:stars-s0}; })()`);
   assert(n.maxQ <= 1, `Chạm đúp mở ${n.maxQ} chuỗi câu hỏi`); eq(n.stars, 1, 'Chạm đúp chỉ được 1 sao');
   await ev(`openGame('puzzle')`); await sleep(1500);
-  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(150); } })()`);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(150); } await w(600); const nx=document.querySelector('#stage .pznext'); if(nx) nx.click(); })()`);
   assert(await hasChest(), 'Ghép xong phải có rương');
   await ev(`window.dispatchEvent(new Event('resize'))`); await sleep(800);
   assert(await ev(`!!document.querySelector('#stage .chestwrap')`), 'Xoay máy không được làm mất rương');
@@ -3760,7 +3760,11 @@ test('parent-adapt: trang bố mẹ có câu gợi ý hỏi con hôm nay (theo b
 
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
-for (const t of tests) {
+// SHARD_IDS="0,5,9": chỉ chạy các bài có số thứ tự này (tests/parallel.mjs chia bộ test ra nhiều trình duyệt chạy cùng lúc)
+if (process.env.LIST_TESTS) { console.log('TESTS=' + JSON.stringify(tests.map(t => t.name))); chrome.kill(); server.close(); setTimeout(() => { try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (e) {} process.exit(0); }, 300); await new Promise(() => {}); }
+const ONLY = process.env.SHARD_IDS ? new Set(process.env.SHARD_IDS.split(',').map(Number)) : null;
+for (const [ti, t] of tests.entries()) {
+  if (ONLY && !ONLY.has(ti)) continue;
   if (FILTER && !t.name.includes(FILTER)) continue;
   const s = Date.now();
   try { pageErrors = []; await t.fn(); pass++; console.log(`✅ ${t.name}  (${((Date.now() - s) / 1000).toFixed(1)}s)`); }
