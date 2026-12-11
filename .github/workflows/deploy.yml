@@ -22,7 +22,7 @@ jobs:
       - name: Chuẩn bị thư mục web
         run: |
           mkdir _site
-          cp -r index.html manifest.json sw.js icon-192.png icon-512.png css js voice _site/
+          cp -r index.html manifest.json sw.js icon-192.png icon-512.png icon-180.png icon-maskable-512.png css js voice _site/
           rm -f _site/voice/*/*.tmp.mp3   # bỏ file giọng đang tạo dở
           # đổi tên bộ nhớ đệm theo mỗi lần đưa lên → iPad tự nhận bản mới
           sed -i -E "s/be-hoc-vui-v[0-9]+/be-hoc-vui-${GITHUB_SHA::8}/" _site/sw.js

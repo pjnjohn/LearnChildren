@@ -235,6 +235,10 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .mq .mtbl{margin:.3em auto;border-collapse:collapse;font-size:.85em}
 .mq .mtbl td{border:2px solid var(--sub);padding:.15em .6em}
 .mq .mtbl tr:first-child td{font-weight:700;color:var(--sub)}
+.mq .mchart{display:flex;gap:.6em;align-items:flex-end;justify-content:center;margin:.3em auto .4em;height:120px}
+.mq .mcol{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.6em;min-width:3.2em}
+.mq .mcol i{display:block;width:1.6em;background:var(--sub);border-radius:6px 6px 0 0}
+.mq .mcol small{font-weight:700}
 .choice.wide{text-transform:none}
 
 /* ===== phòng vẽ ===== */

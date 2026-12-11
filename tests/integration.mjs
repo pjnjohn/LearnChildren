@@ -1379,6 +1379,29 @@ test('content-math-3: Toán lớp 3 đủ mạch chương trình (số đến 10
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-math-4: Toán lớp 4 đủ mạch chương trình (số nhiều chữ số, hàng và lớp, làm tròn, chẵn lẻ, tính chất phép tính, nhân chia hai chữ số, biểu thức chứa chữ, trung bình cộng, tổng – hiệu, phân số, góc, song song – vuông góc, hình bình hành – hình thoi, yến tạ tấn, dm² m² mm², giây – thế kỉ, biểu đồ cột, kiểm đếm)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[4]) for(let i=0;i<200;i++){ const q=f(0); if(!q){ bad.push('null'); continue; } LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); }
+        const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+        if(/\\|/.test(q.q+q.a+o.join('')) || /undefined|NaN|null/.test(q.q+q.a+o.join(''))) bad.push(lang+' hỏng chữ: '+plain(q.q)+' / '+o.join(','));
+        if(/\\d\\.\\d/.test(plain(q.q)+o.join(''))) bad.push(lang+' số lẻ: '+plain(q.q)+' / '+o.join(',')); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[[1000000,'một triệu'],[5000012,'năm triệu không trăm mười hai'],[2305000,'hai triệu ba trăm linh năm nghìn'],[45060007,'bốn mươi lăm triệu không trăm sáu mươi nghìn không trăm linh bảy'],[320415,'ba trăm hai mươi nghìn bốn trăm mười lăm'],[7001300,'bảy triệu không trăm linh một nghìn ba trăm']].filter(([n,w])=>numVi9(n)!==w).map(([n])=>n+': '+numVi9(n));
+    return {out, bad:[...new Set(bad)].slice(0,8), reads, fmt:D4(1250000)}; })()`);
+  for (const t of ['Số có nhiều chữ số', 'Hàng và lớp', 'So sánh, sắp xếp số', 'Làm tròn số', 'Số chẵn, số lẻ, dãy số', 'Cộng, trừ các số có nhiều chữ số', 'Tính chất của phép tính',
+    'Nhân với số có hai chữ số, nhân với 10, 100, 1000', 'Chia cho số có hai chữ số, chia cho 10, 100, 1000', 'Biểu thức có chứa chữ', 'Trung bình cộng', 'Tìm hai số khi biết tổng và hiệu',
+    'Giải bài toán nhiều bước', 'Phân số', 'Cộng, trừ, nhân, chia phân số', 'Góc, đường thẳng vuông góc, song song', 'Hình bình hành, hình thoi', 'Yến, tạ, tấn',
+    'Đề-xi-mét vuông, mét vuông, mi-li-mét vuông', 'Giây, thế kỉ', 'Biểu đồ cột', 'Kiểm đếm số lần lặp lại của một khả năng'])
+    assert((r.out[t] || 0) >= 5, `Toán 4 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số sai: ' + JSON.stringify(r.reads));
+  eq(r.fmt, '1\u00a0250\u00a0000', 'Số lớn viết cách nhóm 3 chữ số như SGK');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-viet-3: Tiếng Việt lớp 3 có đọc hiểu, chính tả âm đầu – vần – hỏi/ngã, viết hoa, từ giống nghĩa / trái nghĩa, so sánh, câu kể – hỏi – cảm – khiến, dấu câu, chủ điểm, từ địa phương – không còn bài kiểu câu lớp 2', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
