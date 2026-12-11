@@ -2,6 +2,7 @@
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
 const CACHE = 'be-hoc-vui-v63';
 const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
+const AIVOICE = 'be-hoc-vui-ai';   // giọng AI (~80 MB, js/aivoice-worker.js): cũng giữ lại, không bắt tải lại sau mỗi lần cập nhật
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './css/app.css', './css/report.css',
   './js/core.js', './js/formats.js', './js/telemetry.js', './js/aivoice.js', './js/aivoice-worker.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/memory.js', './js/compare.js',
   './js/sort.js', './js/trace.js', './js/music.js', './js/songs.js', './js/songs-vn.js', './js/songs-world.js', './js/songs-kids2.js', './js/artbook.js', './js/paint.js', './js/numpaint.js', './js/stickers.js', './js/reward.js','./js/quest.js','./js/review.js', './js/stories.js', './js/stories-vn.js', './js/stories-world.js', './js/stories-vn2.js', './js/stories-princess.js', './js/stories-world2.js', './js/stories-quiz.js', './js/pics.js', './js/pics-dino.js', './js/pics-sea-animal.js', './js/pics-vehicle-toy.js', './js/pics-food-nature.js', './js/pics-fest-princess.js', './js/pics-pr-figures.js', './js/pics-pr-dress.js', './js/pics-pr-jewel.js', './js/pics-pr-shoes.js', './js/pics-pr-beauty.js', './js/pics-fe-xmas-halloween.js', './js/pics-fe-tet-mid.js', './js/pics-fe-bday.js', './js/pics-remap.js', './js/grade.js', './js/math.js', './js/viet.js', './js/english.js', './js/science.js', './js/parent.js', './js/lifeskills.js', './js/clockmoney.js', './js/profiles.js', './js/mini.js', './js/cook.js', './js/clean.js', './js/dance.js', './js/design.js', './js/fetch.js', './css/mini.css', './js/home.js', './js/path.js', './js/main.js'];
@@ -12,7 +13,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE && k !== AIVOICE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
