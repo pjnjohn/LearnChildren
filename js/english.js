@@ -1287,6 +1287,140 @@ const ENG11_ECO = dlg4('The ecosystem: compound nouns|The ecosystem: compound no
   ['Living ___ such as plants, animals and bacteria interact in an ecosystem.', 'organisms', ['organisers', 'organs only', 'orchards'], '🧫']]);
 const ENG11_X = [ENG11_HEALTH, ENG11_HEALTH, ENG11_GENGAP, ENG11_GENGAP, ENG11_CITY, ENG11_CITY, ENG11_ASEAN, ENG11_ASEAN, ENG11_WARMING, ENG11_WARMING,
   ENG11_HERITAGE, ENG11_HERITAGE, ENG11_EDU, ENG11_EDU, ENG11_INDEP, ENG11_INDEP, ENG11_SOCIAL, ENG11_SOCIAL, ENG11_ECO, ENG11_ECO];
+/* TIẾNG ANH LỚP 12 (CT 2018): câu chuyện cuộc đời (quá khứ đơn – quá khứ tiếp diễn), thế giới đa văn hoá (mạo từ), sống xanh (động từ đi với giới từ, mệnh đề quan hệ chỉ cả câu),
+   đô thị hoá (hiện tại hoàn thành, so sánh kép), thế giới việc làm (câu đơn – ghép – phức), trí tuệ nhân tạo (thể sai khiến), truyền thông đại chúng (mệnh đề chỉ cách thức, kết quả),
+   bảo tồn động vật hoang dã (mệnh đề điều kiện, so sánh), con đường nghề nghiệp (cụm động từ ba thành phần), học tập suốt đời (câu tường thuật). */
+const ENG12_LIFE = dlg4('Life stories: past simple and past continuous|Life stories: past simple and past continuous', [
+  ['While she ___ in the hospital, she wrote a diary every night.', 'was working', ['works', 'has worked', 'is working'], '🏥'],
+  ['He ___ the army when he was only eighteen.', 'joined', ['was joining', 'has joined', 'joins'], '🎖️'],
+  ['When the war ___ out, he was studying medicine.', 'broke', ['was breaking', 'breaks', 'has broken'], '📖'],
+  ['They ___ dinner when the phone rang.', 'were having', ['had', 'have', 'are having'], '📞'],
+  ['She devoted her whole life ___ helping the poor.', 'to', ['for', 'with', 'on'], '❤️'],
+  ['He is admired ___ his courage and kindness.', 'for', ['of', 'to', 'by'], '👏'],
+  ['A book about a person\'s life written by someone else is a ___.', 'biography', ['dictionary', 'biology', 'geography'], '📚'],
+  ['Her greatest ___ was winning the national science prize.', 'achievement', ['achieve', 'achievable', 'achieving'], '🏆'],
+  ['Despite many difficulties, he never ___ up.', 'gave', ['took', 'made', 'put'], '💪'],
+  ['He passed ___ peacefully at the age of ninety.', 'away', ['off', 'out', 'over'], '🕊️'],
+  ['What were you doing at 8 p.m. yesterday?', 'I was revising for the test.', ['I revise for the test.', 'I have revised.', 'I will revise.'], '🕗'],
+  ['She grew ___ in a small village by the sea.', 'up', ['on', 'in', 'at'], '🌊']]);
+const ENG12_CULT = dlg4('A multicultural world: articles|A multicultural world: articles', [
+  ['Tet is ___ most important festival in Viet Nam.', 'the', ['a', 'an', '(no article)'], '🎆'],
+  ['She is ___ university student from Japan.', 'a', ['an', 'the', '(no article)'], '🎓'],
+  ['It takes ___ hour to get to the cultural centre.', 'an', ['a', 'the', '(no article)'], '⏰'],
+  ['___ Netherlands is famous for its tulips.', 'The', ['A', 'An', '(no article)'], '🌷'],
+  ['They often have ___ dinner at seven.', '(no article)', ['a', 'an', 'the'], '🍽️'],
+  ['Living abroad, many students experience culture ___.', 'shock', ['shop', 'shake', 'share'], '😮'],
+  ['Cultural ___ makes our world more interesting.', 'diversity', ['diverse', 'diversify', 'divide'], '🌏'],
+  ['Ao dai is the traditional ___ of Viet Nam.', 'costume', ['custom', 'customer', 'cost'], '👗'],
+  ['It is a ___ in Viet Nam to visit relatives at Tet.', 'custom', ['costume', 'cushion', 'curtain'], '🏮'],
+  ['People around the world are becoming more connected thanks to ___.', 'globalisation', ['pollution', 'isolation', 'vacation'], '🌐'],
+  ['We should keep our cultural ___ while learning from others.', 'identity', ['identify', 'identical', 'idea'], '🎎'],
+  ['He can play ___ guitar very well.', 'the', ['a', 'an', '(no article)'], '🎸']]);
+const ENG12_GREEN = dlg4('Green living: verbs with prepositions and relative clauses|Green living: verbs with prepositions and relative clauses', [
+  ['Our future depends ___ how we treat the planet.', 'on', ['in', 'at', 'for'], '🌍'],
+  ['We should get rid ___ single-use plastic.', 'of', ['off', 'from', 'out'], '🥤'],
+  ['Many families have switched ___ solar energy.', 'to', ['on', 'with', 'by'], '☀️'],
+  ['He cycles to school every day, ___ helps reduce air pollution.', 'which', ['that', 'what', 'who'], '🚲'],
+  ['They planted 500 trees, ___ made the whole village proud.', 'which', ['who', 'whom', 'where'], '🌳'],
+  ['Remember to ___ off the lights when you leave.', 'turn', ['take', 'put', 'get'], '💡'],
+  ['Paper, glass and metal can be ___.', 'recycled', ['recycling', 'recycle', 'recycles'], '♻️'],
+  ['Your carbon ___ is the amount of CO₂ your activities produce.', 'footprint', ['footpath', 'football', 'footstep'], '👣'],
+  ['Food leftovers can be turned into ___ for the garden.', 'compost', ['compose', 'compare', 'company'], '🌱'],
+  ['Bring a ___ bag instead of using plastic ones.', 'reusable', ['useless', 'unused', 'misused'], '🛍️'],
+  ['The government is trying to raise people\'s ___ of green living.', 'awareness', ['aware', 'unaware', 'awarely'], '📢'],
+  ['We ran out ___ clean water during the drought.', 'of', ['off', 'from', 'with'], '💧']]);
+const ENG12_URBAN = dlg4('Urbanisation: present perfect and double comparatives|Urbanisation: present perfect and double comparatives', [
+  ['The city ___ a lot since 2010.', 'has changed', ['changed', 'changes', 'is changing'], '🏙️'],
+  ['It is the first time I ___ such a tall building.', 'have seen', ['see', 'saw', 'am seeing'], '🏢'],
+  ['The ___ the city grows, the more crowded it becomes.', 'bigger', ['big', 'biggest', 'more big'], '📈'],
+  ['The more cars there are, the ___ the air gets.', 'worse', ['bad', 'worst', 'badly'], '🚗'],
+  ['More and ___ people are moving to cities.', 'more', ['most', 'much', 'many'], '🚶'],
+  ['Houses in the city centre are getting ___ and more expensive.', 'more', ['most', 'much', 'very'], '🏠'],
+  ['Many young people leave rural areas to ___ jobs in cities.', 'seek', ['sick', 'sink', 'seat'], '💼'],
+  ['Traffic ___ is a serious problem at rush hour.', 'congestion', ['suggestion', 'question', 'digestion'], '🚦'],
+  ['The city needs better ___, such as roads, bridges and hospitals.', 'infrastructure', ['instruction', 'information', 'invitation'], '🌉'],
+  ['The cost of ___ in big cities is very high.', 'living', ['life', 'live', 'lively'], '💰'],
+  ['Urbanisation has led to a shortage of affordable ___.', 'housing', ['household', 'housework', 'housewife'], '🏘️'],
+  ['How long has your family lived here?', 'Since 2015.', ['In 2015.', 'For 2015.', 'Until 2015.'], '📅']]);
+const ENG12_WORK = dlg4('The world of work: simple, compound and complex sentences|The world of work: simple, compound and complex sentences', [
+  ['She applied for the job, ___ she didn\'t get it.', 'but', ['so', 'because', 'or'], '📄'],
+  ['He was offered the job ___ he had good communication skills.', 'because', ['but', 'so', 'although'], '🤝'],
+  ['___ the salary was low, she accepted the job.', 'Although', ['Because', 'So', 'But'], '💵'],
+  ['You must wear a uniform, ___ you will not be allowed in.', 'or', ['and', 'so', 'because'], '👔'],
+  ['I\'ll send my CV ___ I finish writing it.', 'as soon as', ['although', 'so', 'but'], '📧'],
+  ['"He works hard." is a ___ sentence.', 'simple', ['compound', 'complex', 'compound-complex'], '🔤'],
+  ['Applicants should send a CV and a covering ___.', 'letter', ['later', 'ladder', 'litter'], '✉️'],
+  ['She has a lot of ___ in teaching young children.', 'experience', ['experiment', 'expense', 'expert'], '👩‍🏫'],
+  ['Nurses often have to work night ___.', 'shifts', ['shafts', 'shelves', 'sheets'], '🌙'],
+  ['He gets a ___ of two million dong for good performance.', 'bonus', ['bone', 'bond', 'bottom'], '🎁'],
+  ['The job is ___; you will learn a lot from it.', 'rewarding', ['rewarded', 'reward', 'rewards'], '🌟'],
+  ['When can you start working?', 'I can start next Monday.', ['I started yesterday.', 'Yes, I can.', 'For two years.'], '🗓️']]);
+const ENG12_AI = dlg4('Artificial intelligence: active and passive causatives|Artificial intelligence: active and passive causatives', [
+  ['I had the technician ___ my laptop.', 'repair', ['repaired', 'to repair', 'repairing'], '💻'],
+  ['She got her brother ___ the app for her.', 'to install', ['install', 'installed', 'installing'], '📲'],
+  ['We had the robot ___ last week.', 'programmed', ['program', 'to program', 'programming'], '🤖'],
+  ['He got his phone ___ at the shop.', 'fixed', ['fix', 'to fix', 'fixing'], '📱'],
+  ['The teacher had the students ___ a chatbot.', 'design', ['designed', 'to design', 'designing'], '👩‍💻'],
+  ['AI can analyse huge amounts of ___ in seconds.', 'data', ['date', 'dairy', 'diary'], '📊'],
+  ['A ___ is a program that can talk with humans.', 'chatbot', ['charger', 'chapter', 'channel'], '💬'],
+  ['Self-driving cars use AI to ___ obstacles on the road.', 'detect', ['protect', 'direct', 'defect'], '🚘'],
+  ['Robots can ___ humans in dangerous jobs.', 'replace', ['replay', 'repeat', 'reply'], '🏭'],
+  ['Facial ___ is used to unlock many smartphones.', 'recognition', ['reception', 'recreation', 'reaction'], '🔓'],
+  ['AI is capable ___ learning from experience.', 'of', ['to', 'for', 'with'], '🧠'],
+  ['We should ___ our personal data when using AI tools.', 'protect', ['project', 'produce', 'promote'], '🔐']]);
+const ENG12_MEDIA = dlg4('Mass media: adverbial clauses of manner and result|Mass media: adverbial clauses of manner and result', [
+  ['The news spread ___ quickly that everyone knew it within an hour.', 'so', ['such', 'too', 'very'], '📰'],
+  ['It was ___ an interesting programme that I watched it twice.', 'such', ['so', 'too', 'very'], '📺'],
+  ['He talks ___ he knew everything about the story.', 'as if', ['so that', 'such as', 'even'], '🗣️'],
+  ['She presented the news ___ she had been taught.', 'as', ['so', 'such', 'than'], '🎤'],
+  ['The film was ___ boring that we left early.', 'so', ['such', 'enough', 'much'], '🎬'],
+  ['There were ___ many adverts that I turned off the TV.', 'so', ['such', 'too', 'very'], '📢'],
+  ['Newspapers, TV and radio are forms of mass ___.', 'media', ['medium-sized', 'medicine', 'medal'], '📻'],
+  ['Always check the ___ of information before sharing it.', 'source', ['sauce', 'course', 'force'], '🔎'],
+  ['Fake ___ spreads quickly on social media.', 'news', ['new', 'newly', 'newer'], '⚠️'],
+  ['Millions of ___ watched the live match last night.', 'viewers', ['views', 'viewing', 'viewed'], '👀'],
+  ['The channel ___ the concert live to the whole country.', 'broadcast', ['broadened', 'breakfasted', 'bordered'], '📡'],
+  ['The Internet lets us access information ___ and anywhere.', 'anytime', ['sometime', 'no time', 'overtime'], '🌐']]);
+const ENG12_WILD = dlg4('Wildlife conservation: adverbial clauses of condition and comparison|Wildlife conservation: adverbial clauses of condition and comparison', [
+  ['___ we protect their habitats, many species will die out.', 'Unless', ['If', 'When', 'Because'], '🐼'],
+  ['If people stop buying ivory, fewer elephants ___ killed.', 'will be', ['are being', 'were', 'would have been'], '🐘'],
+  ['Tigers are not ___ common as they used to be.', 'as', ['so much', 'than', 'more'], '🐯'],
+  ['The situation is more serious ___ we thought.', 'than', ['as', 'that', 'then'], '📉'],
+  ['You can visit the park ___ you follow the rules.', 'provided that', ['unless', 'although', 'so that'], '🌲'],
+  ['Many animals are in danger of ___.', 'extinction', ['extension', 'exhibition', 'expression'], '🦏'],
+  ['Sea turtles are an ___ species.', 'endangered', ['endanger', 'dangerous', 'danger'], '🐢'],
+  ['A forest is the natural ___ of many wild animals.', 'habitat', ['habit', 'hobby', 'harbour'], '🌳'],
+  ['Illegal ___ of wild animals must be stopped.', 'hunting', ['haunting', 'heating', 'hurting'], '🚫'],
+  ['The centre rescues animals and ___ them back into the wild.', 'releases', ['relaxes', 'relates', 'reduces'], '🦜'],
+  ['Wildlife ___ helps to keep nature in balance.', 'conservation', ['conversation', 'construction', 'competition'], '⚖️'],
+  ['The monkeys here are as playful ___ children.', 'as', ['than', 'like as', 'so'], '🐒']]);
+const ENG12_CAREER = dlg4('Career paths: three-word phrasal verbs|Career paths: three-word phrasal verbs', [
+  ['I can\'t put up ___ the noise in this office.', 'with', ['on', 'for', 'at'], '🙉'],
+  ['She came up ___ a brilliant idea for the project.', 'with', ['to', 'on', 'for'], '💡'],
+  ['It is hard to keep up ___ changes in technology.', 'with', ['on', 'at', 'for'], '🏃'],
+  ['We are looking forward ___ hearing from you.', 'to', ['for', 'at', 'on'], '📬'],
+  ['He gets on well ___ all his colleagues.', 'with', ['to', 'for', 'at'], '🤝'],
+  ['She dropped out ___ university to start her own business.', 'of', ['from', 'off', 'at'], '🎓'],
+  ['We have run out ___ printer paper.', 'of', ['off', 'from', 'with'], '🖨️'],
+  ['You need to make up ___ the time you have lost.', 'for', ['with', 'to', 'on'], '⏳'],
+  ['Children often look up ___ their parents as role models.', 'to', ['at', 'for', 'on'], '👨‍👩‍👧'],
+  ['After leaving school, he did an ___ to become an electrician.', 'apprenticeship', ['appointment', 'application', 'appearance'], '🔧'],
+  ['A ___ school trains students for a particular job.', 'vocational', ['vacation', 'vocal', 'various'], '🏫'],
+  ['What do you want to be in the future?', 'I\'d like to be an engineer.', ['I was an engineer.', 'Yes, I do.', 'In the future.'], '👷']]);
+const ENG12_LEARN = dlg4('Lifelong learning: reported orders, requests and advice|Lifelong learning: reported orders, requests and advice', [
+  ['"Read more books," the teacher said. → The teacher told us ___ more books.', 'to read', ['read', 'reading', 'reads'], '📚'],
+  ['"Don\'t give up," she said. → She encouraged me ___ up.', 'not to give', ['to not giving', 'don\'t give', 'not giving'], '💪'],
+  ['"You should take an online course." → He advised me ___ an online course.', 'to take', ['take', 'taking', 'took'], '💻'],
+  ['"Could you lend me your notes?" → She asked me ___ her my notes.', 'to lend', ['lend', 'lending', 'lent'], '📝'],
+  ['"I\'ll help you with your essay." → He offered ___ me with my essay.', 'to help', ['help', 'helping', 'helped'], '🙋'],
+  ['"Don\'t be late," she said. → She warned us ___ late.', 'not to be', ['to not being', 'don\'t be', 'not being'], '⏰'],
+  ['"Let\'s join the evening class." → She suggested ___ the evening class.', 'joining', ['to join', 'join', 'joined'], '🌆'],
+  ['Lifelong learning means learning ___ your life.', 'throughout', ['though', 'through to', 'thorough'], '♾️'],
+  ['Online courses are ___; you can study at any time.', 'flexible', ['flexibly', 'flexibility', 'inflexible'], '🕒'],
+  ['Learning new skills keeps you ___ and confident.', 'motivated', ['motivate', 'motivation', 'motive'], '🌟'],
+  ['He is over sixty, but he is still eager ___ new things.', 'to learn', ['learn', 'learning', 'learned'], '👴'],
+  ['It is never too late ___ learning.', 'to start', ['start', 'starting', 'started'], '🚀']]);
+const ENG12_X = [ENG12_LIFE, ENG12_CULT, ENG12_GREEN, ENG12_URBAN, ENG12_WORK, ENG12_AI, ENG12_MEDIA, ENG12_WILD, ENG12_CAREER, ENG12_LEARN];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
@@ -1300,7 +1434,7 @@ const ENG = {
   9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS, ...ENG9_X],
   10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, ...ENG10_X],
   11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, TAGS, MODALS, ...ENG11_X],
-  12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN, REPORTED, PHRASAL, ADJPREP, CONNECT, INVERSION, MODALS]
+  12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN, REPORTED, PHRASAL, ADJPREP, CONNECT, INVERSION, MODALS, ...ENG12_X]
 };
 /* =========================================================
    KIỂU CÂU MỚI CHO TIẾNG ANH mn–5 (js/formats.js). Bài có lang:'en' → chạm thẻ đọc giọng tiếng Anh.

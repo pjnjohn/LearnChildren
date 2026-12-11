@@ -1025,6 +1025,99 @@ const write11 = bank('Viết, nói và nghe lớp 11', [
   ['Lập dàn ý trước khi viết giúp gì?','Sắp xếp ý mạch lạc, tránh thiếu ý, lạc đề',['Làm bài dài hơn','Thay cho việc viết bài','Không có tác dụng']],
   ['Khi tóm tắt một văn bản nghị luận, cần giữ lại điều gì?','Luận đề, các luận điểm chính và lí lẽ, bằng chứng tiêu biểu',['Mọi chi tiết nhỏ','Chỉ câu mở đầu','Chỉ các con số']]]);
 const VIET11_X = [doc11, doc11, doc11, genre11, genre11, speech11, speech11, err11, err11, rep11, rep11, author11, author11, write11, write11];
+/* NGỮ VĂN LỚP 12 bổ sung (CT 2018): đọc hiểu, đặc điểm thể loại và phong cách (tiểu thuyết hiện đại, thơ có yếu tố siêu thực, hài kịch, phóng sự – nhật kí – hồi kí, truyện truyền kì, phong cách cổ điển – lãng mạn – hiện thực),
+   ngôn ngữ trang trọng – thân mật và giữ gìn sự trong sáng của tiếng Việt, lỗi logic – câu mơ hồ, nói mỉa – nghịch ngữ, tác gia Hồ Chí Minh và văn học lớp 12, viết – nói và nghe. */
+const DOC12 = [
+  ['Ngày nhận giấy báo đỗ, mẹ không nói gì, chỉ lặng lẽ đem con gà mái đang đẻ ra chợ bán. Tối ấy, mâm cơm vẫn chỉ có rau luộc, nhưng trong túi áo tôi đã có đủ tiền tàu xe. Mãi sau này tôi mới hiểu vì sao sáng hôm sau cái ổ rơm ở góc bếp trống không.','Chi tiết "cái ổ rơm trống không" gợi điều gì?','Sự hi sinh thầm lặng của người mẹ dành cho con',['Nhà bị mất trộm','Người mẹ không thích nuôi gà','Mùa đông sắp đến']],
+  ['Hắn mặc bộ đồ đắt tiền nhất phố, đi đâu cũng nói về lòng nhân ái. Hôm lũ về, hắn quyên góp một thùng mì và mời năm nhà báo đến chụp ảnh. Bức ảnh đăng lên rất đẹp: hắn cười tươi, phía sau là những mái nhà ngập nước.','Giọng điệu chủ đạo của đoạn văn là gì?','Mỉa mai, châm biếm thói đạo đức giả',['Ngợi ca chân thành','Xót thương, bi luỵ','Trung tính, khách quan']],
+  ['Đêm. Chiếc đồng hồ trên tường chảy xuống như sáp. Tôi nhặt tiếng chuông rơi trên sàn, đặt vào lòng bàn tay, và nghe thời gian thở khẽ như một con chim non.','Đoạn thơ văn xuôi sử dụng nổi bật yếu tố nào?','Hình ảnh siêu thực, phi lô-gích để diễn tả cảm giác về thời gian',['Số liệu thống kê chính xác','Lời thoại của nhiều nhân vật','Lập luận ba đoạn chặt chẽ']],
+  ['Bốn giờ sáng, trước cổng khu công nghiệp đã có hàng trăm người xếp hàng nộp hồ sơ. Chị Hoa, ba mươi tư tuổi, cho biết đây là lần thứ sáu chị đi xin việc trong năm. Theo số liệu của trung tâm dịch vụ việc làm tỉnh, cứ mười hồ sơ thì chỉ ba hồ sơ được nhận.','Đặc điểm nào cho thấy đây là đoạn phóng sự?','Ghi chép người thật, việc thật kèm số liệu, thời gian, địa điểm cụ thể',['Có yếu tố thần kì','Viết bằng thể thơ lục bát','Nhân vật là loài vật biết nói']],
+  ['Một dân tộc đã bền bỉ giữ đất, giữ tiếng nói của mình qua bao nhiêu thế kỉ, một dân tộc chưa từng đem quân đi chiếm đất của ai, dân tộc ấy có quyền được sống trong hoà bình. Lẽ ấy không ai có thể chối cãi.','Cách lập luận của đoạn văn có đặc điểm gì?','Dùng lí lẽ và thực tế lịch sử để khẳng định dứt khoát một quyền chính đáng',['Kể một câu chuyện cổ tích','Miêu tả phong cảnh thiên nhiên','Bày tỏ sự phân vân, do dự']],
+  ['Người ta bảo tuổi mười tám là tuổi đẹp nhất. Tôi nghĩ nó đẹp vì là lần đầu ta được tự chọn: chọn trường, chọn nghề, chọn cả cách mình sẽ sai. Được chọn nghĩa là phải chịu trách nhiệm, và chính trách nhiệm làm người ta lớn lên.','Theo đoạn văn, điều gì làm con người trưởng thành?','Tự lựa chọn và chịu trách nhiệm về lựa chọn của mình',['Được người khác quyết định thay','Không bao giờ mắc sai lầm','Có thật nhiều tiền']],
+  ['Chàng thư sinh nghỉ chân ở ngôi miếu hoang. Nửa đêm, một cụ già áo trắng hiện ra, mời chàng chén trà rồi hỏi chuyện dân tình. Sáng dậy, chỉ còn chén trà đặt trên bệ đá, nước vẫn nóng. Về sau, chàng làm quan, việc gì cũng nhớ lời cụ già đêm ấy.','Yếu tố kì ảo trong truyện có tác dụng gì?','Gửi gắm bài học về đạo làm người, làm quan một cách hấp dẫn',['Làm truyện khó hiểu hơn','Chứng minh rằng ma có thật','Giới thiệu cách pha trà']],
+  ['Nhật kí, ngày 12 tháng 6. Hôm nay thi xong môn cuối. Ra khỏi phòng thi, không vui cũng không buồn, chỉ thấy sân trường rộng hơn mọi ngày. Bác bảo vệ vẫy tay: "Thế là hết cấp ba rồi đấy!". Tự nhiên muốn khóc.','Vì sao nhân vật "tự nhiên muốn khóc"?','Vì chợt nhận ra quãng đời học sinh đã khép lại',['Vì làm bài không tốt','Vì bị bác bảo vệ mắng','Vì sân trường quá rộng']],
+];
+const doc12 = () => { const [t,q,a,w]=pick(DOC12);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t.replace(/\n/g,'<br>')}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const genre12 = bank('Đặc điểm thể loại và phong cách lớp 12', [
+  ['Tiểu thuyết khác truyện ngắn chủ yếu ở điểm nào?','Dung lượng lớn, phản ánh đời sống rộng, nhiều nhân vật và tuyến truyện',['Luôn viết bằng thơ','Chỉ có một nhân vật','Không có cốt truyện']],
+  ['Phong cách hiện thực trong văn học chú trọng điều gì?','Phản ánh chân thực đời sống, xây dựng nhân vật điển hình trong hoàn cảnh điển hình',['Lí tưởng hoá mọi thứ','Chỉ viết về thần tiên','Tránh nói đến xã hội']],
+  ['Phong cách lãng mạn thường đề cao điều gì?','Cảm xúc, trí tưởng tượng và cái tôi cá nhân',['Số liệu chính xác','Khuôn mẫu, quy phạm chặt chẽ','Sự lạnh lùng, khách quan tuyệt đối']],
+  ['Phong cách cổ điển có đặc điểm nào?','Coi trọng chuẩn mực, hài hoà, dùng điển tích và thể loại quy phạm',['Phá bỏ mọi quy tắc','Chỉ viết bằng khẩu ngữ','Không quan tâm hình thức']],
+  ['Thơ có yếu tố siêu thực thường có đặc điểm gì?','Hình ảnh lạ, phi lô-gích, khơi gợi thế giới tiềm thức, giấc mơ',['Kể chuyện theo trình tự thời gian','Dùng nhiều số liệu','Luôn gieo vần lục bát']],
+  ['Tiếng cười trong hài kịch nhằm mục đích gì?','Phê phán cái xấu, cái lố bịch và hướng con người tới điều tốt đẹp',['Chỉ để giải trí vô nghĩa','Ca ngợi thói hư tật xấu','Làm người xem sợ hãi']],
+  ['Phóng sự là thể loại thế nào?','Ghi chép người thật, việc thật, có tính thời sự và thường kèm bình luận của người viết',['Truyện hoàn toàn hư cấu','Thơ trữ tình','Kịch nhiều hồi']],
+  ['Nhật kí khác hồi kí ở điểm nào?','Nhật kí ghi việc theo từng ngày khi vừa xảy ra; hồi kí kể lại chuyện đã qua từ lâu',['Nhật kí luôn hư cấu','Hồi kí viết bằng thơ','Không khác gì nhau']],
+  ['Truyện truyền kì có đặc điểm nổi bật nào?','Kết hợp yếu tố kì ảo với hiện thực để phản ánh đời sống',['Chỉ ghi số liệu lịch sử','Không có yếu tố kì ảo','Luôn viết bằng thể thơ']],
+  ['Trong truyện, "điểm nhìn trần thuật" là gì?','Vị trí, góc độ mà người kể dùng để quan sát và kể chuyện',['Nơi nhân vật sinh sống','Số trang của truyện','Tên của tác giả']],
+  ['Văn bản nghị luận thuyết phục người đọc nhờ điều gì?','Luận đề rõ, luận điểm chặt chẽ, lí lẽ và bằng chứng xác đáng',['Nhiều từ ngữ khó hiểu','Chữ viết thật to','Kể thật nhiều chuyện cười']],
+  ['So sánh hai tác phẩm văn học nhằm mục đích gì?','Chỉ ra điểm giống, điểm khác để thấy giá trị riêng của mỗi tác phẩm',['Chê một tác phẩm','Chép lại cả hai','Đếm số chữ']]]);
+const formal12 = bank('Ngôn ngữ trang trọng, thân mật và giữ gìn tiếng Việt', [
+  ['Ngôn ngữ trang trọng thường được dùng trong hoàn cảnh nào?','Hội nghị, lễ kỉ niệm, văn bản hành chính, thư gửi cơ quan',['Nhắn tin với bạn thân','Trò chuyện trong bữa cơm nhà','Nói đùa với em']],
+  ['Ngôn ngữ thân mật thường được dùng khi nào?','Trò chuyện với người thân, bạn bè trong đời sống hằng ngày',['Viết đơn xin việc','Phát biểu ở lễ khai giảng','Soạn hợp đồng']],
+  ['Câu nào dùng ngôn ngữ trang trọng?','Kính mời quý vị đại biểu ổn định chỗ ngồi.',['Ngồi xuống đi mấy bạn ơi!','Ê, vào chỗ lẹ lên!','Ngồi đâu cũng được nha.']],
+  ['Câu nào phù hợp để mở đầu thư gửi thầy hiệu trưởng?','Kính gửi thầy Hiệu trưởng,',['Hello thầy,','Thầy ơi,','Ê thầy,']],
+  ['Viết thư trao đổi công việc cần chú ý điều gì?','Nêu rõ mục đích, nội dung ngắn gọn, lời lẽ lịch sự, đúng thể thức',['Viết thật dài dòng','Dùng nhiều tiếng lóng','Không cần ghi tên người gửi']],
+  ['Giữ gìn sự trong sáng của tiếng Việt là thế nào?','Dùng tiếng Việt đúng chuẩn mực, không lạm dụng tiếng nước ngoài, nói viết lịch sự',['Cấm học ngoại ngữ','Không tiếp nhận từ mới nào','Chỉ dùng từ cổ']],
+  ['Cách dùng từ mượn nào là hợp lí?','Dùng khi tiếng Việt chưa có từ tương đương hoặc cần cho chuyên môn',['Chêm tiếng nước ngoài vào mọi câu','Thay hết từ thuần Việt','Dùng để khoe khoang']],
+  ['Hiện tượng nào làm tiếng Việt kém trong sáng?','Viết tắt tuỳ tiện, pha tạp tiếng nước ngoài không cần thiết',['Dùng từ đúng nghĩa','Đặt câu đúng ngữ pháp','Nói năng lịch sự']],
+  ['Tiếng Việt phát triển từ vựng bằng cách nào?','Tạo từ mới, phát triển nghĩa của từ và mượn từ có chọn lọc',['Không thay đổi gì','Bỏ bớt từ cũ mỗi năm','Chỉ mượn từ tiếng Anh']],
+  ['Tôn trọng quyền sở hữu trí tuệ khi viết nghĩa là gì?','Ghi rõ nguồn khi trích dẫn, không chép bài của người khác làm của mình',['Chép nguyên văn không ghi nguồn','Đổi tên tác giả','Dịch lại rồi nhận là của mình']],
+  ['Khi dùng hình ảnh, số liệu của người khác trong báo cáo, cần làm gì?','Ghi chú nguồn đầy đủ, chính xác',['Xoá tên tác giả','Sửa số liệu cho đẹp','Không cần làm gì']],
+  ['Trong văn bản trang trọng, nên tránh điều gì?','Tiếng lóng, từ ngữ suồng sã, viết tắt tuỳ tiện',['Câu đầy đủ thành phần','Từ ngữ chuẩn mực','Xưng hô lịch sự']]]);
+const logic12 = bank('Lỗi logic và câu mơ hồ', [
+  ['Câu "Anh ấy vừa cao vừa học giỏi nên rất thích bóng đá." mắc lỗi gì?','Lỗi logic: quan hệ nhân quả không hợp lí',['Lỗi chính tả','Thiếu chủ ngữ','Không mắc lỗi']],
+  ['Câu "Trong thanh niên nói chung và trong bóng đá nói riêng, niềm say mê là quan trọng." mắc lỗi gì?','Lỗi logic: hai đối tượng không cùng phạm vi bao hàm',['Thiếu vị ngữ','Lỗi chính tả','Dùng sai dấu câu']],
+  ['Câu "Em thích ăn hoa quả và cam." mắc lỗi gì?','Lỗi logic: liệt kê cái chung ngang hàng với cái riêng',['Thiếu chủ ngữ','Thừa vị ngữ','Không mắc lỗi']],
+  ['Câu nào là câu mơ hồ (có thể hiểu theo nhiều cách)?','Mẹ con đi chợ rồi.',['Hôm nay trời mưa to.','Em đang làm bài tập toán.','Lan cao hơn Mai.']],
+  ['Câu "Tôi thấy anh ấy khi đang chạy bộ." mơ hồ vì sao?','Không rõ "tôi" hay "anh ấy" đang chạy bộ',['Thiếu vị ngữ','Sai chính tả','Dùng từ địa phương']],
+  ['Cách nào sửa câu mơ hồ "Tôi thấy anh ấy khi đang chạy bộ."?','Khi tôi đang chạy bộ, tôi thấy anh ấy.',['Tôi thấy khi đang chạy bộ.','Thấy anh ấy chạy bộ khi.','Anh ấy tôi thấy chạy.']],
+  ['Câu "Vì chăm chỉ nên bạn ấy lười học." mắc lỗi gì?','Lỗi logic: hai vế mâu thuẫn nhau',['Thiếu trạng ngữ','Sai chính tả','Không mắc lỗi']],
+  ['Câu "Tuy trời mưa nhưng đường rất ướt." sai ở đâu?','Dùng sai cặp quan hệ từ: nội dung là nhân quả, không phải tương phản',['Thiếu chủ ngữ','Sai chính tả','Thừa trạng ngữ']],
+  ['Câu "Cuốn sách về nhà văn mới xuất bản." mơ hồ vì sao?','Không rõ cuốn sách mới xuất bản hay nhà văn mới có sách xuất bản',['Thiếu chủ ngữ','Sai chính tả','Dùng từ Hán Việt']],
+  ['Để tránh câu mơ hồ, nên làm gì?','Sắp xếp lại trật tự từ, thêm từ ngữ hoặc dấu câu cho rõ nghĩa',['Viết câu thật dài','Bỏ hết dấu câu','Dùng nhiều từ đa nghĩa']],
+  ['Câu "Bạn ấy bị ốm vì hôm qua bạn ấy nghỉ học." mắc lỗi gì?','Lỗi logic: đảo ngược nguyên nhân và kết quả',['Thiếu vị ngữ','Sai chính tả','Không mắc lỗi']],
+  ['Câu nào KHÔNG mắc lỗi logic?','Vì trời mưa to nên trận đấu bị hoãn.',['Vì trời nắng nên đường ngập nước.','Bạn ấy thích mèo và động vật.','Tuy chăm học nhưng bạn ấy học giỏi.']]]);
+const irony12 = bank('Nói mỉa và nghịch ngữ', [
+  ['Nói mỉa là biện pháp tu từ thế nào?','Dùng lời có vẻ khen ngợi, tán thành để ngầm chê bai, phê phán',['Nói quá sự thật để nhấn mạnh','Gọi tên sự vật bằng tên khác gần gũi','Lặp lại một từ nhiều lần']],
+  ['Nghịch ngữ là biện pháp tu từ thế nào?','Kết hợp các từ ngữ trái ngược nhau trong cùng một cụm từ hay câu để tạo ý nghĩa mới',['So sánh hai sự vật giống nhau','Nói giảm cho nhẹ nhàng','Đảo trật tự từ trong câu']],
+  ['Cụm từ nào là nghịch ngữ: im lặng ồn ào, im lặng tuyệt đối, ồn ào náo nhiệt, lặng lẽ âm thầm?','Im lặng ồn ào',['Im lặng tuyệt đối','Ồn ào náo nhiệt','Lặng lẽ âm thầm']],
+  ['Cụm từ nào là nghịch ngữ: ngọt ngào dịu dàng, ngọt ngào cay đắng, cay đắng xót xa, dịu dàng êm ái?','Ngọt ngào cay đắng',['Ngọt ngào dịu dàng','Cay đắng xót xa','Dịu dàng êm ái']],
+  ['Nhan đề "Hạnh phúc của một tang gia" sử dụng biện pháp gì?','Nghịch ngữ',['So sánh','Nhân hoá','Điệp ngữ']],
+  ['Bạn đi học muộn 30 phút, cô giáo nói: "Em đến sớm quá nhỉ!". Cô dùng biện pháp gì?','Nói mỉa',['Nói giảm nói tránh','Nhân hoá','Liệt kê']],
+  ['Bạn làm vỡ bình hoa, mẹ nói: "Khéo tay ghê!". Đây là biện pháp gì?','Nói mỉa',['So sánh','Hoán dụ','Điệp ngữ']],
+  ['Tác dụng chính của nói mỉa là gì?','Tạo tiếng cười châm biếm, tăng sức phê phán',['Miêu tả thiên nhiên','Giúp câu văn dài hơn','Làm lời nói trang trọng hơn']],
+  ['Tác dụng của nghịch ngữ là gì?','Gây ấn tượng mạnh, làm nổi bật sự phức tạp, mâu thuẫn của sự vật',['Làm câu sai ngữ pháp','Giúp câu dễ đọc hơn','Tránh lặp từ']],
+  ['Cụm từ nào KHÔNG phải nghịch ngữ?','Niềm vui trọn vẹn',['Nỗi buồn ngọt ngào','Kẻ thù thân thiết','Cái chết bất tử']],
+  ['Để nhận ra lời nói mỉa, cần dựa vào đâu?','Ngữ cảnh, giọng điệu và sự trái ngược giữa lời nói với thực tế',['Độ dài của câu','Số dấu phẩy trong câu','Cỡ chữ']],
+  ['Câu nào có dùng nói mỉa?','Bài kiểm tra được hai điểm, giỏi thật đấy!',['Bài kiểm tra được mười điểm, giỏi thật đấy!','Em cần cố gắng hơn nhé.','Bài này em làm chưa tốt.']]]);
+const author12 = bank('Hồ Chí Minh và văn học lớp 12', [
+  ['"Tuyên ngôn Độc lập" được Chủ tịch Hồ Chí Minh đọc ở đâu?','Quảng trường Ba Đình, Hà Nội',['Bến Nhà Rồng','Pác Bó, Cao Bằng','Tân Trào, Tuyên Quang']],
+  ['"Tuyên ngôn Độc lập" thuộc thể loại nào?','Văn chính luận',['Truyện ngắn','Thơ trữ tình','Kịch']],
+  ['Mở đầu "Tuyên ngôn Độc lập", Bác trích dẫn tuyên ngôn của những nước nào?','Mỹ và Pháp',['Anh và Đức','Nga và Trung Quốc','Nhật Bản và Ấn Độ']],
+  ['Tập thơ "Nhật kí trong tù" được Hồ Chí Minh viết bằng chữ gì?','Chữ Hán',['Chữ Nôm','Chữ quốc ngữ','Chữ Pháp']],
+  ['"Nhật kí trong tù" được viết trong hoàn cảnh nào?','Khi Bác bị chính quyền Tưởng Giới Thạch giam giữ ở Quảng Tây (1942–1943)',['Khi Bác ở Pác Bó','Khi Bác ở Pa-ri','Khi Bác ở chiến khu Việt Bắc']],
+  ['Quan điểm sáng tác của Hồ Chí Minh là gì?','Văn học là vũ khí phục vụ cách mạng; viết phải xác định rõ viết cho ai, viết để làm gì',['Nghệ thuật chỉ vì nghệ thuật','Viết chỉ để giải trí','Không quan tâm đến người đọc']],
+  ['Phong cách nghệ thuật của Hồ Chí Minh có đặc điểm gì?','Độc đáo, đa dạng: văn chính luận sắc sảo, truyện kí hiện đại, thơ hàm súc',['Chỉ viết một thể loại','Cầu kì, khó hiểu','Chỉ viết bằng tiếng Pháp']],
+  ['Truyện ngắn "Vợ nhặt" của Kim Lân lấy bối cảnh nào?','Nạn đói năm 1945',['Chiến dịch Điện Biên Phủ','Thời kì Đổi mới','Thời nhà Nguyễn']],
+  ['Trong "Vợ chồng A Phủ" của Tô Hoài, nhân vật Mị là người dân tộc nào?','Mông',['Kinh','Tày','Ê-đê']],
+  ['Vở kịch "Hồn Trương Ba, da hàng thịt" của Lưu Quang Vũ gửi gắm thông điệp gì?','Con người cần được sống là chính mình, hài hoà giữa thể xác và tâm hồn',['Nên sống nhờ vào người khác','Thể xác không quan trọng','Tiền bạc là trên hết']],
+  ['"Chiếc thuyền ngoài xa" của Nguyễn Minh Châu nhắc ta điều gì?','Cần nhìn cuộc đời và con người một cách đa diện, không chỉ ở vẻ bề ngoài',['Ảnh đẹp là đủ','Không nên đi biển','Nghệ thuật không liên quan cuộc đời']],
+  ['Văn học Việt Nam từ sau năm 1975, nhất là từ 1986, có xu hướng nào?','Đổi mới, hướng về con người cá nhân và các vấn đề đời thường',['Chỉ viết về chiến tranh','Quay về văn học chữ Hán','Không còn sáng tác']]]);
+const write12 = bank('Viết, nói và nghe lớp 12', [
+  ['Bài văn nghị luận so sánh, đánh giá hai tác phẩm cần làm gì?','Xác định tiêu chí so sánh, chỉ ra điểm giống, khác và lí giải, đánh giá',['Kể lại lần lượt hai tác phẩm','Chỉ khen một tác phẩm','Chép lại lời giới thiệu sách']],
+  ['Khi viết bài nghị luận về một vấn đề liên quan đến tuổi trẻ, cần chú ý điều gì?','Nêu quan điểm rõ ràng, có lí lẽ, bằng chứng thực tế và liên hệ bản thân',['Chỉ nêu khẩu hiệu','Sao chép bài mẫu','Tránh nêu ý kiến riêng']],
+  ['Báo cáo kết quả của một dự án, bài tập nghiên cứu cần có phần nào?','Đặt vấn đề, phương pháp, kết quả, kết luận và tài liệu tham khảo',['Chỉ có lời cảm ơn','Chỉ có hình ảnh','Chỉ có tên nhóm']],
+  ['Bài phát biểu trong lễ phát động một phong trào cần có nội dung gì?','Nêu ý nghĩa, mục tiêu của phong trào và lời kêu gọi hành động',['Kể chuyện riêng thật dài','Phê bình người vắng mặt','Đọc danh sách lớp']],
+  ['Khi viết thư trao đổi công việc, phần mở đầu cần có gì?','Lời chào, tự giới thiệu và nêu mục đích viết thư',['Một câu chuyện cười','Lời trách móc','Bài thơ dài']],
+  ['Trong bài nghị luận, nêu ý kiến trái chiều rồi bác bỏ nhằm mục đích gì?','Làm lập luận chặt chẽ và thuyết phục hơn',['Làm bài rối hơn','Thay cho kết bài','Chê người đọc']],
+  ['Khi trình bày so sánh hai tác phẩm trước lớp, nên làm thế nào?','Nêu rõ tiêu chí, dùng dẫn chứng tiêu biểu và nói mạch lạc',['Đọc nguyên văn hai tác phẩm','Nói thật nhanh cho xong','Chỉ nói về tác giả mình thích']],
+  ['Nghe thuyết trình về một vấn đề xã hội, người nghe nên làm gì?','Ghi ý chính, đặt câu hỏi và nhận xét trên tinh thần xây dựng',['Làm việc riêng','Ngắt lời liên tục','Chỉ chờ để chê']],
+  ['Bằng chứng trong bài nghị luận xã hội cần bảo đảm điều gì?','Xác thực, tiêu biểu, có nguồn rõ ràng',['Càng li kì càng tốt','Tự nghĩ ra số liệu','Không cần liên quan']],
+  ['Viết đoạn văn nghị luận khoảng 200 chữ cần chú ý điều gì?','Có câu chủ đề, triển khai tập trung một ý và diễn đạt mạch lạc',['Viết nhiều ý rời rạc','Không cần câu chủ đề','Chép lại đề bài']],
+  ['Khi tranh luận về một vấn đề có ý kiến trái ngược, điều gì quan trọng nhất?','Tôn trọng người đối thoại, phản biện bằng lí lẽ và bằng chứng',['Nói to hơn đối phương','Công kích cá nhân','Không nghe ý kiến khác']],
+  ['Sau khi viết xong, bước nào giúp bài tốt hơn?','Đọc lại, sửa lỗi ý, lỗi diễn đạt, chính tả',['Nộp ngay không đọc lại','Viết thêm cho dài','Xoá phần kết bài']]]);
+const VIET12_X = [doc12, doc12, doc12, genre12, genre12, formal12, formal12, logic12, logic12, irony12, irony12, author12, author12, write12, write12];
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
@@ -1037,7 +1130,7 @@ const VIET = {
   9:[worksQ(9), MAXIM, rhetQ, SENT_PURPOSE, POEM_FORM, ISOL, GENRE, ...VIET9_X],
   10:[worksQ(10), MODE, rhetQ, POEM_FORM, STYLE, ARGUE, GENRE, hanViet, ...VIET10_X],
   11:[worksQ(11), MODE, rhetQ, MAXIM, STYLE, ARGUE, MOVE, ...VIET11_X],
-  12:[worksQ(12), MODE, rhetQ, worksQ(11), STYLE, ARGUE, MOVE, GENRE]
+  12:[worksQ(12), MODE, rhetQ, worksQ(11), STYLE, ARGUE, MOVE, GENRE, ...VIET12_X]
 };
 /* =========================================================
    KIỂU CÂU MỚI CHO TIẾNG VIỆT 1–5 (js/formats.js)

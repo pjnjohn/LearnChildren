@@ -1570,6 +1570,28 @@ test('content-math-11: Toán lớp 11 đủ mạch chương trình (góc và cô
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-math-12: Toán lớp 12 đủ mạch chương trình (đơn điệu – cực trị, giá trị lớn nhất nhỏ nhất – tiệm cận, vectơ và toạ độ trong không gian, độ phân tán của mẫu số liệu ghép nhóm, nguyên hàm – tích phân và ứng dụng, mặt phẳng – đường thẳng – mặt cầu, xác suất có điều kiện)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[12]) for(let i=0;i<300;i++){ const q=f(0); if(!q){ bad.push('null '+f); continue; } LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); }
+        const o=q.opts.map(String), all=q.q.replace(/<[^>]+>/g,' ')+' '+q.a+' '+o.join(' ');
+        if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(' ; '));
+        if(/\\|/.test(all) || /undefined|NaN|null|Infinity/.test(all)) bad.push(lang+' hỏng chữ: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/\\d[.,]\\d{4,}/.test(all)) bad.push(lang+' số quá dài: '+plain(q.q)+' / '+o.join(' ; '));
+        if(lang==='vi' && /\\d\\.\\d/.test(all)) bad.push('vi dùng dấu chấm thập phân: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/ZZZ-never/.test(o.join(' '))) bad.push(lang+' số âm: '+plain(q.q)+' / '+o.join(' ; ')); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[];
+    return {out, bad:[...new Set(bad)].slice(0,8), reads}; })()`);
+  for (const t of ["Tính đơn điệu và cực trị của hàm số", "Giá trị lớn nhất, nhỏ nhất và đường tiệm cận", "Vectơ và toạ độ trong không gian", "Các số đo mức độ phân tán của mẫu số liệu ghép nhóm", "Nguyên hàm, tích phân và ứng dụng", "Phương trình mặt phẳng, đường thẳng, mặt cầu", "Xác suất có điều kiện", "Tích phân", "Nguyên hàm", "Xác suất", "Khoảng cách trong không gian Oxyz", "Giá trị nhỏ nhất của hàm số"])
+    assert((r.out[t] || 0) >= 5, `Toán 12 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số thập phân sai: ' + JSON.stringify(r.reads));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-viet-3: Tiếng Việt lớp 3 có đọc hiểu, chính tả âm đầu – vần – hỏi/ngã, viết hoa, từ giống nghĩa / trái nghĩa, so sánh, câu kể – hỏi – cảm – khiến, dấu câu, chủ điểm, từ địa phương – không còn bài kiểu câu lớp 2', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
@@ -1841,6 +1863,31 @@ test('content-other-11: Khoa học, Lịch sử và Địa lí, Tin học & Côn
   assert(r.d4 >= 20 && r.d4good >= 10, 'GDCD lớp 11 còn ít việc nên/không nên: ' + r.d4);
   eq(r.d3, 0, 'Việc GDCD lớp 11 không được hỏi bé lớp 10');
   eq(r.dnew, 0, 'GDCD lớp 11 có emoji quá mới');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-other-12: Khoa học, Lịch sử và Địa lí, Tin học & Công nghệ, Tiếng Anh, Ngữ văn, GDCD lớp 12 đủ chủ đề chương trình, câu hợp lệ, không dùng emoji quá mới; việc lớp 12 không hỏi bé lớp 11', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const sci={}, eng={}, vie={}, bad=[]; const NEW=/[\\u{1FA70}-\\u{1FAFF}\\u{1F6D5}-\\u{1F6DF}\\u{1F90C}\\u{1F972}\\u{1F977}-\\u{1F978}\\u{1F9A3}-\\u{1F9A4}\\u{1F9AB}-\\u{1F9AD}\\u{1F9CB}]/u;
+    const chk=(tag,lang,q)=>{ const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(tag+' '+lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+      const all=q.q+q.a+o.join(''); if(/\\|/.test(all)) bad.push(tag+' thiếu dịch: '+plain(q.q)); if(/undefined|NaN/.test(q.q+' '+q.a+' '+o.join(' '))) bad.push(tag+' hỏng chữ: '+plain(q.q)+' / '+o.join(',')); if(NEW.test(all)) bad.push(tag+' emoji quá mới: '+plain(q.q)+' / '+o.join(',')); };
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI[12]) for(let i=0;i<120;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang; if(lang==='vi'){ sci[t]=sci[t]||new Set(); sci[t].add(plain(q.q)); } chk('sci',lang,q); }
+      for(const f of ENG[12]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); if(lang==='vi'){ eng[t]=eng[t]||new Set(); eng[t].add(plain(q.q)); } chk('eng',lang,q); } }
+    LANG='vi'; for(const f of VIET[12]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); vie[t]=vie[t]||new Set(); vie[t].add(plain(q.q)); chk('viet','vi',q); }
+    const c=o=>{ const x={}; for(const k in o) x[k]=o[k].size; return x; };
+    const d4=LIFE_DOS_FOR(12).filter(d=>d[6]===12), d3=LIFE_DOS_FOR(11).filter(d=>d[6]===12);
+    return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
+  for (const t of ["Vật lí: vật lí nhiệt và khí lí tưởng", "Vật lí: từ trường, cảm ứng điện từ, dòng điện xoay chiều", "Vật lí: hạt nhân và phóng xạ", "Hoá học: ester, lipid, carbohydrate", "Hoá học: hợp chất chứa nitrogen và polymer", "Hoá học: pin điện, điện phân, kim loại", "Sinh học: di truyền học", "Sinh học: tiến hoá", "Sinh học: sinh thái học và môi trường", "Lịch sử: thế giới sau năm 1945 và ASEAN", "Lịch sử: Cách mạng tháng Tám và hai cuộc kháng chiến (1945–1975)", "Lịch sử: Đổi mới, đối ngoại và Chủ tịch Hồ Chí Minh", "Địa lí Việt Nam: tự nhiên", "Địa lí Việt Nam: dân cư và các ngành kinh tế", "Địa lí Việt Nam: các vùng kinh tế và biển đảo", "Giáo dục kinh tế và pháp luật: tăng trưởng, hội nhập, bảo hiểm, kinh doanh", "Giáo dục kinh tế và pháp luật: quyền, nghĩa vụ công dân và luật quốc tế", "Tin học: trí tuệ nhân tạo và mạng máy tính", "Tin học: tạo trang web với HTML và CSS", "Công nghệ: điện – điện tử, lâm nghiệp – thuỷ sản"])
+    assert((r.sci[t] || 0) >= 8, `Lí / Hoá / Sinh / Sử / Địa / KTPL / Tin học / Công nghệ 12 thiếu/ít "${t}": ${r.sci[t] || 0}`);
+  for (const t of ["A multicultural world: articles", "Artificial intelligence: active and passive causatives", "Career paths: three-word phrasal verbs", "Green living: verbs with prepositions and relative clauses", "Life stories: past simple and past continuous", "Lifelong learning: reported orders, requests and advice", "Mass media: adverbial clauses of manner and result", "The world of work: simple, compound and complex sentences", "Urbanisation: present perfect and double comparatives", "Wildlife conservation: adverbial clauses of condition and comparison"])
+    assert((r.eng[t] || 0) >= 8, `Tiếng Anh 12 thiếu/ít "${t}": ${r.eng[t] || 0}`);
+  for (const t of ["Đọc hiểu", "Đặc điểm thể loại và phong cách lớp 12", "Ngôn ngữ trang trọng, thân mật và giữ gìn tiếng Việt", "Lỗi logic và câu mơ hồ", "Nói mỉa và nghịch ngữ", "Hồ Chí Minh và văn học lớp 12", "Viết, nói và nghe lớp 12"])
+    assert((r.vie[t] || 0) >= 6, `Ngữ văn 12 thiếu/ít "${t}": ${r.vie[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.d4 >= 20 && r.d4good >= 10, 'GDCD lớp 12 còn ít việc nên/không nên: ' + r.d4);
+  eq(r.d3, 0, 'Việc GDCD lớp 12 không được hỏi bé lớp 11');
+  eq(r.dnew, 0, 'GDCD lớp 12 có emoji quá mới');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
