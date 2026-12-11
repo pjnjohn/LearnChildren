@@ -156,6 +156,13 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .piece.wave{animation:pzwave .7s ease-in-out}
 .slot.near{background:rgba(255,235,59,.35);box-shadow:inset 0 0 0 4px #ffd54f}
 .board.win::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);animation:pzshine 1.2s ease-out .2s both;pointer-events:none}
+.pzhot{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:50%;background:transparent;z-index:28;border:4px dashed #ffffffcc;box-shadow:0 0 0 3px rgba(45,45,58,.25);animation:pzpulse 1.6s ease-in-out infinite}
+.pzhot.heard{border-style:solid;border-color:#ffd54f;animation:none}
+.pzhot.bump{animation:pzbump .35s}
+@keyframes pzbump{0%,100%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes pzpulse{0%,100%{box-shadow:0 0 0 3px rgba(45,45,58,.25)}50%{box-shadow:0 0 0 9px rgba(255,255,255,.5)}}
+.pznext{position:absolute;right:8px;top:8px;z-index:31;min-width:56px;min-height:48px;padding:8px 16px;border-radius:999px;background:#ffd54f;color:#3a2f00;font-weight:900;font-size:clamp(16px,2.4vw,22px);box-shadow:0 4px 0 #c79a00;animation:popin .5s 1s backwards}
+.pzname i{font-style:normal;color:#1565c0}
 .pzname{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:6px 18px;border-radius:999px;background:var(--card);color:var(--text);font-weight:900;font-size:clamp(18px,3vw,26px);box-shadow:0 4px 0 var(--sh);z-index:30;animation:popin .5s .3s backwards;white-space:nowrap}
 .pzsize{position:absolute;top:4px;left:0;right:0;margin:0;z-index:2}
 @keyframes pzsnap{0%{transform:scale(1.15);filter:brightness(1.4)}100%{transform:none;filter:none}}

@@ -335,7 +335,7 @@ test('rewards: các trò có điểm kết thúc đều ra rương cuối lượ
   assert(await hasChest(), 'Phân loại xong bàn phải có rương');
   // ghép hình
   await ev(`openGame('puzzle')`); await sleep(1500);
-  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(150); } })()`);
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(150); } await w(600); const nx=document.querySelector('#stage .pznext'); if(nx) nx.click(); })()`);
   assert(await hasChest(), 'Ghép hình xong phải có rương');
   // tập tô: tô xong 3 chữ
   await ev(`openGame('trace')`); await sleep(1500);
@@ -3135,6 +3135,43 @@ test('pics-portrait: tranh chân dung công chúa nét mảnh, nhiều chi tiế
   assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('pics-pr-portrait.js'))`), 'File tranh mới có trong bộ nhớ offline (sw.js)');
   eq(await ev(`PICS.filter(p=>p.cat==='princess')[0].en`), r[0].en, 'Tranh chân dung đứng đầu mục Công chúa');
   await ev(`openGame('color')`); await sleep(1500); await shot('portrait-color-game');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
+  const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;
+  await viewport('ipad'); await boot({ setup: `store.set('puzSize', 4)` }); pageErrors = []; await ev(DRAG);
+  const data = await ev(`(()=>{ const bad=[]; for(const s of PUZ_SCENES) for(const e of s.deco){ const w=PUZ_WORDS[e]; if(!w || !w[0] || !w[1] || !/^[a-z ]+$/.test(w[1])) bad.push(s.e+':'+e); } return {bad, n:PUZ_SCENES.length}; })()`);
+  eq(data.bad.join(' '), '', 'Mọi hình phụ của mọi tranh đều có tên Việt + Anh');
+  await ev(`openGame('puzzle')`); await sleep(1200);
+  eq(await ev(`document.querySelectorAll('#stage .pzhot').length`), 0, 'Chưa ghép xong thì chưa có điểm chạm');
+  await ev(SOLVE); await sleep(2600);
+  assert(!(await ev(`!!document.querySelector('#stage .chestwrap')`)), 'Ghép xong chưa ra rương ngay: bé còn nghe tên các hình');
+  const st = await ev(`(()=>{ const b=document.querySelector('#stage .board').getBoundingClientRect(); const hs=[...document.querySelectorAll('#stage .pzhot')].map(h=>{ const r=h.getBoundingClientRect(); return {w:r.width, h:r.height, in:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1, lab:h.getAttribute('aria-label')}; });
+    return {hs, next:!!document.querySelector('#stage .pznext'), hand:!!document.querySelector('.hand'), spots:stage.__puz.spots.length}; })()`);
+  eq(st.hs.length, 3, 'Có 3 hình chạm được: vật chính + 2 vật phụ'); eq(st.spots, 3, 'API test khớp');
+  assert(st.hs.every(h => h.w >= 44 && h.h >= 44 && h.in && h.lab), 'Điểm chạm đủ lớn, nằm trong tranh, có nhãn: ' + JSON.stringify(st.hs));
+  assert(st.next, 'Có nút Tiếp để bỏ qua'); assert(st.hand, 'Bàn tay chỉ vào hình đầu tiên');
+  await shot('puzzle-words-ipad');
+  const one = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const h=document.querySelectorAll('#stage .pzhot')[1]; h.click(); await w(300);
+    const sp=stage.__puz.spots[1]; return {tag:document.querySelector('#stage .pzname').textContent, vi:sp.vi, en:sp.en, heard:stage.__puz.heard(), on:h.classList.contains('heard'), hand:!!document.querySelector('.hand')}; })()`);
+  assert(one.tag.includes(one.vi) && one.tag.includes(one.en), `Thẻ từ hiện cả tiếng Việt và tiếng Anh: "${one.tag}" cần "${one.vi}" + "${one.en}"`);
+  eq(one.heard, 1, 'Ghi nhận 1 từ đã nghe'); assert(one.on, 'Hình đã nghe được đánh dấu'); assert(!one.hand, 'Bé đã chạm thì bàn tay biến mất');
+  await ev(`document.querySelectorAll('#stage .pzhot')[1].click()`); await sleep(200);
+  eq(await ev(`stage.__puz.heard()`), 1, 'Chạm lại cùng hình không tính thêm');
+  await sleep(1500); assert(!(await ev(`!!document.querySelector('#stage .chestwrap')`)), 'Mới nghe 1 từ thì chưa ra rương');
+  await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const i of [0,2]){ document.querySelectorAll('#stage .pzhot')[i].click(); await w(250); } })()`);
+  assert(await hasChest(6000), 'Nghe đủ 3 từ thì ra rương');
+  const info = await ev(`(document.querySelector('#stage .chestinfo')||{}).textContent||''`);
+  assert(/3/.test(info), 'Rương ghi số từ bé đã nghe: "' + info + '"');
+  // nút Tiếp: bỏ qua, ra rương ngay; điện thoại dọc vẫn vừa
+  await viewport('phone'); await boot({ setup: `store.set('puzSize', 4)` }); await ev(DRAG);
+  await ev(`openGame('puzzle')`); await sleep(1200); await ev(SOLVE); await sleep(1500);
+  const ph = await ev(`(()=>{ const n=document.querySelector('#stage .pznext').getBoundingClientRect(); return {w:n.width, h:n.height, in:n.right<=innerWidth+1 && n.bottom<=innerHeight+1, hs:[...document.querySelectorAll('#stage .pzhot')].every(h=>h.getBoundingClientRect().width>=44)}; })()`);
+  assert(ph.w >= 44 && ph.h >= 44 && ph.in && ph.hs, 'Điện thoại: nút Tiếp và điểm chạm đủ lớn, trong màn hình: ' + JSON.stringify(ph));
+  await shot('puzzle-words-phone');
+  await ev(`document.querySelector('#stage .pznext').click()`);
+  assert(await hasChest(3000), 'Bấm Tiếp thì ra rương');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

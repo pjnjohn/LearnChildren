@@ -175,6 +175,16 @@ const PUZ_SCENES = [
   ['🎂','bánh sinh nhật','a birthday cake','table',['🎈','🎁']], ['🏰','lâu đài','a castle','night',['⭐','🌙']], ['🐞','bọ rùa','a ladybug','sky',['🍀','🌼']],
   ['🐙','bạch tuộc','an octopus','sea',['🐚','🐠']], ['🚒','xe cứu hỏa','a fire truck','road',['🏠','☁️']], ['🎠','vòng quay ngựa gỗ','a carousel','night',['🎈','⭐']]
 ].map(([e,vi,en,th,deco])=>({e,vi,en,th,deco}));
+/* tên các hình phụ trong tranh ghép: ghép xong bé chạm vào để nghe [tiếng Việt, tiếng Anh] */
+const PUZ_WORDS = {
+  '🌳':['cái cây','tree'], '🦴':['khúc xương','bone'], '🧶':['cuộn len','yarn'], '🐟':['con cá','fish'], '🌴':['cây dừa','palm tree'], '☀️':['mặt trời','sun'],
+  '💧':['giọt nước','water drop'], '🏠':['ngôi nhà','house'], '🌷':['hoa tu-líp','tulip'], '☁️':['đám mây','cloud'], '🍴':['dao nĩa','knife and fork'], '🥤':['cốc nước','drink'],
+  '🌸':['hoa đào','blossom'], '🌼':['bông hoa','flower'], '🐚':['vỏ ốc','shell'], '🐠':['cá cảnh','tropical fish'], '🌙':['mặt trăng','moon'], '⭐':['ngôi sao','star'],
+  '🐝':['con ong','bee'], '🎋':['cây tre','bamboo'], '🍃':['chiếc lá','leaf'], '✨':['ánh lấp lánh','sparkles'], '🍰':['miếng bánh','cake'], '🥛':['cốc sữa','milk'],
+  '🌊':['con sóng','wave'], '🌿':['ngọn cỏ','grass'], '🦟':['con muỗi','mosquito'], '🍄':['cây nấm','mushroom'], '🍂':['lá khô','dry leaves'], '❄️':['bông tuyết','snowflake'],
+  '🎄':['cây thông','pine tree'], '🌤️':['nắng nhẹ','sunny sky'], '🐦':['con chim','bird'], '🌻':['hoa hướng dương','sunflower'], '🍯':['hũ mật ong','honey'], '🥕':['củ cà rốt','carrot'],
+  '🌋':['núi lửa','volcano'], '🎈':['bóng bay','balloon'], '🎁':['hộp quà','gift'], '🍀':['cỏ bốn lá','clover']
+};
 /* nền theo cảnh: [trên, dưới, mặt đất (null = không có), màu chi tiết nền] */
 const PUZ_THEME = {
   sky:['#8fd3ff','#d9f2ff','#7cc96b','#ffffffcc'], savanna:['#ffd59a','#fff1d6','#d9b45a','#fff7e0cc'], road:['#a8dcff','#e6f6ff','#8a8f98','#ffffffcc'],
@@ -259,7 +269,7 @@ function startPuzzle(stage){
           if(near()){
             p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done','snap'); p.style.zIndex=5;
             tone(520+placed*40,0.12,'triangle'); sfx.pop(); burstAt(p,8);
-            if(++placed===n) finish(board, ghost, name);
+            if(++placed===n) finish(board, ghost, name, sc);
           } else if(p.y+ph*sc0 < by || p.x > W){ /* thả ra ngoài: không sao */ }
         }
       });
@@ -267,14 +277,32 @@ function startPuzzle(stage){
     }
     later(()=>say(solved===0 ? tr('Bé ghép hình nhé!','Let\'s do the puzzle!') : tr('Ghép tiếp nào!','Next puzzle!')), 300);
   }
-  function finish(board, ghost, name){
+  function finish(board, ghost, name, sc){
     solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 30);
     stage.querySelectorAll('.piece').forEach((p,i)=>{ p.style.animationDelay=(i*0.04)+'s'; p.classList.add('wave'); });
     const tag=el('div','pzname', name); board.appendChild(tag);
     track(true, null);
-    say(tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`));
     chestDue=true;
-    later(()=>Reward.showChest(stage, {again(){ chestDue=false; idx++; build(); }, home: goHome}), 1800);
+    /* từ ẩn trong tranh: chạm từng hình để nghe tên; nghe đủ hoặc bấm Tiếp thì ra rương (không bắt buộc, không tính giờ) */
+    const drawn=!Media.photo(sc.e);   // ảnh thật thì chỉ có vật chính; tranh vẽ có thêm 2 vật phụ ở góc trên trái và dưới phải
+    const spots=[{e:sc.e, vi:sc.vi, en:sc.en, x:50, y:55, d:54}].concat(!drawn ? [] :
+      [[sc.deco[0],16,16],[sc.deco[1],84,87]].filter(([e])=>PUZ_WORDS[e]).map(([e,x,y])=>({e, vi:PUZ_WORDS[e][0], en:PUZ_WORDS[e][1], x, y, d:24})));
+    const heard=new Set(); let shown=false;
+    const chest=()=>{ if(shown) return; shown=true; Hand.clear();
+      const info=heard.size ? tr(`Bé đã nghe ${heard.size} từ trong tranh!`, `You heard ${heard.size} word${heard.size>1?'s':''} in the picture!`) : '';
+      Reward.showChest(stage, {again(){ chestDue=false; idx++; build(); }, home: goHome, info}); };
+    const hots=spots.map((sp,i)=>{
+      const h=el('button','pzhot'); h.setAttribute('aria-label', LANG==='en'?sp.en:sp.vi);
+      Object.assign(h.style,{left:sp.x+'%', top:sp.y+'%', width:sp.d+'%', height:sp.d+'%'});
+      h.onclick=()=>{ if(shown) return; Hand.clear(); sfx.pop(); animateOnce(h,'bump'); burstAt(h,6);
+        tag.innerHTML=`<span class="emo">${sp.e}</span> ${plain(sp.vi)} · <i>${plain(sp.en)}</i>`;
+        say(LANG==='en' ? [{lang:'en', text:sp.en}] : [sp.vi, {lang:'en', text:sp.en}]);
+        if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.e); if(heard.size===spots.length) later(chest, 2200); } };
+      board.appendChild(h); return h; });
+    const nx=el('button','pznext', tr('Tiếp ➜','Next ➜')); nx.onclick=()=>{ sfx.tap(); stopSpeech(); chest(); }; board.appendChild(nx);
+    stage.__puz={spots, heard:()=>heard.size};
+    say([tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`), tr('Bé chạm vào từng hình để nghe tên nhé!','Tap each picture to hear its name!')]);
+    later(()=>{ if(!shown && !heard.size) Hand.tap(hots[hots.length>1?1:0]); }, 1400);
   }
   let t=null;
   let chestDue=false;
