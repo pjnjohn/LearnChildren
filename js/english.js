@@ -539,9 +539,837 @@ const ENG_TASKS = {
          return {fmt:'order', lang:'en', topic:T('Present simple|Present simple'), key:'sent:'+items.join(' '), items, rightSay:en(items.join(' ')),
            ask:tr('Bé chạm các từ theo đúng thứ tự để thành câu nhé!','Tap the words in order to make a sentence!')}; } ]
 };
+/* =========================================================
+   TỪ ĐIỂN TIẾNG ANH NHỎ: phiên âm IPA (giọng Anh) + nghĩa tiếng Việt cho các từ dùng trong trò Tiếng Anh.
+   Mỗi dòng: từ|phiên âm|nghĩa. Dạng số nhiều, -s, -ing, -ed được suy ra từ từ gốc (xem enLookup).
+   ========================================================= */
+const EN_RAW = `
+i|aɪ|tôi
+you|juː|bạn
+he|hiː|anh ấy
+she|ʃiː|cô ấy
+it|ɪt|nó
+we|wiː|chúng tôi
+they|ðeɪ|họ
+me|miː|tôi
+my|maɪ|của tôi
+your|jɔː|của bạn
+his|hɪz|của anh ấy
+her|hɜː|của cô ấy
+our|ˈaʊə|của chúng tôi
+their|ðeə|của họ
+yourself|jɔːˈself|chính bạn
+this|ðɪs|cái này
+that|ðæt|cái kia
+there|ðeə|ở đó, có
+here|hɪə|ở đây
+a|ə|một
+an|ən|một
+the|ðə|
+is|ɪz|là, thì
+am|æm|là
+are|ɑː|là
+was|wɒz|đã là, đã ở
+were|wɜː|đã là, đã ở
+be|biː|là, ở
+do|duː|làm
+does|dʌz|làm
+did|dɪd|đã làm
+have|hæv|có
+has|hæz|có
+had|hæd|đã có
+can|kæn|có thể
+can't|kɑːnt|không thể
+will|wɪl|sẽ
+won't|wəʊnt|sẽ không
+would|wʊd|muốn, sẽ
+should|ʃʊd|nên
+shouldn't|ˈʃʊdnt|không nên
+may|meɪ|có thể, được phép
+don't|dəʊnt|đừng, không
+didn't|ˈdɪdnt|đã không
+isn't|ˈɪznt|không phải
+aren't|ɑːnt|không phải
+wasn't|ˈwɒznt|đã không
+i'm|aɪm|tôi là
+i'd|aɪd|tôi muốn
+it's|ɪts|nó là
+he's|hiːz|anh ấy là
+she's|ʃiːz|cô ấy là
+we'll|wiːl|chúng tôi sẽ
+they're|ðeə|họ là
+what's|wɒts|là gì
+where's|weəz|ở đâu
+who's|huːz|là ai
+when's|wenz|là khi nào
+name's|neɪmz|tên là
+what|wɒt|cái gì
+where|weə|ở đâu
+when|wen|khi nào
+who|huː|ai
+why|waɪ|tại sao
+how|haʊ|thế nào
+which|wɪtʃ|cái nào
+yes|jes|có, vâng
+no|nəʊ|không
+not|nɒt|không
+ok|ˌəʊˈkeɪ|được
+and|ænd|và
+or|ɔː|hoặc
+because|bɪˈkɒz|bởi vì
+so|səʊ|vì vậy
+than|ðæn|hơn
+to|tuː|đến, để
+in|ɪn|trong
+on|ɒn|trên
+at|æt|ở, lúc
+of|ɒv|của
+from|frɒm|từ
+with|wɪð|với
+by|baɪ|bằng, bên cạnh
+for|fɔː|cho
+about|əˈbaʊt|về, khoảng
+under|ˈʌndə|dưới
+behind|bɪˈhaɪnd|phía sau
+between|bɪˈtwiːn|ở giữa
+near|nɪə|gần
+opposite|ˈɒpəzɪt|đối diện
+next|nekst|tiếp theo, bên cạnh
+along|əˈlɒŋ|dọc theo
+up|ʌp|lên
+down|daʊn|xuống
+out|aʊt|ra ngoài
+off|ɒf|tắt, rời khỏi
+after|ˈɑːftə|sau
+ago|əˈɡəʊ|trước đây
+left|left|bên trái
+right|raɪt|bên phải, đúng
+straight|streɪt|thẳng
+corner|ˈkɔːnə|góc
+end|end|cuối
+many|ˈmeni|nhiều
+much|mʌtʃ|nhiều
+some|sʌm|một ít
+more|mɔː|hơn, thêm
+most|məʊst|nhất
+very|ˈveri|rất
+too|tuː|quá, cũng
+only|ˈəʊnli|chỉ
+lot|lɒt|nhiều
+every|ˈevri|mỗi
+always|ˈɔːlweɪz|luôn luôn
+usually|ˈjuːʒuəli|thường xuyên
+often|ˈɒfn|thường
+sometimes|ˈsʌmtaɪmz|thỉnh thoảng
+never|ˈnevə|không bao giờ
+once|wʌns|một lần
+twice|twaɪs|hai lần
+time|taɪm|thời gian, lần
+please|pliːz|làm ơn
+thank|θæŋk|cảm ơn
+sorry|ˈsɒri|xin lỗi
+hello|həˈləʊ|xin chào
+goodbye|ɡʊdˈbaɪ|tạm biệt
+bye|baɪ|tạm biệt
+excuse|ɪkˈskjuːz|xin lỗi (cho hỏi)
+fine|faɪn|khoẻ, ổn
+good|ɡʊd|tốt
+nice|naɪs|đẹp, dễ chịu
+great|ɡreɪt|tuyệt vời
+zero|ˈzɪərəʊ|số không
+one|wʌn|một
+two|tuː|hai
+three|θriː|ba
+four|fɔː|bốn
+five|faɪv|năm
+six|sɪks|sáu
+seven|ˈsevn|bảy
+eight|eɪt|tám
+nine|naɪn|chín
+ten|ten|mười
+eleven|ɪˈlevn|mười một
+twelve|twelv|mười hai
+thirteen|ˌθɜːˈtiːn|mười ba
+fourteen|ˌfɔːˈtiːn|mười bốn
+fifteen|ˌfɪfˈtiːn|mười lăm
+sixteen|ˌsɪksˈtiːn|mười sáu
+seventeen|ˌsevnˈtiːn|mười bảy
+eighteen|ˌeɪˈtiːn|mười tám
+nineteen|ˌnaɪnˈtiːn|mười chín
+twenty|ˈtwenti|hai mươi
+thirty|ˈθɜːti|ba mươi
+forty|ˈfɔːti|bốn mươi
+fifty|ˈfɪfti|năm mươi
+thousand|ˈθaʊznd|nghìn
+first|fɜːst|thứ nhất
+second|ˈsekənd|thứ hai
+third|θɜːd|thứ ba
+fourth|fɔːθ|thứ tư
+fifth|fɪfθ|thứ năm
+sixth|sɪksθ|thứ sáu
+seventh|ˈsevnθ|thứ bảy
+eighth|eɪtθ|thứ tám
+ninth|naɪnθ|thứ chín
+tenth|tenθ|thứ mười
+eleventh|ɪˈlevnθ|thứ mười một
+twelfth|twelfθ|thứ mười hai
+twentieth|ˈtwentiəθ|thứ hai mươi
+monday|ˈmʌndeɪ|thứ Hai
+tuesday|ˈtjuːzdeɪ|thứ Ba
+wednesday|ˈwenzdeɪ|thứ Tư
+thursday|ˈθɜːzdeɪ|thứ Năm
+friday|ˈfraɪdeɪ|thứ Sáu
+saturday|ˈsætədeɪ|thứ Bảy
+sunday|ˈsʌndeɪ|Chủ nhật
+january|ˈdʒænjuəri|tháng Một
+february|ˈfebruəri|tháng Hai
+march|mɑːtʃ|tháng Ba
+april|ˈeɪprəl|tháng Tư
+may|meɪ|tháng Năm; có thể
+june|dʒuːn|tháng Sáu
+july|dʒuˈlaɪ|tháng Bảy
+august|ˈɔːɡəst|tháng Tám
+september|sepˈtembə|tháng Chín
+october|ɒkˈtəʊbə|tháng Mười
+november|nəʊˈvembə|tháng Mười một
+december|dɪˈsembə|tháng Mười hai
+day|deɪ|ngày
+week|wiːk|tuần
+weekend|ˌwiːkˈend|cuối tuần
+year|jɪə|năm
+hour|ˈaʊə|giờ
+minute|ˈmɪnɪt|phút
+o'clock|əˈklɒk|giờ đúng
+today|təˈdeɪ|hôm nay
+tomorrow|təˈmɒrəʊ|ngày mai
+yesterday|ˈjestədeɪ|hôm qua
+morning|ˈmɔːnɪŋ|buổi sáng
+afternoon|ˌɑːftəˈnuːn|buổi chiều
+night|naɪt|đêm
+last|lɑːst|vừa qua, cuối
+late|leɪt|muộn
+later|ˈleɪtə|sau đó
+future|ˈfjuːtʃə|tương lai
+spring|sprɪŋ|mùa xuân
+summer|ˈsʌmə|mùa hè
+autumn|ˈɔːtəm|mùa thu
+winter|ˈwɪntə|mùa đông
+season|ˈsiːzn|mùa
+weather|ˈweðə|thời tiết
+sunny|ˈsʌni|có nắng
+rainy|ˈreɪni|có mưa
+cloudy|ˈklaʊdi|nhiều mây
+windy|ˈwɪndi|có gió
+snowy|ˈsnəʊi|có tuyết
+stormy|ˈstɔːmi|có bão
+foggy|ˈfɒɡi|có sương mù
+hot|hɒt|nóng
+cold|kəʊld|lạnh
+warm|wɔːm|ấm
+cool|kuːl|mát
+red|red|màu đỏ
+blue|bluː|màu xanh dương
+green|ɡriːn|màu xanh lá
+yellow|ˈjeləʊ|màu vàng
+orange|ˈɒrɪndʒ|màu cam, quả cam
+pink|pɪŋk|màu hồng
+purple|ˈpɜːpl|màu tím
+brown|braʊn|màu nâu
+black|blæk|màu đen
+white|waɪt|màu trắng
+color|ˈkʌlə|màu sắc
+colour|ˈkʌlə|màu sắc
+big|bɪɡ|to
+small|smɔːl|nhỏ
+large|lɑːdʒ|rộng, lớn
+tall|tɔːl|cao
+short|ʃɔːt|thấp, ngắn
+long|lɒŋ|dài
+old|əʊld|già, cũ
+young|jʌŋ|trẻ
+new|njuː|mới
+fast|fɑːst|nhanh
+slow|sləʊ|chậm
+strong|strɒŋ|khoẻ
+heavy|ˈhevi|nặng
+easy|ˈiːzi|dễ
+far|fɑː|xa
+bad|bæd|xấu, tệ
+better|ˈbetə|tốt hơn
+best|best|tốt nhất
+worse|wɜːs|tệ hơn
+worst|wɜːst|tệ nhất
+happy|ˈhæpi|vui
+sad|sæd|buồn
+angry|ˈæŋɡri|tức giận
+scared|skeəd|sợ
+surprised|səˈpraɪzd|ngạc nhiên
+sleepy|ˈsliːpi|buồn ngủ
+hungry|ˈhʌŋɡri|đói
+tired|ˈtaɪəd|mệt
+sick|sɪk|ốm
+ill|ɪl|ốm
+kind|kaɪnd|tốt bụng; loại
+clever|ˈklevə|thông minh
+brave|breɪv|dũng cảm
+friendly|ˈfrendli|thân thiện
+quiet|ˈkwaɪət|yên tĩnh
+noisy|ˈnɔɪzi|ồn ào
+busy|ˈbɪzi|bận rộn, nhộn nhịp
+peaceful|ˈpiːsfl|yên bình
+beautiful|ˈbjuːtɪfl|đẹp
+expensive|ɪkˈspensɪv|đắt
+exciting|ɪkˈsaɪtɪŋ|thú vị, sôi động
+interesting|ˈɪntrəstɪŋ|thú vị
+favourite|ˈfeɪvərɪt|yêu thích
+lucky|ˈlʌki|may mắn
+foreign|ˈfɒrən|nước ngoài
+main|meɪn|chính
+fun|fʌn|vui
+mother|ˈmʌðə|mẹ
+father|ˈfɑːðə|bố
+mum|mʌm|mẹ
+dad|dæd|bố
+parent|ˈpeərənt|bố hoặc mẹ
+brother|ˈbrʌðə|anh, em trai
+sister|ˈsɪstə|chị, em gái
+baby|ˈbeɪbi|em bé
+grandma|ˈɡrænmɑː|bà
+grandpa|ˈɡrænpɑː|ông
+grandmother|ˈɡrænmʌðə|bà
+grandfather|ˈɡrænfɑːðə|ông
+grandparent|ˈɡrænpeərənt|ông bà
+friend|frend|bạn
+child|tʃaɪld|đứa trẻ
+children|ˈtʃɪldrən|trẻ em
+children's|ˈtʃɪldrənz|của trẻ em
+man|mæn|người đàn ông
+men|men|những người đàn ông
+woman|ˈwʊmən|người phụ nữ
+women|ˈwɪmɪn|những người phụ nữ
+girl|ɡɜːl|bé gái
+boy|bɔɪ|bé trai
+people|ˈpiːpl|mọi người
+name|neɪm|tên
+family|ˈfæməli|gia đình
+teacher|ˈtiːtʃə|giáo viên
+doctor|ˈdɒktə|bác sĩ
+nurse|nɜːs|y tá
+dentist|ˈdentɪst|nha sĩ
+farmer|ˈfɑːmə|nông dân
+worker|ˈwɜːkə|công nhân
+driver|ˈdraɪvə|tài xế
+cook|kʊk|đầu bếp; nấu ăn
+pilot|ˈpaɪlət|phi công
+firefighter|ˈfaɪəfaɪtə|lính cứu hoả
+police|pəˈliːs|cảnh sát
+officer|ˈɒfɪsə|sĩ quan, nhân viên
+artist|ˈɑːtɪst|hoạ sĩ
+writer|ˈraɪtə|nhà văn
+astronaut|ˈæstrənɔːt|phi hành gia
+architect|ˈɑːkɪtekt|kiến trúc sư
+job|dʒɒb|nghề nghiệp
+work|wɜːk|làm việc
+eye|aɪ|mắt
+nose|nəʊz|mũi
+ear|ɪə|tai
+mouth|maʊθ|miệng
+hand|hænd|bàn tay
+foot|fʊt|bàn chân
+feet|fiːt|hai bàn chân
+leg|leɡ|chân
+tooth|tuːθ|răng
+teeth|tiːθ|những cái răng
+heart|hɑːt|trái tim
+throat|θrəʊt|họng
+stomach|ˈstʌmək|bụng, dạ dày
+headache|ˈhedeɪk|đau đầu
+toothache|ˈtuːθeɪk|đau răng
+fever|ˈfiːvə|sốt
+sore|sɔː|đau
+ache|eɪk|cơn đau
+matter|ˈmætə|vấn đề
+rest|rest|nghỉ ngơi
+school|skuːl|trường học
+class|klɑːs|lớp
+classroom|ˈklɑːsruːm|phòng học
+grade|ɡreɪd|lớp, khối
+lesson|ˈlesn|bài học, tiết học
+subject|ˈsʌbdʒɪkt|môn học
+homework|ˈhəʊmwɜːk|bài tập về nhà
+break|breɪk|giờ ra chơi; làm vỡ
+library|ˈlaɪbrəri|thư viện
+playground|ˈpleɪɡraʊnd|sân chơi
+yard|jɑːd|sân
+board|bɔːd|bảng
+book|bʊk|quyển sách
+notebook|ˈnəʊtbʊk|quyển vở
+pen|pen|bút mực
+pencil|ˈpensl|bút chì
+ruler|ˈruːlə|thước kẻ
+crayon|ˈkreɪɒn|bút sáp màu
+eraser|ɪˈreɪzə|cục tẩy
+scissors|ˈsɪzəz|cái kéo
+bag|bæɡ|cái cặp, túi
+backpack|ˈbækpæk|ba lô
+english|ˈɪŋɡlɪʃ|tiếng Anh
+vietnamese|ˌvjetnəˈmiːz|tiếng Việt, người Việt
+maths|mæθs|môn Toán
+science|ˈsaɪəns|môn Khoa học
+music|ˈmjuːzɪk|âm nhạc
+art|ɑːt|môn Mĩ thuật
+pe|ˌpiː ˈiː|môn Thể dục
+vocabulary|vəˈkæbjələri|từ vựng
+word|wɜːd|từ
+question|ˈkwestʃən|câu hỏi
+story|ˈstɔːri|câu chuyện
+tale|teɪl|truyện kể
+fairy|ˈfeəri|nàng tiên, thần tiên
+comic|ˈkɒmɪk|truyện tranh
+character|ˈkærəktə|nhân vật
+picture|ˈpɪktʃə|bức tranh
+film|fɪlm|bộ phim
+cartoon|kɑːˈtuːn|phim hoạt hình
+email|ˈiːmeɪl|thư điện tử
+internet|ˈɪntənet|mạng Internet
+computer|kəmˈpjuːtə|máy tính
+tv|ˌtiː ˈviː|ti vi
+phone|fəʊn|điện thoại
+robot|ˈrəʊbɒt|rô-bốt
+house|haʊs|ngôi nhà
+home|həʊm|nhà
+flat|flæt|căn hộ
+room|ruːm|phòng
+bedroom|ˈbedruːm|phòng ngủ
+bathroom|ˈbɑːθruːm|phòng tắm
+kitchen|ˈkɪtʃɪn|nhà bếp
+living|ˈlɪvɪŋ|sinh hoạt (phòng khách)
+garden|ˈɡɑːdn|khu vườn
+floor|flɔː|tầng, sàn nhà
+door|dɔː|cửa ra vào
+window|ˈwɪndəʊ|cửa sổ
+stairs|steəz|cầu thang
+bed|bed|cái giường
+chair|tʃeə|cái ghế
+table|ˈteɪbl|cái bàn
+lamp|læmp|cái đèn
+clock|klɒk|đồng hồ
+bookcase|ˈbʊkkeɪs|giá sách
+box|bɒks|cái hộp
+basket|ˈbɑːskɪt|cái giỏ
+key|kiː|chìa khoá
+umbrella|ʌmˈbrelə|cái ô
+knife|naɪf|con dao
+knives|naɪvz|những con dao
+spoon|spuːn|cái thìa
+bowl|bəʊl|cái bát
+stove|stəʊv|bếp lò
+matches|ˈmætʃɪz|diêm
+fire|ˈfaɪə|lửa
+light|laɪt|đèn, ánh sáng
+address|əˈdres|địa chỉ
+street|striːt|đường phố
+town|taʊn|thị trấn
+city|ˈsɪti|thành phố
+village|ˈvɪlɪdʒ|làng
+hometown|ˈhəʊmtaʊn|quê hương
+country|ˈkʌntri|đất nước
+countryside|ˈkʌntrisaɪd|vùng quê
+island|ˈaɪlənd|hòn đảo
+sea|siː|biển
+seaside|ˈsiːsaɪd|bờ biển
+beach|biːtʃ|bãi biển
+bay|beɪ|vịnh
+field|fiːld|cánh đồng
+park|pɑːk|công viên
+zoo|zuː|sở thú
+museum|mjuˈziːəm|bảo tàng
+stadium|ˈsteɪdiəm|sân vận động
+cinema|ˈsɪnəmə|rạp chiếu phim
+hospital|ˈhɒspɪtl|bệnh viện
+pharmacy|ˈfɑːməsi|hiệu thuốc
+office|ˈɒfɪs|văn phòng
+factory|ˈfæktri|nhà máy
+restaurant|ˈrestrɒnt|nhà hàng
+bakery|ˈbeɪkəri|tiệm bánh
+bookshop|ˈbʊkʃɒp|hiệu sách
+supermarket|ˈsuːpəmɑːkɪt|siêu thị
+station|ˈsteɪʃn|nhà ga, đồn
+post|pəʊst|bưu điện
+traffic|ˈtræfɪk|giao thông
+kilometre|ˈkɪləmiːtə|ki-lô-mét
+north|nɔːθ|phía bắc
+car|kɑː|ô tô
+bus|bʌs|xe buýt
+bike|baɪk|xe đạp
+bicycle|ˈbaɪsɪkl|xe đạp
+train|treɪn|tàu hoả
+plane|pleɪn|máy bay
+airplane|ˈeəpleɪn|máy bay
+helicopter|ˈhelɪkɒptə|trực thăng
+ship|ʃɪp|tàu thuỷ
+sailboat|ˈseɪlbəʊt|thuyền buồm
+truck|trʌk|xe tải
+taxi|ˈtæksi|xe tắc-xi
+scooter|ˈskuːtə|xe tay ga, xe trượt
+tractor|ˈtræktə|máy kéo
+ambulance|ˈæmbjələns|xe cứu thương
+rocket|ˈrɒkɪt|tên lửa
+cat|kæt|con mèo
+dog|dɒɡ|con chó
+chicken|ˈtʃɪkɪn|con gà, thịt gà
+duck|dʌk|con vịt
+cow|kaʊ|con bò
+pig|pɪɡ|con lợn
+goat|ɡəʊt|con dê
+horse|hɔːs|con ngựa
+sheep|ʃiːp|con cừu
+rabbit|ˈræbɪt|con thỏ
+mouse|maʊs|con chuột
+mice|maɪs|những con chuột
+hamster|ˈhæmstə|chuột hamster
+bird|bɜːd|con chim
+parrot|ˈpærət|con vẹt
+crow|krəʊ|con quạ
+fish|fɪʃ|con cá
+goldfish|ˈɡəʊldfɪʃ|cá vàng
+frog|frɒɡ|con ếch
+turtle|ˈtɜːtl|con rùa
+crab|kræb|con cua
+snail|sneɪl|con ốc sên
+bee|biː|con ong
+butterfly|ˈbʌtəflaɪ|con bướm
+lion|ˈlaɪən|sư tử
+tiger|ˈtaɪɡə|con hổ
+bear|beə|con gấu
+elephant|ˈelɪfənt|con voi
+monkey|ˈmʌŋki|con khỉ
+giraffe|dʒəˈrɑːf|hươu cao cổ
+zebra|ˈzebrə|ngựa vằn
+fox|fɒks|con cáo
+panda|ˈpændə|gấu trúc
+koala|kəʊˈɑːlə|gấu túi
+penguin|ˈpeŋɡwɪn|chim cánh cụt
+crocodile|ˈkrɒkədaɪl|cá sấu
+whale|weɪl|cá voi
+dolphin|ˈdɒlfɪn|cá heo
+octopus|ˈɒktəpəs|bạch tuộc
+apple|ˈæpl|quả táo
+banana|bəˈnɑːnə|quả chuối
+grapes|ɡreɪps|quả nho
+mango|ˈmæŋɡəʊ|quả xoài
+lemon|ˈlemən|quả chanh
+peach|piːtʃ|quả đào
+pear|peə|quả lê
+melon|ˈmelən|quả dưa
+watermelon|ˈwɔːtəmelən|quả dưa hấu
+pineapple|ˈpaɪnæpl|quả dứa
+strawberry|ˈstrɔːbəri|quả dâu tây
+cherries|ˈtʃeriz|quả anh đào
+coconut|ˈkəʊkənʌt|quả dừa
+kiwi|ˈkiːwiː|quả kiwi
+tomato|təˈmɑːtəʊ|quả cà chua
+potato|pəˈteɪtəʊ|củ khoai tây
+carrot|ˈkærət|củ cà rốt
+corn|kɔːn|bắp ngô
+cucumber|ˈkjuːkʌmbə|quả dưa chuột
+pumpkin|ˈpʌmpkɪn|quả bí ngô
+mushroom|ˈmʌʃruːm|cây nấm
+lettuce|ˈletɪs|rau xà lách
+broccoli|ˈbrɒkəli|bông cải xanh
+eggplant|ˈeɡplɑːnt|quả cà tím
+vegetable|ˈvedʒtəbl|rau củ
+food|fuːd|thức ăn
+rice|raɪs|cơm, gạo
+bread|bred|bánh mì
+noodles|ˈnuːdlz|mì, phở
+egg|eɡ|quả trứng
+milk|mɪlk|sữa
+water|ˈwɔːtə|nước
+juice|dʒuːs|nước ép
+lemonade|ˌleməˈneɪd|nước chanh
+salad|ˈsæləd|món rau trộn
+cake|keɪk|bánh ngọt
+cookie|ˈkʊki|bánh quy
+pizza|ˈpiːtsə|bánh pizza
+hamburger|ˈhæmbɜːɡə|bánh mì kẹp thịt
+cheese|tʃiːz|phô mai
+candy|ˈkændi|kẹo
+sweets|swiːts|kẹo
+chocolate|ˈtʃɒklət|sô-cô-la
+honey|ˈhʌni|mật ong
+soup|suːp|súp, canh
+popcorn|ˈpɒpkɔːn|bỏng ngô
+breakfast|ˈbrekfəst|bữa sáng
+lunch|lʌntʃ|bữa trưa
+dinner|ˈdɪnə|bữa tối
+ice cream|ˌaɪs ˈkriːm|kem
+mooncake|ˈmuːnkeɪk|bánh trung thu
+ball|bɔːl|quả bóng
+balloon|bəˈluːn|bóng bay
+teddy|ˈtedi|gấu bông
+puzzle|ˈpʌzl|trò xếp hình
+dice|daɪs|xúc xắc
+drum|drʌm|cái trống
+guitar|ɡɪˈtɑː|đàn ghi-ta
+piano|piˈænəʊ|đàn pi-a-nô
+violin|ˌvaɪəˈlɪn|đàn vi-ô-lông
+lantern|ˈlæntən|đèn lồng
+flower|ˈflaʊə|bông hoa
+tree|triː|cái cây
+leaf|liːf|chiếc lá
+leaves|liːvz|những chiếc lá
+sun|sʌn|mặt trời
+moon|muːn|mặt trăng
+star|stɑː|ngôi sao
+circle|ˈsɜːkl|hình tròn
+square|skweə|hình vuông
+triangle|ˈtraɪæŋɡl|hình tam giác
+hat|hæt|cái mũ
+cap|kæp|mũ lưỡi trai
+shirt|ʃɜːt|áo sơ mi
+dress|dres|váy
+coat|kəʊt|áo khoác
+jeans|dʒiːnz|quần bò
+socks|sɒks|đôi tất
+shoes|ʃuːz|đôi giày
+scarf|skɑːf|khăn quàng
+glasses|ˈɡlɑːsɪz|kính mắt
+football|ˈfʊtbɔːl|bóng đá
+basketball|ˈbɑːskɪtbɔːl|bóng rổ
+badminton|ˈbædmɪntən|cầu lông
+chess|tʃes|cờ vua
+sport|spɔːt|thể thao
+hobby|ˈhɒbi|sở thích
+festival|ˈfestɪvl|lễ hội
+party|ˈpɑːti|bữa tiệc
+birthday|ˈbɜːθdeɪ|sinh nhật
+picnic|ˈpɪknɪk|buổi dã ngoại
+holiday|ˈhɒlədeɪ|kì nghỉ
+trip|trɪp|chuyến đi
+money|ˈmʌni|tiền
+nationality|ˌnæʃəˈnæləti|quốc tịch
+exercise|ˈeksəsaɪz|bài tập, thể dục
+space|speɪs|vũ trụ
+building|ˈbɪldɪŋ|toà nhà
+thing|θɪŋ|đồ vật
+go|ɡəʊ|đi
+goes|ɡəʊz|đi
+went|went|đã đi
+come|kʌm|đến
+get|ɡet|lấy, đến
+take|teɪk|cầm, đi (xe)
+took|tʊk|đã cầm, đã đi
+give|ɡɪv|cho, tặng
+make|meɪk|làm ra
+put|pʊt|đặt
+see|siː|nhìn thấy, gặp
+saw|sɔː|đã nhìn thấy
+look|lʊk|nhìn
+watch|wɒtʃ|xem; đồng hồ đeo tay
+listen|ˈlɪsn|nghe
+read|riːd|đọc
+write|raɪt|viết
+draw|drɔː|vẽ
+sing|sɪŋ|hát
+sang|sæŋ|đã hát
+dance|dɑːns|nhảy múa
+play|pleɪ|chơi
+run|rʌn|chạy
+walk|wɔːk|đi bộ
+swim|swɪm|bơi
+ride|raɪd|đi (xe đạp), cưỡi
+fly|flaɪ|bay
+climb|klaɪm|leo trèo
+sit|sɪt|ngồi
+stand|stænd|đứng
+open|ˈəʊpən|mở
+close|kləʊz|đóng
+touch|tʌtʃ|chạm
+raise|reɪz|giơ lên
+turn|tɜːn|rẽ, quay
+stop|stɒp|dừng lại
+eat|iːt|ăn
+ate|et|đã ăn
+drink|drɪŋk|uống
+sleep|sliːp|ngủ
+wash|wɒʃ|rửa
+brush|brʌʃ|chải, đánh (răng)
+clean|kliːn|lau dọn; sạch
+help|help|giúp đỡ
+like|laɪk|thích
+want|wɒnt|muốn
+think|θɪŋk|nghĩ
+know|nəʊ|biết
+learn|lɜːn|học
+study|ˈstʌdi|học
+teach|tiːtʃ|dạy
+practise|ˈpræktɪs|luyện tập
+speak|spiːk|nói
+talk|tɔːk|nói chuyện
+tell|tel|kể, bảo
+ask|ɑːsk|hỏi
+spell|spel|đánh vần
+live|lɪv|sống
+meet|miːt|gặp
+visit|ˈvɪzɪt|thăm
+travel|ˈtrævl|du lịch, đi lại
+buy|baɪ|mua
+bought|bɔːt|đã mua
+carry|ˈkæri|mang, xách
+keep|kiːp|giữ
+stay|steɪ|ở lại
+join|dʒɔɪn|tham gia
+enjoy|ɪnˈdʒɔɪ|thích thú
+grow|ɡrəʊ|trồng, lớn lên
+design|dɪˈzaɪn|thiết kế
+surf|sɜːf|lướt (mạng)
+fall|fɔːl|ngã, rơi
+cut|kʌt|cắt
+burn|bɜːn|vết bỏng; cháy
+hide|haɪd|trốn
+seek|siːk|tìm
+happen|ˈhæpən|xảy ra
+call|kɔːl|gọi
+fishing|ˈfɪʃɪŋ|câu cá
+cycling|ˈsaɪklɪŋ|đạp xe
+painting|ˈpeɪntɪŋ|vẽ tranh
+good morning|ɡʊd ˈmɔːnɪŋ|chào buổi sáng
+good night|ɡʊd ˈnaɪt|chúc ngủ ngon
+thank you|ˈθæŋk juː|cảm ơn bạn
+school bag|ˈskuːl bæɡ|cặp sách
+viet nam|ˌvjet ˈnæm|Việt Nam
+japan|dʒəˈpæn|Nhật Bản
+japanese|ˌdʒæpəˈniːz|người Nhật, tiếng Nhật
+britain|ˈbrɪtn|nước Anh
+british|ˈbrɪtɪʃ|người Anh
+america|əˈmerɪkə|nước Mĩ
+american|əˈmerɪkən|người Mĩ
+australia|ɒˈstreɪliə|nước Úc
+australian|ɒˈstreɪliən|người Úc
+thailand|ˈtaɪlænd|Thái Lan
+thai|taɪ|người Thái
+malaysia|məˈleɪziə|Ma-lai-xi-a
+malaysian|məˈleɪziən|người Ma-lai-xi-a
+singapore|ˌsɪŋəˈpɔː|Xin-ga-po
+singaporean|ˌsɪŋəˈpɔːriən|người Xin-ga-po
+then|ðen|sau đó
+farther|ˈfɑːðə|xa hơn
+farthest|ˈfɑːðɪst|xa nhất
+dong|dɒŋ|đồng (tiền Việt Nam)
+tet|tet|Tết
+mid|mɪd|giữa
+ice|aɪs|đá, băng
+cream|kriːm|kem
+queen|kwiːn|nữ hoàng
+yarn|jɑːn|sợi len
+seat|siːt|chỗ ngồi
+bathtub|ˈbɑːθtʌb|bồn tắm
+chili|ˈtʃɪli|quả ớt
+pepper|ˈpepə|ớt, hạt tiêu
+noodle|ˈnuːdl|sợi mì
+bulb|bʌlb|bóng đèn
+donut|ˈdəʊnʌt|bánh vòng
+fried|fraɪd|chiên, rán
+peanut|ˈpiːnʌt|hạt lạc
+pancake|ˈpænkeɪk|bánh kếp
+dumpling|ˈdʌmplɪŋ|bánh bao, sủi cảo
+chat|tʃæt|trò chuyện
+begin|bɪˈɡɪn|bắt đầu
+began|bɪˈɡæn|đã bắt đầu
+choose|tʃuːz|chọn
+chose|tʃəʊz|đã chọn
+win|wɪn|thắng
+won|wʌn|đã thắng
+catch|kætʃ|bắt
+caught|kɔːt|đã bắt
+leave|liːv|rời đi
+swam|swæm|đã bơi
+spoke|spəʊk|đã nói
+slept|slept|đã ngủ
+wrote|rəʊt|đã viết
+flew|fluː|đã bay
+made|meɪd|đã làm
+taught|tɔːt|đã dạy
+ran|ræn|đã chạy
+drank|dræŋk|đã uống
+gave|ɡeɪv|đã cho
+broke|brəʊk|đã làm vỡ
+came|keɪm|đã đến
+sat|sæt|đã ngồi
+knew|njuː|đã biết
+thought|θɔːt|đã nghĩ
+`;
+const EN_DICT = {};
+EN_RAW.trim().split('\n').forEach(l => { const [w, ipa, vi] = l.split('|'); if (w && !EN_DICT[w]) EN_DICT[w] = [ipa, vi || '']; });
+
+/* chỉ tính từ mới suy ra dạng so sánh -er / -est (player, singer không phải "chơi hơn", "hát hơn") */
+const EN_ADJ = new Set('big small large tall short long old young new fast slow strong heavy easy hot cold warm cool happy sad quiet noisy busy nice kind clever brave late lucky sleepy hungry'.split(' '));
+/* đuôi -s / -es: /s/ sau âm vô thanh, /ɪz/ sau âm xuýt, còn lại /z/ */
+const enPlural = ipa => /(s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa) ? ipa + 'ɪz' : /(p|t|k|f|θ)$/.test(ipa) ? ipa + 's' : ipa + 'z';
+const enPast = ipa => /(t|d)$/.test(ipa) ? ipa + 'ɪd' : /(p|k|f|θ|s|ʃ|tʃ)$/.test(ipa) ? ipa + 't' : ipa + 'd';
+/* tra một từ: có sẵn → dùng luôn; không thì thử bỏ đuôi -s, -es, -ies, -ing, -ed, 's */
+function enLookup(word){
+  const w = String(word).toLowerCase().replace(/[’]/g, "'");
+  if (EN_DICT[w]) return EN_DICT[w];
+  const base = (cands, f) => { for (const c of cands) if (EN_DICT[c]) return [f(EN_DICT[c][0]), EN_DICT[c][1]]; return null; };
+  let m;
+  if ((m = w.match(/^(.+)'s$/))) { const r = base([m[1]], enPlural); if (r) return r; }
+  if ((m = w.match(/^(.+)ies$/))) { const r = base([m[1] + 'y'], enPlural); if (r) return r; }
+  if ((m = w.match(/^(.+)es$/))) { const r = base([m[1], m[1] + 'e'], enPlural); if (r) return r; }
+  if ((m = w.match(/^(.+)s$/))) { const r = base([m[1]], enPlural); if (r) return r; }
+  if ((m = w.match(/^(.+)ing$/))) { const r = base([m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1')], i => i + 'ɪŋ'); if (r) return r; }
+  const adj = c => EN_DICT[c] && EN_ADJ.has(c);
+  if ((m = w.match(/^(.+)est$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [EN_DICT[c][0] + 'ɪst', EN_DICT[c][1] + ' nhất']; }
+  if ((m = w.match(/^(.+)er$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [EN_DICT[c][0] + 'ə', EN_DICT[c][1] + ' hơn']; }
+  if ((m = w.match(/^(.+)ied$/))) { const r = base([m[1] + 'y'], enPast); if (r) return r; }
+  if ((m = w.match(/^(.+)ed$/))) { const r = base([m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1')], enPast); if (r) return r; }
+  return null;
+}
+const enTokens = text => String(text || '').replace(/<[^>]+>/g, ' ').replace(/[’]/g, "'").toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+/* chỉ coi là tiếng Anh khi không có chữ có dấu tiếng Việt */
+const enIsEnglish = text => { const s = String(text || '').replace(/<[^>]+>/g, ' '); return /[a-zA-Z]{2,}/.test(s) && !/[à-ỹÀ-ỸđĐ]/.test(s); };
+/* phiên âm cả cụm / cả câu: trả về '' nếu có từ chưa biết phiên âm (không hiện phiên âm sai, thiếu) */
+function enIPA(text){
+  const s = String(text || '').replace(/<[^>]+>/g, ' ').trim().toLowerCase().replace(/[’]/g, "'").replace(/[.?!,]+$/, '');
+  if (EN_DICT[s]) return '/' + EN_DICT[s][0] + '/';
+  const raw = String(text || '').replace(/<[^>]+>/g, ' ').replace(/[’]/g, "'").match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
+  if (!raw.length || raw.length > 14) return '';
+  const out = []; let known = 0;
+  for (let k = 0; k < raw.length; k++) { const r = enLookup(raw[k]);
+    if (r) { out.push(r[0]); known++; }
+    else if (k > 0 && /^[A-Z]/.test(raw[k])) out.push(raw[k]);   // tên riêng (Nam, Ha Noi…): giữ nguyên chữ
+    else return ''; }
+  return known ? '/' + out.join(' ') + '/' : '';
+}
+/* bảng từ: [từ, phiên âm, nghĩa] cho các từ có nghĩa trong câu (bỏ từ lặp, bỏ từ không cần dịch như "the") */
+function enGloss(text, max = 8){
+  const s = String(text || '').replace(/<[^>]+>/g, ' ').trim().toLowerCase().replace(/[’]/g, "'").replace(/[.?!,]+$/, '');
+  if (EN_DICT[s] && EN_DICT[s][1]) return [[s, EN_DICT[s][0], EN_DICT[s][1]]];
+  const seen = new Set(), out = [];
+  for (const t of enTokens(text)) { if (seen.has(t)) continue; seen.add(t); const r = enLookup(t); if (r && r[1]) out.push([t, r[0], r[1]]); }
+  return out.slice(0, max);
+}
+/* phiên âm + nghĩa tiếng Việt: dưới câu được đọc hiện phiên âm, bấm "Nghĩa" mới hiện nghĩa từng từ; trả lời đúng thì hiện phiên âm và nghĩa của đáp án */
+const enGlossHtml = gl => gl.map(([w,i,v]) => `<span class="engl"><b>${w}</b> <i>/${i}/</i> ${v}</span>`).join('');
+function enPromptHelp(box, q){
+  const txt=q.sayEn; if(!txt || !enIsEnglish(txt)) return;
+  const ipa=enIPA(txt), gl=LANG==='vi' ? enGloss(txt) : []; if(!ipa && !gl.length) return;
+  const row=el('div','enhelp'); if(ipa) row.append(el('span','enipa',ipa));
+  if(gl.length){ const b=el('button','enmean','💡 '+tr('Nghĩa','Meaning')); b.type='button';
+    b.onclick=e=>{ e.stopPropagation(); b.replaceWith(el('div','engloss',enGlossHtml(gl))); if(typeof Tele!=='undefined' && Tele.hit) try{ Tele.hit('english/nghia'); }catch(_){} }; row.append(b); }
+  box.append(row);
+}
+function enAnswerHelp(box, q){
+  const a=plain(q.ansEn||q.a); if(!enIsEnglish(a)) return;
+  const ipa=enIPA(a), gl=LANG==='vi' ? enGloss(a) : []; if(!ipa && !gl.length) return;
+  const one=gl.length===1 && enTokens(a).length<=3;
+  box.append(el('div','enans', `<b>${a}</b>${ipa?` <i>${ipa}</i>`:''}${one?` – ${gl[0][2]}`:''}${!one && gl.length?`<div class="engloss">${enGlossHtml(gl)}</div>`:''}`));
+}
 function startEnglish(stage){
   gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => { if(!(g==='mn'||g<=3)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
-    sayRight: (q,g) => (g==='mn'||g<=5) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''});
+    sayRight: (q,g) => (g==='mn'||g<=5) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : '',
+    promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};

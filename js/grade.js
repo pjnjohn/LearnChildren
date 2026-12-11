@@ -56,8 +56,8 @@ function gradeGame(stage, o){
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
       same: (x,q) => x===String(q.a),
       renderChoice: x => isEmo(x) ? `<span class="emo ${animOf(plain(x),'a-jelly')}" style="display:inline-block">${x}</span>` : x,
-      renderPrompt: (box,q) => { box.append(el('div','mtopic',q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); },
-      onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); },
+      renderPrompt: (box,q) => { box.append(el('div','mtopic',q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); if(o.promptExtra) try{ o.promptExtra(box,q,grade); }catch(e){} },
+      onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); if(o.rightExtra) try{ o.rightExtra(box,q,grade); }catch(e){} },
       askText: q => (o.say && o.say(q,grade)) || '',
       rightText: q => [praise(), ...((o.sayRight && o.sayRight(q,grade)) || [])],
       wrongText: () => tr('Chưa đúng, bé thử lại nhé!','Not quite, try again!')

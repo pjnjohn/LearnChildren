@@ -1573,6 +1573,34 @@ test('content-other-5: Khoa học, Lịch sử và Địa lí, Tin học & Công
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('english-ipa: câu tiếng Anh được đọc có phiên âm IPA, bấm "Nghĩa" mới hiện nghĩa tiếng Việt từng từ; trả lời đúng hiện phiên âm + nghĩa đáp án; từ biến đổi (-s, -ing, -ed, so sánh) suy đúng', async () => {
+  await viewport('phone'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const box=document.createElement('div');
+    enPromptHelp(box, {sayEn:'What time is it?', q:'x', a:'y'});
+    const before={ipa:box.querySelector('.enipa')?.textContent, btn:!!box.querySelector('.enmean'), gloss:!!box.querySelector('.engloss')};
+    box.querySelector('.enmean').click(); const after=box.querySelector('.engloss')?.textContent||'';
+    const none=document.createElement('div'); enPromptHelp(none, {sayEn:'Bé nghe và chọn nhé', q:'x'}); enPromptHelp(none, {q:'x'});
+    const ans=document.createElement('div'); enAnswerHelp(ans, {a:'cat'}); const ans2=document.createElement('div'); enAnswerHelp(ans2, {a:'con mèo'});
+    LANG='en'; const en=document.createElement('div'); enPromptHelp(en, {sayEn:'What time is it?'}); LANG='vi';
+    let cover=0, tot=0; for(const g of ['mn',1,2,3,4,5]) for(const f of ENG[g]) for(let i=0;i<60;i++){ const q=f(0); if(q && q.sayEn && enIsEnglish(q.sayEn)){ tot++; if(enIPA(q.sayEn)) cover++; } }
+    return {before, after, none:none.children.length, ans:ans.textContent, ans2:ans2.children.length, enBtn:!!en.querySelector('.enmean'), enIpa:!!en.querySelector('.enipa'),
+      forms:[enIPA('cats'), enIPA('boxes'), enIPA('dancing'), enIPA('swimming'), enIPA('watched'), enIPA('visited'), enIPA('bigger'), enIPA('happiest'), enIPA('ice cream'), enIPA("I'm from Viet Nam."), enIPA('xyzzy')],
+      player: enLookup('player'), bigger: enLookup('bigger')[1], cover, tot, dict:Object.keys(EN_DICT).length}; })()`);
+  eq(r.before.ipa, '/wɒt taɪm ɪz ɪt/', 'Phiên âm cả câu');
+  assert(r.before.btn && !r.before.gloss, 'Nghĩa chỉ hiện khi bấm nút');
+  assert(/time.*thời gian/.test(r.after) && /what.*cái gì/.test(r.after), 'Bấm nút hiện nghĩa từng từ: ' + r.after);
+  eq(r.none, 0, 'Câu tiếng Việt hoặc không có câu đọc thì không hiện gì');
+  assert(/cat.*\/kæt\/.*con mèo/.test(r.ans), 'Đáp án đúng hiện phiên âm + nghĩa: ' + r.ans);
+  eq(r.ans2, 0, 'Đáp án tiếng Việt không hiện phiên âm');
+  assert(r.enIpa && !r.enBtn, 'Giao diện tiếng Anh: có phiên âm, không có nút nghĩa tiếng Việt');
+  eq(JSON.stringify(r.forms), JSON.stringify(['/kæts/', '/bɒksɪz/', '/dɑːnsɪŋ/', '/swɪmɪŋ/', '/wɒtʃt/', '/ˈvɪzɪtɪd/', '/bɪɡə/', '/ˈhæpiɪst/', '/ˌaɪs ˈkriːm/', '/aɪm frɒm Viet Nam/', '']), 'Dạng biến đổi');
+  eq(r.player, null, '"player" không bị hiểu thành "chơi hơn"');
+  eq(r.bigger, 'to hơn', 'Nghĩa dạng so sánh');
+  assert(r.cover / r.tot > 0.97, `Phiên âm phủ ${r.cover}/${r.tot} câu đọc mầm non – lớp 5`);
+  assert(r.dict >= 600, 'Từ điển còn ít từ: ' + r.dict);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + báo cáo; thoát bình thường thì không; lỗi JS ghi vào nhật ký; trang bố mẹ hiện nhật ký', async () => {
   await viewport('phone');
   const prevRun = h => `CrashWatch.save=()=>{}; localStorage.setItem('lastRun', JSON.stringify({v:'2026-12-11 · 53', g:'math', t:Date.now()-3000, gameAt:Date.now()-8000, vs:'900/1764 đang tải', spk:true, hidden:${h}}));`;
