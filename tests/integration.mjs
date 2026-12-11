@@ -2185,6 +2185,22 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
   }
 });
 
+test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, không có trò đóng vai, chuyển trò sang cửa khác vẫn đúng slot của cửa mới', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ const slot=id=>DOORS.find(d=>d.id===doorOf(id)).quest; const o={};
+    const a=questPicks(); o.n=a.length; o.slots=a.map(slot).join(); o.mini=a.filter(id=>doorOf(id)==='mini').length;
+    // dời hết trò của cửa Trò chơi sang Đóng vai: không còn ô nhiệm vụ "trò chơi"
+    saveHomeLayout({ids:{mini:['place','cook','clean','dance','design','memory','puzzle','sort','shapes','compare']}});
+    const b=questPicks(); o.n2=b.length; o.slots2=b.map(slot).join();
+    // dời Lật thẻ sang Chữ và số: được tính là trò học
+    saveHomeLayout({ids:{words:['memory']}}); o.memSlot=slot('memory');
+    saveHomeLayout(null); return o; })()`);
+  eq(r.n, 3, '3 nhiệm vụ'); eq(r.slots, 'learn,create,play', 'Mỗi loại 1 nhiệm vụ'); eq(r.mini, 0, 'Không có trò đóng vai');
+  eq(r.n2, 2, 'Cửa Trò chơi rỗng thì còn 2 nhiệm vụ'); eq(r.slots2, 'learn,create', 'Trò chuyển sang Đóng vai không vào nhiệm vụ');
+  eq(r.memSlot, 'learn', 'Trò chuyển sang cửa học thì tính là trò học');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {
