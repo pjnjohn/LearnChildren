@@ -2794,10 +2794,10 @@ test('mini-fetch: nghe yêu cầu rồi kéo đúng món vào giỏ; sai có g�
     const over = await ev(`[...document.querySelectorAll('#stage .mg-item, #stage .fe-box, #stage .fe-who, #stage .fe-bubble, #stage .fe-lang')].filter(n=>{ const r=n.getBoundingClientRect(); return r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1; }).length`);
     eq(over, 0, vp + ': có phần tử ra ngoài màn hình');
     await sleep(500); await shot('fetch-' + vp);
-    // kéo sai 2 lần: không tính, có gợi ý
-    await ev(`(async()=>{ const F=$('#stage').__fetch; await F.auto(false); await mwait(200); await F.auto(false); })()`); await sleep(300);
+    // kéo sai 3 lần: không tính, có gợi ý
+    await ev(`(async()=>{ const F=$('#stage').__fetch; await F.auto(false); await mwait(200); await F.auto(false); await mwait(200); await F.auto(false); })()`); await sleep(300);
     const w = await ev(`({n:$('#stage').__fetch.n(), hint:!!document.querySelector('#stage .mg-item.fe-hint'), items:document.querySelectorAll('#stage .mg-item').length})`);
-    eq(w.n, 0, vp + ': kéo sai không được tính'); assert(w.hint, vp + ': sai 2 lần thì món đúng sáng lên'); eq(w.items, 6, vp + ': món sai trở về kệ');
+    eq(w.n, 0, vp + ': kéo sai không được tính'); assert(w.hint, vp + ': sai 3 lần thì món đúng sáng lên'); eq(w.items, 6, vp + ': món sai trở về kệ');
     // đưa đúng 2 món, thoát, vào lại làm tiếp
     await ev(`(async()=>{ const F=$('#stage').__fetch; await F.auto(true); await mwait(1900); await F.auto(true); })()`); await sleep(1900);
     eq(await ev(`$('#stage').__fetch.n()`), 2, vp + ': đưa đúng 2 món');
@@ -2883,6 +2883,40 @@ test('reflex-mn: mầm non chơi thong thả – không đồng hồ, hình bay 
     eq(pageErrors.length, 0, g + ': Lỗi JS: ' + pageErrors[0]);
     await ev(`goHome()`);
   }
+});
+
+test('hint-ladder: câu chọn sai lần 1 ô sai mờ đi, lần 2 nhắc lại câu hỏi, lần 3 ô đúng sáng lên có bàn tay chỉ và chờ bé tự chạm; Nghe và đưa cũng 3 nấc; bàn tay tự biến mất khi thoát trò', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  // trò 4 lựa chọn: Con vật
+  await ev(`window.__said=[]; { const s0=window.say; window.say=function(x){ window.__said.push(JSON.stringify(x)); return s0.apply(this, arguments); }; }`);
+  for (let i = 0; i < 8; i++) { await ev(`openGame('math')`); await sleep(1300); if (await ev(`document.querySelectorAll('#stage .choice').length>=3`)) break; }
+  assert(await ev(`document.querySelectorAll('#stage .choice').length>=3`), 'Cần một câu có 3+ lựa chọn'); await sleep(300);
+  const n0 = await ev(`document.querySelectorAll('#stage .choice').length`);
+  const wrong = async () => { await ev(`[...document.querySelectorAll('#stage .choice')].find(b=>!b.__ok && !b.disabled && !b.classList.contains('out')).click()`); await sleep(800); };
+  await ev(`window.__said=[]`); await wrong();
+  const m1 = await ev(`({out:document.querySelectorAll('#stage .choice.out').length, dis:[...document.querySelectorAll('#stage .choice.out')].every(b=>b.disabled), hint:!!document.querySelector('#stage .choice.hintok'), hand:!!document.querySelector('.hand')})`);
+  eq(m1.out, 1, 'Sai lần 1: ô vừa chọn mờ đi'); assert(m1.dis, 'Ô mờ không bấm được nữa'); eq(m1.hint, false, 'Sai lần 1 chưa chỉ đáp án'); eq(m1.hand, false, 'Sai lần 1 chưa có bàn tay');
+  await ev(`window.__said=[]`); await wrong();
+  const m2 = await ev(`({out:document.querySelectorAll('#stage .choice.out').length, hint:!!document.querySelector('#stage .choice.hintok'), again:(()=>{ const a=JSON.stringify([].concat(document.querySelector('#stage .choices').parentNode.__ask)); return a.length>4 && window.__said.some(x=>x.includes(a.slice(1,-1))); })()})`);
+  eq(m2.out, 2, 'Sai lần 2: thêm một ô mờ');
+  if (n0 >= 4) { assert(m2.again, 'Sai lần 2: đọc lại câu hỏi'); eq(m2.hint, false, 'Sai lần 2 (4 lựa chọn) chưa chỉ đáp án'); await wrong(); }
+  await sleep(700); await shot('hint-ladder');
+  const m3 = await ev(`(()=>{ const ok=[...document.querySelectorAll('#stage .choice')].find(b=>b.__ok), h=document.querySelector('.hand'); const r=ok.getBoundingClientRect(), hr=h?h.getBoundingClientRect():null;
+    return {hint:ok.classList.contains('hintok'), hand:!!h, near:!!hr && hr.left<r.right+40 && hr.right>r.left-40 && hr.top<r.bottom+60 && hr.bottom>r.top-40, pe:h?getComputedStyle(h).pointerEvents:'', open:[...document.querySelectorAll('#stage .choice')].filter(b=>!b.disabled).length}; })()`);
+  assert(m3.hint, 'Hết lựa chọn sai: ô đúng sáng lên'); assert(m3.hand && m3.near, 'Có bàn tay chỉ vào ô đúng'); eq(m3.pe, 'none', 'Bàn tay không chặn cú chạm'); eq(m3.open, 1, 'Chỉ còn ô đúng bấm được');
+  // bé tự chạm ô đúng thì mới qua câu
+  await sleep(1500); assert(await ev(`!!document.querySelector('#stage .choice.hintok')`), 'App chờ bé tự chạm, không tự qua câu');
+  await ev(`document.querySelector('#stage .choice.hintok').click()`); await sleep(300);
+  assert(await ev(`!!document.querySelector('#stage .choice.right')`), 'Chạm ô sáng được tính là xong câu'); eq(await ev(`!!document.querySelector('.hand')`), false, 'Trả lời xong thì bàn tay biến mất');
+  // Nghe và đưa: 3 nấc
+  await ev(`settings.level=1; openGame('fetch')`); await sleep(500); await ev(`$('#stage').__open('market')`); await sleep(700);
+  const F = n => ev(`(async()=>{ const F=$('#stage').__fetch; for(let i=0;i<${n};i++){ await F.auto(false); await mwait(250); } return {dim:document.querySelectorAll('#stage .mg-item.fe-dim').length, hint:!!document.querySelector('#stage .mg-item.fe-hint'), hand:!!document.querySelector('.hand'), n:F.n(), items:document.querySelectorAll('#stage .mg-item').length}; })()`);
+  const f1 = await F(1); eq(f1.dim + ',' + f1.hint, '0,false', 'Nghe và đưa sai lần 1: chỉ đọc tên món');
+  const f2 = await F(1); assert(f2.dim >= 2 && !f2.hint, 'Sai lần 2: vài món sai mờ đi để thu hẹp, chưa chỉ đáp án (mờ ' + f2.dim + ')');
+  const f3 = await F(1); assert(f3.hint && f3.hand, 'Sai lần 3: món đúng sáng lên, có bàn tay làm mẫu đường kéo'); eq(f3.n, 0, 'Kéo sai không được tính'); eq(f3.items, 6, 'Không món nào mất');
+  await ev(`goHome()`); await sleep(300);
+  eq(await ev(`document.querySelectorAll('.hand').length`), 0, 'Thoát trò thì bàn tay biến mất');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 /* ===================== CHẠY ===================== */

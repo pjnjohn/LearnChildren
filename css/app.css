@@ -704,6 +704,11 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .prompt.reveal > :not(.mysbadge){animation:mysreveal 1.2s ease-out both}
 @keyframes mysreveal{0%{opacity:0;transform:scale(.2) rotate(-25deg)}60%{opacity:1;transform:scale(1.12) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
 .choices.hintpulse{animation:hintpulse .9s ease-in-out 3}
+.choice.out{opacity:.38;filter:grayscale(.7);box-shadow:none;transform:translateY(4px);cursor:default}
+.choice.hintok{outline:6px solid #f2c14e;outline-offset:3px;animation:hintpulse .9s ease-in-out infinite}
+.hand{position:fixed;z-index:60;margin:-6px 0 0 -18px;font-size:clamp(44px,8vmin,72px);line-height:1;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));will-change:transform}
+.hand.tapping{animation:handtap .9s ease-in-out infinite}
+@keyframes handtap{0%,100%{transform:translateY(14px)}50%{transform:translateY(-4px) scale(.92)}}
 @keyframes hintpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){
   .a-jelly,.a-fly,.a-swim,.a-hop,.a-drive,.a-spin,.a-walk,.a-swing,.prompt .mysbadge,.choices.hintpulse,.prompt.reveal > *{animation:none}
@@ -901,6 +906,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .rx-goal{flex:none;display:flex;justify-content:center;gap:8px;margin-top:6px}
 .rx-goal i{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.16)}
 .rx-goal i.on{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+.rx-mark{position:absolute;top:45%;width:1px;height:1px;pointer-events:none}
 .rx-field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
 .rx-obj{position:absolute;left:0;top:0;width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;will-change:transform;pointer-events:none}
 .rx-e{position:relative;font-size:calc(var(--s)*.62);line-height:1}

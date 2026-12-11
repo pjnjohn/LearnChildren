@@ -8,7 +8,7 @@ const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Presc
 let cleanup=null;
 function stopAll(){
   session++; if(cleanup){ cleanup(); cleanup=null; }
-  stopSpeech(); Mascot.quiet();
+  stopSpeech(); Mascot.quiet(); Hand.clear();
   document.querySelectorAll('.pop:not(#start):not(.timeup)').forEach(p=>p.remove());
 }
 let currentDoor=null;   // cửa đang mở ở màn chính (null = màn chính 5 cửa)

@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-11 · 62';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-11 · 63';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 function applyTheme(){ const t=settings.theme, R=document.documentElement; if(t==='light'||t==='dark') R.dataset.theme=t; else delete R.dataset.theme;
   /* data-mode = chế độ đang hiện thật (tự động theo máy hoặc bố mẹ chọn): CSS các bài kéo-thả dùng [data-mode=dark] */
@@ -525,6 +525,26 @@ const Mascot = {
   point(){ this.anim('jump'); this.talk(tr('Bé chọn đi nào!','Your turn!')); }
 };
 
+/* ---------- bàn tay chỉ: làm mẫu một cú chạm hoặc một đường kéo (không chặn cú chạm của bé, tự biến mất) ---------- */
+const Hand = {
+  node:null, tm:null,
+  clear(){ clearTimeout(this.tm); if(this.node){ this.node.remove(); this.node=null; } },
+  _at(n){ const r=n.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height*0.62}; },
+  _make(p){ this.clear(); const h=el('div','hand','👆'); h.style.left=p.x+'px'; h.style.top=p.y+'px'; document.body.appendChild(h); this.node=h; return h; },
+  // chạm: bàn tay nhún tại chỗ cho tới khi bé trả lời (hoặc hết ms)
+  tap(node, {ms=0}={}){ if(!node || !node.isConnected) return; const h=this._make(this._at(node)); h.classList.add('tapping'); if(ms) this.tm=setTimeout(()=>this.clear(), ms); },
+  // kéo: bàn tay đi từ a tới b, lặp lại vài lần rồi biến mất
+  drag(a, b, {loops=2, dur=1300}={}){
+    if(!a || !b || !a.isConnected || !b.isConnected) return;
+    const p=this._at(a), q=this._at(b), h=this._make(p); let i=0;
+    const run=()=>{ if(this.node!==h) return;
+      h.style.transition='none'; h.style.transform='translate(0,0)'; h.style.opacity='1'; void h.offsetWidth;
+      h.style.transition=`transform ${dur}ms ease-in-out`; h.style.transform=`translate(${q.x-p.x}px,${q.y-p.y}px)`;
+      this.tm=setTimeout(()=>{ if(++i<loops) run(); else this.clear(); }, dur+450); };
+    run();
+  }
+};
+
 /* ---------- hình động ---------- */
 const ANIM = {
   fly:  ['🐦','🦋','🐝','✈️','🚁','🚀','🎈','🕊️'],
@@ -666,9 +686,10 @@ function quiz(area, o){
     kinds.push(fmt); if(kinds.length>2) kinds.shift(); rk.push(fmt);
     h.keys.push(keyOf(target)); if(h.keys.length>12) h.keys.shift(); if(h.roundK) h.roundK.add(keyOf(target));
     if(!isT && o.group){ h.topics.push(o.group(target)); if(h.topics.length>4) h.topics.shift(); }
-    miss=0; area.__target=target;
+    miss=0; area.__target=target; Hand.clear();
     const myq=++qid, isMys=done===mysAt; shownAt=Date.now();
     const askText=()=>isT ? target.ask : o.askText(target);
+    area.__ask=askText();
     const label=()=>isT ? (target.label||target.topic||fmt) : (o.label?o.label(target):null);
     prompt.innerHTML='';
     if(isT){ if(target.topic) prompt.appendChild(el('div','mtopic',target.topic)); if(target.show) prompt.appendChild(el('div','mq',target.show)); }
@@ -679,7 +700,7 @@ function quiz(area, o){
     area.classList.toggle('fscroll', isT);   // bài kiểu mới cao hơn câu chọn: màn thấp thì cuộn được, không khuất nút
     /* đúng: dùng chung cho câu chọn và bài kiểu mới */
     function onRight(b){
-      busy=true; right++; if(!miss) lvl++; if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
+      busy=true; Hand.clear(); right++; if(!miss) lvl++; if(b) b.classList.remove('hintok'); if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
       track(true, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
       if(rid && !miss) Review.hit(rid, String(keyOf(target)), target.topic);
       if(!isT && o.onRight) o.onRight(prompt, target, b);
@@ -705,7 +726,14 @@ function quiz(area, o){
       if(miss===1 && !retry.some(r=>keyOf(r.t)===keyOf(target))) retry.push({t:target, wait:2});
       if(miss===1 && rid) Review.miss(rid, String(keyOf(target)), target, target.topic);
       if(!isT || miss===1) track(false, keyOf(target), label(), !isT && o.emo?o.emo(target):'');   // bài kiểu mới: thả sai nhiều lần vẫn chỉ ghi 1 lần sai
-      say(text);
+      /* thang gợi ý 3 nấc (không phạt): 1) nói bé vừa chọn gì, ô đó mờ đi · 2) nhắc lại câu hỏi · 3) ô đúng sáng lên, bàn tay chỉ, chờ bé tự chạm */
+      if(isT){ say(miss===2 ? [].concat(text, askText()) : text); return; }
+      if(b){ b.disabled=true; b.classList.add('out'); }
+      const open=[...choices.children].filter(x=>!x.disabled), okB=open.find(x=>x.__ok);
+      if(okB && (miss>=3 || open.length<=1)){
+        okB.classList.add('hintok'); later(()=>{ if(myq===qid && !busy) Hand.tap(okB); }, 500);
+        say([].concat(text, tr('Bé chạm vào ô đang sáng nhé!','Tap the glowing one!')));
+      } else say(miss===2 ? [].concat(text, askText()) : text);
     }
     const ready=()=>!busy && myq===qid && alive() && Date.now()-shownAt>=350;
     if(isT){
@@ -735,6 +763,7 @@ function quiz(area, o){
       if(myq!==qid || busy) return;
       const idle=Date.now()-lastTouch; if(idle<8000) return later(checkIdle, 8000-idle);
       hints++; Mascot.point(choices); choices.classList.add('hintpulse'); say(askText());
+      { const cs=[...choices.children].filter(x=>!x.disabled); if(cs.length>1) Hand.drag(cs[0], cs[cs.length-1], {loops:1}); }   // bàn tay lướt qua các ô: "bé chọn một ô", không chỉ đáp án
       later(()=>choices.classList.remove('hintpulse'), 3000);
       if(hints<2){ lastTouch=Date.now(); later(checkIdle, 8000); }
     };

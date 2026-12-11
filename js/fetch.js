@@ -72,7 +72,7 @@ function startFetch(stage){
           accept: ()=>!busy && a[0]===order[k],
           onStart(){ say(nameOf(a).say); },
           onOk(){
-            busy=true; it.locked=true; it.remove(); sfx.drop(); sfx.good();
+            busy=true; Hand.clear(); it.locked=true; it.remove(); sfx.drop(); sfx.good();
             got.appendChild(el('span','fe-in', a[0])); animateOnce(box, 'mg-pop'); burstAt(box, 8); Mascot.cheer && Mascot.cheer();
             k++; drawDots();
             const nm=nameOf(a), th=line('Cảm ơn bé!', 'Thank you!');
@@ -86,7 +86,11 @@ function startFetch(stage){
             miss++; sfx.bad(); Mascot.oops && Mascot.oops(); animateOnce(box, 'mg-no');
             const w=by(order[k]), r=line(`Đây là ${a[1]}. Tớ cần ${clue ? 'món khác' : w[1]} cơ!`, `This is the ${a[3]}. I need ${clue ? 'something else' : 'the '+w[3]}!`);
             bubble.textContent=r.text; say(r.say);
-            if(miss>=2) tray.querySelectorAll('.mg-item').forEach(x=>x.classList.toggle('fe-hint', x.e===order[k]));
+            // nấc 2: vài món sai mờ đi để thu hẹp lựa chọn và nhắc lại lời nhờ · nấc 3: món đúng sáng lên, bàn tay làm mẫu đường kéo
+            const its=[...tray.querySelectorAll('.mg-item')];
+            if(miss===2){ it.classList.add('fe-dim'); shuffle(its.filter(x=>x.e!==order[k] && x!==it)).slice(0, Math.max(1, Math.floor((its.length-2)/2))).forEach(x=>x.classList.add('fe-dim'));
+              const rq=request(); say([...r.say, ...rq.say]); }
+            if(miss>=3){ const okI=its.find(x=>x.e===order[k]); its.forEach(x=>x.classList.toggle('fe-hint', x===okI)); Hand.drag(okI, box); }
           }
         });
         it.onclick=()=>{ if(!it.locked) say(nameOf(a).say); };
@@ -98,7 +102,11 @@ function startFetch(stage){
     // kiểm thử: kéo món đúng (ok=true) hoặc 1 món sai vào giỏ bằng thao tác kéo thật
     stage.__fetch={ want:()=>order[k], n:()=>k,
       auto:async ok=>{ const it=[...tray.querySelectorAll('.mg-item')].find(x=>ok ? x.e===order[k] : x.e!==order[k]); if(it){ Mini.autoDrag(it, box); await mwait(120); } } };
-    later(()=>{ if(ctx.prog && k>0) say(tr('Mình làm tiếp nhé!','Let\'s keep going!')).then(()=>{ if(!busy) ask(); }); else ask(); }, 400);
+    // lời dẫn một câu + bàn tay làm mẫu đường kéo (từ kệ tới chỗ bỏ đồ, không chỉ món nào); 7 giây bé chưa làm gì thì nhắc lại một lần
+    let acted=false; root.addEventListener('pointerdown', ()=>{ acted=true; Hand.clear(); }, true);
+    const demo=()=>{ if(!acted && !busy && root.isConnected) Hand.drag(tray, box, {loops:2}); };
+    later(()=>{ if(ctx.prog && k>0) say(tr('Mình làm tiếp nhé!','Let\'s keep going!')).then(()=>{ if(!busy) ask(); }); else { ask(); later(demo, 900); } }, 400);
+    later(()=>{ if(!acted && !busy && root.isConnected){ ask(); demo(); } }, 8500);
   });
 }
 GAMES.fetch = {ic:'🛍️', vi:'Nghe và đưa', en:'Listen & give', bg:'#c9b48a', mascot:false, start:startFetch};   // bạn nhờ đồ đã có bong bóng lời riêng → ẩn gấu để không che kệ

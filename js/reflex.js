@@ -82,7 +82,7 @@ function startReflex(stage, kind){
     /* chạm (🎈): lấy hình gần ngón tay nhất, vùng chạm rộng hơn hình một chút cho tay bé */
     const P=ev=>{ const r=field.getBoundingClientRect(); return {x:ev.clientX-r.left, y:ev.clientY-r.top}; };
     let last=null;
-    const down=ev=>{ if(ended) return; ev.preventDefault(); const p=P(ev), now=performance.now();
+    const down=ev=>{ if(ended) return; ev.preventDefault(); Hand.clear(); const p=P(ev), now=performance.now();
       if(kind==='tap'){ let best=null, bd=S*0.72; objs.forEach(o=>{ const d=Math.hypot(o.x-p.x, o.y-p.y); if(d<bd){ bd=d; best=o; } }); if(best) touch(best, now); }
       else last=p; };
     /* vuốt (👨‍🍳): đoạn vuốt đi ngang qua hình thì cắt */
@@ -140,6 +140,8 @@ function startReflex(stage, kind){
     // lời dẫn ngắn rồi bắt đầu
     want=pick(pool); drawAsk();
     say(tr(K.intro[0], K.intro[1]));
+    // bàn tay làm mẫu thao tác trong lúc đọc lời dẫn: 🎈 chạm tại chỗ · 👨‍🍳 vuốt ngang
+    if(kind==='tap') Hand.tap(field, {ms:1600}); else { const a=el('i','rx-mark'), b=el('i','rx-mark'); a.style.left='22%'; b.style.left='78%'; field.append(a,b); Hand.drag(a, b, {loops:1, dur:1000}); setTimeout(()=>{ a.remove(); b.remove(); }, 1700); }
     later(()=>{ if(ended) return; live=true; prev=performance.now(); wantAt=prev; spawnAt=prev; sayAsk(); raf=requestAnimationFrame(frame); }, 1700);
   }
   requestAnimationFrame(build);
