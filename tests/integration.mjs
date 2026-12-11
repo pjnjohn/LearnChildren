@@ -2201,6 +2201,54 @@ test('home-quest: 3 nhiệm vụ = 1 học + 1 vẽ/truyện + 1 trò chơi, kh�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('home-arrange: bố mẹ đổi thứ tự cửa, thứ tự trò, chuyển trò sang cửa khác (nút + kéo thả), về mặc định; điện thoại nhỏ không tràn', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`ptab='games'; openParent()`); await sleep(300);
+    const Q = (sel) => `document.querySelector(${JSON.stringify(sel)})`;
+    const ids = () => ev(`homeLayout().map(d=>d.id).join()`);
+    assert(await ev(`!!${Q('.harr-door[data-id="mini"]')} && !!${Q('.harr-reset')}`), vp + ': có khối sắp xếp');
+    // nút ⬆️ cửa: Đóng vai lên đầu
+    for (let i = 0; i < 4; i++) { await ev(`${Q('.harr-door[data-id="mini"] .harr-dh .harr-up')}.click()`); await sleep(60); }
+    eq((await ids()).split(',')[0], 'mini', vp + ': ⬆️ đưa cửa Đóng vai lên đầu');
+    // nút ⬆️ trò: Ghép hình lên trước trò đứng trước nó
+    const before = await ev(`(()=>{ const a=homeLayout().find(d=>d.id==='play').ids; return a[a.indexOf('puzzle')-1]; })()`);
+    await ev(`${Q('.harr-game[data-id="puzzle"] .harr-up')}.click()`); await sleep(60);
+    const pl = await ev(`homeLayout().find(d=>d.id==='play')`);
+    assert(pl.ids.indexOf('puzzle') < pl.ids.indexOf(before) && pl.custom, vp + ': ⬆️ đổi chỗ trò và ghi nhớ bố mẹ đã xếp');
+    // trang nhóm giữ đúng thứ tự bố mẹ xếp, không đưa trò vừa chơi lên đầu
+    await ev(`markPlayed('compare'); closeParent(); currentDoor=null; renderHome(); document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(300);
+    eq(await ev(`[...document.querySelectorAll('#tiles .dgrid .tile .tn')].map(t=>t.textContent).join()`), await ev(`doorGames('play').map(id=>tr(GAMES[id].vi,GAMES[id].en)).join()`), vp + ': trang nhóm theo thứ tự đã xếp');
+    eq(await ev(`doorGames('play')[0]`), 'puzzle', vp + ': trò vừa chơi không nhảy lên đầu khi bố mẹ đã xếp');
+    eq(await ev(`document.querySelector('#tiles .door-back') && (document.querySelector('#tiles .door-back').click(), document.querySelector('#tiles .door').dataset.id)`), 'mini', vp + ': màn chính theo thứ tự cửa đã xếp');
+    await ev(`ptab='games'; openParent()`); await sleep(300);
+    // ô chọn: chuyển Lật thẻ sang Đóng vai
+    await ev(`(()=>{ const s=${Q('.harr-game[data-id="memory"] select.harr-move')}; s.value='mini'; s.dispatchEvent(new Event('change')); })()`); await sleep(60);
+    eq(await ev(`doorOf('memory')`), 'mini', vp + ': ô chọn chuyển trò sang cửa khác');
+    // kéo thả ☰: cửa Vẽ và truyện lên trước Chữ và số
+    await ev(`(()=>{ const g=${Q('.harr-door[data-id="create"] .harr-dh .harr-grip')}; g.scrollIntoView({block:'center'}); const a=Mini.c(g); Mini.fire(g,'pointerdown',a.x,a.y);
+      const t=${Q('.harr-door[data-id="words"]')}.getBoundingClientRect(), b={x:t.left+t.width/2, y:t.top+8}; Mini.fire(g,'pointermove',b.x,b.y); Mini.fire(g,'pointerup',b.x,b.y); })()`); await sleep(100);
+    const o = (await ids()).split(','); assert(o.indexOf('create') < o.indexOf('words'), vp + ': kéo cửa đổi chỗ: ' + o.join());
+    // kéo trò Tiếng Anh (cửa Khám phá) lên nửa trên của Đồng hồ (cuối cửa Chữ và số, nằm ngay trên)
+    await ev(`(()=>{ const t=${Q('.harr-game[data-id="clock"]')}; t.scrollIntoView({block:'center'}); const r=t.getBoundingClientRect(); Mini.autoDrag(${Q('.harr-game[data-id="english"] .harr-grip')}, {x:r.left+r.width/2, y:r.top+4}); })()`); await sleep(100);
+    const wd = await ev(`homeLayout().find(d=>d.id==='words').ids`);
+    eq(await ev(`doorOf('english')`), 'words', vp + ': kéo trò sang cửa khác'); eq(wd[wd.indexOf('clock') - 1], 'english', vp + ': thả đúng chỗ trước Đồng hồ');
+    // thả ra ngoài: không đổi
+    const L0 = await ev(`JSON.stringify(homeLayout())`);
+    await ev(`Mini.autoDrag(${Q('.harr-game[data-id="dots"] .harr-grip')}, {x:2, y:2})`); await sleep(100);
+    eq(await ev(`JSON.stringify(homeLayout())`), L0, vp + ': thả ra ngoài thì không đổi');
+    if (vp === 'phoneSE') {
+      const w = await ev(`[...document.querySelectorAll('.ppane:not([hidden]) *')].filter(e=>{ const r=e.getBoundingClientRect(); return r.width>0 && r.right>innerWidth+2; }).map(e=>(e.className||e.tagName)+':'+(e.textContent||'').trim().slice(0,16)).slice(0,3)`);
+      eq(w.length, 0, 'phoneSE: tràn ngang ' + w.join(' | '));
+    }
+    await shot('home-arrange-' + vp);
+    await ev(`${Q('.harr-reset')}.click()`); await sleep(100);
+    eq(await ids(), 'words,explore,create,play,mini', vp + ': về mặc định'); eq(await ev(`doorOf('memory')`), 'play', vp + ': về mặc định trả trò về cửa cũ');
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+    await ev(`closeParent()`);
+  }
+});
+
 /* ===================== CHẠY ===================== */
 let pass = 0, fail = 0; const t0 = Date.now();
 for (const t of tests) {

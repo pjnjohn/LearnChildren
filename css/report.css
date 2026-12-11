@@ -47,6 +47,23 @@
 .gtog .gts::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
 .gtog.on{opacity:1;border-color:#7cc896}
 .gtog.on .gts{background:#7cc896}.gtog.on .gts::after{left:17px}
+/* sắp xếp 5 cửa màn hình chính (bản 57) */
+.harr{display:flex;flex-direction:column;gap:12px}
+.harr-door{border-radius:18px;background:var(--bg1);border:3px solid var(--hc,#ccc);padding:8px 10px;transition:box-shadow .15s}
+.harr-dh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.harr-dh h3{flex:1;margin:0;font-size:18px;min-width:0}
+.harr-list{display:flex;flex-direction:column;gap:6px}
+.harr-game{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-radius:14px;transition:box-shadow .15s}
+.harr-game .gtog{flex:1 1 150px;min-width:0}
+.harr-ctl{display:flex;align-items:center;gap:6px;flex:none;max-width:100%}
+.harr-grip{flex:none;width:36px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;opacity:.7}
+.harr-up,.harr-down{width:40px;height:40px;padding:0;font-size:18px;flex:none}
+.harr-up:disabled,.harr-down:disabled{opacity:.3}
+.harr-move{max-width:min(170px,100%);min-width:0}
+.harr-drag{position:relative;z-index:5;opacity:.9;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.harr-over{box-shadow:0 0 0 4px #ffb300}
+.harr-reset{align-self:flex-start}
+.harr-dd .harr-list{display:none}.harr-dd .harr-dh{margin:0}
 .padv{margin-top:10px}
 .padv summary{cursor:pointer;font-weight:700;opacity:.75;padding:6px 0}
 .padv .chips{margin-top:8px}

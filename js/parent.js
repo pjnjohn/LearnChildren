@@ -102,18 +102,9 @@ function renderParent(){
 
   /* trò chơi */
   const sg=sec('🎮 '+tr('Trò chơi hiện cho bé','Games shown to the child'),'games');
-  sg.appendChild(el('p','phint',tr('Chạm để bật / tắt. Trò bị tắt sẽ không hiện ở màn hình chính.','Tap to show / hide a game on the home screen.')));
-  homeLayout().forEach(G=>{
-    const ids=G.ids;
-    if(!ids.length) return;
-    sg.appendChild(el('h3',null,`${G.ic} ${tr(G.vi,G.en)}`));
-    const grid=el('div','gtoggles');
-    ids.forEach(id=>{ const g=GAMES[id], on=settings.enabled[id]!==false;
-      const b=el('button','gtog'+(on?' on':''),`<span class="gti">${g.ic}</span><span class="gtn">${tr(g.vi,g.en)}</span><span class="gts"></span>`);
-      b.onclick=()=>{ const v=!(settings.enabled[id]!==false); settings.enabled[id]=v; saveSettings(); b.classList.toggle('on',v); sfx.tap(); };
-      grid.appendChild(b); });
-    sg.appendChild(grid);
-  });
+  sg.appendChild(el('p','phint',tr('Chạm để bật / tắt. Kéo ☰ hoặc bấm ⬆️⬇️ để đổi chỗ, kéo trò sang cửa khác để chuyển. Bé thấy thứ tự này ở màn hình chính.',
+    'Tap to show / hide. Drag ☰ or use ⬆️⬇️ to reorder; drag a game onto another door to move it. Your child sees this order on the home screen.')));
+  homeArrange(sg);
 
   /* âm thanh & giao diện */
   const sy=sec('⚙️ '+tr('Cài đặt chung','General settings'),'sys');
@@ -423,4 +414,74 @@ function backupSection(box){
     }catch(e){ msg.textContent='❌ '+tr('Không khôi phục được: ','Restore failed: ')+(e&&e.message||e); }
   };
   const r=el('div','kidrow'); r.append(bSave,bLoad); box.append(r, msg, fi);
+}
+
+/* ---------- bố mẹ sắp xếp 5 cửa của màn hình chính (kéo ☰ hoặc ⬆️⬇️, ô chọn chuyển cửa) ---------- */
+function homeArrange(host){
+  const box=el('div','harr'); host.appendChild(box);
+  const state=()=>{ const L=homeLayout(); return {doors:L.map(d=>d.id), ids:Object.fromEntries(L.map(d=>[d.id,[...d.ids]])), custom:L.filter(d=>d.custom).map(d=>d.id)}; };
+  const commit=S=>{ saveHomeLayout(S); draw(); };
+  const mark=(S,d)=>{ if(!S.custom.includes(d)) S.custom.push(d); };
+  const moveDoor=(id,to)=>{ const S=state(), a=S.doors.filter(x=>x!==id); a.splice(Math.max(0,Math.min(to,a.length)),0,id); S.doors=a; commit(S); };
+  // chuyển trò: tới cửa `door`, chèn trước trò `before` (null = cuối cửa); `fixed` = bố mẹ chọn chỗ cụ thể
+  const moveGame=(id,door,before,fixed)=>{ const S=state(); Object.keys(S.ids).forEach(d=>{ S.ids[d]=S.ids[d].filter(x=>x!==id); });
+    const a=S.ids[door], k=before ? a.indexOf(before) : -1; a.splice(k<0 ? a.length : k, 0, id);
+    if(fixed) mark(S,door); commit(S); };
+  const btn=(cls,txt,on,off)=>{ const b=el('button','pbtn '+cls,txt); b.disabled=!!off; b.onclick=e=>{ e.stopPropagation(); sfx.tap(); on(); }; return b; };
+  // kéo bằng tay nắm ☰: thả lên nửa trên = chèn trước, nửa dưới = chèn sau
+  const drag=(grip,item,kind)=>{
+    let sc=null, st0=0, over=null, hit=null;
+    const find=(x,y)=>{ item.style.visibility='hidden'; const e=document.elementFromPoint(x,y); item.style.visibility='';
+      if(!e) return null;
+      if(kind==='door'){ const d=e.closest('.harr-door'); if(!d || d===item || !box.contains(d)) return null; const r=d.getBoundingClientRect(); return {node:d, after:y>r.top+r.height/2}; }
+      const g=e.closest('.harr-game'); if(g && g!==item && box.contains(g)){ const r=g.getBoundingClientRect(); return {node:g, after:y>r.top+r.height/2}; }
+      const d=e.closest('.harr-door'); return d && box.contains(d) ? {node:d, end:true} : null; };
+    draggable(grip,{
+      onStart(){ sc=item.closest('.ppane');
+        // kéo cửa: thu gọn mọi cửa chỉ còn tiêu đề để cả 5 cửa nằm trong 1 màn; giữ tay nắm đứng yên dưới ngón tay
+        if(kind==='door'){ const y0=grip.getBoundingClientRect().top; box.classList.add('harr-dd'); if(sc) sc.scrollTop+=grip.getBoundingClientRect().top-y0; }
+        st0=sc ? sc.scrollTop : 0; item.classList.add('harr-drag'); },
+      onMove(dx,dy,ev){
+        if(sc){ const y=ev.clientY; sc.scrollTop+= y<80 ? -14 : y>innerHeight-80 ? 14 : 0; }
+        item.style.transform=`translate(${dx}px,${dy-(sc ? sc.scrollTop-st0 : 0)}px)`;
+        hit=find(ev.clientX,ev.clientY); if(over) over.classList.remove('harr-over'); over=hit && hit.node; if(over) over.classList.add('harr-over'); },
+      onDrop(x,y){
+        hit=find(x,y); item.classList.remove('harr-drag'); item.style.transform=''; if(over) over.classList.remove('harr-over'); box.classList.remove('harr-dd');
+        if(!hit){ draw(); return; }
+        const id=item.dataset.id, tid=hit.node.dataset.id;
+        if(kind==='door'){ const a=state().doors.filter(x=>x!==id); moveDoor(id, a.indexOf(tid)+(hit.after?1:0)); }
+        else if(hit.end) moveGame(id, tid, null, true);
+        else { const door=hit.node.closest('.harr-door').dataset.id, a=state().ids[door].filter(x=>x!==id), k=a.indexOf(tid)+(hit.after?1:0);
+          moveGame(id, door, a[k]||null, true); }
+        sfx.tap(); }
+    });
+  };
+  const draw=()=>{
+    box.innerHTML='';
+    const L=homeLayout(), S=state();
+    L.forEach((D,di)=>{
+      const dv=el('div','harr-door'); dv.dataset.id=D.id; dv.style.setProperty('--hc', deepBg(D.c));
+      const dh=el('div','harr-dh'), grip=el('span','harr-grip','☰');
+      dh.append(grip, el('h3',null,`${D.ic} ${tr(D.vi,D.en)}`),
+        btn('harr-up','⬆️',()=>moveDoor(D.id,di-1),di===0), btn('harr-down','⬇️',()=>moveDoor(D.id,di+1),di===L.length-1));
+      drag(grip,dv,'door');
+      const list=el('div','harr-list');
+      D.ids.forEach((id,gi)=>{
+        const g=GAMES[id], on=settings.enabled[id]!==false, row=el('div','harr-game'); row.dataset.id=id;
+        const gg=el('span','harr-grip','☰');
+        const t=el('button','gtog'+(on?' on':''),`<span class="gti">${g.ic}</span><span class="gtn">${tr(g.vi,g.en)}</span><span class="gts"></span>`);
+        t.onclick=()=>{ const v=!(settings.enabled[id]!==false); settings.enabled[id]=v; saveSettings(); t.classList.toggle('on',v); sfx.tap(); };
+        const swap=k=>{ const S2=state(), a=S2.ids[D.id]; [a[gi],a[k]]=[a[k],a[gi]]; mark(S2,D.id); commit(S2); };
+        const mv=selectEl(L.map(x=>[x.id,`${x.ic} ${tr(x.vi,x.en)}`]), D.id, v=>{ if(v!==D.id) moveGame(id,v,null,false); });
+        mv.classList.add('harr-move'); mv.title=tr('Chuyển sang cửa','Move to door');
+        const ctl=el('span','harr-ctl'); ctl.append(btn('harr-up','⬆️',()=>swap(gi-1),gi===0), btn('harr-down','⬇️',()=>swap(gi+1),gi===D.ids.length-1), mv);
+        row.append(gg,t,ctl); drag(gg,row,'game'); list.appendChild(row);
+      });
+      dv.append(dh,list); box.appendChild(dv);
+    });
+    const rs=el('button','pbtn harr-reset','↺ '+tr('Về mặc định','Reset to default'));
+    rs.onclick=()=>{ sfx.tap(); saveHomeLayout(null); draw(); };
+    box.appendChild(rs);
+  };
+  draw();
 }
