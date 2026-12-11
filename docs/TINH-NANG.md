@@ -9,6 +9,7 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 
 | Hệ thống | Hiện có | Hướng làm sâu |
 |---|---|---|
+| **Màn hình chính 5 cửa** (bản 57) | Màn chính chỉ có 🎯 Nhiệm vụ hôm nay và 5 cửa lớn: 🔤 Chữ và số, 🌍 Khám phá, 🎨 Vẽ và truyện, 🧩 Trò chơi, 🎪 Đóng vai. Bấm cửa mở trang nhóm tối đa 6 ô to, trò vừa chơi xếp đầu; 🏠 trong trò về lại trang nhóm. Cửa hết trò thì ẩn, cửa 1 trò mở thẳng. Bố mẹ sắp xếp cửa và trò (kéo ☰ hoặc ⬆️⬇️, chuyển trò sang cửa khác), lưu riêng từng bé. | Cửa "Bé hay chơi" tự lập theo tuần. |
 | **Lượt chơi** | Mỗi lượt ngắn: mầm non 5 câu, lớp 1–2 6 câu, lớp 3+ 8 câu. Có con đường 🐻 → 🎁 cho thấy còn mấy câu. | Lượt "thử thách" cuối tuần dài hơn, thưởng gấp đôi. |
 | **Rương & sticker** | Hết lượt thì mở rương. 3 lượt = 1 sticker, tối đa 3 sticker/ngày (+1 từ rương vàng). *(bản 40)* Sticker chia **10 bộ sưu tập** (Bạn nhỏ trong nhà, Khu vườn, Đại dương, Rừng xanh, Bầu trời, Tiệm bánh, Trái cây, Xe cộ, Lễ hội, Lâu đài); sticker mới ưu tiên bộ đang dở; đủ bộ có huy hiệu và mở thêm nền trang dán; ô chưa có in bóng mờ. | Sticker hiếm, động. |
 | **Câu bí ẩn ⭐** | Mỗi lượt có 1 câu bí ẩn, đúng ngay lần đầu được thêm 1 sao. | Câu bí ẩn mở "hộp bất ngờ" (con vật nhảy ra, hiệu ứng). |
@@ -179,7 +180,7 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 
 ---
 
-## D2. Nhóm "🎪 Mini game" (bản 54)
+## D2. Cửa "🎪 Đóng vai" (bản 54, trước gọi là Mini game)
 
 Chơi tự do: **không tính lượt, không rương, không sao, không vào Nhiệm vụ hôm nay**. Mở trò là màn chọn cảnh (có 🎲 "Chọn giúp bé"); cảnh đang làm dở được lưu, vào lại có **▶️ Làm tiếp** hoặc **🔄 Làm mới**. Mỗi bé lưu riêng.
 
@@ -197,7 +198,7 @@ Chơi tự do: **không tính lượt, không rương, không sao, không vào N
 
 - 📊 Báo cáo tuần của từng bé; 🧠 bé đã học được gì (theo chủ đề).
 - ⏱️ Giới hạn giờ chơi mỗi ngày.
-- 🎮 Chọn trò hiện cho bé.
+- 🎮 Chọn trò hiện cho bé, sắp xếp 5 cửa của màn hình chính (bản 57).
 - 🗣️ Giọng đọc: chọn giọng, tốc độ, cao độ, tải offline, tiến độ tải.
 - 📷 Thu giọng và chụp ảnh thật của bố mẹ cho từng mục.
 - 💾 Sao lưu và chuyển máy.
