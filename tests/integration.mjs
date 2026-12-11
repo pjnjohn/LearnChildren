@@ -1402,6 +1402,31 @@ test('content-math-4: Toán lớp 4 đủ mạch chương trình (số nhiều c
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-math-5: Toán lớp 5 đủ mạch chương trình (số thập phân, phân số thập phân – hỗn số, bốn phép tính số thập phân, tỉ số phần trăm, tổng – tỉ, tỉ lệ bản đồ, ha – km², cm³ – dm³ – m³, tam giác, hình thang, hình tròn, hình hộp, thời gian, vận tốc, biểu đồ quạt, tỉ số khả năng)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[];
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of MATH[5]) for(let i=0;i<300;i++){ const q=f(0); if(!q){ bad.push('null '+f); continue; } LANG='vi'; const t=T(q.topic); LANG=lang;
+        if(lang==='vi'){ per[t]=per[t]||new Set(); per[t].add(plain(q.q)); }
+        const o=q.opts.map(String), all=q.q.replace(/<[^>]+>/g,' ')+' '+q.a+' '+o.join(' ');
+        if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(' ; '));
+        if(/\\|/.test(all) || /undefined|NaN|null|Infinity/.test(all)) bad.push(lang+' hỏng chữ: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/\\d[.,]\\d{4,}/.test(all)) bad.push(lang+' số quá dài: '+plain(q.q)+' / '+o.join(' ; '));
+        if(lang==='vi' && /\\d\\.\\d/.test(all)) bad.push('vi dùng dấu chấm thập phân: '+plain(q.q)+' / '+o.join(' ; '));
+        if(/(^|[^\\d])-\\d/.test(o.join(' '))) bad.push(lang+' số âm: '+plain(q.q)+' / '+o.join(' ; ')); } }
+    LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
+    const reads=[['12.35','mười hai phẩy ba mươi lăm'],['0.5','không phẩy năm'],['3.05','ba phẩy không năm'],['7.125','bảy phẩy một trăm hai mươi lăm']].filter(([n,w])=>decSay(n)!==w).map(([n])=>n+': '+decSay(n));
+    return {out, bad:[...new Set(bad)].slice(0,8), reads}; })()`);
+  for (const t of ['Đọc, viết số thập phân', 'Hàng của số thập phân', 'Phân số thập phân, hỗn số', 'So sánh, sắp xếp số thập phân', 'Làm tròn số thập phân', 'Cộng, trừ số thập phân', 'Nhân số thập phân', 'Chia số thập phân',
+    'Nhân, chia nhẩm với 10; 100; 0,1; 0,01', 'Tỉ số, tỉ số phần trăm', 'Giải toán về tỉ số phần trăm', 'Tìm hai số khi biết tổng (hiệu) và tỉ số', 'Tỉ lệ bản đồ', 'Héc-ta, ki-lô-mét vuông',
+    'Xăng-ti-mét khối, đề-xi-mét khối, mét khối', 'Diện tích hình tam giác', 'Diện tích hình thang', 'Chu vi, diện tích hình tròn', 'Hình hộp chữ nhật, hình lập phương', 'Số đo thời gian',
+    'Vận tốc, quãng đường, thời gian', 'Biểu đồ hình quạt tròn', 'Tỉ số mô tả số lần lặp lại của một khả năng', 'Giải bài toán'])
+    assert((r.out[t] || 0) >= 5, `Toán 5 thiếu/ít chủ đề "${t}": ${r.out[t] || 0} câu`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  eq(r.reads.length, 0, 'Đọc số thập phân sai: ' + JSON.stringify(r.reads));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-viet-3: Tiếng Việt lớp 3 có đọc hiểu, chính tả âm đầu – vần – hỏi/ngã, viết hoa, từ giống nghĩa / trái nghĩa, so sánh, câu kể – hỏi – cảm – khiến, dấu câu, chủ điểm, từ địa phương – không còn bài kiểu câu lớp 2', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
@@ -1494,6 +1519,35 @@ test('content-other-4: Khoa học, Lịch sử và Địa lí, Tin học & Công
   assert(r.d4 >= 20 && r.d4good >= 10, 'Đạo đức lớp 4 còn ít việc nên/không nên: ' + r.d4);
   eq(r.d3, 0, 'Việc Đạo đức lớp 4 không được hỏi bé lớp 3');
   eq(r.dnew, 0, 'Đạo đức lớp 4 có emoji quá mới');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('content-other-5: Khoa học, Lịch sử và Địa lí, Tin học & Công nghệ, Tiếng Anh, Tiếng Việt, Đạo đức lớp 5 đủ chủ đề chương trình, câu hợp lệ, không dùng emoji quá mới; việc lớp 5 không hỏi bé lớp 4', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const sci={}, eng={}, vie={}, bad=[]; const NEW=/[\\u{1FA70}-\\u{1FAFF}\\u{1F6D5}-\\u{1F6DF}\\u{1F90C}\\u{1F972}\\u{1F977}-\\u{1F978}\\u{1F9A3}-\\u{1F9A4}\\u{1F9AB}-\\u{1F9AD}\\u{1F9CB}]/u;
+    const chk=(tag,lang,q)=>{ const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<2) bad.push(tag+' '+lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(','));
+      const all=q.q+q.a+o.join(''); if(/\\|/.test(all)) bad.push(tag+' thiếu dịch: '+plain(q.q)); if(/undefined|NaN/.test(all)) bad.push(tag+' hỏng chữ: '+plain(q.q)+' / '+o.join(',')); if(NEW.test(all)) bad.push(tag+' emoji quá mới: '+plain(q.q)+' / '+o.join(',')); };
+    for(const lang of ['vi','en']){ LANG=lang;
+      for(const f of SCI[5]) for(let i=0;i<120;i++){ const q=f(0); LANG='vi'; const t=T(q.topic); LANG=lang; if(lang==='vi'){ sci[t]=sci[t]||new Set(); sci[t].add(plain(q.q)); } chk('sci',lang,q); }
+      for(const f of ENG[5]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); if(lang==='vi'){ eng[t]=eng[t]||new Set(); eng[t].add(plain(q.q)); } chk('eng',lang,q); } }
+    LANG='vi'; for(const f of VIET[5]) for(let i=0;i<150;i++){ const q=f(0); const t=T(q.topic); vie[t]=vie[t]||new Set(); vie[t].add(plain(q.q)); chk('viet','vi',q); }
+    const c=o=>{ const x={}; for(const k in o) x[k]=o[k].size; return x; };
+    const d4=LIFE_DOS_FOR(5).filter(d=>d[6]===5), d3=LIFE_DOS_FOR(4).filter(d=>d[6]===5);
+    return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
+  for (const t of ['Tuổi dậy thì, chăm sóc sức khoẻ', 'Phòng tránh bị xâm hại', 'An toàn và tiết kiệm năng lượng', 'Con người và môi trường', 'Đất nước và con người Việt Nam',
+    'Những quốc gia đầu tiên, đấu tranh giành độc lập', 'Thời Lý, Trần, Lê, Nguyễn', 'Việt Nam từ năm 1945 đến nay', 'Láng giềng, châu lục, đại dương, văn minh thế giới',
+    'Tin học: tìm kiếm, tổ chức thông tin và lập trình', 'Công nghệ: sáng chế, thiết kế và mô hình'])
+    assert((r.sci[t] || 0) >= 7, `Khoa học / Lịch sử – Địa lí / Tin học – Công nghệ 5 thiếu/ít "${t}": ${r.sci[t] || 0}`);
+  for (const t of ['All about me', 'Daily routines: how often', 'Future jobs', 'Past trips and holidays', 'Health and advice: should', 'Accidents and warnings', 'Festivals and special days',
+    'Weather forecast: will', 'Transport and directions', 'Comparing places', 'Books and stories', 'Lessons and learning English'])
+    assert((r.eng[t] || 0) >= 6, `Tiếng Anh 5 thiếu/ít "${t}": ${r.eng[t] || 0}`);
+  for (const t of ['Đọc hiểu', 'Nghĩa gốc, nghĩa chuyển', 'Cặp kết từ nối các vế câu ghép', 'Điệp từ, điệp ngữ', 'Viết hoa thể hiện sự tôn trọng đặc biệt', 'Mở rộng vốn từ theo chủ điểm',
+    'Viết: tả cảnh, tả người, nêu ý kiến, chương trình hoạt động'])
+    assert((r.vie[t] || 0) >= 5, `Tiếng Việt 5 thiếu/ít "${t}": ${r.vie[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.d4 >= 20 && r.d4good >= 10, 'Đạo đức lớp 5 còn ít việc nên/không nên: ' + r.d4);
+  eq(r.d3, 0, 'Việc Đạo đức lớp 5 không được hỏi bé lớp 4');
+  eq(r.dnew, 0, 'Đạo đức lớp 5 có emoji quá mới');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

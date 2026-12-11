@@ -540,12 +540,76 @@ const write4 = bank('Câu chủ đề, cấu tạo bài văn, tra từ điển',
   ['Khi viết đơn, em cần chú ý điều gì?','Trình bày đúng mẫu, nêu rõ lí do và nguyện vọng',['Viết càng dài càng tốt','Không cần ghi tên mình','Dùng nhiều hình vẽ']]]);
 const VIET4_X = [doc4, doc4, doc4, noun4, noun4, pred4, pred4, tense4, punct4, punct4, org4, theme4, theme4, write4, write4];
 
+/* TIẾNG VIỆT LỚP 5 bổ sung (CT 2018): đọc hiểu, nghĩa gốc – nghĩa chuyển, cặp kết từ nối vế câu ghép, điệp từ – điệp ngữ,
+   viết hoa thể hiện sự tôn trọng, mở rộng vốn từ theo chủ điểm, viết bài văn tả cảnh – tả người – nêu ý kiến – chương trình hoạt động – báo cáo. */
+const DOC5 = [
+  ['Mùa thu, làng quê toàn màu vàng. Lúa chín vàng xuộm, nắng nhạt ngả màu vàng hoe. Từng chiếc lá mít vàng ối. Dưới sân, rơm và thóc vàng giòn. Tất cả đượm một màu vàng trù phú, đầm ấm lạ lùng.','Đoạn văn tả cảnh làng quê vào lúc nào?','Ngày mùa, khi lúa chín',['Mùa đông giá rét','Ngày Tết','Mùa mưa lũ']],
+  ['Rừng ngập mặn ven biển như một bức tường xanh. Rễ cây đước cắm sâu xuống bùn, giữ đất, chắn sóng. Nhờ có rừng, đê biển không bị xói lở, tôm cá kéo về sinh sôi, người dân có thêm thu nhập.','Rừng ngập mặn đem lại ích lợi gì?','Bảo vệ đê biển, tăng nguồn tôm cá cho người dân',['Làm đê biển xói lở','Làm nước biển mặn hơn','Che hết ánh nắng']],
+  ['Bé Thu rất khoái ra ban công ngồi với ông nội, nghe ông giảng về từng loài cây. Thu mong có chú chim về đậu để ban công nhà mình cũng là vườn. Rồi một sớm, có chú chim lông xanh biếc sà xuống cành lựu.','Bé Thu mong điều gì?','Có chim về đậu ở ban công nhà mình',['Được chuyển sang nhà mới','Có nhiều đồ chơi','Trồng thêm một cây lựu']],
+  ['Thầy thuốc Lãn Ông nghe tin con người thuyền chài bị bệnh đậu nặng mà nhà nghèo, không có tiền chữa. Ông tự tìm đến thăm, tận tuỵ chăm sóc cháu bé suốt một tháng trời. Khỏi bệnh, ông không lấy tiền mà còn cho thêm gạo, củi.','Chi tiết nào cho thấy lòng nhân ái của Lãn Ông?','Chữa bệnh không lấy tiền, còn cho thêm gạo củi',['Ông đòi nhiều tiền công','Ông chỉ chữa cho nhà giàu','Ông từ chối đến thăm']],
+  ['Biển luôn thay đổi màu tuỳ theo sắc mây trời. Trời xanh thẳm, biển cũng thẳm xanh. Trời rải mây trắng nhạt, biển mơ màng dịu hơi sương. Trời âm u mây mưa, biển xám xịt nặng nề.','Vì sao biển luôn thay đổi màu?','Vì màu biển tuỳ theo sắc mây trời',['Vì nước biển bị nhuộm','Vì có nhiều tàu thuyền','Vì cá bơi dưới biển']],
+  ['Một buổi sáng, cậu bé A-lếch-xây làm quen với một người thợ. Cậu ngạc nhiên khi thấy chú có mái tóc vàng óng. Chú kể về máy móc, về công việc. Hai người trở thành bạn. Tình bạn của họ vượt qua khác biệt về đất nước và tuổi tác.','Câu chuyện ca ngợi điều gì?','Tình bạn giữa những con người thuộc các dân tộc khác nhau',['Sự giàu có','Máy móc hiện đại','Mái tóc đẹp']],
+  ['Những người bạn nhỏ gốc Tây Nguyên háo hức đón cô giáo về buôn. Già làng trải những tấm lông thú thẳng tắp từ đầu cầu thang tới cửa bếp giữa sàn. Cả buôn im phăng phắc xem cô viết chữ. Ai cũng mong con em mình được học chữ.','Người dân trong buôn mong muốn điều gì?','Con em được học cái chữ',['Có thêm nhiều lông thú','Được xem múa hát','Chuyển buôn đi nơi khác']],
+  ['Ngày xưa, có người nông dân nghèo đi qua cánh rừng, thấy một con hổ sa bẫy. Thương tình, ông mở bẫy. Hổ thoát ra liền đòi ăn thịt ông. Nhờ thỏ bày mưu, hổ lại chui vào bẫy. Kẻ vô ơn đã phải trả giá.','Câu chuyện phê phán điều gì?','Sự vô ơn, bội bạc',['Lòng thương người','Sự thông minh','Tính chăm chỉ']],
+  ['Để có bát cơm trắng thơm, người nông dân phải cày bừa, gieo mạ, cấy lúa rồi chăm bón suốt mấy tháng trời. Có năm bão về tháng bảy, có trưa tháng sáu nắng như đổ lửa, bố mẹ em vẫn ra đồng. Vì thế, em luôn ăn hết phần cơm của mình.','Vì sao bạn nhỏ luôn ăn hết phần cơm của mình?','Vì hiểu hạt gạo là công sức vất vả của người nông dân',['Vì cơm rất ít','Vì bị bố mẹ bắt ép','Vì bạn ấy rất đói']],
+  ['Trạng Lường Lương Thế Vinh từ nhỏ đã nổi tiếng thông minh. Có lần, ông dùng thuyền, đánh dấu mức nước rồi xếp đá cho thuyền chìm đến đúng dấu ấy để tính ra con voi nặng bao nhiêu. Ai nấy đều thán phục.','Lương Thế Vinh cân voi bằng cách nào?','Cho voi xuống thuyền, đánh dấu mức nước rồi thay bằng đá và cân đá',['Đặt voi lên một chiếc cân rất to','Hỏi người nuôi voi','Đoán bằng mắt']],
+  ['Nhìn từ vũ trụ, Trái Đất giống một quả cầu xanh biếc. Màu xanh ấy là của biển cả và rừng cây. Trẻ em ở khắp nơi, dù màu da khác nhau, đều chung một ngôi nhà ấy. Giữ cho Trái Đất hoà bình, xanh sạch là việc của tất cả chúng ta.','Theo đoạn văn, "ngôi nhà chung" của trẻ em khắp nơi là gì?','Trái Đất',['Mặt Trăng','Một ngôi trường lớn','Một thành phố']],
+  ['Chiều nào ông cũng dẫn Nam ra đê thả diều. Con diều giấy ông tự tay dán, có gắn chiếc sáo trúc kêu vi vu. Nhìn diều bay cao, Nam ước sau này mình sẽ lái máy bay. Ông cười bảo Nam cứ ước mơ và chăm học, rồi cánh diều sẽ đưa cháu đi xa.','Cánh diều gợi cho Nam ước mơ gì?','Sau này được lái máy bay',['Trở thành thợ làm diều','Có thật nhiều diều','Được nghỉ học đi chơi']]];
+const doc5 = () => { const [t,q,a,w]=pick(DOC5);
+  return {topic:'Đọc hiểu', q:`<span style="font-size:.85em;font-weight:600">${t}</span><br><b>${q}</b>`, a, opts:[a,...w]}; };
+const sense5 = classify('Nghĩa gốc, nghĩa chuyển', s=>`${s}<br><small>Từ in đậm được dùng theo nghĩa nào?</small>`, [
+  ['Nghĩa gốc',['Bé đau <b>chân</b> vì chạy nhiều.','Em rửa <b>mặt</b> mỗi sáng.','Bà bị đau <b>răng</b>.','<b>Mũi</b> em bé rất xinh.','Bạn Lan có đôi <b>mắt</b> to tròn.','Em bé <b>ăn</b> cơm rất ngoan.','Bố <b>đi</b> bộ quanh hồ.','Cái <b>lưỡi</b> giúp ta nếm thức ăn.','<b>Tay</b> em cầm bút.','Em <b>chạy</b> thi cùng các bạn.']],
+  ['Nghĩa chuyển',['Nhà em ở dưới <b>chân</b> núi.','<b>Mặt</b> bàn rất nhẵn.','Chiếc cào có nhiều <b>răng</b>.','<b>Mũi</b> thuyền rẽ sóng ra khơi.','Quả na đã mở <b>mắt</b>.','Xe này <b>ăn</b> xăng lắm.','Em <b>đi</b> giày mới.','<b>Lưỡi</b> dao rất sắc.','Chiếc <b>tay</b> áo bị ngắn.','Đồng hồ <b>chạy</b> chậm năm phút.']]]);
+const pair5 = classify('Cặp kết từ nối các vế câu ghép', s=>`${s}<br><small>Cặp từ in đậm biểu thị quan hệ gì?</small>`, [
+  ['Nguyên nhân – kết quả',['<b>Vì</b> trời mưa to <b>nên</b> đường ngập nước.','<b>Nhờ</b> chăm chỉ luyện tập <b>mà</b> bạn Nam bơi rất giỏi.','<b>Do</b> thức khuya <b>nên</b> sáng nay em dậy muộn.','<b>Bởi</b> bão lớn <b>nên</b> tàu thuyền không ra khơi.']],
+  ['Điều kiện (giả thiết) – kết quả',['<b>Nếu</b> trời nắng <b>thì</b> lớp em đi cắm trại.','<b>Hễ</b> gió mùa về <b>thì</b> trời trở lạnh.','<b>Giá</b> em chăm hơn <b>thì</b> điểm đã cao hơn.','<b>Nếu</b> ai cũng trồng cây <b>thì</b> phố phường sẽ xanh mát.']],
+  ['Tương phản',['<b>Tuy</b> nhà xa <b>nhưng</b> bạn Hà luôn đi học đúng giờ.','<b>Mặc dù</b> trời rét <b>nhưng</b> bà vẫn ra đồng.','<b>Dù</b> bị ốm <b>nhưng</b> Minh vẫn làm đủ bài.','<b>Tuy</b> bài khó <b>nhưng</b> cả lớp đều cố gắng.']],
+  ['Tăng tiến',['<b>Không những</b> Lan học giỏi <b>mà</b> bạn ấy <b>còn</b> hát hay.','<b>Chẳng những</b> cây cho bóng mát <b>mà còn</b> cho quả ngọt.','<b>Không chỉ</b> gió to <b>mà</b> mưa <b>còn</b> rất nặng hạt.','Bạn ấy <b>không chỉ</b> chăm học <b>mà còn</b> hay giúp bạn.']]]);
+const diep5 = bank('Điệp từ, điệp ngữ', [
+  ['Câu nào có sử dụng điệp từ, điệp ngữ?','Tre giữ làng, giữ nước, giữ mái nhà tranh.',['Tre mọc thành luỹ quanh làng.','Bố em trồng một khóm tre.','Cây tre cao vút.']],
+  ['Câu nào có sử dụng điệp từ, điệp ngữ?','Học, học nữa, học mãi.',['Em học bài mỗi tối.','Bạn Nam học rất giỏi.','Cô dạy em học chữ.']],
+  ['Câu nào có sử dụng điệp từ, điệp ngữ?','Mùa xuân của hoa, mùa xuân của lá, mùa xuân của em.',['Mùa xuân hoa nở khắp vườn.','Em thích mùa xuân.','Lá non xanh mướt.']],
+  ['Câu nào có sử dụng điệp từ, điệp ngữ?','Cùng trông lại mà cùng chẳng thấy, thấy xanh xanh những mấy ngàn dâu.',['Ngàn dâu xanh mướt trải dài.','Em ra bãi hái dâu.','Trời hôm nay rất xanh.']],
+  ['Điệp từ, điệp ngữ là gì?','Lặp lại từ ngữ nhiều lần để nhấn mạnh',['Dùng từ trái nghĩa','Gọi vật như gọi người','So sánh vật này với vật khác']],
+  ['Trong câu <b>"Ở đâu tre cũng xanh tươi, ở đâu tre cũng làm bạn với người."</b>, từ ngữ nào được lặp lại?','ở đâu tre cũng',['xanh tươi','làm bạn','với người']],
+  ['Dùng điệp từ, điệp ngữ có tác dụng gì?','Nhấn mạnh ý, làm câu văn giàu nhịp điệu và cảm xúc',['Làm câu ngắn hơn','Làm câu sai ngữ pháp','Để khỏi phải dùng dấu câu']],
+  ['Trong câu <b>"Em yêu màu xanh của đồng lúa, màu xanh của núi rừng, màu xanh của biển cả."</b>, điệp ngữ nhấn mạnh điều gì?','Tình yêu với màu xanh của quê hương',['Nỗi buồn của em','Sự giận dữ','Thời tiết xấu']]]);
+const RESPECT5 = [['Em kính yêu Bác Hồ.',['Em kính yêu bác Hồ.','Em kính yêu Bác hồ.','em kính yêu bác hồ.']],['Chúng em biết ơn các Mẹ Việt Nam anh hùng.',['Chúng em biết ơn các mẹ việt nam anh hùng.','Chúng em biết ơn các mẹ Việt nam anh hùng.','chúng em biết ơn các Mẹ việt nam Anh hùng.']],
+  ['Cả nước hướng về Đất Tổ nhân ngày Giỗ Tổ Hùng Vương.',['Cả nước hướng về đất tổ nhân ngày giỗ tổ hùng vương.','Cả nước hướng về Đất tổ nhân ngày giỗ Tổ hùng Vương.','cả nước hướng về đất Tổ nhân ngày Giỗ tổ Hùng vương.']],
+  ['Thiếu nhi cả nước thi đua làm theo năm điều Bác Hồ dạy.',['Thiếu nhi cả nước thi đua làm theo năm điều bác hồ dạy.','Thiếu nhi cả nước thi đua làm theo năm điều bác Hồ dạy.','Thiếu nhi cả nước thi đua làm theo năm điều Bác hồ dạy.']],
+  ['Người đã đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba Đình.',['người đã đọc bản tuyên ngôn độc lập tại quảng trường ba đình.','Người đã đọc bản Tuyên Ngôn độc lập tại Quảng Trường ba Đình.','Người đã đọc bản tuyên ngôn Độc lập tại quảng trường Ba đình.']],
+  ['Đây là món quà em dâng lên Mẹ Tổ quốc.',['Đây là món quà em dâng lên mẹ tổ quốc.','Đây là món quà em dâng lên Mẹ tổ Quốc.','đây là món quà em dâng lên mẹ Tổ quốc.']],
+  ['Chúng em viếng Lăng Bác vào dịp Quốc khánh.',['Chúng em viếng lăng bác vào dịp quốc khánh.','Chúng em viếng Lăng bác vào dịp Quốc Khánh.','chúng em viếng lăng Bác vào dịp quốc Khánh.']],
+  ['Cô kể cho chúng em nghe về Đại tướng Võ Nguyên Giáp.',['Cô kể cho chúng em nghe về đại tướng võ nguyên giáp.','Cô kể cho chúng em nghe về Đại Tướng Võ nguyên Giáp.','cô kể cho chúng em nghe về đại tướng Võ Nguyên giáp.']]];
+const respect5 = () => { const [a,w]=pick(RESPECT5); return {topic:'Viết hoa thể hiện sự tôn trọng đặc biệt', q:`Câu nào viết hoa <b>đúng</b>?<br><small>${a.toLowerCase()}</small>`, a, opts:[a,...w], ex:'Danh từ chung được viết hoa khi dùng để thể hiện sự tôn trọng đặc biệt.'}; };
+const theme5 = classify('Mở rộng vốn từ theo chủ điểm', w=>`Từ <b>"${w}"</b> thuộc chủ điểm nào?`, [
+  ['Tổ quốc',['đất nước','non sông','giang sơn','quê hương','quốc gia','quốc kì','quốc ca','nước nhà']],
+  ['Thiên nhiên',['núi rừng','sông ngòi','biển cả','thác ghềnh','mưa nắng','gió bão','đồi núi','cỏ cây']],
+  ['Hoà bình – Hữu nghị',['hoà bình','thanh bình','thái bình','hữu nghị','hợp tác','bạn hữu','thân thiện','yên bình']],
+  ['Bảo vệ môi trường',['trồng rừng','tái chế','phủ xanh đồi trọc','tiết kiệm nước','khu bảo tồn','phân loại rác','chống ô nhiễm','giữ sạch nguồn nước']],
+  ['Công dân',['công dân','nghĩa vụ','quyền lợi','trách nhiệm','công bằng','pháp luật','bổn phận','công ích']],
+  ['Hạnh phúc',['sung sướng','vui sướng','may mắn','toại nguyện','mãn nguyện','đầm ấm','hoà thuận','hạnh phúc']]]);
+const write5 = bank('Viết: tả cảnh, tả người, nêu ý kiến, chương trình hoạt động', [
+  ['Bài văn tả cảnh thường tả theo trình tự nào?','Theo không gian (xa đến gần, cao xuống thấp) hoặc theo thời gian',['Tả lộn xộn tuỳ thích','Chỉ tả một chi tiết','Chỉ kể tên cảnh vật']],
+  ['Khi tả cảnh, em nên dùng những giác quan nào để quan sát?','Mắt nhìn, tai nghe, mũi ngửi, tay chạm',['Chỉ dùng mắt','Chỉ dùng tai','Không cần quan sát']],
+  ['Thân bài của bài văn tả người gồm những gì?','Tả ngoại hình, tính tình và hoạt động của người đó',['Chỉ giới thiệu người được tả','Chỉ nêu cảm nghĩ','Tả ngôi nhà của người đó']],
+  ['Khi tả ngoại hình một người, em nên làm thế nào?','Chọn những nét nổi bật, riêng biệt của người đó',['Tả tất cả mọi chi tiết như nhau','Chép lại bài văn mẫu','Chỉ nói người đó cao hay thấp']],
+  ['Đoạn văn nêu ý kiến tán thành một việc cần có gì?','Nêu rõ ý kiến và đưa lí do, dẫn chứng thuyết phục',['Chỉ viết "em đồng ý"','Chỉ kể một câu chuyện','Chê bai người không đồng ý']],
+  ['Khi không đồng tình với ý kiến của bạn, em nên viết thế nào?','Nêu ý kiến của mình kèm lí do, với thái độ tôn trọng',['Chê bạn nói sai','Không cần nêu lí do','Viết thật gay gắt']],
+  ['Chương trình hoạt động thường gồm những mục nào?','Mục đích, phân công chuẩn bị, chương trình cụ thể',['Chỉ có tên hoạt động','Chỉ có danh sách lớp','Chỉ có lời cảm ơn']],
+  ['Báo cáo công việc cần viết thế nào?','Ngắn gọn, đúng sự thật, có số liệu cụ thể',['Thật dài và nhiều cảm xúc','Thêm bớt cho hay','Không cần ghi người viết']],
+  ['Đoạn văn giới thiệu nhân vật trong một cuốn sách cần nêu gì?','Tên nhân vật, đặc điểm nổi bật và cảm nghĩ của em',['Chỉ nêu giá cuốn sách','Chép lại cả cuốn sách','Chỉ nêu số trang']],
+  ['Mở bài gián tiếp trong bài văn tả cảnh là gì?','Nói về điều khác có liên quan rồi dẫn vào cảnh định tả',['Giới thiệu ngay cảnh định tả','Không viết mở bài','Tả luôn chi tiết đầu tiên']],
+  ['Viết xong bài văn, em nên làm gì?','Đọc lại, sửa lỗi chính tả, dùng từ, đặt câu',['Nộp ngay không cần đọc lại','Xé đi viết bài khác','Nhờ bạn viết hộ']],
+  ['Câu văn nào giàu hình ảnh hơn?','Mặt trời đỏ rực như quả cầu lửa từ từ nhô lên khỏi mặt biển.',['Mặt trời mọc.','Buổi sáng có mặt trời.','Mặt trời ở trên biển.']]]);
+const VIET5_X = [doc5, doc5, doc5, sense5, sense5, pair5, pair5, diep5, diep5, respect5, theme5, theme5, write5, write5];
+
 const VIET = {
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
   3:[doc3, doc3, van3, van3, spellInit, spellInit, hoiNga, properQ, syn3, antoQ, cmp3, findCompare, wordKind2, SENT34, SENT34, punct3, punct3, theme3, localQ],
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB, ...VIET4_X],
-  5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN],
+  5:[synoQ, linkQ, POLY, compoundQ, wordKind4, proverbQ, hoiNga, ADVERB, HOMO, LINKSENT, PRONOUN, ...VIET5_X],
   6:[worksQ(6), rhetQ, layGhep, hanViet, synoQ, FOLK],
   7:[worksQ(7), POEM_FORM, rhetQ, hanViet, layGhep, FOLK],
   8:[worksQ(8), SENT_PURPOSE, rhetQ, hanViet, POEM_FORM, PARTICLE, GENRE],

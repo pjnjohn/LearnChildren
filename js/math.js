@@ -750,9 +750,122 @@ const g4Count = () => { const h=randInt(3,9), n=10, tp=top4('Kiểm đếm số 
   if(k===0) return G4(tp, T2(`Tung đồng xu ${n} lần, được ${h} lần mặt sấp. Có bao nhiêu lần mặt ngửa?`,`A coin is tossed ${n} times and lands heads ${h} times. How many tails?`), numOpts(n-h, 2));
   const r=randInt(2,6), b=randInt(2,6), y=randInt(1,4), tot=r+b+y; return G4(tp, T2(`Bốc bóng trong hộp ${tot} lần, ghi lại: 🔴 ${r} lần, 🔵 ${b} lần, ⚫ ${y} lần. Màu nào được bốc nhiều lần nhất?`,`Balls drawn ${tot} times: 🔴 ${r}, 🔵 ${b}, ⚫ ${y}. Which colour came up most?`),
     r===b||r===y||b===y ? null : {a:[['🔴',r],['🔵',b],['⚫',y]].sort((p,q)=>q[1]-p[1])[0][0], opts:['🔴','🔵','⚫']}); };
-const safe4 = f => () => { for(let i=0;i<20;i++){ const q=f(); if(q && q.a!=null && q.opts && q.opts.length>=2 && q.opts.map(String).includes(String(q.a))) return q; } return f(); };
+const safe4 = f => () => { for(let i=0;i<200;i++){ const q=f(); if(q && q.a!=null && q.opts && q.opts.length>=2 && q.opts.map(String).includes(String(q.a))) return q; } return f(); };
 const MATH4 = [g4Read, g4Read, g4Place, g4Cmp, g4Round, g4Even, g4AddSub, g4Props, g4Mul, g4Mul, g4Div, g4Div, g4Letter, g4Avg, g4SumDiff, g4SumDiff, g4Word, g4Word,
   g4Frac, g4Frac, g4FracOp, g4FracOp, G4_GEO, G4_GEO, G4_SHAPE, g4Mass, g4Area, g4Time, g4Chart, g4Count].map(safe4);
+/* TOÁN LỚP 5 (CT 2018, TT 101/2026): số thập phân (đọc, hàng, so sánh, làm tròn), phân số thập phân – hỗn số, cộng trừ nhân chia số thập phân,
+   nhân chia nhẩm với 10; 100; 0,1; 0,01, tỉ số – tỉ số phần trăm, tổng – tỉ, hiệu – tỉ, tỉ lệ bản đồ, héc-ta – km², cm³ – dm³ – m³,
+   tam giác, hình thang, hình tròn, hình hộp chữ nhật – hình lập phương, số đo thời gian, vận tốc – quãng đường – thời gian,
+   biểu đồ hình quạt tròn, tỉ số mô tả số lần lặp lại của một khả năng. */
+const r3 = x => Math.round(x*1000)/1000;
+const dOpt = (a, wrongs) => { a=r3(a); return opt(dec(a), uniq(wrongs.map(r3)).filter(x=>x!==a && x>=0).slice(0,3).map(dec)); };
+const uOpt = (a, wrongs, u) => { a=r3(a); return opt(`${dec(a)} ${u}`, uniq(wrongs.map(r3)).filter(x=>x!==a && x>0).slice(0,3).map(x=>`${dec(x)} ${u}`)); };
+const EN_DIG5 = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+const decSay = s => { const [i,f]=String(s).split('.'); if(LANG==='en') return numEn3(+i)+' point '+f.split('').map(d=>EN_DIG5[d]).join(' ');
+  return numVi3(+i)+' phẩy '+(f[0]==='0' ? f.split('').map(d=>VI_DIG[d]).join(' ') : numVi3(+f)); };
+const g5Read = () => { const i=randInt(0,120), f=pick([randInt(1,9), randInt(10,99), randInt(101,999), '0'+randInt(1,9)]), s=`${i}.${f}`, tp=T2('Đọc, viết số thập phân','Reading decimals');
+  const show=x=>LANG==='vi'?x.replace('.',','):x, alt=uniq([s, `${i}.${String(f).split('').reverse().join('')}`, `${i+1}.${f}`, `${i}.0${f}`.slice(0, String(i).length+4), `${f}.${i||1}`]).filter(x=>!/\.$/.test(x) && !/0$/.test(x)).slice(0,4);
+  if(alt.length<3 || !alt.includes(s)) return null;
+  return Math.random()<0.5 ? G4(tp, T2(`Số <b>${show(s)}</b> đọc là:`,`How do we read <b>${show(s)}</b>?`), {a:decSay(s), opts:alt.map(decSay)})
+    : G4(tp, T2(`Số <b>"${decSay(s)}"</b> viết là:`,`Write the number <b>"${decSay(s)}"</b>:`), {a:show(s), opts:alt.map(show)}); };
+const g5Place = () => { const ds=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,5), s=`${ds[0]}${ds[1]}.${ds[2]}${ds[3]}${ds[4]}`, show=LANG==='vi'?s.replace('.',','):s, i=rnd(5);
+  const PV=LANG==='en'?['tens','ones','tenths','hundredths','thousandths']:['chục','đơn vị','phần mười','phần trăm','phần nghìn'], tp=T2('Hàng của số thập phân','Decimal place value');
+  if(Math.random()<0.6) return G4(tp, T2(`Trong số ${show}, chữ số ${ds[i]} thuộc hàng nào?`,`In ${show}, which place is the digit ${ds[i]} in?`), opt(PV[i], shuffle(PV.filter((_,k)=>k!==i)).slice(0,3)));
+  const j=2+rnd(3), val=[`${ds[j]}/10`,`${ds[j]}/100`,`${ds[j]}/1000`]; return G4(tp, T2(`Giá trị của chữ số ${ds[j]} trong số ${show} là:`,`The value of the digit ${ds[j]} in ${show} is:`), opt(val[j-2], [...val.filter((_,k)=>k!==j-2), String(ds[j])])); };
+const g5DecFrac = () => { const tp=T2('Phân số thập phân, hỗn số','Decimal fractions and mixed numbers'), k=rnd(4), p=pick([10,100,1000]), n=randInt(1,p-1);
+  if(n%10===0) return null;
+  if(k===0) return G4(tp, T2(`Viết ${n}/${p} dưới dạng số thập phân:`,`Write ${n}/${p} as a decimal:`), dOpt(n/p, [n/(p*10), n/(p/10), n*10/p, n/p+0.1]));
+  if(k===1){ const w=randInt(1,9); return G4(tp, T2(`Hỗn số ${w} ${n}/${p} viết thành số thập phân là:`,`The mixed number ${w} ${n}/${p} as a decimal is:`), dOpt(w+n/p, [w+n/(p*10), w*n/p, n+w/p, w+n/p+1])); }
+  if(k===2){ const w=randInt(1,6), d=pick([2,3,4,5]), m=randInt(1,d-1); return G4(tp, T2(`Chuyển hỗn số ${w} ${m}/${d} thành phân số:`,`Change ${w} ${m}/${d} to a fraction:`), opt(`${w*d+m}/${d}`, [`${w+m}/${d}`, `${w*m}/${d}`, `${w*d+m}/${d*w+1}`, `${w*d}/${m}`])); }
+  const [a,b,x]=pick([[1,2,0.5],[1,4,0.25],[3,4,0.75],[1,5,0.2],[2,5,0.4],[3,5,0.6],[1,8,0.125],[4,5,0.8]]); return G4(tp, T2(`Phân số ${a}/${b} viết dưới dạng số thập phân là:`,`${a}/${b} as a decimal is:`), dOpt(x, [a/10+b/100, a+b/10, x*10, x/10, b/10])); };
+const g5Cmp = () => { const tp=T2('So sánh, sắp xếp số thập phân','Comparing decimals'), k=rnd(3);
+  if(k===0){ const a=randInt(100,9999)/100, b=Math.random()<0.5 ? r3(a+pick([0.1,-0.1,0.01,-0.01,0.09,-0.9])) : randInt(100,9999)/100; if(b<0) return null; const s=a>b?'>':a<b?'<':'=';
+    return G4(tp, `${dec(a)} ☐ ${dec(b)}`, {a:s, opts:['>','<','=']}); }
+  if(k===1){ const a=randInt(1,99)/10; return G4(tp, `${dec(a)} ☐ ${dec(a)}0`, {a:'=', opts:['>','<','=']}, {ex:T2('Thêm chữ số 0 vào bên phải phần thập phân thì số không đổi.','Adding a 0 at the end of the decimal part does not change the number.')}); }
+  const base=randInt(1,9), ns=uniq([base+randInt(1,9)/10, base+randInt(1,99)/100, base+randInt(1,9)/100, base+randInt(11,99)/100].map(r3)), big=Math.random()<0.5;
+  if(ns.length<4) return null; const ans=big?Math.max(...ns):Math.min(...ns);
+  return G4(tp, T2(`Số ${big?'lớn':'bé'} nhất trong các số sau là:`,`Which is the ${big?'largest':'smallest'}?`), {a:dec(ans), opts:ns.map(dec)}); };
+const g5Round = () => { const n=randInt(1000,99999)/1000, tp=T2('Làm tròn số thập phân','Rounding decimals'), [f,vi,en]=pick([[1,'số tự nhiên gần nhất','the nearest whole number'],[10,'hàng phần mười','one decimal place'],[100,'hàng phần trăm','two decimal places']]);
+  const r=Math.round(n*f)/f; return G4(tp, T2(`Làm tròn ${dec(n)} đến ${vi}:`,`Round ${dec(n)} to ${en}:`), dOpt(r, [Math.floor(n*f)/f, Math.ceil(n*f)/f, r+1/f, r-1/f, Math.round(n*f*10)/(f*10)])); };
+const g5AddSub = () => { const a=randInt(100,9999)/100, b=randInt(10,999)/10, add=Math.random()<0.5, x=add?a:r3(a+b), res=add?a+b:a, tp=T2('Cộng, trừ số thập phân','Adding and subtracting decimals');
+  return G4(tp, `${dec(x)} ${add?'+':'−'} ${dec(b)} = ?`, dOpt(res, [res+1, res-1, res+0.1, res-0.1, res+10, add?a+b/10:a*10])); };
+const g5Mul = () => { const tp=T2('Nhân số thập phân','Multiplying decimals'), k=rnd(2);
+  if(k===0){ const a=randInt(11,999)/10, b=randInt(2,12); return G4(tp, `${dec(a)} × ${b} = ?`, dOpt(a*b, [a*b*10, a*b/10, a*b+b, a*b-1, a*(b+1)])); }
+  const a=randInt(11,99)/10, b=randInt(11,99)/10; return G4(tp, `${dec(a)} × ${dec(b)} = ?`, dOpt(a*b, [a*b*10, a*b/10, a*b+1, a*b-0.1, a+b])); };
+const g5Div = () => { const tp=T2('Chia số thập phân','Dividing decimals'), k=rnd(3);
+  if(k===0){ const b=randInt(2,9), q=randInt(11,999)/10; return G4(tp, `${dec(r3(q*b))} : ${b} = ?`, dOpt(q, [q*10, q/10, q+1, q-0.1, q+0.1])); }
+  if(k===1){ const [a,b]=pick([[3,4],[1,4],[7,2],[9,5],[13,4],[7,8],[21,5],[11,2],[27,4],[3,8],[17,5]]); return G4(tp, T2(`${a} : ${b} = ? (viết thành số thập phân)`,`${a} : ${b} = ? (as a decimal)`), dOpt(a/b, [a/b*10, a/b+1, b/a, a/b+0.1, a/b/10, Math.floor(a/b)+0.5])); }
+  const b=randInt(2,9)/10, q=randInt(2,60); return G4(tp, `${dec(r3(q*b))} : ${dec(b)} = ?`, dOpt(q, [q/10, q*10, q+1, q-1])); };
+const g5Mental = () => { const a=randInt(101,9999)/100, [f,s]=pick([[10,'× 10'],[100,'× 100'],[1000,'× 1000'],[0.1,'× 0,1'],[0.01,'× 0,01'],[0.1,': 10'],[0.01,': 100'],[10,': 0,1'],[100,': 0,01']]);
+  const ss=LANG==='vi'?s:s.replace(',','.'), res=a*f; return G4(T2('Nhân, chia nhẩm với 10; 100; 0,1; 0,01','Mental ×/÷ by 10, 100, 0.1, 0.01'), `${dec(a)} ${ss} = ?`, dOpt(res, [res*10, res/10, res*100, res/100])); };
+const g5Ratio = () => { const tp=T2('Tỉ số, tỉ số phần trăm','Ratios and percentages'), k=rnd(4);
+  if(k===0){ const b=pick([20,25,40,50]), a=randInt(1,b-1), boys=a, all=b; return G4(tp, T2(`Lớp có ${all} học sinh, trong đó ${boys} bạn nữ. Tỉ số phần trăm của số bạn nữ và số học sinh cả lớp là:`,`A class of ${all} has ${boys} girls. What percentage of the class are girls?`), opt(dec(r3(a*100/b))+'%', [dec(r3(a*100/b/10))+'%', `${a}%`, `${b-a}%`, dec(r3((b-a)*100/b))+'%'])); }
+  if(k===1){ const a=randInt(2,9), b=randInt(2,9); if(a===b) return null; return G4(tp, T2(`Có ${a} quả cam và ${b} quả táo. Tỉ số của số cam và số táo là:`,`There are ${a} oranges and ${b} apples. The ratio of oranges to apples is:`), opt(`${a}/${b}`, [`${b}/${a}`, `${a}/${a+b}`, `${b}/${a+b}`])); }
+  if(k===2){ const p=pick([1,5,10,20,25,50,75]), x=p/100; return G4(tp, T2(`${p}% viết dưới dạng số thập phân là:`,`${p}% as a decimal is:`), dOpt(x, [x*10, x/10, p, x+0.5])); }
+  const x=pick([0.3,0.45,0.07,0.6,1.2,0.125,0.8]); return G4(tp, T2(`${dec(x)} = ? %`,`${dec(x)} = ? %`), opt(dec(r3(x*100))+'%', [dec(r3(x*10))+'%', dec(x)+'%', dec(r3(x*1000))+'%'])); };
+const g5Percent = () => { const tp=T2('Giải toán về tỉ số phần trăm','Percentage problems'), k=rnd(3), p=pick([5,10,15,20,25,30,40,50,60,75]), n=pick([40,60,80,120,160,200,240,400,600,800]);
+  if(k===0) return G4(tp, T2(`${p}% của ${n} là:`,`${p}% of ${n} is:`), dOpt(n*p/100, [n*p/10, n/p, n-p, n*p/100+p, n*p/1000]));
+  if(k===1){ const part=n*p/100; return G4(tp, T2(`Biết ${p}% của một số là ${dec(part)}. Số đó là:`,`${p}% of a number is ${dec(part)}. The number is:`), dOpt(n, [part*p/100, part*p, n/10, n+p, part*10])); }
+  const price=pick([50,80,120,200,250,400])*1000, off=price*p/100; return G4(tp, T2(`Chiếc cặp giá ${D4(price)} đồng, được giảm ${p}%. Giá sau khi giảm là:`,`A bag costs ${D4(price)} dong and is ${p}% off. The new price is:`), opt(D4(price-off), uniq([off, price+off, price-off/10, price-p*1000]).filter(x=>x!==price-off && x>0).map(D4).slice(0,3))); };
+const g5SumRatio = () => { const a=randInt(1,5), b=randInt(a+1,8), u=randInt(3,25), S=(a+b)*u, Dd=(b-a)*u, tp=T2('Tìm hai số khi biết tổng (hiệu) và tỉ số','Sum (difference) and ratio');
+  if(Math.random()<0.5) return G4(tp, T2(`Tổng hai số là ${S}, tỉ số của hai số là ${a}/${b}. Số bé là:`,`Two numbers add up to ${S} and are in the ratio ${a}/${b}. The smaller is:`), opt(a*u, [b*u, S-a, u, S/2].filter(Number.isInteger)), {ex:T2(`Tổng số phần: ${a} + ${b} = ${a+b}`,`Total parts: ${a} + ${b} = ${a+b}`)});
+  return G4(tp, T2(`Hiệu hai số là ${Dd}, tỉ số của hai số là ${a}/${b}. Số lớn là:`,`Two numbers differ by ${Dd} and are in the ratio ${a}/${b}. The larger is:`), opt(b*u, [a*u, Dd*b, u, Dd+b]), {ex:T2(`Hiệu số phần: ${b} − ${a} = ${b-a}`,`Difference in parts: ${b} − ${a} = ${b-a}`)}); };
+const g5Scale = () => { const sc=pick([100,500,1000,10000,100000]), cm=randInt(2,9), real=cm*sc, tp=T2('Tỉ lệ bản đồ','Map scale');
+  const fmt=c=>c>=100000?`${dec(c/100000)} km`:`${dec(c/100)} m`;
+  return G4(tp, T2(`Trên bản đồ tỉ lệ 1 : ${D4(sc)}, quãng đường đo được ${cm} cm. Độ dài thật là:`,`On a 1 : ${D4(sc)} map a road measures ${cm} cm. Its real length is:`), opt(fmt(real), uniq([real*10, real/10, real*100, cm*100000+real]).filter(x=>x!==real).map(fmt).slice(0,3))); };
+const g5AreaUnit = () => { const tp=T2('Héc-ta, ki-lô-mét vuông','Hectares and square kilometres'), k=rnd(4), n=randInt(2,9);
+  if(k===0) return G4(tp, `${n} ha = ? m²`, opt(`${D4(n*10000)} m²`, [`${D4(n*1000)} m²`, `${n*100} m²`, `${D4(n*100000)} m²`]));
+  if(k===1) return G4(tp, `${n} km² = ? ha`, opt(`${n*100} ha`, [`${n*10} ha`, `${D4(n*1000)} ha`, `${D4(n*10000)} ha`]));
+  if(k===2) return G4(tp, `${D4(n*5000)} m² = ? ha`, opt(`${dec(n/2)} ha`, [`${dec(n*5)} ha`, `${dec(n/20)} ha`, `${dec(n*50)} ha`]));
+  return G4(tp, T2('Đơn vị nào phù hợp để đo diện tích một cánh rừng?','Which unit suits the area of a forest?'), opt('ha', ['cm²','mm²','dm²'])); };
+const g5VolUnit = () => { const tp=T2('Xăng-ti-mét khối, đề-xi-mét khối, mét khối','Cubic units'), k=rnd(4), n=randInt(2,9);
+  if(k===0) return G4(tp, `${n} dm³ = ? cm³`, opt(`${D4(n*1000)} cm³`, [`${n*100} cm³`, `${n*10} cm³`, `${D4(n*10000)} cm³`]));
+  if(k===1) return G4(tp, `${n} m³ = ? dm³`, opt(`${D4(n*1000)} dm³`, [`${n*100} dm³`, `${n*10} dm³`, `${D4(n*1000000)} dm³`]));
+  if(k===2) return G4(tp, T2(`${n} dm³ = ? lít`,`${n} dm³ = ? litres`), opt(T2(`${n} lít`,`${n} l`), [T2(`${n*10} lít`,`${n*10} l`), T2(`${n*1000} lít`,`${n*1000} l`), T2(`${dec(n/10)} lít`,`${dec(n/10)} l`)]));
+  return G4(tp, `${D4(n*500)} cm³ = ? dm³`, opt(`${dec(n/2)} dm³`, [`${dec(n*5)} dm³`, `${dec(n/20)} dm³`, `${dec(n*50)} dm³`])); };
+const g5Tri = () => { const a=randInt(3,20), h=randInt(2,16), S=a*h/2, tp=T2('Diện tích hình tam giác','Area of a triangle');
+  if(Math.random()<0.75) return G4(tp, T2(`Hình tam giác có đáy ${a} cm, chiều cao ${h} cm. Diện tích là:`,`A triangle has base ${a} cm and height ${h} cm. Its area is:`), uOpt(S, [a*h, a+h, S+a, (a+h)*2, S*4], 'cm²'), {ex:'S = a × h : 2'});
+  return G4(tp, T2('Muốn tính diện tích hình tam giác, ta làm thế nào?','How do we find the area of a triangle?'), opt(T2('Đáy nhân chiều cao rồi chia 2','Base × height ÷ 2'), [T2('Đáy nhân chiều cao','Base × height'), T2('Đáy cộng chiều cao rồi nhân 2','(Base + height) × 2'), T2('Cạnh nhân 4','Side × 4')])); };
+const g5Trap = () => { const a=randInt(4,18), b=randInt(2,a-1), h=randInt(2,12), S=(a+b)*h/2;
+  return G4(T2('Diện tích hình thang','Area of a trapezium'), T2(`Hình thang có đáy lớn ${a} m, đáy bé ${b} m, chiều cao ${h} m. Diện tích là:`,`A trapezium has parallel sides ${a} m and ${b} m and height ${h} m. Its area is:`), uOpt(S, [(a+b)*h, a*b*h/2, S+h, a*h/2, (a+b)*2], 'm²'), {ex:'S = (a + b) × h : 2'}); };
+const g5Circle = () => { const r=randInt(1,10), tp=T2('Chu vi, diện tích hình tròn','Circles: circumference and area'), k=rnd(4), pi=dec(3.14);
+  if(k===0) return G4(tp, T2(`Hình tròn có bán kính ${r} cm. Chu vi là: (lấy số pi = ${pi})`,`A circle has radius ${r} cm. Its circumference is: (pi = ${pi})`), uOpt(r*2*3.14, [r*3.14, r*r*3.14+0.5, r*4*3.14, r*2+3.14], 'cm'), {ex:'C = r × 2 × 3,14'});
+  if(k===1) return G4(tp, T2(`Hình tròn có bán kính ${r} cm. Diện tích là: (lấy số pi = ${pi})`,`A circle has radius ${r} cm. Its area is: (pi = ${pi})`), uOpt(r*r*3.14, [r*2*3.14+0.3, r*r, r*r*3.14*2, r*3.14], 'cm²'), {ex:'S = r × r × 3,14'});
+  if(k===2) return G4(tp, T2(`Hình tròn có đường kính ${r*2} dm. Bán kính là:`,`A circle has diameter ${r*2} dm. Its radius is:`), uOpt(r, [r*2, r*4, r+2, r*3.14], 'dm'));
+  return G4(tp, T2(`Bánh xe có đường kính ${r} dm. Chu vi bánh xe là: (lấy số pi = ${pi})`,`A wheel has diameter ${r} dm. Its circumference is: (pi = ${pi})`), uOpt(r*3.14, [r*2*3.14, r*r*3.14+0.7, r+3.14, r*3.14/2], 'dm'), {ex:'C = d × 3,14'}); };
+const g5Box = () => { const a=randInt(3,12), b=randInt(2,a), c=randInt(2,9), tp=T2('Hình hộp chữ nhật, hình lập phương','Cuboids and cubes'), k=rnd(5);
+  if(k===0) return G4(tp, T2(`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Thể tích là:`,`A cuboid is ${a} cm long, ${b} cm wide and ${c} cm high. Its volume is:`), uOpt(a*b*c, [(a+b)*2*c, a*b+c, a*b*c*2, (a+b+c)*4, a*b*c+a], 'cm³'), {ex:'V = a × b × c'});
+  if(k===1) return G4(tp, T2(`Hình hộp chữ nhật dài ${a} cm, rộng ${b} cm, cao ${c} cm. Diện tích xung quanh là:`,`A cuboid is ${a} × ${b} × ${c} cm. The area of its four side faces is:`), uOpt((a+b)*2*c, [a*b*c+1, (a+b)*c, (a+b)*2*c+2*a*b, a*b*2+3], 'cm²'), {ex:T2('Sxq = chu vi đáy × chiều cao','Side area = base perimeter × height')});
+  if(k===2) return G4(tp, T2(`Hình lập phương cạnh ${c} dm. Thể tích là:`,`A cube has edge ${c} dm. Its volume is:`), uOpt(c*c*c, [c*c*6+1, c*c+0.5, c*3, c*c*4+2, c*12], 'dm³'), {ex:'V = a × a × a'});
+  if(k===3) return G4(tp, T2(`Hình lập phương cạnh ${c} dm. Diện tích toàn phần là:`,`A cube has edge ${c} dm. Its total surface area is:`), uOpt(c*c*6, [c*c*4, c*c*c+0.5, c*6, c*c+1], 'dm²'), {ex:T2('Stp = a × a × 6','Total area = a × a × 6')});
+  const [q,ans,wr]=pick([[T2('Hình hộp chữ nhật có mấy mặt?','How many faces does a cuboid have?'),6,[4,8,12]],[T2('Hình lập phương có mấy cạnh?','How many edges does a cube have?'),12,[6,8,10]],[T2('Hình hộp chữ nhật có mấy đỉnh?','How many vertices does a cuboid have?'),8,[6,12,4]]]);
+  return G4(tp, q, opt(ans, wr)); };
+const g5TimeOp = () => { const tp=T2('Số đo thời gian','Working with time'), k=rnd(4), H=T2('giờ','h'), M=T2('phút','min');
+  if(k===0){ const x=pick([0.5,1.5,2.5,0.25,1.25,0.75,1.2,2.4]); return G4(tp, T2(`${dec(x)} giờ = ? phút`,`${dec(x)} hours = ? minutes`), dOpt(x*60, [x*100, x*60+30, x*60+10, x*600, x*60-5])); }
+  const h1=randInt(1,5), m1=randInt(10,55), h2=randInt(1,4), m2=randInt(10,55), f=(h,m)=>`${h} ${H} ${m} ${M}`;
+  if(k===1){ const t=h1*60+m1+h2*60+m2; return G4(tp, `${f(h1,m1)} + ${f(h2,m2)} = ?`, opt(f(Math.floor(t/60),t%60), uniq([f(h1+h2,(m1+m2)%60), f(h1+h2+1,(m1+m2+10)%60), f(Math.floor(t/60)+1,t%60), f(Math.floor(t/60),(t+20)%60)]))); }
+  if(k===2){ const t1=(h1+h2)*60+m1, t2=h2*60+m2, t=t1-t2; if(t<=0) return null; return G4(tp, `${f(h1+h2,m1)} − ${f(h2,m2)} = ?`, opt(f(Math.floor(t/60),t%60), uniq([f(h1,Math.abs(m1-m2)), f(Math.floor(t/60)+1,t%60), f(Math.floor(t/60),(t+15)%60), f(h1+1,(m1+m2)%60)]))); }
+  const n=randInt(2,5), t=(h1*60+m1)*n; return G4(tp, `${f(h1,m1)} × ${n} = ?`, opt(f(Math.floor(t/60),t%60), uniq([f(h1*n,(m1*n)%60), f(Math.floor(t/60)+1,t%60), f(h1*n,m1), f(Math.floor(t/60),(t+30)%60)]))); };
+const g5Speed = () => { const v=pick([4,5,12,15,30,36,40,45,50,60]), t=pick([0.5,1.5,2,2.5,3,4]), s=v*t, tp=T2('Vận tốc, quãng đường, thời gian','Speed, distance and time'), k=rnd(3), KH=T2('km/giờ','km/h'), G=T2('giờ','hours');
+  if(k===0) return G4(tp, T2(`Một xe đi ${dec(s)} km trong ${dec(t)} giờ. Vận tốc của xe là:`,`A vehicle travels ${dec(s)} km in ${dec(t)} hours. Its speed is:`), uOpt(v, [s*t, s+t, v+5, v*2, v/2], KH), {ex:'v = s : t'});
+  if(k===1) return G4(tp, T2(`Một xe đi với vận tốc ${v} km/giờ trong ${dec(t)} giờ. Quãng đường đi được là:`,`A vehicle travels at ${v} km/h for ${dec(t)} hours. The distance is:`), uOpt(s, [v/t, v+t, s+v, s*2, s/2], 'km'), {ex:'s = v × t'});
+  return G4(tp, T2(`Quãng đường dài ${dec(s)} km, xe đi với vận tốc ${v} km/giờ. Thời gian đi là:`,`The distance is ${dec(s)} km and the speed is ${v} km/h. The time taken is:`), uOpt(t, [t+0.5, t+1, t*2, s*v, t/2], G), {ex:'t = s : v'}); };
+const g5Pie = () => { const ps=pick([[50,25,25],[40,35,25],[50,30,20],[45,30,25],[60,25,15],[40,40,20]]), names=LANG==='en'?['Football','Swimming','Chess']:['Bóng đá','Bơi','Cờ vua'], col=['#42a5f5','#ffb74d','#81c784'], total=pick([40,80,120,200]);
+  let acc=0; const seg=ps.map((p,i)=>{ const s=`${col[i]} ${acc}% ${acc+p}%`; acc+=p; return s; }).join(',');
+  const pie=`<div style="display:flex;gap:.8em;align-items:center;justify-content:center;margin:.3em 0"><div style="width:5.2em;height:5.2em;border-radius:50%;background:conic-gradient(${seg})"></div><div style="text-align:left;font-size:.62em;line-height:1.5">${ps.map((p,i)=>`<div><span style="display:inline-block;width:.9em;height:.9em;border-radius:3px;background:${col[i]};vertical-align:-1px"></span> ${names[i]}: ${p}%</div>`).join('')}</div></div>`;
+  const head=T2(`Biểu đồ hình quạt: môn thể thao yêu thích của ${total} học sinh`,`Pie chart: favourite sports of ${total} pupils`), tp=T2('Biểu đồ hình quạt tròn','Pie charts'), k=rnd(3), i=rnd(3);
+  if(k===0){ const n=total*ps[i]/100; if(!Number.isInteger(n)) return null; return G4(tp, `${head}${pie}${T2(`Có bao nhiêu học sinh thích ${names[i]}?`,`How many pupils like ${names[i]}?`)}`, opt(n, uniq([ps[i], total-n, n+5, n*2, n/2]).filter(x=>x!==n && Number.isInteger(x)).slice(0,3))); }
+  if(k===1){ const mx=Math.max(...ps); if(ps.filter(p=>p===mx).length>1) return null; return G4(tp, `${head}${pie}${T2('Môn nào được nhiều bạn thích nhất?','Which sport is the most popular?')}`, {a:names[ps.indexOf(mx)], opts:names}); }
+  return G4(tp, `${head}${pie}${T2(`Số bạn thích ${names[0]} và ${names[1]} chiếm bao nhiêu phần trăm?`,`What percentage like ${names[0]} or ${names[1]}?`)}`, opt(`${ps[0]+ps[1]}%`, uniq([`${ps[2]}%`, `${ps[0]}%`, `${ps[0]+ps[2]}%`, '100%']).filter(x=>x!==`${ps[0]+ps[1]}%`).slice(0,3))); };
+const g5Prob = () => { const n=pick([10,20,25,40,50]), h=randInt(2,n-2), tp=T2('Tỉ số mô tả số lần lặp lại của một khả năng','Describing outcomes with a ratio'), k=rnd(2);
+  if(k===0) return G4(tp, T2(`Tung đồng xu ${n} lần, có ${h} lần xuất hiện mặt sấp. Tỉ số của số lần xuất hiện mặt sấp và tổng số lần tung là:`,`A coin is tossed ${n} times and lands tails ${h} times. The ratio of tails to all tosses is:`), opt(`${h}/${n}`, uniq([`${n-h}/${n}`, `${n}/${h}`, `${h}/${n-h}`]).filter(x=>x!==`${h}/${n}`)));
+  return G4(tp, T2(`Gieo xúc xắc ${n} lần, có ${h} lần ra mặt 6 chấm. Số lần KHÔNG ra mặt 6 chấm so với tổng số lần gieo là:`,`A dice is rolled ${n} times and shows six ${h} times. The ratio of rolls that are NOT six to all rolls is:`), opt(`${n-h}/${n}`, uniq([`${h}/${n}`, `${n}/${n-h}`, `${n-h}/${h}`]).filter(x=>x!==`${n-h}/${n}`))); };
+const g5Word = () => { const tp=T2('Giải bài toán','Word problems'), k=rnd(3);
+  if(k===0){ const m=randInt(2,9), each=randInt(12,95)/10, n=randInt(3,12); return G4(tp, T2(`Mua ${m} m vải hết ${D4(r3(m*each)*10000)} đồng. Mua ${n} m vải như thế hết bao nhiêu tiền?`,`${m} m of cloth costs ${D4(r3(m*each)*10000)} dong. How much do ${n} m cost?`), opt(D4(r3(n*each)*10000), uniq([r3(m*each)*10000+n*1000, r3(n*each)*1000, r3((n+1)*each)*10000, r3(n*m*each)*10000]).filter(x=>x!==r3(n*each)*10000).map(D4).slice(0,3)), {ex:T2('Tìm giá tiền 1 m trước.','First find the price of 1 m.')}); }
+  if(k===1){ const w=randInt(3,9), d=randInt(2,6), d2=d*pick([2,3]); return G4(tp, T2(`${w*d2/d} người làm xong một công việc trong ${d} ngày. Nếu muốn xong trong ${d2} ngày thì cần bao nhiêu người? (mức làm như nhau)`,`${w*d2/d} people finish a job in ${d} days. How many people are needed to finish it in ${d2} days? (same work rate)`), opt(w, uniq([w*d2/d*2, w*d2/d, w+d, w*2, w+1]).filter(x=>x!==w).slice(0,3)), {ex:T2('Số ngày tăng bao nhiêu lần thì số người giảm bấy nhiêu lần.','More days means proportionally fewer people.')}); }
+  const a=randInt(12,40), b=randInt(6,a-2), fence=(a+b)*2; return G4(tp, T2(`Mảnh vườn hình chữ nhật dài ${a} m, rộng ${b} m. Người ta trồng rau trên 50% diện tích. Diện tích trồng rau là:`,`A garden is ${a} m by ${b} m. Vegetables cover 50% of it. That area is:`), uOpt(a*b/2, [a*b, fence, a*b/4, a*b/2+b, fence/2], 'm²')); };
+const MATH5 = [g5Read, g5Read, g5Place, g5DecFrac, g5DecFrac, g5Cmp, g5Round, g5AddSub, g5AddSub, g5Mul, g5Mul, g5Div, g5Div, g5Mental, g5Ratio, g5Ratio, g5Percent, g5Percent, g5SumRatio, g5Scale,
+  g5AreaUnit, g5VolUnit, g5Tri, g5Trap, g5Circle, g5Circle, g5Box, g5Box, g5TimeOp, g5TimeOp, g5Speed, g5Speed, g5Pie, g5Prob, g5Word, g5Word].map(safe4);
 const MATH = {
   mn: [mnAdd, mnAdd, mnSub, mnSub, mnBond, mnBond, mnNext, mnBig, mnMore, mnMore, mnPattern, mnPattern, mnPos, mnPos, MN_MEASURE, MN_TIME, mnDay, MN_SEASON, MN_3D],
   1: [
@@ -773,14 +886,7 @@ const MATH = {
   3: [g3Read, g3Read, g3Place, g3Cmp, g3Round, g3Roman, g3AddSub, g3AddSub, g3Mental, g3Table9, g3Table9, g3Mul, g3Div, g3DivRem, g3Times, g3Times, g3Frac,
       g3Expr, g3Find, g3Word2, g3Word2, g3Geo, g3Geo, g3Perim, g3Area, g3Measure, g3Measure, g3Time, g3Time, g3Money, g3Table, g3Chance],
   4: MATH4,
-  5: [
-    ()=>{ const a=randInt(10,999)/10, b=randInt(10,999)/100; return Q(tr('Cộng số thập phân','Add decimals'), `${dec(a)} + ${dec(b)} = ?`, numOpts(Math.round((a+b)*100)/100,3,dec)); },
-    ()=>{ const a=randInt(100,999)/10, b=randInt(10,Math.floor(a*10))/10; return Q(tr('Trừ số thập phân','Subtract decimals'), `${dec(a)} − ${dec(b)} = ?`, numOpts(Math.round((a-b)*100)/100,3,dec)); },
-    ()=>{ const a=randInt(11,99)/10, b=randInt(2,9); return Q(tr('Nhân số thập phân với số tự nhiên','Multiply a decimal'), `${dec(a)} × ${b} = ?`, numOpts(Math.round(a*b*100)/100,3,dec)); },
-    ()=>{ const p=pick([10,20,25,50,75,5,15,40]), n=pick([20,40,60,80,100,120,200,400]); return Q(tr('Tỉ số phần trăm','Percentages'), tr(`${p}% của ${n} là?`,`${p}% of ${n} is?`), numOpts(p*n/100,5,dec), {ex:`${n} × ${p} : 100 = ${dec(p*n/100)}`}); },
-    ()=>{ const a=randInt(2,20)*2, h=randInt(2,15); return Q(tr('Diện tích hình tam giác','Area of a triangle'), tr(`Tam giác có đáy ${a} cm, chiều cao ${h} cm. Diện tích = ? (cm²)`,`A triangle has base ${a} cm and height ${h} cm. Area = ? (cm²)`), numOpts(a*h/2,6), {ex:`S = ${a} × ${h} : 2 = ${a*h/2}`}); },
-    ()=>{ const a=randInt(3,15), b=randInt(3,15), h=randInt(1,10)*2; return Q(tr('Diện tích hình thang','Area of a trapezoid'), tr(`Hình thang có hai đáy ${a} cm và ${b} cm, cao ${h} cm. Diện tích = ? (cm²)`,`A trapezoid has bases ${a} cm and ${b} cm, height ${h} cm. Area = ? (cm²)`), numOpts((a+b)*h/2,6), {ex:`S = (${a} + ${b}) × ${h} : 2 = ${(a+b)*h/2}`}); }
-  ],
+  5: MATH5,
   6: [
     ()=>{ const a=randInt(-20,20), b=randInt(-20,20); return Q(tr('Cộng số nguyên','Adding integers'), `${a} + ${sgn(b)} = ?`, numOpts(a+b,5,String,true)); },
     ()=>{ const a=randInt(-12,12), b=randInt(-12,12); return Q(tr('Nhân số nguyên','Multiplying integers'), `${sgn(a)} × ${sgn(b)} = ?`, strOpts(String(a*b),[String(-a*b),String(a*b+a),String(a+b),String(a*b-b)].filter(x=>x!==String(a*b)))); },
