@@ -3667,6 +3667,32 @@ test('story-ask: giữa truyện gấu hỏi một câu mở (không chấm đi�
   }
 });
 
+/* ===================== BÉ LÀM ĐƯỢC (bản 88) ===================== */
+test('cando: chủ đề vừa vững thì màn rương có thẻ "Bé làm được: …!" và gấu đọc to; mỗi chủ đề báo một lần; lần đầu chỉ ghi nhận âm thầm; lưu riêng từng bé', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const g = await ev(`Object.keys(PATH_BANKS).find(g=>GAMES[g] && Path._bank(g) && Path.grade(g)!==null && Path.topics(g).length>=2)`);
+    assert(g, 'Có trò theo lớp để thử');
+    await ev(`window.__T=Path.topics; window.__solid=[]; Path.topics=function(x){ const L=window.__T.call(Path,x); return L.map(t=>Object.assign({}, t, {solid: window.__solid.includes(t.topic)})); }`);
+    const tp = await ev(`window.__T.call(Path, ${JSON.stringify(g)}).map(t=>t.topic)`);
+    const chest = `(async()=>{ document.querySelectorAll('#stage .chestwrap').forEach(x=>x.remove()); Reward.showChest($('#stage'),{again(){},home(){}}); await new Promise(r=>setTimeout(r,250)); const c=document.querySelector('#stage .cando'); return c ? c.textContent : ''; })()`;
+    await ev(`store.set('canDo', null); openGame(${JSON.stringify(g)})`); await sleep(700);
+    await ev(`window.__solid=[${JSON.stringify(tp[0])}]`);
+    eq(await ev(chest), '', vp + ': lần đầu: chủ đề đã vững từ trước chỉ ghi nhận, không bật thẻ');
+    await ev(`window.__solid=[${JSON.stringify(tp[0])}, ${JSON.stringify(tp[1])}]`);
+    const t1 = await ev(chest);
+    assert(t1.includes(tp[1]) && /Bé làm được/.test(t1), vp + ': chủ đề vừa vững có thẻ Bé làm được: ' + t1);
+    const f = await ev(`(()=>{ const r=document.querySelector('#stage .cando').getBoundingClientRect(); return r.left>=0 && r.right<=innerWidth+1 && r.top>=0; })()`); assert(f, vp + ': thẻ nằm gọn trong màn hình');
+    await shot('cando-' + vp);
+    eq(await ev(chest), '', vp + ': mỗi chủ đề chỉ báo một lần');
+    // bé khác: khoá canDo lưu riêng
+    eq(await ev(`KID_KEYS.includes('canDo')`), true, vp + ': lưu riêng từng bé');
+    await ev(`Path.topics=window.__T; document.querySelectorAll('#stage .chestwrap').forEach(x=>x.remove()); goHome()`);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('cando.js'))`), 'File mới có trong bộ nhớ offline');
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;

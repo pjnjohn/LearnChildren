@@ -44,8 +44,10 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
   const drawMeter = f => { meter.innerHTML=''; for(let i=0;i<Reward.NEED;i++) meter.appendChild(el('span','cm'+(i<f?' on':''))); };
   drawMeter(Reward.state().fill);
   if(info) box.appendChild(el('div','chestinfo', info));   // điều bé vừa làm được (vd. "Bé đúng ngay 4 trên 5 câu!")
+  const cando = typeof CanDo!=='undefined' ? CanDo.card(currentGame) : null;   // 🌟 chủ đề vừa vững: "Bé làm được: …!"
+  if(cando) box.appendChild(cando);
   box.append(chest, msg, meter, btns); wrap.appendChild(box); stage.appendChild(wrap);
-  sfx.whoosh && sfx.whoosh(); say([info, tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!')]);
+  sfx.whoosh && sfx.whoosh(); say([info, cando ? cando.__say : '', tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!')].filter(Boolean));
   let opened = false;
   chest.onclick = () => {
     if(opened) return; opened = true;

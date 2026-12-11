@@ -1147,3 +1147,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .sabtns .btn{min-height:52px;min-width:0;margin:4px 0 0;padding:8px 18px;font-size:clamp(17px,2.4vmin,22px)}
 .sabtns .btn.saok{background:#5aa17a;color:#fff;box-shadow:0 5px 0 #3f7f5c}
 .sabtns .btn.sarep{min-width:56px;padding:8px 12px}
+/* 88: bé làm được */
+.cando{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 auto 8px;max-width:min(92vw,560px);background:linear-gradient(90deg,#fff6c9,#ffe7a3);color:#5d4200;border-radius:18px;padding:8px 14px;font-size:clamp(17px,2.6vmin,23px);font-weight:800;box-shadow:0 4px 0 rgba(180,130,0,.25);animation:pulse1 .8s}
+.cando .cdstar{font-size:1.6em;line-height:1}
+.cando .cdt b{font-weight:900;margin-right:4px}
