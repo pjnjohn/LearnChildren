@@ -9,6 +9,7 @@ Số liệu được đếm từ chính dữ liệu trong app. Phần đánh d�
 
 | Hệ thống | Hiện có | Hướng làm sâu |
 |---|---|---|
+| **▶️ Học tiếp** (bản 58) | Nút to trên cùng màn chính: app tự chọn bài vừa sức, bé khỏi phải chọn. Thứ tự: học liền 2 bài thì xen 1 trò nghỉ; môn có câu tới hạn ôn; chủ đề bé hay sai 14 ngày qua (sai ≥ 3 và ≥ đúng); rồi môn lâu chưa học nhất, mở chủ đề đầu tiên chưa vững (vững = ≥ 6 câu, đúng ≥ 80% trong 30 ngày). Rương cuối lượt có "▶️ Bài tiếp theo". Trang bố mẹ có mục 🧭 Lộ trình học. | Bản đồ lộ trình vẽ thành đường đi; sách chữ sáng theo giọng đọc; bài cảm xúc. |
 | **Màn hình chính 5 cửa** (bản 57) | Màn chính chỉ có 🎯 Nhiệm vụ hôm nay và 5 cửa lớn: 🔤 Chữ và số, 🌍 Khám phá, 🎨 Vẽ và truyện, 🧩 Trò chơi, 🎪 Đóng vai. Bấm cửa mở trang nhóm tối đa 6 ô to, trò vừa chơi xếp đầu; 🏠 trong trò về lại trang nhóm. Cửa hết trò thì ẩn, cửa 1 trò mở thẳng. Bố mẹ sắp xếp cửa và trò (kéo ☰ hoặc ⬆️⬇️, chuyển trò sang cửa khác), lưu riêng từng bé. | Cửa "Bé hay chơi" tự lập theo tuần. |
 | **Lượt chơi** | Mỗi lượt ngắn: mầm non 5 câu, lớp 1–2 6 câu, lớp 3+ 8 câu. Có con đường 🐻 → 🎁 cho thấy còn mấy câu. | Lượt "thử thách" cuối tuần dài hơn, thưởng gấp đôi. |
 | **Rương & sticker** | Hết lượt thì mở rương. 3 lượt = 1 sticker, tối đa 3 sticker/ngày (+1 từ rương vàng). *(bản 40)* Sticker chia **10 bộ sưu tập** (Bạn nhỏ trong nhà, Khu vườn, Đại dương, Rừng xanh, Bầu trời, Tiệm bánh, Trái cây, Xe cộ, Lễ hội, Lâu đài); sticker mới ưu tiên bộ đang dở; đủ bộ có huy hiệu và mở thêm nền trang dán; ô chưa có in bóng mờ. | Sticker hiếm, động. |
