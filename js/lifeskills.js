@@ -564,13 +564,57 @@ const startLife = (()=>{
     });
   }
 
+  /* ---------- 5. CÙNG GIẢI QUYẾT (bản 92) ----------
+     Chương trình mầm non thí điểm 2026–2027 hướng tới 5 năng lực: tự lực, thích ứng, giao tiếp, hợp tác, giải quyết vấn đề.
+     Mỗi tình huống có HAI cách hay (chọn cách nào cũng đúng – không chỉ một đáp án) và một cách chưa nên.
+     [emoji, câu vi, câu en, [cách hay 1], [cách hay 2], [cách chưa nên], lý do vi, lý do en] – mỗi cách [emoji, vi, en] */
+  const SOLVE = [
+    ['🛝','Hai bạn cùng muốn chơi một cái xích đu.','Two friends both want the same swing.',['🔁','Thay phiên nhau, mỗi bạn một lúc','Take turns'],['🔢','Đếm đến mười rồi đổi bạn','Count to ten, then swap'],['😠','Đẩy bạn ra để chơi trước','Push your friend off'],'Thay phiên thì ai cũng được chơi.','Taking turns means everyone gets to play.'],
+    ['🧱','Bé và bạn cùng muốn xây một lâu đài bằng khối gỗ.','You and a friend both want to build a block castle.',['🤝','Cùng xây chung một lâu đài','Build one castle together'],['🗂️','Chia khối, mỗi bạn xây một phần','Share the blocks and build a part each'],['🙅','Giữ hết khối cho mình','Keep all the blocks'],'Cùng làm thì lâu đài to và đẹp hơn.','Working together makes a bigger castle.'],
+    ['🌧️','Trời mưa nên không ra công viên được.','It is raining, so you cannot go to the park.',['🎨','Ở nhà vẽ tranh hoặc xếp hình','Draw or do a puzzle at home'],['💃','Bật nhạc nhảy múa trong nhà','Put on music and dance inside'],['😭','Khóc mãi không chịu chơi gì','Cry and refuse to play'],'Kế hoạch đổi thì mình tìm trò vui khác.','When plans change, we find another fun thing.'],
+    ['🧃','Bé làm đổ nước ra bàn.','You spill water on the table.',['🧻','Lấy khăn lau khô','Wipe it up with a cloth'],['🙋','Nhờ người lớn giúp lau','Ask a grown-up to help'],['🙈','Bỏ đi chỗ khác như không biết','Walk away and pretend nothing happened'],'Ai cũng có lúc làm đổ, mình dọn là được.','Everyone spills sometimes – we just clean it up.'],
+    ['😠','Bé đang rất giận vì tháp đồ chơi bị đổ.','You feel very angry because your tower fell down.',['🌬️','Hít thật sâu, thở ra chậm','Take a deep breath and breathe out slowly'],['🗣️','Nói với người lớn: "Con đang giận"','Tell a grown-up: "I feel angry"'],['🦶','Đá đồ chơi đi thật mạnh','Kick the toys hard'],'Hít thở và nói ra giúp cơn giận nhỏ lại.','Breathing and talking make anger smaller.'],
+    ['🧥','Bé không tự kéo được khoá áo.','You cannot zip up your coat.',['🔄','Thử lại thật chậm từng chút','Try again slowly'],['🙋','Nhờ bạn hoặc người lớn giúp','Ask a friend or grown-up to help'],['😤','Ném áo xuống đất','Throw the coat on the floor'],'Thử lại hoặc nhờ giúp đều là cách hay.','Trying again or asking for help are both great.'],
+    ['😢','Bạn ngồi một mình và đang khóc.','A friend is sitting alone and crying.',['🤗','Đến hỏi: "Bạn có sao không?"','Ask: "Are you okay?"'],['🧸','Rủ bạn cùng chơi','Invite them to play'],['😆','Chỉ vào bạn và cười','Point and laugh'],'Quan tâm bạn làm bạn thấy đỡ buồn.','Caring helps a friend feel better.'],
+    ['🖍️','Cả nhóm chỉ có một hộp bút màu.','The whole group has only one box of crayons.',['🔁','Dùng xong màu nào thì trả lại hộp','Put each crayon back after using it'],['🗣️','Hỏi: "Cho tớ mượn màu đỏ nhé?"','Ask: "Can I borrow the red one?"'],['🤲','Ôm cả hộp về chỗ mình','Take the whole box'],'Chia nhau dùng thì cả nhóm cùng vẽ được.','Sharing lets the whole group draw.'],
+    ['🧩','Bức xếp hình khó quá, bé chưa ghép được.','The puzzle is hard and you cannot finish it.',['🔍','Tìm các mảnh ở góc và cạnh trước','Find the corner and edge pieces first'],['🤝','Rủ bạn cùng ghép','Ask a friend to help'],['🗑️','Bỏ cuộc và vứt đi','Give up and throw it away'],'Đổi cách làm hoặc làm cùng bạn sẽ xong.','A new way or a helper will get it done.'],
+    ['👋','Có bạn mới vào lớp, chưa quen ai.','A new child joins the class and knows nobody.',['😊','Chào bạn và nói tên mình','Say hi and tell your name'],['🧸','Rủ bạn chơi cùng nhóm','Invite them to play with your group'],['🙄','Không cho bạn chơi cùng','Do not let them join'],'Được chào đón, bạn mới sẽ vui lắm.','A warm welcome makes a new friend happy.'],
+    ['🍪','Còn một chiếc bánh mà có hai bạn.','There is one cookie and two friends.',['✂️','Bẻ đôi, mỗi bạn một nửa','Break it in half'],['🔁','Lần này bạn ăn, lần sau mình ăn','You have it now, I have the next one'],['😋','Giành lấy ăn một mình','Grab it and eat it all'],'Chia đôi là công bằng cho cả hai.','Sharing it is fair to both.'],
+    ['🎲','Bé chơi trò chơi và bị thua.','You lose a game.',['🤝','Nói: "Bạn giỏi quá!"','Say: "Well played!"'],['🔄','Rủ chơi ván nữa','Ask to play again'],['😡','Hất tung bàn cờ','Knock the game over'],'Thua cũng không sao, lần sau mình thử tiếp.','Losing is okay – we can try again.'],
+    ['🗣️','Bạn nói chen ngang khi bé đang kể.','A friend interrupts while you are talking.',['✋','Nói nhẹ nhàng: "Đợi tớ nói xong nhé"','Say kindly: "Please let me finish"'],['👂','Nghe bạn rồi kể tiếp','Listen, then carry on'],['📢','Hét to át tiếng bạn','Shout over them'],'Nói nhẹ nhàng thì ai cũng được lắng nghe.','Speaking kindly lets everyone be heard.'],
+    ['🎒','Bé quên mang khăn mặt tới lớp.','You forgot your towel at school.',['🙋','Nói với cô giáo','Tell the teacher'],['📝','Nhờ mẹ nhắc ngày mai','Ask Mum to remind you tomorrow'],['🤫','Lấy khăn của bạn dùng không hỏi','Use a friend\'s towel without asking'],'Nói ra thì sẽ có người giúp bé.','Speak up and someone will help.'],
+    ['🌱','Lớp được giao chăm một chậu cây.','The class has a plant to look after.',['💧','Chia phiên mỗi ngày một bạn tưới','Take turns watering each day'],['📋','Vẽ bảng nhắc ai tưới hôm nay','Draw a chart of whose turn it is'],['🙈','Để mặc, không ai tưới','Leave it – nobody waters it'],'Mỗi bạn một phần việc thì cây xanh tốt.','When everyone helps, the plant grows.'],
+    ['🏃','Hai bạn chạy và va vào nhau.','You and a friend bump into each other.',['🙏','Nói: "Xin lỗi, bạn có đau không?"','Say: "Sorry, are you hurt?"'],['🧊','Gọi người lớn nếu bạn bị đau','Get a grown-up if your friend is hurt'],['👉','Đổ lỗi hết cho bạn','Blame your friend'],'Xin lỗi và hỏi thăm là cách làm lành.','Saying sorry and checking in makes up.'],
+    ['🚗','Đi xe lâu, bé thấy chán.','A long car ride feels boring.',['👀','Chơi đố tìm xe màu đỏ ngoài cửa sổ','Play spot-the-red-car'],['🎵','Hát một bài cùng cả nhà','Sing a song with the family'],['😫','Kêu la, đá ghế người phía trước','Whine and kick the seat'],'Tự nghĩ ra trò vui thì đường bớt dài.','Making up a game makes the trip go faster.'],
+    ['🧺','Mẹ đang dọn nhà rất bận.','Mum is busy tidying the house.',['🧸','Tự cất đồ chơi của mình','Put your own toys away'],['🧦','Giúp mẹ gấp tất','Help fold the socks'],['📺','Bày thêm đồ ra sàn','Make more mess'],'Giúp một việc nhỏ là bé đã lớn rồi.','Helping with a small job shows you are growing up.'],
+    ['🎤','Bé hơi sợ khi phải hát trước lớp.','You feel nervous about singing in front of the class.',['🌬️','Hít sâu rồi hát thật chậm','Take a deep breath and sing slowly'],['👫','Rủ một bạn hát cùng','Ask a friend to sing with you'],['🏃','Trốn ra ngoài','Run out of the room'],'Ai cũng hồi hộp, hít thở sẽ đỡ hơn.','Everyone gets nervous – breathing helps.'],
+    ['🐜','Bé thấy kiến bò lên bánh trên bàn.','You see ants on the cake on the table.',['🙋','Báo cho người lớn biết','Tell a grown-up'],['📦','Cất bánh vào hộp đậy kín','Put the cake in a closed box'],['😋','Cứ ăn luôn bánh có kiến','Eat it anyway'],'Bé phát hiện và tìm cách xử lý rất giỏi.','You noticed and solved it – great job!']
+  ];
+  window.__SOLVE = SOLVE;   // cho test kiểm dữ liệu
+  function lifeSolve(area){
+    let deck=[];
+    quiz(area, {
+      choiceClass:'choice wide life-safe life-solve',
+      pickTarget: () => { if(!deck.length) deck=shuffle(SOLVE.slice()); return deck.pop(); },
+      key: t => t[1], label: () => tr('Cùng giải quyết','Solve it together'), emo: t => t[0],
+      options: t => shuffle([{o:t[3], ok:1}, {o:t[4], ok:1}, {o:t[5], ok:0}]),
+      same: c => !!c.ok,
+      renderChoice: c => `<span class="emo">${c.o[0]}</span>${tr(c.o[1], c.o[2])}`,
+      renderPrompt: (box,t) => box.append(el('div','hint',t[0]), el('div','ask life-ask',tr(t[1]+' Mình làm gì nhỉ?', t[2]+' What could we do?'))),
+      askText: t => tr(t[1]+' Mình làm gì nhỉ?', t[2]+' What could we do?'),
+      rightText: t => [praise(), tr(t[6], t[7]), tr(`Cả hai cách đều hay: ${t[3][1].toLowerCase()}, hoặc ${t[4][1].toLowerCase()}.`, `Both work: ${t[3][2].toLowerCase()}, or ${t[4][2].toLowerCase()}.`)],
+      wrongText: () => tr('Cách này chưa hay lắm. Bé nghĩ cách khác nhé!','That is not a kind way. Think of another!')
+    });
+  }
+
   /* ---------- vào trò chơi ---------- */
   return function(stage){
     return tabbed(stage, [
       [tr('🦷 Thứ tự','🦷 Steps'), lifeSequence],
       [tr('😊 Cảm xúc','😊 Feelings'), lifeEmotions],
       [tr('✅ Nên hay không nên','✅ Good or not'), lifeDoDont],
-      [tr('🚦 An toàn','🚦 Safety'), lifeSafety]
+      [tr('🚦 An toàn','🚦 Safety'), lifeSafety],
+      [tr('🤝 Cùng giải quyết','🤝 Solve it'), lifeSolve]
     ]);
   };
 })();

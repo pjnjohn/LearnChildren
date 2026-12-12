@@ -3757,6 +3757,29 @@ test('metrics: đếm phiên dừng ở chỗ dừng tự nhiên / bỏ ngang (m
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== CÙNG GIẢI QUYẾT (bản 92) ===================== */
+test('life-solve: Kỹ năng sống có tab Cùng giải quyết – tình huống có hai cách hay (chọn cách nào cũng đúng) và một cách chưa nên; đủ 20 tình huống, dữ liệu hai thứ tiếng; vừa màn hình', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    if (vp === 'ipad') {
+      const bad = await ev(`(()=>{ const B=[]; const S=window.__SOLVE||[]; if(S.length<20) B.push('n '+S.length); const ks=new Set();
+        for(const t of S){ if(t.length!==8 || !t[0] || !t[1] || !t[2] || !t[6] || !t[7]) B.push('row '+t[1]); for(const o of [t[3],t[4],t[5]]) if(!Array.isArray(o) || o.length!==3 || !o.every(Boolean)) B.push('opt '+t[1]);
+          if(ks.has(t[1])) B.push('dup '+t[1]); ks.add(t[1]); } return B; })()`);
+      eq(bad.join(' | '), '', 'Dữ liệu tình huống hợp lệ');
+    }
+    await ev(`openGame('life')`); await sleep(600);
+    await ev(`[...document.querySelectorAll('#stage .tabs .tab')].find(b=>/Cùng giải quyết|Solve/.test(b.textContent)).click()`); await sleep(700);
+    const r = await ev(`(()=>{ const C=[...document.querySelectorAll('#stage .choice')]; const ask=document.querySelector('#stage .ask'); const rs=C.map(c=>c.getBoundingClientRect());
+      return {ask:ask?ask.textContent:'', n:C.length, ok:C.filter(c=>c.__ok).length, fit:rs.every(x=>x.left>=0&&x.right<=innerWidth+1&&x.bottom<=innerHeight+1), min:Math.min(...rs.map(x=>x.height)), over:document.documentElement.scrollWidth<=innerWidth+1}; })()`);
+    assert(/Mình làm gì nhỉ/.test(r.ask), vp + ': có câu hỏi tình huống: ' + r.ask); eq(r.n + ',' + r.ok, '3,2', vp + ': 3 cách, 2 cách hay đều đúng');
+    assert(r.fit && r.over && r.min >= 44, vp + ': vừa màn hình, nút đủ to: ' + JSON.stringify(r));
+    await shot('life-solve-' + vp);
+    await ev(`[...document.querySelectorAll('#stage .choice')].filter(c=>c.__ok)[1].click()`); await sleep(300);
+    eq(await ev(`[...document.querySelectorAll('#stage .choice')].some(c=>c.classList.contains('right')||c.classList.contains('good')||c.classList.contains('ok'))`), true, vp + ': chọn cách hay thứ hai cũng được khen là đúng');
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;
