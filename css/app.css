@@ -1167,3 +1167,5 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* 93: chạm rồi chạm thay cho kéo */
 .tapsel{outline:4px dashed #ffb300;outline-offset:3px;animation:tapsel 1s ease-in-out infinite;z-index:60}
 @keyframes tapsel{0%,100%{filter:drop-shadow(0 0 0 rgba(255,179,0,0))}50%{filter:drop-shadow(0 0 10px rgba(255,179,0,.9))}}
+/* 94: làm mẫu lần đầu */
+.choice.demo{box-shadow:0 0 0 5px #ffb300,0 6px 0 var(--sh)}

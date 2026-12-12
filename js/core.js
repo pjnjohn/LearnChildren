@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-12 · 92';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-12 · 94';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -705,6 +705,7 @@ function quiz(area, o){
     if(!isT && o.group){ h.topics.push(o.group(target)); if(h.topics.length>4) h.topics.shift(); }
     miss=0; area.__target=target; Hand.clear();
     const myq=++qid, isMys=done===mysAt; shownAt=Date.now();
+    const isDemo = !isT && done===0 && Demo.want();   // bản 94: lần đầu mở trò (bé chưa đọc thạo) – gấu làm mẫu câu đầu
     const askText=()=>isT ? target.ask : o.askText(target);
     area.__ask=askText();
     const label=()=>isT ? (target.label||target.topic||fmt) : (o.label?o.label(target):null);
@@ -719,7 +720,7 @@ function quiz(area, o){
     function onRight(b){
       busy=true; Hand.clear(); right++; if(!miss){ lvl++; first++; } if(b) b.classList.remove('hintok'); if(b) b.classList.add('right'); sfx.good(); addStar(); burstAt(b||choices, 14);
       track(true, keyOf(target), label(), !isT && o.emo?o.emo(target):'');
-      if(rid && !miss) Review.hit(rid, String(keyOf(target)), target.topic);
+      if(rid && !miss && !isDemo) Review.hit(rid, String(keyOf(target)), target.topic);   // câu làm mẫu không tính là đúng lần đầu
       if(!isT && o.onRight) o.onRight(prompt, target, b);
       if(isMys && !miss){ later(()=>{ addStar(); burstAt(prompt, 18); sfx.sparkle && sfx.sparkle(); if(typeof Surprise!=='undefined') Surprise.pop(prompt); }, 450); }
       done++; drawTrail();
@@ -778,7 +779,7 @@ function quiz(area, o){
     rep.onclick=()=>{ animateOnce(rep,'pulse1'); say(askText()); };
     // gợi ý khi bé lưỡng lự: đọc xong câu hỏi mà 8 giây không chạm → linh vật nhắc, khung đáp án nháy (không chỉ đáp án)
     let hints=0;
-    later(()=>{ Promise.resolve(say(askText())).catch(()=>{}).then(()=>{ if(myq===qid && alive()){ lastTouch=Date.now(); later(checkIdle, 8000); } }); }, 450);
+    later(()=>{ Promise.resolve(say(askText())).catch(()=>{}).then(()=>{ if(myq===qid && alive()){ lastTouch=Date.now(); if(isDemo) Demo.show(choices, ()=>myq===qid && !busy); later(checkIdle, 8000); } }); }, 450);
     const checkIdle=()=>{
       if(myq!==qid || busy) return;
       const idle=Date.now()-lastTouch; if(idle<8000) return later(checkIdle, 8000-idle);
@@ -821,6 +822,20 @@ function nextButton(stage, label, fn){
    bản 93: CHẠM RỒI CHẠM thay cho kéo (tay bé 3–4 tuổi kéo chưa vững): chạm nhẹ một vật → vật được chọn (nhún, viền vàng);
    chạm tiếp vào chỗ muốn đặt → vật "được thả" ở đó qua đúng onStart/onMove/onDrop của trò (không trò nào phải sửa).
    Bỏ qua vật đã có việc riêng khi chạm (node.onclick) hoặc đánh dấu data-notap. */
+/* bản 94: LÀM MẪU LẦN ĐẦU – trẻ chưa biết đọc phải hiểu cách chơi mà không cần chữ (tiêu chí thử nguyên mẫu của Lingokids 2026).
+   Lần đầu bé mở một trò có câu chọn (Mầm non – lớp 2), đọc xong câu đầu thì bàn tay chạm mẫu vào ô đúng, gấu nói "làm như thế này".
+   Mỗi trò một lần cho mỗi bé ('demoSeen'); câu làm mẫu không tính vào thống kê đúng lần đầu. */
+const Demo = {
+  want(){ const L=settings.level; if(!(L==='mn' || +L<=2) || typeof currentGame==='undefined' || !currentGame) return false;
+    const s=store.get('demoSeen', []); return !(Array.isArray(s) && s.includes(currentGame)); },
+  show(choices, still){
+    const s=store.get('demoSeen', []), L=Array.isArray(s) ? s : []; if(!L.includes(currentGame)){ L.push(currentGame); store.set('demoSeen', L.slice(-80)); }
+    const ok=[...choices.children].find(x=>x.__ok && !x.disabled); if(!ok || !still()) return;
+    ok.classList.add('hintok', 'demo'); Hand.tap(ok, {ms:3200});
+    say(tr('Gấu làm mẫu nhé: bé chạm vào đây, như thế này!','Watch the bear: tap here, like this!'));
+    setTimeout(()=>{ ok.classList.remove('demo'); if(still()) ok.classList.remove('hintok'); }, 3200);
+  }
+};
 const TapDrag = {
   sel:null,
   clear(){ if(this.sel){ this.sel.n.classList.remove('tapsel'); this.sel=null; } },

@@ -66,10 +66,11 @@ await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'
 const VIEWPORTS = { ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667] };
 async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
 /* mở app sạch (xoá dữ liệu nếu cần) và bấm nút ▶ bắt đầu */
-async function boot({ clear = true, setup = '' } = {}) {
+async function boot({ clear = true, setup = '', demo = false } = {}) {
   await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
   if (clear || setup) {
-    await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' : ''} ${setup} })()`);
+    // bản 94: mặc định coi như bé đã xem làm mẫu mọi trò (bài test cũ không đổi); bài thử làm mẫu gọi boot({demo:true})
+    await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' + (demo ? '' : ' localStorage.setItem("demoSeen", JSON.stringify(Object.keys(GAMES)));') : ''} ${setup} })()`);
     await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
   }
   await waitFor(`typeof GAMES==='object' && !!document.getElementById('play')`);
@@ -3811,6 +3812,26 @@ test('tap-drag: chạm một vật rồi chạm chỗ đặt thay cho kéo – p
   eq(await ev(`(()=>{ const d=document.createElement('div'); d.onclick=()=>{}; document.body.appendChild(d); draggable(d,{onDrop(){}}); __tap(d); const r=d.classList.contains('tapsel'); d.remove(); return r; })()`), false, 'Vật có onclick: không bị chọn');
   await ev(`(()=>{ const P=[...document.querySelectorAll('#stage .piece')].find(p=>!p.locked); if(P) __tap(P); goHome(); })()`); await sleep(200);
   eq(await ev(`!!TapDrag.sel`), false, 'Về màn chính: hết chọn');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== LÀM MẪU LẦN ĐẦU (bản 94) ===================== */
+test('demo-first: lần đầu mở trò có câu chọn (mầm non – lớp 2) gấu làm mẫu câu đầu – bàn tay chạm vào ô đúng; câu làm mẫu không tính đúng lần đầu; mỗi trò một lần; lớp 3 trở lên không làm mẫu', async () => {
+  await viewport('ipad'); await boot({ demo: true }); pageErrors = [];
+  await ev(`settings.level='mn'; saveSettings(); store.set('review', null); store.set('metrics', null)`);
+  await ev(`openGame('math')`);
+  await waitFor(`!!document.querySelector('.hand') && !!document.querySelector('#stage .choice.demo')`, 12000);
+  const a = await ev(`(()=>{ const h=document.querySelector('.hand').getBoundingClientRect(), d=document.querySelector('#stage .choice.demo'), r=d.getBoundingClientRect();
+    return {on:d.__ok===true, near:h.left>=r.left-40 && h.left<=r.right+40 && h.top>=r.top-40 && h.top<=r.bottom+60, seen:store.get('demoSeen',[]).includes('math')}; })()`);
+  assert(a.on, 'Bàn tay chỉ vào ô đúng'); assert(a.near, 'Bàn tay nằm trên ô đúng'); assert(a.seen, 'Ghi nhận đã làm mẫu trò này');
+  await shot('demo-first');
+  await ev(`document.querySelector('#stage .choice.demo').click()`); await sleep(400);
+  eq(await ev(`JSON.stringify(Metrics.summary().fresh)`), '[0,0]', 'Câu làm mẫu không tính vào đúng lần đầu');
+  await ev(`goHome()`); await sleep(300); await ev(`openGame('math')`); await sleep(5000);
+  eq(await ev(`!!document.querySelector('#stage .choice.demo')`), false, 'Mở lại trò: không làm mẫu nữa');
+  await ev(`goHome(); settings.level=3; saveSettings(); store.set('demoSeen', [])`); await sleep(300); await ev(`openGame('math')`); await sleep(5000);
+  eq(await ev(`!!document.querySelector('#stage .choice.demo')`), false, 'Lớp 3: không làm mẫu');
+  eq(await ev(`KID_KEYS.includes('demoSeen')`), true, 'Lưu riêng từng bé');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
