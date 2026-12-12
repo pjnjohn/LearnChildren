@@ -10,22 +10,65 @@ const EGG=['🐔','🦆','🐢','🐟','🐍','🐦','🐊'], LIVE=['🐄','🐶
 const SCI_MN = [
   oneOf('Con vật quanh em|Animals','Con nào sống dưới nước?|Which one lives in water?', WATER_A, [...LAND_A,...FLY_A]),
   oneOf('Con vật quanh em|Animals','Con nào biết bay?|Which one can fly?', FLY_A, [...LAND_A,...WATER_A]),
-  bank('Giác quan|Our senses', [['Bé nhìn bằng gì?|What do we see with?','👁️',['👂','👃','👅']],['Bé nghe bằng gì?|What do we hear with?','👂',['👁️','👃','✋']],
+  bank('Giác quan|Our senses', [
+    ['Bé sờ để biết đồ vật nóng hay lạnh bằng gì?|What do we use to feel if something is hot or cold?','✋',['👂','👃','👁️']],
+    ['Bé nghe tiếng chim hót bằng gì?|What do we hear birds singing with?','👂',['👅','✋','👃']],
+    ['Bé ngửi mùi hoa thơm bằng gì?|What do we smell a flower with?','👃',['✋','👂','👅']],
+    ['Bé biết kẹo ngọt hay chanh chua nhờ gì?|How do you know if candy is sweet or a lemon is sour?','👅',['👁️','👂','✋']],
+    ['Bé nhìn thấy cầu vồng bằng gì?|What do we see a rainbow with?','👁️',['👃','👅','✋']],
+    ['Bé biết chú mèo có bộ lông mềm mượt nhờ gì?|How do you feel that a cat\'s fur is soft?','✋',['👅','👃','👂']],
+    ['Bé nhìn bằng gì?|What do we see with?','👁️',['👂','👃','👅']],['Bé nghe bằng gì?|What do we hear with?','👂',['👁️','👃','✋']],
     ['Bé ngửi bằng gì?|What do we smell with?','👃',['👂','👁️','✋']],['Bé nếm bằng gì?|What do we taste with?','👅',['👂','👃','✋']]]),
-  bank('Thời tiết|Weather', [['Trời mưa, bé cần mang gì?|It is raining. What do you need?','☂️',['🕶️','👡','🎈']],['Trời lạnh, bé mặc gì?|It is cold. What do you wear?','🧥',['🎽','👙','👡']],
+  bank('Thời tiết|Weather', [
+    ['Sau cơn mưa, trên trời có thể có gì?|After the rain, what can appear in the sky?','🌈',['🌙','⭐','🔥']],
+    ['Trời có sấm chớp, bé nên ở đâu?|There is thunder and lightning. Where should you be?','🏠',['🌳','🏖️','⛲']],
+    ['Ban ngày, cái gì trên trời chiếu sáng?|What shines in the sky in the daytime?','☀️',['🌙','⭐','💡']],
+    ['Trời mưa, bé đi gì cho khỏi ướt chân?|It is raining. What do you wear on your feet?','👢',['👡','🧦','👠']],
+    ['Gió thổi mạnh làm gì bay lả tả?|A strong wind blows. What flies around?','🍂',['🏠','🚗','🗿']],
+    ['Trời nóng, bé mặc áo gì cho mát?|It is hot. What do you wear?','👕',['🧥','🧣','🧤']],
+    ['Trời mưa, bé cần mang gì?|It is raining. What do you need?','☂️',['🕶️','👡','🎈']],['Trời lạnh, bé mặc gì?|It is cold. What do you wear?','🧥',['🎽','👙','👡']],
     ['Ban đêm trên trời có gì?|What is in the sky at night?','🌙',['☀️','🌈','🌻']],['Trời nắng to, bé đội gì?|It is very sunny. What do you wear?','🧢',['🧤','🧣','🎿']]]),
-  bank('Thói quen tốt|Good habits', [['Trước khi ăn, bé cần làm gì?|What do you do before eating?','🧼',['📺','🎮','🛏️']],['Bé đánh răng mỗi ngày để giữ gìn gì?|We brush every day to keep what healthy?','🦷',['👂','✋','🦶']],
+  bank('Thói quen tốt|Good habits', [
+    ['Đi vệ sinh xong, bé cần làm gì?|What do you do after using the toilet?','🧼',['🎮','📺','🍬']],
+    ['Ho, hắt hơi, bé che miệng bằng gì?|When you cough or sneeze, what do you cover your mouth with?','🧻',['🍬','🎈','📱']],
+    ['Bé uống gì mỗi ngày cho khoẻ?|What do you drink every day to grow strong?','🥛',['🥤','🍭','🍬']],
+    ['Chơi xong, bé cất đồ chơi vào đâu?|After playing, where do your toys go?','🧺',['🛏️','🚽','🍳']],
+    ['Ăn gì thì tốt cho răng?|What is good for your teeth?','🥕',['🍭','🍬','🍫']],
+    ['Buổi tối bé làm gì để mai dậy khoẻ?|What do you do at night to feel good tomorrow?','🛏️',['📺','🎮','📱']],
+    ['Ra nắng, bé đội gì để bảo vệ đầu?|Going out in the sun, what do you wear on your head?','🧢',['🧤','🧦','👢']],
+    ['Trước khi ăn, bé cần làm gì?|What do you do before eating?','🧼',['📺','🎮','🛏️']],['Bé đánh răng mỗi ngày để giữ gìn gì?|We brush every day to keep what healthy?','🦷',['👂','✋','🦶']],
   ]),
-  bank('Cây xanh|Plants', [['Cây cần gì để lớn?|What do plants need to grow?','💧',['🍬','🧸','📱']]])
+  bank('Cây xanh|Plants', [
+    ['Cây cần gì chiếu vào để xanh tốt?|What do plants need shining on them?','☀️',['🌙','💡','🔦']],
+    ['Quả nào mọc trên cây?|Which fruit grows on a tree?','🍎',['🥕','🥔','🍄']],
+    ['Bé tưới cây bằng gì?|What do you water plants with?','🚿',['🔨','✂️','📱']],
+    ['Hạt gieo xuống đất sẽ mọc thành gì?|What grows from a seed?','🌱',['🐣','🦋','🍄']],
+    ['Hoa nào màu vàng, luôn quay về phía Mặt Trời?|Which yellow flower turns to face the sun?','🌻',['🌹','🌷','🌸']],
+    ['Cây gì có gai, sống được ở nơi khô nóng?|Which spiky plant lives in hot, dry places?','🌵',['🌴','🌳','🌾']],
+    ['Lá cây thường có màu gì?|What colour are leaves usually?','💚',['💜','🖤','💙']],
+    ['Cây cần gì để lớn?|What do plants need to grow?','💧',['🍬','🧸','📱']]])
 ];
 const SCI = {
   mn: SCI_MN,
   1: [...SCI_MN.slice(0,2),
     oneOf('Động vật|Animals','Con vật nào ăn thịt?|Which animal eats meat?', CARN, HERB),
     oneOf('Động vật|Animals','Con vật nào ăn cỏ?|Which animal eats grass?', HERB, CARN),
-    bank('Cơ thể em|My body', [['Bộ phận nào giúp em nhìn?|Which part helps you see?','Mắt|Eyes',['Tai|Ears','Mũi|Nose','Lưỡi|Tongue']],
+    bank('Cơ thể em|My body', [
+    ['Bộ phận nào giúp em ngửi mùi?|Which part helps you smell?','Mũi|Nose',['Tai|Ears','Mắt|Eyes','Chân|Legs']],
+    ['Bộ phận nào giúp em nếm vị?|Which part helps you taste?','Lưỡi|Tongue',['Mắt|Eyes','Tai|Ears','Tay|Hands']],
+    ['Bộ phận nào giúp em cầm, nắm đồ vật?|Which part helps you hold things?','Tay|Hands',['Chân|Legs','Mũi|Nose','Tai|Ears']],
+    ['Răng giúp em làm gì?|What do teeth help you do?','Nhai thức ăn|Chew food',['Nghe|Hear','Nhìn|See','Đi lại|Walk']],
+    ['Da giúp em cảm nhận điều gì?|What does your skin help you feel?','Nóng, lạnh, đau|Hot, cold and pain',['Màu sắc|Colours','Âm thanh|Sounds','Mùi thơm|Smells']],
+    ['Để bảo vệ mắt, em KHÔNG nên làm gì?|To protect your eyes, what should you NOT do?','Nhìn thẳng vào Mặt Trời|Look straight at the Sun',['Đọc sách ở chỗ đủ sáng|Read in good light','Ngủ đủ giấc|Sleep enough','Rửa mặt sạch sẽ|Wash your face']],
+    ['Bộ phận nào giúp em nhìn?|Which part helps you see?','Mắt|Eyes',['Tai|Ears','Mũi|Nose','Lưỡi|Tongue']],
       ['Bộ phận nào giúp em nghe?|Which part helps you hear?','Tai|Ears',['Mắt|Eyes','Tay|Hands','Chân|Legs']],['Bộ phận nào giúp em đi lại?|Which part helps you walk?','Chân|Legs',['Tai|Ears','Mắt|Eyes','Mũi|Nose']]]),
-    bank('An toàn giao thông|Road safety', [['Đèn giao thông màu nào nghĩa là phải dừng lại?|Which traffic light means stop?','🔴',['💚','💛','🔵']],
+    bank('An toàn giao thông|Road safety', [
+    ['Đèn vàng nghĩa là gì?|What does the yellow light mean?','Đi chậm lại, chuẩn bị dừng|Slow down and get ready to stop',['Đi thật nhanh|Go fast','Quay đầu xe|Turn around','Bấm còi thật to|Honk loudly']],
+    ['Ngồi trên ô tô, em cần làm gì?|In a car, what should you do?','Thắt dây an toàn|Wear a seat belt',['Thò đầu ra cửa sổ|Put your head out of the window','Đứng lên ghế|Stand on the seat','Mở cửa khi xe đang chạy|Open the door while moving']],
+    ['Trước khi qua đường, em làm gì đầu tiên?|Before crossing the road, what do you do first?','Nhìn trái, nhìn phải|Look left and right',['Chạy thật nhanh|Run fast','Nhắm mắt lại|Close your eyes','Vừa đi vừa xem điện thoại|Look at a phone']],
+    ['Em chơi đùa ở đâu thì an toàn?|Where is it safe to play?','Sân chơi, công viên|At the playground or park',['Lòng đường|On the road','Đường tàu hoả|On the railway','Bãi đỗ xe|In the car park']],
+    ['Đèn dành cho người đi bộ hình người màu xanh nghĩa là gì?|The green walking-person light means…','Được sang đường|You may cross',['Phải đứng lại|You must stop','Chạy thật nhanh|Run fast','Đường đang sửa|The road is closed']],
+    ['Đèn giao thông màu nào nghĩa là phải dừng lại?|Which traffic light means stop?','🔴',['💚','💛','🔵']],
       ['Đèn màu nào thì được đi?|Which traffic light means go?','💚',['🔴','💛','💜']]])],
   2: [oneOf('Động vật|Animals','Con vật nào đẻ trứng?|Which animal lays eggs?', EGG, LIVE), oneOf('Động vật|Animals','Con vật nào đẻ con?|Which animal gives birth to live young?', LIVE, EGG),
     bank('Thực vật|Plants', [['Bộ phận nào của cây hút nước từ đất?|Which part of a plant takes in water from the soil?','Rễ|Roots',['Lá|Leaves','Hoa|Flowers','Quả|Fruits']],
@@ -86,6 +129,12 @@ const SCI_MN_X = [
     ['Con gì sống ở xứ lạnh và đi lạch bạch?|Which animal lives in the cold and waddles?','🐧',['🦁','🐒','🐫']],
     ['Con gì cõng nhà trên lưng, bò rất chậm?|Which animal carries its house on its back and crawls slowly?','🐌',['🐝','🐰','🐦']]]),
   bank('Lớn lên thành gì?|What do they grow into?', [
+    ['Con gà con lớn lên thành con gì?|A chick grows into…','🐔',['🦆','🐦','🦃']],
+    ['Con nghé lớn lên thành con gì?|A water-buffalo calf grows into…','🐃',['🐄','🐐','🐎']],
+    ['Em bé lớn lên thành ai?|A baby grows into…','🧒',['👶','🐶','🧸']],
+    ['Cây con lớn lên thành gì?|A young plant grows into…','🌳',['🌱','🍄','🌵']],
+    ['Con cún con lớn lên thành con gì?|A puppy grows into…','🐕',['🐈','🐇','🐄']],
+    
     ['Con nòng nọc lớn lên thành con gì?|A tadpole grows into…','🐸',['🐟','🐢','🐍']],
     ['Con sâu lớn lên thành con gì?|A caterpillar grows into…','🦋',['🐝','🐞','🐜']],
     ['Quả trứng gà nở ra con gì?|What hatches from a hen\'s egg?','🐥',['🐶','🐱','🐟']],
@@ -110,6 +159,11 @@ const SCI_MN_X = [
     ['Trời nóng, bé ăn gì cho mát?|On a hot day, what cool treat can you eat?','🍦',['🍲','☕','🔥']],
     ['Đi biển trời nắng, bé đeo gì cho đỡ chói mắt?|At the sunny beach, what do you wear for your eyes?','🕶️',['🧤','🧣','🧥']]]),
   bank('Giữ an toàn|Staying safe', [
+    ['Ổ điện có nguy hiểm không, bé có được chọc tay vào không?|Is it safe to put your fingers in a socket?','🚫',['👍','✅','👌']],
+    ['Bé thấy hộp thuốc lạ, bé làm gì?|You find a box of medicine. What do you do?','🙋',['👅','🍬','🎒']],
+    ['Bé chỉ được tắm, bơi ở hồ khi có ai bên cạnh?|You can only swim when who is with you?','👨',['🐱','🧸','🐶']],
+    ['Bé bị lạc mẹ ở siêu thị, bé tìm ai giúp?|You are lost in a shop. Who do you ask for help?','👮',['🐕','🤡','🦹']],
+    
     ['Cái gì rất nóng, bé không được chạm vào?|What is very hot and must not be touched?','🔥',['🧸','🎈','📚']],
     ['Vật gì sắc nhọn, bé không được cầm chơi?|Which sharp thing must you never play with?','🔪',['🧸','⚽','🖍️']],
     ['Đi xe máy với bố mẹ, bé phải đội gì?|On a motorbike with your parents, what must you wear?','⛑️',['👒','🎩','👑']],
@@ -159,6 +213,12 @@ const SCI1_X = [
     ['Ai may quần áo?|Who makes clothes?','Thợ may|A tailor',['Thợ xây|A builder','Lính cứu hoả|A firefighter','Phi công|A pilot']],
     ['Ai quét dọn, giữ đường phố sạch đẹp?|Who keeps the streets clean?','Công nhân vệ sinh môi trường|A street cleaner',['Ca sĩ|A singer','Phi công|A pilot','Thợ may|A tailor']]]),
   bank('Cây xanh quanh em|Plants around us', [
+    ['Ta ăn bộ phận nào của cây su hào?|Which part of a kohlrabi do we eat?','Thân (củ)|The stem',['Lá|The leaves','Hoa|The flower','Rễ|The roots']],
+    ['Ta ăn bộ phận nào của cây cam?|Which part of an orange tree do we eat?','Quả|The fruit',['Rễ|The roots','Thân|The stem','Lá|The leaves']],
+    ['Rễ cây có ích gì cho cây?|What do roots do for a plant?','Hút nước, giữ cây đứng vững|Take in water and hold the plant firm',['Làm cây có hương thơm|Make it smell nice','Tạo ra quả|Make fruit','Giúp cây bay lên|Help it fly']],
+    ['Em chăm sóc cây ở sân trường thế nào?|How do you care for plants at school?','Tưới nước, nhổ cỏ, không bẻ cành|Water them, weed, never break branches',['Bẻ cành chơi|Break branches to play','Hái hết hoa|Pick all the flowers','Leo lên cành nhỏ|Climb thin branches']],
+    ['Cây nào sống dưới nước?|Which plant lives in water?','Cây sen|Lotus',['Cây xương rồng|Cactus','Cây bàng|Indian almond tree','Cây ngô|Corn']],
+    
     ['Bộ phận nào của cây thường có màu đẹp và hương thơm?|Which part of a plant is often colourful and sweet-smelling?','Hoa|The flower',['Rễ|The root','Thân|The stem','Lá|The leaf']],
     ['Ta ăn bộ phận nào của cây cà rốt?|Which part of the carrot plant do we eat?','Rễ (củ)|The root',['Lá|The leaf','Hoa|The flower','Hạt|The seed']],
     ['Ta ăn bộ phận nào của cây rau muống?|Which part of water spinach do we eat?','Thân và lá|The stem and leaves',['Rễ|The root','Hoa|The flower','Quả|The fruit']],
@@ -179,11 +239,21 @@ const SCI1_X = [
     ['Bộ phận nào giúp em biết nóng, lạnh khi sờ?|Which part lets you feel hot and cold when you touch?','Da|Skin',['Tai|Ears','Mắt|Eyes','Tóc|Hair']],
     ['Để bảo vệ mắt, khi đọc sách em cần làm gì?|To protect your eyes while reading, you should…','Ngồi thẳng, đủ ánh sáng|Sit up straight in good light',['Đọc trong bóng tối|Read in the dark','Dí sát mắt vào sách|Hold the book very close','Vừa đi vừa đọc|Read while walking']]]),
   bank('An toàn trên đường|Road safety', [
+    ['Trên xe buýt, em cần làm gì?|On the bus, what should you do?','Ngồi yên, bám chắc tay vịn|Sit still and hold on',['Chạy nhảy trong xe|Run around','Thò tay ra cửa sổ|Put your hands out','Xô đẩy bạn|Push your friends']],
+    ['Đi học bằng xe đạp, em cần làm gì?|Cycling to school, what should you do?','Đội mũ bảo hiểm, đi sát lề phải|Wear a helmet and keep to the right',['Buông hai tay|Ride with no hands','Đi hàng ba hàng bốn|Ride four side by side','Lạng lách|Weave in and out']],
+    ['Biển báo hình tròn viền đỏ thường có nghĩa là gì?|A round sign with a red border usually means…','Cấm|Not allowed',['Chỉ đường|Directions','Có trường học|School','Có bệnh viện|Hospital']],
+    ['Xuống xe ô tô, em xuống ở phía nào?|Getting out of a car, which side do you use?','Phía vỉa hè|The pavement side',['Phía lòng đường|The road side','Cửa nào cũng được|Any door','Trèo qua cửa sổ|Through the window']],
+    
     ['Đi bộ trên đường phố, em đi ở đâu?|Walking in town, where should you walk?','Trên vỉa hè|On the pavement',['Giữa lòng đường|In the middle of the road','Trên dải phân cách|On the central divider','Dưới lòng đường|On the road']],
     ['Em qua đường ở đâu cho an toàn?|Where is it safe to cross the road?','Vạch kẻ cho người đi bộ|At the zebra crossing',['Chỗ khúc cua|At a bend','Giữa hai xe đang đỗ|Between parked cars','Bất cứ chỗ nào|Anywhere']],
     ['Ngồi sau xe máy, em phải đội gì?|Riding on a motorbike, what must you wear?','Mũ bảo hiểm|A helmet',['Mũ len|A woolly hat','Nón lá|A straw hat','Không cần đội|Nothing']],
     ['Người lạ cho kẹo và rủ đi chơi, em làm gì?|A stranger offers sweets and asks you to come along. What do you do?','Từ chối và báo bố mẹ|Say no and tell your parents',['Đi theo ngay|Go with them','Nhận kẹo rồi đi|Take the sweets and go','Giữ bí mật|Keep it a secret']]]),
   bank('Bầu trời và thời tiết|Sky and weather', [
+    ['Cầu vồng thường xuất hiện khi nào?|When does a rainbow usually appear?','Sau mưa, khi có nắng|After rain, when the sun comes out',['Giữa đêm|At midnight','Khi trời rất lạnh|When it is freezing','Khi có bão to|During a big storm']],
+    ['Trời lạnh, em cần làm gì?|When it is cold, you should…','Mặc áo ấm, quàng khăn|Wear warm clothes and a scarf',['Mặc áo cộc tay|Wear a T-shirt','Tắm nước lạnh|Have a cold shower','Đi chân đất|Go barefoot']],
+    ['Gió mạnh làm gì?|What does a strong wind do?','Làm cây nghiêng ngả, lá bay|Makes trees sway and leaves fly',['Làm trời tối|Makes it dark','Làm nước nóng lên|Heats water','Làm hoa nở|Makes flowers bloom']],
+    ['Ban đêm, Mặt Trăng trông thế nào?|What does the Moon look like at night?','Có khi tròn, có khi khuyết|Sometimes round, sometimes a crescent',['Luôn vuông|Always square','Màu xanh lá|Green','Nóng như Mặt Trời|Hot like the Sun']],
+    
     ['Mặt Trời chiếu sáng vào lúc nào?|When does the Sun shine on us?','Ban ngày|In the daytime',['Ban đêm|At night','Lúc ngủ|While we sleep','Không bao giờ|Never']],
     ['Trời sắp mưa thường có dấu hiệu gì?|What is a sign that rain is coming?','Nhiều mây đen|Lots of dark clouds',['Trời xanh trong|A clear blue sky','Mặt Trời chói chang|Bright sunshine','Có cầu vồng|A rainbow']],
     ['Trời nắng nóng, em cần làm gì?|On a very hot day, you should…','Đội mũ và uống đủ nước|Wear a hat and drink water',['Mặc áo len dày|Wear a thick jumper','Chạy ngoài nắng thật lâu|Run in the sun for hours','Không uống nước|Not drink anything']],
@@ -398,6 +468,11 @@ SCI1_X.push(
     ['Đồ dùng nào giúp quét sạch nhà?|What do we use to sweep the floor?','Cái chổi|A broom',['Cái thìa|A spoon','Cái bút|A pen','Cái gối|A pillow']],
     ['Phòng nào trong nhà dùng để nấu ăn?|Which room is for cooking?','Nhà bếp|The kitchen',['Phòng ngủ|The bedroom','Phòng tắm|The bathroom','Phòng khách|The living room']]]),
   bank('Ngày và đêm|Day and night', [
+    ['Ban ngày bầu trời thế nào?|What is the sky like in the daytime?','Sáng, có Mặt Trời|Bright, with the Sun',['Tối đen|Dark','Có nhiều sao|Full of stars','Có Mặt Trăng sáng|With a bright Moon']],
+    ['Con vật nào thường thức vào ban đêm?|Which animal is usually awake at night?','Con cú|An owl',['Con gà trống|A rooster','Con bướm|A butterfly','Con ong|A bee']],
+    ['Mặt Trời lặn ở hướng nào?|Where does the Sun set?','Hướng tây|In the west',['Hướng đông|In the east','Hướng bắc|In the north','Ở giữa trời|In the middle of the sky']],
+    ['Một ngày có mấy giờ?|How many hours are there in a day?','24 giờ|24 hours',['12 giờ|12 hours','10 giờ|10 hours','60 giờ|60 hours']],
+    
     ['Ban đêm, trên trời thường thấy gì?|What can we often see in the night sky?','Mặt Trăng và các vì sao|The Moon and stars',['Mặt Trời chói chang|The bright Sun','Cầu vồng|A rainbow','Máy bay giấy|Paper planes']],
     ['Buổi tối, em nên làm gì trước khi đi ngủ?|In the evening, what should you do before bed?','Đánh răng, rửa mặt|Brush your teeth and wash your face',['Ăn thật nhiều kẹo|Eat lots of sweets','Xem ti vi tới khuya|Watch TV very late','Chạy nhảy ngoài sân|Run around outside']],
     ['Mặt Trời mọc vào lúc nào?|When does the Sun rise?','Buổi sáng|In the morning',['Buổi tối|In the evening','Nửa đêm|At midnight','Buổi chiều|In the afternoon']],

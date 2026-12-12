@@ -3,10 +3,10 @@
    TIẾNG ANH MẦM NON → LỚP 12
    ========================================================= */
 const EN_PICS = [...ANIMALS, ...FRUITS, ...VEGGIES, ...FOODS, ...THINGS2, ...VEHICLES];
-const EN_COLORS = SCOLORS.map(c=>[c[0], c[2]]);
-const EN_BODY = [['👁️','eye'],['👃','nose'],['👂','ear'],['👄','mouth'],['✋','hand'],['🦶','foot'],['🦵','leg'],['🦷','tooth']];
-const EN_WEATHER = [['☀️','sunny'],['🌧️','rainy'],['❄️','snowy'],['☁️','cloudy'],['💨','windy']];
-const EN_SCHOOL = [['✏️','pencil'],['📏','ruler'],['📖','book'],['🎒','school bag'],['✂️','scissors'],['🖍️','crayon'],['📓','notebook']];
+const EN_COLORS = [...SCOLORS.map(c=>[c[0], c[2]]), ['#1d1d1f','black'], ['#8e8e93','grey']];
+const EN_BODY = [['👁️','eye'],['👃','nose'],['👂','ear'],['👄','mouth'],['✋','hand'],['🦶','foot'],['🦵','leg'],['🦷','tooth'],['💪','arm'],['👆','finger'],['🙂','face'],['💇','hair']];
+const EN_WEATHER = [['☀️','sunny'],['🌧️','rainy'],['❄️','snowy'],['☁️','cloudy'],['💨','windy'],['🌫️','foggy'],['⛈️','stormy'],['🥵','hot'],['🥶','cold']];
+const EN_SCHOOL = [['✏️','pencil'],['📏','ruler'],['📖','book'],['🎒','school bag'],['✂️','scissors'],['🖍️','crayon'],['📓','notebook'],['🖊️','pen'],['🖌️','paintbrush'],['📎','paper clip']];
 const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -168,10 +168,10 @@ const INVERSION = bank('Inversion|Inversion', [
 
 /* TIẾNG ANH MẦM NON (làm quen): nghe từ → chạm hình. Chủ đề gần gũi: gia đình, cơ thể, đồ chơi, đồ ăn,
    cảm xúc, hình khối, số 1–10, lời chào. Bé chưa biết đọc nên câu hỏi được đọc to, đáp án là hình. */
-const EN_FAMILY = [['👨','dad'],['👩','mum'],['👴','grandpa'],['👵','grandma'],['👦','brother'],['👧','sister'],['👶','baby']];
+const EN_FAMILY = [['👨','dad'],['👩','mum'],['👴','grandpa'],['👵','grandma'],['👦','brother'],['👧','sister'],['👶','baby'],['👪','family']];
 const EN_TOYS = [['🧸','teddy bear'],['⚽','ball'],['🚂','train'],['🎈','balloon'],['🧩','puzzle'],['🚗','car'],['🥁','drum'],['🤖','robot'],['🎲','dice'],['🛴','scooter']];
-const EN_FEEL = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','sleepy'],['😨','scared'],['😲','surprised']];
-const EN_SHAPES = [['⚪','circle'],['🔺','triangle'],['⬛','square'],['⭐','star'],['❤️','heart']];
+const EN_FEEL = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','sleepy'],['😨','scared'],['😲','surprised'],['😋','hungry'],['😩','tired'],['🤩','excited'],['🤒','sick']];
+const EN_SHAPES = [['⚪','circle'],['🔺','triangle'],['⬛','square'],['⭐','star'],['❤️','heart'],['🔷','diamond'],['🥚','oval'],['🌙','crescent']];
 const EN_MN_FOOD = [['🍚','rice'],['🍞','bread'],['🥛','milk'],['🥚','egg'],['🍰','cake'],['🍦','ice cream'],['🍪','cookie'],['🧀','cheese'],['🍕','pizza'],['🍗','chicken']];
 const EN_HELLO = [
   ['Buổi sáng gặp cô giáo, bé nói gì?','You meet your teacher in the morning. What do you say?','🌅 Good morning!'],
@@ -179,7 +179,12 @@ const EN_HELLO = [
   ['Ra về, bé chào cô thế nào?','You leave school. What do you say to your teacher?','👋 Goodbye!'],
   ['Được bạn cho quà, bé nói gì?','A friend gives you a present. What do you say?','🙏 Thank you!'],
   ['Lỡ làm bạn đau, bé nói gì?','You hurt a friend by accident. What do you say?','😔 Sorry!'],
-  ['Trước khi đi ngủ, bé chúc bố mẹ thế nào?','Before bed, what do you say to Mum and Dad?','🌙 Good night!']];
+  ['Trước khi đi ngủ, bé chúc bố mẹ thế nào?','Before bed, what do you say to Mum and Dad?','🌙 Good night!'],
+  ['Buổi chiều gặp bà, bé chào thế nào?','You see Grandma in the afternoon. What do you say?','🌇 Good afternoon!'],
+  ['Bạn nói "Thank you!" với bé, bé đáp lại thế nào?','A friend says "Thank you!". What do you say back?','😊 You\'re welcome!'],
+  ['Lần đầu gặp bạn mới, bé nói thế nào cho lịch sự?','You meet someone for the first time. What do you say?','🤝 Nice to meet you!'],
+  ['Bé muốn đi qua chỗ bạn đang đứng, bé nói gì?','You need to get past someone. What do you say?','🙋 Excuse me!'],
+  ['Chia tay bạn, hẹn mai gặp lại, bé nói gì?','You say bye to a friend you will see tomorrow. What do you say?','👋 See you tomorrow!']];
 const helloQ = () => { const it=pick(EN_HELLO), others=shuffle(EN_HELLO.filter(x=>x!==it)).slice(0,2).map(x=>x[2]), q=tr(it[0], it[1]);
   return {topic:'Lời chào|Greetings', q, a:it[2], opts:[it[2],...others], sayVi:LANG==='en'?null:q, sayEn:LANG==='en'?q:null, ansEn:it[2].replace(/^\S+\s/,'')}; };
 const ENG_MN_X = [listenPick(EN_FAMILY,'Gia đình|Family'), listenPick(EN_BODY,'Cơ thể|My body'), listenPick(EN_TOYS,'Đồ chơi|Toys'),
@@ -187,11 +192,13 @@ const ENG_MN_X = [listenPick(EN_FAMILY,'Gia đình|Family'), listenPick(EN_BODY,
 
 /* TIẾNG ANH LỚP 1 (bắt buộc từ lớp 1 theo TT 101/2026; nội dung theo CT làm quen tiếng Anh lớp 1–2): nghe – nói trước,
    chủ đề gần gũi + mẫu câu rất đơn giản (It's a…, This is my…, I have…, How old are you?…) và lời trong lớp học. */
-const EN_CLOTHES = [['👕','T-shirt'],['👗','dress'],['👖','jeans'],['🧢','cap'],['🧦','socks'],['👟','shoes'],['🧥','coat'],['🧣','scarf'],['👒','hat']];
+const EN_CLOTHES = [['👕','T-shirt'],['👗','dress'],['👖','jeans'],['🧢','cap'],['🧦','socks'],['👟','shoes'],['🧥','coat'],['🧣','scarf'],['👒','hat'],['🧤','gloves'],['👢','boots'],['👚','blouse']];
 const EN_CLASS = [
   ['Sit down, please!','⬇️ Ngồi xuống','Sit down'],['Stand up, please!','⬆️ Đứng lên','Stand up'],['Open your book.','📖 Mở sách ra','Open your book'],
   ['Close your book.','📕 Gấp sách lại','Close your book'],['Be quiet, please!','🤫 Giữ trật tự','Be quiet'],['Raise your hand.','✋ Giơ tay lên','Raise your hand'],
-  ['Listen!','👂 Lắng nghe','Listen'],['Look at the board.','👀 Nhìn lên bảng','Look at the board']];
+  ['Listen!','👂 Lắng nghe','Listen'],['Look at the board.','👀 Nhìn lên bảng','Look at the board'],
+  ['Clap your hands!','👏 Vỗ tay','Clap your hands'],['Come here, please.','🚶 Lại đây','Come here'],['Write your name.','✍️ Viết tên mình','Write your name'],
+  ['Take out your pencil.','✏️ Lấy bút chì ra','Take out your pencil'],['Point to the door.','👉 Chỉ vào cửa','Point to the door'],['Say it again, please.','🔁 Nói lại lần nữa','Say it again']];
 const classQ = () => { const it=pick(EN_CLASS), others=shuffle(EN_CLASS.filter(x=>x!==it)).slice(0,3).map(x=>tr(x[1],x[2]));
   return {topic:'Lời cô giáo nói|Classroom English', q:`🔊 <b>${it[0]}</b><br>${tr('Cô bảo em làm gì?','What should you do?')}`, a:tr(it[1],it[2]), opts:[tr(it[1],it[2]),...others], sayEn:it[0]}; };
 const aOrAn = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ')+w;

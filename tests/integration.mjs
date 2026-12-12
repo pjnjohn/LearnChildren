@@ -2722,7 +2722,7 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     eq(h.quest, 3, vp + ': vẫn có 3 nhiệm vụ hôm nay'); eq(h.oldTiles, 0, vp + ': màn chính không còn lưới trò');
     if (vp === 'ipad') assert(h.fit, 'iPad: màn chính phải vừa 1 màn, không cuộn');
     await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(400);
-    const g = await ev(`(()=>{ const ts=[...document.querySelectorAll('#tiles .dgrid .tile')]; return {n:ts.length, back:!!document.querySelector('#tiles .door-back'), minH:Math.min(...ts.map(t=>t.getBoundingClientRect().height)), names:ts.map(t=>t.querySelector('.tn').textContent), door:!!document.querySelector('#tiles .door')}; })()`);
+    const g = await ev(`(()=>{ const ts=[...document.querySelectorAll('#tiles .dgrid .tile')]; return {n:ts.length, back:!!document.querySelector('#tiles .door-back'), minH:Math.min(...ts.map(t=>t.offsetHeight)), names:ts.map(t=>t.querySelector('.tn').textContent), door:!!document.querySelector('#tiles .door')}; })()`);
     assert(g.n >= 2 && g.n <= 8, vp + ': trang nhóm có 2–8 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
     assert(g.minH >= (vp === 'ipad' ? 150 : 110), vp + ': ô trong trang nhóm phải to, thấp nhất ' + g.minH);
     await ev(`[...document.querySelectorAll('#tiles .dgrid .tile')].find(t=>t.textContent.includes('Lật thẻ')).click()`); await sleep(600);
@@ -3878,6 +3878,18 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
   assert(r.seen.length >= 3, 'Lớp 6 có nhiều dạng câu: ' + r.seen.join(','));
   await shot('flags-quiz-6');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== ĐỘ SÂU NỘI DUNG TỪNG CHỦ ĐỀ (bản 98) ===================== */
+test('content-depth: mầm non và lớp 1 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const out=[]; const B={math:MATH, viet:VIET, english:ENG, science:SCI}; LANG='vi';
+    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1]){ if(!b[g]) continue; const per={};
+      for(const f of b[g]) for(let i=0;i<150;i++){ let q; try{ q=f(); }catch(e){ continue; } if(!q) continue; const t=T(q.topic); (per[t]=per[t]||new Set()).add(plain(T(q.q))+'|'+q.a); }
+      for(const [t,s] of Object.entries(per)) if(s.size<6) out.push(sub+' '+g+' · '+t+': '+s.size); }
+    return out; })()`);
+  eq(r.length, 0, 'Chủ đề còn mỏng: ' + r.join(' | '));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

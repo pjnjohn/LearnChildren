@@ -109,7 +109,15 @@ const MN_TIME = bank('Buổi sáng, trưa, chiều, tối|Times of day', [
   ['Bố mẹ đón bé ở trường về vào buổi nào?|Mum and Dad pick you up from school. When is it?',MN_PARTS[2],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[3]]],
   ['Trời tối, trăng lên, bé đi ngủ vào buổi nào?|It is dark, the moon is out, you go to bed. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]],
   ['Bé ăn sáng vào buổi nào?|When do you have breakfast?',MN_PARTS[0],[MN_PARTS[1],MN_PARTS[2],MN_PARTS[3]]],
-  ['Cả nhà ăn cơm tối, xem ti vi vào buổi nào?|The family has dinner and watches TV. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]]]);
+  ['Cả nhà ăn cơm tối, xem ti vi vào buổi nào?|The family has dinner and watches TV. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]],
+  ['Gà gáy ò ó o, cả nhà thức dậy vào buổi nào?|The rooster crows and everyone wakes up. When is it?',MN_PARTS[0],[MN_PARTS[1],MN_PARTS[2],MN_PARTS[3]]],
+  ['Bé đánh răng, rửa mặt rồi đi học vào buổi nào?|You brush your teeth and go to school. When is it?',MN_PARTS[0],[MN_PARTS[1],MN_PARTS[2],MN_PARTS[3]]],
+  ['Mặt trời ở trên cao, nắng nhất, vào buổi nào?|The sun is high and brightest. When is it?',MN_PARTS[1],[MN_PARTS[0],MN_PARTS[2],MN_PARTS[3]]],
+  ['Bé ngủ dậy sau giấc ngủ trưa rồi ăn quà chiều vào buổi nào?|You wake from your nap and have an afternoon snack. When is it?',MN_PARTS[2],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[3]]],
+  ['Mặt trời lặn, trời bắt đầu tối vào buổi nào?|The sun sets and it starts getting dark. When is it?',MN_PARTS[2],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[3]]],
+  ['Bé tắm, mặc đồ ngủ, nghe mẹ kể chuyện vào buổi nào?|You have a bath, put on pyjamas and hear a story. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]],
+  ['Trên trời có nhiều ngôi sao ⭐ vào buổi nào?|You can see lots of stars ⭐ in the sky. When is it?',MN_PARTS[3],[MN_PARTS[0],MN_PARTS[1],MN_PARTS[2]]],
+  ['Bé tập thể dục buổi sáng ở sân trường vào buổi nào?|You do morning exercises in the schoolyard. When is it?',MN_PARTS[0],[MN_PARTS[1],MN_PARTS[2],MN_PARTS[3]]]]);
 const MN_DAYS_VI=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'], MN_DAYS_EN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const mnDay = () => { const i=rnd(7), mai=Math.random()<0.5, j=(i+(mai?1:6))%7, D=LANG==='en'?MN_DAYS_EN:MN_DAYS_VI;
   const q=tr(`Hôm nay là <b>${MN_DAYS_VI[i]}</b>. ${mai?'Ngày mai':'Hôm qua'} là thứ mấy?`, mai ? `Today is <b>${MN_DAYS_EN[i]}</b>. What day is tomorrow?` : `Today is <b>${MN_DAYS_EN[i]}</b>. What day was yesterday?`);
@@ -118,7 +126,18 @@ const MN_SEASON = bank('Các mùa|Seasons', [
   ['Mùa nào có hoa đào, hoa mai nở và bé được đón Tết?|In which season do peach blossoms bloom and we celebrate Tết?','🌸 Mùa xuân|🌸 Spring',['☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
   ['Mùa nào trời nóng nhất, bé được đi tắm biển?|Which season is hottest, when we go to the beach?','☀️ Mùa hè|☀️ Summer',['🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
   ['Mùa nào lá vàng rơi, có Tết Trung thu?|In which season do yellow leaves fall and we have the Mid-Autumn Festival?','🍂 Mùa thu|🍂 Autumn',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
-  ['Mùa nào lạnh nhất, bé phải mặc áo ấm?|Which season is coldest, when you wear a warm coat?','❄️ Mùa đông|❄️ Winter',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn']]]);
+  ['Mùa nào lạnh nhất, bé phải mặc áo ấm?|Which season is coldest, when you wear a warm coat?','❄️ Mùa đông|❄️ Winter',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn']],
+  ['Mùa nào cây cối đâm chồi nảy lộc, có mưa phùn nhẹ?|In which season do trees sprout new leaves in light drizzle?','🌸 Mùa xuân|🌸 Spring',['☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào bé được nghỉ hè, ăn kem cho mát?|In which season do you have summer holidays and eat ice cream?','☀️ Mùa hè|☀️ Summer',['🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào hoa phượng đỏ nở, ve kêu râm ran?|In which season do red flame trees bloom and cicadas sing?','☀️ Mùa hè|☀️ Summer',['🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào bé rước đèn ông sao, ăn bánh trung thu?|In which season do you carry star lanterns and eat mooncakes?','🍂 Mùa thu|🍂 Autumn',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào trời mát, có hoa cúc vàng và cốm xanh?|In which season is it cool, with yellow daisies and green rice flakes?','🍂 Mùa thu|🍂 Autumn',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
+  ['Mùa nào bé đội mũ len, quàng khăn ấm?|In which season do you wear a wool hat and a warm scarf?','❄️ Mùa đông|❄️ Winter',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn']],
+  ['Mùa nào gió bấc thổi lạnh, cả nhà ăn lẩu nóng?|In which season does the cold north wind blow and the family eats hot pot?','❄️ Mùa đông|❄️ Winter',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn']],
+  ['Sau mùa xuân là mùa nào?|Which season comes after spring?','☀️ Mùa hè|☀️ Summer',['🌸 Mùa xuân|🌸 Spring','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']],
+  ['Sau mùa hè là mùa nào?|Which season comes after summer?','🍂 Mùa thu|🍂 Autumn',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
+  ['Sau mùa thu là mùa nào?|Which season comes after autumn?','❄️ Mùa đông|❄️ Winter',['🌸 Mùa xuân|🌸 Spring','☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn']],
+  ['Sau mùa đông là mùa nào?|Which season comes after winter?','🌸 Mùa xuân|🌸 Spring',['☀️ Mùa hè|☀️ Summer','🍂 Mùa thu|🍂 Autumn','❄️ Mùa đông|❄️ Winter']]]);
 /* khối */
 const MN_3D = bank('Khối cầu, khối trụ, khối vuông, khối chữ nhật|3D shapes', [
   ['Quả bóng ⚽ có dạng khối gì?|What shape is a ball ⚽?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
@@ -128,7 +147,15 @@ const MN_3D = bank('Khối cầu, khối trụ, khối vuông, khối chữ nh�
   ['Khối nào lăn được về mọi phía?|Which shape can roll in every direction?','Khối cầu|Sphere',['Khối vuông|Cube','Khối chữ nhật|Cuboid','Khối trụ|Cylinder']],
   ['Khối nào vừa lăn được vừa đứng chồng lên nhau được?|Which shape can roll and also be stacked?','Khối trụ|Cylinder',['Khối cầu|Sphere','Khối vuông|Cube','Khối chữ nhật|Cuboid']],
   ['Viên gạch 🧱 có dạng khối gì?|What shape is a brick 🧱?','Khối chữ nhật|Cuboid',['Khối cầu|Sphere','Khối trụ|Cylinder','Khối vuông|Cube']],
-  ['Quả cam 🍊 có dạng gần giống khối gì?|An orange 🍊 looks most like which shape?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']]]);
+  ['Quả cam 🍊 có dạng gần giống khối gì?|An orange 🍊 looks most like which shape?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
+  ['Lon nước 🥫 có dạng khối gì?|What shape is a can 🥫?','Khối trụ|Cylinder',['Khối cầu|Sphere','Khối vuông|Cube','Khối chữ nhật|Cuboid']],
+  ['Quả địa cầu 🌏 có dạng khối gì?|What shape is a globe 🌏?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
+  ['Hộp sữa 🥛 hình hộp dài có dạng khối gì?|What shape is a long milk carton?','Khối chữ nhật|Cuboid',['Khối cầu|Sphere','Khối vuông|Cube','Khối trụ|Cylinder']],
+  ['Khối gỗ đồ chơi có 6 mặt vuông bằng nhau là khối gì?|A toy block with 6 equal square faces is a…','Khối vuông|Cube',['Khối cầu|Sphere','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
+  ['Cây nến 🕯️ có dạng gần giống khối gì?|A candle 🕯️ looks most like which shape?','Khối trụ|Cylinder',['Khối cầu|Sphere','Khối vuông|Cube','Khối chữ nhật|Cuboid']],
+  ['Quả bóng bay 🎈 tròn có dạng gần giống khối gì?|A round balloon 🎈 looks most like which shape?','Khối cầu|Sphere',['Khối vuông|Cube','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']],
+  ['Cái tủ lạnh có dạng khối gì?|What shape is a fridge?','Khối chữ nhật|Cuboid',['Khối cầu|Sphere','Khối vuông|Cube','Khối trụ|Cylinder']],
+  ['Khối nào không lăn được, đứng vững, các mặt đều là hình vuông?|Which shape cannot roll and has only square faces?','Khối vuông|Cube',['Khối cầu|Sphere','Khối trụ|Cylinder','Khối chữ nhật|Cuboid']]]);
 /* đọc to: câu soạn sẵn không có "say" thì đọc chữ, bỏ emoji (giọng máy đọc tên emoji rất lạ) */
 const mnSpeak = t => plain(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{20E3}❓]/gu,' ').replace(/\s+/g,' ').trim();
 
@@ -217,7 +244,14 @@ const G1_3D = bank('Khối lập phương, khối hộp chữ nhật|Cubes and c
   ['Cái tủ lạnh có dạng khối gì?|What shape is a fridge?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình vuông|Square']],
   ['Các mặt của khối lập phương là hình gì?|What shape are the faces of a cube?','Hình vuông|Squares',['Hình tròn|Circles','Hình tam giác|Triangles','Ngôi sao|Stars']],
   ['Khối lập phương có mấy mặt?|How many faces does a cube have?','6',['4','5','8']],
-  ['Hộp bánh dài 🎁 có dạng khối gì?|What shape is a long gift box 🎁?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình tam giác|Triangle']]]);
+  ['Hộp bánh dài 🎁 có dạng khối gì?|What shape is a long gift box 🎁?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình tam giác|Triangle']],
+  ['Hộp sữa 🥛 hình hộp dài có dạng khối gì?|What shape is a long milk carton?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình vuông|Square']],
+  ['Khối gỗ có 6 mặt là hình vuông bằng nhau là khối gì?|A wooden block with 6 equal square faces is a…','Khối lập phương|Cube',['Khối hộp chữ nhật|Cuboid','Hình tam giác|Triangle','Hình tròn|Circle']],
+  ['Cái tủ quần áo có dạng khối gì?|What shape is a wardrobe?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình tam giác|Triangle']],
+  ['Hộp phấn vuông, các cạnh dài bằng nhau, có dạng khối gì?|A box of chalk with all edges equal is a…','Khối lập phương|Cube',['Khối hộp chữ nhật|Cuboid','Hình tròn|Circle','Hình vuông|Square']],
+  ['Khối hộp chữ nhật có mấy mặt?|How many faces does a cuboid have?','6',['4','5','8']],
+  ['Cái ti vi 📺 có dạng gần giống khối gì?|A TV 📺 looks most like which shape?','Khối hộp chữ nhật|Cuboid',['Khối lập phương|Cube','Hình tròn|Circle','Hình tam giác|Triangle']],
+  ['Khối nào có tất cả các mặt là hình vuông?|Which shape has only square faces?','Khối lập phương|Cube',['Khối hộp chữ nhật|Cuboid','Hình tròn|Circle','Hình tam giác|Triangle']]]);
 const g1_3D = () => { const q=G1_3D(); q.say=mnSpeak(q.q); return q; };
 const G1_FLAT = bank('Hình phẳng|Flat shapes', [
   ['Mặt đồng hồ treo tường có dạng hình gì?|What shape is a wall clock face?','Hình tròn|Circle',['Hình vuông|Square','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
