@@ -1118,7 +1118,81 @@ const write12 = bank('Viết, nói và nghe lớp 12', [
   ['Khi tranh luận về một vấn đề có ý kiến trái ngược, điều gì quan trọng nhất?','Tôn trọng người đối thoại, phản biện bằng lí lẽ và bằng chứng',['Nói to hơn đối phương','Công kích cá nhân','Không nghe ý kiến khác']],
   ['Sau khi viết xong, bước nào giúp bài tốt hơn?','Đọc lại, sửa lỗi ý, lỗi diễn đạt, chính tả',['Nộp ngay không đọc lại','Viết thêm cho dài','Xoá phần kết bài']]]);
 const VIET12_X = [doc12, doc12, doc12, genre12, genre12, formal12, formal12, logic12, logic12, irony12, irony12, author12, author12, write12, write12];
+/* TIẾNG VIỆT MẦM NON (CT GDMN, lĩnh vực phát triển ngôn ngữ, 5–6 tuổi): nghe hiểu câu ngắn, đọc đồng dao, giải câu đố,
+   nhận ra âm đầu của tiếng, từ trái nghĩa, từ chỉ hoạt động, lời nói lịch sự. Trẻ chưa đọc: câu hỏi luôn được đọc to, đáp án ưu tiên là hình. */
+const MN_AMDAU = [['🐟','cá','C'],['🐄','bò','B'],['🐈','mèo','M'],['🐔','gà','G'],['🦆','vịt','V'],['🐷','lợn','L'],['🐸','ếch','Ê'],['🍌','chuối','CH'],
+  ['🍉','dưa','D'],['🌸','hoa','H'],['🏠','nhà','NH'],['🐢','rùa','R'],['🐘','voi','V'],['🦊','cáo','C'],['🐝','ong','O'],['🥚','trứng','TR'],['🐭','chuột','CH'],['🍊','cam','C'],['🐐','dê','D'],['🐯','hổ','H'],['🦀','cua','C'],['🧦','tất','T'],['🐻','gấu','G'],['⭐','sao','S'],['🌙','trăng','TR']];
+const mnAmDau = () => { const [e,w,L]=pick(MN_AMDAU), others=shuffle([...new Set(MN_AMDAU.map(x=>x[2]).filter(x=>x!==L && x[0]!==L[0]))]).slice(0,2);
+  return {topic:'Âm đầu của tiếng', q:`<span class="emo">${e}</span><br>Tiếng "<b>${w}</b>" bắt đầu bằng chữ gì?`, a:L, opts:[L,...others], ex:`${w} – chữ ${L}`}; };
+const mnSame = () => { const [e,w,L]=pick(MN_AMDAU.filter(x=>MN_AMDAU.some(y=>y!==x && y[2]===x[2]))), m=pick(MN_AMDAU.filter(y=>y[1]!==w && y[2]===L));
+  const others=shuffle(MN_AMDAU.filter(y=>y[2][0]!==L[0])).slice(0,2).map(y=>y[0]);
+  return {topic:'Âm đầu của tiếng', q:`<span class="emo">${e}</span> <b>${w}</b><br>Tranh nào có tiếng bắt đầu giống tiếng "${w}"?`, a:m[0], opts:[m[0],...others], ex:`${w} – ${m[1]}: cùng chữ ${L}`}; };
+const MN_RIDDLE = bank('Câu đố vui', [
+  ['Con gì đuôi ngắn tai dài, mắt hồng lông mượt, có tài chạy nhanh?','🐰',['🐱','🐶','🐷']],
+  ['Con gì mào đỏ, sáng sớm gáy ò ó o?','🐓',['🦆','🐦','🐧']],
+  ['Con gì ăn no, bụng to mắt híp, miệng kêu ụt ịt?','🐷',['🐄','🐐','🐑']],
+  ['Con gì có vòi rất dài, tai to như cái quạt?','🐘',['🦒','🐎','🦓']],
+  ['Con gì cổ rất dài, ăn lá trên cây cao?','🦒',['🐘','🐊','🐢']],
+  ['Con gì mang nhà trên lưng, bò đi chậm chậm?','🐢',['🐇','🐎','🐕']],
+  ['Con gì kêu meo meo, rình bắt chuột?','🐈',['🐕','🐄','🐓']],
+  ['Quả gì vỏ xanh, ruột đỏ, hạt đen, ăn mát lành ngày hè?','🍉',['🍌','🍊','🍇']],
+  ['Quả gì cong cong, vỏ vàng, bóc ra ăn ngọt?','🍌',['🍎','🍉','🍓']],
+  ['Cái gì ban ngày chiếu sáng, làm ấm cả mặt đất?','☀️',['🌙','⭐','☁️']],
+  ['Cái gì có hai bánh, bé đạp chân thì chạy?','🚲',['🚗','✈️','🚢']],
+  ['Cái gì che mưa che nắng, mở ra như tán lá?','☂️',['👟','🧦','🎒']]]);
+const MN_DONGDAO = bank('Đồng dao', [
+  ['Con cò bé bé, nó đậu cành …','tre',['me','cây','lá']],
+  ['Con mèo mà trèo cây cau, hỏi thăm chú chuột đi đâu vắng …','nhà',['cây','sân','đồng']],
+  ['Bà còng đi chợ trời mưa, cái tôm cái tép đi đưa bà …','còng',['ba','già','tôi']],
+  ['Chi chi chành chành, cái đanh thổi …','lửa',['bếp','nước','gió']],
+  ['Nu na nu nống, cái cống nằm …','trong',['ngoài','dưới','trên']],
+  ['Dung dăng dung dẻ, dắt trẻ đi …','chơi',['ngủ','học','ăn']],
+  ['Kéo cưa lừa xẻ, ông thợ nào khỏe, về ăn cơm …','vua',['nhà','ông','bà']],
+  ['Ông giẳng ông giăng, xuống chơi với …','tôi',['bà','mèo','cò']],
+  ['Lúa ngô là cô đậu nành, đậu nành là anh dưa …','chuột',['hấu','gang','cải']]]);
+const MN_NGHE = bank('Nghe hiểu', [
+  ['Bé Na ăn một quả táo đỏ. Bé Na ăn quả gì?','🍎',['🍌','🍊','🍇']],
+  ['Bố đi làm bằng xe máy. Bố đi bằng xe gì?','🛵',['🚲','🚌','✈️']],
+  ['Chú mèo nằm ngủ dưới gầm bàn. Ai đang ngủ?','🐈',['🐕','🐓','🐟']],
+  ['Trời mưa to, Bin mang theo ô. Bin mang theo cái gì?','☂️',['🎒','🧸','⚽']],
+  ['Mẹ mua cho Lan một con gấu bông. Mẹ mua gì cho Lan?','🧸',['⚽','🚗','🎈']],
+  ['Bà trồng hoa hồng ngoài vườn. Bà trồng gì?','🌹',['🌻','🌽','🍅']],
+  ['Buổi tối, Mặt Trăng tròn sáng trên trời. Buổi tối bé thấy gì trên trời?','🌕',['☀️','🌈','☁️']],
+  ['Chú chó con chạy theo quả bóng. Chú chó chạy theo cái gì?','⚽',['🦴','🧸','🚗']],
+  ['Ông đọc báo bên cửa sổ. Ông đang làm gì?','📰',['🍚','🛏️','🚿']],
+  ['Hai bạn cùng thả thuyền giấy dưới mưa. Hai bạn thả gì?','⛵',['🎈','✈️','🦋']]]);
+const MN_TRAINGHIA = bank('Từ trái nghĩa', [
+  ['Con voi thì to, con kiến thì …','nhỏ',['to','cao','dài']],
+  ['Nước đá thì lạnh, cốc trà vừa pha thì …','nóng',['lạnh','mát','ướt']],
+  ['Ban ngày thì sáng, ban đêm thì …','tối',['sáng','nóng','to']],
+  ['Hươu cao cổ thì cao, con rùa thì …','thấp',['cao','to','dài']],
+  ['Con thỏ chạy nhanh, con ốc sên bò …','chậm',['nhanh','cao','xa']],
+  ['Quả bóng bay thì nhẹ, hòn đá thì …','nặng',['nhẹ','tròn','mềm']],
+  ['Áo mới thì sạch, áo vừa lăn ra đất thì …','bẩn',['sạch','mới','đẹp']],
+  ['Đuôi con chuột thì dài, đuôi con thỏ thì …','ngắn',['dài','to','xa']],
+  ['Bé vui thì cười, bé buồn thì …','khóc',['cười','hát','nhảy']]]);
+const MN_LICHSU = bank('Lời nói lịch sự', [
+  ['Bà cho bé quả cam. Bé nói gì?','Cháu cảm ơn bà ạ!',['Đưa đây!','Không thích!','Cho thêm đi!']],
+  ['Bé lỡ làm đổ nước vào áo bạn. Bé nói gì?','Tớ xin lỗi bạn!',['Kệ bạn!','Tại bạn đấy!','Không sao đâu!']],
+  ['Sáng đến lớp gặp cô giáo, bé nói gì?','Con chào cô ạ!',['Ê cô!','Con đi về!','Chào nhé!']],
+  ['Bé muốn mượn bút màu của bạn. Bé nói gì?','Bạn cho tớ mượn bút màu nhé!',['Đưa bút đây!','Bút của tớ!','Không cho thì thôi!']],
+  ['Đi học về, bé gặp ông. Bé nói gì?','Cháu chào ông ạ!',['Ông ơi đói quá!','Ông đi đâu đấy?','Chào!']],
+  ['Bạn giúp bé nhặt đồ chơi. Bé nói gì?','Tớ cảm ơn bạn!',['Nhặt nhanh lên!','Để đấy!','Của tớ mà!']],
+  ['Bé muốn ra ngoài chơi, bé xin phép mẹ thế nào?','Mẹ ơi, con xin phép ra sân chơi ạ!',['Con đi đây!','Con chơi đây!','Mở cửa ra!']],
+  ['Bạn bị ngã, bé hỏi bạn thế nào?','Bạn có đau không?',['Sao bạn chậm thế?','Ha ha!','Đứng dậy đi!']]]);
+const MN_HOATDONG = bank('Từ chỉ hoạt động', [
+  ['<span class="emo">🏃</span><br>Bạn nhỏ đang làm gì?','chạy',['ngủ','ăn','vẽ']],
+  ['<span class="emo">🏊</span><br>Bạn nhỏ đang làm gì?','bơi',['chạy','hát','đọc']],
+  ['<span class="emo">😴</span><br>Bạn nhỏ đang làm gì?','ngủ',['nhảy','ăn','bơi']],
+  ['<span class="emo">🎨</span><br>Bé dùng cái này để làm gì?','vẽ',['ngủ','bơi','ăn']],
+  ['<span class="emo">🎤</span><br>Bé dùng cái này để làm gì?','hát',['vẽ','ngủ','đá bóng']],
+  ['<span class="emo">📖</span><br>Bé dùng cái này để làm gì?','đọc',['bơi','hát','nấu']],
+  ['<span class="emo">⚽</span><br>Bé dùng cái này để làm gì?','đá bóng',['ngủ','đọc','vẽ']],
+  ['<span class="emo">🛁</span><br>Bé dùng cái này để làm gì?','tắm',['ngủ','vẽ','hát']],
+  ['<span class="emo">🥄</span><br>Bé dùng cái này để làm gì?','xúc cơm',['vẽ','đọc','tắm']]]);
+const VIET_MN = [mnAmDau, mnAmDau, mnSame, MN_RIDDLE, MN_RIDDLE, MN_DONGDAO, MN_NGHE, MN_NGHE, MN_TRAINGHIA, MN_LICHSU, MN_HOATDONG];
 const VIET = {
+  mn: VIET_MN,
   1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
   3:[doc3, doc3, van3, van3, spellInit, spellInit, hoiNga, properQ, syn3, antoQ, cmp3, findCompare, wordKind2, SENT34, SENT34, punct3, punct3, theme3, localQ],
@@ -1167,6 +1241,14 @@ const vSpell = () => {
     ask:`Đây là ${word}. Bé kéo âm đầu, vần${tone?' và dấu thanh':''} vào ô để ghép thành tiếng ${word} nhé!`};
 };
 const VIET_TASKS = {
+  mn: [
+    // tìm mọi tranh có tiếng bắt đầu bằng cùng một chữ (chạm đúng thì nghe tiếng đó)
+    ()=>{ const L=pick(['C','D','H','V','G','CH']), ok=shuffle(MN_AMDAU.filter(x=>x[2]===L)).slice(0,3), no=shuffle(MN_AMDAU.filter(x=>x[2][0]!==L[0])).slice(0,6-ok.length);
+      return {fmt:'find', move:'float', topic:'Âm đầu của tiếng', key:'find:'+L,
+        scene:ok.map(x=>({e:x[0], ok:true, say:x[1]})).concat(no.map(x=>({e:x[0], ok:false}))),
+        rightSay:`Giỏi quá! ${ok.map(x=>x[1]).join(', ')} – đều bắt đầu bằng chữ ${L}.`,
+        ask:`Bé chạm vào tất cả tranh có tiếng bắt đầu bằng chữ ${L} nhé!`}; }
+  ],
   1: [
     vSpell,
     ()=>{ const [x,y,A,B]=pick(CT_RULES), useB=Math.random()<0.5, [e,w]=pick(useB?B:A), pre=useB?y:x;
@@ -1206,8 +1288,8 @@ const VIET_TASKS = {
   ]
 };
 function startViet(stage){
-  gradeGame(stage, {bank:VIET, tasks:VIET_TASKS, grades:[1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => g<=3 ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
-    sayRight: (q,g) => g<=3 && q.a.length>2 ? [{lang:'vi', text:q.a}] : ''});
+  gradeGame(stage, {bank:VIET, tasks:VIET_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+    say: (q,g) => (g==='mn'||g<=3) ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
+    sayRight: (q,g) => (g==='mn'||g<=3) && q.a.length>2 && !isEmo(q.a) ? [{lang:'vi', text:q.a}] : (g==='mn' && q.ex ? [{lang:'vi', text:q.ex}] : '')});
 }
-GAMES.viet = {ic:'📖', vi:'Tiếng Việt', en:'Vietnamese', bg:'#ef5350', start:startViet, minLevel:1};
+GAMES.viet = {ic:'📖', vi:'Tiếng Việt', en:'Vietnamese', bg:'#ef5350', start:startViet};

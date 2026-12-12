@@ -1103,6 +1103,27 @@ test('content-science: Khoa học mầm non – lớp 5 mỗi lớp ≥ 60 câu 
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('content-viet-mn: Tiếng Việt mầm non (âm đầu, câu đố, đồng dao, nghe hiểu, trái nghĩa, lời nói lịch sự, từ chỉ hoạt động) – câu hợp lệ, mở ở mức Mầm non và đọc to', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
+    for(const f of (VIET.mn||[])) for(let i=0;i<300;i++){ const q=f(0), t=T(q.topic); (per[t]=per[t]||new Set()).add(plain(q.q)+'|'+q.a);
+      const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(plain(q.q)+' → '+q.a+' / '+o.join(',')); }
+    for(const f of (VIET_TASKS.mn||[])) for(let i=0;i<100;i++){ const t=f(0), ok=t.scene.filter(x=>x.ok);
+      if(ok.length<2 || t.scene.length-ok.length<2 || t.scene.length>8 || new Set(t.scene.map(x=>x.e)).size!==t.scene.length) bad.push('tìm tranh: '+t.key+' '+t.scene.map(x=>x.e+(x.ok?'✓':'')).join(' ')); }
+    const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,6), avail:availGames().includes('viet'), tasks:(VIET_TASKS.mn||[]).length}; })()`);
+  assert(r.avail, 'Mức Mầm non phải có trò Tiếng Việt'); assert(r.tasks >= 1, 'Tiếng Việt mầm non phải có bài chạm tìm tranh');
+  for (const t of ['Âm đầu của tiếng', 'Câu đố vui', 'Đồng dao', 'Nghe hiểu', 'Từ trái nghĩa', 'Lời nói lịch sự', 'Từ chỉ hoạt động'])
+    assert((r.out[t] || 0) >= 8, `Tiếng Việt mầm non thiếu/ít "${t}": ${r.out[t] || 0}`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  await ev(`(()=>{ window.__said=[]; const os=window.say; window.say=(x,...a)=>{ window.__said.push(JSON.stringify(x)); return os(x,...a); }; })()`);
+  await ev(`openGame('viet')`); await sleep(1500);
+  const g = await ev(`({sel:document.querySelector('.gradesel')?.value, q:!!document.querySelector('.area .mtopic'), said:window.__said.join(' '), html:(document.querySelector('.area')||document.body).innerHTML.slice(0,400)})`);
+  eq(g.sel, 'mn', 'Tiếng Việt mở ở mức Mầm non');
+  assert(g.q, 'Phải có câu hỏi: ' + g.html); assert(g.said.length > 4, 'Câu hỏi mầm non phải được đọc to');
+  await shot('viet-mn');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('content-math-mn: Toán mầm non đủ chủ đề chương trình (thêm bớt, tách gộp, số, so sánh, quy luật, vị trí, đo lường, thời gian, khối), ≥ 80 câu, mở được ở mức Mầm non', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(()=>{ const out={}, bad=[], topics=new Set();
