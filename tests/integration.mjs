@@ -3882,10 +3882,10 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
 });
 
 /* ===================== ĐỘ SÂU NỘI DUNG TỪNG CHỦ ĐỀ (bản 98) ===================== */
-test('content-depth: mầm non và lớp 1 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
+test('content-depth: mầm non – lớp 2 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out=[]; const B={math:MATH, viet:VIET, english:ENG, science:SCI}; LANG='vi';
-    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1]){ if(!b[g]) continue; const per={};
+    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1,2]){ if(!b[g]) continue; const per={};
       for(const f of b[g]) for(let i=0;i<150;i++){ let q; try{ q=f(); }catch(e){ continue; } if(!q) continue; const t=T(q.topic); (per[t]=per[t]||new Set()).add(plain(T(q.q))+'|'+q.a); }
       for(const [t,s] of Object.entries(per)) if(s.size<6) out.push(sub+' '+g+' · '+t+': '+s.size); }
     return out; })()`);

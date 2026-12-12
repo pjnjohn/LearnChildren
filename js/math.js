@@ -372,7 +372,10 @@ const MONTH_DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
 const g2Time = () => { const k=rnd(5);
   if(k===0){ const it=pick([['1 ngày có bao nhiêu giờ?|How many hours are in a day?','24',['12','60','7']],['1 giờ có bao nhiêu phút?|How many minutes are in an hour?','60',['24','100','30']],
       ['Kim phút chỉ số 6 thì là mấy phút?|The minute hand points to 6. How many minutes past?','30',['6','15','60']],['Kim phút chỉ số 3 thì là mấy phút?|The minute hand points to 3. How many minutes past?','15',['3','30','45']],
-      ['14 giờ còn gọi là mấy giờ chiều?|What time in the afternoon is 14:00?','2',['4','12','10']],['20 giờ còn gọi là mấy giờ tối?|What time in the evening is 20:00?','8',['10','2','6']]]);
+      ['14 giờ còn gọi là mấy giờ chiều?|What time in the afternoon is 14:00?','2',['4','12','10']],['20 giờ còn gọi là mấy giờ tối?|What time in the evening is 20:00?','8',['10','2','6']],
+      ['1 tuần lễ có mấy ngày?|How many days are in a week?','7',['5','10','30']],['Kim phút chỉ số 9 thì là mấy phút?|The minute hand points to 9. How many minutes past?','45',['9','30','15']],
+      ['15 giờ còn gọi là mấy giờ chiều?|What time in the afternoon is 15:00?','3',['5','1','12']],['17 giờ còn gọi là mấy giờ chiều?|What time in the afternoon is 17:00?','5',['7','3','10']],
+      ['21 giờ còn gọi là mấy giờ tối?|What time in the evening is 21:00?','9',['11','12','7']],['Kim phút chỉ số 12, kim giờ chỉ số 7. Đồng hồ chỉ mấy giờ?|The minute hand is on 12 and the hour hand on 7. What time is it?','7',['12','8','6']]]);
     const q=T(it[0]); return {topic:T2('Ngày, giờ, phút','Days, hours, minutes'), q, a:it[1], opts:[it[1],...it[2]], say:q}; }
   if(k===1){ const h=randInt(1,11), half=Math.random()<0.5, q=T2(`Đồng hồ chỉ kim giờ ở giữa số ${h} và ${h+1}, kim phút chỉ số ${half?6:3}. Bây giờ là mấy giờ?`,`The hour hand is between ${h} and ${h+1} and the minute hand points to ${half?6:3}. What time is it?`);
     const A=half?T2(`${h} giờ 30 phút`,`${h}:30`):T2(`${h} giờ 15 phút`,`${h}:15`);
@@ -412,7 +415,12 @@ const G2_CHANCE = bank('Chắc chắn, có thể, không thể|Certain, possible
   ['Con mèo ___ biết bay như chim.|A cat ___ fly like a bird.','Không thể|Cannot',['Chắc chắn|Will certainly','Có thể|Might']],
   ['Chiều nay trời ___ mưa.|It ___ rain this afternoon.','Có thể|Might',['Chắc chắn|Will certainly','Không thể|Cannot']],
   ['Tung đồng xu, mặt sấp ___ xuất hiện.|Toss a coin: heads ___ come up.','Có thể|Might',['Chắc chắn|Will certainly','Không thể|Cannot']],
-  ['Sau thứ Hai ___ là thứ Ba.|After Monday ___ comes Tuesday.','Chắc chắn|Will certainly',['Có thể|Might','Không thể|Cannot']]]);
+  ['Sau thứ Hai ___ là thứ Ba.|After Monday ___ comes Tuesday.','Chắc chắn|Will certainly',['Có thể|Might','Không thể|Cannot']],
+  ['Gieo xúc xắc 6 mặt, ___ ra mặt 7 chấm.|Roll a dice with 6 faces: you ___ get 7 dots.','Không thể|Cannot',['Chắc chắn|Will certainly','Có thể|Might']],
+  ['Gieo xúc xắc 6 mặt, ___ ra mặt 6 chấm.|Roll a dice with 6 faces: you ___ get 6 dots.','Có thể|Might',['Chắc chắn|Will certainly','Không thể|Cannot']],
+  ['Thả quả bóng từ trên tay, quả bóng ___ rơi xuống.|Let go of a ball: it ___ fall down.','Chắc chắn|Will certainly',['Có thể|Might','Không thể|Cannot']],
+  ['Tháng sau ___ có 40 ngày.|Next month ___ have 40 days.','Không thể|Cannot',['Chắc chắn|Will certainly','Có thể|Might']],
+  ['Bạn Lan ___ được điểm 10 trong bài kiểm tra tới.|Lan ___ get full marks in the next test.','Có thể|Might',['Chắc chắn|Will certainly','Không thể|Cannot']]]);
 const g2Chance = () => { const q=G2_CHANCE(); q.say=q.q.replace('___','…'); return q; };
 
 /* TOÁN LỚP 3 (CT GDPT 2018, TT 101/2026 không đổi môn Toán): số đến 10 000 và 100 000 (đọc, viết, cấu tạo, so sánh, làm tròn),

@@ -71,7 +71,14 @@ const SCI = {
     ['Đèn giao thông màu nào nghĩa là phải dừng lại?|Which traffic light means stop?','🔴',['💚','💛','🔵']],
       ['Đèn màu nào thì được đi?|Which traffic light means go?','💚',['🔴','💛','💜']]])],
   2: [oneOf('Động vật|Animals','Con vật nào đẻ trứng?|Which animal lays eggs?', EGG, LIVE), oneOf('Động vật|Animals','Con vật nào đẻ con?|Which animal gives birth to live young?', LIVE, EGG),
-    bank('Thực vật|Plants', [['Bộ phận nào của cây hút nước từ đất?|Which part of a plant takes in water from the soil?','Rễ|Roots',['Lá|Leaves','Hoa|Flowers','Quả|Fruits']],
+    bank('Thực vật|Plants', [
+    ['Bộ phận nào của cây nở thành hoa rồi kết thành quả?|Which part of a plant turns into fruit?','Hoa|Flower',['Rễ|Roots','Lá|Leaves','Thân|Stem']],
+    ['Trong quả thường có gì để mọc thành cây mới?|What is inside a fruit that can grow into a new plant?','Hạt|Seeds',['Lá|Leaves','Rễ|Roots','Gai|Thorns']],
+    ['Cây xanh cần gì để sống?|What do green plants need to live?','Nước, không khí, ánh sáng|Water, air and light',['Chỉ cần bóng tối|Only darkness','Kẹo và sữa|Sweets and milk','Chỉ cần đất khô|Only dry soil']],
+    ['Cây nào có thân leo?|Which plant has a climbing stem?','Cây mướp|Luffa (gourd)',['Cây bàng|Indian almond tree','Cây phượng|Flame tree','Cây xoài|Mango tree']],
+    ['Cây nào có rễ cọc to, ăn được?|Which plant has a big root we can eat?','Cây cà rốt|Carrot',['Cây lúa|Rice','Cây hoa hồng|Rose','Cây tre|Bamboo']],
+    ['Lá cây héo, rũ xuống thường do thiếu gì?|When leaves droop and wilt, the plant usually lacks…','Nước|Water',['Gió|Wind','Bóng tối|Darkness','Tiếng ồn|Noise']],
+    ['Bộ phận nào của cây hút nước từ đất?|Which part of a plant takes in water from the soil?','Rễ|Roots',['Lá|Leaves','Hoa|Flowers','Quả|Fruits']],
       ['Bộ phận nào của cây thường có màu xanh và giúp cây tạo thức ăn?|Which part of a plant is usually green and makes food?','Lá|Leaves',['Rễ|Roots','Thân|Stem','Hoa|Flowers']],
       ['Bộ phận nào nâng đỡ cây và đưa nước lên lá?|Which part holds the plant up and carries water to the leaves?','Thân|Stem',['Rễ|Roots','Hoa|Flowers','Quả|Fruits']]])],
   3: [bank('Cơ quan trong cơ thể|Organs', [['Cơ quan nào giúp em thở?|Which organ helps you breathe?','Phổi|Lungs',['Tim|Heart','Dạ dày|Stomach','Thận|Kidneys']],
@@ -298,10 +305,21 @@ const SCI2_X = [
     ['Tết Nguyên đán thường đến vào mùa nào?|Which season does Lunar New Year usually come in?','Mùa xuân|Spring',['Mùa hè|Summer','Mùa thu|Autumn','Mùa mưa|The rainy season']],
     ['Mùa nào nóng nhất, học sinh được nghỉ hè?|Which season is the hottest, with summer holidays?','Mùa hè|Summer',['Mùa đông|Winter','Mùa xuân|Spring','Mùa thu|Autumn']]]),
   bank('An toàn khi ở nhà|Safety at home', [
+    ['Bếp ga đang đun, em nên làm gì?|The gas stove is on. What should you do?','Không tự bật, tắt hay nghịch bếp|Do not turn it on, off or play with it',['Lại gần nghịch lửa|Play with the flame','Để đồ nhựa cạnh bếp|Put plastic next to it','Tự nấu một mình|Cook alone']],
+    ['Dao, kéo dùng xong nên để ở đâu?|Where should knives and scissors go after use?','Cất vào chỗ an toàn|Put away safely',['Để trên ghế|On a chair','Để dưới gối|Under the pillow','Để trên sàn|On the floor']],
+    ['Thấy dây điện bị hở, em làm gì?|You see a bare electric wire. What do you do?','Không chạm vào, báo người lớn|Do not touch it, tell an adult',['Cầm lên xem|Pick it up','Lấy nước đổ vào|Pour water on it','Dùng kéo cắt|Cut it']],
+    ['Leo trèo lên cửa sổ, ban công có an toàn không?|Is it safe to climb on windows or balconies?','Không, rất dễ ngã|No, you could fall',['Có, rất vui|Yes, it is fun','Có, nếu trèo nhanh|Yes, if you are quick','Có, nếu không ai thấy|Yes, if no one sees']],
+    ['Người lạ gõ cửa khi em ở nhà một mình, em làm gì?|A stranger knocks while you are home alone. What do you do?','Không mở cửa, gọi bố mẹ|Do not open, call your parents',['Mở cửa ngay|Open the door','Đi theo người lạ|Go with them','Nói nhà không có ai|Say nobody is home']],
+    
     ['Thuốc của người lớn, em có được tự lấy uống không?|May you take grown-ups\' medicine by yourself?','Không, phải hỏi người lớn|No, always ask a grown-up',['Có, uống thoải mái|Yes, any time','Uống khi thấy ngon|Yes, if it tastes nice','Uống thay kẹo|Yes, instead of sweets']],
     ['Vì sao không được chọc tay vào ổ điện?|Why must you never poke your fingers into a socket?','Vì dễ bị điện giật|You could get an electric shock',['Vì ổ điện bẩn|Because it is dirty','Vì sẽ bị mắng|You will be told off','Vì ổ điện lạnh|Because it is cold']],
     ['Thức ăn bị ôi thiu, có mùi lạ thì sao?|What about food that smells bad and has gone off?','Không ăn vì dễ ngộ độc|Don\'t eat it, it can make you ill',['Ăn thật nhanh|Eat it quickly','Cho thêm đường rồi ăn|Add sugar and eat it','Ăn một nửa|Eat half']]]),
-  bank('Mua bán hàng hoá|Shopping', [
+  bank('Mua bán hàng hóa|Shopping', [
+    ['Mua hàng xong, em cần nhận lại gì nếu đưa thừa tiền?|If you pay too much, what should you get back?','Tiền thừa|Your change',['Thêm hàng|More goods','Không gì cả|Nothing','Một cái vé|A ticket']],
+    ['Ở siêu thị, em chọn hàng xong thì ra đâu trả tiền?|In a supermarket, where do you pay?','Quầy thu ngân|At the checkout',['Cổng ra vào|At the door','Bãi gửi xe|In the car park','Quầy hàng rau|At the vegetable stall']],
+    ['Vì sao nên mang túi vải khi đi chợ?|Why take a cloth bag to the market?','Để bớt túi ni lông, bảo vệ môi trường|To use fewer plastic bags and protect nature',['Để trông đẹp|To look nice','Để đựng đồ chơi|To carry toys','Để không phải trả tiền|So you do not pay']],
+    ['Người bán hàng cần làm gì với khách?|How should a seller treat customers?','Lịch sự, cân đo trung thực|Be polite and weigh fairly',['Nói to quát khách|Shout at them','Cân thiếu|Give less','Bán hàng hỏng|Sell spoiled goods']],
+    
     ['Muốn mua rau, thịt, cá, người ta thường đến đâu?|Where do people usually buy vegetables, meat and fish?','Chợ|The market',['Bệnh viện|The hospital','Trường học|The school','Bưu điện|The post office']],
     ['Khi mua hàng, người mua cần làm gì?|When you buy something, what must you do?','Trả tiền|Pay for it',['Lấy rồi chạy đi|Grab it and run','Đổi lấy đồ chơi|Swap a toy','Không cần làm gì|Nothing']],
     ['Khi mua đồ ăn, cần xem gì trên bao bì?|When buying packaged food, what should you check?','Hạn sử dụng|The use-by date',['Màu bao bì|The colour of the pack','Hình con vật|The animal picture','Kích thước chữ|The size of the letters']]])
@@ -488,11 +506,21 @@ SCI2_X.push(
     ['Vì sao cần bảo vệ cây xanh và con vật?|Why should we protect plants and animals?','Vì chúng có ích cho con người và môi trường|They help people and nature',['Vì chúng đẹp thôi|Only because they look nice','Không cần bảo vệ|No need','Để bắt về nuôi hết|To catch them all']],
     ['Việc nào làm hại động vật hoang dã?|Which action harms wild animals?','Săn bắt, phá rừng|Hunting and cutting forests',['Trồng rừng|Planting forests','Lập khu bảo tồn|Making nature reserves','Nhặt rác ở rừng|Picking up litter']]]),
   bank('Ăn uống sạch sẽ|Clean eating', [
+    ['Thịt, cá nên ăn thế nào cho an toàn?|How should meat and fish be eaten safely?','Nấu chín|Cooked well',['Ăn sống|Raw','Để qua đêm ngoài trời|Left out overnight','Ăn khi còn đông đá|Still frozen']],
+    ['Ăn xong, em làm gì để giữ răng sạch?|After eating, what keeps your teeth clean?','Súc miệng, đánh răng|Rinse and brush',['Ăn thêm kẹo|Eat more sweets','Đi ngủ ngay|Go straight to sleep','Uống nước ngọt|Drink soda']],
+    ['Có nên ăn quà vặt ở hàng rong không rõ nguồn gốc?|Should you eat street snacks of unknown origin?','Không nên|No',['Nên ăn nhiều|Yes, lots','Ăn lúc nào cũng được|Any time','Chỉ khi đói|Only when hungry']],
+    ['Rau sống cần làm gì trước khi ăn?|What do you do with raw vegetables before eating?','Rửa sạch nhiều lần, ngâm nước muối|Wash well several times',['Ăn ngay|Eat them straight away','Lau bằng áo|Wipe on your shirt','Để ngoài nắng|Leave them in the sun']],
+    
     ['Trước khi ăn hoa quả cần làm gì?|What should you do before eating fruit?','Rửa sạch|Wash it',['Để ngoài nắng|Leave it in the sun','Lăn qua đất|Roll it on the ground','Không cần làm gì|Nothing']],
     ['Vì sao phải đậy kín thức ăn?|Why should food be covered?','Để ruồi, bụi không bám vào|To keep flies and dust off',['Để thức ăn nóng hơn|To make it hotter','Để thức ăn ngon hơn|To make it tastier','Để thức ăn to ra|To make it bigger']],
     ['Nên uống nước như thế nào?|What water should you drink?','Nước đã đun sôi để nguội|Boiled and cooled water',['Nước ao hồ|Pond water','Nước mưa trong vũng|Puddle water','Nước giếng chưa đun|Unboiled well water']],
     ['Ăn uống thế nào để khoẻ mạnh?|How should you eat to stay healthy?','Ăn đủ bữa, đủ chất|Regular meals with all food groups',['Chỉ ăn bánh kẹo|Only sweets','Bỏ bữa sáng|Skip breakfast','Ăn thật no rồi chạy ngay|Run straight after a big meal']]]),
   bank('An toàn ở trường|Safety at school', [
+    ['Giờ ra chơi, em không nên chơi trò gì?|At break time, which game should you NOT play?','Xô đẩy, đánh nhau|Pushing and fighting',['Nhảy dây|Skipping','Đá cầu|Shuttlecock kicking','Ô ăn quan|Ô ăn quan board game']],
+    ['Em có nên trèo cây, trèo tường ở trường không?|Should you climb trees or walls at school?','Không, dễ ngã|No, you could fall',['Có, cho vui|Yes, for fun','Có, nếu cô không thấy|Yes, if no one sees','Có, khi chạy thi|Yes, in races']],
+    ['Bạn bị bắt nạt, em nên làm gì?|A friend is being bullied. What should you do?','Báo thầy cô|Tell a teacher',['Đứng xem|Watch','Cùng trêu bạn|Join in','Bỏ đi không nói|Walk away silently']],
+    ['Đồ dùng học tập nhọn như kéo, bút chì, em dùng thế nào?|How do you use sharp things like scissors and pencils?','Cẩn thận, không chĩa vào bạn|Carefully, never pointing at others',['Ném cho bạn|Throw them to a friend','Chạy nhảy khi cầm|Run while holding them','Đâm vào bàn|Stab the desk']],
+    
     ['Khi lên xuống cầu thang, em nên làm gì?|On the stairs, you should…','Đi từ từ, bám tay vịn|Walk slowly and hold the rail',['Chạy thật nhanh|Run fast','Xô đẩy bạn|Push your friends','Trượt tay vịn|Slide down the rail']],
     ['Bạn bị ngã chảy máu, em nên làm gì?|A friend falls and bleeds. What should you do?','Báo ngay thầy cô|Tell a teacher right away',['Bỏ đi chỗ khác|Walk away','Cười bạn|Laugh','Lấy đất bôi vào|Put mud on it']],
     ['Trò chơi nào an toàn ở sân trường?|Which game is safe in the schoolyard?','Nhảy dây|Skipping rope',['Leo cây cao|Climbing a tall tree','Ném đá|Throwing stones','Đánh nhau|Fighting']],
@@ -799,18 +827,33 @@ const SCI2 = [
     ['Ai nấu những món ăn ngon ở nhà hàng?|Who cooks tasty food at a restaurant?','👨‍🍳 Đầu bếp|👨‍🍳 Cook',['👨‍⚕️ Bác sĩ|👨‍⚕️ Doctor','👮 Công an|👮 Police officer','👨‍🚒 Lính cứu hỏa|👨‍🚒 Firefighter']],
     ['Ai giữ gìn trật tự và giúp người đi đường?|Who keeps order and helps people on the road?','👮 Chú công an|👮 Police officer',['👨‍🌾 Nông dân|👨‍🌾 Farmer','👨‍🎨 Họa sĩ|👨‍🎨 Painter','👩‍🏫 Cô giáo|👩‍🏫 Teacher']]]),
   bank('Phòng tránh ngộ độc ở nhà|Stay safe from poisoning', [
+    ['Chai không có nhãn, chứa nước lạ, em có nên uống thử?|An unlabelled bottle has a strange liquid. Should you taste it?','Không, báo người lớn|No, tell an adult',['Uống thử một ngụm|Take a sip','Ngửi thật sâu|Smell it deeply','Đổ ra tay chơi|Pour it on your hands']],
+    ['Thức ăn quá hạn sử dụng thì làm gì?|What do you do with food past its use-by date?','Không ăn|Do not eat it',['Ăn nhanh cho hết|Eat it quickly','Cho bạn ăn|Give it to a friend','Hâm lại rồi ăn|Heat it and eat it']],
+    ['Nấm lạ mọc trong vườn có ăn được không?|Can you eat wild mushrooms from the garden?','Không, có thể có độc|No, they may be poisonous',['Có, rất ngon|Yes, they are tasty','Có, nếu rửa sạch|Yes, if washed','Có, nếu nấu chín|Yes, if cooked']],
+    ['Thuốc diệt chuột, diệt muỗi cần để ở đâu?|Where should rat and mosquito poison be kept?','Chỗ cao, cất kín, xa đồ ăn|High up, locked away from food',['Trong tủ lạnh|In the fridge','Cạnh đồ ăn|Next to food','Trên bàn học|On your desk']],
+    
     ['Thấy lọ thuốc trong nhà, em nên làm gì?|You find a bottle of medicine at home. What should you do?','Không tự uống, báo người lớn|Don\'t take it, tell an adult',['Uống thử một viên|Try one pill','Mang ra chơi|Play with it','Chia cho bạn|Share it with a friend']],
     ['Thức ăn có mùi lạ, bị ôi thiu thì sao?|The food smells bad. What should you do?','Không ăn, báo bố mẹ|Don\'t eat it, tell your parents',['Ăn hết cho khỏi phí|Eat it all','Ăn một ít|Eat a little','Cho bạn ăn|Give it to a friend']],
     ['Nước tẩy rửa nên để ở đâu?|Where should cleaning liquids be kept?','Chỗ cao, xa tầm tay em nhỏ|Up high, away from small children',['Cạnh bàn ăn|Next to the dining table','Trong tủ lạnh|In the fridge','Trong hộp đồ chơi|In the toy box']],
     ['Khi bị đau bụng, nôn sau khi ăn, em cần làm gì?|You feel sick after eating. What should you do?','Báo ngay người lớn|Tell an adult right away',['Giấu không nói|Keep it secret','Ăn thêm kẹo|Eat more sweets','Đi chơi tiếp|Keep playing']]]),
   // 2. Trường học
   bank('Sự kiện ở trường|School events', [
+    ['Ngày 1 tháng 6 là ngày gì?|What day is the 1st of June?','🎈 Ngày Quốc tế Thiếu nhi|🎈 International Children\'s Day',['💐 Ngày Nhà giáo|💐 Teachers\' Day','🎆 Tết Nguyên đán|🎆 Lunar New Year','🏮 Tết Trung thu|🏮 Mid-Autumn Festival']],
+    ['Ngày 26 tháng 3 là ngày thành lập tổ chức nào?|The 26th of March is the founding day of which organisation?','Đoàn Thanh niên|The Youth Union',['Liên hợp quốc|The United Nations','Hội Phụ nữ|The Women\'s Union','Hội Nông dân|The Farmers\' Union']],
+    ['Ngày hội đọc sách ở trường, em có thể làm gì?|At the school reading festival, what can you do?','Đọc và trao đổi sách với bạn|Read and swap books with friends',['Xé sách|Tear books','Ngồi chơi điện thoại|Play on a phone','Ngủ trong lớp|Sleep in class']],
+    ['Trước buổi văn nghệ của trường, em nên làm gì?|Before the school show, what should you do?','Tập luyện cùng các bạn|Practise with your friends',['Trốn tập|Skip practice','Chê bai bạn|Criticise friends','Làm ồn trong lớp|Make noise in class']],
+    
     ['Ngày đầu năm học, cả trường cùng dự lễ gì?|What does the whole school celebrate on the first day?','🎉 Lễ khai giảng|🎉 Opening ceremony',['🎂 Sinh nhật bạn|🎂 A birthday','🛒 Đi chợ|🛒 Shopping','🏖️ Đi biển|🏖️ Beach trip']],
     ['Ngày 20 tháng 11 là ngày gì?|What day is the 20th of November?','💐 Ngày Nhà giáo Việt Nam|💐 Vietnamese Teachers\' Day',['🎄 Giáng sinh|🎄 Christmas','🧧 Tết|🧧 Lunar New Year','🌕 Trung thu|🌕 Mid-Autumn']],
     ['Khi tham gia sự kiện ở trường, em nên làm gì?|What should you do at a school event?','Trật tự, vui vẻ tham gia|Join in nicely and keep order',['Chạy lung tung|Run around wildly','Xả rác ra sân|Drop litter','Trêu chọc bạn|Tease friends']],
     ['Sau buổi lao động ở trường, sân trường thế nào?|After the school clean-up, the schoolyard is...','✨ Sạch đẹp hơn|✨ Cleaner and nicer',['Bẩn hơn|Dirtier','Nhiều rác hơn|Full of litter','Không đổi|The same']]]),
   // 3. Cộng đồng địa phương: mua bán, giao thông
   bank('Mua bán hàng hóa|Buying and selling', [
+    ['Khi đi siêu thị cùng mẹ, em nên làm gì?|At the supermarket with Mum, you should…','Đi cạnh mẹ, không chạy nhảy|Stay next to Mum and walk',['Chạy khắp nơi|Run everywhere','Bóc đồ ăn ra ăn|Open food and eat it','Trốn sau kệ hàng|Hide behind shelves']],
+    ['Hàng hoá trong cửa hàng có giá ghi ở đâu?|Where are prices shown in a shop?','Trên nhãn giá|On the price tag',['Trên trần nhà|On the ceiling','Trên áo người bán|On the seller\'s shirt','Không ghi ở đâu|Nowhere']],
+    ['Ai làm ra rau, lúa gạo để bán ở chợ?|Who grows the vegetables and rice sold at the market?','Bác nông dân|Farmers',['Bác sĩ|Doctors','Phi công|Pilots','Thợ may|Tailors']],
+    ['Mua hàng ở chợ, người ta có thể làm gì để có giá hợp lý?|At the market, what can people do to get a fair price?','Hỏi giá, mặc cả lịch sự|Ask the price and bargain politely',['Lấy hàng rồi bỏ chạy|Grab and run','Quát người bán|Shout at the seller','Không trả tiền|Not pay']],
+    
     ['Mẹ đi đâu để mua rau, cá, thịt?|Where does Mum buy vegetables, fish and meat?','🛒 Chợ hoặc siêu thị|🛒 The market or supermarket',['🏥 Bệnh viện|🏥 Hospital','🏫 Trường học|🏫 School','📮 Bưu điện|📮 Post office']],
     ['Muốn mua hàng, mình cần trả bằng gì?|What do you pay with when you buy things?','💵 Tiền|💵 Money',['🍬 Kẹo|🍬 Sweets','🧸 Đồ chơi|🧸 Toys','✏️ Bút chì|✏️ Pencils']],
     ['Người bán hàng làm công việc gì?|What does a shop assistant do?','Bán hàng, giúp người mua|Sells things and helps shoppers',['Chữa bệnh|Treats the sick','Dạy học|Teaches','Lái máy bay|Flies planes']]]),
@@ -848,6 +891,11 @@ const SCI2 = [
     ['Mùa nào cây cối đâm chồi, có Tết?|In which season do trees bud and Tết come?','🌸 Mùa xuân|🌸 Spring',['🍂 Mùa thu|🍂 Autumn','☀️ Mùa hè|☀️ Summer','❄️ Mùa đông|❄️ Winter']],
     ['Ở miền Nam nước ta có hai mùa nào?|Which two seasons does southern Vietnam have?','Mùa mưa và mùa khô|Rainy and dry seasons',['Mùa xuân và mùa đông|Spring and winter','Mùa tuyết và mùa hoa|Snow and flower seasons','Chỉ có mùa hè|Only summer']]]),
   bank('Thiên tai và thời tiết|Weather and natural disasters', [
+    ['Trời nắng gắt, em ra ngoài cần làm gì?|It is very hot outside. What should you do?','Đội mũ, mặc áo dài tay, uống đủ nước|Wear a hat and long sleeves, drink water',['Đi chân đất|Go barefoot','Không uống nước|Drink nothing','Chạy giữa trưa|Run at noon']],
+    ['Khi có động đất, em nên làm gì?|During an earthquake, what should you do?','Chui xuống gầm bàn chắc chắn, che đầu|Get under a strong table and cover your head',['Đứng cạnh cửa kính|Stand by a window','Chạy thang máy|Use the lift','Đứng trên ghế|Stand on a chair']],
+    ['Trời rét đậm, em cần làm gì?|It is very cold. What should you do?','Mặc ấm, đi tất, quàng khăn|Wrap up warm with socks and a scarf',['Mặc áo cộc|Wear a T-shirt','Tắm nước lạnh|Have a cold bath','Ngủ ngoài trời|Sleep outside']],
+    ['Mưa to kéo dài nhiều ngày dễ gây ra gì?|Heavy rain for many days can cause…','Lũ lụt|Floods',['Hạn hán|Drought','Tuyết rơi|Snow','Cháy rừng|Forest fires']],
+    
     ['Có sấm sét, em nên làm gì?|There is thunder and lightning. What should you do?','🏠 Vào nhà, tránh xa cây cao|🏠 Go inside, keep away from tall trees',['Đứng dưới gốc cây to|Stand under a big tree','Ra đồng chơi|Play in the field','Tắm ở sông|Swim in the river']],
     ['Khi có bão, cả nhà nên làm gì?|What should the family do in a storm?','Ở trong nhà chắc chắn, nghe tin thời tiết|Stay in a strong house and listen to the weather news',['Ra biển ngắm sóng|Go to watch the waves','Trèo lên mái nhà|Climb on the roof','Đi chơi xa|Go out on a trip']],
     ['Nước lũ dâng cao, em không được làm gì?|Floodwater is rising. What must you NOT do?','Lội, bơi qua dòng nước lũ|Wade or swim through floodwater',['Báo người lớn|Tell an adult','Lên chỗ cao|Go somewhere high','Nghe lời người lớn|Listen to adults']],

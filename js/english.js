@@ -221,7 +221,7 @@ const ENG1_X = [letterQ, letterQ, listenPick(EN_CLOTHES,'Quần áo|Clothes'), l
 
 /* TIẾNG ANH LỚP 2 (CT làm quen tiếng Anh lớp 1–2): số 1–20, ngày trong tuần, cảm xúc, quần áo, phương tiện, con vật,
    hoạt động trong lớp, sân chơi; mẫu câu: I can…, Where is…? It's in/on/under…, I like…, Do you like…? */
-const EN_CAN = [['🏊','swim'],['🚴','ride a bike'],['💃','dance'],['🎤','sing'],['🏃','run'],['🧗','climb'],['⚽','play football'],['🎨','draw']];
+const EN_CAN = [['🏊','swim'],['🚴','ride a bike'],['💃','dance'],['🎤','sing'],['🏃','run'],['🧗','climb'],['⚽','play football'],['🎨','draw'],['🎹','play the piano'],['🏸','play badminton'],['📖','read'],['🎸','play the guitar']];
 const canQ = () => { const [e,v]=pick(EN_CAN), others=shuffle(EN_CAN.filter(x=>x[1]!==v)).slice(0,2).map(x=>`I can ${x[1]}.`);
   return {topic:'I can…|I can…', q:`<span class="emo">${e}</span><br>What can you do?`, a:`I can ${v}.`, opts:[`I can ${v}.`,...others], sayEn:'What can you do?'}; };
 const whereQ = () => { const [pe,pw]=pick([['🐱','cat'],['🐶','dog'],['⚽','ball'],['🧸','teddy bear']]), [,thing]=pick([['📦','box'],['🛏️','bed'],['🧺','basket'],['🚗','car']]),
@@ -230,12 +230,12 @@ const whereQ = () => { const [pe,pw]=pick([['🐱','cat'],['🐶','dog'],['⚽',
   const hint={in:tr('ở trong','inside'), on:tr('ở trên','on top of'), under:tr('ở dưới','under')}[prep];
   return {topic:'Where is it?|Where is it?', q:`🔊 <b>Where is the ${pw}?</b><br><span class="emo">${pe}</span> ${tr(`(${hint} cái ${({box:'hộp',bed:'giường',basket:'giỏ',car:'xe'})[thing]})`, `(${hint} the ${thing})`)}`,
     a:A, opts, sayEn:`Where is the ${pw}?`}; };
-const EN_LIKE = [['🍌','bananas'],['🍎','apples'],['🍦','ice cream'],['🥛','milk'],['🍕','pizza'],['🍪','cookies'],['🍇','grapes'],['🍰','cake']];
+const EN_LIKE = [['🍌','bananas'],['🍎','apples'],['🍦','ice cream'],['🥛','milk'],['🍕','pizza'],['🍪','cookies'],['🍇','grapes'],['🍰','cake'],['🍊','oranges'],['🥕','carrots'],['🍫','chocolate'],['🍜','noodles']];
 const likeQ = () => { const [e,w]=pick(EN_LIKE), k=rnd(2);
   if(k===0){ const others=shuffle(EN_LIKE.filter(x=>x[1]!==w)).slice(0,2).map(x=>`I like ${x[1]}.`);
     return {topic:'I like…|I like…', q:`<span class="emo">${e}</span> 😋<br>What do you like?`, a:`I like ${w}.`, opts:[`I like ${w}.`,...others], sayEn:'What do you like?'}; }
   return {topic:'Do you like…?|Do you like…?', q:`<span class="emo">${e}</span> 😋<br>🔊 <b>Do you like ${w}?</b>`, a:'Yes, I do.', opts:['Yes, I do.','Yes, it is.','I am six.'], sayEn:`Do you like ${w}?`}; };
-const EN_FEEL2 = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','tired'],['😨','scared'],['🤒','ill'],['😋','hungry'],['🥶','cold']];
+const EN_FEEL2 = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','tired'],['😨','scared'],['🤒','ill'],['😋','hungry'],['🥶','cold'],['🥵','hot'],['😲','surprised'],['😊','fine'],['🤩','excited']];
 const feelQ = () => { const [e,w]=pick(EN_FEEL2), others=shuffle(EN_FEEL2.filter(x=>x[1]!==w)).slice(0,2).map(x=>`I'm ${x[1]}.`);
   return {topic:'How are you?|How are you?', q:`<span class="emo">${e}</span><br>How are you?`, a:`I'm ${w}.`, opts:[`I'm ${w}.`,...others], sayEn:'How are you?'}; };
 const dayListen = () => { const i=rnd(7), others=shuffle(DAYS.filter((_,j)=>j!==i)).slice(0,3);
