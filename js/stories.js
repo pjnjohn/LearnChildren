@@ -106,6 +106,7 @@ function startStories(stage, opt={}){
   }
   function finish(){
     gen++; const d=storyDone(); d[cur.id]=(d[cur.id]||0)+1; store.set('storiesRead',d);
+    if(typeof Metrics!=='undefined') Metrics.mark();   // hết truyện: chỗ dừng tự nhiên
     if(typeof addStar==='function') addStar();
     if(typeof markToday==='function') markToday('stories');
     const s=cur;

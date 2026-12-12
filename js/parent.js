@@ -213,6 +213,16 @@ function renderParent(){
   { const q=Quest.today(), d7=playDays7();   // bản 79: không hiện chuỗi ngày (vắng là mất); chỉ đếm số ngày có chơi trong 7 ngày qua
     ss.append(row(tr(`Bé có chơi <b>${d7}/7 ngày</b> trong tuần qua · Nhiệm vụ hôm nay: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`,
       `Played <b>${d7} of the last 7 days</b> · Today's quests: <b>${q.ids.filter(id=>q.done.includes(id)).length}/${q.ids.length}</b>`))); }
+  /* bản 91: chỉ số đáng xem – dừng tự nhiên, đúng ngay lần đầu ở câu mới gặp (không phải số phút) */
+  if(typeof Metrics!=='undefined'){ const m=Metrics.summary(14), pc=a=>a[0]+a[1] ? Math.round(a[0]/(a[0]+a[1])*100)+'%' : '–', box=el('div','metrics');
+    box.append(el('h3','mtitle','📊 '+tr('Chỉ số đáng xem (14 ngày)','Signals worth watching (14 days)')));
+    box.append(row(tr(`Dừng ở chỗ dừng tự nhiên (hết lượt, hết truyện, chơi tự do): <b>${pc(m.stop)}</b> <small>(${m.stop[0]}/${m.stop[0]+m.stop[1]} lần)</small>`,
+      `Stopped at a natural point (end of round, end of story, free play): <b>${pc(m.stop)}</b> <small>(${m.stop[0]}/${m.stop[0]+m.stop[1]})</small>`)));
+    box.append(row(tr(`Đúng ngay lần đầu – câu <b>mới gặp</b>: <b>${pc(m.fresh)}</b> <small>(${m.fresh[0]+m.fresh[1]} câu)</small> · câu đã gặp: <b>${pc(m.seen)}</b> <small>(${m.seen[0]+m.seen[1]} câu)</small>`,
+      `Right first time – <b>new</b> questions: <b>${pc(m.fresh)}</b> <small>(${m.fresh[0]+m.fresh[1]})</small> · seen before: <b>${pc(m.seen)}</b> <small>(${m.seen[0]+m.seen[1]})</small>`)));
+    box.append(el('p','phint',tr('Chơi nhiều phút hơn không làm bé học tốt hơn. Đáng mừng là khi bé dừng êm ở cuối lượt, và đúng được cả những câu chưa từng gặp – đó mới là bé hiểu bài, không phải nhớ câu.',
+      'More minutes do not mean more learning. Good signs: your child stops calmly at the end of a round, and gets new, never-seen questions right – that is understanding, not memorising.')));
+    ss.append(box); }
   Object.entries(GAMES).forEach(([id,g])=>{
     const r=stats.games[id]; if(!r) return;
     const tot=r.right+r.wrong, pct=tot?Math.round(r.right/tot*100):0;

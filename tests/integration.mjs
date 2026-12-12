@@ -3710,6 +3710,53 @@ test('records-off: bố mẹ tắt kỷ lục thì bản đồ Trượt về đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== CHƯƠNG HỌC TIẾP (bản 90) ===================== */
+test('chapter: chủ đề chia chương 4 chủ đề, mỗi chương một cảnh; nút Học tiếp ghi chương đang đi và chấm tiến độ; qua hết chương thì màn rương mừng và báo chương mới; mỗi chương báo một lần', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const g = await ev(`Path.plan() && Path.plan().game`); assert(g, vp + ': có bài Học tiếp');
+    await ev(`window.__T=Path.topics; window.__S=[]; Path.topics=function(x){ return window.__T.call(Path,x).map(t=>Object.assign({}, t, {solid: window.__S.includes(t.topic)})); }`);
+    const tp = await ev(`window.__T.call(Path, ${JSON.stringify(g)}).map(t=>t.topic)`); assert(tp.length >= 5, vp + ': đủ chủ đề để chia chương: ' + tp.length);
+    const L = await ev(`Chapter.list(${JSON.stringify(g)}).map(c=>c.topics.length+c.ic)`);
+    eq(L.length, Math.ceil(tp.length / 4), vp + ': số chương = số chủ đề / 4'); eq(new Set(L.map(x => x.slice(1))).size, Math.min(L.length, 12), vp + ': mỗi chương một cảnh khác nhau');
+    await ev(`window.__S=${JSON.stringify(tp.slice(0, 2))}; renderHome()`); await sleep(300);
+    const h = await ev(`(()=>{ const c=document.querySelector('#home .learnnext .lnchap'); if(!c) return null; const r=c.getBoundingClientRect(), b=document.querySelector('#home .learnnext').getBoundingClientRect();
+      return {t:c.textContent, on:c.querySelectorAll('.lndots i.on').length, n:c.querySelectorAll('.lndots i').length, vis:r.width>0 && r.right<=b.right+1 && r.bottom<=b.bottom+1}; })()`);
+    assert(h && (vp === 'phone' || /1/.test(h.t)), vp + ': nút Học tiếp ghi chương 1: ' + JSON.stringify(h)); eq(h.on + '/' + h.n, '2/4', vp + ': chấm tiến độ 2/4'); assert(h.vis, vp + ': dòng chương nằm gọn trong nút');
+    await shot('chapter-home-' + vp);
+    const chest = `(async()=>{ document.querySelectorAll('#stage .chestwrap').forEach(x=>x.remove()); Reward.showChest($('#stage'),{again(){},home(){}}); await new Promise(r=>setTimeout(r,250)); const c=document.querySelector('#stage .chapdone'); return c ? c.textContent : ''; })()`;
+    await ev(`store.set('chapDone', null); store.set('canDo', null); openGame(${JSON.stringify(g)})`); await sleep(600);
+    eq(await ev(chest), '', vp + ': lần đầu chỉ ghi nhận');
+    await ev(`window.__S=${JSON.stringify(tp.slice(0, 4))}`);
+    const c1 = await ev(chest); assert(/qua chương/.test(c1) && /Chương mới/.test(c1), vp + ': qua hết chương 1 thì mừng và báo chương mới: ' + c1);
+    await shot('chapter-chest-' + vp);
+    eq(await ev(chest), '', vp + ': mỗi chương báo một lần');
+    await ev(`Path.topics=window.__T; document.querySelectorAll('#stage .chestwrap').forEach(x=>x.remove()); goHome()`); await sleep(300);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+/* ===================== CHỈ SỐ ĐÁNG XEM (bản 91) ===================== */
+test('metrics: đếm phiên dừng ở chỗ dừng tự nhiên / bỏ ngang (mở thử dưới 15 giây không tính, trò chơi tự do luôn là dừng tự nhiên), tỉ lệ đúng lần đầu câu mới gặp so với câu đã gặp; trang bố mẹ hiện; lưu riêng từng bé', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('metrics', null);
+    openGame('math'); await w(300); Metrics._open=Date.now()-20000; goHome(); await w(200); const a=Metrics.summary().stop.join();          // bỏ ngang giữa lượt
+    openGame('math'); await w(300); goHome(); await w(200); const b=Metrics.summary().stop.join();                                          // mở thử 0,3 giây: không tính
+    openGame('math'); await w(300); Metrics._open=Date.now()-20000; Reward.showChest($('#stage'),{again(){},home(){}}); await w(200); goHome(); await w(200); const c=Metrics.summary().stop.join();   // hết lượt
+    openGame('color'); await w(500); Metrics._open=Date.now()-20000; goHome(); await w(200); const d=Metrics.summary().stop.join();       // tô màu: chơi tự do
+    openGame('math'); await w(300); Metrics._open=Date.now()-20000; Metrics.mark(); Metrics.answer('math:1','câu mới x',true); goHome(); await w(200); const e=Metrics.summary().stop.join();   // mở rương rồi chơi lượt nữa, bỏ ngang
+    Review.hit('math:1','q-a','t'); Review.miss('math:1','q-b',{q:'b'},'t'); Review.hit('math:1','q-a','t'); const f=Metrics.summary();
+    return {a,b,c,d,e, fresh:f.fresh.join(), seen:f.seen.join()}; })()`);
+  eq(r.a, '0,1', 'Rời giữa lượt: bỏ ngang'); eq(r.b, '0,1', 'Mở thử dưới 15 giây: không tính'); eq(r.c, '1,1', 'Rời sau rương cuối lượt: dừng tự nhiên');
+  eq(r.d, '2,1', 'Trò chơi tự do: dừng tự nhiên'); eq(r.e, '2,2', 'Đã sang lượt mới rồi rời: bỏ ngang');
+  eq(r.fresh, '2,1', 'Câu mới gặp: 2 đúng (gồm 1 câu ở trên), 1 sai'); eq(r.seen, '1,0', 'Câu đã gặp: tính riêng');
+  eq(await ev(`KID_KEYS.includes('metrics')`), true, 'Lưu riêng từng bé');
+  const p = await ev(`(()=>{ renderParent(); const m=document.querySelector('#parent .metrics'); return m ? m.textContent : ''; })()`);
+  assert(/Chỉ số đáng xem/.test(p) && /mới gặp/.test(p) && /dừng tự nhiên/.test(p), 'Trang bố mẹ có bảng chỉ số: ' + p.slice(0, 120));
+  assert(await ev(`fetch('sw.js').then(r=>r.text()).then(t=>t.includes('metrics.js') && t.includes('chapter.js'))`), 'File mới có trong bộ nhớ offline');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;

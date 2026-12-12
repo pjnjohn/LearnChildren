@@ -54,6 +54,7 @@ function renderHome(){
   if(nextUp){
     const G=GAMES[nextUp.game], b=el('button','learnnext',`<span class="lnic">▶️</span><span class="lnt">${tr('Học tiếp','Keep learning')}</span><span class="lnwhy">${G.ic} ${tr(G.vi,G.en)}${nextUp.topic ? ' · '+Path.esc(nextUp.topic) : ''}</span>`);
     b.style.background=deepBg('#5aa17a');
+    { const ct=typeof Chapter!=='undefined' ? Chapter.tag(nextUp.game) : null; if(ct) b.insertBefore(ct, b.querySelector('.lnwhy')); }   // 🗺️ chương đang đi (bản 90)
     b.onclick=()=>{ if(Path.busy) return; sfx.boing(); b.classList.add('going'); Path.go(true); };
     // bé tự chọn mức: 🐢 dễ · 🐰 vừa · 🦁 thử thách (bản 82)
     const row=el('div','lnrow'), md=el('div','lnmode'), cm=Path.mode();
@@ -110,6 +111,7 @@ function renderVoiceNotice(){
 }
 function openGame(id){
   const g=GAMES[id];
+  if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
   stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
@@ -122,6 +124,7 @@ function openGame(id){
   if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
+  if(typeof Metrics!=='undefined') Metrics.left();
   stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();

@@ -50,6 +50,7 @@ const Review = {
       if(s.items.length>this.MAX) s.items=s.items.slice(-this.MAX);
     }
     this._topic(s, id, topic, false); this._save(s);
+    if(typeof Metrics!=='undefined') Metrics.answer(id, k, false);
   },
   hit(id, k, topic){
     const s=this._load(), it=s.items.find(x=>x.id===id && x.k===k && (x.lang||LANG)===LANG);
@@ -59,6 +60,7 @@ const Review = {
       else it.due=this._day(this.DAYS[it.box]);
     }
     this._topic(s, id, topic, true); this._save(s);
+    if(typeof Metrics!=='undefined') Metrics.answer(id, k, true);
   },
   drop(id, k){ const s=this._load(); s.items=s.items.filter(x=>!(x.id===id && x.k===k && (x.lang||LANG)===LANG)); this._save(s); },
   due(id){ const today=this._day(); return this.items().filter(it=>it.id===id && it.due<=today && (it.lang||LANG)===LANG); },

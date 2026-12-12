@@ -1151,3 +1151,16 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .cando{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 auto 8px;max-width:min(92vw,560px);background:linear-gradient(90deg,#fff6c9,#ffe7a3);color:#5d4200;border-radius:18px;padding:8px 14px;font-size:clamp(17px,2.6vmin,23px);font-weight:800;box-shadow:0 4px 0 rgba(180,130,0,.25);animation:pulse1 .8s}
 .cando .cdstar{font-size:1.6em;line-height:1}
 .cando .cdt b{font-weight:900;margin-right:4px}
+/* 90: chương Học tiếp */
+.lnchap{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:clamp(15px,2.3vh,20px);font-weight:800;background:rgba(0,0,0,.22);border-radius:999px;padding:3px 10px}
+@media (max-width:520px){ .lnchap .lnchn{display:none} }
+.lndots{display:inline-flex;gap:3px}
+.lndots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4);display:inline-block}
+.lndots i.on{background:#ffe082;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.chapdone{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 auto 8px;max-width:min(92vw,560px);background:linear-gradient(90deg,#d9f2e2,#cfe6ff);color:#22415a;border-radius:18px;padding:8px 14px;font-size:clamp(16px,2.4vmin,21px);box-shadow:0 4px 0 rgba(40,90,130,.2);animation:pulse1 .8s}
+.chapdone .chic{font-size:1.7em;line-height:1}
+.chapdone .cht{display:flex;flex-direction:column;text-align:left}
+.chapdone b{font-weight:900}
+/* 91: chỉ số đáng xem */
+.metrics{background:rgba(120,160,220,.08);border-radius:16px;padding:6px 12px;margin:10px 0}
+.metrics .mtitle{margin:6px 0;font-size:1.05em}
