@@ -333,5 +333,69 @@ function quizFlags(area){
     }
   });
 }
+/* ---------- TÔ CỜ (bản 96): nhìn cờ mẫu, chọn màu, chạm từng phần để tô – nhớ cờ và gọi tên màu ---------- */
+const FPAL = {r:['#da251d','đỏ','red'], y:['#ffcd00','vàng','yellow'], b:['#1f4fa3','xanh dương','blue'], w:['#ffffff','trắng','white'], g:['#1e9e4a','xanh lá','green'], k:['#1d1d1d','đen','black'], o:['#ff8a00','cam','orange']};
+const fStar = (cx, cy, R) => { const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2 ? R*0.382 : R; p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}"/>`; };
+const fR = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const fC = (cx,cy,r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
+const fH = cs => cs.map((c,i)=>[c, fR(0, i*200/cs.length, 300, 200/cs.length)]);   // sọc ngang
+const fV = cs => cs.map((c,i)=>[c, fR(i*100, 0, 100, 200)]);                        // sọc dọc (3 sọc)
+/* mỗi cờ: [mã, dễ (1) / khó (2), các phần [màu, hình…]] – phần cùng màu đặt riêng để bé chạm từng phần */
+const PAINT_FLAGS = [
+  ['VN',1,[['r',fR(0,0,300,200)],['y',fStar(150,100,62)]]],
+  ['JP',1,[['w',fR(0,0,300,200)],['r',fC(150,100,58)]]],
+  ['FR',1,fV(['b','w','r'])], ['IT',1,fV(['g','w','r'])], ['IE',1,fV(['g','w','o'])], ['BE',1,fV(['k','y','r'])], ['RO',1,fV(['b','y','r'])],
+  ['DE',1,fH(['k','r','y'])], ['RU',1,fH(['w','b','r'])], ['NL',1,fH(['r','w','b'])], ['ID',1,fH(['r','w'])], ['UA',1,fH(['b','y'])],
+  ['BD',1,[['g',fR(0,0,300,200)],['r',fC(135,100,60)]]], ['PW',1,[['b',fR(0,0,300,200)],['y',fC(130,100,56)]]],
+  ['CO',1,[['y',fR(0,0,300,100)],['b',fR(0,100,300,50)],['r',fR(0,150,300,50)]]],
+  ['TH',2,[['r',fR(0,0,300,34)],['w',fR(0,34,300,33)],['b',fR(0,67,300,66)],['w',fR(0,133,300,33)],['r',fR(0,166,300,34)]]],
+  ['LA',2,[['r',fR(0,0,300,50)],['b',fR(0,50,300,100)],['r',fR(0,150,300,50)],['w',fC(150,100,40)]]],
+  ['CN',2,[['r',fR(0,0,300,200)],['y',fStar(60,55,34)+fStar(118,22,11)+fStar(138,44,11)+fStar(138,74,11)+fStar(118,96,11)]]],
+  ['NG',2,fV(['g','w','g'])], ['CI',2,fV(['o','w','g'])],
+  ['HU',2,fH(['r','w','g'])], ['BG',2,fH(['w','g','r'])], ['LT',2,fH(['y','g','r'])], ['EE',2,fH(['b','k','w'])], ['AT',2,fH(['r','w','r'])],
+  ['CH',2,[['r',fR(0,0,300,200)],['w',fR(125,40,50,120)+fR(90,75,120,50)]]],
+  ['DK',2,[['r',fR(0,0,300,200)],['w',fR(90,0,32,200)+fR(0,84,300,32)]]],
+  ['SE',2,[['b',fR(0,0,300,200)],['y',fR(90,0,34,200)+fR(0,83,300,34)]]],
+  ['FI',2,[['w',fR(0,0,300,200)],['b',fR(90,0,34,200)+fR(0,83,300,34)]]]
+];
+function paintFlags(area){
+  FlagFont.ensure();
+  area.classList.add('flagarea', 'fpaint-area');
+  const easy = levelNum()<=1, trk=area.__trk=Reward.tracker(area, 4);
+  let deck=[], col=null;
+  const top=el('div','fp-top'), board=el('div','fp-board'), pal=el('div','fp-pal');
+  area.append(top, board, pal);
+  Object.keys(FPAL).forEach(k=>{
+    const b=el('button','fp-col'); b.style.background=FPAL[k][0]; b.dataset.k=k; b.setAttribute('aria-label', FPAL[k][1]);
+    b.onclick=()=>{ col=k; [...pal.children].forEach(x=>x.classList.toggle('on', x===b)); sfx.tap(); say(tr(`Màu ${FPAL[k][1]}`, FPAL[k][2])); };
+    pal.appendChild(b);
+  });
+  function round(){
+    if(!deck.length) deck=shuffle(PAINT_FLAGS.filter(f=>!easy || f[1]===1));
+    const [code,,parts]=deck.pop(), f=flagOf(code); let left=parts.length, miss=0;
+    top.innerHTML=''; top.append(el('div','fp-ref', flagSpan(f)), el('div','ask', tr(`Bé tô cờ <b>${f.vi}</b> nhé!`, `Colour the flag of <b>${f.en}</b>!`)));
+    board.innerHTML=`<svg viewBox="0 0 300 200" class="fp-svg"><defs><pattern id="fpdots" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#eef0f6"/><circle cx="6" cy="6" r="1.8" fill="#c3c8d6"/></pattern></defs>${parts.map((p,i)=>`<g class="fp-part" data-i="${i}" fill="url(#fpdots)">${p[1]}</g>`).join('')}<rect x="1" y="1" width="298" height="198" fill="none" stroke="#9aa3b5" stroke-width="2" rx="4"/></svg>`;
+    board.querySelectorAll('.fp-part').forEach(g=>{
+      g.addEventListener('click', ()=>{
+        if(g.classList.contains('done')) return;
+        const want=parts[+g.dataset.i][0];
+        if(!col){ animateOnce(pal,'pulse1'); say(tr('Bé chọn một màu ở dưới trước nhé!','Pick a colour below first!')); return; }
+        if(col!==want){
+          miss++; g.classList.remove('fp-bad'); void g.getBoundingClientRect(); g.classList.add('fp-bad'); sfx.bad && sfx.bad();
+          say(miss>=2 ? tr(`Nhìn cờ mẫu nhé: phần này màu ${FPAL[want][1]}.`, `Look at the picture: this part is ${FPAL[want][2]}.`) : tr('Chưa đúng màu, bé nhìn cờ mẫu nhé!','Not that colour – look at the picture!'));
+          if(miss>=2){ const pb=pal.querySelector(`[data-k="${want}"]`); pb && animateOnce(pb,'pulse1'); }
+          return;
+        }
+        g.setAttribute('fill', FPAL[want][0]); g.classList.add('done'); sfx.pop(); tone(520+(parts.length-left)*60, 0.1, 'triangle');
+        if(--left===0){
+          addStar(); sfx.win(); burstAt(board, 24); track(true, 'paint'+code, flagName(f), flagEmoji(code));
+          afterSay([praise(), flagSay(f)], ()=>later(()=>trk.step(round), 500));
+        }
+      });
+    });
+    later(()=>say(tr(`Bé tô cờ ${f.vi} nhé! Chọn màu rồi chạm vào cờ.`, `Colour the flag of ${f.en}! Pick a colour, then tap the flag.`)), 300);
+  }
+  round();
+}
 GAMES.flags = {ic:'🚩', vi:'Cờ các nước', en:'World flags', bg:'#5c9bd5',
-  start:s=>tabbed(s,[[tr('🗺️ Xem cờ','🗺️ Flags'), learnFlags],[tr('🎯 Đố cờ','🎯 Quiz'), quizFlags]])};
+  start:s=>tabbed(s,[[tr('🗺️ Xem cờ','🗺️ Flags'), learnFlags],[tr('🖍️ Tô cờ','🖍️ Colour'), paintFlags],[tr('🎯 Đố cờ','🎯 Quiz'), quizFlags]])};

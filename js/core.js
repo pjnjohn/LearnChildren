@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-12 · 95';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-12 · 96';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -755,7 +755,18 @@ function quiz(area, o){
       if(miss===1 && rid) Review.miss(rid, String(keyOf(target)), target, target.topic);
       if(!isT || miss===1) track(false, keyOf(target), label(), !isT && o.emo?o.emo(target):'');   // bài kiểu mới: thả sai nhiều lần vẫn chỉ ghi 1 lần sai
       /* thang gợi ý 3 nấc (không phạt): 1) nói bé vừa chọn gì, ô đó mờ đi · 2) nhắc lại câu hỏi · 3) ô đúng sáng lên, bàn tay chỉ, chờ bé tự chạm */
-      if(isT){ say(miss===2 ? [].concat(text, askText()) : text); return; }
+      if(isT){
+        /* bản 96: dạng bài mới cũng đủ 3 nấc – nấc 3: bàn tay chỉ bước đúng tiếp theo (kéo cái gì vào đâu / chạm cái nào), bé tự làm */
+        const h=miss>=3 && choices.__hint ? choices.__hint() : null;
+        if(h && h.a){
+          later(()=>{ if(myq!==qid || busy || !h.a.isConnected) return;
+            h.a.classList.add('fhint'); setTimeout(()=>h.a.classList.remove('fhint'), 3500);
+            if(h.b && !h.tap) Hand.drag(h.a, h.b, {loops:2}); else Hand.tap(h.a); }, 400);
+          say([].concat(text, h.b && !h.tap ? tr('Bé xem bàn tay rồi kéo theo nhé!','Watch the hand, then drag!') : tr('Bé chạm vào chỗ bàn tay chỉ nhé!','Tap where the hand points!')));
+          return;
+        }
+        say(miss===2 ? [].concat(text, askText()) : text); return;
+      }
       if(b){ b.disabled=true; b.classList.add('out'); }
       const open=[...choices.children].filter(x=>!x.disabled), okB=open.find(x=>x.__ok);
       if(okB && (miss>=3 || open.length<=1)){

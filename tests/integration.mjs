@@ -3855,14 +3855,14 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
   await ev(`[...document.querySelectorAll('#stage .tabs.sub .tab')].find(b=>b.dataset.k==='fav').click()`); await sleep(500);
   await shot('flags-learn');
   // đố cờ mầm non: nghe tên → chọn cờ (3 ô), chỉ các nước quen thuộc
-  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(1500);
+  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][2].click()`); await sleep(1500);
   const q = await ev(`(()=>{ const t=document.querySelector('#stage .area').__target, cs=[...document.querySelectorAll('#stage .choices .choice')];
     return {m:t.m, t1:flagOf(t.c).t, n:cs.length, flag:cs.every(c=>c.classList.contains('flagc') && !!c.querySelector('.flg')), one:cs.filter(c=>c.__ok).length}; })()`);
   eq(q.m, 'flag', 'Mầm non: tìm cờ theo tên'); eq(q.t1, 1, 'Mầm non: nước quen thuộc'); eq(q.n, 3, 'Mầm non: 3 ô'); assert(q.flag, 'Ô là hình cờ'); eq(q.one, 1, 'Đúng 1 ô đúng');
   await shot('flags-quiz-mn');
   // lớp 6: đủ dạng câu, đủ nước
   await ev(`goHome(); settings.level=6; saveSettings(); openGame('flags')`); await sleep(800);
-  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(1200);
+  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][2].click()`); await sleep(1200);
   const g = await ev(`(()=>{ const A=document.querySelector('#stage .area'); const ms=new Set(), bad=[];
     const o={}; for(let i=0;i<400;i++){ /* thử bộ sinh câu */ }
     const t=A.__target, cs=[...document.querySelectorAll('#stage .choices .choice')];
@@ -3881,12 +3881,82 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== GỢI Ý 3 NẤC CHO DẠNG BÀI MỚI (bản 96) ===================== */
+test('format-hint: dạng bài mới có nấc gợi ý thứ 3 – bàn tay chỉ đúng bước tiếp theo; làm theo gợi ý từng bước thì xong bài (kéo vào ô, giỏ, ghép cặp, xếp thứ tự, tìm, phân nhóm, ghép vần)', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+    const T={
+      drag:{q:'2 + ☐ = 5', answer:[3], tiles:[1,3,4]},
+      basket:{basket:true, item:'🍎', count:3, extra:2},
+      match:{pairs:[['1','một'],['2','hai'],['3','ba']]},
+      order:{items:[1,2,3,4]},
+      find:{scene:[{e:'🐟',ok:1},{e:'🐶'},{e:'🐱'},{e:'🐠',ok:1}]},
+      group:{groups:[{name:'A'},{name:'B'}], items:[{e:'🍎',g:0},{e:'🥕',g:1},{e:'🍌',g:0}]},
+      spell:{word:'ba', parts:['b','a'], tiles:['b','a','c']}
+    };
+    for(const [k,t] of Object.entries(T)){
+      const host=document.createElement('div'); host.className='choices fbox'; host.style.cssText='position:fixed;left:0;top:0;width:900px;z-index:99;background:#fff'; document.body.appendChild(host);
+      let solved=0, steps=0; const api={solve(){ solved++; }, miss(){}, say(){}};
+      FORMATS[k==='basket'?'drag':k](host, t, api); await w(50);
+      for(let i=0;i<12 && !solved;i++){ const h=host.__hint(); if(!h) break; steps++;
+        if(h.b && !h.tap){ const [ax,ay]=__fc(h.a), [bx,by]=__fc(h.b); __fpd(h.a, bx-ax, by-ay, bx, by); }
+        else if(h.b && h.tap){ h.a.click(); await w(30); h.b.click(); }
+        else h.a.click();
+        await w(500); }
+      out[k]={solved, steps}; host.remove(); }
+    return out; })()`);
+  for (const [k, v] of Object.entries(r)) assert(v.solved === 1 && v.steps >= 1, k + ': làm theo gợi ý thì xong bài: ' + JSON.stringify(v));
+  // trong bài thật: sai 3 lần một bài xếp thứ tự → bàn tay chỉ thẻ đúng tiếp theo
+  await ev(`settings.level=1; saveSettings()`);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms));
+    for(let k=0;k<25;k++){ goHome(); openGame('math'); await w(700); if(document.querySelector('#stage .choices.f-order')) break; }
+    const box=document.querySelector('#stage .choices.f-order'); if(!box) return {skip:true};
+    await w(500); const h=box.__hint(); const bad=[...box.querySelectorAll('.ftray .ftile')].find(b=>b!==h.a);
+    for(let i=0;i<3;i++){ bad.click(); await w(450); } await w(700);
+    return {hand:!!document.querySelector('.hand'), glow:h.a.classList.contains('fhint')}; })()`);
+  assert(g.skip || (g.hand && g.glow), 'Sai 3 lần: bàn tay chỉ thẻ đúng: ' + JSON.stringify(g));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== TÔ CỜ (bản 96) ===================== */
+test('flag-paint: Tô cờ – chọn màu rồi chạm từng phần; sai màu không tô, nhắc nhìn cờ mẫu rồi nói đúng màu; tô đủ thì khen, sang cờ khác; mầm non chỉ cờ dễ; 4 cờ ra rương', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  eq(await ev(`PAINT_FLAGS.every(p=>!!flagOf(p[0]) && p[2].every(x=>FPAL[x[0]]))`), true, 'Cờ và màu hợp lệ');
+  await ev(`settings.level='mn'; saveSettings(); openGame('flags')`); await sleep(800);
+  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(900);
+  await ev(`(()=>{ const spec=PAINT_FLAGS.find(p=>p[0]===FLAGS.find(x=>x.vi===document.querySelector('#stage .fp-ref .flg').getAttribute('aria-label')).c); const gs=document.querySelectorAll('#stage .fp-part'), g=gs[gs.length-1]; document.querySelector('#stage .fp-col[data-k="'+spec[2][gs.length-1][0]+'"]').click(); const b=g.getBoundingClientRect(); g.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+5,clientY:b.top+5})); })()`); await sleep(400);
+  await shot('flag-paint-start');
+  for (const vp of ['phone', 'ipadPro']) { await viewport(vp); await sleep(400); const f = await ev(`(()=>{ const q=[...document.querySelectorAll('#stage .fp-board, #stage .fp-col')].map(n=>n.getBoundingClientRect()); return q.every(r=>r.left>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1); })()`); assert(f, vp + ': cờ và bảng màu vừa màn hình'); await shot('flag-paint-' + vp); }
+  await viewport('ipad'); await sleep(300);
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={codes:[]};
+    const ck=g=>{ const b=g.getBoundingClientRect(); g.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.left+5,clientY:b.top+5})); };
+    for(let n=0;n<4;n++){
+      const ref=document.querySelector('#stage .fp-ref .flg').getAttribute('aria-label'); const f=FLAGS.find(x=>x.vi===ref); out.codes.push(f.c);
+      const spec=PAINT_FLAGS.find(p=>p[0]===f.c); out.easy=(out.easy??true) && spec[1]===1;
+      const parts=[...document.querySelectorAll('#stage .fp-part')];
+      if(n===0){ // sai màu: không tô
+        const want=spec[2][0][0], bad=Object.keys(FPAL).find(k=>k!==want);
+        document.querySelector('#stage .fp-col[data-k="'+bad+'"]').click(); ck(parts[0]); await w(100); ck(parts[0]); await w(100);
+        out.badKept=!parts[0].classList.contains('done'); }
+      for(let i=0;i<parts.length;i++){ document.querySelector('#stage .fp-col[data-k="'+spec[2][i][0]+'"]').click(); ck(parts[i]); await w(60); }
+      out['all'+n]=parts.every(p=>p.classList.contains('done'));
+      if(n===0){ await w(200); out.shotReady=true; }
+      for(let k=0;k<40 && document.querySelector('#stage .fp-part.done') && !document.querySelector('#stage .chestwrap'); k++){ stopSpeech(); await w(250); }
+    }
+    out.chest=!!document.querySelector('#stage .chestwrap'); return out; })()`);
+  assert(r.badKept, 'Sai màu: phần đó không được tô');
+  assert(r.all0 && r.all1 && r.all2 && r.all3, 'Tô đúng đủ phần thì xong cờ: ' + JSON.stringify(r));
+  assert(r.easy, 'Mầm non: chỉ cờ dễ'); eq(new Set(r.codes).size, 4, '4 cờ khác nhau');
+  assert(r.chest, 'Tô xong 4 cờ ra rương');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== MÀN CHƠI TO, TOÀN MÀN HÌNH (bản 95) ===================== */
 test('big-screen: màn chơi to theo màn hình (iPad Pro, máy tính) – ô đáp án chiếm phần lớn bề ngang; bong bóng lời của gấu không che ô cần chạm; có công tắc toàn màn hình', async () => {
   for (const vp of ['ipadPro', 'desktop', 'ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
     await ev(`settings.level=1; saveSettings(); openGame('${vp==='ipadPro'||vp==='phone' ? 'flags' : 'math'}')`); await sleep(1200);
-    if (vp === 'ipadPro' || vp === 'phone') { await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(1400); }
+    if (vp === 'ipadPro' || vp === 'phone') { await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][2].click()`); await sleep(1400); }
     const r = await ev(`(()=>{ const cs=[...document.querySelectorAll('#stage .choices > *')], W=innerWidth, H=innerHeight;
       const L=Math.min(...cs.map(c=>c.getBoundingClientRect().left)), R=Math.max(...cs.map(c=>c.getBoundingClientRect().right)), B=Math.max(...cs.map(c=>c.getBoundingClientRect().bottom));
       return {cls:document.querySelector('#stage .choices').className+' | '+cs.map(c=>c.className).join(','), W, H, span:(R-L)/W, h:cs[0].getBoundingClientRect().height, fits:B<=H, inView:cs.every(c=>{ const q=c.getBoundingClientRect(); return q.left>=0 && q.right<=W; })}; })()`);

@@ -50,6 +50,7 @@ FORMATS.drag = function(box, t, api){
       fshake(bk); [...got.children].forEach(c=>{ c.remove(); }); for(let i=0;i<n;i++) tray.appendChild(mk()); n=0; nEl.textContent=0; api.miss();
     };
     box.append(bk, tray, ok);
+    box.__hint=()=>{ const it=tray.querySelector('.ftile'); return n<t.count && it ? {a:it, b:bk} : n===t.count ? {a:ok} : null; };
     box.__auto=async()=>{ for(let i=0;i<t.count;i++){ await fwait(420); const it=tray.querySelector('.ftile'); const [ax,ay]=__fc(it), [bx,by]=__fc(bk); __fpd(it, bx-ax, by-ay, bx, by); } await fwait(420); ok.click(); };
     return;
   }
@@ -69,6 +70,7 @@ FORMATS.drag = function(box, t, api){
     tray.appendChild(b);
   });
   box.append(q, tray);
+  box.__hint=()=>{ const s=slots.find(x=>!x.classList.contains('on')); if(!s) return null; const b=[...tray.querySelectorAll('.ftile')].find(x=>String(x.__v)===String(t.answer[s.__i])); return b ? {a:b, b:s} : null; };
   box.__auto=async()=>{ for(const s of slots){ await fwait(420); const b=[...tray.querySelectorAll('.ftile')].find(x=>String(x.__v)===String(t.answer[s.__i])); const [ax,ay]=__fc(b), [bx,by]=__fc(s); __fpd(b, bx-ax, by-ay, bx, by); } };
 };
 FORMATS.drag.valid = t => {
@@ -107,6 +109,7 @@ FORMATS.match = function(box, t, api){
   t.pairs.forEach(([a])=>L.appendChild(mk(a,'l')));
   shuffle(t.pairs.map(p=>p[1])).forEach(b=>R.appendChild(mk(b,'r')));
   wrap.append(L, R); box.appendChild(wrap);
+  box.__hint=()=>{ const l=[...L.children].find(c=>!c.classList.contains('done')); if(!l) return null; const r=[...R.children].find(c=>c.__v===pairOf.get(l.__v)); return {a:l, b:r, tap:true}; };
   box.__auto=async()=>{ for(const [a,b] of t.pairs){ await fwait(420); [...L.children].find(c=>c.__v===a).click(); await fwait(420); [...R.children].find(c=>c.__v===b).click(); } };
 };
 FORMATS.match.valid = t => {
@@ -133,6 +136,7 @@ FORMATS.order = function(box, t, api){
     tray.appendChild(b);
   });
   box.append(row, tray);
+  box.__hint=()=>{ const b=[...tray.children].find(x=>!x.__placed && String(x.__v)===String(t.items[next])); return b ? {a:b} : null; };
   box.__auto=async()=>{ for(const v of t.items){ await fwait(420); [...tray.children].find(b=>String(b.__v)===String(v) && !b.__placed).click(); } };
 };
 FORMATS.order.valid = t => {
@@ -157,6 +161,7 @@ FORMATS.find = function(box, t, api){
     cell.appendChild(th); scene.appendChild(cell);
   });
   box.appendChild(scene);
+  box.__hint=()=>{ const th=[...scene.querySelectorAll('.fthing')].find(x=>x.__ok && !x.classList.contains('found')); return th ? {a:th} : null; };
   box.__auto=async()=>{ for(const th of [...scene.querySelectorAll('.fthing')].filter(x=>x.__ok)){ await fwait(420); th.click(); } };
 };
 FORMATS.find.valid = t => {
@@ -182,6 +187,7 @@ FORMATS.group = function(box, t, api){
     tray.appendChild(it);
   });
   box.append(bins, tray);
+  box.__hint=()=>{ const it=[...tray.children].find(c=>!c.locked); if(!it) return null; const x=t.items.find(y=>y.e===it.__v); return {a:it, b:B[x.g]}; };
   box.__auto=async()=>{ for(const x of t.items){ await fwait(420); const it=[...tray.children].find(c=>c.__v===x.e); const [ax,ay]=__fc(it), [bx,by]=__fc(B[x.g]); __fpd(it, bx-ax, by-ay, bx, by); } };
 };
 FORMATS.group.valid = t => {
@@ -202,6 +208,7 @@ FORMATS.spell = function(box, t, api){
   const row=el('div','frow fspell'), tray=el('div','ftray');
   const slots=t.parts.map((_,i)=>{ const s=el('div','fslot'+(i===2?' tone':'')); s.__i=i; row.appendChild(s); return s; });
   head.append(pic, word); box.append(head, row, tray);
+  box.__hint=()=>{ const s=slots.find(x=>!x.classList.contains('on')); if(!s) return null; const b=[...tray.querySelectorAll('.ftile')].find(x=>String(x.__v)===String(t.parts[s.__i])); return b ? {a:b, b:s} : null; };
   shuffle(t.tiles.slice()).forEach(v=>{
     const b=ftile(v, shown(v)); if(String(v).startsWith('T:')) b.classList.add('tone');
     b.onclick=()=>fsay(api, spoken(v));
