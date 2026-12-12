@@ -506,6 +506,7 @@ function homeArrange(host){
       if(kind==='door'){ const d=e.closest('.harr-door'); if(!d || d===item || !box.contains(d)) return null; const r=d.getBoundingClientRect(); return {node:d, after:y>r.top+r.height/2}; }
       const g=e.closest('.harr-game'); if(g && g!==item && box.contains(g)){ const r=g.getBoundingClientRect(); return {node:g, after:y>r.top+r.height/2}; }
       const d=e.closest('.harr-door'); return d && box.contains(d) ? {node:d, end:true} : null; };
+    grip.dataset.notap='1';   // tay nắm sắp xếp ở trang bố mẹ: chỉ kéo
     draggable(grip,{
       onStart(){ sc=item.closest('.ppane');
         // kéo cửa: thu gọn mọi cửa chỉ còn tiêu đề để cả 5 cửa nằm trong 1 màn; giữ tay nắm đứng yên dưới ngón tay

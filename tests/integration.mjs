@@ -3780,6 +3780,40 @@ test('life-solve: Kỹ năng sống có tab Cùng giải quyết – tình huố
   }
 });
 
+/* ===================== CHẠM RỒI CHẠM THAY CHO KÉO (bản 93) ===================== */
+test('tap-drag: chạm một vật rồi chạm chỗ đặt thay cho kéo – phân loại, ghép hình; chạm lại vật đang chọn thì bỏ chọn; chạm thanh trên chỉ bỏ chọn; vật có việc riêng khi chạm thì không bị chọn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const TAP = `window.__tap=(n,x,y)=>{ const r=n.getBoundingClientRect(), cx=x??r.left+r.width/2, cy=y??r.top+r.height/2, o={bubbles:true,pointerId:1,isPrimary:true};
+    const t=document.elementFromPoint(cx,cy)||n; const tg=n.classList.contains('tapdrag') ? n : t;
+    tg.dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:cx,clientY:cy})); tg.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:cx,clientY:cy})); };`;
+  await ev(TAP);
+  // phân loại: chạm món rồi chạm đúng thùng
+  await ev(`openGame('sort')`); await sleep(1500);
+  const s = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const n=document.querySelector('#stage .sitem'), bin=[...document.querySelectorAll('#stage .bin')].find(b=>b.cat===n.cat);
+    __tap(n); await w(150); const sel=n.classList.contains('tapsel'); __tap(n); await w(100); const unsel=!n.classList.contains('tapsel');
+    __tap(n); await w(100); const br=bin.getBoundingClientRect(); __tap(bin, br.left+br.width/2, br.top+br.height/2); await w(300);
+    return {sel, unsel, in:n.classList.contains('in'), left:!n.classList.contains('tapsel')}; })()`);
+  assert(s.sel, 'Chạm một món: món được chọn'); assert(s.unsel, 'Chạm lại món đang chọn: bỏ chọn'); assert(s.in && s.left, 'Chạm thùng đúng: món vào thùng: ' + JSON.stringify(s));
+  await shot('tap-drag-sort');
+  // ghép hình: chạm mảnh rồi chạm chỗ của mảnh
+  await ev(`openGame('puzzle')`); await sleep(1500);
+  const p = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const P=[...document.querySelectorAll('#stage .piece')].find(p=>!p.locked && Math.hypot(p.tx-p.x,p.ty-p.y)>40);
+    const r=P.getBoundingClientRect(); __tap(P); await w(120); const x=r.left+r.width/2+(P.tx-P.x), y=r.top+r.height/2+(P.ty-P.y);
+    const o={bubbles:true,pointerId:1,isPrimary:true}; document.body.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:x,clientY:y})); await w(300); return {locked:!!P.locked}; })()`);
+  assert(p.locked, 'Ghép hình: chạm mảnh rồi chạm chỗ của nó thì mảnh vào đúng chỗ');
+  // chạm thanh trên khi đang chọn: chỉ bỏ chọn, mảnh không nhảy
+  const q = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const P=[...document.querySelectorAll('#stage .piece')].find(p=>!p.locked); if(!P) return {skip:true};
+    const x0=P.x, y0=P.y; __tap(P); await w(120); const b=document.querySelector('#game > .bar h1').getBoundingClientRect(); const o={bubbles:true,pointerId:1,isPrimary:true};
+    document.querySelector('#game > .bar h1').dispatchEvent(new PointerEvent('pointerup',{...o,clientX:b.left+5,clientY:b.top+5})); await w(150);
+    return {same:P.x===x0 && P.y===y0, sel:!!document.querySelector('.tapsel')}; })()`);
+  assert(q.skip || (q.same && !q.sel), 'Chạm thanh trên: bỏ chọn, mảnh đứng yên: ' + JSON.stringify(q));
+  // vật đã có việc riêng khi chạm: không bị chọn; về màn chính thì hết chọn
+  eq(await ev(`(()=>{ const d=document.createElement('div'); d.onclick=()=>{}; document.body.appendChild(d); draggable(d,{onDrop(){}}); __tap(d); const r=d.classList.contains('tapsel'); d.remove(); return r; })()`), false, 'Vật có onclick: không bị chọn');
+  await ev(`(()=>{ const P=[...document.querySelectorAll('#stage .piece')].find(p=>!p.locked); if(P) __tap(P); goHome(); })()`); await sleep(200);
+  eq(await ev(`!!TapDrag.sel`), false, 'Về màn chính: hết chọn');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;

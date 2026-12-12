@@ -817,18 +817,45 @@ function nextButton(stage, label, fn){
   b.onclick=()=>{ sfx.whoosh(); o.remove(); fn(); };
   o.appendChild(b); stage.appendChild(o); return o;
 }
-/* kéo-thả bằng ngón tay, dùng chung cho ghép hình & phân loại */
+/* kéo-thả bằng ngón tay, dùng chung cho ghép hình & phân loại
+   bản 93: CHẠM RỒI CHẠM thay cho kéo (tay bé 3–4 tuổi kéo chưa vững): chạm nhẹ một vật → vật được chọn (nhún, viền vàng);
+   chạm tiếp vào chỗ muốn đặt → vật "được thả" ở đó qua đúng onStart/onMove/onDrop của trò (không trò nào phải sửa).
+   Bỏ qua vật đã có việc riêng khi chạm (node.onclick) hoặc đánh dấu data-notap. */
+const TapDrag = {
+  sel:null,
+  clear(){ if(this.sel){ this.sel.n.classList.remove('tapsel'); this.sel=null; } },
+  pick(n, api){ this.clear(); this.sel={n, api}; n.classList.add('tapsel'); },
+  /* thả vật đang chọn tại điểm (x, y) */
+  drop(x, y){
+    const s=this.sel; this.clear(); if(!s || !s.n.isConnected || s.n.locked) return false;
+    const r=s.n.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, ev=(X,Y)=>({clientX:X, clientY:Y, pointerId:-1, tap:true, preventDefault(){}});
+    s.api.onStart && s.api.onStart(ev(cx,cy)); s.api.onMove && s.api.onMove(x-cx, y-cy, ev(x,y)); s.api.onDrop(x, y, ev(x,y));
+    return true;
+  }
+};
+document.addEventListener('pointerup', e=>{
+  const s=TapDrag.sel; if(!s) return;
+  if(!s.n.isConnected){ TapDrag.clear(); return; }
+  const t=e.target; if(t && t.closest && t.closest('.tapdrag')) return;   // chạm vào một vật kéo được khác: vật đó tự xử lý
+  if(t && t.closest && t.closest('#game > .bar, .tabs, .pclose')) { TapDrag.clear(); return; }   // thanh trên, tab, nút đóng: chỉ bỏ chọn
+  TapDrag.drop(e.clientX, e.clientY);
+}, true);
 function draggable(node, {onStart, onMove, onDrop}){
+  const api={onStart, onMove, onDrop};
+  node.classList.add('tapdrag');
   node.addEventListener('pointerdown', e=>{
     if(node.locked) return;
     e.preventDefault();
     try{ node.setPointerCapture(e.pointerId); }catch(_){}
-    const sx=e.clientX, sy=e.clientY;
+    const sx=e.clientX, sy=e.clientY, t0=Date.now(); let far=0;
     onStart && onStart(e);
-    const move=ev=>onMove(ev.clientX-sx, ev.clientY-sy, ev);
+    const move=ev=>{ far=Math.max(far, Math.hypot(ev.clientX-sx, ev.clientY-sy)); onMove(ev.clientX-sx, ev.clientY-sy, ev); };
     const up=ev=>{
       node.removeEventListener('pointermove',move); node.removeEventListener('pointerup',up); node.removeEventListener('pointercancel',up);
       onDrop(ev.clientX, ev.clientY, ev);
+      const tap = ev.type==='pointerup' && far<10 && Date.now()-t0<700 && !node.onclick && !node.dataset.notap && !node.locked && node.isConnected;
+      if(tap){ if(TapDrag.sel && TapDrag.sel.n===node) TapDrag.clear(); else TapDrag.pick(node, api); }
+      else if(TapDrag.sel && TapDrag.sel.n===node) TapDrag.clear();
     };
     node.addEventListener('pointermove',move); node.addEventListener('pointerup',up); node.addEventListener('pointercancel',up);
   });
