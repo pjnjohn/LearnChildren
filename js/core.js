@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-12 · 96';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-12 · 97';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -715,7 +715,7 @@ function quiz(area, o){
     if(!isT && o.group){ h.topics.push(o.group(target)); if(h.topics.length>4) h.topics.shift(); }
     miss=0; area.__target=target; Hand.clear();
     const myq=++qid, isMys=done===mysAt; shownAt=Date.now();
-    const isDemo = !isT && done===0 && Demo.want();   // bản 94: lần đầu mở trò (bé chưa đọc thạo) – gấu làm mẫu câu đầu
+    const isDemo = !isT && done<3 && Demo.want();   // câu chọn đầu tiên trong 3 câu đầu (câu đầu có thể là dạng bài kéo/xếp)   // bản 94: lần đầu mở trò (bé chưa đọc thạo) – gấu làm mẫu câu đầu
     const askText=()=>isT ? target.ask : o.askText(target);
     area.__ask=askText();
     const label=()=>isT ? (target.label||target.topic||fmt) : (o.label?o.label(target):null);

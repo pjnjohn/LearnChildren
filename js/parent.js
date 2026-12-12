@@ -144,6 +144,7 @@ function renderParent(){
   sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
   sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); else Music.sync(); })));
   sy.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
+  sy.append(row(tr('Ôn xen câu lớp dưới (khoảng 1/6 số câu)','Mix in questions from the grade below'), switchEl(settings.mixPrev!==false, on=>{ settings.mixPrev=on; saveSettings(); })));
   if(FullScr.can()) sy.append(row(tr('Toàn màn hình khi chơi','Full screen while playing'), switchEl(settings.fullscreen!==false, on=>{ settings.fullscreen=on; saveSettings(); if(!on) FullScr.off(); })));
   sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
   const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');

@@ -47,16 +47,19 @@ function gradeGame(stage, o){
     if(only){ const g1=gens.filter(can); if(g1.length){ gens=g1.map(only1); tks=tks.filter(can).map(only1); } else only=null; }
     chip.hidden=!only; chip.textContent=only?'🎯 '+only:'';
     let tries=0;
-    const make=()=>{ let q; do{ q=pick(gens)(); q.topic=T(q.topic); q.a=String(q.a).normalize('NFC'); q.opts=[...new Set(q.opts.map(x=>String(x).normalize('NFC')))];   /* chuẩn hoá dấu: hai chuỗi nhìn giống nhau luôn là một lựa chọn */ }while(q.opts.length<2 && ++tries<30); return q; };
+    /* bản 97: ÔN LỚP DƯỚI (truy hồi xen kẽ) – từ lớp 2, khoảng 1/6 số câu lấy từ lớp ngay dưới, có nhãn 🔁; không áp dụng khi luyện một chủ đề */
+    const prevG = (!only && typeof grade==='number' && grade>=2 && o.bank[grade-1] && settings.mixPrev!==false) ? grade-1 : null;
+    const make=()=>{ let q; do{ const fromPrev = prevG && Math.random()<1/6; q=(fromPrev ? pick(o.bank[prevG]) : pick(gens))(); if(fromPrev) q.prev=prevG; q.topic=T(q.topic); q.a=String(q.a).normalize('NFC'); q.opts=[...new Set(q.opts.map(x=>String(x).normalize('NFC')))];   /* chuẩn hoá dấu: hai chuỗi nhìn giống nhau luôn là một lựa chọn */ }while(q.opts.length<2 && ++tries<30); return q; };
+    area.__make=make;   // móc test
     quiz(area, {
       choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks,
       review: currentGame+':'+grade, noDue: !!only, validTarget: q => q && typeof q.q==='string' && q.a!=null && Array.isArray(q.opts) && q.opts.length>=2 && q.opts.map(String).includes(String(q.a)),
       pickTarget: make,
-      key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+grade} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
+      key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+(q.prev||grade)} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
       same: (x,q) => x===String(q.a),
       renderChoice: x => isEmo(x) ? `<span class="emo ${animOf(plain(x),'a-jelly')}" style="display:inline-block">${x}</span>` : x,
-      renderPrompt: (box,q) => { box.append(el('div','mtopic',q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); if(o.promptExtra) try{ o.promptExtra(box,q,grade); }catch(e){} },
+      renderPrompt: (box,q) => { box.append(el('div','mtopic',(q.prev ? `<span class="prevbadge">🔁 ${tr('Ôn lớp '+q.prev,'Review grade '+q.prev)}</span> ` : '')+q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); if(o.promptExtra) try{ o.promptExtra(box,q,grade); }catch(e){} },
       onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); if(o.rightExtra) try{ o.rightExtra(box,q,grade); }catch(e){} },
       askText: q => (o.say && o.say(q,grade)) || '',
       rightText: q => [praise(), ...((o.sayRight && o.sayRight(q,grade)) || [])],

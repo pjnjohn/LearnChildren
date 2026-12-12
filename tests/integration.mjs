@@ -3820,15 +3820,15 @@ test('tap-drag: chạm một vật rồi chạm chỗ đặt thay cho kéo – p
 test('demo-first: lần đầu mở trò có câu chọn (mầm non – lớp 2) gấu làm mẫu câu đầu – bàn tay chạm vào ô đúng; câu làm mẫu không tính đúng lần đầu; mỗi trò một lần; lớp 3 trở lên không làm mẫu', async () => {
   await viewport('ipad'); await boot({ demo: true }); pageErrors = [];
   await ev(`settings.level='mn'; saveSettings(); store.set('review', null); store.set('metrics', null)`);
-  await ev(`openGame('math')`);
+  await ev(`openGame('flags')`); await sleep(600); await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][2].click()`);
   await waitFor(`!!document.querySelector('.hand') && !!document.querySelector('#stage .choice.demo')`, 12000);
   const a = await ev(`(()=>{ const h=document.querySelector('.hand').getBoundingClientRect(), d=document.querySelector('#stage .choice.demo'), r=d.getBoundingClientRect();
-    return {on:d.__ok===true, near:h.left>=r.left-40 && h.left<=r.right+40 && h.top>=r.top-40 && h.top<=r.bottom+60, seen:store.get('demoSeen',[]).includes('math')}; })()`);
+    return {on:d.__ok===true, near:h.left>=r.left-40 && h.left<=r.right+40 && h.top>=r.top-40 && h.top<=r.bottom+60, seen:store.get('demoSeen',[]).includes('flags')}; })()`);
   assert(a.on, 'Bàn tay chỉ vào ô đúng'); assert(a.near, 'Bàn tay nằm trên ô đúng'); assert(a.seen, 'Ghi nhận đã làm mẫu trò này');
   await shot('demo-first');
   await ev(`document.querySelector('#stage .choice.demo').click()`); await sleep(400);
   eq(await ev(`JSON.stringify(Metrics.summary().fresh)`), '[0,0]', 'Câu làm mẫu không tính vào đúng lần đầu');
-  await ev(`goHome()`); await sleep(300); await ev(`openGame('math')`); await sleep(5000);
+  await ev(`goHome()`); await sleep(300); await ev(`openGame('flags')`); await sleep(600); await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][2].click()`); await sleep(5000);
   eq(await ev(`!!document.querySelector('#stage .choice.demo')`), false, 'Mở lại trò: không làm mẫu nữa');
   await ev(`goHome(); settings.level=3; saveSettings(); store.set('demoSeen', [])`); await sleep(300); await ev(`openGame('math')`); await sleep(5000);
   eq(await ev(`!!document.querySelector('#stage .choice.demo')`), false, 'Lớp 3: không làm mẫu');
@@ -3881,8 +3881,37 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* ===================== ÔN LỚP DƯỚI XEN KẼ (bản 97) ===================== */
+test('mix-prev: học theo lớp từ lớp 2 xen khoảng 1/6 câu của lớp ngay dưới (có nhãn 🔁), câu hợp lệ; mầm non, lớp 1, luyện một chủ đề và khi bố mẹ tắt thì không xen', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  for (const [game, lv] of [['math', 7], ['viet', 3], ['english', 6], ['science', 4]]) {
+    await ev(`goHome(); settings.level=${lv}; saveSettings(); openGame('${game}')`); await sleep(700);
+    const r = await ev(`(()=>{ const A=document.querySelector('#stage .area'); let prev=0, bad=[];
+      for(let i=0;i<600;i++){ const q=A.__make(); if(q.prev){ prev++; if(q.prev!==${lv}-1) bad.push('lớp '+q.prev); }
+        if(!(typeof q.q==='string' && q.a!=null && q.opts.map(String).includes(String(q.a)) && q.opts.length>=2)) bad.push(plain(q.q)); }
+      return {prev, bad:bad.slice(0,3)}; })()`);
+    assert(r.prev > 50 && r.prev < 160, game + ' lớp ' + lv + ': khoảng 1/6 câu lớp dưới, có ' + r.prev + '/600');
+    eq(r.bad.length, 0, game + ': câu lỗi ' + r.bad.join(' | '));
+  }
+  // nhãn 🔁 hiện trên đề
+  const badge = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); settings.level=7; saveSettings(); openGame('math'); await w(600);
+    const A=document.querySelector('#stage .area'); let q; for(let i=0;i<200;i++){ q=A.__make(); if(q.prev) break; }
+    const box=document.createElement('div'); const o=document.querySelector('#stage .mtopic'); return !!q.prev; })()`);
+  assert(badge, 'Có câu lớp dưới');
+  await ev(`goHome(); settings.level=7; saveSettings(); window.__R=Math.random; Math.random=()=>0.01; openGame('math'); setTimeout(()=>{ Math.random=window.__R; }, 300)`); await sleep(1500);
+  const tag = await ev(`(document.querySelector('#stage .prevbadge')||{}).textContent||''`);
+  await shot('mix-prev-badge');
+  assert(/Ôn lớp 6/.test(tag), 'Đề có nhãn 🔁 Ôn lớp 6: ' + tag);
+  for (const [lv, setup] of [['mn', ''], [1, ''], [7, 'settings.mixPrev=false;']]) {
+    const n = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); ${setup} settings.level=${JSON.stringify(lv)}; saveSettings(); openGame('math'); await w(600);
+      const A=document.querySelector('#stage .area'); let k=0; for(let i=0;i<300;i++) if(A.__make().prev) k++; settings.mixPrev=true; return k; })()`);
+    eq(n, 0, 'Không xen câu lớp dưới: ' + lv + ' ' + setup);
+  }
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 /* ===================== GỢI Ý 3 NẤC CHO DẠNG BÀI MỚI (bản 96) ===================== */
-test('format-hint: dạng bài mới có nấc gợi ý thứ 3 – bàn tay chỉ đúng bước tiếp theo; làm theo gợi ý từng bước thì xong bài (kéo vào ô, giỏ, ghép cặp, xếp thứ tự, tìm, phân nhóm, ghép vần)', async () => {
+test('format-hint: dạng bài mới có nấc gợi ý thứ 3 – bàn tay chỉ đúng bước tiếp theo; làm theo gợi ý từng bước thì xong bài (kéo vào ô, giỏ, ghép cặp, xếp thứ tự, tìm, phân nhóm, ghép vần, que tính, thí nghiệm)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
     const T={
@@ -3892,17 +3921,22 @@ test('format-hint: dạng bài mới có nấc gợi ý thứ 3 – bàn tay ch�
       order:{items:[1,2,3,4]},
       find:{scene:[{e:'🐟',ok:1},{e:'🐶'},{e:'🐱'},{e:'🐠',ok:1}]},
       group:{groups:[{name:'A'},{name:'B'}], items:[{e:'🍎',g:0},{e:'🥕',g:1},{e:'🍌',g:0}]},
-      spell:{word:'ba', parts:['b','a'], tiles:['b','a','c']}
+      spell:{word:'ba', parts:['b','a'], tiles:['b','a','c']},
+      sticks:{n:23, start:[0,0]},
+      float:{kind:'float', item:'🪵', name:'khúc gỗ', floats:true},
+      mix:{kind:'mix', a:'red', b:'yellow', result:'orange', opts:['orange','green','purple']},
+      magnet:{kind:'magnet', items:[{e:'🔑',name:'chìa khoá',iron:true},{e:'🧸',name:'gấu bông'},{e:'📎',name:'kẹp giấy',iron:true}]}
     };
+    const FMT={basket:'drag', float:'lab', mix:'lab', magnet:'lab'};
     for(const [k,t] of Object.entries(T)){
       const host=document.createElement('div'); host.className='choices fbox'; host.style.cssText='position:fixed;left:0;top:0;width:900px;z-index:99;background:#fff'; document.body.appendChild(host);
       let solved=0, steps=0; const api={solve(){ solved++; }, miss(){}, say(){}};
-      FORMATS[k==='basket'?'drag':k](host, t, api); await w(50);
-      for(let i=0;i<12 && !solved;i++){ const h=host.__hint(); if(!h) break; steps++;
+      FORMATS[FMT[k]||k](host, t, api); await w(50);
+      for(let i=0;i<30 && !solved;i++){ const h=host.__hint(); if(!h) break; steps++;
         if(h.b && !h.tap){ const [ax,ay]=__fc(h.a), [bx,by]=__fc(h.b); __fpd(h.a, bx-ax, by-ay, bx, by); }
         else if(h.b && h.tap){ h.a.click(); await w(30); h.b.click(); }
         else h.a.click();
-        await w(500); }
+        await w(k==='mix'||k==='float'||k==='magnet' ? 1500 : k==='sticks' ? 120 : 500); }
       out[k]={solved, steps}; host.remove(); }
     return out; })()`);
   for (const [k, v] of Object.entries(r)) assert(v.solved === 1 && v.steps >= 1, k + ': làm theo gợi ý thì xong bài: ' + JSON.stringify(v));

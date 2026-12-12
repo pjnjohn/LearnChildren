@@ -274,6 +274,7 @@ FORMATS.sticks = function(box, t, api){
   ok.onclick=()=>{ if(tens*10+ones===t.n){ api.solve(); return; } fshake(khay); api.say(tr(`Mới có ${tens*10+ones} thôi`, `That's ${tens*10+ones}`)); api.miss(); };
   src.append(...[ten, one].filter(Boolean), undo);
   box.append(goal, khay, count, src, ok); draw();
+  box.__hint=()=>{ const v=tens*10+ones; if(v>t.n) return {a:undo}; if(v===t.n) return {a:ok}; return {a:(ten && t.n-v>=10) ? ten : one}; };
   box.__auto=async()=>{ while(tens*10+ones<t.n){ await fwait(250); (ten && t.n-(tens*10+ones)>=10 ? ten : one).click(); } await fwait(300); ok.click(); };
 };
 FORMATS.sticks.valid = t => {
@@ -303,6 +304,7 @@ FORMATS.lab = function(box, t, api){
       judge((v==='float')===!!t.floats, ()=>setTimeout(()=>stage.classList.remove('floated','sank'), 900)); };
     guessBtn('float','⬆️ '+tr('Nổi','Float')).onclick=()=>go('float');
     guessBtn('sink','⬇️ '+tr('Chìm','Sink')).onclick=()=>go('sink');
+    box.__hint=()=>({a:btns.querySelector(`.fguess[data-v="${t.floats?'float':'sink'}"]`)});
     box.__auto=async()=>{ await fwait(300); btns.querySelector(`.fguess[data-v="${t.floats?'float':'sink'}"]`).click(); await fwait(1500); };
     return;
   }
@@ -328,6 +330,7 @@ FORMATS.lab = function(box, t, api){
     };
     [t.a, t.b].forEach(c=>{ const b=el('button','fbottle', '🧪'); b.dataset.c=c; b.style.setProperty('--c', col(c));
       b.onclick=()=>pour(b); fdraggable(b, ()=>[cup], ()=>pour(b)); shelf.appendChild(b); });
+    box.__hint=()=>{ const b=shelf.querySelector('.fbottle:not(.used)'); return b ? {a:b, b:cup} : {a:btns.querySelector(`.fguess[data-v="${t.result}"]`)}; };
     box.__auto=async()=>{ for(const b of shelf.querySelectorAll('.fbottle')){ await fwait(250); b.click(); } await fwait(300); btns.querySelector(`.fguess[data-v="${t.result}"]`).click(); await fwait(2600); };
     return;
   }
@@ -336,6 +339,7 @@ FORMATS.lab = function(box, t, api){
     const things=t.items.map(x=>{ const b=el('button','fobj', x.e); b.__x=x; b.onclick=()=>{ if(busy) return; unpull(); b.classList.toggle('pick'); sfx.tap(); fsay(api, x.name); }; row.appendChild(b); return b; });
     const unpull=()=>{ stage.classList.remove('pull'); things.forEach(x=>x.classList.remove('stuck')); };
     stage.append(el('div','fmagic','🧲'), row); btns.appendChild(mag);
+    box.__hint=()=>({a:things.find(b=>b.classList.contains('pick')!==!!b.__x.iron) || mag});
     mag.onclick=()=>{ if(busy) return; busy=true; stage.classList.add('pull'); sfx.whoosh && sfx.whoosh();
       things.forEach(b=>b.classList.toggle('stuck', !!b.__x.iron));
       const ok=things.every(b=>b.classList.contains('pick')===!!b.__x.iron);
