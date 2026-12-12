@@ -2253,6 +2253,27 @@ came|keɪm|đã đến
 sat|sæt|đã ngồi
 knew|njuː|đã biết
 thought|θɔːt|đã nghĩ
+point|pɔɪnt|chỉ
+clap|klæp|vỗ tay
+oval|ˈəʊvl|hình bầu dục
+crescent|ˈkresnt|hình lưỡi liềm
+diamond|ˈdaɪəmənd|hình thoi, kim cương
+say|seɪ|nói
+again|əˈɡen|lại, lần nữa
+arm|ɑːm|cánh tay
+excited|ɪkˈsaɪtɪd|háo hức
+blouse|blaʊz|áo cánh
+boot|buːt|ủng
+t-shirt|ˈtiː ʃɜːt|áo phông
+glove|ɡlʌv|găng tay
+hair|heə|tóc
+face|feɪs|khuôn mặt
+paintbrush|ˈpeɪntbrʌʃ|cọ vẽ
+finger|ˈfɪŋɡə|ngón tay
+paper|ˈpeɪpə|giấy
+clip|klɪp|cái kẹp
+borrow|ˈbɒrəʊ|mượn
+toilet|ˈtɔɪlət|nhà vệ sinh
 `;
 const EN_DICT = {};
 EN_RAW.trim().split('\n').forEach(l => { const [w, ipa, vi] = l.split('|'); if (w && !EN_DICT[w]) EN_DICT[w] = [ipa, vi || '']; });

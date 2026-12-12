@@ -1254,3 +1254,14 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .pzname.wpzname i{color:#42a5f5;text-shadow:0 4px 0 #1565c0,0 8px 10px rgba(0,0,0,.25)}
 #stage.wpz .pznext{top:10px;right:12px;bottom:auto}
 @media (orientation:portrait){ #stage.wpz .pznext{top:auto;bottom:14px;right:auto;left:50%;transform:translateX(-50%)} }
+
+/* bản 106: hướng dẫn đưa app ra màn hình chính */
+.a2card{max-width:min(640px,94vw);text-align:left;max-height:90vh;overflow:auto}
+.a2card .word{text-align:center;font-size:26px}
+.a2why{font-size:16px;margin:8px 0}
+.a2mine{background:#e8f5e9;border-radius:16px;padding:12px 14px;font-size:18px;line-height:1.55}
+.a2k{display:inline-block;min-width:1.6em;text-align:center;background:#fff;border:2px solid #90caf9;border-radius:8px;padding:0 4px;font-weight:800}
+.a2note{background:#fff8e1;border-radius:14px;padding:10px 12px;font-size:15px}
+.a2btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 6px}
+.a2btns .a2go{background:#43a047;color:#fff}
+.a2more{font-size:15px;margin-top:6px}.a2more summary{cursor:pointer;font-weight:800}

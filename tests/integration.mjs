@@ -62,6 +62,8 @@ const ev = async expr => {
   return r.result?.result?.value;
 };
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+// bản 106: app mặc định giọng AI (tải ~80 MB) – bài test giữ giọng của máy; bài nào cần giọng AI thì tự đặt voicePack:'ai'
+let BHV_INIT = (await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.BHV_TEST=1' })).result.identifier;
 
 const VIEWPORTS = { ipadPro: [1366, 1024], desktop: [1920, 1080], ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667] };
 async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
@@ -4135,6 +4137,52 @@ test('puzzle-wood: ghép hình gỗ – cảnh vẽ kín màn, tấm gỗ khắc
   assert(await ev(`!!document.querySelector('#stage .wboard')`), 'Nút 🐶: về ghép hình gỗ');
   await ev(`goHome(); store.set('puzMode', null); store.set('puzWood', null)`);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('a2hs-voice: giọng AI là mặc định khi bố mẹ chưa chọn (đã chọn giọng khác thì giữ); nút 📲 hướng dẫn đưa app ra màn hình chính theo đúng máy, iPad chờ mở từ biểu tượng mới tải giọng AI', async () => {
+  await viewport('ipad');
+  // máy thật (không có cờ test): chưa chọn giọng → giọng AI. Tắt Worker để khỏi tải mô hình thật trong bài test.
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: BHV_INIT });
+  const tmp = (await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.Worker=undefined' })).result.identifier;
+  let d, kept;
+  try {
+    await boot();
+    d = await ev(`({pack:settings.voicePack, wanted:AIVoice.wanted()})`);
+    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({voicePack:'off'}))` });
+    kept = await ev(`settings.voicePack`);
+  } finally {
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: tmp });
+    BHV_INIT = (await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.BHV_TEST=1' })).result.identifier;
+  }
+  assert(d.pack === 'ai', 'chưa chọn giọng thì mặc định giọng AI: ' + JSON.stringify(d));
+  assert(kept === 'off', 'bố mẹ đã chọn giọng máy thì giữ nguyên: ' + kept);
+  await boot();
+  assert(await ev(`settings.voicePack===undefined`), 'bài test tự động vẫn giữ giọng của máy');
+  const r = await ev(`(async()=>{ const o={}; const b=document.getElementById('a2hsBtn'); o.btn=!!b && !b.hidden && b.getBoundingClientRect().width>0;
+    const sw=document.documentElement.scrollWidth, cw=document.documentElement.clientWidth; o.noOverflow=sw<=cw+1;
+    A2HS.ios=()=>true; A2HS.safari=()=>true; A2HS.phone=()=>false; localStorage.removeItem('a2hsSeen'); localStorage.removeItem('a2hsSafari');
+    b.click(); await new Promise(r=>setTimeout(r,300)); const c=document.querySelector('.pop .a2card');
+    o.card=!!c; o.mine=c?.querySelector('.a2mine')?.textContent||''; o.note=!!c?.querySelector('.a2note'); o.more=!!c?.querySelector('.a2more');
+    const r=c.getBoundingClientRect(); o.fits=r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1;
+    o.hold1=A2HS.holdDownload(); o.idle1=AIVoice.idle();
+    const safari=[...c.querySelectorAll('.a2btns button')].find(x=>/Safari/.test(x.textContent)); o.safariBtn=!!safari; safari.click(); await new Promise(r=>setTimeout(r,200));
+    o.closed=!document.querySelector('.pop .a2card'); o.hold2=A2HS.holdDownload();
+    localStorage.removeItem('a2hsSafari'); localStorage.setItem('a2hsSeen', JSON.stringify(Date.now()-4*864e5)); o.hold3=A2HS.holdDownload();
+    A2HS.ios=()=>false; A2HS.android=()=>true; o.and=A2HS.steps().mine.join(' '); o.holdAnd=A2HS.holdDownload();
+    let prompted=0; A2HS.evt={prompt(){ prompted++; return Promise.resolve(); }, userChoice:Promise.resolve({outcome:'accepted'})};
+    A2HS.help(); const c2=document.querySelector('.pop .a2card'); const go=c2.querySelector('.a2go'); o.go=!!go; go.click(); await new Promise(r=>setTimeout(r,200)); o.prompted=prompted; o.closed2=!document.querySelector('.pop .a2card');
+    return o; })()`);
+  await shot('a2hs-ipad');
+  assert(r.btn && r.noOverflow, 'nút 📲 hiện trên thanh màn hình chính, không tràn ngang: ' + JSON.stringify(r));
+  assert(r.card && /iPad \(Safari\)/.test(r.mine) && /Thêm vào MH chính/.test(r.mine) && r.note && r.more && r.fits, 'hướng dẫn iPad: ' + JSON.stringify(r));
+  assert(r.hold1 && !r.idle1, 'iPad trong Safari: chờ mở từ biểu tượng mới tải giọng AI: ' + JSON.stringify(r));
+  assert(r.safariBtn && r.closed && !r.hold2, 'chọn "Dùng luôn trong Safari" thì tải giọng AI ngay: ' + JSON.stringify(r));
+  assert(!r.hold3, 'quá 3 ngày chưa đưa ra màn hình chính thì vẫn tải: ' + JSON.stringify(r));
+  assert(/Android \(Chrome\)/.test(r.and) && !r.holdAnd, 'Android có hướng dẫn riêng, không giữ lượt tải: ' + JSON.stringify(r));
+  assert(r.go && r.prompted === 1 && r.closed2, 'có sự kiện cài đặt thì nút "Cài ngay" mở hộp cài: ' + JSON.stringify(r));
+  await ev(`document.getElementById('parentBtn')`);
+  const pr = await ev(`(async()=>{ openParent(); await new Promise(r=>setTimeout(r,400)); const b=document.getElementById('a2hsHelp'); return {has:!!b, txt:b?.textContent}; })()`);
+  assert(pr.has && /Xem cách/.test(pr.txt), 'trang bố mẹ có mục đưa app ra màn hình chính: ' + JSON.stringify(pr));
 });
 
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {

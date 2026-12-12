@@ -120,6 +120,58 @@ const FullScr = {
   },
   off(){ if(!this.isOn()) return; try{ const p=(document.exitFullscreen || document.webkitExitFullscreen).call(document); if(p && p.catch) p.catch(()=>{}); }catch(_){} }
 };
+/* bản 106: ĐƯA APP RA MÀN HÌNH CHÍNH – nút 📲 trên thanh màn hình chính (ẩn khi đã mở từ biểu tượng) và mục trong trang bố mẹ.
+   Hướng dẫn theo đúng máy đang dùng: iPad / iPhone Safari (Chia sẻ → Thêm vào MH chính), trình duyệt khác trên iPhone, Android, máy tính.
+   Android / máy tính Chrome, Edge có sự kiện beforeinstallprompt → nút "Cài ngay" một chạm.
+   iPad / iPhone: biểu tượng mới có bộ nhớ riêng, nên giọng AI (~80 MB) đợi bé mở từ biểu tượng rồi mới tải (khỏi tải 2 lần) –
+   trừ khi bố mẹ chọn "Dùng luôn trong Safari" hoặc đã quá 3 ngày. */
+const A2HS = {
+  evt:null,
+  standalone(){ return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); },
+  ios(){ const u=navigator.userAgent||''; return /iPad|iPhone|iPod/.test(u) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); },
+  phone(){ return /iPhone|iPod/.test(navigator.userAgent||''); },
+  safari(){ return this.ios() && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Zalo|Line\//i.test(navigator.userAgent||''); },
+  android(){ return /Android/i.test(navigator.userAgent||''); },
+  /* giữ lại lượt tải giọng AI lần đầu khi đang mở trong Safari của iPad / iPhone */
+  holdDownload(){
+    if(!this.ios() || this.standalone() || store.get('a2hsSafari', false)) return false;
+    const t0=store.get('a2hsSeen', 0)||0; if(!t0){ store.set('a2hsSeen', Date.now()); return true; }
+    return Date.now()-t0 < 3*864e5;
+  },
+  sync(){ const b=document.getElementById('a2hsBtn'); if(b) b.hidden=this.standalone(); },
+  async install(){ const e=this.evt; if(!e) return false; this.evt=null;
+    try{ await e.prompt(); const r=await e.userChoice; return r && r.outcome==='accepted'; }catch(_){ return false; } finally{ this.sync(); } },
+  steps(){
+    const ipad=`<b>iPad (Safari):</b> chạm nút <b>Chia sẻ</b> <span class="a2k">⬆️</span> ở góc trên bên phải, cạnh ô địa chỉ → chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>.`;
+    const iphone=`<b>iPhone (Safari):</b> chạm nút <b>Chia sẻ</b> <span class="a2k">⬆️</span> ở thanh dưới cùng → kéo xuống chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>.`;
+    const iosNew=`<small>Safari bản mới không thấy nút ⬆️ thì chạm <span class="a2k">•••</span> cạnh ô địa chỉ → <b>Chia sẻ</b>.</small>`;
+    const iosOther=`<b>Đang mở bằng Chrome / Zalo / Facebook trên iPad, iPhone:</b> chạm nút Chia sẻ ⬆️ của trình duyệt (Chrome: ở ô địa chỉ) → <b>Thêm vào MH chính</b>. Không thấy thì chép địa chỉ trang, mở bằng <b>Safari</b> rồi làm như trên.`;
+    const and=`<b>Android (Chrome):</b> chạm <span class="a2k">⋮</span> ở góc trên bên phải → <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>) → <b>Cài đặt</b>.`;
+    const pc=`<b>Máy tính (Chrome, Edge):</b> bấm biểu tượng cài đặt <span class="a2k">⊕</span> ở cuối ô địa chỉ, hoặc menu <span class="a2k">⋮</span> / <span class="a2k">…</span> → <b>Cài đặt trang này dưới dạng ứng dụng</b>.`;
+    const mine = this.ios() ? (this.safari() ? (this.phone() ? [iphone, iosNew] : [ipad, iosNew]) : [iosOther]) : this.android() ? [and] : [pc];
+    const rest = [ipad, iphone, and, pc].filter(x=>!mine.includes(x));
+    return {mine, rest};
+  },
+  help(){
+    const {mine, rest}=this.steps(), ios=this.ios();
+    const p=popup(`<div class="word">📲 Đưa Bé Học Vui ra màn hình chính</div>
+      <p class="a2why">Bé chạm biểu tượng 🌈 là vào chơi ngay: <b>kín màn hình</b>, không lẫn thanh địa chỉ, <b>chơi được khi không có mạng</b>, và máy không tự xoá dữ liệu của app.</p>
+      <div class="a2mine">${mine.join('<br>')}</div>
+      ${ios ? `<p class="a2note">💡 Trên iPad / iPhone, biểu tượng mới có bộ nhớ riêng: sao, bài đã học trong Safari <b>không tự chuyển sang</b>. Bé đã học nhiều thì vào 👨‍👩‍👧 Bố mẹ → 💾 Sao lưu & chuyển máy để chuyển. Giọng AI sẽ tải ngầm khi bé mở từ biểu tượng mới.</p>` : ''}
+      <div class="a2btns"></div>
+      <details class="a2more"><summary>Máy khác</summary><p>${rest.join('<br><br>')}</p></details>`, null, {calm:true});
+    const c=p.querySelector('.card'); c.classList.add('a2card'); c.onclick=e=>e.stopPropagation();
+    const btns=c.querySelector('.a2btns');
+    if(this.evt){ const b=el('button','pbtn a2go','📲 Cài ngay'); b.onclick=async()=>{ if(await this.install()) p.remove(); }; btns.appendChild(b); }
+    if(ios && !this.standalone() && !store.get('a2hsSafari', false)){
+      const b=el('button','pbtn','Dùng luôn trong Safari'); b.title='Tải giọng AI ngay trong Safari';
+      b.onclick=()=>{ store.set('a2hsSafari', true); p.remove(); if(typeof AIVoice!=='undefined') AIVoice.prepare(); }; btns.appendChild(b); }
+    const ok=el('button','pbtn','👍 Đã hiểu'); ok.onclick=()=>p.remove(); btns.appendChild(ok);
+    return p;
+  }
+};
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); A2HS.evt=e; A2HS.sync(); });
+window.addEventListener('appinstalled', ()=>{ A2HS.evt=null; A2HS.sync(); });
 function openGame(id){
   const g=GAMES[id];
   FullScr.on();
@@ -155,6 +207,7 @@ $('#back').onclick=goHome;
 $('#langBtn').onclick=()=>{ sfx.tap(); setLang(LANG==='vi'?'en':'vi'); };
 $('#bgmBtn').onclick=()=>{ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); else Music.sync(); renderHome(); };
 $('#parentBtn').onclick=()=>parentGate(openParent);
+$('#a2hsBtn').onclick=()=>A2HS.help(); A2HS.sync();
 $('#levelBtn').onclick=()=>{
   sfx.tap();
   const p=el('div','pop'), c=el('div','card'), g=el('div','lvgrid');

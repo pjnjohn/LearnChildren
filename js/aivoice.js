@@ -38,7 +38,7 @@ const AIVoice = {
     if(++this.tries<=3){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 8000*this.tries); }
   },
   /* TẢI lần đầu (~80 MB) chỉ khi đang ở màn hình chính; còn NẠP giọng đã có trong máy thì làm ngay, cả khi bé đang chơi (chạy trong Worker, không đứng màn hình) */
-  idle(){ const h=document.getElementById('home'); return !!h && !h.hidden && document.visibilityState==='visible'; },
+  idle(){ const h=document.getElementById('home'); return !!h && !h.hidden && document.visibilityState==='visible' && !(typeof A2HS!=='undefined' && A2HS.holdDownload()); },
   async prepare(){
     if(!this.wanted() || this.ready || this.loading) return;
     clearTimeout(this.t); this.loading=true; this.err=''; this.emit();
