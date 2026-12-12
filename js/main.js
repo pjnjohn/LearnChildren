@@ -2,7 +2,7 @@
 /* =========================================================
    MÀN HÌNH CHÍNH & ĐIỀU HƯỚNG
    ========================================================= */
-const ORDER = ['math','viet','english','science','count','letters','animals','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef','dressup','logic','princess','rhyme'];
+const ORDER = ['math','viet','english','science','count','letters','animals','flags','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef','dressup','logic','princess','rhyme'];
 const levelNum = () => settings.level==='mn' ? 0 : (+settings.level||0);
 const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Preschool') : tr('🎓 Lớp ','🎓 Grade ')+settings.level;
 let cleanup=null;
@@ -109,8 +109,20 @@ function renderVoiceNotice(){
   n.innerHTML=`<span>⚠️ ${tr('Máy này chưa có giọng đọc Tiếng Việt nên game sẽ không đọc to.','This device has no English voice, so the game cannot speak.')}</span>`;
   const b=el('button',null,tr('Cách cài','How to fix')); b.onclick=showVoiceHelp; n.appendChild(b);
 }
+/* bản 95: vào trò là toàn màn hình (iPad Safari, máy tính, Android) – iPhone Safari không cho, mở từ màn hình chính thì đã kín màn sẵn */
+const FullScr = {
+  can(){ const d=document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen) && !(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); },
+  isOn(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+  on(){
+    if(settings.fullscreen===false || !this.can() || this.isOn()) return;
+    const d=document.documentElement;
+    try{ const p=(d.requestFullscreen || d.webkitRequestFullscreen).call(d); if(p && p.catch) p.catch(()=>{}); }catch(_){}
+  },
+  off(){ if(!this.isOn()) return; try{ const p=(document.exitFullscreen || document.webkitExitFullscreen).call(document); if(p && p.catch) p.catch(()=>{}); }catch(_){} }
+};
 function openGame(id){
   const g=GAMES[id];
+  FullScr.on();
   if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
   stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;

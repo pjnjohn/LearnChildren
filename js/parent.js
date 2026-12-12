@@ -144,6 +144,7 @@ function renderParent(){
   sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
   sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); else Music.sync(); })));
   sy.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
+  if(FullScr.can()) sy.append(row(tr('Toàn màn hình khi chơi','Full screen while playing'), switchEl(settings.fullscreen!==false, on=>{ settings.fullscreen=on; saveSettings(); if(!on) FullScr.off(); })));
   sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
   const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');
   sa.append(row(tr('Tốc độ đọc','Speech speed'), selectEl([[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],[1,tr('Nhanh','Fast')]], settings.rate, v=>{ settings.rate=+v; saveSettings(); say(tr('Xin chào bé!','Hello there!')); })));
@@ -278,6 +279,7 @@ function renderParent(){
   feedbackSection(sec('💬 '+tr('Góp ý & báo lỗi','Feedback & bug reports'),'sys'));
   const si=sec('ℹ️ '+tr('Thông tin','About'),'sys');
   si.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
+  si.append(row(tr('Hình cờ (máy không có sẵn)','Flag images (fallback)'), el('span','credit','Twemoji © Twitter, CC BY 4.0 · Twemoji Country Flags © TalkJS, MIT')));
   si.append(row(tr('Bé đang chơi','Current kid'), el('span',null,`${kidCur().av} ${kidCur().name||tr('Bé','Kid')}`)));
   const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'),'sys');
   const rb=el('button','pbtn','🗑️ '+tr('Xoá sao và thống kê học tập','Clear stars and progress'));

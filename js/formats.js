@@ -25,7 +25,8 @@ const fshake = n => { n.classList.remove('fbad'); void n.offsetWidth; n.classLis
 function fdraggable(node, targets, drop){
   draggable(node, {
     onStart(){ node.style.animation='none'; node.classList.add('drag'); sfx.tap(); },   // bỏ hiệu ứng hiện ra để thẻ đi theo ngón tay ngay
-    onMove(dx, dy){ node.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`; },
+    onMove(dx, dy){ const b=node.closest('.choices.fbox'), z=b ? parseFloat(getComputedStyle(b).zoom)||1 : 1;   // khung bài được phóng to (bản 95): đổi độ dời ngón tay về đơn vị bên trong
+      node.style.transform=`translate(${dx/z}px,${dy/z}px) scale(1.08)`; },
     onDrop(x, y){
       node.classList.remove('drag');
       const t=targets().find(t=>frect(t, x, y));

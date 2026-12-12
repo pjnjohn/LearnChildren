@@ -1169,3 +1169,46 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 @keyframes tapsel{0%,100%{filter:drop-shadow(0 0 0 rgba(255,179,0,0))}50%{filter:drop-shadow(0 0 10px rgba(255,179,0,.9))}}
 /* 94: làm mẫu lần đầu */
 .choice.demo{box-shadow:0 0 0 5px #ffb300,0 6px 0 var(--sh)}
+/* 95: cờ các nước */
+.flaggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(120px,14vw,190px),1fr));gap:clamp(10px,1.6vw,18px);width:100%;padding:4px 6px 90px}
+.flagcell{aspect-ratio:auto;min-height:clamp(120px,15vw,190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text)}
+.flagcell .flg{font-size:clamp(56px,8vw,96px);line-height:1}
+.flagcell .pn{font-size:clamp(14px,1.7vw,19px);font-weight:800;text-align:center;padding:0 4px;line-height:1.15}
+.flagbig .flg{font-size:min(30vh,200px);line-height:1;display:inline-block;animation:popin .4s}
+.flagcap{font-size:clamp(18px,2.4vw,26px);font-weight:700;margin-top:6px}
+.flagq .flg{font-size:clamp(90px,min(18vw,22vh),200px);line-height:1;display:inline-block}
+.choice.flagc{min-width:0;width:clamp(120px,min(22vw,24vh),240px);height:auto;aspect-ratio:4/3;padding:0}
+.choice.flagc .flg{font-size:clamp(76px,min(17vw,19vh),190px);line-height:1}
+.credit{font-size:13px;opacity:.75}
+/* 95: bong bóng lời chuyển lên thanh trên khi đè ô cần chạm */
+#mascot .bubble.top{position:fixed;left:0;right:0;margin:0 auto;bottom:auto;top:max(10px,env(safe-area-inset-top));transform-origin:50% 0;z-index:41;max-width:min(64vw,560px);text-align:center}
+#mascot .bubble.top::after{display:none}
+/* 95: màn chơi to, tràn màn hình – ô, chữ, hình lớn theo cả bề ngang lẫn bề cao (iPad Pro, máy tính, TV) */
+#game .stage{padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+/* chỉ màn lớn hơn iPad thường (iPad Pro, máy tính, TV): iPad 1024×768 và điện thoại giữ cỡ cũ */
+@media (min-width:1150px) and (min-height:800px){
+.prompt{max-width:min(96vw,1400px)}
+.ask{font-size:clamp(26px,min(4.2vw,6vh),64px)}
+.hint{font-size:clamp(70px,min(13vw,17vh),220px)}
+.choices{gap:clamp(14px,min(3vw,4vh),48px);max-width:min(98vw,1500px)}
+.choice{min-width:clamp(110px,min(19vw,25vh),300px);height:clamp(110px,min(19vw,25vh),300px);font-size:clamp(56px,min(10vw,13vh),170px);border-radius:clamp(26px,3vw,44px)}
+.choice.wide{flex:0 0 min(44%,640px);min-height:clamp(110px,17vh,220px);font-size:clamp(40px,min(4.8vw,6.4vh),76px)}
+.mq{font-size:clamp(26px,min(5vw,7vh),84px)}
+.grid.pics{grid-template-columns:repeat(auto-fill,minmax(clamp(120px,min(16vw,22vh),260px),1fr))}
+.cell{font-size:clamp(40px,min(6.5vw,9vh),110px)}
+.cell .pn{font-size:clamp(14px,min(1.9vw,2.6vh),28px)}
+.tab{font-size:clamp(18px,min(2.6vw,3.6vh),34px)}
+}
+.flaggrid{grid-template-columns:repeat(auto-fill,minmax(clamp(120px,min(15vw,21vh),260px),1fr))}
+.flagcell .flg{font-size:clamp(56px,min(8.5vw,12vh),150px)}
+.flagcell .pn{font-size:clamp(14px,min(1.8vw,2.5vh),26px)}
+.choice.flagc{min-width:0;height:auto;width:clamp(120px,min(24vw,28vh),340px);aspect-ratio:4/3}
+.choice.flagc .flg{font-size:clamp(76px,min(18vw,21vh),260px)}
+/* 95: khung bài kiểu mới phóng to theo màn lớn (--fz do FitZoom đặt; 1 trên iPad thường và điện thoại) */
+.choices.fbox{zoom:var(--fz,1);max-width:min(calc(96vw / var(--fz,1)),980px)}
+.trail{zoom:var(--fz,1)}
+.mtopic{font-size:clamp(15px,min(2vw,2.6vh),32px)}
+#mascot .bubble.nobub{display:none}
+/* 95: Cùng giải quyết – 3 cách xếp một hàng trên màn ngang để câu dài không đẩy nút ra khỏi màn iPad */
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){ .choice.wide.life-solve{flex:1 1 0;max-width:min(31vw,440px);min-height:clamp(110px,22vh,240px);font-size:clamp(22px,min(2.7vw,4vh),40px)} }
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){ .area:has(.life-solve){padding-bottom:86px;gap:1.5vh} .area:has(.life-solve) .hint{font-size:min(13vh,110px)} .choice.wide.life-solve{max-width:min(29vw,440px)} }

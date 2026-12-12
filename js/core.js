@@ -31,7 +31,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-12 · 94';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-12 · 95';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -526,8 +526,18 @@ const Mascot = {
   show(on){ if(this.root) this.root.hidden = !(on && settings.mascot); },
   talk(text){
     if(!this.bub) return;
-    this.bub.textContent=text; this.bub.classList.add('on'); this.body.classList.add('talk');
+    this.bub.textContent=text; this.place(); this.bub.classList.add('on'); this.body.classList.add('talk');
     clearTimeout(this.t); this.t=setTimeout(()=>this.quiet(), 2000+text.length*90);
+  },
+  /* bản 95: bong bóng lời không được che ô bé cần chạm – đè lên nút/vật trong màn chơi thì chuyển lên giữa thanh trên (chỗ tên trò) */
+  place(){
+    const b=this.bub; b.classList.remove('top');
+    const game=document.getElementById('game'); if(!game || game.hidden) return;
+    const hit=()=>{ const r=b.getBoundingClientRect(); if(!r.width) return false;
+      return [...document.querySelectorAll('#stage button, #stage .tapdrag, #stage .choice, #game > .bar button')].some(n=>{ const q=n.getBoundingClientRect();
+        return q.width && q.height && q.left<r.right-4 && q.right>r.left+4 && q.top<r.bottom-4 && q.bottom>r.top+4 && getComputedStyle(n).visibility!=='hidden'; }); };
+    b.classList.remove('nobub');
+    if(hit()){ b.classList.add('top'); if(hit()) b.classList.add('nobub'); }   // chỗ nào cũng đè (màn hẹp, câu dài): không hiện chữ, gấu vẫn nói
   },
   quiet(){ if(!this.bub) return; this.bub.classList.remove('on'); this.body.classList.remove('talk'); },
   anim(name){
@@ -836,6 +846,10 @@ const Demo = {
     setTimeout(()=>{ ok.classList.remove('demo'); if(still()) ok.classList.remove('hintok'); }, 3200);
   }
 };
+/* bản 95: màn lớn (iPad Pro, máy tính, TV) phóng to khung bài kiểu mới theo màn hình – các dạng bài này đo bằng px cố định.
+   iPad thường (1024×768) và điện thoại giữ nguyên (hệ số 1). */
+const FitZoom = { set(){ let z=Math.min(1.8, Math.min(innerWidth/1000, innerHeight/700)); if(innerWidth<1150 || innerHeight<800 || z<1.1) z=1; document.documentElement.style.setProperty('--fz', z.toFixed(3)); } };
+FitZoom.set(); window.addEventListener('resize', ()=>FitZoom.set());
 const TapDrag = {
   sel:null,
   clear(){ if(this.sel){ this.sel.n.classList.remove('tapsel'); this.sel=null; } },

@@ -63,7 +63,7 @@ const ev = async expr => {
 };
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 
-const VIEWPORTS = { ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667] };
+const VIEWPORTS = { ipadPro: [1366, 1024], desktop: [1920, 1080], ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667] };
 async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
 /* mở app sạch (xoá dữ liệu nếu cần) và bấm nút ▶ bắt đầu */
 async function boot({ clear = true, setup = '', demo = false } = {}) {
@@ -2733,13 +2733,13 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     await ev(`document.querySelector('#tiles .door-back').click()`); await sleep(400);
     eq(await ev(`document.querySelectorAll('#tiles .door').length`), 5, vp + ': ⬅️ về màn chính');
     // cửa rỗng ẩn, cửa 1 trò mở thẳng
-    await ev(`['english','science','animals','life'].forEach(id=>settings.enabled[id]=false); renderHome()`);
+    await ev(`['english','science','animals','flags','life'].forEach(id=>settings.enabled[id]=false); renderHome()`);
     eq(await ev(`[...document.querySelectorAll('#tiles .door')].map(d=>d.dataset.id).includes('explore')`), false, vp + ': cửa không còn trò phải ẩn');
     await ev(`settings.enabled.english=true; renderHome(); document.querySelector('#tiles .door[data-id="explore"]').click()`); await sleep(600);
     eq(await ev(`currentGame`), 'english', vp + ': cửa chỉ 1 trò thì mở thẳng trò');
     await ev(`goHome()`); await sleep(300);
     eq(await ev(`document.querySelectorAll('#tiles .door').length`), 5, vp + ': thoát trò của cửa 1 trò thì về màn chính');
-    await ev(`['science','animals','life'].forEach(id=>settings.enabled[id]=true); renderHome()`);
+    await ev(`['science','animals','flags','life'].forEach(id=>settings.enabled[id]=true); renderHome()`);
     // đổi ngôn ngữ khi đang ở trang nhóm
     await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(300);
     await ev(`setLang('en')`); await sleep(300);
@@ -3773,6 +3773,7 @@ test('life-solve: Kỹ năng sống có tab Cùng giải quyết – tình huố
     const r = await ev(`(()=>{ const C=[...document.querySelectorAll('#stage .choice')]; const ask=document.querySelector('#stage .ask'); const rs=C.map(c=>c.getBoundingClientRect());
       return {ask:ask?ask.textContent:'', n:C.length, ok:C.filter(c=>c.__ok).length, fit:rs.every(x=>x.left>=0&&x.right<=innerWidth+1&&x.bottom<=innerHeight+1), min:Math.min(...rs.map(x=>x.height)), over:document.documentElement.scrollWidth<=innerWidth+1}; })()`);
     assert(/Mình làm gì nhỉ/.test(r.ask), vp + ': có câu hỏi tình huống: ' + r.ask); eq(r.n + ',' + r.ok, '3,2', vp + ': 3 cách, 2 cách hay đều đúng');
+    await shot('life-solve-' + vp);
     assert(r.fit && r.over && r.min >= 44, vp + ': vừa màn hình, nút đủ to: ' + JSON.stringify(r));
     await shot('life-solve-' + vp);
     await ev(`[...document.querySelectorAll('#stage .choice')].filter(c=>c.__ok)[1].click()`); await sleep(300);
@@ -3833,6 +3834,77 @@ test('demo-first: lần đầu mở trò có câu chọn (mầm non – lớp 2)
   eq(await ev(`!!document.querySelector('#stage .choice.demo')`), false, 'Lớp 3: không làm mẫu');
   eq(await ev(`KID_KEYS.includes('demoSeen')`), true, 'Lưu riêng từng bé');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== CỜ CÁC NƯỚC (bản 95) ===================== */
+test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-ti-căng, Pa-le-xtin), xem theo châu lục, chạm nghe tên + thủ đô; đố cờ theo lớp; máy không có hình cờ thì dùng phông cờ đóng gói sẵn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const d = await ev(`(()=>({n:FLAGS.length, uniq:new Set(FLAGS.map(f=>f.c)).size, door:DOORS.find(d=>d.id==='explore').ids.includes('flags'), order:ORDER.includes('flags'),
+    sw:true}))()`);
+  eq(d.n, 195, 'Số nước'); eq(d.uniq, 195, 'Mã nước không trùng'); assert(d.door && d.order, 'Trò nằm trong cửa Khám phá');
+  await ev(`settings.level='mn'; saveSettings(); openGame('flags')`); await sleep(1200);
+  const a = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const cells=[...document.querySelectorAll('#stage .flagcell')];
+    const vn=cells.find(c=>/Việt Nam/.test(c.textContent)); vn.click(); await w(500); const pop=document.querySelector('.pop'); const txt=pop?pop.textContent:'';
+    if(pop) pop.click(); await w(300);
+    const sub=[...document.querySelectorAll('#stage .tabs.sub .tab')]; sub.find(b=>b.dataset.k==='af').click(); await w(300);
+    const af=document.querySelectorAll('#stage .flagcell').length;
+    return {fav:cells.length, txt, af, font:document.documentElement.classList.contains('flagfont')}; })()`);
+  eq(a.fav, 29, 'Tab Quen thuộc: 29 nước'); assert(/Hà Nội/.test(a.txt) && /Châu Á/.test(a.txt), 'Chạm cờ Việt Nam: thủ đô Hà Nội, châu Á: ' + a.txt);
+  eq(a.af, 54, 'Châu Phi: 54 nước');
+  if (a.font) { await waitFor(`document.fonts.check('80px "Twemoji Country Flags"', '\u{1F1FB}\u{1F1F3}')`, 8000); await sleep(400); }
+  await ev(`[...document.querySelectorAll('#stage .tabs.sub .tab')].find(b=>b.dataset.k==='fav').click()`); await sleep(500);
+  await shot('flags-learn');
+  // đố cờ mầm non: nghe tên → chọn cờ (3 ô), chỉ các nước quen thuộc
+  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(1500);
+  const q = await ev(`(()=>{ const t=document.querySelector('#stage .area').__target, cs=[...document.querySelectorAll('#stage .choices .choice')];
+    return {m:t.m, t1:flagOf(t.c).t, n:cs.length, flag:cs.every(c=>c.classList.contains('flagc') && !!c.querySelector('.flg')), one:cs.filter(c=>c.__ok).length}; })()`);
+  eq(q.m, 'flag', 'Mầm non: tìm cờ theo tên'); eq(q.t1, 1, 'Mầm non: nước quen thuộc'); eq(q.n, 3, 'Mầm non: 3 ô'); assert(q.flag, 'Ô là hình cờ'); eq(q.one, 1, 'Đúng 1 ô đúng');
+  await shot('flags-quiz-mn');
+  // lớp 6: đủ dạng câu, đủ nước
+  await ev(`goHome(); settings.level=6; saveSettings(); openGame('flags')`); await sleep(800);
+  await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(1200);
+  const g = await ev(`(()=>{ const A=document.querySelector('#stage .area'); const ms=new Set(), bad=[];
+    const o={}; for(let i=0;i<400;i++){ /* thử bộ sinh câu */ }
+    const t=A.__target, cs=[...document.querySelectorAll('#stage .choices .choice')];
+    return {n:cs.length, one:cs.filter(c=>c.__ok).length, m:t.m}; })()`);
+  eq(g.n, 4, 'Lớp 6: 4 ô'); eq(g.one, 1, 'Lớp 6: đúng 1 ô đúng');
+  // chạy nhiều câu: câu nào cũng có đúng 1 ô đúng, các ô khác nhau; có đủ các dạng
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const seen=new Set(), bad=[];
+    for(let i=0;i<14;i++){ const A=document.querySelector('#stage .area'), t=A.__target, cs=[...document.querySelectorAll('#stage .choices .choice')];
+      seen.add(t.m); const txt=cs.map(c=>c.textContent); if(cs.filter(c=>c.__ok).length!==1 || new Set(txt).size!==txt.length) bad.push(t.m+t.c+':'+txt.join('/'));
+      const ok=cs.find(c=>c.__ok); ok.click(); await w(500); A.click(); await w(700);
+      const ch=document.querySelector('#stage .chestwrap'); if(ch){ ch.querySelector('.chest').click(); await w(300); const again=[...ch.querySelectorAll('.btn')].find(b=>/🔁/.test(b.textContent)); if(again) again.click(); await w(600); } }
+    return {seen:[...seen], bad}; })()`);
+  eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
+  assert(r.seen.length >= 3, 'Lớp 6 có nhiều dạng câu: ' + r.seen.join(','));
+  await shot('flags-quiz-6');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== MÀN CHƠI TO, TOÀN MÀN HÌNH (bản 95) ===================== */
+test('big-screen: màn chơi to theo màn hình (iPad Pro, máy tính) – ô đáp án chiếm phần lớn bề ngang; bong bóng lời của gấu không che ô cần chạm; có công tắc toàn màn hình', async () => {
+  for (const vp of ['ipadPro', 'desktop', 'ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`settings.level=1; saveSettings(); openGame('${vp==='ipadPro'||vp==='phone' ? 'flags' : 'math'}')`); await sleep(1200);
+    if (vp === 'ipadPro' || vp === 'phone') { await ev(`[...document.querySelectorAll('#stage > .tabs .tab')][1].click()`); await sleep(1400); }
+    const r = await ev(`(()=>{ const cs=[...document.querySelectorAll('#stage .choices > *')], W=innerWidth, H=innerHeight;
+      const L=Math.min(...cs.map(c=>c.getBoundingClientRect().left)), R=Math.max(...cs.map(c=>c.getBoundingClientRect().right)), B=Math.max(...cs.map(c=>c.getBoundingClientRect().bottom));
+      return {cls:document.querySelector('#stage .choices').className+' | '+cs.map(c=>c.className).join(','), W, H, span:(R-L)/W, h:cs[0].getBoundingClientRect().height, fits:B<=H, inView:cs.every(c=>{ const q=c.getBoundingClientRect(); return q.left>=0 && q.right<=W; })}; })()`);
+    assert(r.fits && r.inView, vp + ': ô đáp án nằm trọn trong màn hình: ' + JSON.stringify(r));
+    await shot('big-screen-' + vp);
+    if (vp === 'ipadPro' || vp === 'desktop') { const z = await ev(`parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fz'))`);
+      assert(z >= 1.3, vp + ': khung bài kiểu mới phóng to: ' + z);
+      if (!/fbox/.test(r.cls)) { assert(r.span > 0.33, vp + ': ô đáp án trải rộng: ' + JSON.stringify(r)); assert(r.h >= 140, vp + ': ô đủ to: ' + JSON.stringify(r)); } }
+    if (vp === 'ipad') eq(await ev(`getComputedStyle(document.documentElement).getPropertyValue('--fz').trim()`), '1.000', 'iPad thường: giữ cỡ cũ');
+    await shot('big-screen-' + vp);
+    // bong bóng lời: đè ô đáp án thì chuyển lên thanh trên
+    const b = await ev(`(()=>{ Mascot.talk('Câu nói khá dài của bạn gấu để thử xem bong bóng có che ô đáp án hay không nhé bé ơi'); const q=document.querySelector('#mascot .bubble').getBoundingClientRect();
+      const hit=q.width>0 && [...document.querySelectorAll('#stage button, #game > .bar button')].some(n=>{ const r=n.getBoundingClientRect(); return r.width && r.left<q.right-4 && r.right>q.left+4 && r.top<q.bottom-4 && r.bottom>q.top+4; });
+      return {hit, top:document.querySelector('#mascot .bubble').classList.contains('top')}; })()`);
+    eq(b.hit, false, vp + ': bong bóng không che nút nào: ' + JSON.stringify(b));
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+  eq(await ev(`typeof FullScr.on==='function' && FullScr.can()===!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)`), true, 'Có chế độ toàn màn hình');
 });
 
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
