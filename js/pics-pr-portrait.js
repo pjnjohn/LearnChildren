@@ -205,4 +205,129 @@ PICS.push(
   {cat:'princess', v2:true, fine:true, vi:'chân dung công chúa mùa đông', en:'portrait: winter', draw(c){
     portrait(c, {hair:'flow', bodice:'gems', neck:'gem', extra:K=>{ snow(K,-2.85,-1.85,0.34); snow(K,2.85,-1.85,0.34); snow(K,-2.9,0.3,0.26); snow(K,2.9,0.3,0.26); snow(K,-2.7,-0.9,0.18); snow(K,2.7,-0.9,0.18); }}); }}
 );
+/* ---------- bản 103: CÔNG CHÚA TOÀN THÂN – cùng khuôn mặt, kiểu tóc của tranh chân dung; nhiều kiểu váy, tay áo, cách cầm hoa và khung cảnh ----------
+   Toạ độ đơn vị quanh tâm mặt (400,140), 1 đơn vị = 54px: vương miện ~y -2, gấu váy ~y 11.8. Thứ tự vẽ từ sau ra trước (shape xoá nét bên dưới). */
+const GBG = {
+  // phòng khiêu vũ: cột hai bên, rèm, sàn lát ô, đèn chùm nhỏ hai góc
+  ballroom(c){ const col=x=>{ shape(c, rect(x,150,70,560)); shape(c, rect(x-14,128,98,26)); shape(c, rect(x-14,706,98,24)); for(let k=1;k<4;k++) curve(c,x+k*17.5,160,x+k*17.5+3,430,x+k*17.5,700); };
+    col(30); col(700);
+    shape(c, c=>{ c.moveTo(0,0); c.lineTo(250,0); c.bezierCurveTo(200,90,110,120,0,110); c.closePath(); }); shape(c, c=>{ c.moveTo(800,0); c.lineTo(550,0); c.bezierCurveTo(600,90,690,120,800,110); c.closePath(); });
+    curve(c,60,0,90,60,40,105); curve(c,150,0,160,70,120,112); curve(c,740,0,710,60,760,105); curve(c,650,0,640,70,680,112);
+    shape(c, c=>{ c.moveTo(0,730); c.lineTo(800,730); c.lineTo(800,800); c.lineTo(0,800); c.closePath(); });
+    for(let x=-200;x<=1000;x+=100){ c.beginPath(); c.moveTo(400+(x-400)*0.55,730); c.lineTo(x,800); c.stroke(); } curve(c,0,765,400,762,800,765); },
+  // ban công lâu đài: tháp hai bên có cờ, trăng sao, lan can
+  balcony(c, night){ const tower=(x,w,h)=>{ shape(c, rect(x,800-h,w,h)); shape(c, c=>{ c.moveTo(x-12,800-h); c.lineTo(x+w/2,800-h-w*1.1); c.lineTo(x+w+12,800-h); c.closePath(); });
+      shape(c, c=>{ c.moveTo(x+w/2,800-h-w*1.1); c.lineTo(x+w/2,800-h-w*1.1-46); c.lineTo(x+w/2+36,800-h-w*1.1-34); c.lineTo(x+w/2,800-h-w*1.1-22); });
+      shape(c, c=>{ c.moveTo(x+w/2-12,800-h+90); c.lineTo(x+w/2-12,800-h+60); c.arc(x+w/2,800-h+60,12,Math.PI,0); c.lineTo(x+w/2+12,800-h+90); c.closePath(); }); };
+    tower(20,110,470); tower(670,110,420);
+    if(night){ shape(c, c=>{ c.arc(640,95,46,0.6,5.7); c.arc(668,82,40,5.2,1.0,true); c.closePath(); }); for(const [x,y,s] of [[160,70,14],[250,40,9],[560,40,10],[740,200,9],[60,180,8]]) spark0(c,x,y,s); }
+    else { cloud(c,190,80,44); cloud(c,620,60,38); }
+    shape(c, rect(0,628,800,24)); shape(c, rect(0,770,800,30));
+    for(let x=14;x<800;x+=52) shape(c, c=>{ c.moveTo(x,652); c.bezierCurveTo(x-10,690,x+30,700,x+10,720); c.lineTo(x+10,770); c.lineTo(x+22,770); c.lineTo(x+22,720); c.bezierCurveTo(x+2,700,x+42,690,x+32,652); c.closePath(); }); },
+  // vườn hồng: bụi hồng hai bên, lối đi, bướm
+  garden(c){ cloud(c,150,90,46); cloud(c,660,70,40);
+    shape(c, c=>{ c.moveTo(0,600); c.quadraticCurveTo(400,560,800,600); c.lineTo(800,800); c.lineTo(0,800); c.closePath(); });
+    shape(c, c=>{ c.moveTo(300,800); c.quadraticCurveTo(360,640,400,600); c.quadraticCurveTo(440,640,500,800); c.closePath(); });
+    for(const [x,y] of [[70,560],[730,560]]){ shape(c, blob(x,y,105,7,10)); for(let i=0;i<5;i++){ const a=i*1.25; flower5(c, x+Math.cos(a)*58, y+Math.sin(a)*52, 13); } }
+    for(const [x,y,s] of [[150,330,1],[660,300,-1]]){ shape(c, c=>{ c.ellipse(x-16*s,y,18,24,-0.5*s,0,7); }); shape(c, c=>{ c.ellipse(x+16*s,y,18,24,0.5*s,0,7); }); shape(c, c=>{ c.ellipse(x,y+4,5,18,0,0,7); }); } },
+  // trời tuyết: đồi, thông phủ tuyết, bông tuyết
+  snow(c){ shape(c, c=>{ c.moveTo(0,620); c.quadraticCurveTo(200,560,420,610); c.quadraticCurveTo(620,650,800,590); c.lineTo(800,800); c.lineTo(0,800); c.closePath(); });
+    for(const [x,y,s] of [[80,600,1],[720,590,0.9],[170,640,0.7]]){ shape(c, rect(x-10*s,y,20*s,40*s)); for(let k=0;k<3;k++){ const w=(90-k*22)*s, yy=y-k*60*s; shape(c, c=>{ c.moveTo(x-w,yy); c.lineTo(x,yy-90*s); c.lineTo(x+w,yy); c.closePath(); }); } }
+    for(const [x,y,s] of [[110,120,22],[690,140,26],[220,260,14],[600,330,16],[60,400,14],[750,430,18]]) flake0(c,x,y,s); },
+  // đêm trăng sao
+  stars(c){ shape(c, c=>{ c.arc(140,120,58,0.6,5.7); c.arc(168,107,50,5.2,1.0,true); c.closePath(); });
+    for(const [x,y,s] of [[300,60,12],[520,40,10],[690,110,16],[740,300,10],[60,330,12],[640,230,8],[250,180,8]]) spark0(c,x,y,s);
+    shape(c, c=>{ c.moveTo(0,690); c.quadraticCurveTo(260,640,520,690); c.quadraticCurveTo(680,720,800,680); c.lineTo(800,800); c.lineTo(0,800); c.closePath(); }); }
+};
+const spark0=(c,x,y,s)=>shape(c, c=>{ c.moveTo(x,y-s); c.quadraticCurveTo(x+s*0.15,y-s*0.15,x+s,y); c.quadraticCurveTo(x+s*0.15,y+s*0.15,x,y+s); c.quadraticCurveTo(x-s*0.15,y+s*0.15,x-s,y); c.quadraticCurveTo(x-s*0.15,y-s*0.15,x,y-s); c.closePath(); });
+const flake0=(c,x,y,s)=>{ for(let i=0;i<3;i++){ c.save(); c.translate(x,y); c.rotate(i*Math.PI/3); c.beginPath(); c.moveTo(-s,0); c.lineTo(s,0); c.moveTo(s*0.55,0); c.lineTo(s*0.8,-s*0.25); c.moveTo(s*0.55,0); c.lineTo(s*0.8,s*0.25);
+  c.moveTo(-s*0.55,0); c.lineTo(-s*0.8,-s*0.25); c.moveTo(-s*0.55,0); c.lineTo(-s*0.8,s*0.25); c.stroke(); c.restore(); } };
+/* gấu váy lượn sóng nối (x0,y) → (x1,y), n vòng; up = cong lên hay xuống */
+const bumpsTo=(pts,k)=>c=>{ c.lineTo(...pts[0]); for(let i=1;i<pts.length;i++){ const [ax,ay]=pts[i-1],[bx,by]=pts[i], dx=bx-ax, dy=by-ay; c.quadraticCurveTo((ax+bx)/2+dy*k,(ay+by)/2-dx*k,bx,by); } };
+const hemPts=(x0,x1,y,n,dip)=>{ const p=[]; for(let i=0;i<=n;i++){ const t=i/n; p.push([x0+(x1-x0)*t, y+dip*Math.sin(Math.PI*t)]); } return p; };
+const SKIRT = {
+  ball(K){ T('dress'); K.S(sp(0,4.55,[[0.72,4.55],[1.7,5.6,3.4,8.6,4.05,11.2],[3.0,11.55,1.5,11.65,0,11.65]]));
+    K.both(m=>K.L(c=>{ c.moveTo(0.5,4.9); c.bezierCurveTo(0.9,7,1.2,9,1.4,11.5); c.moveTo(0.9,4.8); c.bezierCurveTo(1.8,7,2.6,9,2.9,11.3); },0.7,m));
+    // vạt váy ngoài vén thành ba nếp, đính hồng
+    T('frill'); for(const [a,b] of [[-2.45,-0.05],[0.05,2.45]]) K.S(c=>{ c.moveTo(a,a<0?7.4:6.6); c.bezierCurveTo((a*2+b)/3,8.6,(a+2*b)/3,8.6,b,b>0?7.4:6.6); c.bezierCurveTo((a+2*b)/3,7.6,(a*2+b)/3,7.6,a,a<0?7.4:6.6); c.closePath(); });
+    rose(K,0,6.6,0.32); rose(K,-2.5,7.45,0.3); rose(K,2.5,7.45,0.3);
+    T('frill'); { const top=hemPts(-4.05,4.05,11.05,1,0.35), bot=hemPts(4.25,-4.25,11.7,12,0); K.S(c=>{ c.moveTo(...top[0]); c.quadraticCurveTo(0,11.5,4.05,11.05); c.lineTo(4.25,11.7); bumpsTo(bot,0.3)(c); c.closePath(); }); } },
+  mermaid(K){ T('dress'); K.S(sp(0,4.55,[[0.72,4.55],[1.05,5.8,1.18,7.1,0.95,8.4],[0.95,8.4],[0,8.4]]));
+    K.both(m=>K.L(c=>{ c.moveTo(0.45,4.9); c.bezierCurveTo(0.65,6.2,0.7,7.3,0.55,8.4); },0.7,m));
+    T('frill'); const tier=(y0,y1,w0,w1)=>{ K.S(c=>{ c.moveTo(-w0,y0); c.quadraticCurveTo(0,y0+0.25,w0,y0); c.lineTo(w1,y1); bumpsTo(hemPts(w1,-w1,y1,Math.round(w1*3),0),0.3)(c); c.closePath(); }); };
+    tier(8.3,9.5,0.95,1.9); tier(9.3,10.55,1.8,2.7); tier(10.4,11.65,2.6,3.5);
+    T('bow'); K.S(c=>{ c.moveTo(-0.95,8.25); c.quadraticCurveTo(0,8.55,0.95,8.25); c.lineTo(0.98,8.5); c.quadraticCurveTo(0,8.8,-0.98,8.5); c.closePath(); }); rose(K,0.62,8.55,0.22); },
+  tier(K){ T('dress'); const tier=(y0,y1,w0,w1,n)=>{ K.S(c=>{ c.moveTo(-w0,y0); c.quadraticCurveTo(0,y0+0.2,w0,y0); c.lineTo(w1,y1); bumpsTo(hemPts(w1,-w1,y1,n,0),0.32)(c); c.closePath(); });
+      K.both(m=>K.L(c=>{ c.moveTo(w0*0.4,y0+0.25); c.quadraticCurveTo(w1*0.45,(y0+y1)/2,w1*0.5,y1-0.15); },0.6,m)); };
+    tier(9.0,11.7,3.0,4.1,13); T('frill'); tier(6.8,9.35,2.1,3.2,10); T('dress'); tier(4.55,7.15,0.72,2.3,7);
+    for(const [x,y] of [[-1.6,7.05],[0,7.25],[1.6,7.05],[-2.4,9.3],[0,9.5],[2.4,9.3]]) gem(K,x,y,0.13); },
+  cape(K){ T('dress'); K.S(sp(0,4.55,[[0.72,4.55],[1.4,6.4,2.6,9.2,3.1,11.5],[2.0,11.7,1.0,11.75,0,11.75]]));
+    K.both(m=>K.L(c=>{ c.moveTo(0.5,4.9); c.quadraticCurveTo(1.0,8,1.3,11.6); c.moveTo(0.95,4.8); c.quadraticCurveTo(1.8,8,2.35,11.5); },0.7,m));
+    T('frill'); K.S(c=>{ c.moveTo(-3.1,11.35); c.quadraticCurveTo(0,11.85,3.1,11.35); c.lineTo(3.25,11.75); bumpsTo(hemPts(3.25,-3.25,11.85,10,0),0.28)(c); c.closePath(); });
+    for(let i=0;i<5;i++) gem(K,0,5.4+i*1.2,0.12); },
+  winter(K){ SKIRT.cape(K); }
+};
+/* áo choàng sau lưng (cape, winter): vẽ trước váy */
+const CAPE=K=>{ T('cape'); K.S(sp(0,1.9,[[1.2,1.9],[1.7,2.1,1.9,2.4,1.95,2.8],[3.2,6.0,4.3,9.0,4.55,11.85],[3,11.95,1.5,11.95,0,11.95]]));
+  K.both(m=>K.L(c=>{ c.moveTo(2.4,4.2); c.quadraticCurveTo(3.4,8,3.7,11.85); c.moveTo(2.0,5.4); c.quadraticCurveTo(2.5,8.5,2.75,11.85); },0.7,m));
+};
+const ARMS = {
+  // hai tay chụm trước bụng (cầm bó hoa / bông hồng)
+  hold(K,sleeve){ K.both(m=>{ T(sleeve==='long'?'dress':'skin'); K.S(c=>{ c.moveTo(1.62,2.45); c.bezierCurveTo(1.9,3.0,2.05,3.6,1.98,4.05); c.bezierCurveTo(1.6,4.6,1.0,4.95,0.5,5.15); c.lineTo(0.36,4.88);
+        c.bezierCurveTo(0.85,4.68,1.35,4.35,1.58,3.95); c.bezierCurveTo(1.55,3.4,1.42,2.95,1.3,2.62); c.closePath(); },m);
+      if(sleeve==='long'){ T('frill'); K.S(c=>{ c.moveTo(0.62,5.12); c.lineTo(0.42,4.78); c.quadraticCurveTo(0.6,4.62,0.78,4.66); c.lineTo(0.95,5.0); c.closePath(); },m); } }); },
+  // hai tay buông, nâng nhẹ vạt váy
+  down(K,sleeve){ K.both(m=>{ T(sleeve==='long'?'dress':'skin'); K.S(c=>{ c.moveTo(1.62,2.45); c.bezierCurveTo(1.92,3.1,2.0,3.7,1.98,4.1); c.bezierCurveTo(2.1,4.6,2.3,5.1,2.38,5.45); c.lineTo(2.05,5.5);
+        c.bezierCurveTo(1.92,5.1,1.7,4.6,1.6,4.1); c.bezierCurveTo(1.58,3.6,1.45,3.0,1.3,2.62); c.closePath(); },m);
+      if(sleeve==='long'){ T('frill'); K.S(c=>{ c.moveTo(1.98,5.15); c.lineTo(2.4,5.08); c.lineTo(2.46,5.35); c.lineTo(2.0,5.42); c.closePath(); },m); }
+      T('skin'); K.S(ell(2.24,5.72,0.2,0.27,-0.3),m); }); }
+};
+function gownBody(K, o){
+  // cổ, vai
+  T('skin'); K.S(c=>{ c.moveTo(-0.3,1.0); c.lineTo(-0.32,1.62); c.bezierCurveTo(-0.7,1.92,-1.3,1.9,-1.62,2.3); c.lineTo(-1.62,3.1); c.lineTo(1.62,3.1); c.lineTo(1.62,2.3); c.bezierCurveTo(1.3,1.9,0.7,1.92,0.32,1.62); c.lineTo(0.3,1.0); c.closePath(); });
+  K.both(m=>K.L(c=>{ c.moveTo(0.34,1.88); c.quadraticCurveTo(0.75,2.0,1.08,1.98); },0.6,m));
+  SKIRT[o.skirt](K);
+  // thân váy ôm, eo nhọn
+  T('dress'); K.S(c=>{ c.moveTo(-1.5,2.55); c.quadraticCurveTo(-0.75,3.0,0,2.78); c.quadraticCurveTo(0.75,3.0,1.5,2.55); c.bezierCurveTo(1.3,3.4,0.85,4.0,0.74,4.6); c.lineTo(0,4.95); c.lineTo(-0.74,4.6); c.bezierCurveTo(-0.85,4.0,-1.3,3.4,-1.5,2.55); c.closePath(); });
+  K.L(c=>{ c.moveTo(0,2.85); c.lineTo(0,4.9); },0.6); K.both(m=>K.L(c=>{ c.moveTo(0.55,2.95); c.quadraticCurveTo(0.5,3.9,0.42,4.75); },0.6,m));
+  if(o.gems) [3.3,3.8,4.3].forEach(v=>gem(K,0,v,0.1));
+  // bèo cổ váy
+  { const p=hemPts(-1.55,1.55,2.58,10,0.42); T('frill'); K.S(c=>{ bumps(p,-0.26)(c); c.lineTo(1.5,2.4); c.quadraticCurveTo(0.75,2.78,0,2.56); c.quadraticCurveTo(-0.75,2.78,-1.5,2.4); c.closePath(); }); }
+  ARMS[o.hold==='none'?'down':'hold'](K, o.sleeve);
+  // tay áo
+  if(o.sleeve==='puff') K.both(m=>{ T('dress'); K.S(c=>{ c.moveTo(1.3,2.35); c.bezierCurveTo(1.55,1.95,2.3,2.05,2.35,2.7); c.bezierCurveTo(2.4,3.2,2.0,3.42,1.66,3.28); c.bezierCurveTo(1.46,3.02,1.36,2.72,1.3,2.35); c.closePath(); },m);
+    K.L(c=>{ c.moveTo(1.6,2.2); c.quadraticCurveTo(1.75,2.7,1.72,3.22); c.moveTo(1.95,2.22); c.quadraticCurveTo(2.12,2.7,2.02,3.25); },0.6,m);
+    T('frill'); K.S(c=>{ c.moveTo(1.6,3.24); c.quadraticCurveTo(1.95,3.5,2.3,3.2); c.lineTo(2.34,3.42); c.quadraticCurveTo(1.95,3.72,1.58,3.46); c.closePath(); },m); });
+  if(o.sleeve==='off') K.both(m=>{ T('frill'); K.S(c=>{ c.moveTo(1.4,2.62); c.bezierCurveTo(1.7,2.5,1.95,2.55,2.06,2.7); c.lineTo(2.1,3.0); c.bezierCurveTo(1.9,2.85,1.65,2.85,1.45,2.95); c.closePath(); },m); });
+  if(o.sleeve==='long') K.both(m=>{ T('dress'); K.S(c=>{ c.moveTo(1.3,2.4); c.bezierCurveTo(1.6,2.1,2.1,2.25,2.05,2.8); c.bezierCurveTo(1.95,3.0,1.6,3.0,1.42,2.85); c.closePath(); },m); });
+  // đai eo
+  T('bow'); K.S(c=>{ c.moveTo(-0.76,4.48); c.quadraticCurveTo(0,4.72,0.76,4.48); c.lineTo(0.74,4.66); c.quadraticCurveTo(0,4.9,-0.74,4.66); c.closePath(); });
+  // hoa trên tay
+  if(o.hold==='bouquet'){ leaf(K,-0.75,5.2,0.55,2.6); leaf(K,0.75,5.2,0.55,0.55); leaf(K,-0.3,5.6,0.5,2.0); leaf(K,0.3,5.6,0.5,1.1);
+    T('bow'); K.S(c=>{ c.moveTo(-0.08,5.55); c.quadraticCurveTo(-0.35,6.1,-0.3,6.55); c.lineTo(-0.12,6.5); c.quadraticCurveTo(-0.12,6.0,0.04,5.6); c.closePath(); }); K.S(c=>{ c.moveTo(0.08,5.55); c.quadraticCurveTo(0.35,6.1,0.32,6.5); c.lineTo(0.14,6.5); c.quadraticCurveTo(0.12,6.0,-0.04,5.6); c.closePath(); });
+    rose(K,-0.45,5.25,0.27); rose(K,0.45,5.25,0.27); rose(K,0,5.5,0.25); rose(K,0,4.98,0.3); }
+  if(o.hold==='rose'){ leaf(K,0.15,5.4,0.45,0.9); T('leaf'); K.S(c=>{ c.moveTo(-0.04,5.1); c.lineTo(-0.1,6.4); c.lineTo(0.0,6.4); c.lineTo(0.05,5.1); c.closePath(); }); rose(K,0,4.98,0.3); }
+  // vòng cổ
+  K.L(c=>{ c.moveTo(-0.33,1.45); c.quadraticCurveTo(0,2.0,0.33,1.45); },0.8);
+  T('gem'); if(o.neck==='heart') K.S(heart(0,1.85,0.12)); else gem(K,0,1.86,0.13);
+}
+function gownPrincess(c, o){
+  const K=kit(c, 400, 140, 54), H=HAIR[o.hair];
+  if(GBG[o.bg]) GBG[o.bg](c, o.night);
+  if(o.skirt==='cape' || o.skirt==='winter') CAPE(K);
+  T('hair'); H.back(K); gownBody(K, o); face(K, o); T('hair'); H.front(K);
+  tiara(K, o.hair==='updo' ? -1.22 : -1.2); earring(K);
+  if(o.skirt==='winter'){ T('fur'); K.S(c=>{ c.moveTo(-1.95,2.75); bumpsTo(hemPts(-1.95,1.95,2.55,9,0.2).slice(0),0.35)(c); c.quadraticCurveTo(0,3.2,-1.95,2.75); c.closePath(); }); }
+  K.done();
+}
+PICS.push(...[
+  ['công chúa váy xòe dạ hội','gown: ball gown on the stairs',{hair:'flow', skirt:'ball', sleeve:'puff', hold:'bouquet', bg:'ballroom', gems:true}],
+  ['công chúa váy đuôi cá','gown: mermaid dress on the balcony',{hair:'wavy', skirt:'mermaid', sleeve:'off', hold:'none', bg:'balcony'}],
+  ['công chúa váy tầng bèo','gown: tiered dress in the rose garden',{hair:'braid', skirt:'tier', sleeve:'puff', hold:'rose', bg:'garden'}],
+  ['công chúa áo choàng dưới trăng','gown: cape under the moon',{hair:'updo', skirt:'cape', sleeve:'long', hold:'bouquet', bg:'balcony', night:true, neck:'heart'}],
+  ['công chúa mùa đông','gown: winter princess',{hair:'flow', skirt:'winter', sleeve:'long', hold:'none', bg:'snow', gems:true}],
+  ['công chúa vườn hồng','gown: princess in the garden',{hair:'wavy', skirt:'ball', sleeve:'off', hold:'none', bg:'garden', neck:'heart'}],
+  ['công chúa khiêu vũ','gown: ballroom dance',{hair:'updo', skirt:'tier', sleeve:'puff', hold:'none', bg:'ballroom'}],
+  ['công chúa đêm sao','gown: starry night',{hair:'braid', skirt:'mermaid', sleeve:'long', hold:'rose', bg:'stars', gems:true}]
+].map(([vi,en,o])=>({cat:'princess', v2:true, fine:true, vi, en, draw(c){ gownPrincess(c, o); }})));
 })();
