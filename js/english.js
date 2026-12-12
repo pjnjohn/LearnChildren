@@ -36,7 +36,8 @@ function pluralQ(){ const [s,p]=pick(PLURALS);
   return {topic:'Plural nouns|Plural nouns', q:`one <b>${s}</b> → two ___`, a:p, opts:[p,...shuffle([...new Set(wrong)]).slice(0,3)], ansEn:`two ${p}`}; }
 const BE_Q = bank('Verb "to be"|Verb "to be"', [
   ['She ___ a teacher.','is',['am','are','be']],['They ___ my friends.','are',['is','am','be']],['I ___ ten years old.','am',['is','are','be']],
-  ['The cat ___ under the table.','is',['are','am','be']],['We ___ in the classroom.','are',['is','am','be']],['My parents ___ doctors.','are',['is','am','be']]]);
+  ['The cat ___ under the table.','is',['are','am','be']],['We ___ in the classroom.','are',['is','am','be']],['My parents ___ doctors.','are',['is','am','be']],
+  ['I ___ a pupil.','am',['is','are','be']],['It ___ a big dog.','is',['are','am','be']],['You ___ my best friend.','are',['is','am','be']],['He ___ in grade 3.','is',['am','are','be']],['The books ___ on the desk.','are',['is','am','be']],['My mum ___ a nurse.','is',['am','are','be']]]);
 /* bảng động từ: nguyên mẫu, ngôi 3, V-ing, quá khứ, phân từ II, nghĩa */
 const VERBS = [['go','goes','going','went','gone','đi'],['eat','eats','eating','ate','eaten','ăn'],['drink','drinks','drinking','drank','drunk','uống'],['see','sees','seeing','saw','seen','nhìn thấy'],
   ['write','writes','writing','wrote','written','viết'],['swim','swims','swimming','swam','swum','bơi'],['come','comes','coming','came','come','đến'],['take','takes','taking','took','taken','lấy'],
@@ -248,11 +249,12 @@ const ENG2_X = [countEn(20), numWord, dayListen, dayAfter, canQ, canQ, whereQ, w
    bữa ăn, thú cưng, đồ chơi, đang làm gì, ở sở thú. Câu nào cũng đọc to bằng giọng tiếng Anh. */
 const ePick = (topic, q, a, wrongs, sayEn, emo='') => ({topic, q:(emo?`<span class="emo">${emo}</span><br>`:'')+q, a, opts:[a,...wrongs], sayEn});
 const oth3 = (list, x, n=2, f=v=>v) => shuffle(list.filter(v=>v!==x)).slice(0,n).map(f);
-const hello3Q = () => { const k=rnd(5), nm=pick(['Mai','Nam','Linh','Minh','Hoa','Ben','Lucy']), age=randInt(7,10);
+const hello3Q = () => { const k=rnd(5), nm=pick(['Mai','Nam','Linh','Minh','Hoa','Ben','Lucy']), age=randInt(6,12);
   if(k===0) return ePick('Hello!|Hello!', '🔊 <b>What\'s your name?</b>', `My name's ${nm}.`, [`I'm ${age}.`, "I'm fine, thank you."], "What's your name?", '🙋');
   if(k===3) return ePick('Hello!|Hello!', '🔊 <b>Nice to meet you.</b>', 'Nice to meet you, too.', ['I\'m fine.', 'Yes, it is.'], 'Nice to meet you.', '🤝');
   if(k===4) return ePick('Hello!|Hello!', '🔊 <b>Goodbye. See you later.</b>', 'Bye. See you later.', ['Hello. How are you?', 'My name\'s '+nm+'.'], 'Goodbye. See you later.', '👋');
-  if(k===1) return ePick('How old are you?|How old are you?', `🎂 ${age}<br>🔊 <b>How old are you?</b>`, `I'm ${age} years old.`, [`I'm ${age+1} years old.`, `My name's ${nm}.`], 'How old are you?');
+  if(k===1){ if(Math.random()<0.5) return ePick('How old are you?|How old are you?', `🎂 ${age}<br>🔊 <b>How old are you?</b>`, `I'm ${age} years old.`, [`I'm ${age+1} years old.`, `My name's ${nm}.`], 'How old are you?');
+    const he=['Nam','Minh','Ben'].includes(nm)?'He':'She'; return ePick('How old are you?|How old are you?', `🎂 ${age}<br>🔊 <b>How old is ${nm}?</b>`, `${he}'s ${age} years old.`, [`${he}'s ${age+2} years old.`, `I'm fine, thank you.`], `How old is ${nm}?`); }
   return ePick('Hello!|Hello!', '🔊 <b>How do you spell your name?</b>', `${nm.toUpperCase().split('').join('-')}.`, [`I'm ${age}.`, 'Yes, it is.'], 'How do you spell your name?', '🔤'); };
 const EN_HOBBY = [['🎤','singing'],['💃','dancing'],['🎨','drawing'],['🏊','swimming'],['📖','reading'],['🏃','running'],['🍳','cooking'],['🖌️','painting'],['🚴','cycling'],['⚽','playing football']];
 const hobbyQ = () => { const [e,w]=pick(EN_HOBBY);
@@ -262,12 +264,12 @@ const EN_ORDER = [['🙋','Stand up, please.','Đứng lên'],['💺','Sit down,
 const orderQ = () => { const [e,s,vi]=pick(EN_ORDER);
   return Math.random()<0.5 ? ePick('Classroom instructions|Classroom instructions', `🔊 <b>${s}</b><br>${tr('Cô giáo bảo em làm gì?','What does the teacher want?')}`, e+' '+vi, oth3(EN_ORDER, EN_ORDER.find(x=>x[1]===s), 2, x=>x[0]+' '+x[2]), s)
     : ePick('Classroom instructions|Classroom instructions', tr(`Cô giáo muốn cả lớp <b>${vi.toLowerCase()}</b>. Cô nói gì?`,`The teacher wants the class to do this: ${e}`), s, oth3(EN_ORDER.map(x=>x[1]), s), '', e); };
-const permitQ = () => { const [q,a]=pick([['May I come in?','Yes, you can.'],['May I go out?','Yes, you can.'],['May I open the window?','Yes, you can.'],['May I ask a question?','Yes, you can.']]);
+const permitQ = () => { const [q,a]=pick([['May I come in?','Yes, you can.'],['May I go out?','Yes, you can.'],['May I open the window?','Yes, you can.'],['May I ask a question?','Yes, you can.'],['May I sit down?','Yes, you can.'],['May I close the door?','Yes, you can.'],['May I stand up?','Yes, you can.'],['May I go to the toilet?','Yes, you can.'],['May I borrow your ruler?','Yes, you can.'],['May I drink some water?','Yes, you can.']]);
   return ePick('May I…?|May I…?', `🔊 <b>${q}</b>`, a, ['Yes, it is.', "I'm eight."], q, '🙋'); };
 const EN_SCHOOL3 = [['✏️','pencil'],['🖊️','pen'],['📏','ruler'],['🎒','school bag'],['📕','book'],['🧽','eraser'],['✂️','scissors'],['🖍️','crayon']];
 const thingQ = () => { const [e,w]=pick(EN_SCHOOL3.filter(x=>x[1]!=='scissors')), yes=Math.random()<0.5, ask=yes?w:pick(EN_SCHOOL3.filter(x=>x[1]!==w&&x[1]!=='scissors'))[1];
   return ePick('School things|School things', `🔊 <b>Is this your ${ask}?</b>`, yes?'Yes, it is.':"No, it isn't.", [yes?"No, it isn't.":'Yes, it is.', 'Yes, I do.'], `Is this your ${ask}?`, e); };
-const EN_BREAK = [['⚽','play football'],['♟️','play chess'],['🏀','play basketball'],['🙈','play hide-and-seek'],['💬','chat with my friends'],['🏸','play badminton']];
+const EN_BREAK = [['⚽','play football'],['♟️','play chess'],['🏀','play basketball'],['🙈','play hide-and-seek'],['💬','chat with my friends'],['🏸','play badminton'],['🎨','draw pictures'],['📖','read books'],['🏃','play tag'],['🧩','do puzzles']];
 const breakQ = () => { const [e,w]=pick(EN_BREAK);
   return ePick('Break time|Break time', '🔊 <b>What do you do at break time?</b>', `I ${w}.`, oth3(EN_BREAK.map(x=>x[1]), w, 2, v=>`I ${v}.`), 'What do you do at break time?', e); };
 const EN_JOB = [['👨‍⚕️','doctor','He'],['👩‍⚕️','nurse','She'],['👩‍🏫','teacher','She'],['👨‍🌾','farmer','He'],['👨‍🍳','cook','He'],['👩‍✈️','pilot','She'],['👨‍🚒','firefighter','He'],['👮','police officer','She'],['🧑‍🔧','worker','He'],['👨‍✈️','driver','He']];
@@ -277,14 +279,14 @@ const EN_FAM3 = [['👨','father'],['👩','mother'],['👦','brother'],['👧',
 const familyQ = () => { const [e,w]=pick(EN_FAM3), k=rnd(2);
   if(k===0) return ePick('My family|My family', "🔊 <b>Who's that?</b>", `It's my ${w}.`, oth3(EN_FAM3.map(x=>x[1]), w, 2, v=>`It's my ${v}.`), "Who's that?", e);
   const age=randInt(5,15); return ePick('My family|My family', `${e} ${age}<br>🔊 <b>How old is your ${w}?</b>`, `${/father|brother|grandfather/.test(w)?'He':'She'}'s ${age}.`, [`${/father|brother|grandfather/.test(w)?'He':'She'}'s ${age+2}.`, `I'm ${age}.`], `How old is your ${w}?`); };
-const EN_ROOM = [['🛋️','living room'],['🛏️','bedroom'],['🍳','kitchen'],['🛁','bathroom'],['🌷','garden']];
-const roomQ = () => { const [e,w]=pick(EN_ROOM);
-  return ePick('My house|My house', `${e}<br>🔊 <b>Where's Mum?</b>`, `She's in the ${w}.`, oth3(EN_ROOM.map(x=>x[1]), w, 2, v=>`She's in the ${v}.`), "Where's Mum?"); };
+const EN_ROOM = [['🛋️','living room'],['🛏️','bedroom'],['🍳','kitchen'],['🛁','bathroom'],['🌷','garden'],['🍽️','dining room']];
+const roomQ = () => { const [e,w]=pick(EN_ROOM), [who,p]=pick([['Mum','She'],['Dad','He'],['Grandma','She'],['Grandpa','He']]);
+  return ePick('My house|My house', `${e}<br>🔊 <b>Where's ${who}?</b>`, `${p}'s in the ${w}.`, oth3(EN_ROOM.map(x=>x[1]), w, 2, v=>`${p}'s in the ${v}.`), `Where's ${who}?`); };
 const EN_BED = [['🛏️','bed'],['💡','lamp'],['💺','chair'],['🚪','door'],['🖼️','picture'],['📚','bookcase']];
 const bedroomQ = () => { const [e,w]=pick(EN_BED), n=randInt(1,3), A=n===1?`There is a ${w}.`:`There are ${NUMW[n]} ${w==='bookcase'?'bookcases':w+'s'}.`;
   const B=n===1?`There are two ${w}s.`:`There is a ${w}.`;
   return ePick('My bedroom|My bedroom', `<span class="emo" style="font-size:.7em">${e.repeat(n)}</span><br>${tr('Câu nào đúng?','Which is right?')}`, A, [B, n===3?`There are two ${w==='bookcase'?'bookcases':w+'s'}.`:`There are three ${w==='bookcase'?'bookcases':w+'s'}.`], ''); };
-const EN_FOOD3 = [['🍞','some bread'],['🍚','some rice'],['🥛','some milk'],['🍜','some noodles'],['🍌','a banana'],['🥚','an egg'],['🐟','some fish']];
+const EN_FOOD3 = [['🍞','some bread'],['🍚','some rice'],['🥛','some milk'],['🍜','some noodles'],['🍌','a banana'],['🥚','an egg'],['🐟','some fish'],['🍎','an apple'],['🍕','some pizza'],['🥕','some carrots'],['🍰','some cake']];
 const tableQ = () => { const [e,w]=pick(EN_FOOD3);
   return ePick('At the dining table|At the dining table', `🔊 <b>Would you like ${w}?</b>`, 'Yes, please.', ['Yes, I am.', "It's red."], `Would you like ${w}?`, e); };
 const EN_PET = [['🐶','dog'],['🐱','cat'],['🐠','goldfish'],['🦜','parrot'],['🐰','rabbit'],['🐹','hamster']];

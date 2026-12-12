@@ -595,7 +595,12 @@ const g3Measure = () => { const k=rnd(6), top=T2('Mi-li-mét, gam, mi-li-lít','
     ['Nước sôi có nhiệt độ khoảng bao nhiêu?|What is the temperature of boiling water?','100 °C',['37 °C','0 °C','50 °C']],
     ['Dùng dụng cụ gì để đo nhiệt độ?|What do we use to measure temperature?','🌡️ Nhiệt kế|🌡️ A thermometer',['⚖️ Cái cân|⚖️ Scales','📏 Thước|📏 A ruler','⏰ Đồng hồ|⏰ A clock']],
     ['Sáng nay 18 °C, buổi trưa 25 °C. Buổi trưa nóng hơn buổi sáng bao nhiêu độ?|It was 18 °C this morning and 25 °C at noon. How much warmer was noon?','7 °C',['43 °C','5 °C','8 °C']],
-    ['Ngày nào nóng hơn: ngày 32 °C hay ngày 22 °C?|Which day is hotter: 32 °C or 22 °C?','32 °C',['22 °C','Bằng nhau|The same','Không biết được|Cannot tell']]]);
+    ['Ngày nào nóng hơn: ngày 32 °C hay ngày 22 °C?|Which day is hotter: 32 °C or 22 °C?','32 °C',['22 °C','Bằng nhau|The same','Không biết được|Cannot tell']],
+    ['Bé bị sốt, nhiệt kế chỉ bao nhiêu là sốt?|You have a fever. Which reading shows a fever?','39 °C',['37 °C','30 °C','20 °C']],
+    ['Buổi sáng 20 °C, buổi tối lạnh hơn 4 °C. Buổi tối bao nhiêu độ?|It was 20 °C in the morning and 4 °C colder at night. What was it at night?','16 °C',['24 °C','14 °C','18 °C']],
+    ['Nhiệt độ nào phù hợp với ngày hè nóng bức?|Which temperature suits a hot summer day?','35 °C',['5 °C','15 °C','0 °C']],
+    ['Nhiệt độ nào phù hợp với ngày đông giá rét ở miền Bắc?|Which temperature suits a cold winter day in the north?','10 °C',['35 °C','37 °C','100 °C']],
+    ['Nhiệt kế chỉ 26 °C, sau đó tăng thêm 5 °C. Nhiệt kế chỉ bao nhiêu?|The thermometer shows 26 °C and rises by 5 °C. What does it show now?','31 °C',['21 °C','30 °C','32 °C']]]);
   return G3(T2('Nhiệt độ','Temperature'), T(it[0]), opt(T(it[1]), it[2].map(T)), T(it[0]).replace(/°C/g,T2('độ C','degrees'))); };
 /* thời gian */
 const hm = (h,m) => T2(`${h} giờ ${m} phút`,`${h}:${String(m).padStart(2,'0')}`);

@@ -1108,9 +1108,13 @@ test('content-viet-mn: Tiếng Việt mầm non (âm đầu, câu đố, đồng
   const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
     for(const f of (VIET.mn||[])) for(let i=0;i<300;i++){ const q=f(0), t=T(q.topic); (per[t]=per[t]||new Set()).add(plain(q.q)+'|'+q.a);
       const o=q.opts.map(String); if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(plain(q.q)+' → '+q.a+' / '+o.join(',')); }
-    for(const f of (VIET_TASKS.mn||[])) for(let i=0;i<100;i++){ const t=f(0), ok=t.scene.filter(x=>x.ok);
+    for(const t of MN_STORY.map(([items])=>({fmt:'order', items}))){ const e=FORMATS.order.valid(t); if(e) bad.push('kể chuyện: '+t.items.join(',')+' – '+e); }
+    const stories=MN_STORY.length, soc={}; LANG='vi'; for(const f of SCI.mn) for(let i=0;i<60;i++){ const q=f(0), tp=T(q.topic); if(tp==='Cảm xúc của em'||tp==='Em và bạn bè') (soc[tp]=soc[tp]||new Set()).add(plain(q.q)); }
+    for(const f of (VIET_TASKS.mn||[])) for(let i=0;i<100;i++){ const t=f(0); if(t.fmt!=='find') continue; const ok=t.scene.filter(x=>x.ok);
       if(ok.length<2 || t.scene.length-ok.length<2 || t.scene.length>8 || new Set(t.scene.map(x=>x.e)).size!==t.scene.length) bad.push('tìm tranh: '+t.key+' '+t.scene.map(x=>x.e+(x.ok?'✓':'')).join(' ')); }
-    const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,6), avail:availGames().includes('viet'), tasks:(VIET_TASKS.mn||[]).length}; })()`);
+    const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:[...new Set(bad)].slice(0,6), avail:availGames().includes('viet'), tasks:(VIET_TASKS.mn||[]).length, stories, soc:Object.fromEntries(Object.entries(soc).map(([k,v])=>[k,v.size]))}; })()`);
+  assert(r.stories >= 8, 'Kể chuyện theo tranh: cần ≥ 8 câu chuyện, có ' + r.stories);
+  assert((r.soc['Cảm xúc của em']||0) >= 8 && (r.soc['Em và bạn bè']||0) >= 8, 'Khoa học mầm non có chủ đề cảm xúc và bạn bè: ' + JSON.stringify(r.soc));
   assert(r.avail, 'Mức Mầm non phải có trò Tiếng Việt'); assert(r.tasks >= 1, 'Tiếng Việt mầm non phải có bài chạm tìm tranh');
   for (const t of ['Âm đầu của tiếng', 'Câu đố vui', 'Đồng dao', 'Nghe hiểu', 'Từ trái nghĩa', 'Lời nói lịch sự', 'Từ chỉ hoạt động'])
     assert((r.out[t] || 0) >= 8, `Tiếng Việt mầm non thiếu/ít "${t}": ${r.out[t] || 0}`);
@@ -3933,10 +3937,10 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
 });
 
 /* ===================== ĐỘ SÂU NỘI DUNG TỪNG CHỦ ĐỀ (bản 98) ===================== */
-test('content-depth: mầm non – lớp 2 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
+test('content-depth: mầm non – lớp 3 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out=[]; const B={math:MATH, viet:VIET, english:ENG, science:SCI}; LANG='vi';
-    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1,2]){ if(!b[g]) continue; const per={};
+    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1,2,3]){ if(!b[g]) continue; const per={};
       for(const f of b[g]) for(let i=0;i<150;i++){ let q; try{ q=f(); }catch(e){ continue; } if(!q) continue; const t=T(q.topic); (per[t]=per[t]||new Set()).add(plain(T(q.q))+'|'+q.a); }
       for(const [t,s] of Object.entries(per)) if(s.size<6) out.push(sub+' '+g+' · '+t+': '+s.size); }
     return out; })()`);
@@ -4082,7 +4086,8 @@ test('puzzle-wood: ghép hình gỗ – cảnh vẽ kín màn, tấm gỗ khắc
     const sizes = await ev(`[...document.querySelectorAll('#stage .msize .msz[data-n]')].map(b=>+b.dataset.n)`);
     eq(JSON.stringify(sizes), JSON.stringify([3, 4, 6, 8, 12]), vp + ': các mức số mảnh của ghép hình gỗ');
     for (const n of [3, 12]) {
-      await ev(`document.querySelector('#stage .msz[data-n="${n}"]')?.click()`); await sleep(1500);
+      await ev(`document.querySelector('#stage .msz[data-n="${n}"]')?.click()`);
+      await ev(`new Promise(r=>{ const t0=Date.now(); const f=()=>{ if(document.querySelectorAll('#stage .wpiece').length>=${n - 1} || Date.now()-t0>8000) r(); else setTimeout(f,30); }; f(); })`); await sleep(120);   // đo ngay lúc mảnh đang hiện ra
       const r = await ev(`(()=>{ const st=document.getElementById('stage').getBoundingClientRect(); const ps=[...document.querySelectorAll('#stage .wpiece')];
         const out=ps.filter(p=>{ const b=p.getBoundingClientRect(); return b.left<st.left-1||b.top<st.top-1||b.right>st.right+1||b.bottom>st.bottom+1; }).length;
         const bar=document.querySelector('#stage .msize').getBoundingClientRect(), board=document.querySelector('#stage .wboard').getBoundingClientRect();

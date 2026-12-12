@@ -81,12 +81,22 @@ const SCI = {
     ['Bộ phận nào của cây hút nước từ đất?|Which part of a plant takes in water from the soil?','Rễ|Roots',['Lá|Leaves','Hoa|Flowers','Quả|Fruits']],
       ['Bộ phận nào của cây thường có màu xanh và giúp cây tạo thức ăn?|Which part of a plant is usually green and makes food?','Lá|Leaves',['Rễ|Roots','Thân|Stem','Hoa|Flowers']],
       ['Bộ phận nào nâng đỡ cây và đưa nước lên lá?|Which part holds the plant up and carries water to the leaves?','Thân|Stem',['Rễ|Roots','Hoa|Flowers','Quả|Fruits']]])],
-  3: [bank('Cơ quan trong cơ thể|Organs', [['Cơ quan nào giúp em thở?|Which organ helps you breathe?','Phổi|Lungs',['Tim|Heart','Dạ dày|Stomach','Thận|Kidneys']],
+  3: [bank('Cơ quan trong cơ thể|Organs', [
+    ['Cơ quan nào giúp em suy nghĩ, ghi nhớ?|Which organ helps you think and remember?','🧠 Não|🧠 Brain',['❤️ Tim|❤️ Heart','Phổi|Lungs','Dạ dày|Stomach']],
+    ['Tim nằm ở đâu trong cơ thể?|Where is the heart?','Trong lồng ngực|Inside the chest',['Trong đầu|In the head','Trong chân|In the legs','Trong tay|In the arms']],
+    ['Cơ quan nào lọc máu và tạo ra nước tiểu?|Which organ filters blood and makes urine?','Thận|Kidneys',['Phổi|Lungs','Tim|Heart','Não|Brain']],
+    ['Thức ăn được tiêu hóa ở đâu?|Where is food digested?','Dạ dày và ruột|Stomach and intestines',['Phổi|Lungs','Tim|Heart','Thận|Kidneys']],
+    ['Cơ quan nào giúp em thở?|Which organ helps you breathe?','Phổi|Lungs',['Tim|Heart','Dạ dày|Stomach','Thận|Kidneys']],
       ['Cơ quan nào bơm máu đi khắp cơ thể?|Which organ pumps blood around the body?','Tim|Heart',['Phổi|Lungs','Dạ dày|Stomach','Não|Brain']],
       ['Cơ quan nào điều khiển mọi hoạt động của cơ thể?|Which organ controls the whole body?','Não|Brain',['Tim|Heart','Phổi|Lungs','Gan|Liver']],
       ['Thức ăn được tiêu hoá chủ yếu ở đâu?|Where is food mainly digested?','Dạ dày và ruột|Stomach and intestines',['Phổi|Lungs','Tim|Heart','Thận|Kidneys']],
       ['Cơ quan nào lọc máu và tạo ra nước tiểu?|Which organ filters blood and makes urine?','Thận|Kidneys',['Tim|Heart','Phổi|Lungs','Não|Brain']]]),
-    bank('Trái Đất và bầu trời|Earth and sky', [['Mặt Trời mọc ở hướng nào?|In which direction does the Sun rise?','Đông|East',['Tây|West','Nam|South','Bắc|North']],
+    bank('Trái Đất và bầu trời|Earth and sky', [
+      ['Trái Đất có hình dạng gì?|What shape is the Earth?','Hình cầu|A sphere (ball)',['Hình vuông|A square','Hình tam giác|A triangle','Hình đĩa phẳng|A flat disc']],
+      ['Vật nào tự phát ra ánh sáng?|Which one gives off its own light?','☀️ Mặt Trời|☀️ The Sun',['🌕 Mặt Trăng|🌕 The Moon','🌍 Trái Đất|🌍 The Earth','☁️ Đám mây|☁️ A cloud']],
+      ['Ban đêm, bầu trời quang, em thấy gì?|On a clear night, what do you see?','🌙 Mặt Trăng và các vì sao|🌙 The Moon and stars',['☀️ Mặt Trời chói chang|☀️ The bright Sun','🌈 Cầu vồng|🌈 A rainbow','🌧️ Mưa rào|🌧️ A shower']],
+      ['Phần lớn bề mặt Trái Đất là gì?|Most of the Earth\'s surface is…','🌊 Nước (biển, đại dương)|🌊 Water (seas and oceans)',['🏜️ Sa mạc|🏜️ Desert','🏔️ Núi tuyết|🏔️ Snowy mountains','🏙️ Thành phố|🏙️ Cities']],
+      ['Mặt Trời mọc ở hướng nào?|In which direction does the Sun rise?','Đông|East',['Tây|West','Nam|South','Bắc|North']],
       ['Trái Đất quay quanh…|The Earth moves around…','Mặt Trời|the Sun',['Mặt Trăng|the Moon','Sao Hoả|Mars','Sao Kim|Venus']],
       ['Mặt Trăng quay quanh…|The Moon moves around…','Trái Đất|the Earth',['Mặt Trời|the Sun','Sao Mộc|Jupiter','Sao Hoả|Mars']],
       ['Trái Đất có hình gì?|What shape is the Earth?','Gần giống hình cầu|Nearly a sphere',['Hình vuông|A square','Hình tam giác|A triangle','Hình phẳng|Flat']]]),
@@ -352,6 +362,11 @@ const SCI3_X = [
     ['Ngủ đủ giấc giúp gì cho cơ thể?|What does enough sleep do for the body?','Giúp não và cơ thể được nghỉ ngơi|Lets the brain and body rest',['Làm mắt yếu đi|Weakens the eyes','Làm em chậm lớn|Slows growth','Không có ích gì|Nothing']],
     ['Ăn uống thế nào giúp tiêu hoá tốt?|Which habit helps digestion?','Ăn chậm, nhai kĩ|Eat slowly and chew well',['Vừa ăn vừa chạy|Run while eating','Ăn thật nhanh|Eat very fast','Ăn no rồi chạy nhảy ngay|Run right after a big meal']]]),
   bank('Phương hướng|Directions', [
+    ['Buổi sáng, đứng giang tay, tay phải chỉ hướng Mặt Trời mọc. Tay phải chỉ hướng nào?|In the morning you point your right arm at the rising Sun. Which way is it?','Đông|East',['Tây|West','Nam|South','Bắc|North']],
+    ['Mặt Trời lặn ở hướng nào?|Where does the Sun set?','Tây|West',['Đông|East','Nam|South','Bắc|North']],
+    ['Có mấy phương hướng chính?|How many main directions are there?','4|4',['2|2','3|3','6|6']],
+    ['Dụng cụ nào giúp xác định phương hướng?|Which tool helps you find directions?','🧭 La bàn|🧭 A compass',['⏰ Đồng hồ|⏰ A clock','🌡️ Nhiệt kế|🌡️ A thermometer','📏 Thước kẻ|📏 A ruler']],
+    
     ['Mặt Trời lặn ở hướng nào?|In which direction does the Sun set?','Tây|West',['Đông|East','Nam|South','Bắc|North']],
     ['Sáng sớm, tay phải chỉ về phía Mặt Trời mọc thì trước mặt em là hướng nào?|In the morning, with your right hand pointing at the sunrise, which way are you facing?','Bắc|North',['Nam|South','Đông|East','Tây|West']],
     ['Có mấy phương hướng chính?|How many main compass directions are there?','4|4',['2|2','3|3','8|8']],
@@ -365,6 +380,11 @@ const SCI3_X = [
     ['Phần lớn bề mặt Trái Đất được bao phủ bởi gì?|Most of the Earth\'s surface is covered by…','Nước|Water',['Cát|Sand','Băng tuyết|Ice and snow','Rừng|Forests']],
     ['Mô hình thu nhỏ của Trái Đất gọi là gì?|A small model of the Earth is called a…','Quả địa cầu|Globe',['Quả bóng|Ball','Bản đồ|Map','La bàn|Compass']]]),
   bank('Phòng cháy, gọi trợ giúp|Fire safety and emergency calls', [
+    ['Số điện thoại gọi cứu hỏa là số mấy?|What number do you call for the fire brigade?','114|114',['113|113','115|115','111|111']],
+    ['Số điện thoại gọi cấp cứu là số mấy?|What number do you call for an ambulance?','115|115',['113|113','114|114','116|116']],
+    ['Khói nhiều trong nhà, em di chuyển thế nào?|The house is full of smoke. How should you move?','Cúi thấp, che mũi bằng khăn ướt|Stay low and cover your nose with a wet cloth',['Đứng thẳng chạy nhanh|Stand tall and run','Trốn vào tủ|Hide in a cupboard','Đi thang máy|Take the lift']],
+    ['Quần áo bị bắt lửa, em làm gì?|Your clothes catch fire. What do you do?','Dừng lại, nằm xuống, lăn tròn|Stop, drop and roll',['Chạy thật nhanh|Run fast','Quạt cho tắt|Fan the flames','Nhảy lên cao|Jump up and down']],
+    
     ['Khi thấy đám cháy, gọi số điện thoại nào?|Which number do you call for a fire in Viet Nam?','114',['113','115','111']],
     ['Cần xe cấp cứu, gọi số nào?|Which number do you call for an ambulance in Viet Nam?','115',['114','113','118']],
     ['Cần công an giúp đỡ, gọi số nào?|Which number do you call for the police in Viet Nam?','113',['114','115','119']],
@@ -527,11 +547,21 @@ SCI2_X.push(
     ['Khi nghe hiệu lệnh báo cháy ở trường, em làm gì?|When the school fire alarm sounds, you…','Xếp hàng theo cô ra chỗ an toàn|Line up and follow the teacher outside',['Trốn dưới gầm bàn|Hide under the desk','Chạy về lấy cặp|Run back for your bag','Đứng xem|Stand and watch']]]));
 SCI3_X.push(
   bank('Các đới khí hậu|Climate zones', [
+    ['Trái Đất có mấy đới khí hậu?|How many climate zones does the Earth have?','5|5',['3|3','2|2','7|7']],
+    ['Đới khí hậu nào nóng nhất?|Which climate zone is the hottest?','Nhiệt đới|Tropical',['Hàn đới|Polar','Ôn đới|Temperate','Cả ba như nhau|All the same']],
+    ['Gấu Bắc Cực sống ở đới khí hậu nào?|In which climate zone do polar bears live?','Hàn đới|Polar',['Nhiệt đới|Tropical','Ôn đới|Temperate','Sa mạc|Desert']],
+    ['Việt Nam nằm ở đới khí hậu nào?|Which climate zone is Viet Nam in?','Nhiệt đới|Tropical',['Hàn đới|Polar','Ôn đới|Temperate','Không có đới nào|None']],
+    
     ['Trái Đất có mấy đới khí hậu chính?|How many main climate zones does the Earth have?','5 đới|5 zones',['2 đới|2 zones','3 đới|3 zones','10 đới|10 zones']],
     ['Việt Nam nằm ở đới khí hậu nào?|Which climate zone is Viet Nam in?','Nhiệt đới|Tropical',['Hàn đới|Polar','Ôn đới|Temperate','Sa mạc|Desert']],
     ['Đới khí hậu nào lạnh nhất, quanh năm băng giá?|Which zone is coldest, icy all year?','Hàn đới|Polar',['Nhiệt đới|Tropical','Ôn đới|Temperate','Xích đạo|Equatorial']],
     ['Ở nhiệt đới, thời tiết thường thế nào?|What is the weather usually like in the tropics?','Nóng quanh năm|Hot all year',['Lạnh quanh năm|Cold all year','Có tuyết quanh năm|Snowy all year','Không có mưa|No rain at all']]]),
   bank('Bảo vệ các giác quan|Caring for our senses', [
+    ['Đọc sách thế nào để bảo vệ mắt?|How should you read to protect your eyes?','Ngồi thẳng, đủ ánh sáng, cách sách khoảng 30 cm|Sit up, in good light, about 30 cm from the book',['Nằm đọc trong bóng tối|Lie down in the dark','Dí sát mắt vào sách|Hold the book to your nose','Đọc trên xe đang chạy|Read in a moving car']],
+    ['Vì sao không nên nghe nhạc quá to bằng tai nghe?|Why shouldn\'t you play music too loud in headphones?','Vì có thể hại tai|It can hurt your ears',['Vì tốn pin|It wastes battery','Vì nhạc hay hơn|Music sounds better','Vì tai nghe nặng|Headphones are heavy']],
+    ['Bụi bay vào mắt, em làm gì?|Dust gets in your eye. What do you do?','Không dụi, rửa mắt bằng nước sạch|Don\'t rub it, rinse with clean water',['Dụi thật mạnh|Rub it hard','Nhắm mắt chạy|Run with eyes closed','Thổi vào mắt bạn|Blow in a friend\'s eye']],
+    ['Em nên giữ da sạch bằng cách nào?|How can you keep your skin clean?','Tắm rửa hằng ngày|Wash every day',['Không bao giờ tắm|Never wash','Chỉ rửa tay|Only wash your hands','Lăn ra đất|Roll in the dirt']],
+    
     ['Việc nào có hại cho mắt?|Which habit is bad for your eyes?','Xem điện thoại quá lâu|Looking at a phone for too long',['Ăn rau xanh|Eating vegetables','Đọc sách đủ sáng|Reading in good light','Nhìn ra xa nghỉ mắt|Resting eyes on far things']],
     ['Việc nào có hại cho tai?|Which habit is bad for your ears?','Nghe nhạc quá to|Very loud music',['Giữ tai sạch|Keeping ears clean','Nói chuyện nhỏ nhẹ|Talking softly','Đội mũ khi lạnh|Wearing a hat when cold']],
     ['Khi bụi bay vào mắt, em nên làm gì?|If dust gets in your eye, you should…','Rửa mắt bằng nước sạch|Rinse with clean water',['Dụi thật mạnh|Rub it hard','Nhỏ nước ao vào|Use pond water','Lấy que khều ra|Poke it with a stick']],
@@ -919,11 +949,21 @@ SCI[2].push(...SCI2);
    thông tin quanh em, tệp – thư mục; sản phẩm tự nhiên và công nghệ, đèn học – quạt điện – máy thu thanh – ti vi an toàn, làm đồ dùng học tập. */
 const SCI3_Y = [
   bank('Giữ vệ sinh xung quanh nhà|Keeping our home clean', [
+    ['Rác trong nhà nên bỏ ở đâu?|Where should household rubbish go?','Thùng rác có nắp|A bin with a lid',['Gầm giường|Under the bed','Ngoài cửa sổ|Out of the window','Xuống cống|Down the drain']],
+    ['Vì sao không để nước đọng quanh nhà?|Why shouldn\'t water stand around the house?','Muỗi đẻ trứng, gây bệnh|Mosquitoes lay eggs and spread disease',['Cây sẽ héo|Plants will wilt','Nhà sẽ sáng hơn|The house gets brighter','Không sao cả|It does not matter']],
+    ['Em có thể giúp giữ nhà sạch bằng việc gì?|How can you help keep the house clean?','🧹 Quét nhà, cất đồ gọn gàng|🧹 Sweep and tidy up',['🗑️ Vứt rác bừa bãi|🗑️ Drop rubbish','🎨 Vẽ lên tường|🎨 Draw on the walls','🧸 Bày đồ chơi khắp nơi|🧸 Leave toys everywhere']],
+    ['Chuồng trại gia súc nên đặt thế nào?|Where should animal pens be?','Xa nhà ở, dọn sạch thường xuyên|Away from the house and cleaned often',['Trong phòng ngủ|In the bedroom','Cạnh bếp ăn|Next to the kitchen','Không cần dọn|Never cleaned']],
+    
     ['Rác trong nhà nên bỏ vào đâu?|Where should rubbish at home go?','🗑️ Thùng rác có nắp|🗑️ A bin with a lid',['🌊 Xuống ao, hồ|🌊 Into the pond','🛣️ Ra đường|🛣️ Onto the street','🛏️ Gầm giường|🛏️ Under the bed']],
     ['Vì sao phải giữ sân, ngõ quanh nhà sạch sẽ?|Why keep the yard and lane around your home clean?','Để không có ruồi muỗi, cả nhà khỏe mạnh|So there are no flies or mosquitoes and everyone stays healthy',['Để có nhiều rác hơn|To have more rubbish','Để bị ốm|To get ill','Không cần giữ sạch|There is no need']],
     ['Việc nào giúp không cho muỗi đẻ trứng quanh nhà?|What stops mosquitoes laying eggs around the house?','Đậy kín bể nước, đổ nước đọng|Cover water tanks and empty standing water',['Để chum vại hở nắp|Leave water jars open','Vứt vỏ lon khắp sân|Throw cans around the yard','Không dọn rác|Never clear rubbish']],
     ['Em có thể làm gì để giữ nhà sạch?|What can you do to keep your home clean?','🧹 Quét nhà, gấp chăn, xếp đồ gọn|🧹 Sweep, fold blankets, tidy up',['🧸 Vứt đồ chơi khắp nơi|🧸 Leave toys everywhere','🍬 Bỏ vỏ kẹo xuống sàn|🍬 Drop sweet wrappers','🐾 Đi giày bẩn lên giường|🐾 Walk on the bed in muddy shoes']]]),
   bank('Hoạt động và an toàn ở trường|Activities and safety at school', [
+    ['Chơi đá bóng ở sân trường, em cần chú ý gì?|Playing football at school, what should you watch out for?','Chơi ở chỗ rộng, không xô ngã bạn|Play in open space and don\'t push',['Đá bóng vào cửa kính|Kick at the windows','Chơi trong lớp|Play in the classroom','Đá thật mạnh vào bạn|Kick at friends']],
+    ['Giờ thực hành thí nghiệm, em cần làm gì?|In a science practical, what should you do?','Làm theo hướng dẫn của thầy cô|Follow the teacher\'s instructions',['Tự trộn mọi thứ|Mix everything yourself','Nếm hóa chất|Taste the chemicals','Chạy quanh lớp|Run around']],
+    ['Hoạt động nào giúp trường sạch đẹp?|Which activity keeps the school clean and pretty?','Trồng cây, nhặt rác|Planting trees and picking up litter',['Vẽ bậy lên tường|Graffiti on walls','Bẻ cành cây|Breaking branches','Vứt rác ra sân|Dropping litter']],
+    ['Ra về, đi xe đạp ra cổng trường thế nào?|Leaving school by bike, how do you go through the gate?','Dắt xe, đi chậm|Walk your bike slowly',['Phóng nhanh|Ride fast','Đèo ba bạn|Carry three friends','Buông tay lái|Ride no-hands']],
+    
     ['Khi chơi ở sân trường, việc nào an toàn?|Which is safe in the school yard?','Chơi trò nhẹ nhàng như nhảy dây, đá cầu|Gentle games like skipping or shuttlecock',['Trèo cây, trèo tường|Climbing trees or walls','Xô đẩy bạn ở cầu thang|Pushing friends on the stairs','Ném đá vào nhau|Throwing stones']],
     ['Khi đi tham quan cùng lớp, em cần làm gì?|What should you do on a class trip?','Đi theo đoàn, nghe lời thầy cô|Stay with the group and listen to the teacher',['Tự ý tách đoàn đi chơi|Wander off alone','Chạy ra đường|Run into the road','Bỏ rác bừa bãi|Drop litter']],
     ['Hoạt động nào kết nối nhà trường với xã hội?|Which activity links the school with the community?','Quyên góp sách vở giúp bạn vùng khó khăn|Collecting books for children in need',['Ngủ trong giờ học|Sleeping in class','Viết bậy lên bàn|Scribbling on desks','Ngắt hoa trong vườn trường|Picking flowers in the school garden']],
@@ -949,12 +989,22 @@ const SCI3_Y = [
     ['Lông mao|Fur',['mèo|cat','chó|dog','thỏ|rabbit','gấu|bear','cừu|sheep','ngựa|horse']],
     ['Vảy|Scales',['cá chép|carp','rắn|snake','cá sấu|crocodile','thằn lằn|lizard','cá rô|perch','tắc kè|gecko']]]),
   bank('Vai trò và bảo vệ thực vật, động vật|Why plants and animals matter', [
+    ['Cây xanh cho con người thứ gì để thở?|What do green plants give us to breathe?','Khí ô-xi|Oxygen',['Khói bụi|Smoke','Khí các-bô-níc|Carbon dioxide','Hơi nước nóng|Hot steam']],
+    ['Con vật nào giúp thụ phấn cho hoa?|Which animal helps pollinate flowers?','🐝 Con ong|🐝 The bee',['🐟 Con cá|🐟 The fish','🐍 Con rắn|🐍 The snake','🐌 Con ốc sên|🐌 The snail']],
+    ['Em nên làm gì để bảo vệ chim?|What should you do to protect birds?','Không bắn chim, không phá tổ|Don\'t shoot birds or destroy nests',['Bắt chim về nhốt|Catch them in cages','Ném đá vào tổ|Throw stones at nests','Lấy trứng chim chơi|Take their eggs to play']],
+    ['Vì sao phải bảo vệ rừng?|Why must we protect forests?','Rừng là nhà của nhiều loài, giữ đất, điều hòa khí hậu|They are home to many animals, hold the soil and cool the climate',['Để chặt hết làm củi|To cut it all for firewood','Không cần bảo vệ|They don\'t need protecting','Để đốt cho vui|To burn for fun']],
+    
     ['Cây xanh cho con người những gì?|What do plants give people?','Thức ăn, gỗ, không khí trong lành|Food, wood and fresh air',['Chỉ có rác|Only rubbish','Khói bụi|Smoke and dust','Tiếng ồn|Noise']],
     ['Con bò cho con người những gì?|What do cows give people?','Sữa, thịt và sức kéo|Milk, meat and pulling carts',['Mật ong|Honey','Trứng|Eggs','Lông vũ|Feathers']],
     ['Con ong cho con người sản phẩm gì?|What do bees give people?','🍯 Mật ong|🍯 Honey',['🥛 Sữa|🥛 Milk','🧶 Len|🧶 Wool','🥚 Trứng|🥚 Eggs']],
     ['Việc nào bảo vệ động vật hoang dã?|Which action protects wild animals?','Không săn bắt, không mua bán động vật quý hiếm|Never hunt or trade rare animals',['Bắt chim về nuôi nhốt|Catch birds to keep in cages','Phá rừng làm nhà|Cut down forests','Đốt rừng|Burn the forest']],
     ['Việc nào giúp bảo vệ cây xanh?|Which action helps protect trees?','🌱 Trồng và tưới cây, không bẻ cành|🌱 Plant and water trees, don\'t break branches',['Khắc chữ lên thân cây|Carve words into trees','Đốt lá cây bừa bãi|Burn leaves everywhere','Giẫm lên bồn hoa|Trample flower beds']]]),
   bank('Tránh xa chất gây nghiện|Staying away from harmful substances', [
+    ['Người lạ mời em hút thử thuốc lá, em làm gì?|A stranger offers you a cigarette. What do you do?','Từ chối và báo người lớn|Say no and tell an adult',['Hút thử một hơi|Try a puff','Cầm về nhà|Take it home','Cho bạn hút|Give it to a friend']],
+    ['Khói thuốc lá có hại cho ai?|Who is harmed by cigarette smoke?','Người hút và cả người ở gần|The smoker and people nearby',['Chỉ người hút|Only the smoker','Không ai cả|No one','Chỉ cây cối|Only plants']],
+    ['Rượu, bia có hại gì cho trẻ em?|How do alcohol and beer harm children?','Hại não, gan và sức khỏe|They harm the brain, liver and health',['Giúp cao lớn|Help you grow tall','Giúp học giỏi|Help you study','Không hại gì|No harm']],
+    ['Có người cho em gói kẹo lạ không rõ nguồn gốc, em làm gì?|Someone gives you strange sweets of unknown origin. What do you do?','Không nhận, báo bố mẹ, thầy cô|Refuse and tell parents or teachers',['Ăn ngay|Eat them now','Chia cho bạn|Share with friends','Giấu đi ăn sau|Hide them for later']],
+    
     ['Hút thuốc lá có hại gì?|How does smoking harm you?','Gây bệnh phổi, tim cho người hút và người xung quanh|It causes lung and heart illness for smokers and people nearby',['Giúp khỏe hơn|It makes you stronger','Giúp học giỏi|It helps you learn','Không có hại gì|It is harmless']],
     ['Có người lạ mời em hút thử thuốc lá điện tử, em làm gì?|A stranger offers you an e-cigarette to try. What do you do?','Từ chối và kể với bố mẹ, thầy cô|Say no and tell your parents or teacher',['Thử một chút cho biết|Try a little','Giấu đi dùng sau|Hide it for later','Rủ bạn cùng thử|Ask a friend to try it too']],
     ['Trẻ em có nên uống rượu, bia không?|Should children drink alcohol?','Không, vì rất có hại cho cơ thể đang lớn|No, it is very harmful for a growing body',['Có, uống nhiều cho khỏe|Yes, a lot is healthy','Có, khi đi ăn cỗ|Yes, at parties','Có, mỗi ngày một ít|Yes, a little every day']],
@@ -1326,6 +1376,11 @@ const SCI6_Y = [
     ['Việc nào giúp tiết kiệm năng lượng?|Which action saves energy?','Tắt đèn, quạt khi ra khỏi phòng|Turning off lights and fans when leaving the room',['Mở tủ lạnh thật lâu|Keeping the fridge open for a long time','Bật ti vi cả ngày không xem|Leaving the TV on all day','Để vòi nước nóng chảy|Leaving hot water running']],
     ['Đơn vị đo năng lượng là gì?|What is the unit of energy?','Jun (J)|Joule (J)',['Niutơn (N)|Newton (N)','Mét (m)|Metre (m)','Ki-lô-gam (kg)|Kilogram (kg)']]]),
   bank('Trái Đất và bầu trời|The Earth and the sky', [
+    ['Trái Đất có hình dạng gì?|What shape is the Earth?','Hình cầu|A sphere (ball)',['Hình vuông|A square','Hình tam giác|A triangle','Hình đĩa phẳng|A flat disc']],
+    ['Vật nào tự phát ra ánh sáng?|Which one gives off its own light?','☀️ Mặt Trời|☀️ The Sun',['🌕 Mặt Trăng|🌕 The Moon','🌍 Trái Đất|🌍 The Earth','☁️ Đám mây|☁️ A cloud']],
+    ['Ban đêm, bầu trời quang, em thấy gì?|On a clear night, what do you see?','🌙 Mặt Trăng và các vì sao|🌙 The Moon and stars',['☀️ Mặt Trời chói chang|☀️ The bright Sun','🌈 Cầu vồng|🌈 A rainbow','🌧️ Mưa rào|🌧️ A shower']],
+    ['Phần lớn bề mặt Trái Đất là gì?|Most of the Earth\'s surface is…','🌊 Nước (biển, đại dương)|🌊 Water (seas and oceans)',['🏜️ Sa mạc|🏜️ Desert','🏔️ Núi tuyết|🏔️ Snowy mountains','🏙️ Thành phố|🏙️ Cities']],
+    
     ['Vì sao ta thấy Mặt Trời mọc ở đằng đông, lặn ở đằng tây?|Why does the Sun seem to rise in the east and set in the west?','Vì Trái Đất tự quay quanh trục từ tây sang đông|Because the Earth spins on its axis from west to east',['Vì Mặt Trời quay quanh Trái Đất|Because the Sun goes round the Earth','Vì Mặt Trăng che Mặt Trời|Because the Moon hides the Sun','Vì mây bay|Because clouds move']],
     ['Vì sao ta nhìn thấy Mặt Trăng?|Why can we see the Moon?','Vì Mặt Trăng phản chiếu ánh sáng Mặt Trời|Because it reflects sunlight',['Vì Mặt Trăng tự phát sáng|Because it gives out its own light','Vì Trái Đất chiếu sáng nó|Because the Earth lights it','Vì các ngôi sao chiếu vào|Because the stars shine on it']],
     ['Mặt Trăng quay một vòng quanh Trái Đất mất khoảng bao lâu?|About how long does the Moon take to go round the Earth?','Khoảng một tháng|About a month',['Một ngày|One day','Một tuần|One week','Một năm|One year']],
@@ -2936,6 +2991,33 @@ const SCI12_Y = [
     ['Khai thác thuỷ sản có trách nhiệm là thế nào?|What is responsible fishing?','Không dùng chất nổ, xung điện; không đánh bắt cá non và trong mùa sinh sản|No explosives or electric shocks; no catching young fish or fishing in the breeding season',['Đánh bắt tận diệt|Fishing everything out','Dùng lưới mắt thật nhỏ|Using very fine nets','Xả rác xuống biển|Dumping rubbish in the sea']]]),
 ];
 SCI[12].push(...SCI12_Y);
+/* bản 104: MẦM NON – phát triển tình cảm, kỹ năng xã hội (CT GDMN): nhận ra cảm xúc qua tình huống, cư xử với bạn bè. Đáp án cảm xúc là khuôn mặt để bé chưa biết đọc vẫn chọn được. */
+const MN_FEEL = {vui:'😄 Vui|😄 Happy', buon:'😢 Buồn|😢 Sad', gian:'😠 Tức giận|😠 Angry', so:'😨 Sợ hãi|😨 Scared', ngac:'😲 Ngạc nhiên|😲 Surprised', met:'😴 Mệt, buồn ngủ|😴 Tired', xau:'😳 Xấu hổ|😳 Shy'};
+const mnFeel = (q, k, others) => [q, MN_FEEL[k], others.map(o=>MN_FEEL[o])];
+SCI.mn.push(
+  bank('Cảm xúc của em|My feelings', [
+    mnFeel('Mẹ ôm bé và khen bé ngoan. Bé cảm thấy thế nào?|Mum hugs you and says you were good. How do you feel?','vui',['buon','gian','so']),
+    mnFeel('Đồ chơi bé thích nhất bị vỡ. Bé cảm thấy thế nào?|Your favourite toy breaks. How do you feel?','buon',['vui','ngac','met']),
+    mnFeel('Bạn giật đồ chơi trên tay bé. Bé cảm thấy thế nào?|A friend snatches your toy. How do you feel?','gian',['vui','met','ngac']),
+    mnFeel('Nửa đêm có tiếng sấm rất to. Bé cảm thấy thế nào?|A loud thunderclap wakes you at night. How do you feel?','so',['vui','met','xau']),
+    mnFeel('Mở cửa ra thấy cả nhà chúc mừng sinh nhật bé. Bé cảm thấy thế nào?|You open the door and the family shouts "Happy birthday!" How do you feel?','ngac',['buon','gian','so']),
+    mnFeel('Chạy chơi cả ngày, tối đến bé cảm thấy thế nào?|You played all day. How do you feel in the evening?','met',['gian','so','ngac']),
+    mnFeel('Cô gọi bé lên hát trước cả lớp lần đầu. Bé có thể cảm thấy thế nào?|The teacher asks you to sing in front of the class for the first time. How might you feel?','xau',['gian','met','buon']),
+    mnFeel('Bé được đi công viên cùng bố mẹ. Bé cảm thấy thế nào?|You go to the park with Mum and Dad. How do you feel?','vui',['buon','so','gian']),
+    mnFeel('Bạn thân chuyển đi trường khác. Bé cảm thấy thế nào?|Your best friend moves to another school. How do you feel?','buon',['vui','ngac','met']),
+    ['Khi bé thấy tức giận, bé nên làm gì?|When you feel angry, what should you do?','🌬️ Hít thở thật sâu, nói cho người lớn|🌬️ Take deep breaths and tell a grown-up',['👊 Đánh bạn|👊 Hit someone','🧸 Ném đồ chơi|🧸 Throw toys','😱 Hét thật to|😱 Scream loudly']],
+    ['Khi bé thấy sợ, bé có thể làm gì?|When you feel scared, what can you do?','🤗 Tìm bố mẹ, cô giáo để được ôm|🤗 Find Mum, Dad or your teacher for a hug',['🏃 Chạy ra đường|🏃 Run into the street','🙈 Giấu một mình không nói|🙈 Hide and tell no one','👊 Đánh bạn|👊 Hit someone']]]),
+  bank('Em và bạn bè|Me and my friends', [
+    ['Bạn chưa có đồ chơi, bé có nhiều. Bé làm gì?|Your friend has no toys and you have lots. What do you do?','🤝 Chia cho bạn cùng chơi|🤝 Share with your friend',['🙅 Giữ hết cho mình|🙅 Keep them all','😛 Trêu bạn|😛 Tease your friend','🏃 Chạy đi chỗ khác|🏃 Run away']],
+    ['Các bạn đang xếp hàng chơi cầu trượt. Bé làm gì?|Friends are queuing for the slide. What do you do?','🚶 Xếp hàng chờ đến lượt|🚶 Wait for your turn',['💨 Chen lên trước|💨 Push to the front','😠 Đẩy bạn ra|😠 Push a friend away','😭 Khóc đòi chơi trước|😭 Cry to go first']],
+    ['Bé lỡ làm bạn ngã. Bé làm gì?|You accidentally make a friend fall. What do you do?','🙏 Xin lỗi và đỡ bạn dậy|🙏 Say sorry and help them up',['😆 Cười bạn|😆 Laugh at them','🏃 Chạy đi|🏃 Run away','🙈 Giả vờ không thấy|🙈 Pretend not to see']],
+    ['Bạn đang buồn và khóc. Bé làm gì?|A friend is sad and crying. What do you do?','🤗 Hỏi han, an ủi bạn|🤗 Ask what is wrong and comfort them',['😆 Trêu bạn|😆 Tease them','🙈 Mặc kệ bạn|🙈 Ignore them','📢 Kể cho cả lớp cười|📢 Tell everyone to laugh']],
+    ['Có bạn mới vào lớp, chưa quen ai. Bé làm gì?|A new child joins the class and knows nobody. What do you do?','👋 Chào bạn và rủ bạn chơi cùng|👋 Say hello and invite them to play',['🙅 Không cho bạn chơi|🙅 Leave them out','😛 Trêu bạn mới|😛 Tease them','🏃 Tránh xa bạn|🏃 Stay away']],
+    ['Bạn cho bé mượn bút màu. Bé nói gì?|A friend lends you a crayon. What do you say?','💬 Tớ cảm ơn bạn!|💬 Thank you!',['💬 Đưa nữa đây!|💬 Give me more!','💬 Của tớ rồi!|💬 It\'s mine now!','💬 Bút xấu quá!|💬 What an ugly crayon!']],
+    ['Bé và bạn cùng muốn chơi một con búp bê. Làm sao nhỉ?|You and a friend both want the same doll. What can you do?','🔄 Thay phiên nhau chơi|🔄 Take turns',['👊 Giành lấy|👊 Grab it','😭 Khóc thật to|😭 Cry loudly','🗑️ Vứt búp bê đi|🗑️ Throw the doll away']],
+    ['Chơi xong, đồ chơi bày khắp lớp. Bé làm gì?|Playtime is over and toys are everywhere. What do you do?','🧺 Cùng các bạn cất đồ chơi|🧺 Tidy up with your friends',['🏃 Chạy đi chơi tiếp|🏃 Run off to play','🙈 Để cô dọn|🙈 Leave it for the teacher','🦶 Đá đồ chơi đi|🦶 Kick the toys']],
+    ['Bạn vẽ một bức tranh đẹp. Bé nói gì?|A friend draws a lovely picture. What do you say?','💬 Tranh bạn đẹp quá!|💬 Your picture is lovely!',['💬 Xấu thế!|💬 That\'s ugly!','💬 Tớ vẽ đẹp hơn!|💬 Mine is better!','💬 Đưa tớ xé!|💬 Let me tear it!']]])
+);
 const SCI_TASKS = {
   mn: [
     labFloat, labMix,

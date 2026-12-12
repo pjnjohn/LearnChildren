@@ -415,11 +415,11 @@ const doc2 = () => { const [t,q,a,w]=pick(DOC2);
    dấu hai chấm, gạch ngang, ngoặc kép, chấm hỏi, chấm than, phẩy; từ ngữ theo chủ điểm; từ địa phương. */
 const VAN3 = [
   [['ăc','ăt'], [['đặc biệt','đặt biệt','⭐'],['đặt tên','đặc tên','📛'],['lắc đầu','lắt đầu','🙅'],['cắt cỏ','cắc cỏ','✂️'],['giặt quần áo','giặc quần áo','🧺'],['dắt tay','dắc tay','🤝'],['thắc mắc','thắt mắc','❓'],['mặc áo','mặt áo','👕']]],
-  [['oc','ooc'], [['quần soóc','quần sóc','👖'],['con sóc','con soóc','🐿️'],['ngọc trai','ngoọc trai','📿'],['mọc lên','moọc lên','🌱'],['xe rơ-moóc','xe rơ-móc','🚛'],['học bài','hoọc bài','📚']]],
-  [['oen','en'], [['nhoẻn miệng cười','nhẻn miệng cười','😊'],['hoen gỉ','hen gỉ','🔩'],['cái kèn','cái koèn','🎺'],['đèn sáng','đoèn sáng','💡'],['màu đen','màu đoen','⚫'],['khen ngợi','khoen ngợi','👏']]],
+  [['oc','ooc'], [['quần soóc','quần sóc','👖'],['con sóc','con soóc','🐿️'],['ngọc trai','ngoọc trai','📿'],['mọc lên','moọc lên','🌱'],['xe rơ-moóc','xe rơ-móc','🚛'],['học bài','hoọc bài','📚'],['con cóc','con coóc','🐸'],['đọc sách','đoọc sách','📖'],['bóc kẹo','boóc kẹo','🍬']]],
+  [['oen','en'], [['nhoẻn miệng cười','nhẻn miệng cười','😊'],['hoen gỉ','hen gỉ','🔩'],['cái kèn','cái koèn','🎺'],['đèn sáng','đoèn sáng','💡'],['màu đen','màu đoen','⚫'],['khen ngợi','khoen ngợi','👏'],['ngọn nến','ngọn noến','🕯️'],['cái chén','cái choén','🍵']]],
   [['ay','ây'], [['máy bay','máy bây','✈️'],['đám mây','đám may','☁️'],['cây cối','cay cối','🌳'],['say sưa','sây sưa','😌'],['bàn tay','bàn tây','✋'],['chạy nhảy','chậy nhảy','🏃'],['thợ xây','thợ xay','👷'],['cối xay gió','cối xây gió','🌬️']]],
-  [['iêu','ươu'], [['con hươu','con hiêu','🦌'],['nhiều kẹo','nhươu kẹo','🍬'],['buổi chiều','buổi chươu','🌇'],['năng khiếu','năng khướu','🎨'],['chim khướu','chim khiếu','🐦'],['cái chiếu','cái chướu','🛏️']]],
-  [['uôi','ui'], [['quả chuối','quả chúi','🍌'],['núi cao','nuối cao','⛰️'],['buổi sáng','bủi sáng','🌅'],['cái túi','cái tuổi','👜'],['tuổi thơ','tủi thơ','🧒'],['vui vẻ','vuối vẻ','😄'],['hạt muối','hạt múi','🧂']]]];
+  [['iêu','ươu'], [['con hươu','con hiêu','🦌'],['nhiều kẹo','nhươu kẹo','🍬'],['buổi chiều','buổi chươu','🌇'],['năng khiếu','năng khướu','🎨'],['chim khướu','chim khiếu','🐦'],['cái chiếu','cái chướu','🛏️'],['bướu lạc đà','biếu lạc đà','🐪'],['điều hay','đươu hay','💡'],['hiếu thảo','hướu thảo','❤️']]],
+  [['uôi','ui'], [['quả chuối','quả chúi','🍌'],['núi cao','nuối cao','⛰️'],['buổi sáng','bủi sáng','🌅'],['cái túi','cái tuổi','👜'],['tuổi thơ','tủi thơ','🧒'],['vui vẻ','vuối vẻ','😄'],['hạt muối','hạt múi','🧂'],['đuôi cá','đui cá','🐟'],['chui qua hàng rào','chuôi qua hàng rào','🚧']]]];
 const van3 = () => { const [L, ws]=pick(VAN3), [r,w,e]=pick(ws), sw=Math.random()<0.5;
   return {topic:'Chính tả: '+L.join(' / '), q:`<span class="emo">${e}</span><br>Từ nào viết đúng chính tả?`, a:r, opts:sw?[r,w]:[w,r]}; };
 /* từ có nghĩa giống nhau (lớp 3) */
@@ -1240,8 +1240,26 @@ const vSpell = () => {
   return {fmt:'spell', topic:'Ghép vần', key:'spell:'+word, word, pic, parts, tiles, disp, names, rightSay:word,
     ask:`Đây là ${word}. Bé kéo âm đầu, vần${tone?' và dấu thanh':''} vào ô để ghép thành tiếng ${word} nhé!`};
 };
+/* bản 104: kể chuyện theo tranh – bé xếp tranh theo trình tự câu chuyện; xếp xong gấu kể lại cả chuyện */
+const MN_STORY = [
+  [['🥚 Quả trứng','🐣 Gà con nở','🐥 Gà con lớn dần','🐔 Thành gà mái'],'Quả trứng nở ra gà con. Gà con ăn thóc, lớn dần, thành một cô gà mái.'],
+  [['🌰 Gieo hạt','🌱 Hạt nảy mầm','🌿 Cây con','🌳 Cây lớn'],'Bé gieo hạt xuống đất. Hạt nảy mầm, thành cây con, rồi lớn thành cây to.'],
+  [['☁️ Mây đen kéo đến','🌧️ Trời mưa','☀️ Mưa tạnh, nắng lên','🌈 Cầu vồng hiện ra'],'Mây đen kéo đến, trời đổ mưa. Mưa tạnh, nắng lên, cầu vồng hiện ra.'],
+  [['🥚 Đập trứng','🥣 Trộn bột','🔥 Nướng bánh','🎂 Bánh chín thơm'],'Mẹ đập trứng, trộn bột, cho vào lò nướng. Bánh chín thơm phức.'],
+  [['❄️ Tuyết rơi','⛄ Đắp người tuyết','☀️ Nắng lên','💧 Người tuyết tan'],'Tuyết rơi, các bạn đắp người tuyết. Nắng lên, người tuyết tan thành nước.'],
+  [['🥚 Trứng bướm','🐛 Sâu con','🦋 Bướm bay'],'Từ quả trứng nhỏ nở ra sâu con. Sâu ăn lá rồi hoá thành bướm xinh.'],
+  [['🛁 Tắm rửa','🦷 Đánh răng','📖 Nghe kể chuyện','😴 Đi ngủ'],'Buổi tối bé tắm, đánh răng, nghe mẹ kể chuyện rồi đi ngủ.'],
+  [['🌸 Hoa táo nở','🍏 Quả táo xanh','🍎 Táo chín đỏ','😋 Bé ăn táo'],'Hoa táo nở, kết thành quả xanh. Quả chín đỏ, bé hái ăn thật ngon.'],
+  [['😴 Ngủ dậy','👕 Mặc quần áo','🍚 Ăn sáng','🎒 Đi học'],'Buổi sáng bé ngủ dậy, mặc quần áo, ăn sáng rồi đi học.'],
+  [['💧 Tưới nước cho hạt','🌱 Mầm nhú lên','🌷 Hoa nở','🐝 Ong đến hút mật'],'Bé tưới nước cho hạt. Mầm nhú lên, hoa nở, ong bay đến hút mật.']];
 const VIET_TASKS = {
   mn: [
+    ()=>{ const [items, story]=pick(MN_STORY);
+      return {fmt:'order', topic:'Kể chuyện theo tranh', key:'story:'+items[0]+items[items.length-1], items, rightSay:story,
+        ask:'Bé chạm các tranh theo đúng thứ tự câu chuyện nhé!'}; },
+    ()=>{ const [items, story]=pick(MN_STORY);
+      return {fmt:'order', topic:'Kể chuyện theo tranh', key:'story:'+items[0]+items[items.length-1], items, rightSay:story,
+        ask:'Chuyện gì xảy ra trước, chuyện gì sau? Bé xếp tranh nhé!'}; },
     // tìm mọi tranh có tiếng bắt đầu bằng cùng một chữ (chạm đúng thì nghe tiếng đó)
     ()=>{ const L=pick(['C','D','H','V','G','CH']), ok=shuffle(MN_AMDAU.filter(x=>x[2]===L)).slice(0,3), no=shuffle(MN_AMDAU.filter(x=>x[2][0]!==L[0])).slice(0,6-ok.length);
       return {fmt:'find', move:'float', topic:'Âm đầu của tiếng', key:'find:'+L,

@@ -272,10 +272,10 @@ function startWoodPuzzle(stage){
     const rnd=seeded(seedOf(idx)+7);
     let placed=0; const n=cut.pieces.length;
     cut.pieces.forEach((pc,k)=>{
-      const pw=pc.w*s, ph=pc.h*s, vw=pw*sc0*1.08, vh=ph*sc0*1.08;
+      const rot=(rnd()*2-1)*7, ra=Math.abs(rot)*Math.PI/180, pw=pc.w*s, ph=pc.h*s, vw=(pw*Math.cos(ra)+ph*Math.sin(ra))*sc0+6, vh=(pw*Math.sin(ra)+ph*Math.cos(ra))*sc0+6;
       const p=el('div','piece wpiece'); pc.c.className='wpzc'; p.appendChild(pc.c);
       Object.assign(p.style,{width:pw+'px', height:ph+'px', animationDelay:(k*0.06)+'s'});
-      p.style.setProperty('--rot', ((rnd()*2-1)*7).toFixed(1)+'deg'); p.style.setProperty('--s', sc0);
+      p.style.setProperty('--rot', rot.toFixed(1)+'deg'); p.style.setProperty('--s', sc0);
       p.tx=bx+pc.x*s; p.ty=by+pc.y*s;
       let best=null;
       for(let t=0;t<70;t++){ const cx=vw/2+4+rnd()*Math.max(1,W-vw-8), cy=top+vh/2+4+rnd()*Math.max(1,AH-vh-8), r={x:cx-vw/2, y:cy-vh/2, w:vw, h:vh};
