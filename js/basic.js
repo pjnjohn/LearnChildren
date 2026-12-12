@@ -195,7 +195,12 @@ const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-s
 function puzzleImage(sc){
   const photo=Media.photo(sc.e); if(photo) return photo;
   const S=600, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
-  const [top,bot,ground,dot]=PUZ_THEME[sc.th]||PUZ_THEME.sky;
+  const [top,bot,ground,dot]=PUZ_THEME[sc.th]||PUZ_THEME[sc.th==='farm'?'sky':'']||PUZ_THEME.sky;
+  // bản 102: tranh công chúa – phông lâu đài/phòng khiêu vũ/vườn/đêm, chân dung vẽ chi tiết
+  if(/^pr:/.test(sc.th) && typeof puzPrScene==='function' && puzPrScene(x, S, S, sc.th.slice(3))){
+    if(sc.pr){ puzPrincess(x, S, sc.pr); return c.toDataURL('image/png'); }
+    x.textAlign='center'; x.textBaseline='middle'; x.font=`110px ${EMOJI_FONT}`; x.fillText(sc.deco[0], 95, 95); x.fillText(sc.deco[1], S-95, S-80);
+    x.font=`360px ${EMOJI_FONT}`; x.fillText(sc.e, S/2, S/2+30); return c.toDataURL('image/png'); }
   const g=x.createLinearGradient(0,0,0,S); g.addColorStop(0,top); g.addColorStop(1,bot); x.fillStyle=g; x.fillRect(0,0,S,S);
   x.fillStyle=dot;   // chấm/bong bóng/sao nhỏ trên nền: mảnh nào cũng có chi tiết
   for(let i=0;i<26;i++){ const r=sc.th==='space'||sc.th==='night'?randInt(2,5):randInt(6,16); x.beginPath(); x.arc(randInt(10,S-10), randInt(10,S*0.7), r, 0, 7); x.fill(); }
@@ -287,7 +292,7 @@ function startPuzzle(stage){
     chestDue=true;
     /* từ ẩn trong tranh: chạm từng hình để nghe tên; nghe đủ hoặc bấm Tiếp thì ra rương (không bắt buộc, không tính giờ) */
     const drawn=!Media.photo(sc.e);   // ảnh thật thì chỉ có vật chính; tranh vẽ có thêm 2 vật phụ ở góc trên trái và dưới phải
-    const spots=[{e:sc.e, vi:sc.vi, en:sc.en, x:50, y:55, d:54}].concat(!drawn ? [] :
+    const spots=[{e:sc.e, ic:sc.ic, vi:sc.vi, en:sc.en, x:50, y:55, d:54}].concat(!drawn ? [] :
       [[sc.deco[0],16,16],[sc.deco[1],84,87]].filter(([e])=>PUZ_WORDS[e]).map(([e,x,y])=>({e, vi:PUZ_WORDS[e][0], en:PUZ_WORDS[e][1], x, y, d:24})));
     const heard=new Set(); let shown=false;
     const chest=()=>{ if(shown) return; shown=true; Hand.clear();
@@ -297,9 +302,9 @@ function startPuzzle(stage){
       const h=el('button','pzhot'); h.setAttribute('aria-label', LANG==='en'?sp.en:sp.vi);
       Object.assign(h.style,{left:sp.x+'%', top:sp.y+'%', width:sp.d+'%', height:sp.d+'%'});
       h.onclick=()=>{ if(shown) return; Hand.clear(); sfx.pop(); animateOnce(h,'bump'); burstAt(h,6);
-        tag.innerHTML=`<span class="emo">${sp.e}</span> ${plain(sp.vi)} · <i>${plain(sp.en)}</i>`;
+        tag.innerHTML=`<span class="emo">${sp.ic||sp.e}</span> ${plain(sp.vi)} · <i>${plain(sp.en)}</i>`;
         say(LANG==='en' ? [{lang:'en', text:sp.en}] : [sp.vi, {lang:'en', text:sp.en}]);
-        if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.e); if(heard.size===spots.length) later(chest, 2200); } };
+        if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.ic||sp.e); if(heard.size===spots.length) later(chest, 2200); } };
       board.appendChild(h); return h; });
     const nx=el('button','pznext', tr('Tiếp ➜','Next ➜')); nx.onclick=()=>{ sfx.tap(); stopSpeech(); chest(); }; board.appendChild(nx);
     stage.__puz={spots, heard:()=>heard.size};

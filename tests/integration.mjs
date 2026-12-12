@@ -195,7 +195,7 @@ for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
           if(!okX||!okY) cut.push((b.className||'button')+' "'+b.textContent.trim().slice(0,14)+'"');
         }
         return {vis:vis.length, pageScroll, cut:[...new Set(cut)].slice(0,4), stageOut: stR.right>W+2 || stR.bottom>innerHeight+2,
-                svg:[...st.querySelectorAll('svg.dotsvg,canvas')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
+                svg:[...st.querySelectorAll('svg.dotsvg,canvas:not(.wpzc)')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
       if (r.vis < 3) bad.push(`${g}: màn trống (${r.vis} phần tử)`);
       if (r.pageScroll) bad.push(`${g}: trang bị tràn ngang`);
       if (r.stageOut) bad.push(`${g}: khung trò chơi vượt màn hình`);
@@ -4077,8 +4077,21 @@ test('puzzle-wood: ghép hình gỗ – cảnh vẽ kín màn, tấm gỗ khắc
       if(c.pieces.some(p=>{ const d=p.c.getContext('2d').getImageData(0,0,p.w,p.h).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]) n++; return n<tot/(k*6); })) bad.push(sc.e+k+': có mảnh quá nhỏ'); } }
     return bad; })()`);
   eq(cut.join(' | '), '', 'Cắt mảnh');
-  const tw = await ev(`(async()=>{ const miss=[]; for(const s of PUZ_SCENES) for(const e of [s.e, ...s.deco]){ const r=await fetch(twSrc(e)); if(!r.ok) miss.push(e); } return miss; })()`);
+  const tw = await ev(`(async()=>{ const miss=[]; for(const s of PUZ_SCENES) for(const e of [...(s.pr?[]:[s.e]), ...s.deco]){ const r=await fetch(twSrc(e)); if(!r.ok) miss.push(e); } return miss; })()`);
   eq(tw.join(' '), '', 'Mọi hình đều có file Twemoji đóng gói');
+  // bản 102: nhiều tranh, tập trung con vật và công chúa; nút thể loại đổi vòng qua các nhóm
+  const cats = await ev(`(()=>{ const n={}; PUZ_SCENES.forEach(s=>{ const c=PUZ_CAT_OF(s); n[c]=(n[c]||0)+1; }); return {n, tot:PUZ_SCENES.length, pr:PUZ_SCENES.filter(s=>s.pr).length, uniq:new Set(PUZ_SCENES.map(s=>s.e)).size}; })()`);
+  assert(cats.n.animal >= 50 && cats.n.princess >= 15 && cats.pr >= 5 && cats.uniq === cats.tot, 'Số tranh theo thể loại: ' + JSON.stringify(cats));
+  await ev(`store.set('puzCat','animal'); openGame('puzzle')`); await sleep(1500);
+  await ev(`document.querySelector('#stage .pzcat').click()`); await sleep(1800);
+  const pc = await ev(`({cat:store.get('puzCat'), pieces:document.querySelectorAll('#stage .wpiece').length, lab:document.querySelector('#stage .pzcat').getAttribute('aria-label')})`);
+  eq(pc.cat, 'princess', 'Nút thể loại: Con vật → Công chúa'); assert(pc.pieces >= 2 && /Công chúa/.test(pc.lab), 'Tranh công chúa có mảnh: ' + JSON.stringify(pc));
+  // chân dung công chúa vẽ chi tiết: hình có màu, có phông lâu đài
+  const fig = await ev(`(async()=>{ const sc=PUZ_SCENES.find(s=>s.pr); const c=await woodFigure(sc, 200), d=c.getContext('2d').getImageData(0,0,200,200).data; let a=0, col=new Set(); for(let i=0;i<d.length;i+=4) if(d[i+3]>200){ a++; col.add((d[i]>>5)+'.'+(d[i+1]>>5)+'.'+(d[i+2]>>5)); } return {a:a/40000, col:col.size}; })()`);
+  assert(fig.a > 0.2 && fig.a < 0.97 && fig.col >= 8, 'Chân dung công chúa có màu, có dáng (không kín khung): ' + JSON.stringify(fig));
+  await ev(`(()=>{ const i=PUZ_SCENES.findIndex(s=>s.pr); store.set('puzCat','princess'); })()`);
+  await ev(`goHome(); openGame('puzzle')`); await sleep(1800); await shot('puzzle-wood-princess');
+  await ev(`store.set('puzCat', null)`);
   // đổi qua kiểu ô vuông rồi quay lại
   await ev(`document.querySelector('#stage .pzmode').click()`); await sleep(1200);
   const g = await ev(`({grid:!!document.querySelector('#stage .slot'), wood:!!document.querySelector('#stage .wboard'), n:document.querySelectorAll('#stage .msz[data-n]').length})`);

@@ -18,6 +18,53 @@ function twImage(e){
     .catch(()=>null);
   TW_CACHE.set(e, p); return p;
 }
+/* ---------- bản 102: thêm nhiều tranh, tập trung con vật và công chúa; chia thể loại để bé chọn ---------- */
+const PUZ_WORDS_MORE = {
+  '🥚':['quả trứng','egg'], '🌾':['bó lúa','rice'], '🌽':['bắp ngô','corn'], '🍌':['quả chuối','banana'], '🌵':['cây xương rồng','cactus'], '🌰':['hạt dẻ','chestnut'],
+  '🍎':['quả táo','apple'], '🌲':['cây thông','fir tree'], '🧀':['miếng phô mai','cheese'], '👑':['vương miện','crown'], '💎':['viên kim cương','diamond'],
+  '🌹':['hoa hồng','rose'], '🎀':['chiếc nơ','bow'], '💐':['bó hoa','bouquet'], '🦋':['con bướm','butterfly']};
+Object.keys(PUZ_WORDS_MORE).forEach(k=>{ if(!PUZ_WORDS[k]) PUZ_WORDS[k]=PUZ_WORDS_MORE[k]; });
+PUZ_SCENES.push(...[
+  // con vật trang trại
+  ['🐔','gà mái','a hen','farm',['🥚','🌾']], ['🐓','gà trống','a rooster','farm',['🌽','☀️']], ['🐣','gà con','a chick','farm',['🥚','🌼']],
+  ['🐄','con bò','a cow','farm',['🌾','🥛']], ['🐖','con lợn','a pig','farm',['🌽','🌳']], ['🐑','con cừu','a sheep','farm',['🌼','☁️']],
+  ['🐐','con dê','a goat','farm',['🌿','🌳']], ['🐎','con ngựa','a horse','farm',['🥕','🌾']], ['🦆','con vịt','a duck','pond',['🌿','☁️']],
+  ['🐭','con chuột','a mouse','table',['🧀','🍎']],
+  // con vật hoang dã
+  ['🦉','cú mèo','an owl','night',['🌙','⭐']], ['🦅','đại bàng','an eagle','sky',['☁️','🌳']], ['🦜','con vẹt','a parrot','forest',['🍌','🌴']],
+  ['🦚','con công','a peacock','forest',['🌸','🍃']], ['🦢','thiên nga','a swan','pond',['🌿','🌸']], ['🐊','cá sấu','a crocodile','pond',['🌿','🌴']],
+  ['🦓','ngựa vằn','a zebra','savanna',['🌴','☀️']], ['🦏','tê giác','a rhino','savanna',['🌴','💧']], ['🦛','hà mã','a hippo','pond',['💧','🌿']],
+  ['🐪','lạc đà','a camel','savanna',['🌵','☀️']], ['🦘','chuột túi','a kangaroo','savanna',['🌴','☀️']], ['🐒','con khỉ','a monkey','forest',['🍌','🌴']],
+  ['🦍','khỉ đột','a gorilla','forest',['🍌','🍃']], ['🐿️','con sóc','a squirrel','forest',['🌰','🍂']], ['🦔','con nhím','a hedgehog','forest',['🍎','🍄']],
+  ['🐺','chó sói','a wolf','night',['🌙','🌲']], ['🐻','con gấu','a bear','forest',['🍯','🌲']], ['🐌','ốc sên','a snail','forest',['🍃','🍄']],
+  ['🐳','cá voi','a whale','sea',['🐟','🐚']], ['🦈','cá mập','a shark','sea',['🐠','🌿']], ['🦀','con cua','a crab','sea',['🐚','🌊']], ['🐅','hổ vằn','a striped tiger','forest',['🌿','🌲']],
+  // công chúa
+  ['👸','công chúa','a princess','pr:castle',['👑','✨']], ['🤴','hoàng tử','a prince','pr:castle',['👑','🌹']], ['🧚','nàng tiên','a fairy','pr:garden',['🦋','🌸']],
+  ['🧜‍♀️','nàng tiên cá','a mermaid','sea',['🐚','🐠']], ['👑','vương miện','a crown','pr:ballroom',['💎','✨']], ['👗','chiếc váy','a dress','pr:ballroom',['🎀','✨']],
+  ['👠','giày cao gót','a high heeled shoe','pr:ballroom',['💎','🎀']], ['💍','chiếc nhẫn','a ring','pr:night',['💎','✨']], ['💐','bó hoa','a bouquet','pr:garden',['🦋','🌹']]
+].map(([e,vi,en,th,deco])=>({e,vi,en,th,deco})));
+/* chân dung công chúa vẽ chi tiết (cùng nét vẽ với trò Trang điểm công chúa) */
+PUZ_SCENES.push(...[
+  ['pr-flow','công chúa tóc nâu','a princess with brown hair','pr:castle',['👑','✨'],{hair:'flow', hairC:'#6d4c41', dress:'#f48fb1', bodice:'gems', neck:'gem'}],
+  ['pr-wavy','công chúa tóc vàng','a princess with golden hair','pr:ballroom',['💎','🎀'],{hair:'wavy', hairC:'#f6d365', dress:'#90caf9', gem:'#f48fb1', bodice:'bow', neck:'heart'}],
+  ['pr-braid','công chúa tóc tết','a princess with a braid','pr:garden',['🦋','🌹'],{hair:'braid', hairC:'#e07a5f', dress:'#a5d6a7', gem:'#ffb74d', flowers:true}],
+  ['pr-updo','công chúa tóc búi','a princess with a hair bun','pr:night',['⭐','🌙'],{hair:'updo', hairC:'#2d2d3a', dress:'#ce93d8', gem:'#4dd0e1'}],
+  ['pr-pink','công chúa tóc hồng','a princess with pink hair','pr:castle',['🌸','👑'],{hair:'flow', hairC:'#f8a5c2', dress:'#b39ddb', gem:'#ffd54f', flowers:true}]
+].map(([e,vi,en,th,deco,pr])=>({e,vi,en,th,deco,pr,ic:'👸'})));
+const PUZ_CATS = [['all','🌈','Tất cả','Everything'],['animal','🐾','Con vật','Animals'],['princess','👸','Công chúa','Princesses'],['vehicle','🚗','Xe cộ','Vehicles'],['food','🍓','Đồ ăn','Food'],['nature','🌻','Thiên nhiên','Nature']];
+const PUZ_CAT_OF = sc => sc.pr || /^pr:/.test(sc.th) || ['👸','🤴','🧚','🧜‍♀️','🏰','🦄','🎠','👑','👗','👠','💍','💐'].includes(sc.e) ? 'princess'
+  : ['🚗','🚀','🚂','✈️','🚢','🚒'].includes(sc.e) ? 'vehicle' : ['🍉','🍓','🎂'].includes(sc.e) ? 'food' : ['🏠','🌈','🌻','⛄'].includes(sc.e) ? 'nature' : 'animal';
+/* vẽ chân dung công chúa có màu lên canvas (không phông nền) */
+function puzPrincess(x, R, p){
+  const d=Object.assign({}, typeof PR_DEF==='object'?PR_DEF:{}, p); x.save(); x.scale(R/800, R/800); x.lineWidth=9; x.lineCap=x.lineJoin='round'; x.strokeStyle='#2d2d3a';
+  PrPortrait.draw(x, {paint:true, hair:d.hair, tiara:true, flowers:!!d.flowers, ear:true, neck:d.neck||'gem', bodice:d.bodice||'gems', decor:'none'},
+    {skin:d.skin||'#fde0cc', hair:d.hairC, white:'#ffffff', eye:d.eye||'#64b5f6', lip:d.lip||'#e57373', blush:'rgba(255,138,128,.45)', dress:d.dress, frill:'#ffffff', bow:d.gem||'#4dd0e1', gem:d.gem||'#4dd0e1',
+     jewel:'#ffd54f', gold:'#ffd54f', spark:'#fff3a0', flower:'#f8a5c2', flowerc:'#ffe082', leaf:'#a5d6a7'});
+  x.restore(); }
+/* phông công chúa (lâu đài, phòng khiêu vũ, vườn, đêm) phủ kín khung W×H */
+function puzPrScene(x, W, H, k){
+  if(typeof PRS!=='object' || !PRS.list.includes(k)) return false;
+  const s=Math.max(W,H)/800; x.save(); x.translate((W-800*s)/2, (H-800*s)/2); x.scale(s,s); PRS.draw(x, k, '#fdf1f7'); x.restore(); return true; }
 /* số ngẫu nhiên có hạt: cùng tranh thì cảnh và cách cắt giữ nguyên khi xoay màn hình */
 const seeded = s => () => { s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 
@@ -27,6 +74,7 @@ async function woodFigure(sc, R){
   if(photo){ const im=await new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=photo; });
     if(im){ x.beginPath(); const r=R*0.08; x.moveTo(m+r,m); x.arcTo(R-m,m,R-m,R-m,r); x.arcTo(R-m,R-m,m,R-m,r); x.arcTo(m,R-m,m,m,r); x.arcTo(m,m,R-m,m,r); x.clip();
       const s=Math.max((R-2*m)/im.width,(R-2*m)/im.height); x.drawImage(im, R/2-im.width*s/2, R/2-im.height*s/2, im.width*s, im.height*s); return c; } }
+  if(sc.pr && typeof PrPortrait==='object'){ puzPrincess(x, R, sc.pr); return c; }
   const im=await twImage(sc.e);
   if(im) x.drawImage(im, m, m, R-2*m, R-2*m);
   else { x.textAlign='center'; x.textBaseline='middle'; x.font=`${Math.round(R*0.82)}px ${EMOJI_FONT}`; x.fillText(sc.e, R/2, R*0.54); }
@@ -118,6 +166,7 @@ function woodScene(c, W, H, th, rnd){
     for(let X=10;X<W;X+=h*0.7){ x.beginPath(); x.moveTo(X,y); x.lineTo(X,y-h); x.lineTo(X+h*0.12,y-h*1.15); x.lineTo(X+h*0.24,y-h); x.lineTo(X+h*0.24,y); x.closePath(); x.fill(); x.stroke(); } };
   const stars=(n,y1,col='#ffffff')=>{ for(let i=0;i<n;i++) circ(R(0,W),R(0,y1),R(0.8,2.4),col); };
   const bubbles=n=>{ x.strokeStyle='#ffffffaa'; x.lineWidth=2; for(let i=0;i<n;i++){ const bx=R(0,W), by=R(0,H*0.85), r=R(4,14); x.beginPath(); x.arc(bx,by,r,0,6.284); x.stroke(); circ(bx-r*0.35,by-r*0.35,r*0.25,'#ffffffaa'); } };
+  if(/^pr:/.test(th) && puzPrScene(x, W, H, th.slice(3))) return;
   const G=H*0.62;   // đường chân trời
   if(th==='sea'){
     fillAll(grad(0,H,['#5fc8f5','#2a8fd0','#1b5fa8']));
@@ -153,7 +202,7 @@ function woodScene(c, W, H, th, rnd){
     return; }
   // ngoài trời: trời, mặt trời, mây, đồi, cây, hoa
   const pal={sky:['#7fcdff','#d6f1ff','#8bd46a','#6cbf52'], savanna:['#ffc56b','#ffe9bf','#e3c066','#d4a94a'], road:['#8fd3ff','#e6f6ff','#9ad27a','#7cc96b'],
-    forest:['#9fdc8f','#e3f7da','#5fa04e','#4d8c3f'], pond:['#9fe0ff','#e8f8ff','#8bd46a','#6cbf52']}[th] || ['#7fcdff','#d6f1ff','#8bd46a','#6cbf52'];
+    forest:['#9fdc8f','#e3f7da','#5fa04e','#4d8c3f'], farm:['#7fcdff','#e2f5ff','#9ad27a','#7cc96b'], pond:['#9fe0ff','#e8f8ff','#8bd46a','#6cbf52']}[th] || ['#7fcdff','#d6f1ff','#8bd46a','#6cbf52'];
   fillAll(grad(0,G,[pal[0],pal[1]])); sun(W*0.86,H*0.14,Math.min(W,H)*0.06);
   cloud(W*0.22,H*0.12,Math.min(W,H)*0.05); cloud(W*0.58,H*0.08,Math.min(W,H)*0.04); cloud(W*0.4,H*0.22,Math.min(W,H)*0.035,'#ffffffcc');
   if(th==='savanna'){ hill(G,H*0.03,pal[2],1); for(let i=0;i<3;i++){ const ax=R(0,W), ay=G+R(0,H*0.05), s=Math.min(W,H)*R(0.12,0.18); x.fillStyle='#6b4423'; x.fillRect(ax-s*0.05,ay-s,s*0.1,s); x.fillStyle='#4c8a32'; x.beginPath(); x.ellipse(ax,ay-s,s*0.6,s*0.16,0,0,6.284); x.fill(); }
@@ -167,6 +216,12 @@ function woodScene(c, W, H, th, rnd){
   if(th==='pond'){ x.fillStyle='#4fa3c7'; x.beginPath(); x.ellipse(W*0.5,H*0.86,W*0.42,H*0.1,0,0,6.284); x.fill(); x.fillStyle='#7cc4e0'; x.beginPath(); x.ellipse(W*0.45,H*0.85,W*0.25,H*0.04,0,0,6.284); x.fill();
     for(let i=0;i<5;i++){ const lx=W*R(0.15,0.85), ly=H*R(0.8,0.92), r=Math.min(W,H)*0.03; x.fillStyle='#3f9b3a'; x.beginPath(); x.moveTo(lx,ly); x.arc(lx,ly,r,0.4,6.0); x.closePath(); x.fill(); }
     tufts(30,G+H*0.05,H*0.78,'#3f8f3a'); return; }
+  if(th==='farm'){ // chuồng đỏ mái trắng bên đồi
+    const s=Math.min(W,H)*0.2, hx=W*0.8, hy=G+H*0.03; x.fillStyle='#c62828'; x.fillRect(hx-s*0.6,hy-s*0.8,s*1.2,s*0.8);
+    x.fillStyle='#8e1b1b'; x.beginPath(); x.moveTo(hx-s*0.72,hy-s*0.8); x.lineTo(hx,hy-s*1.3); x.lineTo(hx+s*0.72,hy-s*0.8); x.closePath(); x.fill();
+    x.strokeStyle='#ffffff'; x.lineWidth=Math.max(3,s*0.04); x.strokeRect(hx-s*0.22,hy-s*0.5,s*0.44,s*0.5); x.beginPath(); x.moveTo(hx-s*0.22,hy-s*0.5); x.lineTo(hx+s*0.22,hy); x.moveTo(hx+s*0.22,hy-s*0.5); x.lineTo(hx-s*0.22,hy); x.stroke();
+    x.fillStyle='#ffffff'; x.beginPath(); x.arc(hx,hy-s*0.95,s*0.1,0,6.284); x.fill();
+    for(let i=0;i<3;i++){ const bx=W*(0.08+i*0.07), by=G+H*0.12; x.fillStyle='#f2cf5b'; x.beginPath(); x.ellipse(bx,by,s*0.22,s*0.14,0,0,6.284); x.fill(); x.strokeStyle='#d4a93a'; x.lineWidth=2; for(let k=-2;k<=2;k++){ x.beginPath(); x.moveTo(bx+k*s*0.06,by-s*0.12); x.lineTo(bx+k*s*0.07,by+s*0.12); x.stroke(); } } }
   fence(G+H*0.1); tufts(40,G+H*0.12,H,'#4f9e3f'); flowers(18,G+H*0.14,H*0.97);
 }
 
@@ -174,7 +229,9 @@ function startWoodPuzzle(stage){
   const LV=[3,4,6,8,12];
   const chosen=()=>{ const n=store.get('puzWood', null); return LV.includes(n) ? n : (settings.level==='mn' ? 4 : 6); };
   let solved=0, idx=0, z=10, chestDue=false, built=0;
-  const order=shuffle(PUZ_SCENES.slice()), seedOf=i=>(i*7919+13)|0, cache={};
+  const catOf=()=>{ const c=store.get('puzCat','all'); return PUZ_CATS.some(x=>x[0]===c) ? c : 'all'; };
+  let order=[]; const reorder=()=>{ const c=catOf(); order=shuffle(PUZ_SCENES.filter(sc=>c==='all' || PUZ_CAT_OF(sc)===c)); if(!order.length) order=shuffle(PUZ_SCENES.slice()); idx=0; };
+  reorder(); const seedOf=i=>(i*7919+13)|0, cache={};
   async function build(){
     const my=++built; session++; stopSpeech(); Hand.clear();
     stage.innerHTML=''; stage.classList.add('wpz');
@@ -188,6 +245,9 @@ function startWoodPuzzle(stage){
     const mode=el('button','msz pzmode', '🔲'); mode.setAttribute('aria-label', tr('Ghép ô vuông','Square pieces'));
     mode.onclick=()=>{ sfx.tap(); store.set('puzMode','grid'); openGame('puzzle'); };
     bar.appendChild(mode);
+    const C=PUZ_CATS.find(x=>x[0]===catOf()), cat=el('button','msz pzcat', `<span class="wpzic">${C[1]}</span>`); cat.setAttribute('aria-label', tr('Thể loại: '+C[2],'Theme: '+C[3]));
+    cat.onclick=()=>{ sfx.tap(); const i=PUZ_CATS.findIndex(x=>x[0]===catOf()), nx=PUZ_CATS[(i+1)%PUZ_CATS.length]; store.set('puzCat', nx[0]); reorder(); say(tr(nx[2], nx[3])); build(); };
+    bar.insertBefore(cat, bar.firstChild);
     const top=bar.getBoundingClientRect().bottom-sr.top+6, AH=H-top;
     let B, bx, by;
     if(W>=H*1.05){ B=Math.min(AH*0.86, W*0.5); bx=(W-B)/2; by=top+(AH-B)/2; }
@@ -198,8 +258,8 @@ function startWoodPuzzle(stage){
     const decos=sc.deco.map((e,i)=>{ const d=el('div','wpzdeco'); const [cx,cy]=decoPos[i]; Object.assign(d.style,{left:(cx-D/2)+'px', top:(cy-D/2)+'px', width:D+'px', height:D+'px'});
       d.innerHTML=`<img alt="" src="${twSrc(e)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${e}'}))">`; stage.appendChild(d); return {e, cx, cy, d}; });
     const R=Math.max(240, Math.min(520, Math.round(B*dpr*0.8)));
-    const key=idx+':'+n0+':'+R;
-    if(!cache[key]){ const fig=await woodFigure(sc, R); if(my!==built) return; const rnd=seeded(seedOf(idx)+n0*101); const cut=woodCut(fig, n0, rnd); cache[key]={fig, cut, board:woodBoard(cut, rnd)}; }
+    const key=sc.e+':'+n0+':'+R;
+    if(!cache[key]){ const fig=await woodFigure(sc, R); if(my!==built) return; const rnd=seeded(seedOf(PUZ_SCENES.indexOf(sc))+n0*101); const cut=woodCut(fig, n0, rnd); cache[key]={fig, cut, board:woodBoard(cut, rnd)}; }
     if(my!==built) return;
     const {fig, cut, board:wood}=cache[key], s=B/R;
     const board=el('div','board wboard'); Object.assign(board.style,{left:bx+'px', top:by+'px', width:B+'px', height:B+'px'});
@@ -248,7 +308,7 @@ function startWoodPuzzle(stage){
     later(()=>{ stage.querySelectorAll('.wpiece').forEach(p=>p.classList.add('gone')); board.classList.add('win'); }, 250);
     const tag=el('div','pzname wpzname', name); board.appendChild(tag);
     track(true, null);
-    const spots=[{e:sc.e, vi:sc.vi, en:sc.en, h:null}].concat(decos.filter(d=>PUZ_WORDS[d.e]).map(d=>({e:d.e, vi:PUZ_WORDS[d.e][0], en:PUZ_WORDS[d.e][1], d:d.d})));
+    const spots=[{e:sc.e, ic:sc.ic, vi:sc.vi, en:sc.en, h:null}].concat(decos.filter(d=>PUZ_WORDS[d.e]).map(d=>({e:d.e, vi:PUZ_WORDS[d.e][0], en:PUZ_WORDS[d.e][1], d:d.d})));
     const heard=new Set(); let shown=false;
     const chest=()=>{ if(shown) return; shown=true; Hand.clear();
       const info=heard.size ? tr(`Bé đã nghe ${heard.size} từ trong tranh!`, `You heard ${heard.size} word${heard.size>1?'s':''} in the picture!`) : '';
@@ -260,7 +320,7 @@ function startWoodPuzzle(stage){
       h.onclick=()=>{ if(shown) return; Hand.clear(); sfx.pop(); animateOnce(h,'bump'); burstAt(h,6); if(sp.d) animateOnce(sp.d,'tapjump'); else animateOnce(im,'tapjump');
         tag.innerHTML=`${plain(sp.vi)} · <i>${plain(sp.en)}</i>`;
         say(LANG==='en' ? [{lang:'en', text:sp.en}] : [sp.vi, {lang:'en', text:sp.en}]);
-        if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.e); if(heard.size===spots.length) later(chest, 2200); } };
+        if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.ic||sp.e); if(heard.size===spots.length) later(chest, 2200); } };
       return h; });
     const nx=el('button','pznext', tr('Tiếp ➜','Next ➜')); nx.onclick=()=>{ sfx.tap(); stopSpeech(); chest(); }; stage.appendChild(nx);
     stage.__puz={spots, heard:()=>heard.size};
