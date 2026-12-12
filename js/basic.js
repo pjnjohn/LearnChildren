@@ -222,6 +222,8 @@ function startPuzzle(stage){
       b.onclick=()=>{ if(n===n0) return; sfx.tap(); store.set('puzSize', n); session++; stopSpeech(); build(); };
       bar.appendChild(b);
     });
+    // bản 101: nút quay lại kiểu ghép hình gỗ
+    const wm=el('button','msz pzmode','🐶'); wm.setAttribute('aria-label', tr('Ghép hình gỗ','Wooden puzzle')); wm.onclick=()=>{ sfx.tap(); store.set('puzMode','wood'); openGame('puzzle'); }; bar.appendChild(wm);
     const sc=order[idx % order.length], name=LANG==='en'?sc.en:sc.vi;
     if(curIdx!==idx){ img=puzzleImage(sc); curIdx=idx; }
     const sr=stage.getBoundingClientRect(), top=bar.getBoundingClientRect().bottom-sr.top+8, W=sr.width, H=sr.height-top;
@@ -316,5 +318,5 @@ Object.assign(GAMES, {
   count:   {ic:'🔢', vi:'Đếm số',    en:'Counting', bg:'#ff8a65', start:startCount, maxLevel:1, packVoice:true},
   letters: {ic:'🔤', vi:'Chữ cái',   en:'ABC',      bg:'#64b5f6', maxLevel:2, packVoice:true, start:s=>tabbed(s,[[tr('👀 Học chữ','👀 Learn'),learnLetters],[tr('🎯 Tìm chữ','🎯 Find'),quizLetters]])},
   animals: {ic:'🦁', vi:'Nhận biết', en:'Words',    bg:'#ffb74d', maxLevel:3, start:s=>tabbed(s, CATS.map(c=>[c.ic+' '+catName(c), area=>categoryView(area,c)]))},
-  puzzle:  {ic:'🧩', vi:'Ghép hình', en:'Puzzle',   bg:'#81c784', start:startPuzzle, mascot:false}
+  puzzle:  {ic:'🧩', vi:'Ghép hình', en:'Puzzle',   bg:'#81c784', start:s=>startPuzzleAny(s), mascot:false}
 });

@@ -2217,9 +2217,9 @@ test('lab-mix: pha màu – đổ 2 lọ thì cốc có cả 2 lớp màu (khôn
 
 test('puzzle-size: Ghép hình cho chọn số mảnh (4–16) như Lật thẻ, nhớ lựa chọn; nhiều tranh khác nhau; mảnh nằm gọn trong màn hình', async () => {
   for (const vp of ['phoneSE', 'ipad']) {
-    await viewport(vp); await boot(); pageErrors = [];
+    await viewport(vp); await boot({ setup: `store.set('puzMode', 'grid')` }); pageErrors = [];
     await ev(`openGame('puzzle')`); await sleep(900);
-    const sizes = await ev(`[...document.querySelectorAll('#stage .msize .msz')].map(b=>+b.dataset.n)`);
+    const sizes = await ev(`[...document.querySelectorAll('#stage .msize .msz[data-n]')].map(b=>+b.dataset.n)`);
     eq(JSON.stringify(sizes), JSON.stringify([4, 6, 9, 12, 16]), vp + ': các mức số mảnh');
     for (const n of [9, 16]) {
       await ev(`document.querySelector('#stage .msz[data-n="${n}"]').click()`); await sleep(900);
@@ -4045,6 +4045,50 @@ test('big-screen: màn chơi to theo màn hình (iPad Pro, máy tính) – ô đ
 });
 
 /* ===================== GHÉP HÌNH CÓ TỪ ẨN (bản 68) ===================== */
+test('puzzle-wood: ghép hình gỗ – cảnh vẽ kín màn, tấm gỗ khắc lõm, mảnh cắt theo dáng hình (không phải ô vuông), mảnh liền khối, nằm gọn màn hình; đổi qua lại kiểu ô vuông', async () => {
+  for (const vp of ['ipad', 'phone', 'desktop']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`store.set('puzMode', null); store.set('puzWood', null); openGame('puzzle')`); await sleep(1800);
+    const sizes = await ev(`[...document.querySelectorAll('#stage .msize .msz[data-n]')].map(b=>+b.dataset.n)`);
+    eq(JSON.stringify(sizes), JSON.stringify([3, 4, 6, 8, 12]), vp + ': các mức số mảnh của ghép hình gỗ');
+    for (const n of [3, 12]) {
+      await ev(`document.querySelector('#stage .msz[data-n="${n}"]')?.click()`); await sleep(1500);
+      const r = await ev(`(()=>{ const st=document.getElementById('stage').getBoundingClientRect(); const ps=[...document.querySelectorAll('#stage .wpiece')];
+        const out=ps.filter(p=>{ const b=p.getBoundingClientRect(); return b.left<st.left-1||b.top<st.top-1||b.right>st.right+1||b.bottom>st.bottom+1; }).length;
+        const bar=document.querySelector('#stage .msize').getBoundingClientRect(), board=document.querySelector('#stage .wboard').getBoundingClientRect();
+        // mảnh không phải ô vuông: phần trong suốt trong khung bao của mảnh đáng kể
+        const fill=ps.map(p=>{ const c=p.querySelector('canvas'), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let a=0; for(let i=3;i<d.length;i+=4) if(d[i]>0) a++; return a/(c.width*c.height); });
+        const onBoard=ps.filter(p=>{ const b=p.getBoundingClientRect(), o=board; return b.left>o.left+4&&b.right<o.right-4&&b.top>o.top+4&&b.bottom<o.bottom-4; }).length;
+        return {n:ps.length, out, overlap: board.top < bar.bottom-1, bg:!!document.querySelector('#stage .wpzbg'), wood:!!document.querySelector('#stage .wpzwood'), fill, onBoard,
+          saved:store.get('puzWood',null), boardFrac: board.width*board.height/(st.width*st.height)}; })()`);
+      assert(r.n >= n - 1 && r.n <= n, `${vp}: chọn ${n} mảnh, có ${r.n}`); eq(r.out, 0, `${vp}: ${n} mảnh – có mảnh ra ngoài màn hình`);
+      eq(r.overlap, false, vp + ': bảng gỗ đè thanh chọn'); assert(r.bg && r.wood, vp + ': có cảnh nền và tấm gỗ');
+      assert(r.fill.filter(f => f < 0.9).length >= r.n / 2, vp + ': mảnh phải cắt theo dáng hình (không phải ô vuông): ' + r.fill.map(f => f.toFixed(2)).join(','));
+      assert(r.onBoard <= 1, vp + ': mảnh chưa ghép phải nằm ngoài tấm gỗ (' + r.onBoard + ')');
+      assert(r.boardFrac > 0.15, vp + ': tấm gỗ đủ to: ' + r.boardFrac.toFixed(2)); eq(r.saved, n, 'nhớ lựa chọn');
+      if (n === 12) await shot('puzzle-wood-' + vp);
+    }
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+  // mảnh liền khối và đủ phần hình, trên mọi tranh
+  const cut = await ev(`(async()=>{ const bad=[]; for(const sc of PUZ_SCENES.slice(0,12)){ const fig=await woodFigure(sc, 240); for(const k of [3,8,12]){ const c=woodCut(fig, k, seeded(5));
+      let tot=0; for(let i=0;i<c.A.length;i++) if(c.A[i]) tot++; const area=c.pieces.reduce((a,p)=>{ const d=p.c.getContext('2d').getImageData(0,0,p.w,p.h).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]) n++; return a+n; },0);
+      if(Math.abs(area-tot)>tot*0.01) bad.push(sc.e+k+': thiếu phần hình '+area+'/'+tot); if(c.pieces.length<k-1) bad.push(sc.e+k+': chỉ '+c.pieces.length+' mảnh');
+      if(c.pieces.some(p=>{ const d=p.c.getContext('2d').getImageData(0,0,p.w,p.h).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]) n++; return n<tot/(k*6); })) bad.push(sc.e+k+': có mảnh quá nhỏ'); } }
+    return bad; })()`);
+  eq(cut.join(' | '), '', 'Cắt mảnh');
+  const tw = await ev(`(async()=>{ const miss=[]; for(const s of PUZ_SCENES) for(const e of [s.e, ...s.deco]){ const r=await fetch(twSrc(e)); if(!r.ok) miss.push(e); } return miss; })()`);
+  eq(tw.join(' '), '', 'Mọi hình đều có file Twemoji đóng gói');
+  // đổi qua kiểu ô vuông rồi quay lại
+  await ev(`document.querySelector('#stage .pzmode').click()`); await sleep(1200);
+  const g = await ev(`({grid:!!document.querySelector('#stage .slot'), wood:!!document.querySelector('#stage .wboard'), n:document.querySelectorAll('#stage .msz[data-n]').length})`);
+  assert(g.grid && !g.wood && g.n === 5, 'Nút 🔲: sang kiểu ô vuông: ' + JSON.stringify(g));
+  await ev(`document.querySelector('#stage .pzmode').click()`); await sleep(1500);
+  assert(await ev(`!!document.querySelector('#stage .wboard')`), 'Nút 🐶: về ghép hình gỗ');
+  await ev(`goHome(); store.set('puzMode', null); store.set('puzWood', null)`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe tên (Việt + Anh), bàn tay chỉ hình đầu, nghe đủ hoặc bấm Tiếp mới ra rương', async () => {
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;
   await viewport('ipad'); await boot({ setup: `store.set('puzSize', 4)` }); pageErrors = []; await ev(DRAG);
@@ -4054,10 +4098,10 @@ test('puzzle-words: ghép xong thì chạm từng hình trong tranh để nghe t
   eq(await ev(`document.querySelectorAll('#stage .pzhot').length`), 0, 'Chưa ghép xong thì chưa có điểm chạm');
   await ev(SOLVE); await sleep(2600);
   assert(!(await ev(`!!document.querySelector('#stage .chestwrap')`)), 'Ghép xong chưa ra rương ngay: bé còn nghe tên các hình');
-  const st = await ev(`(()=>{ const b=document.querySelector('#stage .board').getBoundingClientRect(); const hs=[...document.querySelectorAll('#stage .pzhot')].map(h=>{ const r=h.getBoundingClientRect(); return {w:r.width, h:r.height, in:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1, lab:h.getAttribute('aria-label')}; });
+  const st = await ev(`(()=>{ const b=document.getElementById('stage').getBoundingClientRect(); const hs=[...document.querySelectorAll('#stage .pzhot')].map(h=>{ const r=h.getBoundingClientRect(); return {w:r.width, h:r.height, in:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1, lab:h.getAttribute('aria-label')}; });
     return {hs, next:!!document.querySelector('#stage .pznext'), hand:!!document.querySelector('.hand'), spots:stage.__puz.spots.length}; })()`);
   eq(st.hs.length, 3, 'Có 3 hình chạm được: vật chính + 2 vật phụ'); eq(st.spots, 3, 'API test khớp');
-  assert(st.hs.every(h => h.w >= 44 && h.h >= 44 && h.in && h.lab), 'Điểm chạm đủ lớn, nằm trong tranh, có nhãn: ' + JSON.stringify(st.hs));
+  assert(st.hs.every(h => h.w >= 44 && h.h >= 44 && h.in && h.lab), 'Điểm chạm đủ lớn, nằm trong màn chơi, có nhãn: ' + JSON.stringify(st.hs));
   assert(st.next, 'Có nút Tiếp để bỏ qua'); assert(st.hand, 'Bàn tay chỉ vào hình đầu tiên');
   await shot('puzzle-words-ipad');
   const one = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const h=document.querySelectorAll('#stage .pzhot')[1]; h.click(); await w(300);

@@ -280,7 +280,7 @@ function renderParent(){
   feedbackSection(sec('💬 '+tr('Góp ý & báo lỗi','Feedback & bug reports'),'sys'));
   const si=sec('ℹ️ '+tr('Thông tin','About'),'sys');
   si.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
-  si.append(row(tr('Hình cờ (máy không có sẵn)','Flag images (fallback)'), el('span','credit','Twemoji © Twitter, CC BY 4.0 · Twemoji Country Flags © TalkJS, MIT')));
+  si.append(row(tr('Hình cờ (máy không có sẵn), hình Ghép hình gỗ','Flag images (fallback), wooden puzzle pictures'), el('span','credit','Twemoji © Twitter, CC BY 4.0 · Twemoji Country Flags © TalkJS, MIT')));
   si.append(row(tr('Bé đang chơi','Current kid'), el('span',null,`${kidCur().av} ${kidCur().name||tr('Bé','Kid')}`)));
   const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'),'sys');
   const rb=el('button','pbtn','🗑️ '+tr('Xoá sao và thống kê học tập','Clear stars and progress'));
