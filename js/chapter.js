@@ -9,7 +9,7 @@
 const CHAPTER_SCENES = [
   ['🌳','Rừng xanh','Green forest'], ['🏝️','Đảo san hô','Coral island'], ['🏔️','Núi tuyết','Snowy mountain'], ['🌊','Đáy biển','Under the sea'],
   ['🍄','Rừng nấm','Mushroom wood'], ['🏜️','Sa mạc vàng','Golden desert'], ['🌋','Thung lũng núi lửa','Volcano valley'], ['🏰','Lâu đài mây','Cloud castle'],
-  ['🌈','Cầu vồng','Rainbow bridge'], ['🚀','Vũ trụ','Outer space'], ['🪐','Hành tinh vòng','Ringed planet'], ['🌌','Dải ngân hà','Milky Way']];
+  ['🌈','Cầu vồng','Rainbow bridge'], ['🚀','Vũ trụ','Outer space'], ['🌙','Mặt Trăng','The Moon'], ['🌌','Dải ngân hà','Milky Way']];
 const Chapter = {
   SIZE:4,
   list(game){
