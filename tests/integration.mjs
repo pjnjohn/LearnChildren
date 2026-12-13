@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 12, 'Cửa Đóng vai phải có 12 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 13, 'Cửa Đóng vai phải có 13 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,72 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-race: Đua xe đếm số – tung xúc xắc (chấm vẽ, đúng số), mầm non chạm xe đi từng ô, lớp 1+ hỏi xe tới ô số mấy (đếm tiếp), lớp 3+ hai xúc xắc; chọn sai không phạt, sai 2 lần bàn tay chỉ; 3 chặng về đích là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const [lv, L, ND] of [['mn', 10, 1], [2, 20, 1], [4, 30, 2]]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('race')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['city', 'farm', 'beach', 'snow', 'desert', 'space'] : ['city'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(600);
+        const r0 = await ev(`document.getElementById('stage').__race()`); eq(r0.L, L, `${vp} ${id} lớp ${lv}: độ dài đường`); eq(r0.ND, ND, 'số xúc xắc');
+        eq(await ev(`document.querySelectorAll('#stage .rc-cell').length`), L, 'đủ ô');
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id}: ra ngoài màn hình ${fit.join(' | ')}`);
+        await ev(`document.querySelector('#stage .rc-roll').click()`); await sleep(300);
+        const d = await ev(`(()=>{ const t=document.getElementById('stage').__race(); return {t, pips:[...document.querySelectorAll('#stage .rc-die')].map(d=>d.querySelectorAll('i.on').length)}; })()`);
+        eq(JSON.stringify(d.pips), JSON.stringify(d.t.rolled), `${vp}: số chấm vẽ đúng số tung`);
+        assert(d.t.rolled.every(v => v >= 1 && v <= (lv === 'mn' ? 3 : 6)), 'xúc xắc trong khoảng');
+        if (lv !== 'mn') { await sleep(1300); const sz = await ev(`[...document.querySelectorAll('#stage .rc-opt')].map(b=>{ const r=b.getBoundingClientRect(); return Math.min(r.width,r.height); })`);
+          assert(sz.length >= 2 && sz.every(x => x >= 44), `${vp} lớp ${lv}: nút chọn ô đủ to ${sz}`);
+          const fit2 = await ev(MG_FIT); eq(fit2.length, 0, `${vp} ${id} lúc hỏi: ra ngoài màn hình ${fit2.join(' | ')}`); }
+        if (vp === 'ipad' && lv === 2) await shot('mini-race');
+        if (vp === 'phone' && lv === 2) await shot('mini-race-phone');
+        for (let m = 0; m < 80; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(250);
+          if (await ev(`document.getElementById('stage').__race().pos>=document.getElementById('stage').__race().L`)) await sleep(2600); }
+        assert(await ev(`!!document.querySelector('#stage .mg-done')`), `${vp} ${id} lớp ${lv}: 3 chặng thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=2; saveSettings(); goHome(); openGame('race')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('farm')`); await sleep(500);
+  const w = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'); S.querySelector('.rc-roll').click(); await w(1400);
+    const t=S.__race(), want=t.pos+t.left; const bad=[...S.querySelectorAll('.rc-opt')].filter(b=>+b.dataset.v!==want);
+    bad[0].click(); await w(100); (bad[1]||bad[0]).click(); await w(200);
+    const r={pos:S.__race().pos, hand:!!document.querySelector('.hand'), hint:!!S.querySelector('.rc-opt.fe-hint[data-v="'+want+'"]')};
+    S.querySelector('.rc-opt[data-v="'+want+'"]').click(); await w(t.left*450+900); r.after=S.__race().pos; r.want=want; return r; })()`);
+  assert(w.pos === 0 && w.hand && w.hint, 'Chọn sai: xe đứng yên, sai 2 lần bàn tay chỉ ô đúng ' + JSON.stringify(w));
+  eq(w.after, w.want, 'Chọn đúng: xe chạy tới đúng ô');
+  const r1 = await ev(`document.getElementById('stage').__race()`);
+  await ev(`goHome(); openGame('race')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(600);
+  const r2 = await ev(`document.getElementById('stage').__race()`);
+  eq(JSON.stringify(r2), JSON.stringify(r1), 'Làm tiếp: giữ chặng và ô đang đứng');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-autonext: Đóng vai xong cảnh – màn khen có "Chơi tiếp" to, 2,5 giây sau tự sang cảnh kế tiếp chưa làm; bé chạm vào màn khen thì dừng chờ bé chọn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); window.BHV_QUICK=1; const o={}; const S=document.getElementById('stage');
+    const fin=async id=>{ S.__open(id); await w(500); for(let i=0;i<4 && !S.querySelector('.mg-done');i++){ await S.__auto(); for(let k=0;k<54 && !S.querySelector('.mg-done');k++) await w(50); } };
+    settings.level='mn'; saveSettings(); goHome(); openGame('treasure'); await w(600);
+    await fin('palm'); let t0=Date.now(); while(!S.querySelector('.mg-done') && Date.now()-t0<5000) await w(50); t0=Date.now();
+    o.card=!!S.querySelector('.mg-done .mg-next.autogo'); o.btns=S.querySelectorAll('.mg-done .btn').length;
+    await w(1800); o.still=!!S.querySelector('.mg-done');
+    await w(1300); o.next=S.__scene; o.closed=!S.querySelector('.mg-done');
+    await fin(o.next); t0=Date.now(); while(!S.querySelector('.mg-done') && Date.now()-t0<5000) await w(50);
+    S.querySelector('.mg-donecard').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(3500);
+    o.held=!!S.querySelector('.mg-done') && S.__scene===o.next;
+    S.querySelector('.mg-done .mg-next').click(); await w(400); o.manual=S.__scene; delete window.BHV_QUICK; return o; })()`);
+  assert(r.card && r.btns === 4, 'Màn khen có Chơi tiếp (thanh chạy) + 3 nút phụ ' + JSON.stringify(r));
+  assert(r.still, 'Chưa tới 2,5 giây thì còn màn khen');
+  assert(r.closed && r.next && r.next !== 'palm', 'Sau 2,5 giây tự sang cảnh khác ' + JSON.stringify(r));
+  assert(r.held, 'Bé chạm vào màn khen thì không tự chuyển ' + JSON.stringify(r));
+  assert(r.manual && r.manual !== r.next, 'Bấm Chơi tiếp thì sang cảnh kế');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 

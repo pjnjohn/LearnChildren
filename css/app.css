@@ -687,7 +687,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .chestwrap.quick .chest{font-size:clamp(60px,12vmin,100px)}
 .chestwrap.quick .chestmsg:empty{display:none}
 .chestwrap .btn.autogo{position:relative;overflow:hidden}
-.chestwrap.quick:not(.held) .btn.autogo::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#66bb6a;transform-origin:left;animation:autogo 4.2s linear forwards}
+.chestwrap.quick:not(.held) .btn.autogo::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#66bb6a;transform-origin:left;animation:autogo 2.5s linear forwards}
 @keyframes autogo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .chestwrap{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:var(--popbg);animation:fadein .25s}
 .chestbox{background:var(--card);border-radius:40px;padding:24px 34px;text-align:center;animation:popin .35s;max-width:94%;max-height:96%;overflow:auto}

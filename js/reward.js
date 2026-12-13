@@ -95,7 +95,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
     if(typeof Path!=='undefined' && Path.active && Path.plan()){ const nx = el('button','btn pathnext',tr('▶️ Bài tiếp theo','▶️ Next lesson'));
       nx.onclick = () => { if(Path.busy) return; sfx.tap(); stopSpeech(); Path.go(true); }; btns.prepend(nx); }
     if(gold){ const gb = el('button','btn gold',tr('🏆 Rương vàng','🏆 Golden chest')); gb.onclick = () => { sfx.tap(); stopSpeech(); Reward.showGold(); }; btns.prepend(gb); }
-    if(quick && !gold) later(()=>{ if(wrap.isConnected && !held && !document.querySelector('.pop') && !(box.querySelector('.chestjoke.open'))) a.click(); }, 4200);
+    if(quick && !gold) later(()=>{ if(wrap.isConnected && !held && !document.querySelector('.pop') && !(box.querySelector('.chestjoke.open'))) a.click(); }, 2500);   // bản 114: 2,5 giây (bố mẹ chốt)
   };
   if(quick) later(()=>{ if(!opened) chest.onclick(); }, 500);
 };

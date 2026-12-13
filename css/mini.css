@@ -554,3 +554,49 @@
 .tr-board.wide .tr-count{position:absolute;left:0;top:0;z-index:1}
 .tr-board.wide .tr-card{flex:1;height:100%}
 .tr-board.wide .tr-pad{width:50%;height:auto;flex:none;align-self:center}
+
+/* ===== 🏎️ ĐUA XE ĐẾM SỐ (bản 114) ===== */
+.rc-city{background:#e3e8ef}.rc-farm{background:#dcefc9}.rc-beach{background:#f5e6c4}.rc-snow{background:#eaf4fb}.rc-desert{background:#f3dcb0}.rc-space{background:#d9d4f0}
+.rc-track{position:absolute;left:2%;top:3%;width:70%;height:94%;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:calc(var(--u)*.5)}
+.rc-cell{display:flex;align-items:flex-start;justify-content:flex-start;padding:calc(var(--u)*.5) calc(var(--u)*.9);border-radius:calc(var(--u)*1.4);background:#fffdf7;box-shadow:inset 0 calc(var(--u)*-.5) 0 rgba(0,0,0,.08);font-weight:900;font-size:calc(var(--u)*2.6);color:#8a7a6a}
+.rc-cell:nth-child(odd){background:#fff7e6}
+.rc-cell.past{background:#ffe9a8;color:#a06d00}
+.rc-cell.fin{background:repeating-conic-gradient(#fff 0 25%,#e9e9e9 0 50%) 0 0/calc(var(--u)*3) calc(var(--u)*3);justify-content:center;align-items:center;font-size:calc(var(--u)*4)}
+.rc-cell.blink{animation:rcblink .9s infinite}
+@keyframes rcblink{50%{background:#fff3c4;box-shadow:0 0 0 calc(var(--u)*.5) #ffd54f}}
+.rc-car{position:absolute;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5.2);line-height:1;transition:left .35s,top .35s;cursor:pointer;z-index:2;filter:drop-shadow(0 calc(var(--u)*.4) 0 rgba(0,0,0,.18))}
+.rc-car.flip{transform:scaleX(-1)}
+.rc-car.go{animation:rcgo 1s infinite}
+@keyframes rcgo{50%{scale:1.15}}
+.rc-car.win{animation:mg-pop .6s 3}
+.rc-side{position:absolute;left:74%;top:3%;width:24%;height:94%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.4)}
+.rc-lap{font-weight:900;font-size:calc(var(--u)*2.8);color:#5b6b7a;background:#fffaf2;border-radius:99px;padding:0 calc(var(--u)*1.4)}
+.rc-dice{display:flex;gap:calc(var(--u)*1);justify-content:center}
+.rc-die{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:calc(var(--u)*1.8);background:#fff;box-shadow:0 calc(var(--u)*.6) 0 #c9cfe0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:calc(var(--u)*1);box-sizing:border-box}
+.rc-die i{border-radius:50%;margin:16%}
+.rc-die i.on{background:#e5534b}
+.rc-die.blank{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--u)*5);color:#b0b8c8}
+.rc-die.rc-spin{animation:rcspin .5s}
+@keyframes rcspin{from{rotate:-200deg;scale:.6}to{rotate:0deg;scale:1}}
+.rc-roll{border:0;border-radius:calc(var(--u)*2);background:#ffd54f;box-shadow:0 calc(var(--u)*.6) 0 #e0a800;font:inherit;font-weight:900;font-size:calc(var(--u)*3.4);padding:calc(var(--u)*1) calc(var(--u)*2.4);min-height:48px;cursor:pointer}
+.rc-roll:disabled{opacity:.45}
+.rc-roll.fe-hint{animation:rcgo 1.4s infinite}
+.rc-ask{display:none;width:100%;background:#fffaf2;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*1.2);box-sizing:border-box;box-shadow:0 calc(var(--u)*.6) 0 var(--sh);text-align:center}
+.rc-ask.on{display:block}
+.rc-q{font-weight:800;font-size:calc(var(--u)*2.2);margin-bottom:calc(var(--u)*1);color:#4a4a5a}
+.rc-opts{display:flex;justify-content:center;gap:calc(var(--u)*1);flex-wrap:wrap}
+.rc-opt{min-width:max(48px,calc(var(--u)*7));min-height:max(48px,calc(var(--u)*7));border:0;border-radius:calc(var(--u)*1.6);background:#fff;box-shadow:0 4px 0 #c5cae9;font:inherit;font-weight:900;font-size:max(22px,calc(var(--u)*3.6));cursor:pointer}
+.rc-opt.right{background:#d7f5df;box-shadow:0 4px 0 #66bb6a}
+.rc-opt.fe-hint{background:#fff3c4;box-shadow:0 0 0 calc(var(--u)*.6) #ffd54f}
+.rc-board.tall .rc-track{left:3%;top:2%;width:94%;height:64%}
+.rc-board.tall .rc-side{left:3%;top:68%;width:94%;height:30%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;align-items:center;justify-items:center}
+.rc-board.tall .rc-lap{grid-column:1/3}
+.rc-board.tall .rc-ask{grid-column:1/3;grid-row:2}
+.rc-board.tall .rc-side.asking .rc-dice,.rc-board.tall .rc-side.asking .rc-roll{display:none}
+.rc-car.start{translate:-22% 22%;font-size:calc(var(--u)*4.2)}
+.rc-car.start::after{content:'';position:absolute;left:8%;bottom:10%;width:84%;height:calc(var(--u)*.7);background:repeating-linear-gradient(90deg,#333 0 calc(var(--u)*1),#fff 0 calc(var(--u)*2));border-radius:2px;z-index:-1}
+/* bản 114: màn khen – "Chơi tiếp" to, có thanh chạy 2,5 giây; các nút phụ xếp một hàng nhỏ */
+.mg-donecard .mg-next{font-size:1.25em;background:#d7f5df;box-shadow:0 5px 0 #66bb6a;position:relative;overflow:hidden}
+.mg-done:not(.held) .mg-next.autogo::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#43a047;transform-origin:left;animation:autogo var(--auto,2.5s) linear forwards}
+.mg-donerow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mg-donerow .btn{flex:1 1 auto;font-size:.9em;padding-left:12px;padding-right:12px}

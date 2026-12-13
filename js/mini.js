@@ -98,7 +98,9 @@ const Mini = {
         again:()=>{ Mini.set('prog_'+key, null); open(sc, null); },
         save:p=>Mini.set('prog_'+key, Object.assign({id:sc.id}, p)),
         done:line=>{ Mini.set('prog_'+key, null); const d=Mini.get('done_'+key, []); if(!d.includes(sc.id)){ d.push(sc.id); Mini.set('done_'+key, d); }
-          Mini.finish(stage, {line, again:ctx.again, menu}); }};
+          Mini.finish(stage, {line, again:ctx.again, menu, next:()=>{ const d2=Mini.get('done_'+key, []), i=list.indexOf(sc);
+            // cảnh kế tiếp: ưu tiên cảnh bé chưa làm, hết thì lần lượt vòng lại
+            const nx=list.slice(i+1).concat(list.slice(0,i+1)).find(s=>!d2.includes(s.id)) || list[(i+1)%list.length]; Mini.set('prog_'+key, null); open(nx, null); }}); }};
       if(!prog) Mini.set('prog_'+key, {id:sc.id});
       stage.__scene=sc.id; play(ctx);
     };
@@ -138,15 +140,26 @@ const Mini = {
     h.append(b, el('span', null, title)); return h;
   },
   /* xong 1 cảnh: khen + chọn tiếp (không có rương, không tính lượt) */
-  finish(stage, {line, again, menu}){
+  /* bản 114: xong cảnh → khen ngắn, nút "▶️ Chơi tiếp" có thanh chạy, 2,5 giây sau tự sang cảnh kế tiếp (bé thường chơi tiếp);
+     bé chạm vào màn khen (không phải nút Chơi tiếp) thì dừng tự chuyển, chờ bé chọn: chọn cái khác / làm lại / về */
+  AUTO_NEXT: 2500,
+  finish(stage, {line, again, menu, next}){
     sfx.win(); confetti(); Mascot.cheer && Mascot.cheer();
     say([praise(), line||'']);
+    const my=session;
     later(()=>{
-      const o=el('div','mg-done'), c=el('div','mg-donecard');
+      if(my!==session) return;
+      const o=el('div','mg-done'), c=el('div','mg-donecard'), auto=!!next && (!window.BHV_TEST || window.BHV_QUICK);
+      const b0=next ? el('button','btn mg-next'+(auto?' autogo':''), tr('▶️ Chơi tiếp','▶️ Next')) : null;
       const b1=el('button','btn', tr('🧩 Chọn cái khác','🧩 Pick another')), b2=el('button','btn', tr('🔁 Làm lại','🔁 Again')), b3=el('button','btn', tr('🏠 Về','🏠 Home'));
-      b1.onclick=()=>{ sfx.tap(); menu(); }; b2.onclick=()=>{ sfx.tap(); again(); }; b3.onclick=()=>{ sfx.tap(); goHome(); };
-      c.append(el('div','mg-donebig','🎉'), el('div','mg-doneline', line||''), b1, b2, b3); o.appendChild(c); stage.appendChild(o);
-    }, 1500);
+      let gone=false; const go=f=>()=>{ if(gone) return; gone=true; sfx.tap(); f(); };
+      if(b0) b0.onclick=go(next); b1.onclick=go(menu); b2.onclick=go(again); b3.onclick=go(goHome);
+      const row=el('div','mg-donerow'); row.append(b1, b2, b3);
+      c.append(el('div','mg-donebig','🎉'), el('div','mg-doneline', line||''), ...(b0?[b0]:[]), row); o.appendChild(c); stage.appendChild(o);
+      if(auto){ o.style.setProperty('--auto', (Mini.AUTO_NEXT/1000)+'s'); let held=false;
+        o.addEventListener('pointerdown', e=>{ if(!e.target.closest('.mg-next')){ held=true; o.classList.add('held'); } }, true);
+        later(()=>{ if(!held && o.isConnected && my===session) b0.click(); }, Mini.AUTO_NEXT); }
+    }, 1200);
   },
   /* kiểm thử: chạm / kéo bằng sự kiện con trỏ thật */
   fire(n, type, x, y){ n.dispatchEvent(new PointerEvent(type, {bubbles:true, cancelable:true, pointerId:1, isPrimary:true, clientX:x, clientY:y})); },
