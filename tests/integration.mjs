@@ -2778,6 +2778,23 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò mới xếp lên đầu; trong cửa trò mới có nhãn "Mới"; mở trò thì nhãn tắt; vừa màn hình', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('newSeen', []); settings.level=2; saveSettings(); currentDoor=null; goHome(); await w(300);
+      const d=document.querySelector('.door[data-id="mini"]'), tag=d && d.querySelector('.door-new'), out={doorTag: tag && tag.textContent, first:d.querySelector('.dmini').textContent.slice(0,2)};
+      const dr=d.getBoundingClientRect(), tr2=tag.getBoundingClientRect(); out.inside = tr2.left>=dr.left-1 && tr2.right<=dr.right+1 && tr2.top>=dr.top-1;
+      openDoor('mini'); await w(1200); out.tiles=document.querySelectorAll('#tiles .tile .newtag').length; out.firstNew=!!document.querySelector('#tiles .dgrid .tile:first-child .newtag'); return out; })()`);
+    if (vp === 'ipad') await shot('new-tag');
+    Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
+      openGame('aquarium'); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
+    assert(r.doorTag && r.doorTag.includes('6') && r.inside, vp + ': cửa Đóng vai có nhãn 6 trò mới, nằm trong cửa ' + JSON.stringify(r));
+    assert(r.tiles === 6 && r.after === 5 && r.firstNew, vp + ': trong cửa có 6 nhãn Mới, mở bể cá thì còn 5 ' + JSON.stringify(r));
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await ev(`store.set('newSeen', Object.keys(NEW_GAMES)); currentDoor=null; settings.level=1; saveSettings(); goHome()`);
+});
+
 test('music-themes: nhạc nền nhiều giai điệu – mỗi kiểu cảnh một giai điệu (biển, rừng, tuyết, đêm, vui nhộn, phiêu lưu), trò Đóng vai tự đổi theo cảnh, về màn chính trở lại giai điệu êm', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const out={}; const t0=performance.now();

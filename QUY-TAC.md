@@ -44,7 +44,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
    - `ORDER` trong `js/main.js`;
    - danh sách cửa mini trong `js/home.js`;
    - số trò của cửa Đóng vai trong `tests/integration.mjs`.
-4. Tăng phiên bản: `APP_VERSION` trong `js/core.js` và `CACHE` trong `sw.js`.
+4. Tăng phiên bản: `APP_VERSION` trong `js/core.js` và `CACHE` trong `sw.js`. Ghi trò mới vào `NEW_GAMES` (`js/main.js`) kèm số bản, để trang chủ hiện nhãn "🆕 Mới" (tự hết sau 8 bản hoặc khi bé mở trò).
 5. Không khai báo lại biến dùng chung (`gcd`, `pick`…).
 6. Viết test `mini-<tên>`. Test phải kiểm tra đề hợp lệ, vừa màn hình (iPad, điện thoại dọc, điện thoại ngang), chơi hết cảnh, gợi ý khi sai và "Làm tiếp". Chạy riêng test đó, rồi **xem ảnh chụp** trong `tests/out/`.
 

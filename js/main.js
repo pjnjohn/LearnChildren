@@ -18,6 +18,15 @@ function openDoor(id){
   currentDoor=id; renderHome(); $('#tiles').scrollTop=0;
   say([tr(D.vi,D.en), tr('Bé chọn một trò nhé!','Pick a game!')]);
 }
+/* 🆕 bản 126: cho bé và bố mẹ biết có trò mới – nhãn "Mới" trên trò và trên cửa chứa trò mới.
+   Bé mở trò thì nhãn tắt; nhãn tự hết sau 8 bản cập nhật. Thêm trò mới thì ghi số bản vào NEW_GAMES. */
+const NEW_GAMES = {train:120, float:121, band:122, tiles:123, village:124, aquarium:125};
+const NewTag = {
+  ver(){ return +String(APP_VERSION).split('·').pop().trim() || 0; },
+  seen(){ return store.get('newSeen', []) || []; },
+  is(id){ const v=NEW_GAMES[id]; return !!v && this.ver()-v <= 8 && !this.seen().includes(id); },
+  mark(id){ if(!NEW_GAMES[id]) return; const s=this.seen(); if(!s.includes(id)){ s.push(id); store.set('newSeen', s); } }
+};
 function renderHome(){
   $('#homeTitle').textContent = tr('🌈 Bé Học Vui','🌈 Happy Learning');
   $('#langBtn').textContent = LANG==='en' ? 'EN' : 'VI';
@@ -32,6 +41,7 @@ function renderHome(){
     const g=GAMES[id], done=cls.includes('today') && todayDone().includes(id);
     const t=el('button',cls+(done?' done':''),`<span class="ic">${g.ic}</span><span class="tn">${tr(g.vi,g.en)}</span>${done?'<span class="tick">✅</span>':''}`);
     t.style.background=deepBg(g.bg); t.style.animationDelay=(n++*0.04)+'s';
+    if(NewTag.is(id)) t.appendChild(el('span','newtag', tr('Mới','New')));
     t.onclick=()=>{ sfx.boing(); if(cls.includes('today')) currentDoor=null; openGame(id); };   // từ ô nhiệm vụ: 🏠 về màn chính để thấy ✅ tiến độ
     return t;
   };
@@ -43,7 +53,7 @@ function renderHome(){
     h.onclick=()=>say(tr(D.vi,D.en));
     head.append(back,h);
     const grid=el('div','dgrid');   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
-    const dg=doorGames(currentDoor); grid.classList.toggle('many', dg.length>6);
+    const dg0=doorGames(currentDoor), dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))); grid.classList.toggle('many', dg.length>6);
     dg.forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
     box.append(head,grid);
     renderVoiceNotice(); showStars();
@@ -81,7 +91,9 @@ function renderHome(){
   const doors=el('div','doors');
   homeLayout().forEach(D=>{
     const ids=doorGames(D.id); if(!ids.length) return;
-    const d=el('button','door',`<span class="dic">${D.ic}</span><span class="dn">${tr(D.vi,D.en)}</span><span class="dmini">${ids.slice(0,6).map(id=>GAMES[id].ic).join('')}</span>`);
+    const nw=ids.filter(id=>NewTag.is(id)), show=nw.concat(ids.filter(id=>!nw.includes(id)));   // trò mới xếp lên đầu
+    const d=el('button','door',`<span class="dic">${D.ic}</span><span class="dn">${tr(D.vi,D.en)}</span><span class="dmini">${show.slice(0,6).map(id=>GAMES[id].ic).join('')}</span>`);
+    if(nw.length) d.appendChild(el('span','newtag door-new', nw.length>1 ? tr(`🆕 ${nw.length} trò mới`, `🆕 ${nw.length} new`) : tr('🆕 Trò mới','🆕 New')));
     d.dataset.id=D.id; d.style.background=deepBg(D.c); d.style.animationDelay=(n++*0.05)+'s';
     d.onclick=()=>{ sfx.boing(); openDoor(D.id); };
     doors.appendChild(d);
@@ -176,7 +188,7 @@ function openGame(id){
   const g=GAMES[id];
   FullScr.on();
   if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
-  stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
+  stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); NewTag.mark(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');

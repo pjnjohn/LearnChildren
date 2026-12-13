@@ -312,8 +312,10 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .tex{font-size:clamp(40px,7vh,70px);line-height:1;animation:bob 2s infinite}
 .texw{font-size:22px;font-weight:800}
 .ttools{display:grid;grid-template-columns:repeat(2,58px);gap:10px}
-@media (orientation:portrait){.ttools{grid-template-columns:repeat(4,58px)}}
 .ttools .tool{--sw:58px}
+@media (orientation:portrait){.ttools{grid-template-columns:repeat(5,58px)}}
+@media (orientation:portrait) and (max-width:380px){.ttools{grid-template-columns:repeat(5,52px);gap:8px}.ttools .tool{--sw:52px}}
+@media (orientation:landscape) and (max-height:520px){.ttools{grid-template-columns:repeat(3,54px);gap:8px}.ttools .tool{--sw:54px}.tex{font-size:clamp(32px,9vh,56px)}}
 
 /* ===== nhạc cụ ===== */
 .keys{display:flex;gap:clamp(4px,1vw,10px);width:min(96vw,900px);height:min(46vh,340px);flex:none}
@@ -1280,3 +1282,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .a2btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 6px}
 .a2btns .a2go{background:#43a047;color:#fff}
 .a2more{font-size:15px;margin-top:6px}.a2more summary{cursor:pointer;font-weight:800}
+/* 🆕 nhãn trò mới (bản 126) */
+.tile,.door{position:relative}
+.newtag{position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#ffcf6b,#ff9e6b);color:#fff;font-weight:900;font-size:13px;line-height:1;padding:5px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(255,140,80,.35);pointer-events:none;animation:newglow 2.4s ease-in-out infinite;text-shadow:0 1px 1px rgba(160,70,20,.35);white-space:nowrap}
+.door-new{top:8px;left:auto;right:8px;font-size:14px;padding:6px 10px}
+@keyframes newglow{0%,100%{transform:scale(1)}50%{transform:scale(1.07);box-shadow:0 2px 12px rgba(255,170,90,.6)}}
+@media (prefers-reduced-motion:reduce){.newtag{animation:none}}
