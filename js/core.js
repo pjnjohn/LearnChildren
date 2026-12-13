@@ -23,6 +23,8 @@ const store = {
 const kidList = () => store.get('profiles', null) || [{id:'p0', name:'', av:'🧒'}];
 const kidCur = () => kidList().find(p=>p.id===KID) || kidList()[0];
 const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn', callName:'con'}, store.get('settings', {}));
+// bản 125: nhạc nền đã có nhiều giai điệu theo cảnh → bật sẵn một lần (bố mẹ tắt lại bằng nút 🎵 hay trang bố mẹ); bộ test giữ tắt
+if(!settings.musicV2 && !window.BHV_TEST){ settings.musicV2=true; settings.bgm=true; store.set('settings', settings); }
 /* bản 106: chưa chọn giọng → mặc định giọng AI (đọc mọi câu, tải ngầm ~80 MB một lần lúc ở màn hình chính). Bố mẹ đã chọn giọng khác thì giữ.
    Bài test tự động (window.BHV_TEST) giữ giọng của máy để không tải mô hình. */
 if(settings.voicePack===undefined && !window.BHV_TEST) settings.voicePack='ai';
@@ -34,7 +36,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-13 · 124';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-13 · 125';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -236,6 +238,40 @@ const sfx = {
    (iPhone không cho chỉnh volume của thẻ <audio>). Không dựng được thì quay về cách cũ (Web Audio). */
 const Music = {
   timer:null, step:0, note:0, paused:false, el:null, on:false, level:0.1,
+  /* bản 125: nhiều giai điệu theo cảnh (biển, rừng, tuyết, đêm, vui nhộn, phiêu lưu); dựng một lần rồi giữ lại */
+  theme:'calm', urls:{},
+  THEMES:{
+    sea:{root:220, scale:[0,2,4,7,9,12,14,16], step:0.4, mel:'sine', bassEvery:8, arp:true, seed:11},
+    forest:{root:293.66, scale:[0,2,4,7,9,12,14], step:0.28, mel:'tri', bassEvery:4, chirp:true, seed:23, short:true},
+    snow:{root:392, scale:[0,2,4,7,9,12,14,16], step:0.45, mel:'sine', bassEvery:8, bell:true, seed:5, sparse:true},
+    night:{root:196, scale:[0,2,4,6,7,9,11,12], step:0.5, mel:'sine', bassEvery:8, seed:31, sparse:true},
+    bouncy:{root:261.63, scale:[0,2,4,5,7,9,11,12], step:0.25, mel:'tri', bassEvery:2, kick:true, seed:17, short:true},
+    adventure:{root:220, scale:[0,3,5,7,10,12,15], step:0.3, mel:'tri', bassEvery:2, kick:true, seed:41}
+  },
+  make(name){
+    const P=this.THEMES[name]; if(!P) return this.url();
+    const notes=[], N=Math.round(24/P.step/2)*2, lv=this.level; let note=2, seed=P.seed;
+    const r=()=>{ seed=(seed*1103515245+12345)>>>0; return seed/4294967296; }, fr=s=>P.root*Math.pow(2,s/12);
+    for(let i=0;i<N;i++){ const t=i*P.step;
+      if(i%2===0 || r()<(P.sparse?0.15:0.4)){ const d=[-2,-1,-1,0,1,1,2][Math.floor(r()*7)]; note=Math.max(0,Math.min(P.scale.length-1, i>=N-6 ? note+Math.sign(2-note) : note+d));
+        notes.push([fr(P.scale[note]), t, P.short?0.3:0.55, P.mel, lv*(P.mel==='tri'?0.8:1)]);
+        if(P.bell && i%4===0) notes.push([fr(P.scale[note]+12), t+0.02, 0.9, 'sine', lv*0.35]); }
+      if(i%P.bassEvery===0){ const b=[0,7,5,7][Math.floor(i/P.bassEvery)%4]; notes.push([P.root/2*Math.pow(2,b/12), t, P.bassEvery*P.step*0.9, 'tri', lv*1.1]); }
+      if(P.arp && i%4===0) [0,4,7].forEach((s,j)=>notes.push([fr(s+12), t+j*0.12, 0.6, 'sine', lv*0.4]));
+      if(P.kick && i%4===0) notes.push([62, t, 0.16, 'sine', lv*2.2]);
+      if(P.chirp && r()<0.06) [0,1].forEach(j=>notes.push([fr(24+P.scale[Math.floor(r()*P.scale.length)]), t+j*0.07, 0.08, 'sine', lv*0.5]));
+    }
+    return wavURL(notes, N*P.step);
+  },
+  urlFor(name){ if(!this.urls[name]) this.urls[name] = name==='calm' ? this.url() : this.make(name); return this.urls[name]; },
+  setTheme(name){
+    if(!name || name===this.theme) return; this.theme=name;
+    if(!this.el) return;   // chưa bật nhạc: khi bật sẽ dùng giai điệu này
+    // dựng giai điệu mới sau khi cảnh đã hiện (khoảng 50 ms), không làm khựng lúc mở trò
+    clearTimeout(this._sw); this._sw=setTimeout(()=>{ if(this.theme!==name) return;
+    try{ const was=!this.el.paused; this.el.pause(); this.el.src=this.urlFor(name); this.el.loop=true; if(was) this.el.currentTime=0; }catch(e){}
+    this.sync(); }, 350);
+  },
   url(){
     const pent=[0,2,4,7,9,12,14,16], notes=[], STEP=0.33, N=72; let note=3, seed=7;
     const r=()=>{ seed=(seed*1103515245+12345)>>>0; return seed/4294967296; };
@@ -249,7 +285,7 @@ const Music = {
   start(){
     this.on=true;
     if(!this.el && typeof Audio!=='undefined'){
-      try{ this.el=new Audio(this.url()); this.el.loop=true; this.el.setAttribute('playsinline',''); }catch(e){ this.el=null; }
+      try{ this.el=new Audio(this.urlFor(this.theme)); this.el.loop=true; this.el.setAttribute('playsinline',''); }catch(e){ this.el=null; }
     }
     if(this.el){ this.sync(); return; }
     this.startSynth();
@@ -276,6 +312,8 @@ const Music = {
   },
   stop(){ this.on=false; clearInterval(this.timer); this.timer=null; this.sync(); }
 };
+// iPhone có thể chặn nhạc khi đổi giai điệu ngoài cú chạm: cú chạm kế tiếp phát lại
+document.addEventListener('pointerdown', ()=>{ if(Music.on && Music.el && Music.el.paused) Music.sync(); }, {passive:true});
 
 /* ---------- giọng đọc + giọng thu của bố mẹ ----------
    Chỉ dùng giọng ĐÚNG ngôn ngữ. Máy không có giọng tiếng Việt thì KHÔNG đọc

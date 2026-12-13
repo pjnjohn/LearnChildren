@@ -1,0 +1,56 @@
+# Quy tắc làm trò chơi – Bé Học Vui
+
+Tài liệu này ghi các quy tắc chủ dự án đã chốt. Mỗi khi thêm hay sửa trò chơi thì làm theo, kể cả khi người khác (hoặc trợ lý AI) làm tiếp.
+Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
+
+## 1. Đối tượng và nội dung
+- Tập trung trẻ **3–15 tuổi** (mầm non → lớp 9). Mỗi trò khó dần theo đúng chương trình mới (Thông tư 101/2026, chương trình mầm non thí điểm). Mở rộng nội dung theo từng lớp, không nhảy cóc.
+- Tên đồ vật, con vật đọc **hai thứ tiếng**: "tai · ear /ɪə/" (`biName`, `biSay` trong `js/english.js`).
+- Chỉ học **cách chơi** của app khác (đảo trò chơi, mũ ảo thuật, ghép hình gỗ…). Không chép tên, nhân vật, hình vẽ hay nhạc của họ.
+
+## 2. Phần thưởng và cảm xúc
+- **Không** có bảng xếp hạng, chuỗi ngày, vòng quay may mắn, cửa hàng đổi thưởng, hay phạt khi sai.
+- Sai không trừ gì. Gấu hoặc bạn đồng hành **gợi ý cách nghĩ**; sai 2 lần thì bàn tay chỉ đáp án.
+- Không làm phiền: rương mở nhanh, màn "xong" tự chơi tiếp sau **2,5 giây** (bé chạm vào thì dừng lại).
+- Trò ở cửa **Đóng vai** là chơi tự do: không lượt, không sao, không rương. Chỉ lưu chỗ làm dở ("Làm tiếp").
+
+## 3. Giao diện: đẹp, hiện đại, không chói mắt
+- Nền màu **pastel nhạt**, bóng mềm thay cho viền cứng. Chỉ dùng **một màu nhấn** cho thứ cần chạm.
+- Thứ chạm được phải tương phản rõ với nền. Nút chạm tối thiểu 48 px (gần 56 px càng tốt).
+- Chỉ đặt những hình thật sự cần. Điện thoại dọc phải có bố cục riêng (`fitR` với chế độ `tall`).
+- Hình phải **sắc nét** (canvas vẽ theo DPR của màn hình).
+- Emoji chỉ dùng tới Unicode 11/12 (iPad cũ). Đã bị loại: 🪐 🩺 🩹 🟫 🧊 🦩 🪑 🪨 🫧 🪸 🪷 🛖 🪘 🪗 🛟.
+- Không dùng CSS mới mà Safari cũ không có (`:has()`, toán tử `??` trong JS…).
+
+## 4. Làm cho bé không chán (theo nghiên cứu)
+- **Có bạn đồng hành**: một nhân vật nhìn bé và nói lời nhắc ngắn (cáo 🦊, rùa 🐢…), vừa hiện bong bóng chữ vừa đọc to.
+- **Bé được tự chọn**: chọn món muốn làm, chọn chỗ đặt, có nút "chọn cái khác".
+- **Học xong thì thế giới thay đổi**: làng lớn dần, bể cá có thêm đồ trang trí, và giữ lại lần sau. Không thay bằng sticker.
+- **Mọi thứ phải "sống"**: cá bơi, rong đung đưa, nhân vật thở, nhún khi được chạm. Mọi khung chơi Đóng vai có sẵn lớp nền chuyển động nhẹ (`Mini.ambient`: bong bóng, tuyết, bướm, lá, mây, ánh lấp lánh) chọn theo cảnh.
+- **Nhạc nền đa dạng**: mỗi kiểu cảnh một giai điệu (biển, rừng, tuyết, đêm, vui nhộn, phiêu lưu), nhỏ nhẹ, bố mẹ tắt được.
+- Mục tiêu rõ ràng, phản hồi ngay bằng chuyển động và âm thanh.
+- Chuyển động chỉ dùng CSS `transform` và `opacity`, chậm, màu nhạt. Tắt khi máy bật "giảm chuyển động".
+
+## 5. Không làm chậm máy
+- Không bao giờ đứng hình. Việc nặng chạy trong Worker, tải về thì tải ngầm, bộ nhớ có giới hạn.
+- Canvas cũ phải giải phóng (iPad Safari hết bộ nhớ canvas thì mất hình nền).
+
+## 6. Thêm một trò Đóng vai mới (danh sách kiểm)
+1. File `js/<tên>.js` dùng `Mini.run(stage, key, list, ctx=>{…})`. Gọi `save()` **ngay khi bắt đầu** mỗi bài, không chỉ lúc xong, nếu không sẽ thiếu nút "Làm tiếp". Trò cần giữ thành quả qua nhiều cảnh (làng, bể cá) thì lưu riêng bằng `Mini.set('<khóa>_'+id, …)`, vì `Mini.run` chỉ có một chỗ lưu cho mỗi trò.
+2. Tiền tố CSS riêng. Trước khi chọn, tìm trong `css/mini.css` để chắc chưa ai dùng. Đã dùng: `cl- ck- pz vet- pm- pi- bal- rc- rs- tr- tn- fl- bn- tl- vl- aq- mga-`.
+3. Đăng ký ở 5 chỗ:
+   - thẻ `<script>` trong `index.html`;
+   - danh sách FILES trong `sw.js`;
+   - `ORDER` trong `js/main.js`;
+   - danh sách cửa mini trong `js/home.js`;
+   - số trò của cửa Đóng vai trong `tests/integration.mjs`.
+4. Tăng phiên bản: `APP_VERSION` trong `js/core.js` và `CACHE` trong `sw.js`.
+5. Không khai báo lại biến dùng chung (`gcd`, `pick`…).
+6. Viết test `mini-<tên>`. Test phải kiểm tra đề hợp lệ, vừa màn hình (iPad, điện thoại dọc, điện thoại ngang), chơi hết cảnh, gợi ý khi sai và "Làm tiếp". Chạy riêng test đó, rồi **xem ảnh chụp** trong `tests/out/`.
+
+## 7. Kiểm thử và đưa lên web
+- Làm xong một đợt thì chạy toàn bộ test **một lần** trên một bản tách riêng (`git worktree add --detach ../LearnChildren-banNNN HEAD`, rồi `node tests/parallel.mjs 3`).
+- Qua hết thì push: `git push origin feat/them-noi-dung:main`, rồi push luôn nhánh. Chỉ làm trên một nhánh `feat/them-noi-dung`.
+- Có thể có phiên làm việc khác sửa cùng thư mục, nên chỉ `git add` đúng các file mình sửa.
+- Push hay bị treo vì chờ đăng nhập GitHub: bọc lệnh trong `timeout 120`, rồi thử lại.
+- Không đưa dự án này lên Claude artifacts.

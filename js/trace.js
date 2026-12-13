@@ -7,10 +7,10 @@ function traceView(area, kind){
   const list = kind==='num' ? [...Array(10).keys()].map(n=>({ch:String(n), n})) : kind==='van' ? VAN1.map(([v,ws])=>({ch:v, V:ws[0]})) : LETTERS().map(L=>({ch:L[0], L}));
   let idx = kind==='num' ? 1 : 0;
   const wrap=el('div','twrap'), box=el('div','canvasbox'), side=el('div','tside');
-  const gc=document.createElement('canvas'), ic=document.createElement('canvas');
-  gc.width=gc.height=ic.width=ic.height=S; gc.className='lines'; gc.style.pointerEvents='none';
-  box.append(gc, ic); wrap.append(box, side); area.appendChild(wrap);
-  const g=gc.getContext('2d'), k=ic.getContext('2d');
+  const gc=document.createElement('canvas'), dc=document.createElement('canvas'), ic=document.createElement('canvas');
+  gc.width=gc.height=dc.width=dc.height=ic.width=ic.height=S; gc.className='lines'; gc.style.pointerEvents='none'; dc.className='lines tdemo';
+  box.append(gc, dc, ic); wrap.append(box, side); area.appendChild(wrap);
+  const g=gc.getContext('2d'), k=ic.getContext('2d'), dk=dc.getContext('2d');
   const ex=el('div','tex'), exw=el('div','texw'), tools=el('div','ttools');
   side.append(ex, exw, tools);
   let targets=[], zone=null, pts=0, outPts=0, done=false, hue=0, lineW=30, reach=60, path=[];
@@ -38,6 +38,16 @@ function traceView(area, kind){
     glyphN=0; for(let yy=0;yy<S;yy+=6) for(let xx=0;xx<S;xx+=6) if(td[(yy*S+xx)*4+3]>128) glyphN++;
     o.lineWidth=lineW+20; o.lineJoin='round'; o.strokeText(it.ch,S/2,y);
     zone=o.getImageData(0,0,S,S).data; window.__traceT=targets;
+    // hướng nét (bản 125): số thứ tự ở điểm bắt đầu, mũi tên chỉ hướng, bút mẫu chạy theo từng nét
+    strokesPx=[]; const SD=!it.V && STROKES[it.ch]; window.__curTrace=it.ch;
+    if(SD){ const mb=g.measureText(STROKE_BASE[it.ch]||it.ch);
+      const L=S/2-(mb.actualBoundingBoxLeft||mb.width/2), R=S/2+(mb.actualBoundingBoxRight||mb.width/2), T=y-(mb.actualBoundingBoxAscent||F*0.72), B=y+(mb.actualBoundingBoxDescent||0);
+      const inset=lineW*0.15, mp=([u,v])=>[L+inset+u*(R-L-2*inset), T+inset+v*(B-T-2*inset)];
+      // kéo từng điểm về đường giữa nét chữ thật (xương chữ) cho khớp với font đang dùng; dấu (y<0, x>1) giữ nguyên
+      const lim=(halfW*0.9)**2, snap=([u,v])=>{ const q=mp([u,v]); if(v<-.02 || u>1.02) return q; let best=null, bd=lim; for(const t of targets){ const d=(t[0]-q[0])**2+(t[1]-q[1])**2; if(d<bd){ bd=d; best=t; } } return best ? [best[0], best[1]] : q; };
+      strokesPx=SD.map(st=>st.map(snap)); drawGuides(); }
+    window.__curStrokes=strokesPx.length;
+    demo();
     reach=halfW*0.8+lineW*0.5;
     // gợi ý bên cạnh
     if(it.V){ ex.className='tex'; ex.innerHTML=it.V[0]; exw.textContent=it.V[1]; ex.style.fontSize=''; }
@@ -46,12 +56,54 @@ function traceView(area, kind){
     animateOnce(box,'pulse1');
     say(tr(`Bé tô ${talkOf(it)} nhé!`, `Trace ${talkOf(it)}!`));
   }
+  // vẽ số thứ tự nét và mũi tên lên lớp hướng dẫn
+  let strokesPx=[], demoId=0;
+  function drawGuides(){
+    g.save(); g.lineCap='round'; g.lineJoin='round';
+    strokesPx.forEach((pts, si)=>{
+      // mũi tên dọc theo nét, cách nhau khoảng 110px
+      let acc=0, next=70;
+      for(let i=1;i<pts.length;i++){ const [x1,y1]=pts[i-1], [x2,y2]=pts[i], d=Math.hypot(x2-x1,y2-y1); if(!d) continue;
+        while(acc+d>=next){ const t=(next-acc)/d, ax=x1+(x2-x1)*t, ay=y1+(y2-y1)*t, an=Math.atan2(y2-y1,x2-x1);
+          g.fillStyle='rgba(255,152,80,.85)'; g.beginPath(); g.moveTo(ax+Math.cos(an)*13, ay+Math.sin(an)*13);
+          g.lineTo(ax+Math.cos(an+2.5)*11, ay+Math.sin(an+2.5)*11); g.lineTo(ax+Math.cos(an-2.5)*11, ay+Math.sin(an-2.5)*11); g.closePath(); g.fill(); next+=110; }
+        acc+=d; }
+    });
+    // số thứ tự vẽ sau cùng để nằm trên mũi tên
+    const placed=[];
+    strokesPx.forEach((pts, si)=>{ let [x,y]=pts[0];
+      // số thứ tự trùng chỗ với số trước (VD chữ A hai nét cùng bắt đầu ở đỉnh) thì dời dọc theo nét
+      if(placed.some(([a,b])=>Math.hypot(a-x,b-y)<36)){ let acc=0; for(let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); if(acc+d>=42){ const t=(42-acc)/d; x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t; y=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t; break; } acc+=d; } }
+      placed.push([x,y]);
+      g.fillStyle='#ff8a50'; g.beginPath(); g.arc(x,y,17,0,Math.PI*2); g.fill(); g.lineWidth=4; g.strokeStyle='#fff'; g.stroke();
+      g.fillStyle='#fff'; g.font='900 20px ui-rounded,"Arial Rounded MT Bold",Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(String(si+1), x, y+1); });
+    g.restore();
+  }
+  // bút mẫu: chấm tròn chạy theo từng nét đúng thứ tự (dừng khi bé bắt đầu tô)
+  function demo(){
+    const my=++demoId; dk.clearRect(0,0,S,S); if(!strokesPx.length) return;
+    const segs=strokesPx.map(pts=>{ let len=0; const cum=[0]; for(let i=1;i<pts.length;i++){ len+=Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); cum.push(len); } return {pts, cum, len}; });
+    const speed=420, gap=0.35; let si=0, t0=null;
+    const at=(sg, d)=>{ let i=1; while(i<sg.cum.length-1 && sg.cum[i]<d) i++; const a=sg.pts[i-1], b=sg.pts[i], l=(sg.cum[i]-sg.cum[i-1])||1, t=Math.max(0,Math.min(1,(d-sg.cum[i-1])/l)); return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; };
+    const frame=ts=>{ if(my!==demoId) return; if(t0==null) t0=ts;
+      const sg=segs[si], d=(ts-t0)/1000*speed;
+      dk.clearRect(0,0,S,S);
+      // vệt mẫu của các nét đã xong và nét đang chạy
+      dk.lineCap='round'; dk.lineJoin='round'; dk.lineWidth=Math.max(10, lineW*0.45); dk.strokeStyle='rgba(124,180,240,.55)';
+      for(let j=0;j<=si;j++){ const s2=segs[j], dd = j<si ? s2.len : Math.min(d, s2.len); dk.beginPath(); dk.moveTo(...s2.pts[0]);
+        for(let i=1;i<s2.pts.length && s2.cum[i]<=dd;i++) dk.lineTo(...s2.pts[i]); dk.lineTo(...at(s2, dd)); dk.stroke(); }
+      const [x,y]=at(sg, Math.min(d, sg.len)); dk.fillStyle='#4a8fe0'; dk.beginPath(); dk.arc(x,y,Math.max(12,lineW*0.42),0,Math.PI*2); dk.fill();
+      dk.font='34px sans-serif'; dk.textAlign='left'; dk.textBaseline='top'; dk.fillText('✏️', x+6, y-40);
+      if(d>=sg.len+speed*gap){ si++; t0=ts; if(si>=segs.length){ later(()=>{ if(my!==demoId) return; dk.clearRect(0,0,S,S); dk.globalAlpha=.45; dk.strokeStyle='rgba(124,180,240,.55)'; segs.forEach(s2=>{ dk.beginPath(); dk.moveTo(...s2.pts[0]); s2.pts.forEach(q=>dk.lineTo(...q)); dk.stroke(); }); dk.globalAlpha=1; }, 500); return; } }
+      requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  }
   function pos(e){ const r=ic.getBoundingClientRect(); return [(e.clientX-r.left)*S/r.width, (e.clientY-r.top)*S/r.height]; }
   let drawing=false, lx=0, ly=0, lastSnd=0;
   ic.addEventListener('pointerdown', e=>{
     e.preventDefault(); if(done) return;
     try{ ic.setPointerCapture(e.pointerId); }catch(_){}
-    drawing=true; [lx,ly]=pos(e); stroke(lx,ly,lx,ly);
+    demoId++; dk.clearRect(0,0,S,S); drawing=true; [lx,ly]=pos(e); stroke(lx,ly,lx,ly);
   });
   ic.addEventListener('pointermove', e=>{
     if(!drawing) return;
@@ -114,7 +166,7 @@ function traceView(area, kind){
     for(let yy=0;yy<S;yy+=6) for(let xx=0;xx<S;xx+=6){ const i=(yy*S+xx)*4+3; if(ink[i]>100){ inkN++; if(!(zone[i]>0)) inkOut++; } }
     const cover=hit/targets.length, out=inkN?inkOut/inkN:0, maxGap=Math.max(20, halfW*0.6);
     const much=inkN/glyphN;   // tô bừa kín khung → mực nhiều hơn hẳn diện tích chữ
-    window.__trace={cover, out, gap, maxGap, halfW, reach, much}; window.__tracePath=path;
+    window.__trace={cover, out, gap, maxGap, halfW, reach, much, strokes:strokesPx.length}; window.__tracePath=path;
     if(cover>=0.9 && gap<=maxGap && out<=0.15 && much<=0.9){
       done=true; const it=list[idx];
       addStar(); sfx.win(); animateOnce(box,'win'); burstAt(box,24);
@@ -127,6 +179,7 @@ function traceView(area, kind){
   [['◀️',()=>{ sfx.whoosh(); idx=(idx+list.length-1)%list.length; draw(); }],
    ['▶️',()=>{ sfx.whoosh(); idx=(idx+1)%list.length; draw(); }],
    ['🗑️',()=>{ sfx.whoosh(); k.clearRect(0,0,S,S); pts=0; outPts=0; path=[]; done=false; }],
+   ['👀',()=>{ sfx.tap && sfx.tap(); demo(); }],
    ['🔊',()=>{ say(talkDone(list[idx])); }]
   ].forEach(([t,fn])=>{ const b=el('button','tool',t); b.onclick=fn; tools.appendChild(b); });
   function size(){
@@ -136,7 +189,7 @@ function traceView(area, kind){
   }
   window.addEventListener('resize', size);
   requestAnimationFrame(()=>{ size(); draw(); });
-  return ()=>window.removeEventListener('resize', size);
+  return ()=>{ demoId++; window.removeEventListener('resize', size); };
 }
 GAMES.trace = {ic:'✍️', vi:'Tập tô', en:'Tracing', bg:'#4fc3f7', mascot:false, maxLevel:2, packVoice:true,
   start:s=>tabbed(s,[[tr('🔢 Tô số','🔢 Numbers'),a=>traceView(a,'num')],[tr('🔤 Tô chữ','🔤 Letters'),a=>traceView(a,'abc')], ...(LANG==='vi'?[['🔡 Tô vần',a=>traceView(a,'van')]]:[])])};

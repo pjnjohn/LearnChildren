@@ -2,7 +2,7 @@
 /* =========================================================
    MÀN HÌNH CHÍNH & ĐIỀU HƯỚNG
    ========================================================= */
-const ORDER = ['math','viet','english','science','count','letters','animals','flags','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef','dressup','logic','princess','rhyme','stack','hide','garden','treasure','race','rescue','clinic','post','pizza','balance','train','float','band','tiles','village'];
+const ORDER = ['math','viet','english','science','count','letters','animals','flags','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef','dressup','logic','princess','rhyme','stack','hide','garden','treasure','race','rescue','clinic','post','pizza','balance','train','float','band','tiles','village','aquarium'];
 const levelNum = () => settings.level==='mn' ? 0 : (+settings.level||0);
 const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Preschool') : tr('🎓 Lớp ','🎓 Grade ')+settings.level;
 let cleanup=null;
@@ -189,7 +189,7 @@ function openGame(id){
 }
 function goHome(){
   if(typeof Metrics!=='undefined') Metrics.left();
-  stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.sync();
+  stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();
   if(typeof Rest!=='undefined') Rest.maybe();   // về màn chính là một điểm dừng tự nhiên

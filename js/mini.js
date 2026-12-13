@@ -88,6 +88,30 @@ const Mini = {
   },
   /* Mục Mini game không tính lượt / sao / rương: chỉ lưu cảnh đang làm dở.
      Mở trò → màn chọn cảnh (có "Làm tiếp" nếu đang dở). play(ctx) dựng cảnh; ctx.save(p) lưu tiến độ, ctx.done(câu khen) khi xong. */
+  /* bản 125: nền "sống" – lớp chuyển động nhẹ sau mọi khung chơi (bong bóng, tuyết, bướm, lá, mây, ánh lấp lánh) theo cảnh.
+     Chỉ CSS transform/opacity, màu nhạt, không chặn chạm; tắt khi máy bật giảm chuyển động. */
+  ambientKind(id, key){ const s=(id+' '+key).toLowerCase();
+    if(/snow|ice|winter/.test(s)) return 'snow';
+    if(/space|night|moon|star|dream|bed/.test(s)) return 'night';
+    if(/sea|pond|river|bath|pool|beach|lake|ocean|swamp|island|reef|deep|tank|aquarium|float/.test(s)) return 'water';
+    if(/farm|jungle|forest|garden|meadow|hill|park|path|fruit|veg|village|wood|zoo|pets/.test(s)) return 'nature';
+    return 'air'; },
+  ambient(stage, sc, key){
+    const b=stage.querySelector('.mg-board'); if(!b || b.querySelector('.mga')) return;
+    const kind=Mini.ambientKind(sc && sc.id || '', key||''), L=el('div','mga mga-'+kind); L.setAttribute('aria-hidden','true');
+    const R=(a,b)=>a+Math.random()*(b-a), add=(cls, html, css)=>{ const e=el('span','mga-i '+cls, html||''); Object.entries(css).forEach(([k,v])=>e.style.setProperty(k,v)); L.appendChild(e); };
+    add('mga-glow','',{'--x':R(10,70)+'%','--y':R(5,40)+'%','--d':R(14,20)+'s'});
+    for(let i=0;i<2;i++) add('mga-cloud','',{'--y':R(3,30)+'%','--d':R(38,60)+'s','--dl':-R(0,50)+'s','--s':R(.7,1.2)});
+    if(kind==='water') for(let i=0;i<7;i++) add('mga-bub','',{'--x':R(3,95)+'%','--d':R(7,13)+'s','--dl':-R(0,12)+'s','--s':R(.5,1.3)});
+    if(kind==='snow') for(let i=0;i<9;i++) add('mga-flake','',{'--x':R(2,98)+'%','--d':R(9,16)+'s','--dl':-R(0,15)+'s','--s':R(.5,1.2)});
+    if(kind==='nature'){ for(let i=0;i<2;i++) add('mga-fly','🦋',{'--x':R(10,80)+'%','--y':R(10,60)+'%','--d':R(16,24)+'s','--dl':-R(0,20)+'s'});
+      for(let i=0;i<3;i++) add('mga-leaf', pick(['🍃','🌸','🍂']),{'--x':R(5,90)+'%','--d':R(12,20)+'s','--dl':-R(0,18)+'s'}); }
+    if(kind==='night' || kind==='air') for(let i=0;i<6;i++) add('mga-tw','',{'--x':R(3,97)+'%','--y':R(3,90)+'%','--d':R(2.5,5)+'s','--dl':-R(0,5)+'s'});
+    b.insertBefore(L, b.firstChild);
+    // nhạc nền theo cảnh
+    const theme = /treasure|race|rescue|post/.test(key) ? 'adventure' : {water:'sea', snow:'snow', nature:'forest', night:'night', air:'bouncy'}[kind];
+    if(typeof Music!=='undefined') Music.setTheme(theme);
+  },
   run(stage, key, list, play){
     let off=[];
     const clean=()=>{ off.forEach(f=>{ try{ f(); }catch(e){} }); off=[]; stage.__step=null; };
@@ -102,7 +126,7 @@ const Mini = {
             // cảnh kế tiếp: ưu tiên cảnh bé chưa làm, hết thì lần lượt vòng lại
             const nx=list.slice(i+1).concat(list.slice(0,i+1)).find(s=>!d2.includes(s.id)) || list[(i+1)%list.length]; Mini.set('prog_'+key, null); open(nx, null); }}); }};
       if(!prog) Mini.set('prog_'+key, {id:sc.id});
-      stage.__scene=sc.id; play(ctx);
+      stage.__scene=sc.id; play(ctx); Mini.ambient(stage, sc, key);
     };
     stage.__open=(id, resume)=>open(list.find(s=>s.id===id), resume ? Mini.get('prog_'+key, null) : null);
     stage.__menu=menu;
