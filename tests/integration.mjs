@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 20, 'Cửa Đóng vai phải có 20 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 21, 'Cửa Đóng vai phải có 21 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,53 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-band: Ban nhạc tiết tấu – mầm non nghe rồi gõ lại đúng số tiếng, lớp 1–2 nghe chọn thẻ tiết tấu (ta, ti-ti, lặng), lớp 3–5 điền nốt cho đủ phách ô nhịp, lớp 6+ độ dài nốt là phân số; sai có gợi ý, sai 2 lần có chỉ; 4 câu là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4,5,6,8]) for(let i=0;i<200;i++){ const t=bnTask(lv);
+      if(t.m==='count'){ if(t.n<2 || t.n>4) bad.push('n'); continue; }
+      if(t.m==='hear'){ if(t.cards.length!==3 || new Set(t.cards).size!==3 || !t.cards.includes(t.seq.join()) || t.seq.length!==4 || t.seq.every(x=>x==='r')) bad.push(lv+':hear'); if(lv===1 && t.seq.includes('r')) bad.push('1:rest'); continue; }
+      const sum=t.seq.reduce((s,k)=>s+BN_NOTE[k].d,0); if(sum!==t.total) bad.push(lv+':sum '+t.seq);
+      const wd=BN_NOTE[t.want].d; if(t.opts.filter(o=>BN_NOTE[o].d===wd).length!==1 || t.opts.length!==3) bad.push(lv+':opts '+t.opts+' want '+t.want);
+      if(lv===3 && t.seq.some(k=>!['q','ee','h'].includes(k))) bad.push('3:pool'); }
+    return [bnMode(0),bnMode(1),bnMode(2),bnMode(3),bnMode(5),bnMode(6)].join()==='count,hear,hear,fill,fill,frac' ? bad.slice(0,5) : ['mode']; })()`);
+  eq(data.length, 0, 'Đề hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 2, 3, 5, 7]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('band')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['jungle', 'farm', 'sea', 'snow', 'city'] : ['jungle'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(900);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        if (vp === 'ipad' && id === 'jungle') await shot('mini-band-' + lv);
+        if (vp === 'phone') await shot('mini-band-phone');
+        for (let m = 0; m < 12; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(3200); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 5000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 4 câu thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('band')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('farm')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), n=S.__bn().task.n, r={n};
+    for(let i=0;i<n+1;i++){ S.__tap(); await w(80); } r.dots=S.querySelectorAll('.bn-dot').length; await w(1700); r.k0=S.__bn().k;
+    await w(2800); r.playing=S.__bn().playing; for(let i=0;i<n;i++){ S.__tap(); await w(80); } await w(1700); r.k1=S.__bn().k; return r; })()`);
+  assert(g.dots === g.n + 1 && g.k0 === 0 && g.k1 === 1, 'Mầm non: gõ thừa thì nghe lại, gõ đúng số tiếng thì sang câu kế ' + JSON.stringify(g));
+  await ev(`settings.level=4; saveSettings(); goHome(); openGame('band')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('city')`); await sleep(800);
+  const h = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), t=S.__bn().task, r={t}; const wd=BN_NOTE[t.want].d;
+    const bad=()=>[...S.querySelectorAll('.bn-opt')].find(b=>BN_NOTE[b.dataset.v].d!==wd); bad().click(); await w(60); r.hand0=!!S.querySelector('.bn-opt.fe-hint'); bad().click(); await w(60);
+    const hh=S.querySelector('.bn-opt.fe-hint'); r.hand=!!hh && BN_NOTE[hh.dataset.v].d===wd; r.gap=!!S.querySelector('.bn-n.gap'); hh.click(); await w(200);
+    r.gap2=!!S.querySelector('.bn-n.gap'); r.msg=S.querySelector('.bn-msg').textContent; await w(3000); r.k=S.__bn().k; return r; })()`);
+  assert(!h.hand0 && h.hand && h.gap && !h.gap2 && h.msg.includes('=') && h.k === 1, 'Lớp 3–5: sai 2 lần có chỉ, điền đúng thì ô nhịp đủ, hiện phép cộng phách ' + JSON.stringify(h));
+  const r1 = await ev(`document.getElementById('stage').__bn()`);
+  await ev(`goHome(); openGame('band')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(800);
+  const r2 = await ev(`document.getElementById('stage').__bn()`);
+  eq(JSON.stringify(r2.task.seq) + r2.k, JSON.stringify(r1.task.seq) + r1.k, 'Làm tiếp: giữ câu đang chơi');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
