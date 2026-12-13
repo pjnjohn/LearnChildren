@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 15, 'Cửa Đóng vai phải có 15 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 16, 'Cửa Đóng vai phải có 16 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,52 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-post: Bác đưa thư – đọc địa chỉ trên thư rồi chạm đúng nhà; mầm non màu + chấm, lớp 1–2 phố chẵn/lẻ, lớp 3 chung cư (phòng 302 = tầng 3), lớp 4–7 ô bản đồ (C4), lớp 8+ tọa độ (x; y); nhầm thì nhà nói địa chỉ của mình, nhầm 2 lần bàn tay chỉ; 6 thư là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4,6,8,9]) for(let i=0;i<100;i++){ const t=pmTown(lv), p=pmPick(t);
+      if(p.length!==PM_LETTERS) bad.push(lv+':n'); if(p.some(id=>!t.H.some(h=>h.id===id))) bad.push(lv+':id');
+      if(t.mode==='street'){ if(t.H.some(h=>h.n<1||h.n>(lv===1?20:100))) bad.push(lv+':range'); if(t.H.some(h=>(h.row===0)!==(h.n%2===1))) bad.push(lv+':oddrow'); }
+      if(t.mode==='flat' && t.H.some(h=>Math.floor(h.n/100)!==4-h.row)) bad.push('floor');
+      if(t.mode==='coord' && t.H.some(h=>h.col!==h.x+3||h.row!==3-h.y)) bad.push('coord'); }
+    return [pmMode(0),pmMode(1),pmMode(3),pmMode(5),pmMode(8)].join(',')==='color,street,flat,grid,coord' ? bad.slice(0,5) : ['mode']; })()`);
+  eq(data.length, 0, 'Khu phố hợp lệ: ' + data.join(','));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 1, 3, 5, 8]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('post')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['town', 'village', 'beach', 'snow', 'forest'] : ['town'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(600);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        const sz = await ev(`(()=>{ const b=document.querySelector('#stage .pm-board').getBoundingClientRect(); const hs=[...document.querySelectorAll('#stage .pm-house')]; return {n:hs.length, bad:hs.filter(p=>{ const r=p.getBoundingClientRect(); return !(r.width>=40 && r.height>=40 && r.left>=b.left-2 && r.right<=b.right+2 && r.top>=b.top-2 && r.bottom<=b.bottom+2); }).length}; })()`);
+        assert(sz.n >= 5 && sz.bad === 0, `${vp} ${id} lớp ${lv}: nhà đủ to, nằm trong khung ${JSON.stringify(sz)}`);
+        if (vp === 'ipad') await shot('mini-post-' + lv);
+        if (vp === 'phone') await shot('mini-post-phone');
+        for (let m = 0; m < 8; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(1700); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 4000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: giao hết thư thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=3; saveSettings(); goHome(); openGame('post')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('snow')`); await sleep(600);
+  const w = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), p=S.__post(), r={};
+    r.letter=S.querySelector('.pm-letter').textContent;
+    const bad=[...S.querySelectorAll('.pm-house')].filter(b=>b.dataset.id!==p.want); bad[0].click(); await w(150);
+    r.k1=S.__post().k; r.said=S.querySelector('.pm-say').textContent; bad[1].click(); await w(200);
+    r.hand=!!document.querySelector('.hand') && !!S.querySelector('.pm-house.fe-hint[data-id="'+p.want+'"]');
+    S.querySelector('.pm-house[data-id="'+p.want+'"]').click(); await w(1800); r.k2=S.__post().k; return r; })()`);
+  assert(/Phòng \d{3}/.test(w.letter), 'Lớp 3: thư ghi Phòng 3 chữ số ' + w.letter);
+  assert(w.k1 === 0 && /phòng \d{3}/.test(w.said), 'Nhầm: nhà nói địa chỉ của mình ' + JSON.stringify(w));
+  assert(w.hand, 'Nhầm 2 lần: bàn tay chỉ nhà đúng'); eq(w.k2, 1, 'Đúng thì sang thư kế');
+  const r1 = await ev(`document.getElementById('stage').__post()`);
+  await ev(`goHome(); openGame('post')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(600);
+  const r2 = await ev(`document.getElementById('stage').__post()`);
+  eq(JSON.stringify(r2), JSON.stringify(r1), 'Làm tiếp: giữ khu phố và lá thư đang giao');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
