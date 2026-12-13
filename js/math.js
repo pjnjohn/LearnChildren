@@ -773,7 +773,7 @@ const G4_SHAPE = bank('Hình bình hành, hình thoi|Parallelograms and rhombuse
   ['Hai đường chéo của hình thoi thế nào với nhau?|How do the diagonals of a rhombus meet?','Vuông góc với nhau|At right angles',['Song song với nhau|They are parallel','Không cắt nhau|They never meet','Trùng nhau|They are the same line']],
   ['Hình nào có 4 cạnh bằng nhau và 4 góc vuông?|Which shape has 4 equal sides and 4 right angles?','Hình vuông|A square',['Hình bình hành|A parallelogram','Hình tam giác|A triangle','Hình tròn|A circle']],
   ['Viên gạch hoa hình ◆ thường là hình gì?|A ◆-shaped tile is usually a…','Hình thoi|Rhombus',['Hình tròn|Circle','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
-  ['Hình bình hành ABCD có AB = 7 cm. Cạnh CD dài bao nhiêu?|Parallelogram ABCD has AB = 7 cm. How long is CD?','7 cm',['14 cm','3,5 cm|3.5 cm','10 cm']],
+  ['Hình bình hành ABCD có AB = 7 cm. Cạnh CD dài bao nhiêu?|Parallelogram ABCD has AB = 7 cm. How long is CD?','7 cm',['14 cm','5 cm','10 cm']],
   ['Hình thoi có cạnh 5 cm. Chu vi hình thoi là bao nhiêu?|A rhombus has 5 cm sides. What is its perimeter?','20 cm',['10 cm','25 cm','15 cm']],
   ['Hình bình hành có hai cạnh 6 cm và 4 cm. Chu vi là bao nhiêu?|A parallelogram has sides 6 cm and 4 cm. What is its perimeter?','20 cm',['10 cm','24 cm','14 cm']],
   ['Hình thoi có mấy cặp cạnh song song?|How many pairs of parallel sides does a rhombus have?','2',['1','0','4']],
