@@ -600,3 +600,49 @@
 .mg-done:not(.held) .mg-next.autogo::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#43a047;transform-origin:left;animation:autogo var(--auto,2.5s) linear forwards}
 .mg-donerow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .mg-donerow .btn{flex:1 1 auto;font-size:.9em;padding-left:12px;padding-right:12px}
+
+/* ===== 🚤 ĐỘI CỨU HỘ (bản 115) ===== */
+.rs-board{background:#cfe9d4}
+.rs-water{position:absolute;left:1.5%;top:2.5%;width:73%;height:95%;border-radius:calc(var(--u)*2.4);overflow:hidden;
+  background:repeating-linear-gradient(170deg,rgba(255,255,255,.18) 0 calc(var(--u)*1.2),transparent 0 calc(var(--u)*5)),linear-gradient(#8fd0ea,#5fb2d8)}
+.rs-river .rs-water{background:repeating-linear-gradient(100deg,rgba(255,255,255,.18) 0 calc(var(--u)*1.2),transparent 0 calc(var(--u)*5)),linear-gradient(#9fd6c8,#6bb8a8)}
+.rs-ice .rs-water{background:repeating-linear-gradient(160deg,rgba(255,255,255,.35) 0 calc(var(--u)*1.2),transparent 0 calc(var(--u)*5)),linear-gradient(#d6eef8,#a9d6ec)}
+.rs-swamp .rs-water{background:repeating-linear-gradient(170deg,rgba(255,255,255,.12) 0 calc(var(--u)*1.2),transparent 0 calc(var(--u)*5)),linear-gradient(#a6c98f,#7fae6e)}
+.rs-island .rs-water{background:repeating-linear-gradient(170deg,rgba(255,255,255,.2) 0 calc(var(--u)*1.2),transparent 0 calc(var(--u)*5)),linear-gradient(#7fdde0,#3fb6c7)}
+.rs-rocks{position:absolute;left:2%;top:2%;width:96%;height:62%}
+.rs-rock{position:absolute;transform:translate(-50%,-50%);width:calc(var(--u)*14);height:calc(var(--u)*11);display:flex;align-items:flex-start;justify-content:center;
+  background:radial-gradient(ellipse 50% 22% at 50% 88%,#8d8f96 0 96%,transparent 100%)}
+.rs-ice .rs-rock{background:radial-gradient(ellipse 50% 22% at 50% 88%,#f4fbff 0 96%,transparent 100%)}
+.rs-swamp .rs-rock{background:radial-gradient(ellipse 50% 22% at 50% 88%,#6aa84f 0 96%,transparent 100%)}
+.rs-pet{position:relative;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1;min-width:44px;min-height:44px}
+.rs-e{font-size:calc(var(--u)*6.4);filter:drop-shadow(0 calc(var(--u)*.3) 0 rgba(0,0,0,.15))}
+.rs-w{position:absolute;right:-12%;top:-8%;min-width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:99px;background:#fff;color:#c0392b;font-weight:900;font-size:calc(var(--u)*2.4);display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.15);padding:0 calc(var(--u)*.6)}
+.rs-dots{font-size:calc(var(--u)*2.6);color:#c0392b;letter-spacing:-.1em;line-height:.6;background:rgba(255,255,255,.75);border-radius:99px;padding:0 calc(var(--u)*.5) calc(var(--u)*.3)}
+.rs-pet.fe-hint .rs-e{animation:rcgo 1s infinite}
+.rs-boat{position:absolute;left:4%;bottom:3%;width:62%;height:32%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform 1.4s ease-in}
+.rs-boat.go{transform:translateX(70%)}
+.rs-boat.back{transition:none}
+.rs-boat.rs-tilt{animation:rstilt .5s}
+@keyframes rstilt{30%{rotate:-7deg}70%{rotate:5deg}}
+.rs-sign{position:absolute;left:0;top:0;background:#fffaf0;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.4) calc(var(--u)*1.2);font-weight:800;font-size:calc(var(--u)*2.4);color:#5b4a3a;box-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:calc(var(--u)*.6)}
+.rs-sign b{font-size:1.5em;color:#1e6fa8}
+.rs-slots{display:flex;gap:calc(var(--u)*.4)}
+.rs-slots i{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;border:calc(var(--u)*.35) solid #1e6fa8}
+.rs-slots i.on{background:#1e6fa8}
+.rs-seat{display:flex;gap:calc(var(--u)*.4);min-height:calc(var(--u)*7);align-items:flex-end;margin-bottom:calc(var(--u)*-2.4);z-index:1}
+.rs-seat .rs-e{font-size:calc(var(--u)*5.2)}
+.rs-hull{font-size:calc(var(--u)*13);line-height:.9;transform:scaleX(-1)}
+.rs-sum{position:absolute;right:0;top:0;background:#fff;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.4) calc(var(--u)*1.2);font-weight:900;font-size:calc(var(--u)*2.8);color:#5b4a3a;box-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.12)}
+.rs-sum:empty{display:none}
+.rs-sum.full{background:#d7f5df;color:#2e7d32}
+.rs-shore{position:absolute;left:76%;top:2.5%;width:22.5%;height:95%;border-radius:calc(var(--u)*2.4);background:linear-gradient(#bfe3a8,#f3e1b0 70%);display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:calc(var(--u)*.4);padding:calc(var(--u)*1);box-sizing:border-box}
+.rs-shore::before{content:attr(data-n);position:absolute;left:50%;top:calc(var(--u)*1.2);transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:calc(var(--u)*2.6);color:#4f6b3a;background:rgba(255,255,255,.7);border-radius:99px;padding:0 calc(var(--u)*1.2)}
+.rs-shore .rs-e{font-size:calc(var(--u)*4.6)}
+.rs-shore .rs-w,.rs-shore .rs-dots{display:none}
+.rs-board.tall .rs-water{left:2.5%;top:2%;width:95%;height:74%}
+.rs-board.tall .rs-shore{left:2.5%;top:78%;width:95%;height:20%;align-content:center;padding-top:calc(var(--u)*4)}
+.rs-board.tall .rs-boat{width:80%;height:30%}
+.rs-board.tall .rs-boat.go{transform:translateY(60%)}
+.rs-boat{left:8%;width:46%;height:34%}
+.rs-hull{font-size:calc(var(--u)*17)}
+.rs-board.tall .rs-boat{left:6%;width:70%}

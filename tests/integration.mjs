@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 13, 'Cửa Đóng vai phải có 13 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 14, 'Cửa Đóng vai phải có 14 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,60 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-rescue: Đội cứu hộ – bạn thú đeo số cân nặng, thuyền chở vừa đủ mới chạy (mầm non đếm 2–3, lớp 1 tới 7, lớp 2 làm tròn 10, lớp 3+ 20 với 3 bạn); quá tải thì nghiêng, bạn quay lại đá; chạm bạn trên thuyền để cho xuống; sai 2 lần bàn tay chỉ; ghép khác đề vẫn không bị kẹt; cứu hết là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const pl = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4]) for(let i=0;i<300;i++){ const p=rsPlan(lv); if(p.length!==3) bad.push('n'); p.forEach(t=>{ const s=t.w.reduce((a,b)=>a+b,0); if(s!==t.cap) bad.push(lv+':sum'); if(t.w.some(w=>w<1)) bad.push(lv+':w'); if(lv===2&&t.cap!==10) bad.push('cap10'); if(lv>=3&&(t.cap!==20||t.w.length!==3)) bad.push('cap20'); }); } return bad.slice(0,5); })()`);
+  eq(pl.length, 0, 'Đề hợp lệ: ' + pl.join(','));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 1, 2, 4]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('rescue')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['sea', 'river', 'ice', 'swamp', 'island'] : ['sea'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(600);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        const sz = await ev(`(()=>{ const b=document.querySelector('#stage .rs-board').getBoundingClientRect(); return [...document.querySelectorAll('#stage .rs-pet')].map(p=>{ const r=p.getBoundingClientRect(); return r.width>=40 && r.height>=40 && r.left>=b.left-2 && r.right<=b.right+2 && r.top>=b.top-2 && r.bottom<=b.bottom+2; }).every(Boolean); })()`);
+        assert(sz, `${vp} ${id} lớp ${lv}: bạn thú đủ to, nằm trong khung`);
+        if (vp === 'ipad' && lv === 2) await shot('mini-rescue');
+        if (vp === 'phone') await shot('mini-rescue-phone');
+        for (let m = 0; m < 12; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(2800); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 4000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: cứu hết thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=2; saveSettings(); goHome(); openGame('rescue')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('river')`); await sleep(500);
+  const w = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), r={};
+    const pets=[...S.querySelectorAll('.rs-water .rs-pet')], wt=p=>S.__rescue().pets[+p.dataset.i][0];
+    // xếp lên tới khi bạn kế tiếp làm quá tải
+    const sorted=pets.slice().sort((a,b)=>wt(b)-wt(a)); sorted[0].click(); await w(100);
+    const over=sorted.find(p=>S.__rescue().pets[+p.dataset.i][1]==='rock' && wt(p)+S.__rescue().load>10);
+    if(over){ const l0=S.__rescue().load; over.click(); await w(100); r.overStay=S.__rescue().pets[+over.dataset.i][1]==='rock' && S.__rescue().load===l0; over.click(); await w(900); r.hand=!!document.querySelector('.hand'); } else { r.overStay=true; r.hand=true; }
+    const on=S.querySelector('.rs-seat .rs-pet'); on.click(); await w(100); r.off=S.__rescue().load===0;
+    // ghép khác đề: 1+... vẫn không kẹt – chơi tới hết bằng cách chọn bất kỳ tổ hợp đúng
+    for(let k=0;k<8 && !S.querySelector('.mg-done');k++){ await S.__auto(); await w(2800); }
+    r.done=!!S.querySelector('.mg-done'); return r; })()`);
+  assert(w.overStay, 'Quá tải: bạn đó ở lại trên đá, thuyền không thêm ' + JSON.stringify(w));
+  assert(w.hand, 'Sai 2 lần: bàn tay chỉ'); assert(w.off, 'Chạm bạn trên thuyền thì bạn xuống'); assert(w.done, 'Chơi tới hết được');
+  const stuck = await ev(`(()=>{ /* thử 300 lần chọn ngẫu nhiên tổ hợp vừa đủ (không theo đề) – lần nào cũng cứu hết được */
+    let bad=0; for(let t=0;t<300;t++){ const plan=rsPlan(2); let ws=plan.flatMap(x=>x.w); let trips=0;
+      while(ws.length && trips<20){ const cap=10; const can=new Set([0]); ws.forEach(w=>[...can].forEach(v=>can.add(v+w))); let c=cap; if(!can.has(c)){ const lo=[...can].filter(v=>v>0&&v<c); c=lo.length?Math.max(...lo):Math.min(...[...can].filter(v=>v>0)); }
+        const idx=ws.map((_,i)=>i); let pick=null; for(let k=0;k<200 && !pick;k++){ const sh=shuffle(idx.slice()); let s=0; const p=[]; for(const i of sh){ if(s+ws[i]<=c){ s+=ws[i]; p.push(i); } if(s===c) break; } if(s===c) pick=p; }
+        if(!pick) pick=rsSolve(ws,c); if(!pick){ bad++; break; } ws=ws.filter((_,i)=>!pick.includes(i)); trips++; } if(ws.length) bad++; } return bad; })()`);
+  eq(stuck, 0, 'Ghép khác đề không bao giờ bị kẹt');
+  await ev(`settings.level=4; saveSettings(); goHome(); openGame('rescue')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('ice')`); await sleep(500);
+  await ev(`(async()=>{ const S=document.getElementById('stage'); await S.__auto(); })()`); await sleep(2900);
+  await ev(`document.querySelector('#stage .rs-water .rs-pet').click()`); await sleep(200);
+  const r1 = await ev(`document.getElementById('stage').__rescue()`);
+  await ev(`goHome(); openGame('rescue')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(600);
+  const r2 = await ev(`document.getElementById('stage').__rescue()`);
+  eq(JSON.stringify(r2), JSON.stringify(r1), 'Làm tiếp: giữ chuyến và ai đang ở đâu');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
