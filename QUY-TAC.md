@@ -37,7 +37,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 
 ## 6. Thêm một trò Đóng vai mới (danh sách kiểm)
 1. File `js/<tên>.js` dùng `Mini.run(stage, key, list, ctx=>{…})`. Gọi `save()` **ngay khi bắt đầu** mỗi bài, không chỉ lúc xong, nếu không sẽ thiếu nút "Làm tiếp". Trò cần giữ thành quả qua nhiều cảnh (làng, bể cá) thì lưu riêng bằng `Mini.set('<khóa>_'+id, …)`, vì `Mini.run` chỉ có một chỗ lưu cho mỗi trò.
-2. Tiền tố CSS riêng. Trước khi chọn, tìm trong `css/mini.css` để chắc chưa ai dùng. Đã dùng: `cl- ck- pz vet- pm- pi- bal- rc- rs- tr- tn- fl- bn- tl- vl- aq- mga-`.
+2. Tiền tố CSS riêng. Trước khi chọn, tìm trong `css/mini.css` để chắc chưa ai dùng. Đã dùng: `cl- ck- pz vet- pm- pi- bal- rc- rs- tr- tn- fl- bn- tl- vl- aq- mh- mga-`.
 3. Đăng ký ở 5 chỗ:
    - thẻ `<script>` trong `index.html`;
    - danh sách FILES trong `sw.js`;

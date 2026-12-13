@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 24, 'Cửa Đóng vai phải có 24 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 25, 'Cửa Đóng vai phải có 25 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2778,6 +2778,53 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('mini-magic: Mũ ảo thuật – sân khấu rèm, đèn rọi, mũ biến phép; mầm non tìm hình giống hình trên mũ và đếm thỏ (chạm hiện số); lớp 1 thêm/bớt trong 10; lớp 2 phép hiện trên mũ; lớp 3 phép giấu (có câu ngược); lớp 4–5 hai bước; lớp 6–7 chọn đúng phép từ 3 lần biến (số âm); lớp 8+ hàm số y = ax + b; đúng thì bé chọn thứ mũ biến ra (giữ trên sân khấu); sai 2 lần có chỉ; 5 màn là xong', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4,5,6,7,8,9]) for(let i=0;i<300;i++){ const t=mhTask(lv,i%5);
+      if(t.m==='bond' && (t.want>10 || t.want<1)) bad.push('bond '+JSON.stringify(t));
+      if(['rule','hidden','two'].includes(t.m)){ if(t.ex.some(([x,y])=>mhApply(t.ops,x)!==y || !Number.isInteger(y) || y<0)) bad.push('ex '+JSON.stringify(t));
+        const y=mhApply(t.ops,t.x); if(!Number.isInteger(y) || y<0 || (t.ask==='out' ? t.want!==y : t.want!==t.x)) bad.push('want '+JSON.stringify(t)); }
+      if(t.m==='find'){ if(t.opts.length!==3 || !t.opts.includes(t.want)) bad.push('find opts '+JSON.stringify(t));
+        if(lv===6 && t.ex.some(([x])=>x<0)) bad.push('neg6'); }
+      if(t.m==='lin' && t.kind==='formula' && (t.opts.length!==3 || !t.opts.includes(t.want))) bad.push('lin '+JSON.stringify(t));
+      if(t.m==='lin' && t.kind!=='formula' && t.a*t.x+t.b!==t.y) bad.push('linv');
+      if(t.m==='shape' && !t.opts.includes(t.want)) bad.push('shape'); }
+    return bad.slice(0,5); })()`);
+  eq(data.length, 0, 'Đề hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 1, 2, 3, 5, 7, 9]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('magic')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['circus', 'night', 'castle', 'garden', 'snow'] : ['night'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(1300);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        if (vp === 'ipad' && id === 'night') { await sleep(1200); await shot('mini-magic-' + lv); }
+        if (vp === 'phone') { await sleep(1200); await shot('mini-magic-phone'); }
+        for (let m = 0; m < 50; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(1300); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 8000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 5 màn thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('magic')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('castle')`); await sleep(900);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), r={};
+    r.m0=S.__mh().task.m; r.svg=!!S.querySelector('.mh-band svg') && S.querySelectorAll('.mh-opts.shapes .mh-opt svg').length===3; r.p0=S.__mh().pops;
+    const want=S.__mh().task.want; const bad=()=>[...S.querySelectorAll('.mh-opt')].find(b=>b.dataset.v!==String(want));
+    bad().click(); await w(60); bad().click(); await w(60); const hh=S.querySelector('.mh-opt.fe-hint'); r.hand=!!hh && hh.dataset.v===String(want);
+    hh.click(); await w(1300); r.phase=S.__mh().phase; S.querySelector('.mh-popopt').click(); await w(900); r.p1=S.__mh().pops; await w(1500); r.k=S.__mh().k;
+    r.m1=S.__mh().task.m; await w(1500); const b=[...S.querySelectorAll('.mh-bun')]; b[0] && b[0].click(); await w(50); r.counted=S.__mh().counted; r.badge=b[0] && b[0].dataset.n; return r; })()`);
+  assert(g.m0 === 'shape' && g.svg && g.hand, 'Mầm non: hình vẽ trên mũ và 3 hình để chọn, sai 2 lần có chỉ ' + JSON.stringify(g));
+  assert(g.phase === 'pop' && g.p1 === Math.min(10, g.p0 + 1) && g.k === 1, 'Đúng thì chọn thứ mũ biến ra, giữ trên sân khấu ' + JSON.stringify(g));
+  assert(g.m1 === 'count' && g.counted === 1 && g.badge === '1', 'Đếm thỏ: chạm hiện số ' + JSON.stringify(g));
+  await ev(`goHome(); openGame('magic')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(800);
+  const r2 = await ev(`document.getElementById('stage').__mh()`);
+  eq(r2.k + ':' + (r2.pops >= 1), '1:true', 'Làm tiếp: giữ màn và đồ trên sân khấu');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
 test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò mới xếp lên đầu; trong cửa trò mới có nhãn "Mới"; mở trò thì nhãn tắt; vừa màn hình', async () => {
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
@@ -2788,8 +2835,8 @@ test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò m
     if (vp === 'ipad') await shot('new-tag');
     Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
       openGame('aquarium'); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
-    assert(r.doorTag && r.doorTag.includes('6') && r.inside, vp + ': cửa Đóng vai có nhãn 6 trò mới, nằm trong cửa ' + JSON.stringify(r));
-    assert(r.tiles === 6 && r.after === 5 && r.firstNew, vp + ': trong cửa có 6 nhãn Mới, mở bể cá thì còn 5 ' + JSON.stringify(r));
+    assert(r.doorTag && r.doorTag.includes('7') && r.inside, vp + ': cửa Đóng vai có nhãn 7 trò mới, nằm trong cửa ' + JSON.stringify(r));
+    assert(r.tiles === 7 && r.after === 6 && r.firstNew, vp + ': trong cửa có 7 nhãn Mới, mở bể cá thì còn 6 ' + JSON.stringify(r));
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
   await ev(`store.set('newSeen', Object.keys(NEW_GAMES)); currentDoor=null; settings.level=1; saveSettings(); goHome()`);
