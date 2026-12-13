@@ -34,7 +34,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-13 · 111';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-13 · 112';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -602,7 +602,7 @@ function animateOnce(node, cls){ node.classList.remove(cls); void node.offsetWid
 /* ---------- sao thưởng & pháo hoa ---------- */
 let stars = +store.get('stars', 0) || 0;
 function showStars(){ document.querySelectorAll('.stars').forEach(s=>{ s.textContent=stars; animateOnce(s.parentNode,'pulse1'); }); }
-function addStar(){ stars++; store.set('stars', stars); showStars(); confetti(); Mascot.cheer(); }
+function addStar(){ stars++; store.set('stars', stars); showStars(); Mascot.cheer(); }   // bản 112: không thả pháo giấy kín màn hình sau mỗi câu đúng (chỉ ở rương / lúc xong cả bài)
 function confetti(){
   const box=$('#fx'), em=['⭐','🎉','🌟','✨','🎈','💖'];
   for(let i=0;i<18;i++){
@@ -686,10 +686,19 @@ function quiz(area, o){
   const kindF=k=>k==='choice'?'choice':genFmt[k];
   // luật trộn kiểu chỉ áp dụng khi quiz có bài kiểu mới (không có thì mọi câu đều là 'choice' — không được chặn câu hỏi lại)
   const breaks=f=>{ if(!tasks.length) return false; const n=kinds.length; return (n>=2 && kinds[n-1]===f && kinds[n-2]===f) || (done===RL-1 && rk.length && new Set(rk).size===1 && rk[0]===f); };
+  /* bản 112: chọn KIỂU trước rồi mới chọn bộ sinh bài – kiểu có nhiều bộ (vd. nhiều bài xếp thứ tự) không được ra dày hơn.
+     Trong một lượt: không 2 câu liền cùng kiểu bài mới, mỗi kiểu bài mới tối đa 2 lần, mỗi bộ sinh bài 1 lần; khoảng nửa số câu là câu chọn đáp án. */
+  let rg=new Set();
   function pickKind(){
     if(!tasks.length) return 'choice';
-    const all=['choice', ...tasks.map((_,i)=>i)], ok=all.filter(k=>!breaks(kindF(k)));
-    return pick(ok.length ? ok : all);
+    const all=['choice', ...tasks.map((_,i)=>i)], lastF=kinds[kinds.length-1], cnt={};
+    rk.forEach(f=>{ cnt[f]=(cnt[f]||0)+1; });
+    let ok=all.filter(k=>!breaks(kindF(k)) && (k==='choice' || (!rg.has(k) && kindF(k)!==lastF && (cnt[kindF(k)]||0)<2)));
+    if(!ok.length) ok=all.filter(k=>!breaks(kindF(k)));
+    if(!ok.length) ok=all;
+    const tk=ok.filter(k=>k!=='choice');
+    if(!tk.length || (ok.includes('choice') && Math.random()<0.5)) return ok.includes('choice') ? 'choice' : pick(ok);
+    const f=pick([...new Set(tk.map(kindF))]); return pick(tk.filter(k=>kindF(k)===f));
   }
   /* sổ ôn (js/review.js): quiz có o.review = mã sổ ôn thì ghi câu sai và chen câu tới hạn vào đầu mỗi lượt */
   const rid=o.review||null, rTaken=new Set();
@@ -706,12 +715,12 @@ function quiz(area, o){
   }
   function round(){
     busy=false;
-    if(done===0){ rk=[]; h.roundK=new Set(); addDue(); }
+    if(done===0){ rk=[]; rg=new Set(); h.roundK=new Set(); addDue(); }
     retry.forEach(r=>r.wait--);
     let target=null;
     const last=h.keys[h.keys.length-1];
     if(retry.length && retry[0].wait<=0 && keyOf(retry[0].t)!==last && !breaks(fmtOf(retry[0].t))) target=retry.shift().t;
-    if(!target){ const k=pickKind(); target = k==='choice' ? smartPick(o, lvl, h, []) : smartPick(taskO[k], lvl, h, []); }
+    if(!target){ const k=pickKind(); if(k!=='choice') rg.add(k); target = k==='choice' ? smartPick(o, lvl, h, []) : smartPick(taskO[k], lvl, h, []); }
     const isT=isTask(target), fmt=fmtOf(target);
     kinds.push(fmt); if(kinds.length>2) kinds.shift(); rk.push(fmt);
     h.keys.push(keyOf(target)); if(h.keys.length>12) h.keys.shift(); if(h.roundK) h.roundK.add(keyOf(target));

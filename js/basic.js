@@ -194,7 +194,7 @@ const PUZ_THEME = {
 const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 function puzzleImage(sc){
   const photo=Media.photo(sc.e); if(photo) return photo;
-  const S=600, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d');
+  const S=600, P=1024, c=document.createElement('canvas'); c.width=c.height=P; const x=c.getContext('2d'); x.scale(P/S, P/S);   // bản 112: ảnh 1024 điểm ảnh cho nét trên iPad Retina, vẫn vẽ theo khung 600
   const [top,bot,ground,dot]=PUZ_THEME[sc.th]||PUZ_THEME[sc.th==='farm'?'sky':'']||PUZ_THEME.sky;
   // bản 102: tranh công chúa – phông lâu đài/phòng khiêu vũ/vườn/đêm, chân dung vẽ chi tiết
   if(/^pr:/.test(sc.th) && typeof puzPrScene==='function' && puzPrScene(x, S, S, sc.th.slice(3))){
@@ -287,7 +287,7 @@ function startPuzzle(stage){
   function finish(board, ghost, name, sc){
     solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 30);
     stage.querySelectorAll('.piece').forEach((p,i)=>{ p.style.animationDelay=(i*0.04)+'s'; p.classList.add('wave'); });
-    const tag=el('div','pzname', name); board.appendChild(tag);
+    const tag=el('div','pzname', LANG==='en' ? name : biName(sc.vi, sc.en)); board.appendChild(tag);
     track(true, null);
     chestDue=true;
     /* từ ẩn trong tranh: chạm từng hình để nghe tên; nghe đủ hoặc bấm Tiếp thì ra rương (không bắt buộc, không tính giờ) */
@@ -302,13 +302,13 @@ function startPuzzle(stage){
       const h=el('button','pzhot'); h.setAttribute('aria-label', LANG==='en'?sp.en:sp.vi);
       Object.assign(h.style,{left:sp.x+'%', top:sp.y+'%', width:sp.d+'%', height:sp.d+'%'});
       h.onclick=()=>{ if(shown) return; Hand.clear(); sfx.pop(); animateOnce(h,'bump'); burstAt(h,6);
-        tag.innerHTML=`<span class="emo">${sp.ic||sp.e}</span> ${plain(sp.vi)} · <i>${plain(sp.en)}</i>`;
-        say(LANG==='en' ? [{lang:'en', text:sp.en}] : [sp.vi, {lang:'en', text:sp.en}]);
+        tag.innerHTML=`<span class="emo">${sp.ic||sp.e}</span> ${biName(sp.vi, sp.en)}`;
+        say(biSay(sp.vi, sp.en));
         if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.ic||sp.e); if(heard.size===spots.length) later(chest, 2200); } };
       board.appendChild(h); return h; });
     const nx=el('button','pznext', tr('Tiếp ➜','Next ➜')); nx.onclick=()=>{ sfx.tap(); stopSpeech(); chest(); }; board.appendChild(nx);
     stage.__puz={spots, heard:()=>heard.size};
-    say([tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`), tr('Bé chạm vào từng hình để nghe tên nhé!','Tap each picture to hear its name!')]);
+    say(LANG==='en' ? [`${praise()} It's ${name}!`, 'Tap each picture to hear its name!'] : [`${praise()} Bé ghép được ${name} rồi!`, tr('Tiếng Anh là','In English:'), {lang:'en', text:sc.en}, 'Bé chạm vào từng hình để nghe tên nhé!']);
     later(()=>{ if(!shown && !heard.size) Hand.tap(hots[hots.length>1?1:0]); }, 1400);
   }
   let t=null;

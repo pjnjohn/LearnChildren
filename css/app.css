@@ -245,6 +245,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .aibusy[hidden]{display:none}
 /* Tiếng Anh: phiên âm IPA và nghĩa tiếng Việt */
 .enhelp{width:100%;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-top:2px}
+.bipa{font-size:.72em;font-weight:600;color:var(--sub);font-family:"Lucida Sans Unicode","Segoe UI",system-ui,sans-serif;white-space:nowrap}
 .enipa{font-size:clamp(16px,2.4vw,24px);font-weight:600;color:var(--sub);font-family:"Lucida Sans Unicode","Segoe UI",system-ui,sans-serif}
 .enmean{font:inherit;font-size:clamp(14px,2vw,19px);font-weight:800;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:var(--sub);cursor:pointer;min-height:36px}
 .engloss{width:100%;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:clamp(14px,2vw,19px);font-weight:600}
@@ -683,6 +684,11 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 }
 
 /* ---------- rương cuối lượt ---------- */
+.chestwrap.quick .chest{font-size:clamp(60px,12vmin,100px)}
+.chestwrap.quick .chestmsg:empty{display:none}
+.chestwrap .btn.autogo{position:relative;overflow:hidden}
+.chestwrap.quick:not(.held) .btn.autogo::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:#66bb6a;transform-origin:left;animation:autogo 4.2s linear forwards}
+@keyframes autogo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .chestwrap{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:var(--popbg);animation:fadein .25s}
 .chestbox{background:var(--card);border-radius:40px;padding:24px 34px;text-align:center;animation:popin .35s;max-width:94%;max-height:96%;overflow:auto}
 .chest{font-size:min(26vh,170px);line-height:1.1;background:none;border:0;padding:0;cursor:pointer;animation:chestwobble 1.1s ease-in-out infinite}

@@ -50,8 +50,16 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
   if(chap) box.appendChild(chap);
   if(typeof Metrics!=='undefined') Metrics.mark();   // 📊 hết lượt là chỗ dừng tự nhiên
   box.append(chest, msg, meter, btns); wrap.appendChild(box); stage.appendChild(wrap);
-  sfx.whoosh && sfx.whoosh(); say([info, cando ? cando.__say : '', chap ? chap.__say : '', tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!')].filter(Boolean));
-  let opened = false;
+  /* bản 112 – lượt "thường" (lượt này chưa ra sticker, không có thẻ Bé làm được / chương / Học tiếp / rương vàng):
+     không bắt bé chạm rương, không nhắc "còn mấy lượt nữa có sticker"; rương tự mở, khen ngắn rồi tự chơi tiếp sau vài giây.
+     Bé chạm vào màn rương (hay có lời gợi ý nghỉ hiện ra) thì dừng tự chạy, bé tự chọn. Bài test tự động giữ kiểu cũ trừ khi bật BHV_QUICK. */
+  const s0 = Reward.state(), willStk = s0.fill + 1 >= Reward.NEED && s0.today < Reward.DAILY && stickerCount() < REWARD_STK.length;
+  const quick = !willStk && !cando && !chap && !(typeof Path!=='undefined' && Path.active && Path.plan()) && !Quest.goldReady() && (!window.BHV_TEST || window.BHV_QUICK);
+  wrap.classList.toggle('quick', quick);
+  sfx.whoosh && sfx.whoosh();
+  if(!quick) say([info, cando ? cando.__say : '', chap ? chap.__say : '', tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!')].filter(Boolean));
+  let opened = false, held = false;
+  wrap.addEventListener('pointerdown', e=>{ if(quick && !e.target.closest('.autogo')) { held = true; wrap.classList.add('held'); } }, true);
   chest.onclick = () => {
     if(opened) return; opened = true;
     const g = Reward.grant(); stopSpeech(); const gold = Quest.goldReady();
@@ -75,19 +83,21 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
            : tr(`Còn ${n} lượt nữa là có sticker!`, `${n} more rounds for a sticker!`);
       msg.textContent = talk;
     }
-    say(talk);
-    const a = el('button','btn',againLabel||tr('🔁 Chơi lượt nữa','🔁 Play again')), h = el('button','btn',homeLabel||tr('🏠 Về','🏠 Home'));
+    if(quick){ msg.textContent = ''; say([info || praise()].filter(Boolean)); } else say(talk);
+    const a = el('button','btn'+(quick?' autogo':''),againLabel||tr('🔁 Chơi lượt nữa','🔁 Play again')), h = el('button','btn',homeLabel||tr('🏠 Về','🏠 Home'));
     a.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); again(); };
     h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
     btns.append(a, h);
-    if(typeof Jokes!=='undefined') Jokes.attach(box, btns);   // lớp 1–5: gấu đố vui, nghe hay bỏ qua tuỳ bé
-    if(typeof Talk!=='undefined'){ const tc=Talk.card(currentGame); if(tc) box.appendChild(tc); }   // 👪 một câu bố mẹ hỏi bé về lượt vừa xong
+    if(!quick && typeof Jokes!=='undefined') Jokes.attach(box, btns);   // lớp 1–5: gấu đố vui, nghe hay bỏ qua tuỳ bé
+    if(!quick && typeof Talk!=='undefined'){ const tc=Talk.card(currentGame); if(tc) box.appendChild(tc); }   // 👪 một câu bố mẹ hỏi bé về lượt vừa xong
     if(typeof Rest!=='undefined') Rest.maybe();                                                      // 🌿 hết lượt: chỗ dừng tự nhiên để gợi ý nghỉ
     // bài mở từ nút Học tiếp: mời đi tiếp lộ trình
     if(typeof Path!=='undefined' && Path.active && Path.plan()){ const nx = el('button','btn pathnext',tr('▶️ Bài tiếp theo','▶️ Next lesson'));
       nx.onclick = () => { if(Path.busy) return; sfx.tap(); stopSpeech(); Path.go(true); }; btns.prepend(nx); }
     if(gold){ const gb = el('button','btn gold',tr('🏆 Rương vàng','🏆 Golden chest')); gb.onclick = () => { sfx.tap(); stopSpeech(); Reward.showGold(); }; btns.prepend(gb); }
+    if(quick && !gold) later(()=>{ if(wrap.isConnected && !held && !document.querySelector('.pop') && !(box.querySelector('.chestjoke.open'))) a.click(); }, 4200);
   };
+  if(quick) later(()=>{ if(!opened) chest.onclick(); }, 500);
 };
 
 /* đếm lượt cho các trò tự làm vòng chơi: step(next) sau mỗi câu đúng, đủ len câu thì mở rương */

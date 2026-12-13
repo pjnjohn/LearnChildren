@@ -2302,6 +2302,69 @@ now|naʊ|bây giờ
 letter|ˈletə|lá thư
 mobile|ˈməʊbaɪl|di động
 before|bɪˈfɔː|trước khi
+rainbow|ˈreɪnbəʊ|cầu vồng
+sunflower|ˈsʌnflaʊə|hoa hướng dương
+unicorn|ˈjuːnɪkɔːn|kỳ lân
+snowman|ˈsnəʊmæn|người tuyết
+dinosaur|ˈdaɪnəsɔː|khủng long
+castle|ˈkɑːsl|lâu đài
+ladybug|ˈleɪdibʌɡ|bọ rùa
+carousel|ˌkærəˈsel|vòng quay ngựa gỗ
+hen|hen|gà mái
+rooster|ˈruːstə|gà trống
+chick|tʃɪk|gà con
+owl|aʊl|con cú
+eagle|ˈiːɡl|đại bàng
+peacock|ˈpiːkɒk|con công
+swan|swɒn|thiên nga
+rhino|ˈraɪnəʊ|tê giác
+hippo|ˈhɪpəʊ|hà mã
+camel|ˈkæml|lạc đà
+kangaroo|ˌkæŋɡəˈruː|chuột túi
+gorilla|ɡəˈrɪlə|khỉ đột
+squirrel|ˈskwɪrəl|con sóc
+hedgehog|ˈhedʒhɒɡ|con nhím
+wolf|wʊlf|chó sói
+shark|ʃɑːk|cá mập
+striped|straɪpt|có sọc
+princess|ˌprɪnˈses|công chúa
+prince|prɪns|hoàng tử
+mermaid|ˈmɜːmeɪd|nàng tiên cá
+crown|kraʊn|vương miện
+high|haɪ|cao
+heeled|hiːld|có gót
+shoe|ʃuː|chiếc giày
+ring|rɪŋ|chiếc nhẫn
+bouquet|buˈkeɪ|bó hoa
+golden|ˈɡəʊldən|vàng óng
+braid|breɪd|bím tóc
+bun|bʌn|búi tóc
+bone|bəʊn|khúc xương
+palm|pɑːm|cây cọ
+drop|drɒp|giọt
+tulip|ˈtjuːlɪp|hoa tulip
+cloud|klaʊd|đám mây
+fork|fɔːk|cái dĩa
+blossom|ˈblɒsəm|hoa nở
+shell|ʃel|vỏ sò
+tropical|ˈtrɒpɪkl|nhiệt đới
+bamboo|ˌbæmˈbuː|cây tre
+sparkle|ˈspɑːkl|lấp lánh
+wave|weɪv|con sóng
+grass|ɡrɑːs|cỏ
+mosquito|məˈskiːtəʊ|con muỗi
+dry|draɪ|khô
+snowflake|ˈsnəʊfleɪk|bông tuyết
+pine|paɪn|cây thông
+sky|skaɪ|bầu trời
+volcano|vɒlˈkeɪnəʊ|núi lửa
+gift|ɡɪft|món quà
+clover|ˈkləʊvə|cỏ ba lá
+cactus|ˈkæktəs|cây xương rồng
+chestnut|ˈtʃesnʌt|hạt dẻ
+fir|fɜː|cây linh sam
+rose|rəʊz|hoa hồng
+bow|bəʊ|cái nơ
 `;
 const EN_DICT = {};
 EN_RAW.trim().split('\n').forEach(l => { const [w, ipa, vi] = l.split('|'); if (w && !EN_DICT[w]) EN_DICT[w] = [ipa, vi || '']; });
@@ -2333,6 +2396,9 @@ const enTokens = text => String(text || '').replace(/<[^>]+>/g, ' ').replace(/[�
 /* chỉ coi là tiếng Anh khi không có chữ có dấu tiếng Việt */
 const enIsEnglish = text => { const s = String(text || '').replace(/<[^>]+>/g, ' '); return /[a-zA-Z]{2,}/.test(s) && !/[à-ỹÀ-ỸđĐ]/.test(s); };
 /* phiên âm cả cụm / cả câu: trả về '' nếu có từ chưa biết phiên âm (không hiện phiên âm sai, thiếu) */
+/* tên song ngữ cho các trò nhận biết (ghép hình…): "con mèo · cat /kæt/" – đọc tiếng Việt rồi tiếng Anh (bản 112) */
+function biName(vi, en){ const ipa = en ? enIPA(en) : ''; return `${plain(vi)} · <i>${plain(en)}</i>${ipa ? ` <span class="bipa">${ipa}</span>` : ''}`; }
+const biSay = (vi, en) => LANG==='en' ? [{lang:'en', text:en}] : [vi, {lang:'en', text:en}];
 function enIPA(text){
   const s = String(text || '').replace(/<[^>]+>/g, ' ').trim().toLowerCase().replace(/[’]/g, "'").replace(/[.?!,]+$/, '');
   if (EN_DICT[s]) return '/' + EN_DICT[s][0] + '/';

@@ -30,7 +30,7 @@ const HS_SCENES = [
     spots:[{e:'', c:'hs-closet hs-cup', k:'in', ph:['trong tủ bếp','in the cupboard'], x:4, y:10, w:22, h:40},
            {e:'', c:'hs-table', k:'under', ph:['dưới gầm bàn','under the table'], x:30, y:46, w:34, h:36},
            {e:'🍲', k:'in', ph:['trong nồi','in the pot'], x:38, y:30, w:14, h:16},
-           {e:'🪑', k:'under', ph:['dưới ghế','under the chair'], x:68, y:52, w:14, h:32},
+           {e:'💺', k:'under', ph:['dưới ghế','under the chair'], x:68, y:52, w:14, h:32},
            {e:'🚪', k:'behind', ph:['sau cánh cửa','behind the door'], x:82, y:14, w:16, h:62},
            {e:'🧺', k:'in', ph:['trong giỏ rau','in the vegetable basket'], x:6, y:70, w:16, h:22}]},
   {id:'park', ic:'🎠', vi:'Công viên', en:'Park', bg:'hs-bg-garden',

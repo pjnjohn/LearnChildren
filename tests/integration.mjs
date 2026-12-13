@@ -270,6 +270,74 @@ const ANSWER_RIGHT = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); 
   let t0=Date.now(); while(Date.now()-t0<8000){ const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok && !x.classList.contains('right')); if(b){ await w(400); const tg=area.__target; b.click();
     t0=Date.now(); while(Date.now()-t0<12000){ await w(150); if(document.querySelector('.chestwrap') || (area.__target!==tg && !document.querySelector('#stage .choice.right'))) return true; } return 'stuck'; } await w(150); } return 'nochoice'; })()`;
 
+test('chest-quick: lượt thường (chưa ra sticker) rương tự mở, không nhắc "còn mấy lượt", tự chơi tiếp; bé chạm vào thì dừng chờ bé chọn; lượt ra sticker vẫn chờ bé mở rương; câu đúng không thả pháo giấy kín màn', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); window.BHV_QUICK=1; const o={};
+    store.set('chest', {fill:0, day:todayKey(), today:0}); settings.level='mn'; saveSettings();
+    const S=document.getElementById('stage'), again=()=>{ o.again=(o.again||0)+1; };
+    goHome(); openGame('math'); await w(600);
+    Reward.showChest(S, {again, home:goHome, info:'x'}); await w(900);
+    const cw=S.querySelector('.chestwrap'); o.quick=cw.classList.contains('quick'); o.opened=S.querySelector('.chest').disabled; o.msg=S.querySelector('.chestmsg').textContent;
+    await w(4600); o.gone=!S.querySelector('.chestwrap'); o.after=o.again||0;
+    Reward.showChest(S, {again, home:goHome}); await w(900); S.querySelector('.chestwrap .chestbox').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(4800);
+    o.held=!!S.querySelector('.chestwrap') && (o.again===1); S.querySelector('.chestwrap')?.remove();
+    store.set('chest', {fill:2, day:todayKey(), today:0});
+    Reward.showChest(S, {again, home:goHome}); await w(1500); o.stkWait=!S.querySelector('.chestwrap').classList.contains('quick') && !S.querySelector('.chest').disabled;
+    S.querySelector('.chestwrap')?.remove(); delete window.BHV_QUICK;
+    const n0=document.querySelectorAll('#fx .conf').length; addStar(); o.conf=document.querySelectorAll('#fx .conf').length-n0; return o; })()`);
+  assert(r.quick && r.opened, 'Lượt thường: rương tự mở ' + JSON.stringify(r));
+  assert(!/lượt nữa/.test(r.msg), 'Không nhắc còn mấy lượt: ' + r.msg);
+  assert(r.gone && r.after === 1, 'Tự chơi tiếp sau vài giây ' + JSON.stringify(r));
+  assert(r.held, 'Bé chạm vào thì dừng, chờ bé chọn');
+  assert(r.stkWait, 'Lượt ra sticker: chờ bé tự mở rương');
+  eq(r.conf, 0, 'Câu đúng không thả pháo giấy kín màn');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('no-repeat-mn: mầm non – trong một lượt không 2 câu liền cùng kiểu bài, mỗi kiểu bài tối đa 2 lần, khoảng nửa là câu chọn đáp án', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const bad = [], stat = {choice:0, task:0};
+  for (const g of ['math', 'viet', 'english', 'science']) {
+    await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('${g}')`); await sleep(800);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const rounds=[]; let cur=[], lastT=null; const S=document.getElementById('stage');
+      for(let step=0; step<80 && rounds.length<3; step++){
+        const cw=S.querySelector('.chestwrap');
+        if(cw){ rounds.push(cur); cur=[]; const c=cw.querySelector('.chest'); if(c && !c.disabled) c.click(); await w(300); const a=[...cw.querySelectorAll('.btn')].find(b=>/lượt nữa/.test(b.textContent)); if(a) a.click(); await w(700); continue; }
+        const A=S.querySelector('.area'), ch=S.querySelector('.choices'); if(!A||!ch||!ch.children.length||A.__target===lastT){ await w(300); continue; }
+        lastT=A.__target; const f=(ch.className.match(/\\bf-(\\w+)/)||[])[1]||'choice'; cur.push(f);
+        if(ch.__auto) await ch.__auto(); else { const ok=[...ch.children].find(b=>b.__ok); if(ok) ok.click(); }
+        await w(350); A.click(); await w(500);
+      }
+      return rounds; })()`);
+    for (const R of r) {
+      const c = {}; R.forEach((f, i) => { if (f === 'choice') { stat.choice++; return; } stat.task++; c[f] = (c[f] || 0) + 1; if (i && R[i - 1] === f) bad.push(g + ': 2 câu liền ' + f + ' ' + R.join(',')); });
+      for (const [f, n] of Object.entries(c)) if (n > 2) bad.push(g + ': ' + f + ' ' + n + ' lần ' + R.join(','));
+    }
+  }
+  eq(bad.length, 0, 'Lặp kiểu bài trong lượt: ' + bad.slice(0, 3).join(' | '));
+  assert(stat.choice >= 0.3 * (stat.choice + stat.task) && stat.task >= 0.25 * (stat.choice + stat.task), 'Trộn câu chọn và bài mới: ' + JSON.stringify(stat));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('puzzle-bilingual: ghép hình – tên hình và từ trong tranh đều có phiên âm IPA; ghép xong hiện "tên Việt · tên Anh /IPA/" và đọc cả tiếng Anh; mảnh ghép vẽ nét theo màn hình Retina (không phóng to ảnh nhỏ)', async () => {
+  const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(const p of [...document.querySelectorAll('#stage .piece')]){ __drag(p, p.tx-p.x, p.ty-p.y); await w(120); } })()`;
+  await viewport('ipad'); await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 768, deviceScaleFactor: 2, mobile: true });
+  await boot({ setup: `store.set('puzSize', 4); store.set('puzMode','wood')` }); pageErrors = []; await ev(DRAG);
+  const miss = await ev(`[...new Set([...PUZ_SCENES.map(s=>s.en), ...Object.values(PUZ_WORDS).map(w=>w[1])])].filter(en=>!enIPA(en))`);
+  eq(miss.length, 0, 'Thiếu phiên âm: ' + miss.join(', '));
+  await ev(`openGame('puzzle')`); await sleep(2000);
+  const res = await ev(`(()=>{ const c=document.querySelector('#stage .wpiece canvas'), p=document.querySelector('#stage .wpiece'); return c && p ? c.width / (p.getBoundingClientRect().width / (parseFloat(getComputedStyle(p).getPropertyValue('--s'))||1)) : 0; })()`);
+  assert(res >= 1.5, 'Mảnh ghép đủ nét cho màn Retina (≥1,5 điểm ảnh / px): ' + res);
+  await ev(`window.__said=[]; window.__oldSay=say; say=x=>{ __said.push(JSON.stringify(x)); return __oldSay(x); }`);
+  await ev(SOLVE); await sleep(2600);
+  const r = await ev(`(()=>{ say=__oldSay; const tag=document.querySelector('#stage .pzname'); return {tag:tag ? tag.innerHTML : '', en:__said.some(x=>/"lang":"en"/.test(x))}; })()`);
+  assert(/·/.test(r.tag) && /\/[^/]+\//.test(r.tag), 'Ghép xong hiện tên Việt · Anh /IPA/: ' + r.tag);
+  assert(r.en, 'Ghép xong đọc cả tiếng Anh');
+  await shot('puzzle-bilingual');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await viewport('ipad');
+});
+
 test('quiz: hết lượt mới có rương, không bật bảng giữa lượt', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   eq(await ev(`[roundLen('mn'),roundLen('1'),roundLen('2'),roundLen('3'),roundLen('5')].join()`), '5,6,6,8,8', 'Độ dài lượt theo cấp');
@@ -2573,7 +2641,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 10, 'Cửa Đóng vai phải có 10 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 11, 'Cửa Đóng vai phải có 11 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2663,6 +2731,45 @@ test('mini-hide: Trốn tìm – gấu nói chỗ trốn (trong, dưới, sau, t
   const h2 = await ev(`document.getElementById('stage').__hide()`);
   eq(JSON.stringify(h2), JSON.stringify(h1), 'Làm tiếp: giữ chỗ trốn và số bạn đã tìm');
   eq(await ev(`document.querySelectorAll('#stage .hs-spot.got').length`), 1, 'Làm tiếp: bạn đã tìm vẫn hiện');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước, chạm mặt trời cho cây lớn, hái quả vào giỏ có đếm; lớp 1+ hỏi số quả đã hái; làm nhầm bước thì nhắc, không hỏng; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const [lv, n] of [['mn', 3], [2, 4], [4, 5]]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('garden')`); await sleep(700);
+      for (const id of (vp === 'ipad' ? (lv === 'mn' ? ['carrot', 'tomato', 'sunflower', 'melon', 'pepper'] : ['straw', 'corn']) : ['pumpkin'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(600);
+        const g0 = await ev(`document.getElementById('stage').__garden()`); eq(g0.st.length, n, `${vp} ${id} lớp ${lv}: số luống`);
+        for (let k = 0; k < 4; k++) { await ev(`document.getElementById('stage').__auto()`); await sleep(1300); }
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id}: ra ngoài màn hình ${fit.join(' | ')}`);
+        const fr = await ev(`(()=>{ const b=document.querySelector('#stage .gd-board').getBoundingClientRect(); const f=[...document.querySelectorAll('#stage .gd-fruit')];
+          return {n:f.length, inb:f.every(x=>{ const r=x.getBoundingClientRect(); return r.top>=b.top-2 && r.bottom<=b.bottom+2 && r.left>=b.left-2 && r.right<=b.right+2 && r.width>=18; })}; })()`);
+        eq(fr.n, g0.total, `${vp} ${id}: cây ra đủ quả`); assert(fr.inb, `${vp} ${id}: quả nằm trong khung, đủ to để chạm`);
+        if (vp === 'ipad' && id === 'tomato') await shot('mini-garden');
+        await ev(`document.getElementById('stage').__auto()`); await sleep(1500);
+        const g1 = await ev(`document.getElementById('stage').__garden()`); eq(g1.picked, g1.total, `${vp} ${id}: hái hết vào giỏ`);
+        if (lv !== 'mn') { assert(await ev(`!!document.querySelector('#stage .gd-ask')`), 'Lớp 1+: hỏi số quả đã hái'); await ev(`document.getElementById('stage').__auto()`); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 4000).then(() => true, () => false), `${vp} ${id}: thu hoạch xong thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  // làm nhầm bước + làm dở rồi làm tiếp
+  await viewport('ipad'); await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('garden')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('potato')`); await sleep(500);
+  const w = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage');
+    S.querySelector('.gd-sun').click(); await w(200); S.querySelector('.gd-sun').click(); await w(200);
+    const r={step:S.__garden().step, hand:!!document.querySelector('.hand')}; await S.__auto(); await w(1200); await S.__auto(); await w(1200); r.g=S.__garden(); return r; })()`);
+  assert(w.step === 0 && w.hand, 'Chạm mặt trời khi chưa đào: không nhảy bước, bàn tay chỉ luống ' + JSON.stringify(w));
+  eq(w.g.step, 2, 'Đào và gieo xong thì sang bước tưới');
+  await ev(`goHome(); openGame('garden')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(500);
+  const g2 = await ev(`document.getElementById('stage').__garden()`);
+  eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
+  eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 

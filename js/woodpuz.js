@@ -122,10 +122,11 @@ function woodCut(fig, k, rnd){
     for(let i=0;i<N;i++) if(L[i]===j){ const x=i%R, y=(i-x)/R; if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; }
     if(x1<0) continue;
     const w=x1-x0+1, h=y1-y0+1, c=document.createElement('canvas'); c.width=w; c.height=h; const cx=c.getContext('2d'), img=cx.createImageData(w,h), o=img.data;
+    const ec=document.createElement('canvas'); ec.width=w; ec.height=h; const eimg=ec.getContext('2d').createImageData(w,h), eo=eimg.data;
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const i=y*R+x; if(L[i]!==j) continue; const q=((y-y0)*w+(x-x0))*4, s=i*4;
       const edge=(x>0&&L[i-1]>=0&&L[i-1]!==j)||(x<R-1&&L[i+1]>=0&&L[i+1]!==j)||(y>0&&L[i-R]>=0&&L[i-R]!==j)||(y<R-1&&L[i+R]>=0&&L[i+R]!==j);
-      const f=edge?0.7:1; o[q]=D[s]*f; o[q+1]=D[s+1]*f; o[q+2]=D[s+2]*f; o[q+3]=D[s+3]; }
-    cx.putImageData(img,0,0); pieces.push({c, x:x0, y:y0, w, h}); }
+      const f=edge?0.7:1; o[q]=D[s]*f; o[q+1]=D[s+1]*f; o[q+2]=D[s+2]*f; o[q+3]=D[s+3]; if(edge) eo[q+3]=255; }
+    cx.putImageData(img,0,0); ec.getContext('2d').putImageData(eimg,0,0); pieces.push({c, e:ec, x:x0, y:y0, w, h}); }
   return {L, A, R, pieces};
 }
 
@@ -261,7 +262,15 @@ function startWoodPuzzle(stage){
     const key=sc.e+':'+n0+':'+R;
     if(!cache[key]){ const fig=await woodFigure(sc, R); if(my!==built) return; const rnd=seeded(seedOf(PUZ_SCENES.indexOf(sc))+n0*101); const cut=woodCut(fig, n0, rnd); cache[key]={fig, cut, board:woodBoard(cut, rnd)}; }
     if(my!==built) return;
-    const {fig, cut, board:wood}=cache[key], s=B/R;
+    /* bản 112: hình và mảnh vẽ nét theo màn hình (iPad Retina) – trước đây vẽ ở ≤520 điểm ảnh rồi phóng to nên trông vỡ hình */
+    const HR=Math.min(1200, Math.max(R, Math.round(B*dpr))), hk=sc.e+':hi:'+HR+':'+n0;
+    if(!cache[hk]){ const hi=HR>R ? await woodFigure(sc, HR) : cache[key].fig; if(my!==built) return; const k=HR/R;
+      cache[hk]={fig:hi, pcs:cache[key].cut.pieces.map(pc=>{ if(HR===R) return pc.c; const c=document.createElement('canvas'), w=Math.ceil(pc.w*k), h=Math.ceil(pc.h*k); c.width=w; c.height=h;
+        const x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.drawImage(hi, pc.x*k, pc.y*k, pc.w*k, pc.h*k, 0, 0, pc.w*k, pc.h*k);
+        x.globalCompositeOperation='destination-in'; x.drawImage(pc.c, 0, 0, pc.w*k, pc.h*k);
+        x.globalCompositeOperation='source-atop'; x.globalAlpha=0.3; x.drawImage(pc.e, 0, 0, pc.w*k, pc.h*k); return c; })}; }
+    if(my!==built) return;
+    const {cut, board:wood}=cache[key], fig=cache[hk].fig, hiP=cache[hk].pcs, s=B/R;
     const board=el('div','board wboard'); Object.assign(board.style,{left:bx+'px', top:by+'px', width:B+'px', height:B+'px'});
     wood.className='wpzwood'; board.appendChild(wood); stage.appendChild(board);
     // cỡ mảnh ngoài bảng: nhỏ lại khi chỗ trống ít (điện thoại), cầm lên thì về đúng cỡ
@@ -273,7 +282,7 @@ function startWoodPuzzle(stage){
     let placed=0; const n=cut.pieces.length;
     cut.pieces.forEach((pc,k)=>{
       const rot=(rnd()*2-1)*7, ra=Math.abs(rot)*Math.PI/180, pw=pc.w*s, ph=pc.h*s, vw=(pw*Math.cos(ra)+ph*Math.sin(ra))*sc0+6, vh=(pw*Math.sin(ra)+ph*Math.cos(ra))*sc0+6;
-      const p=el('div','piece wpiece'); pc.c.className='wpzc'; p.appendChild(pc.c);
+      const p=el('div','piece wpiece'), pcv=hiP[k]; pcv.className='wpzc'; p.appendChild(pcv);
       Object.assign(p.style,{width:pw+'px', height:ph+'px', animationDelay:(k*0.06)+'s'});
       p.style.setProperty('--rot', rot.toFixed(1)+'deg'); p.style.setProperty('--s', sc0);
       p.tx=bx+pc.x*s; p.ty=by+pc.y*s;
@@ -306,7 +315,7 @@ function startWoodPuzzle(stage){
     solved++; chestDue=true; sfx.win(); addStar(); burstAt(board, 30);
     const im=el('img','wpzfig'); im.src=fig.toDataURL('image/png'); im.alt=''; board.appendChild(im);
     later(()=>{ stage.querySelectorAll('.wpiece').forEach(p=>p.classList.add('gone')); board.classList.add('win'); }, 250);
-    const tag=el('div','pzname wpzname', name); board.appendChild(tag);
+    const tag=el('div','pzname wpzname', LANG==='en' ? name : biName(sc.vi, sc.en)); board.appendChild(tag);
     track(true, null);
     const spots=[{e:sc.e, ic:sc.ic, vi:sc.vi, en:sc.en, h:null}].concat(decos.filter(d=>PUZ_WORDS[d.e]).map(d=>({e:d.e, vi:PUZ_WORDS[d.e][0], en:PUZ_WORDS[d.e][1], d:d.d})));
     const heard=new Set(); let shown=false;
@@ -318,13 +327,13 @@ function startWoodPuzzle(stage){
       if(sp.d){ const r=sp.d.getBoundingClientRect(), sr=stage.getBoundingClientRect(); Object.assign(h.style,{left:(r.left-sr.left+r.width/2)+'px', top:(r.top-sr.top+r.height/2)+'px', width:r.width+'px', height:r.height+'px'}); stage.appendChild(h); }
       else { Object.assign(h.style,{left:'50%', top:'50%', width:'60%', height:'60%'}); board.appendChild(h); }
       h.onclick=()=>{ if(shown) return; Hand.clear(); sfx.pop(); animateOnce(h,'bump'); burstAt(h,6); if(sp.d) animateOnce(sp.d,'tapjump'); else animateOnce(im,'tapjump');
-        tag.innerHTML=`${plain(sp.vi)} · <i>${plain(sp.en)}</i>`;
-        say(LANG==='en' ? [{lang:'en', text:sp.en}] : [sp.vi, {lang:'en', text:sp.en}]);
+        tag.innerHTML=biName(sp.vi, sp.en);
+        say(biSay(sp.vi, sp.en));
         if(!heard.has(i)){ heard.add(i); h.classList.add('heard'); track(true, 'puz:'+sp.e, sp.vi, sp.ic||sp.e); if(heard.size===spots.length) later(chest, 2200); } };
       return h; });
     const nx=el('button','pznext', tr('Tiếp ➜','Next ➜')); nx.onclick=()=>{ sfx.tap(); stopSpeech(); chest(); }; stage.appendChild(nx);
     stage.__puz={spots, heard:()=>heard.size};
-    say([tr(`${praise()} Bé ghép được ${name} rồi!`, `${praise()} It's ${name}!`), tr('Bé chạm vào từng hình để nghe tên nhé!','Tap each picture to hear its name!')]);
+    say(LANG==='en' ? [`${praise()} It's ${name}!`, 'Tap each picture to hear its name!'] : [`${praise()} Bé ghép được ${name} rồi!`, tr('Tiếng Anh là','In English:'), {lang:'en', text:sc.en}, 'Bé chạm vào từng hình để nghe tên nhé!']);
     later(()=>{ if(!shown && !heard.size) Hand.tap(hots[hots.length>1?1:0]); }, 1400);
   }
   let t=null;
