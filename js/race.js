@@ -15,7 +15,7 @@ const RC_TRACKS = [
   {id:'beach', ic:'🏖️', vi:'Bờ biển', en:'Seaside', bg:'rc-beach', car:'🚙', deco:['🌴','🐚','⛱️','🦀']},
   {id:'snow', ic:'⛄', vi:'Núi tuyết', en:'Snowy hills', bg:'rc-snow', car:'🚌', deco:['⛄','🌲','❄️','🏔️']},
   {id:'desert', ic:'🌵', vi:'Sa mạc', en:'Desert', bg:'rc-desert', car:'🏎️', deco:['🌵','🐪','🏜️','☀️']},
-  {id:'space', ic:'🚀', vi:'Vũ trụ', en:'Space', bg:'rc-space', car:'🚀', deco:['🪐','⭐','🌙','☄️']}
+  {id:'space', ic:'🚀', vi:'Vũ trụ', en:'Space', bg:'rc-space', car:'🚀', deco:['🌍','⭐','🌙','☄️']}
 ];
 const RC_PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const rcNum = n => n<=10 ? (num(n) || String(n)) : String(n);
