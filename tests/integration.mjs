@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 16, 'Cửa Đóng vai phải có 16 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 17, 'Cửa Đóng vai phải có 17 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,62 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-pizza: Tiệm pizza – mầm non–lớp 2 chia đều bánh cho các bạn (chạm đĩa đưa miếng, chạm miếng lấy lại; lớp 1–2 hỏi mỗi bạn mấy miếng), lớp 3 một phần mấy, lớp 4 phân số (chọn cắt rồi chọn miếng), lớp 5 phân số bằng nhau, lớp 6+ phần trăm; sai không phạt, sai 2 lần có chỉ; 4 khách là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4,5,6,9]) for(let i=0;i<200;i++){ const o=piOrder(lv);
+      if(o.m==='share'){ if(o.slices!==o.friends*o.each || o.slices>12 || o.each<1) bad.push(lv+':share'); continue; }
+      const cut=o.cut||o.b; if(!Number.isInteger(o.want) || o.want<1 || o.want>=cut+(o.m==='unit'?0:0) && o.want>cut) bad.push(lv+':want');
+      if(o.want*o.b!==o.a*cut) bad.push(lv+':ratio '+JSON.stringify(o)); }
+    return [piMode(0),piMode(2),piMode(3),piMode(4),piMode(5),piMode(7)].join()==='share,share,unit,frac,equiv,pct' ? bad.slice(0,5) : ['mode']; })()`);
+  eq(data.length, 0, 'Đơn hợp lệ: ' + data.join(','));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 2, 3, 4, 5, 7]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('pizza')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['cheese', 'tomato', 'mushroom', 'veggie', 'fruit'] : ['cheese'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(600);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        const sz = await ev(`(()=>{ const b=document.querySelector('#stage .pi-board').getBoundingClientRect(); const xs=[...document.querySelectorAll('#stage .pi-plate,#stage .pi-cut,#stage .pi-serve,#stage .pi-pie')]; return xs.filter(p=>{ const r=p.getBoundingClientRect(); return !(r.width>=44 && r.height>=44 && r.left>=b.left-2 && r.right<=b.right+2 && r.top>=b.top-2 && r.bottom<=b.bottom+2); }).map(p=>p.className); })()`);
+        eq(sz.length, 0, `${vp} ${id} lớp ${lv}: nút đủ to, nằm trong khung ${sz.join(',')}`);
+        if (vp === 'ipad' && id === 'cheese') await shot('mini-pizza-' + lv);
+        if (vp === 'phone') await shot('mini-pizza-phone');
+        for (let m = 0; m < 6; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(2500); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 4000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 4 khách thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=2; saveSettings(); goHome(); openGame('pizza')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('tomato')`); await sleep(600);
+  const s = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), o=S.__pizza().order, r={};
+    const pl=[...S.querySelectorAll('.pi-plate')]; for(let i=0;i<o.slices;i++){ pl[0].click(); await w(30); }
+    r.unfair=!S.querySelector('.pi-q') && S.__pizza().k===0;
+    // lấy lại rồi chia đều
+    for(let i=0;i<o.slices;i++){ const b=pl[0].querySelector('.pi-bit'); b && b.click(); await w(20); }
+    r.back=S.__pizza().gone===0;
+    for(let i=0;i<o.slices;i++){ pl[i%o.friends].click(); await w(30); }
+    r.ask=!!S.querySelector('.pi-q'); const bad=[...S.querySelectorAll('.pi-opt')].find(b=>+b.dataset.v!==o.each); bad.click(); await w(100); r.k0=S.__pizza().k;
+    S.querySelector('.pi-opt[data-v="'+o.each+'"]').click(); await w(2500); r.k1=S.__pizza().k; return r; })()`);
+  assert(s.unfair && s.back && s.ask, 'Chia đều: chia lệch thì chưa xong, lấy lại được, chia đều thì hỏi ' + JSON.stringify(s));
+  assert(s.k0 === 0 && s.k1 === 1, 'Trả lời sai không qua, đúng thì sang khách kế');
+  await ev(`settings.level=4; saveSettings(); goHome(); openGame('pizza')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('fruit')`); await sleep(600);
+  const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), o=S.__pizza().order, r={};
+    const bad=[...S.querySelectorAll('.pi-cut')].filter(b=>+b.dataset.n!==o.b); bad[0].click(); await w(100); bad[1].click(); await w(200);
+    r.hint=!!S.querySelector('.pi-cut.fe-hint[data-n="'+o.b+'"]'); S.querySelector('.pi-cut[data-n="'+o.b+'"]').click(); await w(200);
+    r.cut=S.__pizza().cut===o.b; for(let i=0;i<o.a;i++){ S.querySelectorAll('.pi-sl')[i].dispatchEvent(new MouseEvent('click',{bubbles:true})); await w(40); }
+    r.msg=S.querySelector('.pi-msg').textContent.replace(/\\s/g,''); S.querySelector('.pi-serve').click(); await w(2400); r.k=S.__pizza().k; r.o=o; return r; })()`);
+  assert(f.hint && f.cut, 'Lớp 4: chọn sai cách cắt 2 lần có chỉ, chọn đúng thì bánh cắt đúng số phần ' + JSON.stringify(f));
+  eq(f.msg, `${f.o.a}${f.o.b}`, 'Hiện phân số đang chọn'); eq(f.k, 1, 'Giao đúng thì sang khách kế');
+  const r1 = await ev(`document.getElementById('stage').__pizza()`);
+  await ev(`goHome(); openGame('pizza')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(600);
+  const r2 = await ev(`document.getElementById('stage').__pizza()`);
+  eq(JSON.stringify(r2.order) + r2.k, JSON.stringify(r1.order) + r1.k, 'Làm tiếp: giữ khách đang phục vụ');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 

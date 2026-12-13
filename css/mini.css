@@ -735,3 +735,43 @@
 .pm-board.tall .pm-say{flex:1}
 .pm-coord{background-position:calc(50%/var(--c)) calc(50%/var(--r))}
 .pm-env{background-image:none;border-top:calc(var(--u)*.8) solid #e57373}
+
+/* ===== 🍕 TIỆM PIZZA (bản 118) ===== */
+.pi-board{background:linear-gradient(#fff3e3,#fbe3c8)}
+.pi-pie{position:absolute;left:4%;top:6%;width:52%;aspect-ratio:1;max-height:88%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#fff 0 66%,#e9eef2 67% 70%,transparent 71%)}
+.pi-board.share .pi-pie{width:38%;left:11%;top:4%}
+.pi-svg{width:92%;height:92%;overflow:visible}
+.pi-sl{cursor:pointer;transition:transform .2s,opacity .25s;transform-origin:100px 100px}
+.pi-sl.on{transform:scale(1.07)}
+.pi-sl.on path:first-child{stroke:#e53935;stroke-width:6}
+.pi-sl.gone{opacity:.12;pointer-events:none}
+.pi-table{position:absolute;left:2%;width:58%;bottom:3%;height:30%;display:none;gap:calc(var(--u)*1.2);justify-content:center}
+.pi-board.share .pi-table{display:flex}
+.pi-plate{flex:1;max-width:calc(var(--u)*15);border:0;border-radius:50% 50% calc(var(--u)*2) calc(var(--u)*2);background:radial-gradient(circle at 50% 70%,#fff 0 48%,#e3e8ee 50% 54%,#fffaf2 56%);box-shadow:0 calc(var(--u)*.6) 0 var(--sh);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(var(--u)*.6);min-width:44px;min-height:44px}
+.pi-g{font-size:calc(var(--u)*5);line-height:1}
+.pi-on{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:calc(var(--u)*.6)}
+.pi-bit{font-size:calc(var(--u)*2.8);line-height:1;cursor:pointer;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+.pi-bit.fe-hint{background:#fff3c4;border-radius:50%;box-shadow:0 0 0 3px #ffd54f}
+.pi-side{position:absolute;left:61%;top:3%;width:37%;height:94%;display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--u)*1.4)}
+.pi-queue{align-self:center;display:flex;gap:calc(var(--u)*1);background:rgba(255,255,255,.7);border-radius:99px;padding:calc(var(--u)*.4) calc(var(--u)*1.4);font-size:calc(var(--u)*3.4);line-height:1}
+.pi-queue span{opacity:.5}.pi-queue .cur{opacity:1;scale:1.2}.pi-queue .done{opacity:1}
+.pi-card{background:#fffdf7;border-radius:calc(var(--u)*1.8);box-shadow:0 calc(var(--u)*.6) 0 #e2c9a6;padding:calc(var(--u)*1.4);text-align:center}
+.pi-ask{font-weight:800;font-size:calc(var(--u)*2.8);color:#5b4a3a;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.8);flex-wrap:wrap}
+.pi-fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-weight:900;color:#c0392b;font-size:calc(var(--u)*4)}
+.pi-fr i{display:block;width:100%;min-width:1.2em;height:calc(var(--u)*.45);background:currentColor;margin:calc(var(--u)*.3) 0;border-radius:2px}
+.pi-big{font-size:calc(var(--u)*5);color:#c0392b}
+.pi-tools{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1);justify-content:center}
+.pi-cut,.pi-serve,.pi-opt{border:0;border-radius:calc(var(--u)*1.6);background:#fff;box-shadow:0 calc(var(--u)*.5) 0 #d9c2a0;font:inherit;font-weight:900;font-size:max(18px,calc(var(--u)*3));padding:calc(var(--u)*.8) calc(var(--u)*1.6);min-width:48px;min-height:48px;cursor:pointer}
+.pi-serve{background:#d7f5df;box-shadow:0 calc(var(--u)*.5) 0 #66bb6a;width:100%}
+.pi-cut.fe-hint,.pi-serve.fe-hint,.pi-opt.fe-hint{background:#fff3c4;box-shadow:0 0 0 calc(var(--u)*.6) #ffd54f}
+.pi-q{margin-top:calc(var(--u)*1);font-weight:800;font-size:calc(var(--u)*2.3);color:#5b4a3a}
+.pi-opts{display:flex;gap:calc(var(--u)*1);justify-content:center;margin-top:calc(var(--u)*.8)}
+.pi-opt.right{background:#d7f5df;box-shadow:0 calc(var(--u)*.5) 0 #66bb6a}
+.pi-msg{font-weight:800;font-size:calc(var(--u)*2.6);color:#5b4a3a;text-align:center;display:flex;justify-content:center}
+.pi-msg .pi-fr{font-size:calc(var(--u)*3.4);color:#5b4a3a}
+.pi-board.tall .pi-pie{left:14%;top:2%;width:72%}
+.pi-board.tall.share .pi-pie{left:22%;width:56%}
+.pi-board.tall .pi-table{left:3%;width:94%;top:44%;bottom:auto;height:20%}
+.pi-board.tall .pi-side{left:3%;width:94%;top:58%;height:40%}
+.pi-board.tall.share .pi-side{top:66%;height:32%}
+.pi-note{margin-top:calc(var(--u)*.6);font-weight:700;font-size:calc(var(--u)*2);color:#8a7a6a}
