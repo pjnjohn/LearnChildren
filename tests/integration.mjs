@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 21, 'Cửa Đóng vai phải có 21 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 22, 'Cửa Đóng vai phải có 22 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,54 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-tiles: Thợ lát gạch – mầm non chạm từng ô lát gạch, lớp 1 đếm, lớp 2 lát cả hàng và r × c, lớp 3 cm² và chu vi, lớp 4 m², lớp 5 số viên gạch 50 cm, lớp 6–7 chữ L (lớp 7 tiền gạch), lớp 8+ đường chéo Pythagore; nhầm chu vi với diện tích thì nhắc; sai 2 lần có chỉ; 4 phòng là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4,5,6,7,8,9]) for(let i=0;i<200;i++){ const t=tlTask(lv), A=tlArea(t);
+      if(t.r<1 || t.c<1 || t.r>6 || t.c>8 || A<3) bad.push(lv+':size '+JSON.stringify(t));
+      if(t.cut && (t.cut[0]>=t.r || t.cut[1]>=t.c || t.cut[0]<1 || t.cut[1]<1)) bad.push(lv+':cut');
+      if(lv===0 && A>6) bad.push('0:big'); if(lv===1 && A>10) bad.push('1:big');
+      if(t.m==='pyth' && !Number.isInteger(Math.hypot(t.r,t.c))) bad.push('pyth'); }
+    return [tlMode(0),tlMode(2),tlMode(3),tlMode(5),tlMode(7),tlMode(9)].join()==='lay,mul,cm,tile,L,pyth' ? bad.slice(0,5) : ['mode']; })()`);
+  eq(data.length, 0, 'Đề hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 2, 3, 5, 7, 8]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('tiles')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['bath', 'kitchen', 'bed', 'path', 'pool'] : ['kitchen'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(700);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        if (vp === 'ipad' && id === 'kitchen') await shot('mini-tiles-' + lv);
+        if (vp === 'phone') await shot('mini-tiles-phone');
+        for (let m = 0; m < 80; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(500); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 5000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 4 phòng thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=2; saveSettings(); goHome(); openGame('tiles')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('bed')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), t=S.__tl().task, r={t};
+    S.querySelector('.tl-cell').click(); await w(100); r.row=S.__tl().laid; S.querySelector('.tl-cell').click(); await w(50); r.row2=S.__tl().laid;
+    for(let i=0;i<10 && S.__tl().laid<S.__tl().n;i++){ S.querySelector('.tl-cell:not(.on)').click(); await w(60); } await w(900);
+    r.q=S.querySelector('.tl-q') && S.querySelector('.tl-q').textContent; r.want=S.__tl().want; return r; })()`);
+  assert(g.row === g.t.c && g.row2 === g.t.c && g.want === g.t.r * g.t.c && g.q.includes('×'), 'Lớp 2: chạm một ô lát cả hàng, lát xong hỏi r × c ' + JSON.stringify(g));
+  await ev(`settings.level=4; saveSettings(); goHome(); openGame('tiles')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('pool')`); await sleep(700);
+  const h = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), t=S.__tl().task, r={t};
+    const A=t.r*t.c, P=2*(t.r+t.c); const pb=S.querySelector('.tl-opt[data-v="'+P+'"]'); r.hasP=!!pb;
+    const bad=()=>[...S.querySelectorAll('.tl-opt')].find(b=>+b.dataset.v!==A); bad().click(); await w(60); bad().click(); await w(60);
+    const hh=S.querySelector('.tl-opt.fe-hint'); r.hand=!!hh && +hh.dataset.v===A; hh.click(); await w(400); r.on=S.querySelectorAll('.tl-cell.on').length;
+    await w(1200); r.qi=S.__tl().qi; r.want2=S.__tl().want; return r; })()`);
+  assert(h.hasP && h.hand && h.on === h.t.r * h.t.c && h.qi === 1 && h.want2 === 2 * (h.t.r + h.t.c), 'Lớp 4: có đáp án nhử là chu vi, sai 2 lần có chỉ, đúng thì gạch tự lát rồi hỏi chu vi ' + JSON.stringify(h));
+  const r1 = await ev(`document.getElementById('stage').__tl()`);
+  await ev(`goHome(); openGame('tiles')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(700);
+  const r2 = await ev(`document.getElementById('stage').__tl()`);
+  eq(JSON.stringify(r2.task) + r2.k, JSON.stringify(r1.task) + r1.k, 'Làm tiếp: giữ phòng đang lát');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
