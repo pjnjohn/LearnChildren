@@ -646,3 +646,34 @@
 .rs-boat{left:8%;width:46%;height:34%}
 .rs-hull{font-size:calc(var(--u)*17)}
 .rs-board.tall .rs-boat{left:6%;width:70%}
+
+/* ===== 🏥 PHÒNG KHÁM THÚ CƯNG (bản 116) ===== */
+.vet-pink{background:#fbe4ec}.vet-green{background:#e2f1d6}.vet-mint{background:#dff3ec}.vet-sun{background:#fbefd0}.vet-blue{background:#e1eef9}
+.vet-queue{position:absolute;left:50%;top:2%;transform:translateX(-50%);display:flex;gap:calc(var(--u)*1.2);background:rgba(255,255,255,.7);border-radius:99px;padding:calc(var(--u)*.4) calc(var(--u)*1.6);font-size:calc(var(--u)*3.4);line-height:1}
+.vet-queue span{opacity:.55}.vet-queue .cur{opacity:1;scale:1.2}.vet-queue .done{opacity:1}
+.vet-body{position:absolute;left:2%;right:2%;top:10%;height:58%;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:calc(var(--u)*1.2)}
+.vet-col{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(var(--u)*1)}
+.vet-part,.vet-tool{border:0;border-radius:calc(var(--u)*2);background:#fff;box-shadow:0 calc(var(--u)*.6) 0 var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);cursor:pointer;font:inherit;min-width:44px;min-height:44px;padding:calc(var(--u)*.4)}
+.vet-part span,.vet-tool span{font-size:calc(var(--u)*6);line-height:1}
+.vet-part small,.vet-tool small{font-weight:800;font-size:calc(var(--u)*1.9);color:#6a5a6a;line-height:1.05;text-align:center}
+.vet-part.sore{box-shadow:0 0 0 calc(var(--u)*.7) #ef5350,0 calc(var(--u)*.6) 0 var(--sh);animation:vetsore 1.1s infinite}
+@keyframes vetsore{50%{box-shadow:0 0 0 calc(var(--u)*1.4) rgba(239,83,80,.35),0 calc(var(--u)*.6) 0 var(--sh)}}
+.vet-part.ok,.vet-tool.ok{background:#d7f5df;box-shadow:0 calc(var(--u)*.6) 0 #66bb6a}
+.vet-part.fe-hint,.vet-tool.fe-hint{background:#fff3c4;box-shadow:0 0 0 calc(var(--u)*.6) #ffd54f}
+.vet-mid{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.55);border-radius:calc(var(--u)*3)}
+.vet-face{font-size:calc(var(--u)*18);line-height:1}
+.vet-mood{position:absolute;right:8%;bottom:6%;font-size:calc(var(--u)*7);line-height:1}
+.vet-bubble{position:absolute;left:4%;right:4%;top:3%;background:#fff;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*1);font-weight:800;font-size:calc(var(--u)*2.2);color:#4a4a5a;text-align:center;box-shadow:0 calc(var(--u)*.4) 0 rgba(0,0,0,.08)}
+.vet-bubble:empty{display:none}
+.vet-fly{position:absolute;left:50%;top:50%;font-size:calc(var(--u)*9);animation:vetfly .7s ease-out forwards}
+@keyframes vetfly{from{translate:-50% 120%;scale:.5;opacity:.6}to{translate:-50% -50%;scale:1.1;opacity:1}}
+.vet-label{position:absolute;left:0;right:0;top:69.5%;text-align:center;font-weight:900;font-size:calc(var(--u)*3.2);color:#5b4a6a;min-height:calc(var(--u)*4)}
+.vet-label .bipa{font-size:.75em}
+.vet-tray{position:absolute;left:10%;right:10%;bottom:3%;height:21%;display:flex;gap:calc(var(--u)*1.6);justify-content:center;opacity:.35;pointer-events:none;transition:opacity .3s}
+.vet-tray.on{opacity:1;pointer-events:auto}
+.vet-tray .vet-tool{flex:0 1 calc(var(--u)*17)}
+.vet-board.tall .vet-body{top:9%;height:60%;grid-template-columns:1fr 1.4fr 1fr}
+.vet-board.tall .vet-col{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr)}
+.vet-board.tall .vet-face{font-size:calc(var(--u)*15)}
+.vet-board.tall .vet-tray{left:3%;right:3%;flex-wrap:wrap}
+.vet-board.tall .vet-tray .vet-tool{flex:0 1 calc(var(--u)*16)}

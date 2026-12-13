@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 14, 'Cửa Đóng vai phải có 14 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 15, 'Cửa Đóng vai phải có 15 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2775,6 +2775,54 @@ test('mini-garden: Vườn của bé – đào hố, gieo hạt, tưới nước
   const g2 = await ev(`document.getElementById('stage').__garden()`);
   eq(JSON.stringify(g2), JSON.stringify(w.g), 'Làm tiếp: giữ bước và luống');
   eq(await ev(`document.querySelectorAll('#stage .gd-seed').length`), 3, 'Làm tiếp: hạt đã gieo vẫn còn');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-clinic: Phòng khám thú cưng – bé chạm đúng bộ phận đau (chạm bộ phận nào cũng hiện "Việt · Anh /IPA/"), rồi chọn đúng dụng cụ; mầm non có vòng đỏ, lớp 1–2 chỉ kể triệu chứng, lớp 3+ bạn thú nói tiếng Anh; nhầm không phạt, nhầm 2 lần bàn tay chỉ; 3 bạn là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; CL_CASES.forEach(c=>{ if(!CL_PARTS[c[0]]) bad.push('part '+c[0]); if(!CL_TOOLS[c[1]]) bad.push('tool '+c[1]); if(c.length!==6) bad.push('len'); });
+    Object.values(CL_PARTS).forEach(p=>{ if(!enIPA(p[2])) bad.push('ipa '+p[2]); }); return bad; })()`);
+  eq(data.length, 0, 'Dữ liệu bệnh hợp lệ, bộ phận có IPA: ' + data.join(','));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 2, 4]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('clinic')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['pets', 'farm', 'forest', 'jungle', 'zoo'] : ['pets'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(700);
+        const st = await ev(`(()=>{ const S=document.getElementById('stage'), c=S.__clinic(); return {c, sore:[...S.querySelectorAll('.vet-part.sore')].map(b=>b.dataset.p), n:S.querySelectorAll('.vet-part').length}; })()`);
+        eq(st.n, 8, 'đủ 8 bộ phận');
+        if (lv === 'mn') eq(JSON.stringify(st.sore), JSON.stringify([st.c.part]), 'Mầm non: vòng đỏ đúng chỗ đau'); else eq(st.sore.length, 0, 'Lớp 1+: không có vòng đỏ');
+        await ev(`document.querySelector('#stage .vet-part[data-p="${st.c.part}"]').click()`); await sleep(300);
+        const tr2 = await ev(`(()=>{ const ts=[...document.querySelectorAll('#stage .vet-tool')]; return {n:ts.length, has:ts.some(t=>t.dataset.t==='${st.c.tool}'), small:ts.every(t=>{ const r=t.getBoundingClientRect(); return r.width>=44&&r.height>=44; }), lab:document.querySelector('#stage .vet-label').innerHTML}; })()`);
+        eq(tr2.n, lv === 'mn' ? 3 : 4, 'số dụng cụ'); assert(tr2.has && tr2.small, 'có dụng cụ đúng, nút đủ to');
+        assert(/·/.test(tr2.lab) && /\//.test(tr2.lab), 'Nhãn bộ phận song ngữ có IPA: ' + tr2.lab);
+        const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        if (vp === 'ipad' && lv === 2) await shot('mini-clinic');
+        if (vp === 'phone') await shot('mini-clinic-phone');
+        for (let m = 0; m < 6; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(3500); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 4000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: chữa 3 bạn thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=4; saveSettings(); goHome(); openGame('clinic')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('farm')`); await sleep(700);
+  const w = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), c=S.__clinic(), r={};
+    r.en=/[A-Za-z]{3,}/.test(S.querySelector('.vet-bubble').textContent);
+    const bad=[...S.querySelectorAll('.vet-part')].filter(b=>b.dataset.p!==c.part); bad[0].click(); await w(150); r.phase1=S.__clinic().phase; r.vi=/\\(/.test(S.querySelector('.vet-bubble').textContent);
+    bad[1].click(); await w(200); r.hand=!!document.querySelector('.hand') && !!S.querySelector('.vet-part.fe-hint[data-p="'+c.part+'"]');
+    S.querySelector('.vet-part[data-p="'+c.part+'"]').click(); await w(200);
+    const bt=[...S.querySelectorAll('.vet-tool')].filter(b=>b.dataset.t!==c.tool); bt[0].click(); await w(150); bt[1].click(); await w(200);
+    r.thand=!!S.querySelector('.vet-tool.fe-hint[data-t="'+c.tool+'"]'); r.phase2=S.__clinic().phase;
+    S.querySelector('.vet-tool[data-t="'+c.tool+'"]').click(); await w(3600); r.k=S.__clinic().k; return r; })()`);
+  assert(w.en, 'Lớp 3+: bạn thú nói tiếng Anh'); assert(w.phase1 === 'part' && w.vi, 'Nhầm: vẫn chọn bộ phận, có dịch tiếng Việt ' + JSON.stringify(w));
+  assert(w.hand, 'Nhầm 2 lần: bàn tay chỉ bộ phận đúng'); assert(w.thand && w.phase2 === 'tool', 'Dụng cụ nhầm 2 lần: chỉ dụng cụ đúng'); eq(w.k, 1, 'Chữa xong sang bạn kế');
+  const r1 = await ev(`document.getElementById('stage').__clinic()`);
+  await ev(`goHome(); openGame('clinic')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(700);
+  const r2 = await ev(`document.getElementById('stage').__clinic()`);
+  eq(JSON.stringify(r2), JSON.stringify(r1), 'Làm tiếp: giữ bạn đang khám');
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
