@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 25, 'Cửa Đóng vai phải có 25 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 26, 'Cửa Đóng vai phải có 26 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2825,6 +2825,52 @@ test('mini-magic: Mũ ảo thuật – sân khấu rèm, đèn rọi, mũ biến
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('mini-robot: Rô-bốt giao hàng – mầm non chạm mũi tên đi từng bước; lớp 1 xếp chuỗi lệnh rồi chạy (vướng thì quay về); lớp 2–3 khối lặp ×2 ×3; lớp 4–5 ô cột-hàng (C4); lớp 6–7 mặt phẳng toạ độ có số âm; lớp 8+ tịnh tiến theo véc-tơ, lớp 9 đối xứng; sai 2 lần hiện đường gợi ý / bàn tay chỉ; đúng thì chọn đồ trang trí hàng rào (giữ lại); 5 lượt là xong', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,4,5,6,7,8,9]) for(let i=0;i<200;i++){ const t=rbTask(lv);
+      if(['step','plan','loop'].includes(t.m)){ const p=rbPath(t.N,t.s,t.t,t.blocks.map(b=>[b[0],b[1]])); if(!p || !p.length) bad.push('nopath '+JSON.stringify(t));
+        if(t.m==='loop' && p && rbBlocks(p).length>5) bad.push('loopblocks'); if(t.m==='plan' && p && p.length>7) bad.push('planlen'); }
+      if(t.m==='plane' && (!t.tp[0] || !t.tp[1])) bad.push('axis');
+      if(t.m==='trans'){ if(t.tp.some(v=>Math.abs(v)>3)) bad.push('out '+JSON.stringify(t)); if(t.kind==='vec' && (t.sp[0]+t.v[0]!==t.tp[0] || t.sp[1]+t.v[1]!==t.tp[1])) bad.push('vec'); if(lv<9 && t.kind!=='vec') bad.push('refl8'); } }
+    return bad.slice(0,5); })()`);
+  eq(data.length, 0, 'Đề hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 1, 3, 4, 6, 9]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('robot')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['garden', 'farm', 'beach', 'snow', 'space'] : ['garden'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(900);
+        const fit = await ev(MG_FIT + `.concat([...document.querySelectorAll('#stage .rb-key, #stage .rb-opt, #stage .rb-field')].filter(e=>{ const r=e.getBoundingClientRect(); return r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1; }).map(e=>e.className))`);
+        eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        if (vp === 'ipad' && id === 'garden') await shot('mini-robot-' + lv);
+        if (vp === 'ipad' && lv === 'mn' && id === 'space') await shot('mini-robot-space');
+        if (vp === 'phone') await shot('mini-robot-phone');
+        for (let m = 0; m < 60; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(lv === 1 || lv === 3 ? 1500 : 900); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 8000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 5 lượt thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=1; saveSettings(); goHome(); openGame('robot')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('farm')`); await sleep(900);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), r={}; const t=S.__rb().task; r.d0=S.__rb().decor;
+    // chuỗi chắc chắn sai: đi ra ngoài lưới
+    const away = t.s[1]>0 ? 'U' : 'D', n = away==='U' ? t.s[1]+1 : t.N-t.s[1];
+    for(let i=0;i<Math.min(n,8);i++) S.querySelector('.rb-key[data-d="'+away+'"]').click();
+    r.code=S.__rb().code; S.querySelector('.rb-key.run').click(); await w(400*Math.min(n,8)+1500); r.back=S.__rb().pos.join()===t.s.join(); r.miss=S.__rb().miss;
+    S.querySelector('.rb-key.run').click(); await w(400*Math.min(n,8)+1500); r.dots=S.__rb().dots; r.cleared=S.__rb().code;
+    S.__auto(); await w(6000); r.phase=S.__rb().phase; S.querySelector('.rb-decopt').click(); await w(400); r.d1=S.__rb().decor; await w(1400); r.k=S.__rb().k; return r; })()`);
+  assert(g.code >= 1 && g.back && g.miss === 1, 'Chuỗi sai thì rô-bốt quay về chỗ cũ ' + JSON.stringify(g));
+  assert(g.dots > 0 && g.cleared === 0, 'Sai 2 lần hiện đường gợi ý ' + JSON.stringify(g));
+  assert(g.phase === 'decor' && g.d1 === Math.min(10, g.d0 + 1) && g.k === 1, 'Tới nơi thì chọn đồ trang trí, giữ lại ' + JSON.stringify(g));
+  await ev(`goHome(); openGame('robot')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(800);
+  const r2 = await ev(`document.getElementById('stage').__rb()`);
+  eq(r2.k + ':' + (r2.decor >= 1), '1:true', 'Làm tiếp: giữ lượt và đồ trang trí');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
 test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò mới xếp lên đầu; trong cửa trò mới có nhãn "Mới"; mở trò thì nhãn tắt; vừa màn hình', async () => {
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
@@ -2835,8 +2881,8 @@ test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò m
     if (vp === 'ipad') await shot('new-tag');
     Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
       openGame('aquarium'); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
-    assert(r.doorTag && r.doorTag.includes('7') && r.inside, vp + ': cửa Đóng vai có nhãn 7 trò mới, nằm trong cửa ' + JSON.stringify(r));
-    assert(r.tiles === 7 && r.after === 6 && r.firstNew, vp + ': trong cửa có 7 nhãn Mới, mở bể cá thì còn 6 ' + JSON.stringify(r));
+    assert(r.doorTag && r.doorTag.includes('8') && r.inside, vp + ': cửa Đóng vai có nhãn 8 trò mới, nằm trong cửa ' + JSON.stringify(r));
+    assert(r.tiles === 8 && r.after === 7 && r.firstNew, vp + ': trong cửa có 8 nhãn Mới, mở bể cá thì còn 7 ' + JSON.stringify(r));
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
   await ev(`store.set('newSeen', Object.keys(NEW_GAMES)); currentDoor=null; settings.level=1; saveSettings(); goHome()`);
