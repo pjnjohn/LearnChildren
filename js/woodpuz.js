@@ -233,13 +233,19 @@ function startWoodPuzzle(stage){
   const catOf=()=>{ const c=store.get('puzCat','all'); return PUZ_CATS.some(x=>x[0]===c) ? c : 'all'; };
   let order=[]; const reorder=()=>{ const c=catOf(); order=shuffle(PUZ_SCENES.filter(sc=>c==='all' || PUZ_CAT_OF(sc)===c)); if(!order.length) order=shuffle(PUZ_SCENES.slice()); idx=0; };
   reorder(); const seedOf=i=>(i*7919+13)|0, cache={};
+  /* bản 113: iPad Safari giới hạn tổng bộ nhớ canvas – dùng lại 1 canvas nền, trả bộ nhớ hình của tranh cũ (đặt cỡ 0),
+     nếu không đổi số mảnh vài lần là canvas mới hiện trắng (mất nền) */
+  let bgC=null;
+  const freeC=c=>{ if(c && c.getContext){ c.width=c.height=0; } };
+  const dropOld=e=>{ for(const k of Object.keys(cache)){ if(k.startsWith(e+':')) continue; const v=cache[k];
+    freeC(v.fig); freeC(v.board); if(v.cut) v.cut.pieces.forEach(p=>{ freeC(p.c); freeC(p.e); }); if(v.pcs) v.pcs.forEach(freeC); delete cache[k]; } };
   async function build(){
     const my=++built; session++; stopSpeech(); Hand.clear();
     stage.innerHTML=''; stage.classList.add('wpz');
     const sc=order[idx % order.length], name=LANG==='en'?sc.en:sc.vi, n0=chosen();
     const sr=stage.getBoundingClientRect(), W=sr.width, H=sr.height;
-    const bg=document.createElement('canvas'); bg.className='wpzbg'; const dpr=Math.min(2, window.devicePixelRatio||1); bg.width=Math.round(W*dpr); bg.height=Math.round(H*dpr);
-    bg.getContext('2d').scale(dpr,dpr); woodScene(bg, W, H, sc.th, seeded(seedOf(idx))); stage.appendChild(bg);
+    dropOld(sc.e); const bg=bgC||(bgC=document.createElement('canvas')); bg.className='wpzbg'; const dpr=Math.min(2, window.devicePixelRatio||1); bg.width=Math.round(W*dpr); bg.height=Math.round(H*dpr);
+    bg.getContext('2d').setTransform(dpr,0,0,dpr,0,0); woodScene(bg, W, H, sc.th, seeded(seedOf(idx))); stage.appendChild(bg);
     const bar=el('div','msize pzsize'); stage.appendChild(bar);
     LV.forEach(n=>{ const b=el('button','msz'+(n===n0?' on':''), `<span class="wpzic">🧩</span><b>${n}</b>`); b.dataset.n=n; b.setAttribute('aria-label', tr(`${n} mảnh`,`${n} pieces`));
       b.onclick=()=>{ if(n===n0) return; sfx.tap(); store.set('puzWood', n); build(); }; bar.appendChild(b); });
@@ -263,7 +269,7 @@ function startWoodPuzzle(stage){
     if(!cache[key]){ const fig=await woodFigure(sc, R); if(my!==built) return; const rnd=seeded(seedOf(PUZ_SCENES.indexOf(sc))+n0*101); const cut=woodCut(fig, n0, rnd); cache[key]={fig, cut, board:woodBoard(cut, rnd)}; }
     if(my!==built) return;
     /* bản 112: hình và mảnh vẽ nét theo màn hình (iPad Retina) – trước đây vẽ ở ≤520 điểm ảnh rồi phóng to nên trông vỡ hình */
-    const HR=Math.min(1200, Math.max(R, Math.round(B*dpr))), hk=sc.e+':hi:'+HR+':'+n0;
+    const HR=Math.min(1024, Math.max(R, Math.round(B*dpr))), hk=sc.e+':hi:'+HR+':'+n0;
     if(!cache[hk]){ const hi=HR>R ? await woodFigure(sc, HR) : cache[key].fig; if(my!==built) return; const k=HR/R;
       cache[hk]={fig:hi, pcs:cache[key].cut.pieces.map(pc=>{ if(HR===R) return pc.c; const c=document.createElement('canvas'), w=Math.ceil(pc.w*k), h=Math.ceil(pc.h*k); c.width=w; c.height=h;
         const x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.drawImage(hi, pc.x*k, pc.y*k, pc.w*k, pc.h*k, 0, 0, pc.w*k, pc.h*k);
