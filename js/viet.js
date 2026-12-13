@@ -82,7 +82,7 @@ const POLY = classify('Từ nhiều nghĩa', w=>`Từ in đậm trong <b>${w}</b
   ['nghĩa gốc',['"<u>chân</u> em bé"','"<u>mắt</u> của bà"','"<u>miệng</u> bé cười"','"<u>đầu</u> em đội mũ"','"<u>răng</u> sữa của bé"','"<u>mũi</u> của em"']],
   ['nghĩa chuyển',['"<u>chân</u> bàn"','"<u>mắt</u> na"','"<u>miệng</u> chén"','"<u>đầu</u> làng"','"<u>răng</u> lược"','"<u>mũi</u> thuyền"']]]);
 const SIMPLE_C=['Em đi học.','Bầu trời trong xanh.','Những bông hoa nở rộ trong vườn.','Sáng nay, em dậy sớm.','Chú mèo nằm ngủ trên ghế.'];
-const COMPOUND_C=['Mưa rơi, gió thổi.','Trời nắng nhưng gió vẫn mát.','Vì em chăm học nên em đạt điểm cao.','Mẹ nấu cơm, bố quét nhà.','Mặt trời mọc, sương tan dần.'];
+const COMPOUND_C=['Mưa rơi, gió thổi.','Trời nắng nhưng gió vẫn mát.','Vì em chăm học nên em đạt điểm cao.','Mẹ nấu cơm, bố quét nhà.','Mặt trời mọc, sương tan dần.','Nếu trời mưa thì lớp em hoãn buổi dã ngoại.','Tuy nhà xa nhưng Lan chưa bao giờ đi học muộn.','Chim hót líu lo, hoa đua nhau nở.','Em học bài còn chị em giặt quần áo.'];
 const compoundQ = oneOf('Câu ghép','Câu nào là <b>câu ghép</b>?', COMPOUND_C, SIMPLE_C);
 /* ---- THCS ---- */
 const RHET = [['So sánh',['"Trẻ em như búp trên cành"','"Mặt trời xuống biển như hòn lửa"','"Quê hương là chùm khế ngọt"']],

@@ -772,7 +772,12 @@ const G4_SHAPE = bank('Hình bình hành, hình thoi|Parallelograms and rhombuse
   ['Hình thoi có đặc điểm gì?|What is true about a rhombus?','Có 4 cạnh bằng nhau, các cặp cạnh đối diện song song|4 equal sides, opposite sides parallel',['Chỉ có 3 cạnh|Only 3 sides','Có 4 góc tù|4 obtuse angles','Không có cạnh nào song song|No parallel sides']],
   ['Hai đường chéo của hình thoi thế nào với nhau?|How do the diagonals of a rhombus meet?','Vuông góc với nhau|At right angles',['Song song với nhau|They are parallel','Không cắt nhau|They never meet','Trùng nhau|They are the same line']],
   ['Hình nào có 4 cạnh bằng nhau và 4 góc vuông?|Which shape has 4 equal sides and 4 right angles?','Hình vuông|A square',['Hình bình hành|A parallelogram','Hình tam giác|A triangle','Hình tròn|A circle']],
-  ['Viên gạch hoa hình ◆ thường là hình gì?|A ◆-shaped tile is usually a…','Hình thoi|Rhombus',['Hình tròn|Circle','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']]]);
+  ['Viên gạch hoa hình ◆ thường là hình gì?|A ◆-shaped tile is usually a…','Hình thoi|Rhombus',['Hình tròn|Circle','Hình tam giác|Triangle','Hình chữ nhật|Rectangle']],
+  ['Hình bình hành ABCD có AB = 7 cm. Cạnh CD dài bao nhiêu?|Parallelogram ABCD has AB = 7 cm. How long is CD?','7 cm',['14 cm','3,5 cm|3.5 cm','10 cm']],
+  ['Hình thoi có cạnh 5 cm. Chu vi hình thoi là bao nhiêu?|A rhombus has 5 cm sides. What is its perimeter?','20 cm',['10 cm','25 cm','15 cm']],
+  ['Hình bình hành có hai cạnh 6 cm và 4 cm. Chu vi là bao nhiêu?|A parallelogram has sides 6 cm and 4 cm. What is its perimeter?','20 cm',['10 cm','24 cm','14 cm']],
+  ['Hình thoi có mấy cặp cạnh song song?|How many pairs of parallel sides does a rhombus have?','2',['1','0','4']],
+  ['Hai đường chéo của hình bình hành cắt nhau thế nào?|How do the diagonals of a parallelogram meet?','Cắt nhau tại trung điểm của mỗi đường|Each cuts the other in half',['Không cắt nhau|They never meet','Luôn song song|They are parallel','Chỉ chạm ở một đầu|They touch only at one end']]]);
 /* 6. đo lường */
 const g4Mass = () => { const tp=top4('Yến, tạ, tấn','Mass units'), U=[['yến',10],['tạ',100],['tấn',1000]], [u,f]=pick(U), n=randInt(2,9), k=rnd(2);
   if(k===0) return G4(tp, T2(`${n} ${u} = ? kg`,`${n} ${u} = ? kg`), opt(`${n*f} kg`, uniq([n*f/10, n*f*10, n+f].map(x=>`${x} kg`)).filter(x=>x!==`${n*f} kg`).slice(0,3)));

@@ -836,6 +836,15 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .flab.floated .fitem{top:18%}
 .flab.sank .fitem{top:calc(100% - 1.15em);transition-timing-function:ease-in}
 .fguesses{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.flisten{display:flex;justify-content:center;gap:clamp(24px,6vw,70px);margin:8px 0 14px}
+.flcard{position:relative;width:clamp(130px,22vw,200px);height:clamp(130px,22vw,200px);border:0;border-radius:34px;background:#fff;box-shadow:0 8px 0 #c5cae9;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.flcard .flemo{font-size:clamp(70px,12vw,120px);line-height:1}
+.flcard .flnum{position:absolute;top:8px;left:12px;font-weight:900;font-size:22px;color:#7986cb}
+.flcard.sing{background:#fff8d6;box-shadow:0 8px 0 #ffd54f,0 0 0 6px #ffe08299;animation:flsing .5s ease-in-out infinite alternate}
+.flcard.sing::after{content:'🎵';position:absolute;top:-18px;right:-8px;font-size:40px;animation:flnote 1s ease-out infinite}
+.flcard.right{background:#d7f5df;box-shadow:0 8px 0 #66bb6a}
+@keyframes flsing{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.08) rotate(3deg)}}
+@keyframes flnote{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-30px)}}
 .fguess{min-height:64px;min-width:130px;padding:8px 18px;border:0;border-radius:20px;background:#fff;box-shadow:0 5px 0 #c5cae9;font:inherit;font-weight:800;font-size:clamp(20px,3vw,26px);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .fswatch{display:inline-block;width:28px;height:28px;border-radius:50%;border:2px solid #0002}
 .fshelf{display:flex;gap:24px;justify-content:center}

@@ -3939,14 +3939,56 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
 });
 
 /* ===================== ĐỘ SÂU NỘI DUNG TỪNG CHỦ ĐỀ (bản 98) ===================== */
-test('content-depth: mầm non – lớp 3 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
+test('content-depth: mầm non – lớp 9 – mỗi chủ đề của Toán, Tiếng Việt, Tiếng Anh, Khoa học có ít nhất 6 câu khác nhau (bé không gặp lại câu cũ quá sớm)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out=[]; const B={math:MATH, viet:VIET, english:ENG, science:SCI}; LANG='vi';
-    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1,2,3]){ if(!b[g]) continue; const per={};
+    for(const [sub,b] of Object.entries(B)) for(const g of ['mn',1,2,3,4,5,6,7,8,9]){ if(!b[g]) continue; const per={};
       for(const f of b[g]) for(let i=0;i<150;i++){ let q; try{ q=f(); }catch(e){ continue; } if(!q) continue; const t=T(q.topic); (per[t]=per[t]||new Set()).add(plain(T(q.q))+'|'+q.a); }
       for(const [t,s] of Object.entries(per)) if(s.size<6) out.push(sub+' '+g+' · '+t+': '+s.size); }
     return out; })()`);
   eq(r.length, 0, 'Chủ đề còn mỏng: ' + r.join(' | '));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+/* ===================== NGHE NHẠC CAO – THẤP, TO – NHỎ (bản 108) ===================== */
+test('listen-music: mầm non – lớp 1 có bài nghe nhạc (cao/thấp, to/nhỏ, nhanh/chậm, dài/ngắn, vui/buồn) – hai bạn thú lần lượt hát, nghe xong mới chọn được, chọn đúng thì xong, sai thì nghe lại; gợi ý chỉ nút Nghe lại rồi bạn đúng', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={bad:[], kinds:{}, mn:0, g1:0};
+    for(const g of ['mn',1]) for(let i=0;i<400;i++){ const gen=pick(SCI_TASKS[g]); const t=gen(); if(t.fmt!=='listen') continue;
+      g==='mn'?out.mn++:out.g1++; out.kinds[t.kind+(t.flip?'-':'+')]=1; const e=validTask(t); if(e) out.bad.push(e); }
+    const t={fmt:'listen', kind:'pitch', ok:1, flip:false, who:['🐻','🐰'], key:'x', ask:'a'};
+    const host=document.createElement('div'); host.className='choices fbox'; host.style.cssText='position:fixed;left:0;top:0;width:900px;z-index:99;background:#fff'; document.body.appendChild(host);
+    let solved=0, missed=0; const api={solve(){ solved++; }, miss(){ missed++; }, say(){}};
+    FORMATS.listen(host, t, api); await w(100);
+    const cards=[...host.querySelectorAll('.flcard')]; out.cards=cards.length;
+    out.hint0=host.__hint().a.classList.contains('flagain');
+    cards[1].click(); out.early={solved, missed};               // chưa nghe xong: chạm chưa tính
+    for(let k=0;k<60 && !host.__hint().a.classList.contains('flcard');k++) await w(200);
+    out.sang=true; out.hint1=host.__hint().a===cards[1];
+    cards[0].click(); out.wrong={solved, missed}; cards[1].click(); out.ok={solved, missed};
+    host.remove();
+    out.badValid=[validTask({...t, kind:'zzz'}), validTask({...t, ok:2}), validTask({...t, who:['🐻','🐻']})].every(Boolean);
+    return out; })()`);
+  eq(r.bad.length, 0, 'Bài nghe nhạc hợp lệ: ' + r.bad[0]);
+  assert(r.mn > 10 && r.g1 > 10, 'Có bài nghe nhạc ở mầm non và lớp 1: ' + r.mn + '/' + r.g1);
+  assert(Object.keys(r.kinds).length >= 9, 'Đủ kiểu hỏi (cao/thấp, to/nhỏ, nhanh/chậm, dài/ngắn, vui/buồn): ' + Object.keys(r.kinds).join(','));
+  eq(r.cards, 2, 'Hai bạn thú');
+  assert(r.hint0, 'Chưa nghe: gợi ý chỉ nút Nghe lại');
+  assert(r.early.solved === 0 && r.early.missed === 0, 'Chưa nghe xong: chạm chưa tính đúng/sai ' + JSON.stringify(r.early));
+  assert(r.hint1, 'Nghe xong: gợi ý chỉ bạn đúng');
+  assert(r.wrong.missed === 1 && r.wrong.solved === 0 && r.ok.solved === 1, 'Sai thì tính sai, đúng thì xong ' + JSON.stringify([r.wrong, r.ok]));
+  assert(r.badValid, 'Bài sai dữ liệu bị loại');
+  // trong trò Khoa học mầm non: bài nghe nhạc hiện ra, chơi được
+  await ev(`settings.level='mn'; saveSettings()`);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms));
+    for(let k=0;k<30;k++){ goHome(); openGame('science'); await w(700); if(document.querySelector('#stage .choices.f-listen')) break; }
+    const box=document.querySelector('#stage .choices.f-listen'); if(!box) return {skip:true};
+    const r=box.getBoundingClientRect(), c=[...box.querySelectorAll('.flcard')].map(b=>b.getBoundingClientRect());
+    const fit=c.every(q=>q.width>=110 && q.bottom<=innerHeight && q.right<=innerWidth);
+    await box.__auto(); await w(900); return {fit, star:document.querySelectorAll('#stage .right').length>0}; })()`);
+  await shot('listen-music');
+  assert(!g.skip, 'Gặp bài nghe nhạc trong Khoa học mầm non');
+  assert(g.fit && g.star, 'Thẻ đủ to, vừa màn hình, làm đúng thì xong: ' + JSON.stringify(g));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 

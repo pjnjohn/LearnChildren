@@ -109,7 +109,10 @@ const WATER = bank('Nước|Water', [['Nước ở thể rắn gọi là gì?|Wh
   ['Nước sôi ở bao nhiêu độ C (ở mực nước biển)?|At what °C does water boil (at sea level)?','100 °C',['0 °C','50 °C','37 °C']],
   ['Nước đông đặc thành đá ở bao nhiêu độ C?|At what °C does water freeze?','0 °C',['100 °C','10 °C','−20 °C']],
   ['Hơi nước gặp lạnh chuyển thành nước gọi là gì?|Water vapour cooling into liquid is called…','Sự ngưng tụ|Condensation',['Sự bay hơi|Evaporation','Sự đông đặc|Freezing','Sự nóng chảy|Melting']],
-  ['Nước chuyển từ thể lỏng sang thể khí gọi là gì?|Liquid water turning into gas is called…','Sự bay hơi|Evaporation',['Sự ngưng tụ|Condensation','Sự đông đặc|Freezing','Sự nóng chảy|Melting']]]);
+  ['Nước chuyển từ thể lỏng sang thể khí gọi là gì?|Liquid water turning into gas is called…','Sự bay hơi|Evaporation',['Sự ngưng tụ|Condensation','Sự đông đặc|Freezing','Sự nóng chảy|Melting']],
+    ['Nước có tính chất gì?|What is water like?','Trong suốt, không màu, không mùi, không vị|Clear, colourless, odourless, tasteless',['Màu trắng đục, có mùi thơm|Cloudy and scented','Có hình dạng cố định|It has a fixed shape','Màu xanh, vị mặn|Blue and salty']],
+    ['Nước chảy từ đâu xuống đâu?|Which way does water flow?','Từ chỗ cao xuống chỗ thấp|From high to low ground',['Từ chỗ thấp lên chỗ cao|From low to high ground','Đứng yên một chỗ|It stays still','Chảy vòng tròn|Round in circles']],
+    ['Nước có thể hoà tan chất nào?|Which substance can water dissolve?','Muối, đường|Salt and sugar',['Cát|Sand','Dầu ăn|Cooking oil','Đá sỏi|Pebbles']]]);
 const AIR = bank('Không khí|Air', [['Khí nào chiếm nhiều nhất trong không khí?|Which gas makes up most of the air?','Ni-tơ|Nitrogen',['Ô-xi|Oxygen','Các-bô-níc|Carbon dioxide','Hơi nước|Water vapour']],
   ['Khí nào cần cho sự cháy và sự thở?|Which gas is needed for burning and breathing?','Ô-xi|Oxygen',['Ni-tơ|Nitrogen','Các-bô-níc|Carbon dioxide','Hi-đrô|Hydrogen']],
   ['Khi quang hợp, cây hấp thụ khí gì?|During photosynthesis, plants take in…','Các-bô-níc (CO₂)|Carbon dioxide (CO₂)',['Ô-xi|Oxygen','Ni-tơ|Nitrogen','Hơi nước|Water vapour']],
@@ -119,7 +122,23 @@ const CONDUCT = oneOf('Vật dẫn điện|Conductors','Vật liệu nào dẫn 
 const LIFE5 = bank('Sự sinh sản|Reproduction', [['Cơ quan sinh sản của cây có hoa là gì?|What is the reproductive organ of a flowering plant?','Hoa|The flower',['Rễ|The root','Lá|The leaf','Thân|The stem']],
   ['Ếch con mới nở gọi là gì?|What is a baby frog called?','Nòng nọc|Tadpole',['Sâu|Caterpillar','Nhộng|Pupa','Ấu trùng ruồi|Maggot']],
   ['Bướm trải qua giai đoạn nào trước khi thành bướm?|What stage comes right before a butterfly?','Nhộng|Pupa',['Nòng nọc|Tadpole','Phôi|Embryo','Hạt|Seed']]]);
-Object.assign(SCI, {4:[FOODG, WATER, AIR, ...SCI[3].slice(0,1)], 5:[CONDUCT, ENERGY, LIFE5, FOODG, WATER]});
+const CONDUCT_B = bank('Vật dẫn điện|Conductors', [
+  ['Vì sao dây điện có lõi bằng đồng?|Why do wires have a copper core?','Đồng dẫn điện tốt|Copper conducts electricity well',['Đồng rất nhẹ|Copper is very light','Đồng có màu đẹp|Copper looks nice','Đồng cách điện|Copper blocks electricity']],
+  ['Vật liệu không cho dòng điện đi qua gọi là gì?|A material that does not let electricity through is…','Vật cách điện|An insulator',['Vật dẫn điện|A conductor','Nguồn điện|A power source','Bóng đèn|A bulb']],
+  ['Nối chiếc thìa nhựa vào mạch điện có pin và bóng đèn, đèn thế nào?|A plastic spoon is put in a circuit with a battery and bulb. The bulb…','Không sáng|Stays off',['Sáng|Lights up','Sáng rồi nổ|Lights then bursts','Đổi màu|Changes colour']],
+  ['Thợ điện đeo găng tay cao su để làm gì?|Why do electricians wear rubber gloves?','Cao su cách điện, tránh bị giật|Rubber insulates and prevents shocks',['Cho tay ấm|To keep hands warm','Cho đẹp|For style','Để cầm chắc dây|For grip only']]]);
+const ENERGY_B = bank('Năng lượng|Energy', [
+  ['Năng lượng tái tạo là gì?|What is renewable energy?','Năng lượng có sẵn, dùng mãi không cạn|Energy that does not run out',['Năng lượng chỉ dùng một lần|Energy used only once','Năng lượng từ than đá|Energy from coal','Năng lượng gây ô nhiễm nhất|The most polluting energy']],
+  ['Vì sao nên dùng năng lượng sạch?|Why use clean energy?','Ít gây ô nhiễm môi trường|It pollutes less',['Vì nó đắt hơn|It costs more','Vì nó nóng hơn|It is hotter','Vì nó ồn hơn|It is louder']],
+  ['Bình nước nóng năng lượng mặt trời đặt ở đâu?|Where is a solar water heater placed?','Trên mái nhà, chỗ có nắng|On a sunny roof',['Trong tủ lạnh|In the fridge','Dưới gầm giường|Under the bed','Trong hầm tối|In a dark cellar']],
+  ['Năng lượng giúp các vật làm gì?|What does energy let things do?','Hoạt động, chuyển động, phát sáng, nóng lên|Work, move, shine and heat up',['Không làm gì|Nothing','Chỉ đổi màu|Only change colour','Chỉ đứng yên|Only stay still']]]);
+const LIFE5_B = bank('Sự sinh sản|Reproduction', [
+  ['Hạt phấn rơi vào đầu nhuỵ gọi là gì?|Pollen landing on the pistil is called…','Sự thụ phấn|Pollination',['Sự nảy mầm|Germination','Sự bay hơi|Evaporation','Sự quang hợp|Photosynthesis']],
+  ['Sau khi thụ tinh, bầu nhuỵ phát triển thành gì?|After fertilisation, the ovary grows into…','Quả|A fruit',['Lá|A leaf','Rễ|A root','Cánh hoa|A petal']],
+  ['Muỗi đẻ trứng ở đâu?|Where do mosquitoes lay their eggs?','Nơi nước đọng|In still water',['Trên lá khô|On dry leaves','Trong cát nóng|In hot sand','Trên mây|In the clouds']],
+  ['Vì sao cần lật úp chum vại, dọn nước đọng?|Why empty containers of standing water?','Để muỗi không đẻ trứng, phòng sốt xuất huyết|So mosquitoes can\'t breed and spread dengue',['Để nước bốc hơi nhanh|To evaporate water','Cho chum đẹp|To keep jars pretty','Để cá sống|For the fish']]]);
+const mix2 = (a, b) => () => (Math.random() < 0.5 ? a : b)();
+Object.assign(SCI, {4:[FOODG, WATER, AIR, ...SCI[3].slice(0,1)], 5:[mix2(CONDUCT, CONDUCT_B), mix2(ENERGY, ENERGY_B), mix2(LIFE5, LIFE5_B), FOODG, WATER]});
 
 /* ---- Mầm non: thêm (đáp án là hình, câu được đọc to) ---- */
 const SCI_MN_X = [
@@ -419,28 +438,47 @@ const SCI4_X = [
     ['Ánh sáng truyền qua được vật nào?|Light passes through which object?','Tấm kính trong|Clear glass',['Tấm gỗ|A wooden board','Bức tường|A wall','Tấm sắt|An iron sheet']],
     ['Bóng tối xuất hiện ở đâu?|Where does a shadow appear?','Phía sau vật cản sáng|Behind an object blocking light',['Phía trước vật|In front of the object','Trên đèn|On the lamp','Khắp nơi|Everywhere']],
     ['Mắt nhìn thấy vật khi nào?|When can our eyes see an object?','Khi có ánh sáng từ vật đi vào mắt|When light from it enters our eyes',['Khi nhắm mắt|When eyes are shut','Trong bóng tối hoàn toàn|In total darkness','Khi vật phát ra tiếng|When it makes a sound']],
-    ['Vì sao không nhìn thẳng vào Mặt Trời?|Why should you never look straight at the Sun?','Ánh sáng quá mạnh làm hỏng mắt|Strong light damages your eyes',['Vì sẽ bị chóng mặt|You will get dizzy','Vì Mặt Trời quá xa|The Sun is too far','Vì sẽ hắt hơi|You will sneeze']]]),
+    ['Vì sao không nhìn thẳng vào Mặt Trời?|Why should you never look straight at the Sun?','Ánh sáng quá mạnh làm hỏng mắt|Strong light damages your eyes',['Vì sẽ bị chóng mặt|You will get dizzy','Vì Mặt Trời quá xa|The Sun is too far','Vì sẽ hắt hơi|You will sneeze']],
+    ['Vật nào cho ánh sáng truyền qua một phần (mờ mờ)?|Which lets only some light through?','Tấm kính mờ, giấy bóng mờ|Frosted glass or tracing paper',['Tấm kính trong|Clear glass','Bức tường gạch|A brick wall','Cánh cửa gỗ|A wooden door']],
+    ['Khi đọc sách, ánh sáng nên chiếu từ đâu (với bạn viết tay phải)?|When reading and writing (right-handed), the light should come from…','Phía bên trái, phía trước|The front left',['Phía bên phải|The right','Ngay sau lưng|Right behind you','Chiếu thẳng vào mắt|Straight into your eyes']],
+    ['Cây trồng thiếu ánh sáng lâu ngày sẽ thế nào?|What happens to plants kept without light for a long time?','Yếu ớt, vàng úa rồi chết|They turn weak, yellow and die',['Xanh tốt hơn|They grow greener','Ra nhiều quả|They grow more fruit','Không thay đổi|Nothing changes']],
+    ['Đèn chiếu gần vật hơn thì bóng của vật thế nào?|When a lamp moves closer to an object, its shadow…','To hơn|Gets bigger',['Nhỏ hơn|Gets smaller','Biến mất|Disappears','Đổi màu|Changes colour']]]),
   bank('Âm thanh|Sound', [
     ['Âm thanh do đâu mà có?|What makes sound?','Do các vật rung động|Vibrating objects',['Do ánh sáng|Light','Do nhiệt|Heat','Do màu sắc|Colour']],
     ['Âm thanh truyền qua được những gì?|Sound can travel through…','Không khí, nước và chất rắn|Air, water and solids',['Chỉ không khí|Only air','Chỉ nước|Only water','Chân không|A vacuum']],
     ['Càng đi xa nguồn âm, âm thanh nghe thế nào?|The farther you are from a sound, the sound is…','Nhỏ dần|Quieter',['To dần|Louder','Không đổi|The same','Cao hơn|Higher']],
-    ['Việc nào giúp giảm tiếng ồn?|What helps reduce noise?','Trồng cây xanh quanh nhà|Planting trees around the house',['Mở nhạc thật to|Playing music loudly','Bóp còi liên tục|Honking all the time','Đóng cửa thật mạnh|Slamming doors']]]),
+    ['Việc nào giúp giảm tiếng ồn?|What helps reduce noise?','Trồng cây xanh quanh nhà|Planting trees around the house',['Mở nhạc thật to|Playing music loudly','Bóp còi liên tục|Honking all the time','Đóng cửa thật mạnh|Slamming doors']],
+    ['Gõ vào trống, mặt trống làm gì để phát ra tiếng?|What does a drum skin do to make a sound?','Rung động|It vibrates',['Đứng yên|It stays still','Phát sáng|It glows','Nóng lên|It gets hot']],
+    ['Áp tai xuống bàn, gõ nhẹ đầu bàn bên kia vẫn nghe tiếng. Âm thanh đi qua gì?|You hear a tap through a table with your ear on it. Sound travelled through…','Chất rắn (mặt bàn)|A solid (the table)',['Chân không|A vacuum','Ánh sáng|Light','Không gì cả|Nothing']],
+    ['Tiếng ồn quá to kéo dài có hại gì?|What can loud noise for a long time do?','Hại tai, gây mệt mỏi, khó ngủ|Hurt your ears and make you tired',['Giúp ngủ ngon|Help you sleep','Làm mắt sáng hơn|Improve your eyesight','Không có hại|Nothing harmful']],
+    ['Nhạc cụ nào phát ra âm thanh nhờ dây đàn rung?|Which instrument makes sound with vibrating strings?','Đàn ghi-ta|A guitar',['Cái trống|A drum','Cái sáo|A flute','Cái kèn|A trumpet']]]),
   bank('Nhiệt|Heat', [
     ['Dụng cụ nào dùng để đo nhiệt độ?|Which tool measures temperature?','Nhiệt kế|A thermometer',['Thước kẻ|A ruler','Cái cân|A scale','La bàn|A compass']],
     ['Nhiệt độ cơ thể người khoẻ mạnh khoảng bao nhiêu?|About what is a healthy body temperature?','37 °C',['20 °C','45 °C','100 °C']],
     ['Vật nào dẫn nhiệt tốt?|Which material conducts heat well?','Kim loại|Metal',['Gỗ|Wood','Nhựa|Plastic','Bông|Cotton wool']],
     ['Vì sao cán xoong nồi thường làm bằng nhựa hoặc gỗ?|Why are pan handles made of plastic or wood?','Vì dẫn nhiệt kém, cầm không bị bỏng|They conduct heat poorly, so they don\'t burn you',['Vì nặng hơn|They are heavier','Vì dẫn nhiệt tốt|They conduct heat well','Vì có màu đẹp|They look nice']],
-    ['Mùa đông mặc áo bông thấy ấm vì sao?|Why does a padded coat keep you warm in winter?','Áo giữ nhiệt của cơ thể|It keeps in body heat',['Áo tự tạo ra nhiệt|It makes its own heat','Áo hút nắng|It soaks up sunlight','Áo rất nặng|It is heavy']]]),
+    ['Mùa đông mặc áo bông thấy ấm vì sao?|Why does a padded coat keep you warm in winter?','Áo giữ nhiệt của cơ thể|It keeps in body heat',['Áo tự tạo ra nhiệt|It makes its own heat','Áo hút nắng|It soaks up sunlight','Áo rất nặng|It is heavy']],
+    ['Cốc nước nóng để ngoài bàn một lúc thì sao?|A hot cup of water left on the table…','Nguội dần vì toả nhiệt ra không khí|Cools down as heat goes into the air',['Nóng thêm|Gets hotter','Đóng băng ngay|Freezes at once','Không đổi|Stays the same']],
+    ['Nhiệt truyền từ đâu sang đâu?|Heat moves from…','Từ vật nóng hơn sang vật lạnh hơn|A hotter thing to a colder thing',['Từ vật lạnh sang vật nóng|A colder thing to a hotter thing','Không truyền được|It cannot move','Chỉ truyền ban ngày|Only in the daytime']],
+    ['Vì sao giỏ ấm hay có lớp bông, vải dày?|Why do tea cosies have thick cotton padding?','Để giữ nhiệt, nước lâu nguội|To keep the heat in so the tea stays warm',['Để nước nhanh nguội|To cool the tea fast','Cho đẹp thôi|Only for looks','Để ấm nhẹ hơn|To make the pot lighter']]]),
   bank('Nấm|Fungi', [
     ['Loại nấm nào dùng để làm bánh mì nở xốp?|Which fungus makes bread rise?','Nấm men|Yeast',['Nấm mốc|Mould','Nấm độc|Poisonous mushrooms','Nấm rơm|Straw mushrooms']],
     ['Thức ăn để lâu bị lên những đốm xanh, trắng là do gì?|Old food with green or white spots has…','Nấm mốc|Mould',['Nấm men|Yeast','Muối|Salt','Đường|Sugar']],
     ['Nấm lạ mọc ngoài vườn, em nên làm gì?|You find a strange mushroom in the garden. What should you do?','Không hái ăn vì có thể có độc|Don\'t eat it, it may be poisonous',['Hái về nấu ăn|Cook and eat it','Nếm thử một chút|Taste a little','Cho em bé ăn|Give it to a baby']],
-    ['Cách nào giúp thức ăn lâu bị nấm mốc?|Which helps stop food going mouldy?','Bảo quản lạnh, đậy kín|Keep it cold and covered',['Để ngoài nắng|Leave it in the sun','Để nơi ẩm ướt|Keep it somewhere damp','Mở nắp cả ngày|Leave the lid off']]]),
+    ['Cách nào giúp thức ăn lâu bị nấm mốc?|Which helps stop food going mouldy?','Bảo quản lạnh, đậy kín|Keep it cold and covered',['Để ngoài nắng|Leave it in the sun','Để nơi ẩm ướt|Keep it somewhere damp','Mở nắp cả ngày|Leave the lid off']],
+    ['Loại nấm nào ăn được, thường dùng nấu canh?|Which fungus is a common food?','Nấm rơm, nấm hương|Straw and shiitake mushrooms',['Nấm mốc trên bánh mì|Mould on bread','Nấm lạ ngoài rừng|Unknown wild mushrooms','Nấm độc tán trắng|White poisonous mushrooms']],
+    ['Nấm men còn được dùng để làm gì?|What else is yeast used for?','Làm bánh bao, ủ men|Making steamed buns and fermenting',['Làm muối|Making salt','Làm thuỷ tinh|Making glass','Làm giấy|Making paper']],
+    ['Bánh mì bị mốc một góc, em nên làm gì?|Your bread has a mouldy corner. What should you do?','Bỏ cả chiếc bánh, không ăn|Throw away the whole loaf',['Cắt góc mốc rồi ăn|Cut off the mould and eat it','Nướng lại rồi ăn|Toast it and eat it','Cho em bé ăn|Give it to a baby']],
+    ['Nấm sống tốt ở nơi như thế nào?|Where do fungi grow best?','Nơi ẩm ướt, ít ánh sáng|In damp, shady places',['Nơi khô nóng, nắng gắt|In hot, dry sunshine','Trong tủ đá|In the freezer','Trên mặt kính khô|On dry glass']]]),
   bank('Dinh dưỡng và sức khoẻ|Nutrition and health', [
     ['Vì sao cần ăn phối hợp nhiều loại thức ăn?|Why should we eat many kinds of food?','Để có đủ các chất dinh dưỡng|To get all the nutrients we need',['Để ăn được nhiều hơn|To eat more','Để đỡ phải nấu|To cook less','Vì thức ăn rẻ|Because food is cheap']],
     ['Ăn quá nhiều đồ ngọt, đồ chiên rán dễ bị bệnh gì?|Too many sweets and fried foods can lead to…','Béo phì|Obesity',['Cận thị|Short-sightedness','Cảm lạnh|A cold','Gãy xương|Broken bones']],
     ['Trẻ em ăn thiếu chất lâu ngày dễ bị gì?|Children who lack nutrients for a long time may suffer…','Suy dinh dưỡng|Malnutrition',['Béo phì|Obesity','Sâu răng|Tooth decay','Cận thị|Short-sightedness']],
-    ['Để phòng đuối nước, em cần làm gì?|To stay safe from drowning, you should…','Học bơi, chỉ bơi khi có người lớn|Learn to swim and swim only with an adult',['Tắm sông một mình|Swim in rivers alone','Chơi gần ao hồ|Play near ponds','Nhảy xuống chỗ nước sâu|Jump into deep water']]]),
+    ['Để phòng đuối nước, em cần làm gì?|To stay safe from drowning, you should…','Học bơi, chỉ bơi khi có người lớn|Learn to swim and swim only with an adult',['Tắm sông một mình|Swim in rivers alone','Chơi gần ao hồ|Play near ponds','Nhảy xuống chỗ nước sâu|Jump into deep water']],
+    ['Vì sao nên ăn ít muối?|Why should we eat less salt?','Ăn mặn nhiều dễ bị cao huyết áp|Too much salt can cause high blood pressure',['Muối làm cao lên|Salt makes you taller','Muối gây sâu răng|Salt causes tooth decay','Muối làm mắt kém|Salt hurts your eyes']],
+    ['Thức ăn nào là thực phẩm an toàn?|Which food is safe to eat?','Rau quả tươi, rửa sạch, còn hạn dùng|Fresh, washed food within its use-by date',['Đồ hộp phồng nắp|A swollen tin','Thịt có mùi lạ|Meat that smells off','Bánh quá hạn sử dụng|Out-of-date cake']],
+    ['Mỗi ngày nên uống nước thế nào?|How should you drink water each day?','Uống đủ nước, chia nhiều lần|Enough water, a little at a time',['Chỉ uống nước ngọt có ga|Only fizzy drinks','Không uống gì|Nothing at all','Uống một lần thật nhiều|All at once']],
+    ['Thiếu i-ốt (có trong muối i-ốt) dễ bị bệnh gì?|A lack of iodine can cause…','Bướu cổ, chậm phát triển trí tuệ|Goitre and slower brain development',['Sâu răng|Tooth decay','Cận thị|Short-sightedness','Gãy tay|A broken arm']]]),
   bank('Chuỗi thức ăn|Food chains', [
     ['Trong chuỗi: Cỏ → Thỏ → Cáo, con nào ăn cỏ?|In Grass → Rabbit → Fox, which animal eats grass?','Thỏ|Rabbit',['Cáo|Fox','Cả hai|Both','Không con nào|Neither']],
     ['Trong chuỗi: Lúa → Chuột → Rắn, rắn ăn gì?|In Rice → Mouse → Snake, what does the snake eat?','Chuột|The mouse',['Lúa|The rice','Cỏ|Grass','Đất|Soil']],
@@ -456,45 +494,75 @@ const SCI5_X = [
   bank('Đất|Soil', [
     ['Đất có thành phần nào giúp cây tươi tốt?|Which part of soil helps plants grow well?','Mùn và chất khoáng|Humus and minerals',['Nhựa|Plastic','Đá to|Big rocks','Thuỷ tinh|Glass']],
     ['Việc nào giúp bảo vệ đất?|Which action protects the soil?','Trồng cây gây rừng|Planting forests',['Chặt phá rừng|Cutting down forests','Vứt rác bừa bãi|Littering','Dùng quá nhiều thuốc trừ sâu|Using too much pesticide']],
-    ['Đất bị xói mòn nhiều nhất ở đâu?|Where is soil erosion worst?','Đồi trọc không có cây|Bare hills without trees',['Rừng rậm|Thick forests','Đồng cỏ xanh|Green meadows','Vườn cây|Orchards']]]),
+    ['Đất bị xói mòn nhiều nhất ở đâu?|Where is soil erosion worst?','Đồi trọc không có cây|Bare hills without trees',['Rừng rậm|Thick forests','Đồng cỏ xanh|Green meadows','Vườn cây|Orchards']],
+    ['Đất có những thành phần chính nào?|What is soil made of?','Chất khoáng, mùn, nước, không khí và sinh vật|Minerals, humus, water, air and living things',['Chỉ có cát|Only sand','Chỉ có nước|Only water','Nhựa và kim loại|Plastic and metal']],
+    ['Con vật nào giúp làm đất tơi xốp?|Which animal helps loosen the soil?','Giun đất|The earthworm',['Con mèo|The cat','Con cá|The fish','Con chim sẻ|The sparrow']],
+    ['Dùng quá nhiều phân bón hoá học, thuốc trừ sâu gây hại gì?|Too much chemical fertiliser and pesticide…','Làm đất ô nhiễm, bạc màu|Pollutes and wears out the soil',['Làm đất tốt mãi mãi|Keeps soil good forever','Không ảnh hưởng gì|Does nothing','Làm đất ngọt hơn|Makes soil sweeter']],
+    ['Làm ruộng bậc thang trên đồi núi có lợi gì?|Why do farmers build terraced fields on hills?','Giữ nước, chống xói mòn đất|To hold water and stop soil erosion',['Cho đẹp thôi|Only for looks','Để đất trôi nhanh|To wash soil away','Để chim không đậu|To keep birds away']]]),
   bank('Hỗn hợp và dung dịch|Mixtures and solutions', [
     ['Hoà muối vào nước ta được gì?|Dissolving salt in water makes…','Dung dịch nước muối|A salt solution',['Hỗn hợp cát và nước|A sand mixture','Nước đá|Ice','Hơi nước|Steam']],
     ['Cách nào tách được muối ra khỏi nước muối?|How can you get the salt back from salt water?','Làm bay hơi nước|Evaporate the water',['Lọc qua giấy|Filter it','Để lạnh|Cool it','Khuấy thật mạnh|Stir hard']],
     ['Cách nào tách cát ra khỏi nước?|How do you separate sand from water?','Lọc|Filter it',['Đun sôi rồi uống|Boil and drink','Thêm muối|Add salt','Khuấy đều|Stir it']],
-    ['Dầu ăn đổ vào nước thì sao?|What happens when you pour cooking oil into water?','Dầu nổi lên trên mặt nước|The oil floats on top',['Dầu tan hết|It dissolves','Dầu chìm xuống đáy|It sinks','Nước biến mất|The water disappears']]]),
+    ['Dầu ăn đổ vào nước thì sao?|What happens when you pour cooking oil into water?','Dầu nổi lên trên mặt nước|The oil floats on top',['Dầu tan hết|It dissolves','Dầu chìm xuống đáy|It sinks','Nước biến mất|The water disappears']],
+    ['Trộn gạo với đỗ (đậu) ta được gì?|Mixing rice and beans gives you…','Hỗn hợp|A mixture',['Dung dịch|A solution','Chất mới|A new substance','Nước|Water']],
+    ['Hoà đường vào nước ấm, đường biến đi đâu?|Where does sugar go when you stir it into warm water?','Tan vào nước tạo dung dịch|It dissolves to make a solution',['Biến mất hẳn|It vanishes for ever','Bay lên trời|It flies away','Chìm thành cục|It sinks as a lump']],
+    ['Làm thế nào để đường tan nhanh hơn?|How can you make sugar dissolve faster?','Dùng nước ấm và khuấy đều|Use warm water and stir',['Dùng nước đá|Use ice water','Để yên không khuấy|Leave it still','Cho thêm cát|Add sand']]]),
   bank('Sự biến đổi của chất|Changes of substances', [
     ['Đốt tờ giấy thành tro là biến đổi gì?|Burning paper to ash is a…','Biến đổi hoá học|Chemical change',['Biến đổi lí học|Physical change','Không biến đổi|No change','Sự nóng chảy|Melting']],
     ['Nước đá tan thành nước là biến đổi gì?|Ice melting into water is a…','Biến đổi lí học|Physical change',['Biến đổi hoá học|Chemical change','Sự cháy|Burning','Sự lên men|Fermentation']],
     ['Đinh sắt để ngoài mưa lâu ngày bị gì?|An iron nail left in the rain for a long time…','Bị gỉ|Goes rusty',['Tan thành nước|Turns into water','Mọc rễ|Grows roots','Phát sáng|Glows']],
-    ['Xé nhỏ tờ giấy là biến đổi gì?|Tearing paper into pieces is a…','Biến đổi lí học|Physical change',['Biến đổi hoá học|Chemical change','Sự cháy|Burning','Sự gỉ|Rusting']]]),
+    ['Xé nhỏ tờ giấy là biến đổi gì?|Tearing paper into pieces is a…','Biến đổi lí học|Physical change',['Biến đổi hoá học|Chemical change','Sự cháy|Burning','Sự gỉ|Rusting']],
+    ['Sữa để lâu bị chua là biến đổi gì?|Milk going sour is a…','Biến đổi hoá học|Chemical change',['Biến đổi lí học|Physical change','Sự nóng chảy|Melting','Sự bay hơi|Evaporation']],
+    ['Đun chảy sáp nến rồi để nguội là biến đổi gì?|Melting candle wax and letting it set is a…','Biến đổi lí học|Physical change',['Biến đổi hoá học|Chemical change','Sự cháy|Burning','Sự gỉ|Rusting']],
+    ['Dấu hiệu nào cho thấy có chất mới được tạo ra?|Which sign shows a new substance has formed?','Đổi màu, có mùi lạ, sủi bọt khí|Colour change, new smell, gas bubbles',['Vật chỉ đổi hình dạng|Only the shape changes','Vật bị cắt nhỏ|It is cut up','Vật bị gấp lại|It is folded']]]),
   bank('Năng lượng điện|Electricity', [
     ['Một mạch điện thắp sáng đèn cần có gì?|A circuit to light a bulb needs…','Pin, dây dẫn và bóng đèn nối kín|A battery, wires and bulb in a closed loop',['Chỉ cần bóng đèn|Only a bulb','Chỉ cần pin|Only a battery','Dây nhựa và giấy|Plastic and paper']],
     ['Bộ phận nào dùng để bật, tắt dòng điện?|Which part turns the electricity on and off?','Công tắc|A switch',['Bóng đèn|A bulb','Pin|A battery','Dây dẫn|A wire']],
     ['Tay ướt có nên cắm phích điện không?|Should you plug in something with wet hands?','Không, dễ bị điện giật|No, you could get a shock',['Có, không sao|Yes, it\'s fine','Có, nếu nhanh tay|Yes, if you are quick','Có, vào buổi tối|Yes, at night']],
-    ['Việc nào giúp tiết kiệm điện?|Which action saves electricity?','Tắt đèn khi ra khỏi phòng|Turn off lights when leaving a room',['Bật ti vi khi không xem|Leave the TV on','Mở tủ lạnh lâu|Leave the fridge open','Bật đèn ban ngày|Lights on in daytime']]]),
+    ['Việc nào giúp tiết kiệm điện?|Which action saves electricity?','Tắt đèn khi ra khỏi phòng|Turn off lights when leaving a room',['Bật ti vi khi không xem|Leave the TV on','Mở tủ lạnh lâu|Leave the fridge open','Bật đèn ban ngày|Lights on in daytime']],
+    ['Vật liệu nào thường bọc ngoài dây điện để an toàn?|What covers electric wires to keep us safe?','Nhựa hoặc cao su|Plastic or rubber',['Đồng|Copper','Nhôm|Aluminium','Sắt|Iron']],
+    ['Thấy dây điện đứt rơi xuống đường, em làm gì?|You see a broken power line on the street. What do you do?','Tránh xa và báo người lớn|Keep away and tell an adult',['Nhặt lên cất đi|Pick it up','Lấy gậy sắt gạt ra|Move it with a metal stick','Đứng gần xem|Stand close and watch']],
+    ['Quạt điện biến điện năng chủ yếu thành gì?|An electric fan turns electricity mainly into…','Chuyển động (làm cánh quạt quay)|Movement (spinning blades)',['Ánh sáng|Light','Âm nhạc|Music','Nước|Water']]]),
   bank('Các nguồn năng lượng|Energy sources', [
     ['Pin mặt trời biến năng lượng nào thành điện?|Solar panels turn which energy into electricity?','Năng lượng Mặt Trời|Sunlight',['Năng lượng gió|Wind','Than đá|Coal','Xăng|Petrol']],
     ['Cối xay gió hoạt động nhờ năng lượng gì?|A windmill works using…','Năng lượng gió|Wind energy',['Năng lượng nước|Water energy','Năng lượng điện|Electricity','Năng lượng than|Coal energy']],
     ['Nhà máy thuỷ điện dùng năng lượng gì để tạo ra điện?|A hydro power plant makes electricity from…','Nước chảy|Flowing water',['Gió|Wind','Than đá|Coal','Ánh trăng|Moonlight']],
-    ['Đốt than, xăng dầu nhiều gây hại gì?|Burning lots of coal and oil causes…','Ô nhiễm không khí|Air pollution',['Không khí sạch hơn|Cleaner air','Nhiều cây hơn|More trees','Nước trong hơn|Clearer water']]]),
+    ['Đốt than, xăng dầu nhiều gây hại gì?|Burning lots of coal and oil causes…','Ô nhiễm không khí|Air pollution',['Không khí sạch hơn|Cleaner air','Nhiều cây hơn|More trees','Nước trong hơn|Clearer water']],
+    ['Than đá, dầu mỏ được gọi là gì?|Coal and oil are called…','Năng lượng hoá thạch, sẽ cạn dần|Fossil fuels that will run out',['Năng lượng vô tận|Endless energy','Năng lượng gió|Wind energy','Năng lượng Mặt Trời|Solar energy']],
+    ['Cơ thể con người lấy năng lượng từ đâu?|Where does the human body get its energy?','Từ thức ăn|From food',['Từ pin|From batteries','Từ dây điện|From wires','Từ xăng|From petrol']],
+    ['Phơi quần áo dưới nắng là dùng năng lượng gì?|Drying clothes in the sun uses…','Năng lượng Mặt Trời|Solar energy',['Năng lượng điện|Electricity','Năng lượng than|Coal energy','Năng lượng xăng|Petrol energy']]]),
   bank('Sinh sản của thực vật, động vật|How living things reproduce', [
     ['Côn trùng giúp hoa làm gì?|How do insects help flowers?','Thụ phấn|Pollinate them',['Tưới nước|Water them','Hái quả|Pick the fruit','Che nắng|Shade them']],
     ['Hạt gồm những phần nào?|What are the parts of a seed?','Vỏ, phôi và chất dinh dưỡng dự trữ|Seed coat, embryo and stored food',['Rễ, thân, lá|Root, stem, leaf','Cánh hoa và nhuỵ|Petals and pistil','Chỉ có vỏ|Only the coat']],
     ['Cây nào có thể mọc lên từ thân (giâm cành)?|Which plant can grow from a cutting of its stem?','Cây sắn (khoai mì)|Cassava',['Cây lúa|Rice','Cây ngô|Corn','Cây đậu|Bean']],
     ['Con vật nào đẻ trứng?|Which animal lays eggs?','Con rùa|A turtle',['Con mèo|A cat','Con bò|A cow','Con cá heo|A dolphin']],
-    ['Con vật nào đẻ con và nuôi con bằng sữa?|Which animal gives birth and feeds its young with milk?','Con cá heo|A dolphin',['Con cá chép|A carp','Con gà|A chicken','Con rắn|A snake']]]),
+    ['Con vật nào đẻ con và nuôi con bằng sữa?|Which animal gives birth and feeds its young with milk?','Con cá heo|A dolphin',['Con cá chép|A carp','Con gà|A chicken','Con rắn|A snake']],
+    ['Cây nào mọc lên từ củ?|Which plant can grow from a tuber?','Khoai tây|The potato',['Cây lúa|Rice','Cây phượng|The flame tree','Cây ngô|Corn']],
+    ['Hoa có bộ phận nào để sinh sản?|Which flower parts are used for reproduction?','Nhị và nhuỵ|Stamens and pistil',['Cuống hoa|The stalk','Lá đài|The sepals only','Rễ cây|The roots']]]),
   bank('Vi khuẩn|Bacteria', [
     ['Vi khuẩn có lợi được dùng để làm món gì?|Helpful bacteria are used to make…','Sữa chua|Yoghurt',['Kẹo cứng|Hard sweets','Nước đá|Ice','Muối|Salt']],
     ['Vì sao phải rửa tay bằng xà phòng?|Why wash your hands with soap?','Để loại bỏ vi khuẩn gây bệnh|To remove germs',['Để tay thơm thôi|Just to smell nice','Để tay trắng hơn|To make hands whiter','Không cần thiết|There is no need']],
-    ['Có thể nhìn thấy vi khuẩn bằng mắt thường không?|Can you see bacteria with your eyes alone?','Không, phải dùng kính hiển vi|No, you need a microscope',['Có, rất dễ|Yes, easily','Có, vào ban đêm|Yes, at night','Có, khi trời nắng|Yes, in the sun']]]),
+    ['Có thể nhìn thấy vi khuẩn bằng mắt thường không?|Can you see bacteria with your eyes alone?','Không, phải dùng kính hiển vi|No, you need a microscope',['Có, rất dễ|Yes, easily','Có, vào ban đêm|Yes, at night','Có, khi trời nắng|Yes, in the sun']],
+    ['Vi khuẩn có lợi còn giúp làm món nào?|Helpful bacteria are also used to make…','Dưa muối, cà muối|Pickled vegetables',['Kẹo bông|Candy floss','Nước đá|Ice','Bánh quy|Biscuits']],
+    ['Vì sao không nên ăn thức ăn ôi thiu?|Why shouldn\'t you eat spoiled food?','Có nhiều vi khuẩn gây đau bụng, ngộ độc|It has germs that cause food poisoning',['Vì nó quá ngon|It is too tasty','Vì nó quá lạnh|It is too cold','Vì nó quá ít|There is too little']],
+    ['Cách nào giúp diệt vi khuẩn trong nước uống?|How can you kill germs in drinking water?','Đun sôi nước|Boil the water',['Cho thêm đường|Add sugar','Để trong tủ lạnh|Put it in the fridge','Khuấy thật mạnh|Stir it hard']],
+    ['Vi khuẩn trong đất có vai trò gì?|What do bacteria in the soil do?','Phân huỷ xác sinh vật thành chất khoáng|Break down dead matter into minerals',['Làm đất cứng như đá|Make soil hard as rock','Ăn hết rễ cây|Eat all the roots','Làm đất phát sáng|Make soil glow']]]),
   bank('Sự lớn lên của con người|Growing up', [
     ['Tuổi dậy thì là giai đoạn nào?|What is puberty?','Cơ thể thay đổi để trở thành người lớn|When the body changes into an adult',['Lúc mới sinh|When you are born','Lúc về già|Old age','Lúc bị ốm|When you are ill']],
     ['Ở tuổi dậy thì, em cần làm gì?|During puberty, you should…','Giữ vệ sinh, ăn uống đủ chất, tập thể dục|Keep clean, eat well, exercise',['Thức khuya chơi game|Stay up late gaming','Bỏ bữa sáng|Skip breakfast','Không tắm|Not wash']],
-    ['Khi có người chạm vào em làm em sợ, khó chịu, em nên làm gì?|If someone touches you in a way that scares you, what should you do?','Nói "Không", chạy đi và kể với người lớn tin cậy|Say "No", get away and tell a trusted adult',['Giữ bí mật|Keep it a secret','Im lặng chịu đựng|Stay quiet','Tự trách mình|Blame yourself']]]),
+    ['Khi có người chạm vào em làm em sợ, khó chịu, em nên làm gì?|If someone touches you in a way that scares you, what should you do?','Nói "Không", chạy đi và kể với người lớn tin cậy|Say "No", get away and tell a trusted adult',['Giữ bí mật|Keep it a secret','Im lặng chịu đựng|Stay quiet','Tự trách mình|Blame yourself']],
+    ['Các giai đoạn lớn lên của người theo thứ tự nào?|What is the order of human life stages?','Trẻ em → vị thành niên → trưởng thành → tuổi già|Child → teenager → adult → old age',['Tuổi già → trẻ em → trưởng thành|Old age → child → adult','Trưởng thành → trẻ em → vị thành niên|Adult → child → teenager','Vị thành niên → tuổi già → trẻ em|Teenager → old age → child']],
+    ['Ở tuổi dậy thì, cơ thể thường thay đổi thế nào?|How does the body change at puberty?','Cao nhanh, giọng nói và cơ thể thay đổi|You grow fast and your voice and body change',['Nhỏ lại|You get smaller','Không thay đổi gì|Nothing changes','Tóc bạc hết|Your hair turns grey']],
+    ['Vùng nào trên cơ thể là vùng riêng tư, không ai được chạm vào?|Which parts of your body are private?','Vùng đồ bơi che kín|The parts your swimsuit covers',['Bàn tay|Your hands','Mái tóc|Your hair','Đầu gối|Your knees']],
+    ['Em nên làm gì để có giấc ngủ tốt cho cơ thể lớn lên?|What helps you sleep well and grow?','Ngủ đủ giấc, tắt màn hình trước khi ngủ|Sleep enough, screens off before bed',['Chơi điện thoại tới khuya|Use the phone late at night','Uống nước ngọt có ga trước khi ngủ|Drink cola before bed','Ngủ ít để học nhiều|Sleep less to study more']]]),
   bank('Sinh vật và môi trường|Living things and the environment', [
     ['Môi trường cung cấp cho con người những gì?|What does the environment give people?','Không khí, nước, thức ăn|Air, water and food',['Chỉ đồ chơi|Only toys','Chỉ rác|Only rubbish','Không gì cả|Nothing']],
     ['Việc nào giúp bảo vệ môi trường?|Which action protects the environment?','Phân loại rác, tái chế|Sorting and recycling rubbish',['Đốt rác bừa bãi|Burning rubbish anywhere','Xả nước thải ra sông|Dumping waste in rivers','Dùng nhiều túi ni lông|Using lots of plastic bags']],
-    ['Phá rừng gây ra hậu quả gì?|What does cutting down forests cause?','Lũ lụt, sạt lở đất|Floods and landslides',['Không khí trong lành hơn|Cleaner air','Nhiều động vật hơn|More animals','Đất màu mỡ hơn|Richer soil']]])
+    ['Phá rừng gây ra hậu quả gì?|What does cutting down forests cause?','Lũ lụt, sạt lở đất|Floods and landslides',['Không khí trong lành hơn|Cleaner air','Nhiều động vật hơn|More animals','Đất màu mỡ hơn|Richer soil']],
+    ['Vì sao cần bảo vệ rừng ngập mặn ven biển?|Why protect coastal mangrove forests?','Chắn sóng, giữ đất, là nhà của nhiều loài|They block waves, hold soil and house many animals',['Để lấy củi đốt|For firewood','Vì cây đẹp thôi|Only because they look nice','Để xây nhà máy|To build factories']],
+    ['Việc nào làm giảm rác thải nhựa?|Which action cuts plastic waste?','Dùng túi vải, bình nước cá nhân|Use cloth bags and your own water bottle',['Dùng ống hút nhựa mỗi ngày|Use plastic straws every day','Mua nhiều chai nhựa|Buy lots of plastic bottles','Vứt túi ni lông ra biển|Throw plastic bags into the sea']],
+    ['Biến đổi khí hậu làm Trái Đất thế nào?|What does climate change do to the Earth?','Nóng lên, thời tiết thất thường|It gets hotter and the weather becomes extreme',['Lạnh mãi mãi|It freezes for ever','Không có mưa nữa|It never rains again','Biển cạn hết|The sea dries up']],
+    ['Sinh vật nào là sinh vật sản xuất trong môi trường?|Which living thing is a producer?','Cây xanh|Green plants',['Con hổ|A tiger','Con người|People','Con mèo|A cat']]])
 ];
 
 SCI1_X.push(
@@ -732,10 +800,18 @@ const UNITS = pairs('Đơn vị đo (SI)|SI units', w=>`${T('Đơn vị đo củ
 const CELL = bank('Tế bào|Cells', [['Đơn vị cấu tạo cơ bản của cơ thể sống là gì?|The basic unit of all living things is…','Tế bào|The cell',['Mô|Tissue','Cơ quan|Organ','Phân tử|Molecule']],
   ['Bào quan nào thực hiện quang hợp?|Which organelle carries out photosynthesis?','Lục lạp|Chloroplast',['Ti thể|Mitochondrion','Nhân|Nucleus','Ribosome']],
   ['Bào quan nào là "nhà máy năng lượng" của tế bào?|Which organelle is the "powerhouse" of the cell?','Ti thể|Mitochondrion',['Lục lạp|Chloroplast','Nhân|Nucleus','Không bào|Vacuole']],
-  ['Vật chất di truyền của tế bào nhân thực nằm chủ yếu ở đâu?|Where is most genetic material in a eukaryotic cell?','Nhân|Nucleus',['Màng tế bào|Cell membrane','Tế bào chất|Cytoplasm','Thành tế bào|Cell wall']]]);
+  ['Vật chất di truyền của tế bào nhân thực nằm chủ yếu ở đâu?|Where is most genetic material in a eukaryotic cell?','Nhân|Nucleus',['Màng tế bào|Cell membrane','Tế bào chất|Cytoplasm','Thành tế bào|Cell wall']],
+    ['Bào quan nào chỉ có ở tế bào thực vật?|Which organelle is found only in plant cells?','Lục lạp|Chloroplast',['Ti thể|Mitochondrion','Nhân|Nucleus','Màng tế bào|Cell membrane']],
+    ['Tế bào vi khuẩn khác tế bào thực vật ở điểm nào?|How is a bacterial cell different from a plant cell?','Chưa có nhân hoàn chỉnh (nhân sơ)|It has no true nucleus (prokaryotic)',['Có lục lạp lớn|It has big chloroplasts','To hơn rất nhiều|It is much bigger','Có nhiều nhân|It has many nuclei']],
+    ['Dụng cụ nào dùng để quan sát tế bào?|What do you use to look at cells?','Kính hiển vi|A microscope',['Kính lúp tay|A hand lens only','Ống nhòm|Binoculars','Kính viễn vọng|A telescope']],
+    ['Một tế bào phân chia 1 lần tạo ra mấy tế bào con?|One cell divides once. How many cells result?','2',['1','3','4']]]);
 const STATES = bank('Chuyển thể của chất|Changes of state', [['Rắn → lỏng gọi là gì?|Solid → liquid is called…','Nóng chảy|Melting',['Đông đặc|Freezing','Bay hơi|Evaporation','Ngưng tụ|Condensation']],
   ['Lỏng → rắn gọi là gì?|Liquid → solid is called…','Đông đặc|Freezing',['Nóng chảy|Melting','Bay hơi|Evaporation','Ngưng tụ|Condensation']],
-  ['Khí → lỏng gọi là gì?|Gas → liquid is called…','Ngưng tụ|Condensation',['Bay hơi|Evaporation','Nóng chảy|Melting','Đông đặc|Freezing']]]);
+  ['Khí → lỏng gọi là gì?|Gas → liquid is called…','Ngưng tụ|Condensation',['Bay hơi|Evaporation','Nóng chảy|Melting','Đông đặc|Freezing']],
+    ['Lỏng → khí gọi là gì?|Liquid → gas is called…','Bay hơi|Evaporation',['Ngưng tụ|Condensation','Đông đặc|Freezing','Nóng chảy|Melting']],
+    ['Sương đọng trên lá buổi sáng là hiện tượng gì?|Dew on leaves in the morning is…','Ngưng tụ|Condensation',['Bay hơi|Evaporation','Nóng chảy|Melting','Đông đặc|Freezing']],
+    ['Băng phiến (long não) để lâu nhỏ dần là hiện tượng gì?|Mothballs shrinking over time is…','Thăng hoa (rắn → khí)|Sublimation (solid → gas)',['Nóng chảy|Melting','Ngưng tụ|Condensation','Đông đặc|Freezing']],
+    ['Phơi quần áo chỗ có gió và nắng thì khô nhanh vì sao?|Why do clothes dry faster in sun and wind?','Nước bay hơi nhanh hơn|Water evaporates faster',['Nước đông đặc|Water freezes','Nước ngưng tụ|Water condenses','Vải hút hết nước|The cloth absorbs the water']]]);
 const ELEM = [['H','Hydrogen','Hydrogen',1,1],['He','Helium','Helium',2,4],['Li','Lithium','Lithium',3,7],['C','Carbon','Carbon',6,12],['N','Nitrogen','Nitrogen',7,14],['O','Oxygen','Oxygen',8,16],
   ['Na','Sodium (natri)','Sodium',11,23],['Mg','Magnesium','Magnesium',12,24],['Al','Nhôm (aluminium)','Aluminium',13,27],['S','Lưu huỳnh (sulfur)','Sulfur',16,32],['Cl','Chlorine','Chlorine',17,35.5],
   ['K','Potassium (kali)','Potassium',19,39],['Ca','Calcium','Calcium',20,40],['Fe','Sắt|Iron',null,26,56],['Cu','Đồng|Copper',null,29,64],['Zn','Kẽm|Zinc',null,30,65],['Ag','Bạc|Silver',null,47,108],['Au','Vàng|Gold',null,79,197],['Hg','Thuỷ ngân|Mercury',null,80,201],['Pb','Chì|Lead',null,82,207]];
@@ -766,7 +842,11 @@ const GEN9 = bank('Di truyền|Genetics', [['Phân tử mang thông tin di truy�
   ['Aa × Aa: tỉ lệ kiểu gen F1?|Aa × Aa: F1 genotype ratio?','1 : 2 : 1',['3 : 1','1 : 1','2 : 1']],['Aa × aa: tỉ lệ kiểu hình?|Aa × aa: phenotype ratio?','1 : 1',['3 : 1','1 : 2 : 1','2 : 1']]]);
 const ECO = bank('Sinh thái|Ecology', [['Chuỗi: Cỏ → Thỏ → Cáo. Sinh vật sản xuất là?|Food chain: Grass → Rabbit → Fox. The producer is?','Cỏ|Grass',['Thỏ|Rabbit','Cáo|Fox','Vi khuẩn|Bacteria']],
   ['Chuỗi: Cỏ → Thỏ → Cáo. Sinh vật tiêu thụ bậc 1 là?|Food chain: Grass → Rabbit → Fox. The primary consumer is?','Thỏ|Rabbit',['Cỏ|Grass','Cáo|Fox','Mặt Trời|The Sun']],
-  ['Sinh vật nào phân giải xác sinh vật?|Which organisms break down dead matter?','Vi khuẩn, nấm|Bacteria and fungi',['Cây xanh|Green plants','Động vật ăn thịt|Carnivores','Động vật ăn cỏ|Herbivores']]]);
+  ['Sinh vật nào phân giải xác sinh vật?|Which organisms break down dead matter?','Vi khuẩn, nấm|Bacteria and fungi',['Cây xanh|Green plants','Động vật ăn thịt|Carnivores','Động vật ăn cỏ|Herbivores']],
+    ['Tập hợp các cá thể cùng loài sống trong một khu vực gọi là gì?|Individuals of one species living in one area form a…','Quần thể|Population',['Quần xã|Community','Hệ sinh thái|Ecosystem','Sinh quyển|Biosphere']],
+    ['Quần xã cùng môi trường sống của nó tạo thành gì?|A community together with its surroundings forms…','Hệ sinh thái|An ecosystem',['Quần thể|A population','Cá thể|An individual','Loài|A species']],
+    ['Nhiều chuỗi thức ăn có chung mắt xích tạo thành gì?|Food chains linked by shared organisms form a…','Lưới thức ăn|Food web',['Quần thể|Population','Tháp tuổi|Age pyramid','Sinh quyển|Biosphere']],
+    ['Hiện tượng nào là cạnh tranh giữa các sinh vật?|Which is competition between living things?','Cây mọc dày tranh nhau ánh sáng|Crowded plants fighting for light',['Ong hút mật và thụ phấn cho hoa|Bees pollinating flowers','Địa y gồm nấm và tảo sống chung|Lichen: fungus and alga together','Chim sáo bắt rận cho trâu|Birds eating ticks off buffaloes']]]);
 Object.assign(SCI, {6:[UNITS, CELL, STATES, weightQ], 7:[speedQ, symQ, zQ, UNITS, CELL], 8:[molarQ, densityQ, pressureQ, BODY8, symQ], 9:[ohmQ, GEN9, ECO, molarQ, UNITS]});
 
 /* ---- THPT ---- */
@@ -3020,7 +3100,7 @@ SCI.mn.push(
 );
 const SCI_TASKS = {
   mn: [
-    labFloat, labMix,
+    labFloat, labMix, () => listenTask(['pitch','loud','fast','long','mood']),
     () => sGroup('Sống ở đâu?|Where do they live?', 'Bé kéo con vật sống dưới nước vào giỏ nước, con vật sống trên cạn vào giỏ trên cạn nhé!|Drag water animals to Water and land animals to Land!',
       [['Dưới nước|Water', WATER_A, '🌊'], ['Trên cạn|Land', LAND_A, '🌳']]),
     () => { const k=randInt(2,3), ok=shuffle(FLY_A.slice()).slice(0,k), no=shuffle([...LAND_A, ...WATER_A]).slice(0,6-k);
@@ -3029,7 +3109,7 @@ const SCI_TASKS = {
         ask:T('Bé chạm vào tất cả các con vật biết bay nhé!|Tap all the animals that can fly!')}; }
   ],
   1: [
-    labFloat, labMagnet,
+    labFloat, labMagnet, () => listenTask(['pitch','fast','long','mood']),
     () => sGroup('Ăn cỏ hay ăn thịt?|Plant or meat eaters?', 'Bé kéo con vật ăn cỏ và con vật ăn thịt vào đúng giỏ nhé!|Sort the plant eaters and the meat eaters!',
       [['Ăn cỏ|Plant eaters', HERB, '🌿'], ['Ăn thịt|Meat eaters', CARN, '🍖']]),
     () => { const t=sMatch('Các giác quan|The senses', 'Bé nối mỗi bộ phận với việc nó giúp em làm nhé!|Match each body part with what it does!',

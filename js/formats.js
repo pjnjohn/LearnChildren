@@ -356,6 +356,71 @@ FORMATS.lab.valid = t => {
   return 'thí nghiệm lạ: ' + t.kind;
 };
 
+/* ---------- NGHE NHẠC (bản 108, mầm non – lớp 1, lĩnh vực thẩm mỹ): hai bạn thú lần lượt "hát", bé nghe rồi chạm bạn
+   hát cao hơn / to hơn / nhanh hơn / dài hơn, hay bản nhạc nghe vui / buồn. Âm thanh tạo bằng Web Audio, không cần file.
+   t = {fmt:'listen', kind:'pitch'|'loud'|'fast'|'long'|'mood', ok:0|1 (bạn đúng), who:[emoji, emoji], names:[tên, tên]} ---------- */
+const LISTEN_SPEC = {   // mỗi kiểu: [tiếng của "đáp án đúng", tiếng còn lại] khi hỏi chiều thứ nhất (cao, to, nhanh, dài, vui)
+  pitch:[{n:[784,880,988,880], d:0.32}, {n:[196,220,247,220], d:0.32}],
+  loud: [{n:[392,523,392], d:0.38, v:0.34}, {n:[392,523,392], d:0.38, v:0.035}],
+  fast: [{n:[523,587,659,698,784,698,659,587], d:0.13}, {n:[523,659,784], d:0.62}],
+  long: [{n:[523], d:1.7, hold:true}, {n:[523], d:0.22, hold:true}],
+  mood: [{n:[523,659,784,1047,784,1047], d:0.2}, {n:[440,349,294,220], d:0.62, minor:true}]
+};
+function listenPlay(spec, when){   // trả về thời lượng (giây)
+  try{ if(typeof unlockAudio==='function' && !actx) unlockAudio(false); }catch(e){}
+  if(!actx) return spec.n.length*spec.d;
+  const t0=actx.currentTime+when, v=spec.v==null ? 0.22 : spec.v;
+  spec.n.forEach((f,i)=>{ const t=t0+i*spec.d, len=spec.hold ? spec.d : Math.min(spec.d*1.6, 1.2);
+    [[1, spec.minor?'sine':'triangle', v], [2, 'sine', v*0.25]].forEach(([m,type,vv])=>{
+      const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f*m;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vv,t+0.02);
+      if(spec.hold) g.gain.setValueAtTime(vv,t+len-0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+len+0.05); }); });
+  return spec.n.length*spec.d + (spec.hold?0:0.3);
+}
+FORMATS.listen = function(box, t, api){
+  const spec=LISTEN_SPEC[t.kind];   // sounds[i] = tiếng của bạn thứ i: bạn đúng mang tiếng hợp với câu hỏi
+  const sounds=[0,1].map(i=>spec[i===t.ok ? (t.flip?1:0) : (t.flip?0:1)]);
+  const row=el('div','flisten'), again=el('button','fguess flagain','🔊 '+tr('Nghe lại','Listen again'));
+  const cards=t.who.map((w,i)=>{ const b=el('button','flcard', `<span class="flemo">${w}</span><span class="flnum">${i+1}</span>`); b.__i=i; row.appendChild(b); return b; });
+  box.append(row, el('div','fguesses')); box.lastChild.appendChild(again);
+  let heard=false, playing=false, gen=0;
+  const alive=()=>box.isConnected;
+  const playBoth=async(wait)=>{ const g=++gen; playing=true;
+    if(wait){ const t0=Date.now(); await fwait(700);   // để gấu đọc xong câu hỏi rồi mới hát
+      while(alive() && Date.now()-t0<7000 && typeof Mascot!=='undefined' && Mascot.body && Mascot.body.classList.contains('talk')) await fwait(150); }
+    for(const i of [0,1]){ if(!alive() || g!==gen) return;
+      cards[i].classList.add('sing'); const dur=listenPlay(sounds[i], 0.05);
+      await fwait(dur*1000+250); cards[i].classList.remove('sing'); await fwait(250); }
+    if(g===gen){ playing=false; heard=true; } };
+  cards.forEach(b=>b.onclick=()=>{
+    if(!heard){ fshake(b); return; }
+    if(b.__i===t.ok){ b.classList.add('right'); api.solve(); }
+    else { fshake(b); api.miss(); setTimeout(()=>alive() && playBoth(false), 600); } });
+  again.onclick=()=>{ if(!playing) playBoth(false); };
+  playBoth(true);
+  box.__hint=()=>heard ? {a:cards[t.ok]} : {a:again};
+  box.__auto=async()=>{ heard=true; gen++; await fwait(200); cards[t.ok].click(); };
+};
+FORMATS.listen.valid = t => {
+  if(!LISTEN_SPEC[t.kind]) return 'nghe nhạc: kiểu lạ';
+  if(!(t.ok===0 || t.ok===1) || !Array.isArray(t.who) || t.who.length!==2 || t.who[0]===t.who[1]) return 'nghe nhạc: cần 2 bạn và đáp án 0/1';
+  return null;
+};
+/* câu hỏi nghe nhạc cho mầm non – lớp 1 */
+const LISTEN_ASK = {
+  pitch:['Bạn nào hát giọng cao hơn?|Who sings higher?', 'Bạn nào hát giọng thấp hơn?|Who sings lower?'],
+  loud: ['Bạn nào hát to hơn?|Who sings louder?', 'Bạn nào hát nhỏ hơn?|Who sings more quietly?'],
+  fast: ['Bạn nào hát nhanh hơn?|Who sings faster?', 'Bạn nào hát chậm hơn?|Who sings more slowly?'],
+  long: ['Bạn nào hát tiếng dài hơn?|Whose note is longer?', 'Bạn nào hát tiếng ngắn hơn?|Whose note is shorter?'],
+  mood: ['Bản nhạc của bạn nào nghe vui, rộn ràng?|Whose tune sounds happy?', 'Bản nhạc của bạn nào nghe buồn, chậm rãi?|Whose tune sounds sad and slow?']
+};
+const LISTEN_WHO = ['🐻','🐰','🐱','🐶','🐥','🐸','🐼','🦊','🐷','🐵'];
+const listenTask = (kinds) => { const kind=pick(kinds), flip=Math.random()<0.5, ok=randInt(0,1), who=shuffle(LISTEN_WHO.slice()).slice(0,2);
+  return {fmt:'listen', kind, ok, flip, who, topic:tr('Nghe nhạc: cao – thấp, to – nhỏ','Listening: high – low, loud – soft'),
+    key:'listen:'+kind+':'+(flip?1:0)+':'+ok, show:T(LISTEN_ASK[kind][flip?1:0]), ask:T(LISTEN_ASK[kind][flip?1:0])+' '+tr('Bé nghe hai bạn hát rồi chạm vào bạn đó nhé!','Listen to both friends, then tap the right one!')}; };
+
 const fGroup=(topic, ask, groups, per)=>{ const items=[]; const used=new Set();
   groups.forEach((g,i)=>{ for(const w of shuffle(g.words.slice())){ if(items.filter(x=>x.g===i).length>=per) break; if(used.has(w)) continue; used.add(w); items.push({e:w, g:i}); } });
   return {fmt:'group', topic, key:'group:'+items.map(x=>x.e).sort().join(','), ask, groups:groups.map(g=>({name:g.name, ic:g.ic})), items}; };

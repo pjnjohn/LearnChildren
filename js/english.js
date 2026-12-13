@@ -85,11 +85,16 @@ const COND = bank('Conditional sentences|Conditional sentences', [
   ['If it rains, we ___ at home.','will stay',['stayed','would stay','stay']],['If I ___ a bird, I would fly.','were',['am','will be','had been']],
   ['If she had studied, she ___ the exam.','would have passed',['will pass','would pass','passed']],['If you heat ice, it ___.','melts',['melted','would melt','had melted']],
   ['I would buy a car if I ___ enough money.','had',['have','will have','had had']],['If they ___ earlier, they wouldn\'t have missed the bus.','had left',['left','leave','would leave']]]);
-const WISH = bank('Wish sentences|Wish sentences', [['I wish I ___ taller.','were',['am','will be','be']],['She wishes she ___ speak French.','could',['can','will','is']],['I wish it ___ raining now.','would stop',['stops','had stopped','will stop']]]);
+const WISH = bank('Wish sentences|Wish sentences', [['I wish I ___ taller.','were',['am','will be','be']],['She wishes she ___ speak French.','could',['can','will','is']],['I wish it ___ raining now.','would stop',['stops','had stopped','will stop']],
+  ['I wish I ___ a bike. (I don\'t have one.)','had',['have','will have','having']],['He wishes he ___ more free time.','had',['has','have','will have']],
+  ['We wish we ___ near the beach.','lived',['live','lives','will live']],['I wish I ___ the answer. (I don\'t know it.)','knew',['know','known','will know']],
+  ['If only I ___ fly!','could',['can','will','am']],['She wishes she ___ so busy every day.','weren\'t',['isn\'t','won\'t','not be']]]);
 const RELATIVE = bank('Relative pronouns|Relative pronouns', [
   ['The man ___ lives next door is a doctor.','who',['which','whose','where']],['This is the book ___ I bought yesterday.','which',['who','whose','where']],
   ['That\'s the girl ___ father is a pilot.','whose',['who','which','where']],['This is the house ___ I was born.','where',['which','who','whose']],
-  ['I remember the day ___ we first met.','when',['which','where','who']]]);
+  ['I remember the day ___ we first met.','when',['which','where','who']],
+  ['The dog ___ is barking belongs to Nam.','which',['who','whose','where']],['Do you know the teacher ___ teaches us English?','who',['which','whose','when']],
+  ['Ha Long Bay is a place ___ many tourists visit every year.','which',['where','who','whose']],['The boy ___ bike was stolen is very sad.','whose',['who','which','whom']]]);
 const WORDFORM = bank('Word forms|Word forms', [
   ['She sings very ___. (beautiful)','beautifully',['beautiful','beauty','beautify']],['His ___ surprised everyone. (succeed)','success',['succeed','successful','successfully']],
   ['It was a difficult ___. (decide)','decision',['decide','decisive','decisively']],['They live ___ together. (happy)','happily',['happy','happiness','unhappy']],
@@ -101,7 +106,10 @@ const GERUND = bank('Gerund or to-infinitive|Gerund or to-infinitive', [
   ['She enjoys ___ books.','reading',['to read','read','reads']],['I want ___ a doctor.','to become',['becoming','become','became']],
   ['They decided ___ a new house.','to buy',['buying','buy','bought']],['He finished ___ his homework.','doing',['to do','do','did']],
   ['We are looking forward to ___ you.','seeing',['see','to see','saw']],['My father gave up ___ last year.','smoking',['to smoke','smoke','smoked']]]);
-const USEDTO = bank('Used to|Used to', [['I ___ play football when I was a child.','used to',['use to','am used to','using to']],['There ___ be a cinema here.','used to',['uses to','is used to','use']]]);
+const USEDTO = bank('Used to|Used to', [['I ___ play football when I was a child.','used to',['use to','am used to','using to']],['There ___ be a cinema here.','used to',['uses to','is used to','use']],
+  ['My grandfather ___ ride a buffalo to the field.','used to',['use to','uses to','is used to']],['___ you use to walk to school?','Did',['Do','Were','Are']],
+  ['She didn\'t ___ like vegetables, but now she does.','use to',['used to','using to','uses to']],['People ___ write letters before mobile phones.','used to',['use to','are used to','using']],
+  ['When I was small, I ___ sleep with a teddy bear.','used to',['use to','am used to','was use to']],['We ___ live in Hue, but now we live in Da Nang.','used to',['use to','uses to','are used to']]]);
 
 /* =========================================================
    THÊM CÂU TIẾNG ANH LỚP 9–12 (mỗi lớp 6–12 ≥ 120 câu khác nhau, xem test content-english)
@@ -2274,6 +2282,26 @@ paper|ˈpeɪpə|giấy
 clip|klɪp|cái kẹp
 borrow|ˈbɒrəʊ|mượn
 toilet|ˈtɔɪlət|nhà vệ sinh
+wish|wɪʃ|ước
+free|friː|rảnh, miễn phí
+answer|ˈɑːnsə|câu trả lời
+if|ɪf|nếu
+weren't|wɜːnt|đã không là
+bark|bɑːk|sủa
+belong|bɪˈlɒŋ|thuộc về
+us|ʌs|chúng tôi
+place|pleɪs|nơi
+tourist|ˈtʊərɪst|khách du lịch
+whose|huːz|của người mà
+stolen|ˈstəʊlən|bị đánh cắp
+whom|huːm|người mà
+buffalo|ˈbʌfələʊ|con trâu
+use|juːz|dùng
+but|bʌt|nhưng
+now|naʊ|bây giờ
+letter|ˈletə|lá thư
+mobile|ˈməʊbaɪl|di động
+before|bɪˈfɔː|trước khi
 `;
 const EN_DICT = {};
 EN_RAW.trim().split('\n').forEach(l => { const [w, ipa, vi] = l.split('|'); if (w && !EN_DICT[w]) EN_DICT[w] = [ipa, vi || '']; });
