@@ -46,11 +46,7 @@ function startPizza(stage){
     const shop=ctx.sc, lv=Mini.lv(), mode=piMode(lv);
     const root=el('div','mg pi'), wrap=el('div','mg-wrap'), board=el('div','mg-board pi-board');
     root.append(Mini.head(ctx, `${shop.ic} ${tr(shop.vi, shop.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
+    ctx.off.push(Mini.fitStretch(wrap, board));   // bố cục 2026-12-14: bảng giãn theo màn
     const prog=ctx.prog||{};
     let orders=prog.orders || Array.from({length:PI_N}, ()=>piOrder(lv)), k=Math.max(0,(prog.step||1)-1), guests=prog.guests || shuffle(PI_GUESTS.slice());
     const save=()=>ctx.save({step:k+1, orders, guests});

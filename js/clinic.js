@@ -49,11 +49,7 @@ function startClinic(stage){
     const room=ctx.sc, lv=Mini.lv(), NT = lv===0 ? 3 : 4, EN = lv>=3;
     const root=el('div','mg vet'), wrap=el('div','mg-wrap'), board=el('div','mg-board vet-board '+room.bg);
     root.append(Mini.head(ctx, `${room.ic} ${tr(room.vi, room.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
+    ctx.off.push(Mini.fitStretch(wrap, board));   // bố cục 2026-12-14: bảng giãn theo màn
     const body=el('div','vet-body'), colL=el('div','vet-col'), colR=el('div','vet-col'), mid=el('div','vet-mid'), face=el('div','vet-face'), mood=el('div','vet-mood'), bubble=el('div','vet-bubble');
     const tray=el('div','vet-tray'), queue=el('div','vet-queue'), label=el('div','vet-label');
     mid.append(bubble, face, mood); body.append(colL, mid, colR); board.append(queue, body, label, tray);

@@ -40,11 +40,7 @@ function startRescue(stage){
     const sc=ctx.sc, lv=Mini.lv();
     const root=el('div','mg rs'), wrap=el('div','mg-wrap'), board=el('div','mg-board rs-board '+sc.bg);
     root.append(Mini.head(ctx, `${sc.ic} ${tr(sc.vi, sc.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
+    ctx.off.push(Mini.fitStretch(wrap, board));   // bố cục 2026-12-14: bảng giãn theo màn
     const water=el('div','rs-water'), shore=el('div','rs-shore'), boatEl=el('div','rs-boat'), sign=el('div','rs-sign'), seat=el('div','rs-seat'), hull=el('div','rs-hull', sc.boat), sumEl=el('div','rs-sum');
     boatEl.append(sign, seat, hull, sumEl); water.appendChild(boatEl); board.append(water, shore);
     const prog=ctx.prog||{};

@@ -30,11 +30,7 @@ function startRace(stage){
     const root=el('div','mg rc'), wrap=el('div','mg-wrap'), board=el('div','mg-board rc-board '+tk.bg);
     root.append(Mini.head(ctx, `${tk.ic} ${tr(tk.vi, tk.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
     // máy dọc: đường đua trên, xúc xắc dưới; máy ngang: đường đua trái, xúc xắc phải
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall); const nc=(tall || w<600) ? 5 : 10; board.classList.toggle('narrow', nc===5 && !tall); if(nc!==COLS){ COLS=nc; ROWS=L/COLS; if(layout) layout(); }
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
+    ctx.off.push(Mini.fitStretch(wrap, board, {onFit:(w,h)=>{ const tall=h>w; const nc=(tall || w<600) ? 5 : 10; board.classList.toggle('narrow', nc===5 && !tall); if(nc!==COLS){ COLS=nc; ROWS=L/COLS; if(layout) layout(); } }}));   // bố cục 2026-12-14: bảng giãn theo màn
     const track=el('div','rc-track'), side=el('div','rc-side'), lapEl=el('div','rc-lap'), dice=el('div','rc-dice'), roll=el('button','rc-roll', `🎲 ${tr('Tung','Roll')}`), ask=el('div','rc-ask');
     side.append(lapEl, dice, roll, ask); board.append(track, side);
     const prog=ctx.prog||{};

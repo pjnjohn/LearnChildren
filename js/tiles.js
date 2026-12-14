@@ -42,11 +42,6 @@ function startTiles(stage){
     const root=el('div','mg tl'), wrap=el('div','mg-wrap'), board=el('div',`mg-board tl-board tl-${st.id}`);
     board.style.setProperty('--t1', st.tile); board.style.setProperty('--t2', st.tile2);
     root.append(Mini.head(ctx, `${st.ic} ${tr(st.vi, st.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
     const prog=ctx.prog||{};
     let tasks=prog.tasks || Array.from({length:TL_N}, ()=>tlTask(lv)), k=Math.max(0,(prog.step||1)-1);
     const save=()=>ctx.save({step:k+1, tasks});
@@ -55,12 +50,16 @@ function startTiles(stage){
     const side=el('div','tl-side'), queue=el('div','tl-queue'), card=el('div','tl-card'), area=el('div','tl-area'), msg=el('div','tl-msg');
     side.append(queue, card, area, msg); board.append(room, side);
     let T, cells=[], laid=0, miss=0, busy=false, qi=0, Q=[];
+    // bố cục 2026-12-14: bảng giãn theo màn; ô gạch to theo vùng phòng thật (không theo khung 4:3 cũ)
+    let BW=100, BH=75; const tlSize=()=>{ if(!T) return; const tall=BH>BW, rw=tall ? .94*75-8 : .62*BW-12, rh=tall ? .5*BH-8 : .92*75-10;
+      floor.style.setProperty('--s', Math.min(rw/T.c, rh/T.r, 24)); };
+    ctx.off.push(Mini.fitStretch(wrap, board, {onFit:(w,h,u)=>{ BW=w/u; BH=h/u; tlSize(); }}));
     const U=()=>tlUnit(T);
     const rowTap = () => mode==='mul' || mode==='cm';
     const needLay = () => ['lay','count','mul','cm'].includes(mode);
     function drawRoom(){
       floor.innerHTML=''; cells=[]; floor.style.setProperty('--r', T.r); floor.style.setProperty('--c', T.c);
-      const s=Math.min(50/T.c, 60/T.r); floor.style.setProperty('--s', s);
+      tlSize();
       for(let i=0;i<T.r;i++) for(let j=0;j<T.c;j++){ if(!tlIn(T,i,j)) continue; const d=el('button','tl-cell'); d.dataset.i=i; d.dataset.j=j; d.style.gridRow=i+1; d.style.gridColumn=j+1;
         d.onclick=()=>tapCell(i,j); cells.push(d); floor.appendChild(d); }
       floor.append(labTop, labLeft, labCut);

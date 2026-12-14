@@ -1978,3 +1978,23 @@
 }
 .mg-menu:not(.dz-menu.has-works) .mg-card{aspect-ratio:auto;width:100%;height:100%}
 .mg-titlex{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;flex-wrap:wrap}
+/* bố cục 2026-12-14 (1b): bảng giãn theo màn – bảng bên (câu hỏi, đáp án) dàn đều theo chiều dài, không dồn lên trên */
+.aq-side,.bal-side,.bn-side,.fl-side,.ln-side,.mh-side,.pi-side,.pm-side,.rc-side,.rb-side,.tl-side,.vl-side{justify-content:space-evenly}
+/* — Pizza: bảng rộng thì bánh tính cỡ theo chiều cao (không to quá mà đè lên đĩa); bảng dọc thì đáp án xuống đáy */
+.pi-board:not(.tall) .pi-pie{width:min(52%,calc(var(--u)*64));left:calc(31% - min(26%,calc(var(--u)*32)))}
+.pi-board.share:not(.tall) .pi-pie{width:min(38%,calc(var(--u)*44));left:calc(31% - min(19%,calc(var(--u)*22)))}
+.pi-board.tall .pi-side{justify-content:space-between}
+/* — Ban nhạc: bạn chơi nhạc và cái trống to hơn */
+.bn-board:not(.tall) .bn-who{font-size:calc(var(--u)*24)}.bn-board:not(.tall) .bn-inst{font-size:calc(var(--u)*13)}
+.bn-board .bn-drum{width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:calc(var(--u)*18)}
+.bn-board.tall .bn-who{font-size:calc(var(--u)*22)}.bn-board.tall .bn-inst{font-size:calc(var(--u)*12)}
+.bn-board.tall .bn-drum{width:calc(var(--u)*34);height:calc(var(--u)*34);font-size:calc(var(--u)*20)}
+/* — Đưa thư (mầm non theo màu): nhà cao hơn, bạn thú to hơn */
+.pm-color .pm-house{top:8%!important;height:76%!important}
+.pm-color .pm-who{font-size:calc(var(--u)*7)}
+/* — Đua xe, bảng dọc: hàng ô cao hơn và đường đua nằm giữa vùng trên (không dồn lên mép), cảnh vật đi theo */
+.rc-board.tall{--th:min(62%,calc(var(--r)*var(--u)*18));--tt:calc(4% + (62% - var(--th))/2)}
+.rc-board.tall .rc-track{top:var(--tt);height:var(--th)}
+.rc-board.tall .rc-deco .dn{top:calc(var(--tt) + var(--th) + var(--u)*4)}
+/* — Thợ lát gạch: phòng 1 hàng ô thì dải ô dẹt; bảng bên trải hết chiều cao (gạch chờ trên, câu hỏi dưới) để màn không trống một nửa */
+.tl-side{justify-content:space-between}

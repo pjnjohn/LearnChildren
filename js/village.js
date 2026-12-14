@@ -43,11 +43,7 @@ function startVillage(stage){
     const st=ctx.sc, lv=Mini.lv(), mode=vlMode(lv), B=vlBlocks(lv), bin=mode==='bin';
     const root=el('div','mg vl'), wrap=el('div','mg-wrap'), board=el('div',`mg-board vl-board vl-${st.id}`);
     root.append(Mini.head(ctx, `${st.ic} ${tr(st.vi, st.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
+    ctx.off.push(Mini.fitStretch(wrap, board));   // bố cục 2026-12-14: bảng giãn theo màn
     const prog=ctx.prog||{};
     // mỗi làng giữ công trình riêng (sang làng khác rồi quay lại vẫn còn); làng đã xây xong thì mở lại là làng mới
     const keep=Mini.get('vl_'+st.id, null);

@@ -75,13 +75,9 @@ function startRobot(stage){
     field.appendChild(grid); scene.append(field, fence);
     const side=el('div','rb-side'), pal=el('div','rb-pal','<span class="rb-buddy">🦉</span>'), bubble=el('div','rb-bubble'), queue=el('div','rb-queue'), card=el('div','rb-card'), prog=el('div','rb-prog'), pad=el('div','rb-pad'), area=el('div','rb-area'), msg=el('div','rb-msg');
     pal.appendChild(bubble); side.append(queue, pal, card, prog, pad, area, msg); board.append(scene, side);
-    const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px');
-      const sw = tall ? w*.92 : w*.59, sh = tall ? (w/ratio)*.5 : (w/ratio)*.92, g=Math.min(sw*.86, sh*.8);
-      field.style.width=g+'px'; field.style.height=g+'px'; field.style.setProperty('--g', g+'px'); };
-    fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
-    window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
+    ctx.off.push(Mini.fitStretch(wrap, board, {onFit:(w,h)=>{ const tall=h>w;   // bố cục 2026-12-14: bảng giãn theo màn
+      const sw = tall ? w*.92 : w*.59, sh = tall ? h*.5 : h*.92, g=Math.min(sw*.86, sh*.8);
+      field.style.width=g+'px'; field.style.height=g+'px'; field.style.setProperty('--g', g+'px'); }}));
     const pr=ctx.prog||{};
     let tasks=pr.tasks || Array.from({length:RB_N}, ()=>rbTask(lv)), k=Math.max(0,(pr.step||1)-1);
     let decor=Mini.get('rb_'+st.id, []) || [];

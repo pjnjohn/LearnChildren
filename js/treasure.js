@@ -43,11 +43,8 @@ function startTreasure(stage){
     const root=el('div','mg tr'), wrap=el('div','mg-wrap'), board=el('div','mg-board tr-board '+isl.bg);
     root.append(Mini.head(ctx, `${isl.ic} ${tr(isl.vi, isl.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
     // máy dọc (điện thoại): bản đồ trên, phiếu + nút mũi tên dưới; máy ngang: bản đồ trái, bên phải là phiếu + nút
-    const fitT=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, wide=!tall && r.width>r.height*1.9, ratio=tall?3/4.3:wide?2.2:4/3; board.classList.toggle('wide', wide);
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
-      board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:wide?165:100))+'px'); };
-    fitT(); requestAnimationFrame(fitT); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitT); ro.observe(wrap); }
-    window.addEventListener('resize', fitT); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitT); });
+    // bố cục 2026-12-14: bảng giãn theo màn (ngang tới 21:9, dọc tới 9:20); bảng dài hơn 1,9:1 dùng bố cục "wide"
+    ctx.off.push(Mini.fitStretch(wrap, board, {onFit:(w,h)=>board.classList.toggle('wide', w>h*1.9)}));
     const map=el('div','tr-map'), side=el('div','tr-side'), card=el('div','tr-card'), legsEl=el('div','tr-legs'), cover=el('button','tr-cover','❓'), pad=el('div','tr-pad'), cnt=el('div','tr-count');
     card.append(legsEl, cover); side.append(cnt, card, pad); board.append(map, side);
     map.style.setProperty('--n', N);

@@ -78,7 +78,7 @@ const Mini = {
       board.style.width=w+'px'; board.style.height=h+'px'; board.style.setProperty('--u', u+'px');
       board.style.setProperty('--bw', (w/u).toFixed(3)); board.style.setProperty('--bh', (h/u).toFixed(3));
       board.classList.toggle('tall', h>w);
-      if(o.onFit) o.onFit(w/u, h/u); };
+      if(o.onFit) o.onFit(w, h, u); };   // cỡ bảng (px) và u, cho trò cần tính thêm
     f(); requestAnimationFrame(f);
     let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(()=>f()); ro.observe(wrap); }
     window.addEventListener('resize', f);
