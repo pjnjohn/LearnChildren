@@ -59,7 +59,15 @@ const Mini = {
   },
   /* khung cảnh tỉ lệ cố định (mặc định 4:3) luôn vừa vùng chứa; --u = 1% chiều rộng khung */
   fit(wrap, board, ratio=4/3){
-    const f=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return;
+    // bố cục 2026-12-14 (1b): cảnh vẽ theo khung cố định (không giãn được) – máy ngang thì khay đồ (.mg-tray, khối duy nhất nằm sau vùng cảnh) sang cạnh phải để cảnh to hơn
+    const root=wrap.parentElement, side=()=>{ if(!root || !root.classList.contains('mg')) return;
+      const kids=[...root.children], i=kids.indexOf(wrap), before=kids.slice(0,i).filter(x=>!x.classList.contains('mg-title')), after=kids.slice(i+1);
+      const R=root.getBoundingClientRect(), on=after.length===1 && after[0].matches('.mg-tray,.dc-pad') && R.width>R.height*1.25;
+      if(on===root.classList.contains('side-tray') && on) return;
+      root.classList.toggle('side-tray', on);
+      root.style.gridTemplateRows = on ? `repeat(${before.length}, auto) minmax(0,1fr)` : '';
+      wrap.style.gridRow = on ? String(before.length+1) : ''; if(after[0]) after[0].style.gridRow = on ? `1 / span ${before.length+1}` : ''; };
+    const f=()=>{ side(); const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return;
       const w=Math.max(120, Math.min(r.width, r.height*ratio)), h=w/ratio;
       board.style.width=w+'px'; board.style.height=h+'px'; board.style.setProperty('--u', (w/100)+'px'); };
     // đo lại mỗi khi vùng chứa đổi cỡ (hàng nút, khay đồ được thêm sau, xoay máy…)

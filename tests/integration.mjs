@@ -4660,21 +4660,21 @@ const FILL_EXCEPT = {
   "numpaint": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (72%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (55%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (46%)"},
   "dots": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (78%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (67%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (62%)"},
   "clock": {"phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (76%)"},
-  "place": {"ipad": "chưa sửa – Task 4 (51%)", "phoneLand": "chưa sửa – Task 4 (48%)", "phone": "chưa sửa – Task 4 (khung 4:3 cố định, vùng chơi cao hơn từ bản 146)"},
-  "cook": {"ipad": "chưa sửa – Task 4 (62%)", "phoneLand": "chưa sửa – Task 4 (29%)"},
-  "clean": {"ipad": "chưa sửa – Task 4 (52%)", "phone": "chưa sửa – Task 4 (72%)", "phoneLand": "chưa sửa – Task 4 (24%)"},
-  "dance": {"ipad": "chưa sửa – Task 4 (78%)", "phoneLand": "chưa sửa – Task 4 (49%)"},
-  "fetch": {"ipad": "chưa sửa – Task 4 (66%)", "phone": "chưa sửa – Task 4 (81%)", "phoneLand": "chưa sửa – Task 4 (55%)"},
+  "place": {"phone": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)", "phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
+  "cook": {"phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
+  "clean": {"phone": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)", "phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
+  "dance": {"phoneLand": "sân khấu 16:10 cố định (các bạn nhảy theo toạ độ sân khấu)"},
+  "fetch": {"phone": "một hàng cảnh (người bán – lời – giỏ) và khay: máy nhỏ không đủ cao để to thêm (đo 76–77%)", "phoneLand": "một hàng cảnh (người bán – lời – giỏ) và khay: máy nhỏ không đủ cao để to thêm (đo 76–77%)"},
   "chef": {"ipad": "trò đồ rơi: lúc đo có thể chưa có món nào trên màn", "phone": "trò đồ rơi: lúc đo có thể chưa có món nào trên màn", "phoneLand": "trò đồ rơi: lúc đo có thể chưa có món nào trên màn"},
-  "dressup": {"phoneLand": "chưa sửa – Task 4 (74%)"},
+  "dressup": {"phoneLand": "bạn nhỏ đứng khung 3:4 cố định (đồ mặc theo toạ độ người)"},
   "logic": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (80%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (54%)"},
   "rhyme": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (79%)"},
-  "hide": {"ipad": "chưa sửa – Task 4 (68%)", "phoneLand": "chưa sửa – Task 4 (30%)", "phone": "chưa sửa – Task 4 (khung 4:3 cố định, vùng chơi cao hơn từ bản 146)"},
-  "garden": {"ipad": "chưa sửa – Task 4 (61%)", "phoneLand": "chưa sửa – Task 4 (36%)", "phone": "chưa sửa – Task 4 (khung 4:3 cố định, vùng chơi cao hơn từ bản 146)"},
-  "jar": {"ipad": "chưa sửa – Task 4 (52%)", "phone": "chưa sửa – Task 4 (71%)", "phoneLand": "chưa sửa – Task 4 (40%)"},
+  "hide": {"phone": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)", "phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
+  "garden": {"phone": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)", "phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
+  "jar": {"ipad": "hũ vật lý tỉ lệ cố định (bi rơi, va chạm thật): hũ không giãn được", "phone": "hũ vật lý tỉ lệ cố định (bi rơi, va chạm thật): hũ không giãn được", "phoneLand": "hũ vật lý tỉ lệ cố định (bi rơi, va chạm thật): hũ không giãn được"},
   "viet": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
   "science": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
-  "stack": {"phone": "chưa sửa – Task 4 (khung 4:3 cố định, vùng chơi cao hơn từ bản 146)"},
+  "stack": {"phone": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)", "phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
   "tiles": {"ipad": "phòng 1 hàng ô (đổi theo từng câu/phòng: 46–96%): ô vuông nên dải ô dẹt; cần tranh trang trí phòng – để Phần 3", "phone": "phòng 1 hàng ô (đổi theo từng câu/phòng: 46–96%): ô vuông nên dải ô dẹt; cần tranh trang trí phòng – để Phần 3", "phoneLand": "phòng 1 hàng ô (đổi theo từng câu/phòng: 46–96%): ô vuông nên dải ô dẹt; cần tranh trang trí phòng – để Phần 3"},
 };
 const FILL_OF = `(()=>{ const vw=innerWidth, vh=innerHeight; const top=document.querySelector('#game > .bar'); const tb=top?top.getBoundingClientRect().bottom:0;
@@ -4778,7 +4778,7 @@ test('mini-rotate: xoay máy giữa lúc chơi (dọc ↔ ngang) – bảng tín
     const out=[]; document.querySelectorAll('#stage button').forEach(n=>{ if(!n.offsetParent) return; const r=n.getBoundingClientRect(); if(r.width<8) return;
       bs.forEach(q=>{ const a=Math.max(0,Math.min(r.right,q.right)-Math.max(r.left,q.left))*Math.max(0,Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)); if(a>0.3*r.width*r.height) out.push((n.className||'nút')+' '+n.textContent.trim().slice(0,12)); }); });
     return out; })()`;
-  for (const id of process.env.ROT_ONLY ? process.env.ROT_ONLY.split(',') : ['aquarium', 'pizza']) {
+  for (const id of process.env.ROT_ONLY ? process.env.ROT_ONLY.split(',') : ['aquarium', 'pizza', 'place', 'stack']) {
     await viewport('phone'); await boot(); pageErrors = [];
     await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('${id}')`); await sleep(600);
     await ev(`document.getElementById('stage').__open(document.querySelector('#stage .mg-card:not(.mg-rand)').dataset.id)`); await sleep(900);
@@ -4788,9 +4788,9 @@ test('mini-rotate: xoay máy giữa lúc chơi (dọc ↔ ngang) – bảng tín
       await viewport(vp); await sleep(700);
       const f = await ev(MG_FIT); eq(f.join(','), '', id + ' ' + vp + ': sau khi xoay không tràn, không đè');
       eq(await ev(`document.getElementById('stage').__scene`), sc, id + ' ' + vp + ': xoay máy không đổi cảnh');
-      const b = await ev(`(()=>{ const r=document.querySelector('#stage .mg-board').getBoundingClientRect(), w=document.querySelector('#stage .mg-wrap').getBoundingClientRect(); return {bw:Math.round(r.width), ww:Math.round(w.width), bh:Math.round(r.height), wh:Math.round(w.height)}; })()`);
+      const b = await ev(`(()=>{ const r=document.querySelector('#stage .mg-board').getBoundingClientRect(), w=document.querySelector('#stage .mg-wrap').getBoundingClientRect(); return {bw:Math.round(r.width), ww:Math.round(w.width), bh:Math.round(r.height), wh:Math.round(w.height), fixed:!document.querySelector('#stage .mg-board').style.getPropertyValue('--bw')}; })()`);
       const k = b.bw / b.bh, capped = Math.abs(k - 21 / 9) < 0.03 || Math.abs(k - 9 / 20) < 0.02;
-      assert((b.bw / b.ww > 0.97 && b.bh / b.wh > 0.97) || (capped && Math.max(b.bw / b.ww, b.bh / b.wh) > 0.97), id + ' ' + vp + ': bảng lấp cả hai chiều vùng chơi sau khi xoay (trừ khi chạm giới hạn 21:9 / 9:20) ' + JSON.stringify(b));
+      assert((b.bw / b.ww > 0.97 && b.bh / b.wh > 0.97) || ((capped || b.fixed) && Math.max(b.bw / b.ww, b.bh / b.wh) > 0.97), id + ' ' + vp + ': bảng lấp cả hai chiều vùng chơi sau khi xoay (trừ khi chạm giới hạn 21:9 / 9:20, hoặc cảnh khung cố định thì kín một chiều) ' + JSON.stringify(b));
       const cov = await ev(COVER); eq(cov.join(' | '), '', id + ' ' + vp + ': bong bóng lời không che nút');
     }
     await ev(`(async()=>{ const st=document.getElementById('stage'); if(st.__auto) await st.__auto(1); })()`); await sleep(800);

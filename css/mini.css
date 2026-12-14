@@ -1998,3 +1998,17 @@
 .rc-board.tall .rc-deco .dn{top:calc(var(--tt) + var(--th) + var(--u)*4)}
 /* — Thợ lát gạch: phòng 1 hàng ô thì dải ô dẹt; bảng bên trải hết chiều cao (gạch chờ trên, câu hỏi dưới) để màn không trống một nửa */
 .tl-side{justify-content:space-between}
+/* — cảnh khung cố định, máy ngang: khay đồ thành cột bên phải (xem Mini.fit) */
+.mg.side-tray{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:stretch}
+.mg.side-tray>*{grid-column:1;min-width:0}
+.mg.side-tray>.mg-wrap{height:auto;min-height:0}
+.mg.side-tray>.mg-wrap~*{grid-column:2;width:auto;max-width:none;flex-direction:column;flex-wrap:wrap;align-content:center;justify-content:center;min-height:0;max-height:100%}
+/* — Đi chợ: người bán, giỏ và món hàng to hơn để lấp màn (bố cục 2026-12-14) */
+.fe-scene{max-width:1200px;flex:1;align-content:center}
+.fe-who{font-size:clamp(70px,22vmin,210px)}
+.fe-bubble{font-size:clamp(17px,3.2vmin,28px);max-width:min(40%,420px)}
+.fe-box{width:clamp(130px,40vmin,330px);height:clamp(120px,36vmin,300px)}
+.fe-boxic{font-size:clamp(50px,15vmin,130px)}
+.fe-item{width:clamp(60px,15vmin,140px);height:clamp(60px,15vmin,140px);font-size:clamp(40px,10.5vmin,96px)}
+.fe-tray{min-height:clamp(76px,16vmin,150px)}
+.fe-scene{justify-content:space-evenly}
