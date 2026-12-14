@@ -1291,3 +1291,40 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* 🇬🇧 đồng dao tiếng Anh (bản 144): nghĩa tiếng Việt nhỏ dưới lời; từ nghe trong câu hỏi */
 .stext .sgloss{display:block;margin-top:.5em;font-size:.62em;font-weight:600;line-height:1.35;color:#7a6f86;opacity:.9}
 .squiz .sqen{display:inline-block;margin-left:.25em;padding:.05em .45em;border-radius:12px;background:#e8f0ff;color:#2f4f9a}
+
+/* ===== 👨‍👩‍👧 Màn chính gọn (bố cục 2026-12-14, mục 1a): thanh trên chỉ còn nút bố mẹ; các nút cũ vào bảng nhanh ===== */
+#home .bar .hb-x{display:none!important}
+.qp{max-width:min(560px,94vw)}
+.qpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:clamp(10px,2vw,16px);margin-top:12px}
+.qpb{min-height:112px;border-radius:24px;background:#f1f4fb;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;font-weight:800;font-size:18px;box-shadow:0 4px 0 var(--sh)}
+.qpb .qpic{font-size:44px;line-height:1}
+.qpb .qpt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpb.on{background:#d9f0df}
+[data-theme="dark"] .qpb.on{background:#2f5a3d}
+.qpb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+[data-theme="dark"] .qpb{background:#2b2f4a}
+.qp1 .qpgrid{grid-template-columns:repeat(3,1fr)}
+/* iPhone dọc: Học tiếp một hàng thấp, Góc của bé và Nhiệm vụ gọn lại, 5 cửa giãn đầy phần còn lại – thấy hết không phải cuộn */
+@media (max-width:640px) and (max-aspect-ratio:1/1){
+  #tiles.doorhome{padding-bottom:64px;overflow-y:auto}
+  #tiles.doorhome .lnrow{margin-bottom:8px}
+  #tiles.doorhome .learnnext{min-height:56px;display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-content:center;padding:4px 12px;column-gap:10px;row-gap:2px;border-radius:20px}
+  #tiles.doorhome .learnnext .lnic{grid-row:span 2}
+  #tiles.doorhome .learnnext .lnchap{font-size:13px;padding:1px 8px;max-width:100%}
+  #tiles.doorhome .learnnext .lnic{font-size:28px}
+  #tiles.doorhome .learnnext .lnt{font-size:20px;white-space:nowrap}
+  #tiles.doorhome .learnnext .lnwhy{display:none}
+  #tiles.doorhome .lnm{min-width:48px;min-height:48px}
+  #tiles.doorhome .corner{--ch:58px;margin-bottom:8px}
+  #tiles.doorhome .quest-sec{margin-bottom:8px}
+  #tiles.doorhome .quest-sec .htitle{font-size:18px;padding:4px 12px;margin-bottom:6px}
+  #tiles.doorhome .tile.today{min-height:64px;flex-direction:row;gap:6px;padding:4px 6px}
+  #tiles.doorhome .tile.today .ic{font-size:26px}
+  #tiles.doorhome .tile.today .tn{font-size:19px;line-height:1.05}
+  #tiles.doorhome .doors{flex:1 1 0;min-height:300px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+  #tiles.doorhome .door{width:auto;min-height:0;border-radius:26px;padding:6px}
+  #tiles.doorhome .door:nth-child(5):last-child{grid-column:1/-1}
+  #tiles.doorhome .door .dic{font-size:clamp(36px,6vh,64px)}
+  #tiles.doorhome .door .dn{font-size:clamp(18px,2.8vh,26px)}
+  #tiles.doorhome .door .dmini{font-size:14px;letter-spacing:1px}
+}

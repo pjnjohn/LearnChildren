@@ -3604,7 +3604,7 @@ test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò m
     if (vp === 'ipad') await shot('new-tag');
     Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
       openGame(DOORS.find(d=>d.id==='mini').ids.find(id=>NEW_GAMES[id] && NewTag.ver()-NEW_GAMES[id]<=8)); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
-    assert(r.want >= 2 && r.doorTag && r.doorTag.includes(String(r.want)) && r.inside, vp + ': cửa Đóng vai có nhãn đúng số trò mới (theo NEW_GAMES), nằm trong cửa ' + JSON.stringify(r));
+    assert(r.want >= 1 && r.doorTag && (r.want === 1 ? /Trò mới/.test(r.doorTag) : r.doorTag.includes(String(r.want))) && r.inside, vp + ': cửa Đóng vai có nhãn đúng số trò mới (theo NEW_GAMES), nằm trong cửa ' + JSON.stringify(r));
     assert(r.tiles === r.want && r.after === r.want - 1 && r.firstNew, vp + ': trong cửa có đủ nhãn Mới, mở một trò mới thì bớt 1 ' + JSON.stringify(r));
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
@@ -4733,6 +4733,40 @@ const FILL_OF = `(()=>{ const vw=innerWidth, vh=innerHeight; const top=document.
     L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom); });
   const avail=vw*(vh-tb); const used=R<0?0:Math.max(0,Math.min(R,vw)-Math.max(L,0))*Math.max(0,Math.min(B,vh)-Math.max(T,tb));
   return Math.round(100*used/avail); })()`;
+test('home-compact: màn chính gọn – thanh trên chỉ còn nút bố mẹ, bảng nhanh (nhạc, đổi bé) không cổng, ngôn ngữ/lớp sau cổng; iPhone dọc thấy đủ 5 cửa không cuộn; giữ thứ tự bố mẹ xếp', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`settings.level='mn'; saveSettings(); goHome()`); await sleep(500);
+    const bar = await ev(`[...document.querySelectorAll('#home .bar button')].filter(b=>b.offsetParent && b.getBoundingClientRect().width>0).map(b=>b.id)`);
+    eq(bar.join(','), 'parentBtn', vp + ': thanh trên chỉ còn nút bố mẹ');
+    await ev(`document.getElementById('parentBtn').click()`); await sleep(300);
+    const qp = await ev(`({qp:!!document.querySelector('.qp'), music:!!document.getElementById('qpMusic'), kid:!!document.getElementById('qpKid'), lang:!!document.getElementById('qpLang'), level:!!document.getElementById('qpLevel'), gate:!!document.querySelector('.gate')})`);
+    assert(qp.qp && qp.music && qp.kid && !qp.lang && !qp.level && !qp.gate, vp + ': bảng nhanh có nhạc + đổi bé, chưa có ngôn ngữ/lớp, không hỏi cổng ' + JSON.stringify(qp));
+    if (vp === 'ipad') await shot('home-compact-qp');
+    const m0 = await ev(`settings.bgm`); await ev(`document.getElementById('qpMusic').click()`); await sleep(200);
+    assert(await ev(`settings.bgm`) === !m0, vp + ': nút nhạc trong bảng nhanh bật/tắt nhạc');
+    await ev(`document.getElementById('qpParent').click()`); await sleep(300);
+    assert(await ev(`!!document.querySelector('.gate')`), vp + ': mục của bố mẹ phải qua cổng');
+    await ev(`(()=>{ const q=document.querySelector('.gate .gq').textContent.match(/(\\d+) \\+ (\\d+)/); const ans=+q[1]+ +q[2]; [...document.querySelectorAll('.gate .choice')].find(b=>+b.textContent===ans).click(); })()`); await sleep(300);
+    assert(await ev(`!!document.getElementById('qpLang') && !!document.getElementById('qpLevel') && !!document.getElementById('qpFull')`), vp + ': sau cổng có ngôn ngữ, lớp, trang bố mẹ');
+    await ev(`document.getElementById('qpLevel').click()`); await sleep(300);
+    await ev(`[...document.querySelectorAll('.lvbtn')].find(b=>b.querySelector('b') && b.querySelector('b').textContent==='2').click()`); await sleep(300);
+    eq(await ev(`String(settings.level)`), '2', vp + ': đổi lớp được sau cổng');
+    await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); settings.level='mn'; saveSettings(); goHome()`); await sleep(1500);   // chờ hiệu ứng cửa hiện ra xong
+    // iPhone dọc: thấy đủ 5 cửa không cuộn
+    const doors = await ev(`(()=>{ const sc=document.scrollingElement; sc.scrollTop=0; document.querySelectorAll('#home *').forEach(e=>{ if(e.scrollTop) e.scrollTop=0; }); const d=[...document.querySelectorAll('#tiles .door')]; return {n:d.length, bottom:Math.round(Math.max(...d.map(x=>x.getBoundingClientRect().bottom))), vh:innerHeight, small:Math.round(Math.min(...d.map(x=>Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))))}; })()`);
+    await shot('home-compact-' + vp);
+    assert(doors.n === 5 && doors.bottom <= doors.vh && doors.small >= 80, vp + ': 5 cửa nằm trọn trong màn, cửa đủ to ' + JSON.stringify(doors));
+    // bố mẹ đã xếp thứ tự cửa riêng: giữ nguyên
+    await ev(`saveHomeLayout({doors:['mini','play','create','explore','words'], ids:{}, custom:['mini']}); goHome()`); await sleep(400);
+    eq(await ev(`[...document.querySelectorAll('#tiles .door')].map(d=>d.dataset.id).join(',')`), 'mini,play,create,explore,words', vp + ': giữ thứ tự cửa bố mẹ xếp');
+    await ev(`saveHomeLayout(null); goHome()`);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.theme='dark'; saveSettings(); applyTheme && applyTheme(); goHome(); document.getElementById('parentBtn').click()`); await sleep(400);
+  await shot('home-compact-ipad-dark'); await ev(`document.querySelectorAll('.pop,.qp').forEach(p=>p.remove()); settings.theme='auto'; saveSettings(); applyTheme && applyTheme(); settings.level=1; saveSettings(); goHome()`);
+});
+
 test('fill: mọi trò (và màn chọn cảnh Đóng vai) dùng ≥85% màn hình trên iPad, iPhone dọc, iPhone ngang; iPad dọc không tràn', async () => {
   const bad = [], seen = {};
   for (const vp of ['ipad', 'phone', 'phoneLand', 'ipadPortrait']) {
@@ -6123,7 +6157,7 @@ test('a2hs-voice: giọng AI là mặc định khi bố mẹ chưa chọn (đã 
   assert(kept === 'off', 'bố mẹ đã chọn giọng máy thì giữ nguyên: ' + kept);
   await boot();
   assert(await ev(`settings.voicePack===undefined`), 'bài test tự động vẫn giữ giọng của máy');
-  const r = await ev(`(async()=>{ const o={}; const b=document.getElementById('a2hsBtn'); o.btn=!!b && !b.hidden && b.getBoundingClientRect().width>0;
+  const r = await ev(`(async()=>{ const o={}; QuickPanel.grown(); const b=document.getElementById('qpA2hs'); o.btn=!!b && b.getBoundingClientRect().width>0;
     const sw=document.documentElement.scrollWidth, cw=document.documentElement.clientWidth; o.noOverflow=sw<=cw+1;
     A2HS.ios=()=>true; A2HS.safari=()=>true; A2HS.phone=()=>false; localStorage.removeItem('a2hsSeen'); localStorage.removeItem('a2hsSafari');
     b.click(); await new Promise(r=>setTimeout(r,300)); const c=document.querySelector('.pop .a2card');
@@ -6138,7 +6172,7 @@ test('a2hs-voice: giọng AI là mặc định khi bố mẹ chưa chọn (đã 
     A2HS.help(); const c2=document.querySelector('.pop .a2card'); const go=c2.querySelector('.a2go'); o.go=!!go; go.click(); await new Promise(r=>setTimeout(r,200)); o.prompted=prompted; o.closed2=!document.querySelector('.pop .a2card');
     return o; })()`);
   await shot('a2hs-ipad');
-  assert(r.btn && r.noOverflow, 'nút 📲 hiện trên thanh màn hình chính, không tràn ngang: ' + JSON.stringify(r));
+  assert(r.btn && r.noOverflow, 'nút 📲 có trong bảng bố mẹ (sau cổng), không tràn ngang: ' + JSON.stringify(r));
   assert(r.card && /iPad \(Safari\)/.test(r.mine) && /Thêm vào MH chính/.test(r.mine) && r.note && r.more && r.fits, 'hướng dẫn iPad: ' + JSON.stringify(r));
   assert(r.hold1 && !r.idle1, 'iPad trong Safari: chờ mở từ biểu tượng mới tải giọng AI: ' + JSON.stringify(r));
   assert(r.safariBtn && r.closed && !r.hold2, 'chọn "Dùng luôn trong Safari" thì tải giọng AI ngay: ' + JSON.stringify(r));

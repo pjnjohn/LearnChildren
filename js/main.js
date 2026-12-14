@@ -216,13 +216,44 @@ function setLang(l, fromParent){
   renderHome(); say(tr('Tiếng Việt','English'));
 }
 
+/* ---------- 👨‍👩‍👧 Bảng nhanh (bố cục 2026-12-14, mục 1a): thanh trên màn chính chỉ còn một nút.
+   Nhạc và đổi bé không cần hỏi; ngôn ngữ, lớp, 📲 và trang bố mẹ đầy đủ nằm sau câu hỏi phép cộng. ---------- */
+const QuickPanel = {
+  pop(cls){ document.querySelectorAll('.pop.qpop').forEach(x=>x.remove());
+    const p=el('div','pop qpop'), c=el('div','card qp '+cls); p.appendChild(c);
+    p.onclick=e=>{ if(e.target===p) p.remove(); }; document.body.appendChild(p); return [p,c]; },
+  btn(id, ic, txt, fn){ const b=el('button','qpb',`<span class="qpic">${ic}</span><span class="qpt">${txt}</span>`); b.id=id; b.onclick=fn; return b; },
+  open(){
+    sfx.tap(); const [p,c]=this.pop('qp1'), k=kidCur();
+    const mus=this.btn('qpMusic', settings.bgm?'🎵':'🔇', tr('Nhạc','Music'), ()=>{ toggleMusic(); mus.querySelector('.qpic').textContent=settings.bgm?'🎵':'🔇'; mus.classList.toggle('on', !!settings.bgm); });
+    mus.classList.toggle('on', !!settings.bgm);
+    c.append(el('div','word','👋 '+tr('Chọn nhanh','Quick menu')),
+      el('div','qpgrid'));
+    c.lastChild.append(mus,
+      this.btn('qpKid', k.av, k.name || tr('Đổi bé','Switch kid'), ()=>{ p.remove(); openKidPicker(); }),
+      this.btn('qpParent', '👨‍👩‍👧', tr('Bố mẹ','Parents'), ()=>{ p.remove(); parentGate(()=>QuickPanel.grown()); }));
+  },
+  grown(){
+    const [p,c]=this.pop('qp2'), lvl=levelShort();
+    const g=el('div','qpgrid');
+    g.append(this.btn('qpLang', LANG==='en'?'🇬🇧':'🇻🇳', LANG==='en'?'English':'Tiếng Việt', ()=>{ p.remove(); toggleLang(); }),
+      this.btn('qpLevel', '🎓', lvl, ()=>{ p.remove(); pickLevel(); }));
+    if(!A2HS.standalone()) g.append(this.btn('qpA2hs', '📲', tr('Ra màn hình chính','Add to home screen'), ()=>{ p.remove(); A2HS.help(); }));
+    g.append(this.btn('qpFull', '⚙️', tr('Trang bố mẹ','Parent page'), ()=>{ p.remove(); openParent(); }));
+    c.append(el('div','word','👨‍👩‍👧 '+tr('Dành cho bố mẹ','For parents')), g);
+  }
+};
+
 /* ---------- khởi động ---------- */
 $('#back').onclick=goHome;
-$('#langBtn').onclick=()=>{ sfx.tap(); setLang(LANG==='vi'?'en':'vi'); };
-$('#bgmBtn').onclick=()=>{ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); else Music.sync(); renderHome(); };
-$('#parentBtn').onclick=()=>parentGate(openParent);
+function toggleLang(){ sfx.tap(); setLang(LANG==='vi'?'en':'vi'); }
+$('#langBtn').onclick=toggleLang;
+function toggleMusic(){ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); else Music.sync(); renderHome(); }
+$('#bgmBtn').onclick=toggleMusic;
+$('#parentBtn').onclick=()=>QuickPanel.open();
 $('#a2hsBtn').onclick=()=>A2HS.help(); A2HS.sync();
-$('#levelBtn').onclick=()=>{
+$('#levelBtn').onclick=()=>pickLevel();
+function pickLevel(){
   sfx.tap();
   const p=el('div','pop'), c=el('div','card'), g=el('div','lvgrid');
   LEVELS.forEach(l=>{
@@ -232,7 +263,7 @@ $('#levelBtn').onclick=()=>{
   });
   c.append(el('div','word','🎓 '+tr('Bé học lớp mấy?','Which grade?')), g);
   p.appendChild(c); p.onclick=e=>{ if(e.target===p) p.remove(); }; document.body.appendChild(p);
-};
+}
 $('#pback').onclick=closeParent;
 $('#play').onclick=()=>{
   unlockAudio(); $('#start').remove(); sfx.good(); Mascot.show(true);
