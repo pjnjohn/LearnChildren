@@ -4645,6 +4645,118 @@ test('surprise: câu bí ẩn đúng thì con vật nhảy ra, rương mở mỗ
   }
 });
 
+// Phần màn hình được dùng (bản thiết kế bố cục 2026-12-14, mục 1e): khung chứa mọi phần tử nhìn thấy trong #stage
+// so với vùng dưới thanh tiêu đề. Trò chưa đạt 85% ghi ở đây kèm lý do; sửa xong trò nào thì xoá dòng của trò đó.
+const FILL_EXCEPT = {
+  "math": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
+  "english": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
+  "circuit": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (80%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (77%)"},
+  "count": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
+  "shapes": {"ipad": "chưa sửa – Task 5 (58%)", "phone": "chưa sửa – Task 5 (53%)"},
+  "compare": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (78%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (71%)"},
+  "memory": {"ipad": "chưa sửa – Task 5 (40%)", "phone": "chưa sửa – Task 5 (81%)", "phoneLand": "chưa sửa – Task 5 (53%)"},
+  "sort": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (66%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (70%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (68%)"},
+  "color": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (84%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (74%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (69%)"},
+  "trace": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (69%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (81%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (50%)"},
+  "numpaint": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (72%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (55%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (46%)"},
+  "dots": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (78%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (67%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (62%)"},
+  "clock": {"phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (76%)"},
+  "place": {"ipad": "chưa sửa – Task 4 (51%)", "phoneLand": "chưa sửa – Task 4 (48%)"},
+  "cook#menu": {"ipad": "chưa sửa – Task 3 (71%)"},
+  "cook": {"ipad": "chưa sửa – Task 4 (62%)", "phoneLand": "chưa sửa – Task 4 (29%)"},
+  "clean#menu": {"ipad": "chưa sửa – Task 3 (47%)", "phone": "chưa sửa – Task 3 (60%)", "phoneLand": "chưa sửa – Task 3 (78%)"},
+  "clean": {"ipad": "chưa sửa – Task 4 (52%)", "phone": "chưa sửa – Task 4 (72%)", "phoneLand": "chưa sửa – Task 4 (24%)"},
+  "dance": {"ipad": "chưa sửa – Task 4 (78%)", "phoneLand": "chưa sửa – Task 4 (49%)"},
+  "design#menu": {"ipad": "chưa sửa – Task 3 (52%)", "phone": "chưa sửa – Task 3 (49%)"},
+  "fetch#menu": {"ipad": "chưa sửa – Task 3 (47%)", "phone": "chưa sửa – Task 3 (60%)", "phoneLand": "chưa sửa – Task 3 (78%)"},
+  "fetch": {"ipad": "chưa sửa – Task 4 (66%)", "phone": "chưa sửa – Task 4 (81%)", "phoneLand": "chưa sửa – Task 4 (55%)"},
+  "chef": {"ipad": "trò đồ rơi: lúc đo có thể chưa có món nào trên màn", "phone": "trò đồ rơi: lúc đo có thể chưa có món nào trên màn", "phoneLand": "trò đồ rơi: lúc đo có thể chưa có món nào trên màn"},
+  "dressup#menu": {"ipad": "chưa sửa – Task 3 (47%)", "phone": "chưa sửa – Task 3 (45%)", "phoneLand": "chưa sửa – Task 3 (78%)"},
+  "dressup": {"phoneLand": "chưa sửa – Task 4 (74%)"},
+  "logic": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (80%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (54%)"},
+  "pipes": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (71%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (70%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (75%)"},
+  "shadow": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (71%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (84%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (84%)"},
+  "nonogram": {"phone": "chưa sửa – Task 5 (ngoài danh sách) (74%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (69%)"},
+  "fence": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (78%)", "phone": "chưa sửa – Task 5 (ngoài danh sách) (81%)", "phoneLand": "chưa sửa – Task 5 (ngoài danh sách) (62%)"},
+  "creek": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (76%)"},
+  "rhyme": {"ipad": "chưa sửa – Task 5 (ngoài danh sách) (79%)"},
+  "stack#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "hide#menu": {"ipad": "chưa sửa – Task 3 (18%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (31%)"},
+  "hide": {"ipad": "chưa sửa – Task 4 (68%)", "phoneLand": "chưa sửa – Task 4 (30%)"},
+  "garden#menu": {"ipad": "chưa sửa – Task 3 (47%)", "phone": "chưa sửa – Task 3 (60%)", "phoneLand": "chưa sửa – Task 3 (78%)"},
+  "garden": {"ipad": "chưa sửa – Task 4 (61%)", "phoneLand": "chưa sửa – Task 4 (36%)"},
+  "treasure#menu": {"ipad": "chưa sửa – Task 3 (47%)", "phone": "chưa sửa – Task 3 (45%)", "phoneLand": "chưa sửa – Task 3 (78%)"},
+  "treasure": {"ipad": "chưa sửa – Task 4 (74%)", "phone": "chưa sửa – Task 4 (77%)", "phoneLand": "chưa sửa – Task 4 (64%)"},
+  "race#menu": {"ipad": "chưa sửa – Task 3 (47%)", "phone": "chưa sửa – Task 3 (45%)", "phoneLand": "chưa sửa – Task 3 (78%)"},
+  "race": {"ipad": "chưa sửa – Task 4 (51%)", "phone": "chưa sửa – Task 4 (74%)", "phoneLand": "chưa sửa – Task 4 (32%)"},
+  "rescue#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "rescue": {"ipad": "chưa sửa – Task 4 (72%)", "phone": "chưa sửa – Task 4 (75%)", "phoneLand": "chưa sửa – Task 4 (37%)"},
+  "clinic#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "clinic": {"ipad": "chưa sửa – Task 4 (76%)", "phone": "chưa sửa – Task 4 (79%)", "phoneLand": "chưa sửa – Task 4 (40%)"},
+  "post#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "post": {"ipad": "chưa sửa – Task 4 (56%)", "phone": "chưa sửa – Task 4 (71%)", "phoneLand": "chưa sửa – Task 4 (30%)"},
+  "pizza#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "pizza": {"ipad": "chưa sửa – Task 4 (68%)", "phone": "chưa sửa – Task 4 (60%)", "phoneLand": "chưa sửa – Task 4 (33%)"},
+  "balance#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "balance": {"ipad": "chưa sửa – Task 4 (65%)", "phone": "chưa sửa – Task 4 (63%)", "phoneLand": "chưa sửa – Task 4 (34%)"},
+  "train#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "train": {"ipad": "chưa sửa – Task 4 (65%)", "phone": "chưa sửa – Task 4 (65%)", "phoneLand": "chưa sửa – Task 4 (36%)"},
+  "float#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "float": {"ipad": "chưa sửa – Task 4 (38%)", "phone": "chưa sửa – Task 4 (67%)", "phoneLand": "chưa sửa – Task 4 (22%)"},
+  "band#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "band": {"ipad": "chưa sửa – Task 4 (53%)", "phone": "chưa sửa – Task 4 (63%)", "phoneLand": "chưa sửa – Task 4 (30%)"},
+  "tiles#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "tiles": {"ipad": "chưa sửa – Task 4 (42%)", "phone": "chưa sửa – Task 4 (53%)", "phoneLand": "chưa sửa – Task 4 (23%)"},
+  "village#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "village": {"ipad": "chưa sửa – Task 4 (69%)", "phone": "chưa sửa – Task 4 (60%)", "phoneLand": "chưa sửa – Task 4 (36%)"},
+  "aquarium#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "aquarium": {"ipad": "chưa sửa – Task 4 (72%)", "phone": "chưa sửa – Task 4 (65%)", "phoneLand": "chưa sửa – Task 4 (37%)"},
+  "magic#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "magic": {"ipad": "chưa sửa – Task 4 (72%)", "phone": "chưa sửa – Task 4 (66%)", "phoneLand": "chưa sửa – Task 4 (37%)"},
+  "robot#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "robot": {"ipad": "chưa sửa – Task 4 (65%)", "phone": "chưa sửa – Task 4 (59%)", "phoneLand": "chưa sửa – Task 4 (36%)"},
+  "lantern#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "lantern": {"ipad": "chưa sửa – Task 4 (73%)", "phone": "chưa sửa – Task 4 (69%)", "phoneLand": "chưa sửa – Task 4 (38%)"},
+  "numline#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "numline": {"phone": "chưa sửa – Task 4 (84%)", "phoneLand": "chưa sửa – Task 4 (45%)"},
+  "jar#menu": {"ipad": "chưa sửa – Task 3 (22%)", "phone": "chưa sửa – Task 3 (29%)", "phoneLand": "chưa sửa – Task 3 (37%)"},
+  "jar": {"ipad": "chưa sửa – Task 4 (52%)", "phone": "chưa sửa – Task 4 (71%)", "phoneLand": "chưa sửa – Task 4 (40%)"},
+  "viet": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
+  "science": {"ipad": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phone": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)", "phoneLand": "chưa sửa – Task 5 (trò học: bố cục đổi theo từng câu, đo 62–89%)"},
+};
+const FILL_OF = `(()=>{ const vw=innerWidth, vh=innerHeight; const top=document.querySelector('#game > .bar'); const tb=top?top.getBoundingClientRect().bottom:0;
+  let L=1e9,T=1e9,R=-1,B=-1;
+  document.querySelectorAll('#stage *').forEach(e=>{ if(e.children.length && !/^(svg|canvas|img|button)$/i.test(e.tagName)) { if(![...e.childNodes].some(n=>n.nodeType===3 && n.textContent.trim())) return; }
+    if(e.closest('svg') && e.tagName.toLowerCase()!=='svg') return;
+    const r=e.getBoundingClientRect(); if(r.width<4||r.height<4) return; const cs=getComputedStyle(e); if(cs.visibility==='hidden'||cs.opacity==='0') return;
+    if(r.right<0||r.bottom<0||r.left>vw||r.top>vh) return;
+    L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom); });
+  const avail=vw*(vh-tb); const used=R<0?0:Math.max(0,Math.min(R,vw)-Math.max(L,0))*Math.max(0,Math.min(B,vh)-Math.max(T,tb));
+  return Math.round(100*used/avail); })()`;
+test('fill: mọi trò (và màn chọn cảnh Đóng vai) dùng ≥85% màn hình trên iPad, iPhone dọc, iPhone ngang; iPad dọc không tràn', async () => {
+  const bad = [], seen = {};
+  for (const vp of ['ipad', 'phone', 'phoneLand', 'ipadPortrait']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const ids = await ev(`ORDER.filter(id=>GAMES[id])`);
+    for (const id of ids) {
+      await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('${id}')`); await sleep(800);
+      const menu = await ev(`!!document.getElementById('stage').__open && !!document.querySelector('#stage .mg-card')`);
+      const check = async key => {
+        if (vp === 'ipadPortrait') { const f = await ev(MG_FIT); if (f.length) bad.push(`${key} ${vp}: tràn ${f.join(',')}`); return; }
+        const cov = await ev(FILL_OF); (seen[key] = seen[key] || {})[vp] = cov;
+        if (cov < 85 && !(FILL_EXCEPT[key] && FILL_EXCEPT[key][vp])) { bad.push(`${key} ${vp}: ${cov}%`); await shot(`fill-${vp}-${key.replace('#', '-')}`); } };
+      if (menu) { await check(id + '#menu'); await ev(`[...document.querySelectorAll('#stage .mg-card')].filter(x=>!/Chọn giúp/.test(x.textContent))[0].click()`); await sleep(1000); }
+      await check(id);
+    }
+  }
+  if (process.env.FILL_DUMP) console.log('FILL ' + JSON.stringify(seen));
+  // ngoại lệ thừa (trò đã đạt mà vẫn nằm trong danh sách) cũng báo, để danh sách chỉ giảm
+  const stale = Object.entries(FILL_EXCEPT).flatMap(([k, o]) => Object.keys(o).filter(vp => !/đổi theo từng câu|đồ rơi/.test(o[vp]) && seen[k] && seen[k][vp] >= 85).map(vp => `${k} ${vp}`));
+  eq(bad.join(' | '), '', 'Trò dùng dưới 85% màn hình (hoặc tràn ở iPad dọc)');
+  eq(stale.join(' | '), '', 'Ngoại lệ thừa: trò đã đạt, xoá khỏi FILL_EXCEPT');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
 test('stories-en: Đồng dao tiếng Anh – bài dân gian, chữ tiếng Anh đọc bằng giọng Anh, từng chữ sáng, nghĩa tiếng Việt bên dưới, chạm chữ nghe tiếng Anh; câu hỏi nghe từ tiếng Anh rồi chọn hình', async () => {
   for (const vp of ['ipad', 'phoneSE']) {
     await viewport(vp); await boot(); pageErrors = [];
