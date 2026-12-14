@@ -2647,7 +2647,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 28, 'Cửa Đóng vai phải có 28 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 29, 'Cửa Đóng vai phải có 29 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2872,6 +2872,64 @@ test('mini-robot: Rô-bốt giao hàng – mầm non chạm mũi tên đi từng
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('mini-jar: Hũ gộp số – luật theo lớp (mầm non giống nhau gấp đôi, lớp 1 đủ 10, lớp 2–3 đủ 100, lớp 4–5 phân số đủ 1, lớp 6+ số đối); bi rơi chạm nhau thì gộp, đọc phép tính; hũ đầy tự đổ bớt (không thua); lâu không gộp thì chỉ cặp; 8 sao thì xong; làm dở mở lại', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[];
+    const modes={0:'same',1:'ten',2:'tens',3:'fives',4:'frac',5:'frac',6:'neg',9:'neg'}; for(const k in modes) if(hjMode(+k)!==modes[k]) bad.push('mode '+k);
+    if(!hjRule('same',2,2) || hjRule('same',2,4) || !hjRule('same',4,4).star) bad.push('same');
+    if(!hjRule('ten',3,7).star || hjRule('ten',3,6)) bad.push('ten');
+    if(!hjRule('tens',30,70) || !hjRule('fives',35,65) || hjRule('fives',35,60)) bad.push('100');
+    if(!hjRule('frac',{a:1,b:4},{a:3,b:4}) || !hjRule('frac',{a:1,b:2},{a:2,b:4}) || hjRule('frac',{a:1,b:3},{a:1,b:3})) bad.push('frac');
+    if(!hjRule('neg',-4,4) || hjRule('neg',4,4)) bad.push('neg');
+    for(const m of ['ten','tens','fives','frac','neg']) for(let i=0;i<200;i++){ const x=hjNext(m,[]), y=hjNext(m,[x],()=>0.1); if(!hjRule(m,x,y)) { bad.push('bù '+m+' '+JSON.stringify([x,y])); break; }
+      if(m==='frac' && !(x.a>0 && x.a<x.b)) bad.push('phân số '+JSON.stringify(x)); if(m==='ten' && !(x>=1&&x<=9)) bad.push('ten '+x); }
+    return bad; })()`);
+  eq(data.length, 0, 'Luật gộp: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of (vp === 'ipad' ? ['mn', 1, 2, 4, 6] : [4])) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('jar')`); await sleep(700);
+      await ev(`document.getElementById('stage').__open('${vp === 'ipad' && lv === 'mn' ? 'candy' : 'honey'}')`); await sleep(900);
+      // thả vài viên cho có bi trong hũ
+      await ev(`(()=>{ const H=document.getElementById('stage').__hj; for(let i=0;i<6;i++){ H.drop(15+i*14); H.sim(.5); } })()`); await sleep(400);
+      const fit = await ev(MG_FIT + `.concat([...document.querySelectorAll('#stage .hj-board, #stage .hj-bubble, #stage .hj-next, #stage .hj-stars')].filter(e=>{ const r=e.getBoundingClientRect(); return r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1; }).map(e=>e.className))`);
+      eq(fit.length, 0, `${vp} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+      const sz = await ev(`(()=>{ const b=document.querySelector('#stage .hj-board').getBoundingClientRect(), s=document.querySelector('#stage .hj-side').getBoundingClientRect(), ball=document.querySelector('#stage .hj-jar .hj-ball');
+        return {h:b.height, ball:ball ? ball.getBoundingClientRect().width : 0, cover:!(b.right<=s.left+1||s.right<=b.left+1||b.bottom<=s.top+1||s.bottom<=b.top+1)}; })()`);
+      assert(sz.h >= (vp === 'phoneLand' ? 230 : 380) && sz.ball >= (vp === 'phoneLand' ? 36 : 40) && !sz.cover, `${vp} lớp ${lv}: hũ cao ${Math.round(sz.h)}px, bi ${Math.round(sz.ball)}px, chồng ${sz.cover}`);
+      if (vp === 'ipad') await shot('mini-jar-' + lv); else await shot('mini-jar-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await ev(`settings.level=1; saveSettings(); goHome(); openGame('jar')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('shell')`); await sleep(900);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), H=S.__hj, r={};
+    r.mode=H.mode;
+    // 3 rồi 7 cùng chỗ: chạm nhau thành sao
+    H.setCur(3); H.drop(50); H.sim(1.5); H.setCur(7); H.drop(50); H.sim(1.5); await w(400); H.sim(.3);
+    r.star=H.stars()===1 && H.balls().length===0 && /cộng/.test(S.querySelector('.hj-bubble').textContent);
+    // không hợp luật: nằm yên cạnh nhau
+    H.setCur(2); H.drop(30); H.sim(1); H.setCur(4); H.drop(32); H.sim(1.5); await w(300); r.stay=H.balls().length===2;
+    // có cặp 2 và 8 → gợi ý chỉ cặp
+    H.setCur(8); H.drop(85); H.sim(1.2); await w(50); H.hintNow(); await w(50); r.hint=S.querySelectorAll('.hj-ball.hint').length===2;
+    // hũ đầy: thả toàn số 1 cho đầy → tự đổ bớt, không thua
+    for(let i=0;i<40;i++){ H.setCur(1); H.drop(10+(i*17)%80); H.sim(.35); }
+    const before=H.balls().length; H.sim(3); await w(600); H.sim(.2); r.pour=H.balls().length<before || /đổ bớt/.test(S.querySelector('.hj-bubble').textContent); r.notDone=!H.done();
+    return r; })()`);
+  assert(g.mode === 'ten' && g.star && g.stay && g.hint, 'Lớp 1: 3 + 7 thành sao, đọc phép tính; 2 và 4 nằm yên; gợi ý chỉ cặp ' + JSON.stringify(g));
+  assert(g.pour && g.notDone, 'Hũ đầy tự đổ bớt, không thua ' + JSON.stringify(g));
+  // làm dở: Làm tiếp còn sao đã gom
+  await ev(`document.querySelector('#stage .mg-back').click()`); await sleep(600);
+  assert(await ev(`!!document.querySelector('#stage .mg-cont')`), 'Có nút Làm tiếp');
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(900);
+  const res = await ev(`(()=>{ const H=document.getElementById('stage').__hj; return {stars:H.stars(), balls:H.balls().length}; })()`);
+  assert(res.stars === 1 && res.balls > 0, 'Làm tiếp còn sao và bi trong hũ ' + JSON.stringify(res));
+  // đủ 8 sao thì xong
+  for (let m = 0; m < 60; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`(()=>{ const S=document.getElementById('stage'); S.__auto(); S.__hj.sim(.6); })()`); await sleep(260); }
+  assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 9000).then(() => true, () => false), '8 sao thì xong cảnh');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('mini-numline: Cầu phao trục số – đề hợp lệ theo lớp (mầm non đếm vịt 0–5, lớp 1 0–10, lớp 2 0–100, lớp 3 0–1000, lớp 4 phân số, lớp 5 thập phân/phần trăm, lớp 6 số nguyên âm, lớp 7 hữu tỉ, lớp 8–9 căn, π); chạm gần là được, xa thì có mốc giữa rồi thử lại, lần hai phao tự về đúng chỗ; 5 phao thành cầu, bé chọn bạn qua cầu; làm dở rồi làm tiếp', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[];
