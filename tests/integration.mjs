@@ -4797,6 +4797,37 @@ test('mini-rotate: xoay máy giữa lúc chơi (dọc ↔ ngang) – bảng tín
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('a2hs-invite: iPhone/iPad mở bằng Safari – dải nhỏ mời đưa app ra màn hình chính để chơi kín màn (không ở lượt mở trò đầu tiên, ✕ tắt, 3 ngày một lần, không che nút, cài rồi thì không hiện)', async () => {
+  await viewport('phone'); await boot(); pageErrors = [];
+  const fake = (standalone) => ev(`Tele.device=()=>({kind:'iphone',text:'iphone test'}); FullScr.can=()=>false; A2HS.standalone=()=>${standalone}; true`);
+  const strip = () => ev(`(()=>{ const s=document.getElementById('a2hsInvite'); return !!(s && !s.hidden && s.getBoundingClientRect().height>0); })()`);
+  await ev(`localStorage.clear(); true`); await boot(); await fake(false);
+  await ev(`openGame('memory')`); await sleep(800);
+  eq(await strip(), false, 'lượt mở trò đầu tiên (phiên đầu) không mời');
+  await ev(`goHome()`); await sleep(400); await ev(`openGame('shapes')`); await sleep(900);
+  eq(await strip(), true, 'lần mở trò thứ hai: dải mời hiện');
+  await shot('a2hs-invite-phone');
+  const cover = await ev(`(()=>{ const s=document.getElementById('a2hsInvite').getBoundingClientRect(); return [...document.querySelectorAll('#stage button, #game > .bar button')].filter(b=>{ const r=b.getBoundingClientRect(); return r.width && r.bottom>s.top+1 && r.top<s.bottom-1 && r.right>s.left+1 && r.left<s.right-1; }).length; })()`);
+  eq(cover, 0, 'dải mời không che nút nào');
+  const tall = await ev(`document.getElementById('a2hsInvite').getBoundingClientRect().height`);
+  assert(tall <= 64, 'dải mời nhỏ gọn (≤64px), cao ' + tall);
+  await ev(`document.querySelector('#a2hsInvite .a2x').click()`); await sleep(300);
+  eq(await strip(), false, '✕ tắt dải mời');
+  await ev(`goHome()`); await sleep(400); await ev(`openGame('count')`); await sleep(900);
+  eq(await strip(), false, 'cùng ngày không mời lại');
+  await ev(`store.set('a2hsInvite', Date.now()-4*864e5); goHome()`); await sleep(400); await ev(`openGame('memory')`); await sleep(900);
+  eq(await strip(), true, 'sau 3 ngày mời lại');
+  await ev(`document.querySelector('#a2hsInvite .a2go').click()`); await sleep(500);
+  assert(await ev(`!!document.querySelector('.pop')`), 'chạm dải mời thì mở hướng dẫn đưa app ra màn hình chính');
+  await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); true`);
+  eq(await strip(), false, 'mở hướng dẫn rồi thì dải mời tắt');
+  await fake(true); await ev(`store.set('a2hsInvite', 0); goHome()`); await sleep(400); await ev(`openGame('shapes')`); await sleep(900);
+  eq(await strip(), false, 'đã đưa ra màn hình chính (standalone) thì không bao giờ mời');
+  await ev(`Tele.device=()=>({kind:'desktop',text:'pc'}); A2HS.standalone=()=>false; store.set('a2hsInvite', 0); goHome()`); await sleep(400); await ev(`openGame('memory')`); await sleep(900);
+  eq(await strip(), false, 'máy tính thì không mời');
+  eq(pageErrors.join(' | '), '', 'không lỗi trang');
+});
+
 test('fill: mọi trò (và màn chọn cảnh Đóng vai) dùng ≥85% màn hình trên iPad, iPhone dọc, iPhone ngang; iPad dọc không tràn', async () => {
   const bad = [], seen = {};
   for (const vp of ['ipad', 'phone', 'phoneLand', 'ipadPortrait']) {

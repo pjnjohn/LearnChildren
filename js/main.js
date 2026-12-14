@@ -139,6 +139,21 @@ const FullScr = {
    trừ khi bố mẹ chọn "Dùng luôn trong Safari" hoặc đã quá 3 ngày. */
 const A2HS = {
   evt:null,
+  /* bố cục 2026-12-14 (1d): iPhone/iPad mở bằng Safari không chơi kín màn được – mời nhẹ một dải nhỏ đưa app ra màn hình chính.
+     Không ở lượt mở trò đầu tiên của máy, tối đa 3 ngày một lần, ✕ tắt; dải nằm giữa thanh trên và vùng chơi nên không che nút */
+  invite(){
+    const old=document.getElementById('a2hsInvite'); if(old) old.remove();
+    const kind=(typeof Tele==='object' && Tele.device) ? Tele.device().kind : '';
+    if(!/^(iphone|ipad)$/.test(kind) || this.standalone() || FullScr.can()) return;
+    if(!store.get('a2hsInvFirst', 0)){ store.set('a2hsInvFirst', 1); return; }
+    if(Date.now()-(store.get('a2hsInvite', 0)||0) < 3*864e5) return;
+    store.set('a2hsInvite', Date.now());
+    const d=el('div','a2inv'); d.id='a2hsInvite';
+    const go=el('button','a2go', '📲 '+tr('Đưa app ra màn hình chính để chơi kín màn hình','Add the app to your home screen to play full screen'));
+    const x=el('button','a2x','✕'); x.setAttribute('aria-label', tr('Đóng','Close'));
+    go.onclick=()=>{ d.remove(); A2HS.help(); }; x.onclick=()=>{ sfx.tap(); d.remove(); };
+    d.append(go, x); $('#game').insertBefore(d, $('#stage'));
+  },
   standalone(){ return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); },
   ios(){ const u=navigator.userAgent||''; return /iPad|iPhone|iPod/.test(u) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); },
   phone(){ return /iPhone|iPod/.test(navigator.userAgent||''); },
@@ -196,6 +211,7 @@ function openGame(id){
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
   Grown.sync(); Mascot.show(g.mascot!==false);
   Music.paused = g.bgm===false; Music.sync();
+  A2HS.invite();   // trước khi trò dựng bố cục: vùng chơi đã trừ phần dải mời
   cleanup = g.start(stage) || null;
   Tele.game(id); try{ Measure.open(id); }catch(e){}
   // trò không có lượt: chơi đủ thời gian là xong việc (trò có lượt xong khi mở rương cuối lượt)
@@ -205,7 +221,7 @@ function goHome(){
   if(typeof Metrics!=='undefined') Metrics.left();
   try{ Measure.end(); }catch(e){}
   stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
-  $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML=''; if(typeof Mini!=='undefined') Mini.unlift();
+  $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML=''; { const v=document.getElementById('a2hsInvite'); if(v) v.remove(); } if(typeof Mini!=='undefined') Mini.unlift();
   Grown.sync(); Mascot.show(true); sfx.whoosh(); renderHome();
   if(typeof Rest!=='undefined') Rest.maybe();   // về màn chính là một điểm dừng tự nhiên
   setTimeout(reloadIfIdle, 600);

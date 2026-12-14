@@ -1340,3 +1340,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .cnt .objs{max-width:96vw}
 .cnt .obj{font-size:clamp(46px,min(calc(62vw / var(--n,5)), calc(30vh / var(--r,1))),190px)}
 .cnt .choice{min-width:clamp(110px,min(24vw,27vh),320px);height:clamp(110px,min(24vw,27vh),320px);font-size:clamp(56px,min(13vw,15vh),190px)}
+/* — mời đưa app ra màn hình chính (A2HS.invite): dải mỏng dưới thanh trên */
+.a2inv{display:flex;align-items:center;gap:6px;margin:0 8px 2px;padding:3px 4px 3px 10px;border-radius:16px;background:#eef6ff;box-shadow:0 2px 0 var(--sh);flex:none}
+.a2inv .a2go{flex:1;min-height:44px;text-align:left;font-weight:800;font-size:15px;color:#2d4a6b;background:none}
+.a2inv .a2x{width:44px;height:44px;border-radius:50%;font-size:18px;font-weight:900;color:#6b7a90;background:rgba(255,255,255,.7);flex:none}
+[data-theme="dark"] .a2inv{background:#2b3550}
+[data-theme="dark"] .a2inv .a2go{color:#dfe8ff}
