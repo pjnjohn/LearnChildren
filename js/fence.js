@@ -179,4 +179,4 @@ function startFence(stage){
   stage.__auto=()=>{ if(ov){ const b=ov.querySelector('.fg-next') || ov.querySelector('.fg-tomap'); b && b.click(); return; } stage.__fg.solve(); };
   return ()=>{ dead=true; closeOv(); clearTimeout(rt); window.removeEventListener('resize', onResize); };
 }
-GAMES.fence = {ic:'🌻', vi:'Vườn rào số', en:'Number garden', bg:'#b9d3a1', mascot:false, start:startFence};
+GAMES.fence = {ic:'🌻', vi:'Vườn rào số', en:'Number garden', bg:'#b9d3a1', mascot:false, minLevel:1, start:startFence};

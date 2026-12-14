@@ -214,4 +214,4 @@ function startNonogram(stage){
   stage.__auto=()=>{ if(ov){ const b=ov.querySelector('.ng-next') || ov.querySelector('.ng-tomap'); b && b.click(); return; } stage.__ng.solve(); };
   return ()=>{ dead=true; closeOv(); clearTimeout(rt); clearTimeout(hintT); window.removeEventListener('resize', onResize); };
 }
-GAMES.nonogram = {ic:'🖼️', vi:'Tranh ô bí mật', en:'Secret picture', bg:'#b7c7e6', mascot:false, start:startNonogram};
+GAMES.nonogram = {ic:'🖼️', vi:'Tranh ô bí mật', en:'Secret picture', bg:'#b7c7e6', mascot:false, minLevel:2, start:startNonogram};
