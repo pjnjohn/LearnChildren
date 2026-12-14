@@ -139,7 +139,7 @@ function startShadow(stage){
   mapB.setAttribute('aria-label', tr('Bản đồ các màn','Level map')); hintB.setAttribute('aria-label', tr('Gợi ý','Hint')); resetB.setAttribute('aria-label', tr('Làm lại màn này','Restart this level'));
   const pal=el('div','gb-pal','<span class="gb-buddy">🦊</span>'), bubble=el('div','gb-bubble'), main=el('div','gb-main'), boardW=el('div','gb-boardw'), board=el('div','gb-board'), tray=el('div','gb-tray');
   pal.appendChild(bubble); top.append(mapB, title, info, hintB, resetB); boardW.appendChild(board); main.append(boardW, tray); root.append(top, pal, main); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   const target=()=>new Map(lv.target);
   const showInfo=()=>{ if(!lv) return; const pb=recordsOn() ? +gbData().best[lv.n]||0 : 0;
     title.innerHTML=`<b>${tr('Màn','Level')} ${lv.n}</b><span class="gb-goal" title="${tr(lv.vi, lv.en)}">${lv.e}</span>`;

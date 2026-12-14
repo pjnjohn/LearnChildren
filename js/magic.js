@@ -95,7 +95,7 @@ function startMagic(stage){
     const side=el('div','mh-side'), pal=el('div','mh-pal','<span class="mh-buddy">🐰</span>'), bubble=el('div','mh-bubble'), queue=el('div','mh-queue'), card=el('div','mh-card'), area=el('div','mh-area'), msg=el('div','mh-msg');
     pal.appendChild(bubble); side.append(queue, pal, card, area, msg); board.append(scene, side);
     let T, miss=0, busy=false, phase='ask', counted=0;
-    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
     function drawShelf(){ shelf.innerHTML=''; pops.slice(-10).forEach((p,i)=>{ const e=el('span','mh-pop', p.e); e.style.left=p.x+'%'; e.style.animationDelay=(-i*0.6)+'s'; shelf.appendChild(e); }); }
     const exTable = (rows, head) => `<table class="mh-tab"><tr><th>${head?head[0]:tr('Vào','In')}</th><th>🎩</th><th>${head?head[1]:tr('Ra','Out')}</th></tr>${rows.map(([x,y])=>`<tr><td>${mhFmt(x)}</td><td>→</td><td>${mhFmt(y)}</td></tr>`).join('')}</table>`;
     // một lần biến phép: thẻ rơi vào mũ, mũ rung, thẻ mới bật ra

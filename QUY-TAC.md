@@ -24,6 +24,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 
 ## 4. Làm cho bé không chán (theo nghiên cứu)
 - **Có bạn đồng hành**: một nhân vật nhìn bé và nói lời nhắc ngắn (cáo 🦊, rùa 🐢…), vừa hiện bong bóng chữ vừa đọc to.
+- **Bé lớn (lớp 4–9, bản 143)**: `Grown.on()` bật thì không pháo hoa, lời khen ngắn, gấu ẩn trong trò, bạn đồng hành chỉ hiện chữ. Trò mới dùng `praise()`, `burstAt()` và mẫu `buddy` có `if(speak && !Grown.on()) say(...)` để tự theo kiểu này; lời cần đọc (từ tiếng Anh, đề bài) thì gọi `say` trực tiếp.
 - **Bé được tự chọn**: chọn món muốn làm, chọn chỗ đặt, có nút "chọn cái khác".
 - **Học xong thì thế giới thay đổi**: làng lớn dần, bể cá có thêm đồ trang trí, và giữ lại lần sau. Không thay bằng sticker.
 - **Mọi thứ phải "sống"**: cá bơi, rong đung đưa, nhân vật thở, nhún khi được chạm. Mọi khung chơi Đóng vai có sẵn lớp nền chuyển động nhẹ (`Mini.ambient`: bong bóng, tuyết, bướm, lá, mây, ánh lấp lánh) chọn theo cảnh.

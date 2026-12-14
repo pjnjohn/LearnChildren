@@ -139,7 +139,7 @@ function startCircuit(stage){
   mapB.setAttribute('aria-label', tr('Bản đồ các màn','Level map')); hintB.setAttribute('aria-label', tr('Gợi ý','Hint')); resetB.setAttribute('aria-label', tr('Làm lại','Restart'));
   const bubble=el('div','ct-bubble'), main=el('div','ct-main'), goalBox=el('div','ct-goal'), wrap=el('div','ct-wrap'), board=el('div','ct-board'), tray=el('div','ct-tray');
   top.append(mapB, title, hintB, resetB); wrap.appendChild(board); main.append(goalBox, wrap, tray); root.append(top, bubble, main); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   let tiles=[], stock={};
   function fit(){
     if(!L) return; const r=stage.getBoundingClientRect(), land=r.width>r.height*1.15;

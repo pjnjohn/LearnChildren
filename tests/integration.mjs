@@ -2599,6 +2599,30 @@ test('stickers: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ, m�
   assert(!r.pop, 'Không được bật bảng sticker khi cộng sao');
 });
 
+test('grown: kiểu dáng cho bé lớn (lớp 4–9) – lời khen ngắn, không pháo hoa, gấu ẩn trong trò, bạn đồng hành không tự đọc; lớp nhỏ giữ nguyên; bố mẹ tắt được', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={}, spoken=[]; const os=window.say; 
+    const fx=()=>document.querySelectorAll('#fx .spark').length;
+    const run=async lv=>{ settings.level=lv; saveSettings(); goHome(); settings.mascot=true;
+      const P=new Set(); for(let i=0;i<40;i++) P.add(praise());
+      burst(100,100,8); const sparks=fx(); await w(950);
+      openGame('math'); await w(700); const masc=!document.getElementById('mascot').hidden, body=document.body.classList.contains('grown'); goHome(); openGame('fence'); await w(900);
+      const b=document.querySelector('#stage .fg-bubble, #stage [class*="bubble"]'); const txt=b ? b.textContent : '';
+      goHome(); await w(200); return {praise:[...P], sparks, masc, body, txt}; };
+    o.small=await run(2); o.big=await run(6);
+    settings.grownStyle=false; saveSettings(); o.off=await run(6); delete settings.grownStyle; saveSettings();
+    settings.level=1; saveSettings(); goHome(); return o; })()`);
+  assert(r.small.sparks > 0 && r.small.masc && !r.small.body && r.small.praise.some(p => /Giỏi quá|Hoan hô/.test(p)), 'Lớp 2: giữ pháo hoa, gấu, lời khen vui ' + JSON.stringify(r.small));
+  assert(r.big.sparks === 0 && !r.big.masc && r.big.body && r.big.praise.every(p => !/Bé|Hoan hô|Siêu/.test(p)), 'Lớp 6: không pháo hoa, gấu ẩn trong trò, lời khen ngắn ' + JSON.stringify(r.big));
+  assert(r.big.txt.length > 0, 'Lớp 6: bạn đồng hành vẫn hiện chữ hướng dẫn');
+  assert(r.off.sparks > 0 && r.off.masc && !r.off.body, 'Bố mẹ tắt kiểu dáng bé lớn thì như cũ ' + JSON.stringify(r.off));
+  // trang bố mẹ có công tắc
+  await ev(`openParent && openParent()`); await sleep(500);
+  assert(await ev(`[...document.querySelectorAll('#parent .lbl')].some(e=>/bé lớn/.test(e.textContent))`), 'Trang bố mẹ có công tắc Kiểu dáng cho bé lớn');
+  await ev(`closeParent()`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('measure: đo trò mới ẩn danh – quay lại ngày sau, bỏ dở màn, xong sau mấy gợi ý; giới hạn mỗi ngày; không gửi dữ liệu của bé', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={}, sent=[];

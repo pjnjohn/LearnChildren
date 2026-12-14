@@ -87,7 +87,7 @@ function startNonogram(stage){
   modeW.append(fillB, xB);
   const pal=el('div','ng-pal','<span class="ng-buddy">🐼</span>'), bubble=el('div','ng-bubble'), main=el('div','ng-main'), wrapB=el('div','ng-wrap'), board=el('div','ng-board');
   pal.appendChild(bubble); top.append(mapB, title, modeW, hintB, resetB); wrapB.appendChild(board); main.appendChild(wrapB); root.append(top, pal, main); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   const setMode=m=>{ mode=m; fillB.classList.toggle('on', m===1); xB.classList.toggle('on', m===2); };
   fillB.onclick=()=>{ sfx.tap && sfx.tap(); setMode(1); }; xB.onclick=()=>{ sfx.tap && sfx.tap(); setMode(2); };
   const isGiven=(x,y)=>P.given.some(g=>g[0]===x && g[1]===y);

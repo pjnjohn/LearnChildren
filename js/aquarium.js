@@ -54,7 +54,7 @@ function startAquarium(stage){
     pal.appendChild(bubble); side.append(queue, pal, card, area, msg); board.append(tank, side);
     let T, fish=[], miss=0, busy=false, phase='ask', step=0, counted=0;
     const F=st.fish, nm=i=>tr(F[i][1], F[i][2]);
-    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
     function drawDecor(){ deco.innerHTML=''; decor.slice(-10).forEach((d,i)=>{ const e=el('span','aq-dec', d.e); e.style.left=d.x+'%'; e.style.animationDelay=(-i*0.7)+'s'; deco.appendChild(e); }); }
     // một con cá bơi: lớp ngoài trôi ngang (alternate), lớp trong quay đầu theo hướng bơi
     function addFish(kind, opt={}){

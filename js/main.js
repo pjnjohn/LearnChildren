@@ -193,7 +193,7 @@ function openGame(id){
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
-  Mascot.show(g.mascot!==false);
+  Grown.sync(); Mascot.show(g.mascot!==false);
   Music.paused = g.bgm===false; Music.sync();
   cleanup = g.start(stage) || null;
   Tele.game(id); try{ Measure.open(id); }catch(e){}
@@ -205,7 +205,7 @@ function goHome(){
   try{ Measure.end(); }catch(e){}
   stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
-  Mascot.show(true); sfx.whoosh(); renderHome();
+  Grown.sync(); Mascot.show(true); sfx.whoosh(); renderHome();
   if(typeof Rest!=='undefined') Rest.maybe();   // về màn chính là một điểm dừng tự nhiên
   setTimeout(reloadIfIdle, 600);
 }

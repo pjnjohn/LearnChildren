@@ -36,7 +36,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-14 · 142';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-14 · 143';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
@@ -521,7 +521,15 @@ async function say(x){
 function afterSay(x, fn){ const s=session; say(x).then(()=>{ if(s===session) fn(); }); }
 const PRAISE = {vi:['Giỏi quá!','Đúng rồi!','Tuyệt vời!','Bé giỏi lắm!','Hoan hô!','Chính xác!','Siêu quá!'],
                 en:['Great job!','Well done!','Awesome!','You got it!','Hooray!','Super!','Yes, that\'s right!']};
-const praise = () => pick(PRAISE[LANG]);
+/* 🎓 bản 143 – KIỂU DÁNG CHO BÉ LỚN (lớp 4–9), theo báo cáo "Mini game thịnh hành có ích cho bé": trẻ 9–15 tuổi coi
+   linh vật nói nhiều, pháo hoa sau mỗi câu đúng, lời khen ồn ào là "trẻ con". Bật mặc định (bố mẹ tắt được):
+   lời khen ngắn, không pháo hoa, bạn đồng hành ở các trò không tự đọc to mỗi câu (vẫn hiện chữ), gấu ẩn trong trò. */
+const Grown = {
+  on(){ const lv = settings.level==='mn' ? 0 : (+settings.level||0); return settings.grownStyle!==false && lv>=4; },
+  sync(){ document.body.classList.toggle('grown', this.on()); }
+};
+const PRAISE_GROWN = {vi:['Đúng.','Chính xác.','Đúng rồi.','Hay đấy.','Chuẩn.'], en:['Correct.','Right.','Exactly.','Nice.','Spot on.']};
+const praise = () => pick((Grown.on() ? PRAISE_GROWN : PRAISE)[LANG]);
 
 /* ---------- ảnh & giọng thu của bố mẹ (IndexedDB, dùng offline) ---------- */
 const Media = {
@@ -564,7 +572,7 @@ const Mascot = {
     this.root=$('#mascot'); this.body=this.root.querySelector('.mbody'); this.bub=this.root.querySelector('.bubble');
     this.body.onclick=()=>{ this.anim('jump'); sfx.giggle(); say(pick(tr(['Hi hi, nhột quá!','Bé ơi, chơi tiếp nào!','Gấu yêu bé lắm!','Bé giỏi quá!'],['Hee hee, that tickles!','Let\'s play more!','I love you!','You are so smart!']))); };
   },
-  show(on){ if(this.root) this.root.hidden = !(on && settings.mascot); },
+  show(on){ if(this.root) this.root.hidden = !(on && settings.mascot && !(Grown.on() && typeof currentGame!=='undefined' && currentGame)); },
   talk(text){
     if(!this.bub) return;
     this.bub.textContent=text; this.place(); this.bub.classList.add('on'); this.body.classList.add('talk');
@@ -625,6 +633,7 @@ function animOf(e, def='a-jelly'){
 }
 /* tia lấp lánh bung ra tại 1 điểm */
 function burst(x, y, n=10, chars=['✨','⭐','💫','🌟']){
+  if(Grown.on()) return;   // bé lớn: không pháo hoa
   const box=$('#fx');
   for(let i=0;i<n;i++){
     const s=el('span','spark',pick(chars)), a=Math.random()*Math.PI*2, d=60+Math.random()*90;

@@ -60,7 +60,7 @@ function startJar(stage){
       u = Math.max(2, Math.min((r.width-sideW-16)/HJ_W, (r.height-sideH-16)/HJ_H));
       board.style.width=(HJ_W*u)+'px'; board.style.height=(HJ_H*u)+'px'; root.style.setProperty('--u', u+'px'); draw(); };
     window.addEventListener('resize', fitR); ctx.off.push(()=>window.removeEventListener('resize', fitR));
-    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
     // ---------- trạng thái ----------
     let balls=[], id=0, stars=prog.stars||0, cur=null, next=null, holdX=50, lastDrop=0, sinceMerge=0, fullT=0, done=false, raf=0, lastT=0, busyEnd=false;
     const mk=(v,x,y)=>{ const b={id:++id, v, x, y, vx:0, vy:0, r:hjR(m,v), el:el('div','hj-ball'), age:0}; paintBall(b); jar.appendChild(b.el); balls.push(b); return b; };

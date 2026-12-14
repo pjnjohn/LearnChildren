@@ -71,7 +71,7 @@ function startFence(stage){
   mapB.setAttribute('aria-label', tr('Bản đồ các màn','Level map')); hintB.setAttribute('aria-label', tr('Gợi ý','Hint')); resetB.setAttribute('aria-label', tr('Xoá làm lại','Clear'));
   const pal=el('div','fg-pal','<span class="fg-buddy">🐝</span>'), bubble=el('div','fg-bubble'), main=el('div','fg-main'), wrap=el('div','fg-wrap'), board=el('div','fg-board'), pad=el('div','fg-pad');
   pal.appendChild(bubble); top.append(mapB, title, hintB, resetB); wrap.appendChild(board); main.append(wrap, pad); root.append(top, pal, main); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   let cells=[], labels=[];
   function fit(){
     if(!P) return; const r=stage.getBoundingClientRect(), land=r.width>r.height*1.1; root.classList.toggle('land', land); root.classList.toggle('short', land && r.height<520);

@@ -87,7 +87,7 @@ function startRobot(stage){
     let decor=Mini.get('rb_'+st.id, []) || [];
     const save=()=>ctx.save({step:k+1, tasks});
     let T, miss=0, busy=false, phase='play', pos=[0,0], code=[], robot=null, goal=null, gen=0;
-    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
     // toạ độ ô ↔ điểm (mặt phẳng toạ độ: gốc ở ô giữa)
     const toCell = p => T.O!=null ? [p[0]+T.O, T.O-p[1]] : p;
     const colName = c => 'ABCDEFGH'[c], rowName = r => T.N-r, cellName = ([c,r]) => colName(c)+rowName(r);

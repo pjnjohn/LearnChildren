@@ -122,7 +122,7 @@ function startLantern(stage){
     const side=el('div','ln-side'), pal=el('div','ln-pal','<span class="ln-buddy">🦉</span>'), bubble=el('div','ln-bubble'), queue=el('div','ln-queue'), card=el('div','ln-card'), area=el('div','ln-area'), msg=el('div','ln-msg');
     pal.appendChild(bubble); side.append(queue, pal, card, area, msg); board.append(scene, side);
     let T, miss=0, busy=false, phase='ask', built=[];
-    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
     // dây đèn: đèn bé đã treo (giữ lại) + đèn mờ cho những việc còn lại của lượt này
     function drawRow(){ row.innerHTML=''; const left=Math.max(0, LN_N-k), L=lamps.slice(-Math.max(0, 8-left)), n=L.length+left || 1;
       const put=(e,i)=>{ const x=8 + (84/n)*(i+.5), t=(x+2)/104; e.style.left=x+'%'; e.style.setProperty('--sag', (7*(1-Math.pow(2*t-1,2))).toFixed(2)); e.style.animationDelay=(-i*0.7)+'s'; row.appendChild(e); };

@@ -104,7 +104,7 @@ function startPipes(stage){
   mapB.setAttribute('aria-label', tr('Bản đồ các màn','Level map')); hintB.setAttribute('aria-label', tr('Gợi ý','Hint')); resetB.setAttribute('aria-label', tr('Làm lại màn này','Restart this level'));
   const pal=el('div','pp-pal','<span class="pp-buddy">🐸</span>'), bubble=el('div','pp-bubble'), wrap=el('div','pp-wrap'), board=el('div','pp-board');
   pal.appendChild(bubble); top.append(mapB, title, info, hintB, resetB); wrap.appendChild(board); root.append(top, pal, wrap); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   const best=n=>+ppData().best[n]||0;
   const showInfo=()=>{ if(!lv) return; const pb=recordsOn() ? best(lv.n) : 0;
     title.innerHTML=`<b>${tr('Màn','Level')} ${lv.n}</b>`;

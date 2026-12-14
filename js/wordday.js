@@ -51,7 +51,7 @@ function startWordday(stage){
   calB.setAttribute('aria-label', tr('Lịch các ngày','Calendar')); hintB.setAttribute('aria-label', tr('Gợi ý','Hint'));
   const pal=el('div','wd-pal','<span class="wd-buddy">🦉</span>'), bubble=el('div','wd-bubble'), main=el('div','wd-main'), grid=el('div','wd-grid'), kb=el('div','wd-kb');
   pal.appendChild(bubble); top.append(calB, title, tabs, hintB); main.append(grid); root.append(top, pal, main, kb); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   const keyOf=(d,n)=>d+':'+n, D=()=>wdData();
   const meaning=w=>{ const e=EN_DICT[w]; return e ? e[1] : ''; }, ipa=w=>{ const e=EN_DICT[w]; return e ? e[0] : ''; };
   // ---------- bàn phím ----------

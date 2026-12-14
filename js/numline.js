@@ -75,7 +75,7 @@ function startNumline(stage){
     const choose=el('div','nl-choose');
     board.append(sky, sun, far, river, top, ducks, queue, choose);
     let T, N, miss=0, busy=false, hinted=false;
-    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+    const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
     const pos = v => (v-T.a)/(T.b-T.a)*100;   // % theo chiều dài dây
     const lab = v => nlNum({k:'int', v:Math.round(v*1000)/1000}).h.replace('.', ',');
     function drawLine(extra){

@@ -101,7 +101,7 @@ function startCreek(stage){
       b.addEventListener('pointerdown', e=>{ e.preventDefault(); move(w,d); }); return b; });
     p.append(btns[0], btns[1], face, btns[2], btns[3]); return p; });
   main.append(pads[0], wrap, pads[1]); root.append(top, bubble, main); stage.appendChild(root);
-  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak) say(tr(vi,en)); };
+  const buddy=(vi,en,speak=true)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(speak && !Grown.on()) say(tr(vi,en)); };
   let tiles=[], tok=[], crates=new Map();
   function fit(){
     if(!L) return; const r=stage.getBoundingClientRect(), land=r.width>r.height*1.15;
