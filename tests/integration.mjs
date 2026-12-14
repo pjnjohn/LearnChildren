@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 27, 'Cửa Đóng vai phải có 27 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 28, 'Cửa Đóng vai phải có 28 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2871,6 +2871,74 @@ test('mini-robot: Rô-bốt giao hàng – mầm non chạm mũi tên đi từng
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('mini-numline: Cầu phao trục số – đề hợp lệ theo lớp (mầm non đếm vịt 0–5, lớp 1 0–10, lớp 2 0–100, lớp 3 0–1000, lớp 4 phân số, lớp 5 thập phân/phần trăm, lớp 6 số nguyên âm, lớp 7 hữu tỉ, lớp 8–9 căn, π); chạm gần là được, xa thì có mốc giữa rồi thử lại, lần hai phao tự về đúng chỗ; 5 phao thành cầu, bé chọn bạn qua cầu; làm dở rồi làm tiếp', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[];
+    for(const lv of [0,1,2,3,4,5,6,7,8,9]) for(let i=0;i<300;i++){ const t=nlTask(lv), N=nlNum(t.t);
+      if(nlMode(lv)!==t.m) bad.push('mode '+lv);
+      if(!(t.m==='mn' ? N.v>=1 && N.v<=t.b : N.v>t.a && N.v<t.b)) bad.push('ngoài dây '+lv+' '+JSON.stringify(t.t));
+      if(!N.h || !N.vi || !N.en) bad.push('nhãn '+JSON.stringify(t.t));
+      if(!t.labels.includes(t.a) || !t.labels.includes(t.b)) bad.push('đầu dây '+lv);
+      if(t.m==='mn' && t.ducks!==N.v) bad.push('vịt');
+      if(lv>=6 && lv<=7 && !(t.a<0)) bad.push('âm '+lv);
+      if(lv===2 && (t.a!==0 || t.b!==100)) bad.push('lớp 2');
+      if(lv===3 && t.b!==1000) bad.push('lớp 3');
+      if(lv===4 && t.t.k!=='frac') bad.push('lớp 4');
+      if(lv>=8 && !['sqrt','pi'].includes(t.t.k)) bad.push('lớp 8'); }
+    return bad.slice(0,5); })()`);
+  eq(data.length, 0, 'Đề hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('numline')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['village', 'rice', 'sunset', 'night', 'mount'] : ['village'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(1000);
+        const fit = await ev(MG_FIT + `.concat([...document.querySelectorAll('#stage .nl-card, #stage .nl-bubble, #stage .nl-lab, #stage .nl-rope')].filter(e=>{ const r=e.getBoundingClientRect(); return r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1; }).map(e=>e.className))`);
+        eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        // chữ trong thẻ câu hỏi không đè lên dây
+        const ov = await ev(`(()=>{ const a=document.querySelector('#stage .nl-top').getBoundingClientRect(), b=document.querySelector('#stage .nl-rope').getBoundingClientRect(); return a.bottom>b.top-4; })()`);
+        assert(!ov, `${vp} ${id} lớp ${lv}: thẻ câu hỏi đè lên dây`);
+        if (vp === 'ipad' && id === 'village') await shot('mini-numline-' + lv);
+        if (vp === 'ipad' && lv === 'mn' && id !== 'village') await shot('mini-numline-' + id);
+        if (vp === 'phone') await shot('mini-numline-phone');
+        if (vp === 'phoneLand') await shot('mini-numline-land');
+        for (let m = 0; m < 30; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(800); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 9000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 5 phao thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  // lớp 2: chạm thật vào sông; xa thì có mốc giữa, thử lại; lần hai phao tự về; gần thì được
+  await viewport('ipad'); await ev(`settings.level=2; saveSettings(); goHome(); openGame('numline')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('rice')`); await sleep(900);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), L=S.__nl, r={};
+    const river=S.querySelector('.nl-river'), tap=v=>{ const p=L.xOf(v); river.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:p.x,clientY:p.y})); };
+    const v0=L.val(); r.labs0=S.querySelectorAll('.nl-lab').length;
+    tap(v0>50 ? 2 : 98); await w(1500); r.miss=L.miss(); r.k0=L.k(); r.labs1=S.querySelectorAll('.nl-lab').length; r.mid=[...S.querySelectorAll('.nl-lab.new')].map(e=>e.textContent).join();
+    tap(v0>50 ? 2 : 98); await w(3500); r.k1=L.k();
+    const v1=L.val(); tap(v1+3); await w(2900); r.k2=L.k(); r.miss2=L.miss();
+    r.planks=S.querySelectorAll('.nl-plank').length; return r; })()`);
+  assert(g.miss === 1 && g.k0 === 0 && g.labs1 === g.labs0 + 1 && g.mid === '50', 'Chạm xa: chưa qua, hiện mốc 50 ở giữa ' + JSON.stringify(g));
+  assert(g.k1 === 1, 'Lần hai phao tự trôi về đúng chỗ, vẫn được một nhịp cầu ' + JSON.stringify(g));
+  assert(g.k2 === 2 && g.miss2 === 0 && g.planks === 2, 'Chạm gần (lệch 3) là được ' + JSON.stringify(g));
+  // làm dở: về màn chọn có Làm tiếp, mở lại đúng phao thứ 3
+  await ev(`document.querySelector('#stage .mg-back').click()`); await sleep(600);
+  assert(await ev(`!!document.querySelector('#stage .mg-cont')`), 'Có nút Làm tiếp');
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(900);
+  eq(await ev(`document.getElementById('stage').__nl.k()`), 2, 'Làm tiếp đúng phao thứ 3');
+  // mầm non: chạm sai vạch thì chưa qua; cuối cùng chọn bạn qua cầu
+  await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('numline')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('night')`); await sleep(900);
+  const m = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), L=S.__nl, r={};
+    r.ducks=S.querySelectorAll('.nl-duck').length; r.v=L.val(); L.tap(r.v===5 ? 3 : r.v+1); await w(1500); r.k0=L.k(); r.miss=L.miss();
+    for(let i=0;i<5;i++){ L.tap(L.val()); await w(3000); }
+    r.choose=S.querySelectorAll('.nl-fr-btn').length; S.querySelector('.nl-fr-btn').click(); for(let i=0;i<40 && !S.querySelector('.mg-done');i++) await w(200); r.done=!!S.querySelector('.mg-done'); return r; })()`);
+  assert(m.ducks === m.v && m.k0 === 0 && m.miss === 1, 'Mầm non: số vịt = số cần chạm; chạm lệch một vạch thì chưa qua ' + JSON.stringify(m));
+  assert(m.choose === 3 && m.done, 'Cầu xong: chọn 1 trong 3 bạn đi qua cầu rồi khen ' + JSON.stringify(m));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn hình chọn chữ đầu / nhìn chữ chọn hình (không để O với Ô, D với Đ cùng câu); lớp 1 ghép âm đầu + vần; lớp 2 chính tả; lớp 3 chạm từ theo thứ tự thành câu (sai 2 lần chỉ từ kế tiếp); lớp 4 động từ, tính từ, lớp 5 quan hệ từ, đại từ; lớp 6–7 đồng nghĩa, trái nghĩa, từ láy, Hán Việt; lớp 8–9 biện pháp tu từ, tục ngữ; đúng thì bé chọn kiểu đèn, đèn mang chữ treo lên phố (giữ lại); 5 việc là xong', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[]; const base=x=>x.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace('Đ','D');
