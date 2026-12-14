@@ -4817,14 +4817,34 @@ test('a2hs-invite: iPhone/iPad mở bằng Safari – dải nhỏ mời đưa ap
   eq(await strip(), false, 'cùng ngày không mời lại');
   await ev(`store.set('a2hsInvite', Date.now()-4*864e5); goHome()`); await sleep(400); await ev(`openGame('memory')`); await sleep(900);
   eq(await strip(), true, 'sau 3 ngày mời lại');
+  const ch0 = await ev(`document.querySelector('#stage .mcard').getBoundingClientRect().height`);
+  await ev(`document.querySelector('#a2hsInvite .a2x').click()`); await sleep(500);
+  const ch1 = await ev(`document.querySelector('#stage .mcard').getBoundingClientRect().height`);
+  assert(ch1 > ch0, `tắt dải mời thì Lật thẻ dàn lại cho thẻ to ra (${ch0} → ${ch1})`);
+  await ev(`store.set('a2hsInvite', 0); goHome()`); await sleep(400); await ev(`openGame('count')`); await sleep(900);
   await ev(`document.querySelector('#a2hsInvite .a2go').click()`); await sleep(500);
-  assert(await ev(`!!document.querySelector('.pop')`), 'chạm dải mời thì mở hướng dẫn đưa app ra màn hình chính');
+  assert(await ev(`!!document.querySelector('.card.gate')`), 'chạm dải mời thì qua cổng bố mẹ trước (hướng dẫn có nút tải giọng ~80 MB)');
   await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); true`);
-  eq(await strip(), false, 'mở hướng dẫn rồi thì dải mời tắt');
+  eq(await strip(), false, 'chạm dải mời rồi thì dải tắt');
+  await ev(`goHome(); openKidPicker()`); await sleep(400);
+  await ev(`document.querySelector('.kidgrid .kedit').click()`); await sleep(400);
+  assert(await ev(`!!document.querySelector('.card.gate') && !document.querySelector('.kidlv')`), '✏️ sửa bé (đổi cấp độ, xoá hồ sơ) phải qua cổng bố mẹ');
+  await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); openKidPicker()`); await sleep(400);
+  await ev(`document.querySelector('.kidgrid .kid.add').click()`); await sleep(400);
+  assert(await ev(`!!document.querySelector('.card.gate') && !document.querySelector('.kidlv')`), '➕ thêm bé phải qua cổng bố mẹ');
+  await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); true`);
   await fake(true); await ev(`store.set('a2hsInvite', 0); goHome()`); await sleep(400); await ev(`openGame('shapes')`); await sleep(900);
   eq(await strip(), false, 'đã đưa ra màn hình chính (standalone) thì không bao giờ mời');
   await ev(`Tele.device=()=>({kind:'desktop',text:'pc'}); A2HS.standalone=()=>false; store.set('a2hsInvite', 0); goHome()`); await sleep(400); await ev(`openGame('memory')`); await sleep(900);
   eq(await strip(), false, 'máy tính thì không mời');
+  // khay cạnh (Mini.fit): iPad ngang thì cảnh khung cố định có khay bên phải, lưới hàng hợp lệ (không bị trình duyệt bỏ)
+  for (const g of ['place', 'stack']) {
+    await viewport('ipad'); await ev(`goHome(); openGame('${g}')`); await sleep(900);
+    await ev(`(document.querySelector('#stage .mg-card:not(.mg-rand)')||document.querySelector('#stage .mg-card')).click()`); await sleep(1200);
+    const st = await ev(`(()=>{ const r=document.querySelector('#stage .mg'); return {side:r.classList.contains('side-tray'), rows:r.style.gridTemplateRows}; })()`);
+    assert(st.side, g + ': iPad ngang có khay bên cạnh');
+    assert(st.rows !== '', g + ': grid-template-rows hợp lệ, nhận "' + st.rows + '"');
+  }
   eq(pageErrors.join(' | '), '', 'không lỗi trang');
 });
 

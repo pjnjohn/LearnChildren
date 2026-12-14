@@ -25,10 +25,10 @@ function openKidPicker(){
   L.forEach(k=>{
     const b=el('button','kid'+(k.id===KID?' on':''), `<span class="kav">${k.av}</span><span class="kn">${k.name||tr('Bé','Kid')}</span>`);
     b.onclick=()=>{ p.remove(); if(k.id===KID){ say(tr('Chào '+(k.name||'bé')+'!','Hi '+(k.name||'there')+'!')); return; } switchKid(k.id); };
-    const ed=el('span','kedit','✏️'); ed.onclick=e=>{ e.stopPropagation(); p.remove(); editKid(k); };
+    const ed=el('span','kedit','✏️'); ed.onclick=e=>{ e.stopPropagation(); p.remove(); parentGate(()=>editKid(k)); };   // sửa cấp độ / xoá hồ sơ: chỉ bố mẹ
     b.appendChild(ed); g.appendChild(b);
   });
-  if(L.length<6){ const add=el('button','kid add','<span class="kav">➕</span><span class="kn">'+tr('Thêm bé','Add kid')+'</span>'); add.onclick=()=>{ p.remove(); editKid(null); }; g.appendChild(add); }
+  if(L.length<6){ const add=el('button','kid add','<span class="kav">➕</span><span class="kn">'+tr('Thêm bé','Add kid')+'</span>'); add.onclick=()=>{ p.remove(); parentGate(()=>editKid(null)); }; g.appendChild(add); }
   const close=el('button','pbtn',tr('Đóng','Close')); close.onclick=()=>p.remove();
   c.append(g, close); p.appendChild(c); document.body.appendChild(p);
   say(tr('Ai đang chơi nào?','Who is playing?'));

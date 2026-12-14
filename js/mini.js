@@ -63,9 +63,9 @@ const Mini = {
     const root=wrap.parentElement, side=()=>{ if(!root || !root.classList.contains('mg')) return;
       const kids=[...root.children], i=kids.indexOf(wrap), before=kids.slice(0,i).filter(x=>!x.classList.contains('mg-title')), after=kids.slice(i+1);
       const R=root.getBoundingClientRect(), on=after.length===1 && after[0].matches('.mg-tray,.dc-pad') && R.width>R.height*1.25;
-      if(on===root.classList.contains('side-tray') && on) return;
+      const key=on ? 'on'+before.length : ''; if(root.dataset.sideKey===key) return; root.dataset.sideKey=key;   // tính lại khi số hàng trên cảnh đổi
       root.classList.toggle('side-tray', on);
-      root.style.gridTemplateRows = on ? `repeat(${before.length}, auto) minmax(0,1fr)` : '';
+      root.style.gridTemplateRows = on ? (before.length ? `repeat(${before.length}, auto) ` : '')+'minmax(0,1fr)' : '';
       wrap.style.gridRow = on ? String(before.length+1) : ''; if(after[0]) after[0].style.gridRow = on ? `1 / span ${before.length+1}` : ''; };
     const f=()=>{ side(); const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return;
       const w=Math.max(120, Math.min(r.width, r.height*ratio)), h=w/ratio;

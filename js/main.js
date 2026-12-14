@@ -151,7 +151,8 @@ const A2HS = {
     const d=el('div','a2inv'); d.id='a2hsInvite';
     const go=el('button','a2go', '📲 '+tr('Đưa app ra màn hình chính để chơi kín màn hình','Add the app to your home screen to play full screen'));
     const x=el('button','a2x','✕'); x.setAttribute('aria-label', tr('Đóng','Close'));
-    go.onclick=()=>{ d.remove(); A2HS.help(); }; x.onclick=()=>{ sfx.tap(); d.remove(); };
+    const gone=()=>{ d.remove(); window.dispatchEvent(new Event('resize')); };   // vùng chơi cao thêm: trò dàn lại
+    go.onclick=()=>{ gone(); parentGate(()=>A2HS.help()); }; x.onclick=()=>{ sfx.tap(); gone(); };   // hướng dẫn có nút tải giọng ~80 MB → qua cổng bố mẹ
     d.append(go, x); $('#game').insertBefore(d, $('#stage'));
   },
   standalone(){ return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); },
