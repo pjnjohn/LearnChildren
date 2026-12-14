@@ -68,6 +68,30 @@ const Mini = {
     window.addEventListener('resize', f);
     return ()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', f); };
   },
+  /* bố cục 2026-12-14 (1b): bảng giãn lấp vùng chứa trong khoảng tỉ lệ cho phép – máy ngang 4:3…21:9, máy dọc 9:20…3:4.
+     --u = cạnh ngắn / 75 (cùng thang với bảng 4:3 cũ: cao 75u); --bw, --bh = bề ngang, bề cao bảng tính bằng u. Bảng dọc có lớp "tall". */
+  fitStretch(wrap, board, o={}){
+    const land=o.land||[4/3, 21/9], tall=o.tall||[9/20, 3/4];
+    const f=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return;
+      const k=r.width/r.height, rng=k>=1 ? land : tall, ratio=Math.min(rng[1], Math.max(rng[0], k));
+      const w=Math.max(120, Math.min(r.width, r.height*ratio)), h=w/ratio, u=Math.min(w,h)/75;
+      board.style.width=w+'px'; board.style.height=h+'px'; board.style.setProperty('--u', u+'px');
+      board.style.setProperty('--bw', (w/u).toFixed(3)); board.style.setProperty('--bh', (h/u).toFixed(3));
+      board.classList.toggle('tall', h>w);
+      if(o.onFit) o.onFit(w/u, h/u); };
+    f(); requestAnimationFrame(f);
+    let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(()=>f()); ro.observe(wrap); }
+    window.addEventListener('resize', f);
+    return ()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', f); };
+  },
+  /* tên cảnh + nút ☰ lên thanh trên cùng (cạnh 🏠) – vùng chơi không mất một hàng (1b) */
+  lift(stage){
+    Mini.unlift(); const t=stage.querySelector('.mg-title'), bar=document.querySelector('#game > .bar'); if(!t || !bar) return;
+    // chỉ nhấc ☰ và tên cảnh; phần trò gắn thêm vào tiêu đề (nút ngôn ngữ…) ở lại vùng chơi thành một hàng nhỏ
+    const extra=[...t.children].slice(2); if(extra.length){ const x=el('div','mg-titlex'); x.append(...extra); t.replaceWith(x); } else t.remove();
+    t.classList.add('lifted'); bar.insertBefore(t, bar.querySelector('.starbox')); bar.classList.add('has-scene');
+  },
+  unlift(){ const bar=document.querySelector('#game > .bar'); if(!bar) return; bar.querySelectorAll('.mg-title').forEach(t=>t.remove()); bar.classList.remove('has-scene'); },
   /* thang gợi ý 3 nấc khi kéo sai (không phạt): 1) nói bé vừa kéo gì · 2) vài món sai mờ đi + nhắc lại lời nhờ · 3) món đúng sáng lên, bàn tay làm mẫu đường kéo */
   ladder({miss, it, items, isOk, target, sayWrong, sayAgain}){
     if(miss===2){ it.classList.add('fe-dim'); shuffle(items.filter(x=>!isOk(x) && x!==it)).slice(0, Math.max(1, Math.floor((items.length-2)/2))).forEach(x=>x.classList.add('fe-dim'));
@@ -114,7 +138,7 @@ const Mini = {
   },
   run(stage, key, list, play){
     let off=[];
-    const clean=()=>{ off.forEach(f=>{ try{ f(); }catch(e){} }); off=[]; stage.__step=null; };
+    const clean=()=>{ off.forEach(f=>{ try{ f(); }catch(e){} }); off=[]; stage.__step=null; Mini.unlift(); };
     const menu=()=>{ clean(); session++; stopSpeech(); Mini.menu(stage, key, list, open); };
     const open=(sc, prog)=>{
       clean(); session++; stopSpeech(); stage.innerHTML='';
@@ -126,7 +150,7 @@ const Mini = {
             // cảnh kế tiếp: ưu tiên cảnh bé chưa làm, hết thì lần lượt vòng lại
             const nx=list.slice(i+1).concat(list.slice(0,i+1)).find(s=>!d2.includes(s.id)) || list[(i+1)%list.length]; Mini.set('prog_'+key, null); open(nx, null); }}); }};
       if(!prog) Mini.set('prog_'+key, {id:sc.id});
-      stage.__scene=sc.id; play(ctx); Mini.ambient(stage, sc, key);
+      stage.__scene=sc.id; play(ctx); Mini.lift(stage); Mini.ambient(stage, sc, key);
     };
     stage.__open=(id, resume)=>open(list.find(s=>s.id===id), resume ? Mini.get('prog_'+key, null) : null);
     stage.__menu=menu;
@@ -153,8 +177,22 @@ const Mini = {
     const rnd=el('button','mg-card mg-rand', `<span class="ic">🎲</span><span class="nm">${tr('Chọn giúp bé','Surprise me')}</span>`);
     rnd.onclick=()=>{ sfx.boing(); Mini.set('prog_'+key, null); open(Mini.next(key, list), null); };
     grid.prepend(rnd);
-    root.appendChild(grid); stage.appendChild(root);
+    root.appendChild(grid); stage.appendChild(root); Mini.cardGrid(root, grid);
     say(cur && prog.step ? tr('Bé làm tiếp hay chọn cái mới nào?','Continue, or pick something new?') : tr('Bé chọn một cái nhé!','Pick one!'));
+  },
+  /* lưới thẻ cảnh vừa đúng một màn: thử mọi số cột, lấy cách cho thẻ vuông to nhất (1b) */
+  cardGrid(root, grid){
+    const f=()=>{ if(!grid.isConnected){ if(ro) ro.disconnect(); return; }
+      const n=grid.children.length, g=parseFloat(getComputedStyle(grid).columnGap)||10;
+      const cs=getComputedStyle(root), px=k=>parseFloat(cs[k])||0, gap=parseFloat(cs.rowGap)||10;
+      const W=root.clientWidth-px('paddingLeft')-px('paddingRight'), H=root.clientHeight-px('paddingTop')-px('paddingBottom')-8-[...root.children].filter(x=>x!==grid).reduce((a,x)=>a+x.offsetHeight+gap,0);
+      let best=0, bc=1; for(let c=1;c<=n;c++){ const r=Math.ceil(n/c), s=Math.min((W-(c-1)*g)/c, (H-(r-1)*g)/r); if(s>best){ best=s; bc=c; } }
+      // thẻ giãn thêm theo chiều còn dư (tối đa dài gấp đôi chiều kia) để lấp màn
+      const r=Math.ceil(n/bc), cw=Math.floor((W-(bc-1)*g)/bc), rh=Math.floor((H-(r-1)*g)/r), s=Math.max(64, Math.floor(best));
+      const w=Math.max(s, Math.min(cw, Math.round(s*2))), h=Math.max(s, Math.min(rh, Math.round(s*2)));
+      grid.style.gridTemplateColumns=`repeat(${bc}, ${w}px)`; grid.style.gridAutoRows=h+'px'; grid.style.width='auto'; grid.style.setProperty('--s', s+'px'); };
+    let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(()=>f()); ro.observe(root); }
+    f(); requestAnimationFrame(f);
   },
   /* tiêu đề cảnh, có nút về màn chọn (tiến độ vẫn được lưu) */
   head(ctx, title){

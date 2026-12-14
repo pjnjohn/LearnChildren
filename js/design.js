@@ -105,7 +105,8 @@ function startDesign(stage){
     const grid=el('div','mg-cards');
     DZ_THEMES.forEach((th,i)=>{ const c=el('button','mg-card', `<span class="ic">${th.ic}</span><span class="nm">${tr(th.vi, th.en)}</span>`); c.dataset.id=th.id; c.style.animationDelay=(i*0.03)+'s';
       c.onclick=()=>{ sfx.boing(); edit({id:'w'+Date.now().toString(36)+rnd(1000), d:dzNew(th)}); }; grid.appendChild(c); });
-    root.appendChild(grid);
+    root.appendChild(grid); root.classList.toggle('has-works', W.length>0);
+    if(!W.length) requestAnimationFrame(()=>{ if(root.isConnected) Mini.cardGrid(root, grid); });   // chưa có tác phẩm: thẻ to vừa một màn
     if(W.length){
       root.appendChild(el('div','dz-h', `🖼️ ${tr('Tác phẩm của bé','My creations')} (${W.length})`));
       const gal=el('div','dz-gal');

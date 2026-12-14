@@ -1959,3 +1959,22 @@
 .rc-board.narrow .rc-car{font-size:calc(var(--u)*6.4*var(--k))}
 .rc-board.tall .rc-track{left:9%;width:88%;top:4%;height:min(62%,calc(var(--r)*var(--u)*14))}
 .rc-board.tall .rc-cell b{font-size:calc(var(--u)*4)}
+/* ===== bố cục 2026-12-14 (1b): tên cảnh + ☰ lên thanh trên cùng; màn chọn cảnh thẻ to vừa một màn ===== */
+#game > .bar.has-scene #gameTitle{display:none}
+#game > .bar .mg-title.lifted{flex:1 1 auto;min-width:0;justify-content:center;font-size:clamp(18px,2.6vw,28px);min-height:0}
+#game > .bar .mg-title.lifted > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game > .bar .mg-title.lifted .mg-back{width:48px;height:48px;font-size:24px}
+.mg-menu:not(.dz-menu.has-works){overflow:hidden;justify-content:center}
+.mg-menu:not(.dz-menu.has-works) .mg-cards{justify-content:center;flex:none}
+.mg-menu .mg-card .ic{font-size:calc(var(--s,120px)*.42)}
+.mg-menu .mg-card .nm{font-size:max(13px,calc(var(--s,120px)*.12))}
+.mg-menu .mg-card .mg-badge{font-size:max(16px,calc(var(--s,120px)*.14))}
+/* máy nằm ngang thấp (iPhone ngang): thanh trên mỏng để vùng chơi cao hơn – nút vẫn ≥ 48px */
+@media (max-height:500px){
+  #game > .bar{padding:4px 12px;gap:8px}
+  #game > .bar .homebtn{width:48px;height:48px;font-size:24px;border-radius:14px}
+  #game > .bar .starbox{padding:4px 14px;font-size:20px}
+  #game > .bar h1{font-size:22px}
+}
+.mg-menu:not(.dz-menu.has-works) .mg-card{aspect-ratio:auto;width:100%;height:100%}
+.mg-titlex{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;flex-wrap:wrap}

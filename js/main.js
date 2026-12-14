@@ -192,6 +192,7 @@ function openGame(id){
   stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); NewTag.mark(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
+  if(typeof Mini!=='undefined') Mini.unlift();
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
   Grown.sync(); Mascot.show(g.mascot!==false);
   Music.paused = g.bgm===false; Music.sync();
@@ -204,7 +205,7 @@ function goHome(){
   if(typeof Metrics!=='undefined') Metrics.left();
   try{ Measure.end(); }catch(e){}
   stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
-  $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
+  $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML=''; if(typeof Mini!=='undefined') Mini.unlift();
   Grown.sync(); Mascot.show(true); sfx.whoosh(); renderHome();
   if(typeof Rest!=='undefined') Rest.maybe();   // về màn chính là một điểm dừng tự nhiên
   setTimeout(reloadIfIdle, 600);

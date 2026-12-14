@@ -15,7 +15,9 @@ const N = Math.max(1, Math.min(6, +process.argv[2] || 3)), FILTER = process.argv
 const names = await new Promise(res => { let o = ''; const c = spawn(process.execPath, [SUITE], { env: { ...process.env, LIST_TESTS: '1' }, stdio: ['ignore', 'pipe', 'ignore'] });
   c.stdout.setEncoding('utf8'); c.stdout.on('data', d => o += d); c.on('exit', () => setTimeout(() => { const m = o.match(/^TESTS=(.*)$/m); res(m ? JSON.parse(m[1]) : []); }, 300)); });
 let dur = {}; try { dur = JSON.parse(fs.readFileSync(DUR, 'utf8')); } catch (e) {}
-const ids = names.map((n, i) => i).filter(i => !FILTER || names[i].includes(FILTER));
+// IDS="3,7,9": chỉ chạy các bài có số thứ tự này (song song)
+const PICK = process.env.IDS ? new Set(process.env.IDS.split(',').map(Number)) : null;
+const ids = names.map((n, i) => i).filter(i => (!FILTER || names[i].includes(FILTER)) && (!PICK || PICK.has(i)));
 if (!ids.length) { console.log('Không có bài nào khớp.'); process.exit(1); }
 // chia: bài dài nhất trước, bỏ vào luồng đang nhẹ nhất
 const bins = Array.from({ length: Math.min(N, ids.length) }, () => ({ ids: [], sum: 0 }));
