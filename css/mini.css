@@ -1827,3 +1827,63 @@
 .ct.short .ct-row{font-size:13px;padding:2px 6px}
 @media (max-width:699px){.ct-btn,.ct-x{min-width:46px;min-height:46px;font-size:21px}.ct-piece{width:58px;height:58px}.ct-chip{font-size:14px;padding:4px 9px}.ct-row{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.ct.shorted .ct-t.bat .ct-bat,.ct.won .ct-t.bulb .ct-glow,.ct-t.hint::after{animation:none}}
+
+/* ===== 🔠 Ô chữ hôm nay (wd-, bản 139) ===== */
+.wd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 8px 10px;background:linear-gradient(170deg,#f1edf9,#e6e0f4);user-select:none;-webkit-user-select:none}
+.wd-top{display:flex;align-items:center;gap:8px;width:min(100%,960px);flex:none}
+.wd-btn{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(80,60,120,.14);font-size:24px;flex:none;cursor:pointer}
+.wd-title{display:flex;flex-direction:column;font-weight:900;font-size:clamp(18px,2.8vw,24px);color:#4f4472;margin-right:auto;line-height:1.1}
+.wd-title small{font-size:.6em;color:#8a80a8}
+.wd-tabs{display:flex;gap:6px}
+.wd-tab{min-width:56px;min-height:56px;border:0;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(80,60,120,.12);font-weight:900;font-size:22px;color:#4f4472;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer}
+.wd-tab small{font-size:12px;font-weight:800;color:#8a80a8;margin-top:2px}
+.wd-tab.on{box-shadow:0 0 0 3px #a898d8,0 3px 10px rgba(80,60,120,.12)}
+.wd-tab.done{background:#e3f3e1}.wd-tab.done small{color:#3f7d45;font-size:14px}
+.wd-pal{display:flex;align-items:center;gap:8px;width:min(100%,760px);flex:none}
+.wd-buddy{font-size:clamp(30px,5vmin,42px);line-height:1;animation:vlbreath 3s ease-in-out infinite;flex:none}
+.wd-bubble{flex:1;background:#fff;border-radius:18px;padding:8px 14px;font-weight:700;font-size:clamp(15px,2.2vmin,19px);color:#51476f;box-shadow:0 3px 10px rgba(80,60,120,.1)}
+.wd-main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.wd-grid{display:grid;gap:6px}
+.wd-t{width:var(--c);height:var(--c);border-radius:12px;background:#fff;border:2.5px solid #ddd5ee;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--c)*.52);color:#3f365e;text-transform:uppercase}
+.wd-t.cur{border-color:#c6b9e6}
+.wd-t.typed{border-color:#9d8fcc}
+.wd-t.ok{background:#8fcf8f;border-color:#8fcf8f;color:#183a1a}
+.wd-t.in{background:#f4cf6b;border-color:#f4cf6b;color:#4a3600}
+.wd-t.no{background:#8f88a3;border-color:#8f88a3;color:#fff}
+.wd-t.flip{animation:wd-flip .45s ease both}
+@keyframes wd-flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes wd-pop{0%{transform:scale(.85)}100%{transform:scale(1)}}.wd-pop{animation:wd-pop .12s ease-out}
+@keyframes wd-no{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.wd-no{animation:wd-no .3s}
+.wd-kb{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,760px);flex:none}
+.wd-kr{display:flex;gap:5px;width:100%;justify-content:center}
+.wd-k{flex:1;max-width:66px;min-height:56px;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #d2c9e6;font:inherit;font-weight:900;font-size:21px;color:#4f4472;cursor:pointer;padding:0}
+.wd-k:active{transform:translateY(2px);box-shadow:0 1px 0 #d2c9e6}
+.wd-k.ok{background:#8fcf8f;color:#183a1a;box-shadow:0 3px 0 #6fae70}
+.wd-k.in{background:#f4cf6b;color:#4a3600;box-shadow:0 3px 0 #d4ae4b}
+.wd-k.no{background:#e2dde9;color:#a29bb4;box-shadow:0 3px 0 #cbc4d8}
+.wd-enter,.wd-bs{flex:1.5;max-width:96px;font-size:20px}
+.wd-ov{position:absolute;inset:0;z-index:6;background:rgba(241,237,249,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 12px 14px;overflow:auto}
+.wd-ov.wd-cal{justify-content:flex-start;background:#f1edf9}
+.wd-card{position:relative;background:#fff;border-radius:28px;padding:18px 26px;text-align:center;max-width:94%;box-shadow:0 10px 30px rgba(80,60,120,.16);overflow:hidden}
+.wd-big{font-size:clamp(46px,9vmin,80px);line-height:1.1}
+.wd-line{font-weight:800;font-size:clamp(17px,2.6vmin,22px);color:#5f557e}
+.wd-word{font-weight:900;font-size:clamp(34px,7vmin,60px);letter-spacing:.12em;color:#3f365e;margin-top:4px}
+.wd-ipa{font-size:clamp(18px,2.8vmin,24px);color:#7a6fa0}
+.wd-mean{font-weight:800;font-size:clamp(20px,3.2vmin,28px);color:#4f4472;margin:4px 0 12px}
+.wd-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.wd-ovh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,760px);flex:none}
+.wd-ovt{font-weight:900;font-size:clamp(20px,3vw,28px);color:#4f4472}
+.wd-x{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(80,60,120,.14);font-size:22px;flex:none}
+.wd-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:min(100%,760px);flex:none}
+.wd-day{min-height:72px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(80,60,120,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#4f4472;cursor:pointer}
+.wd-day.on{box-shadow:0 0 0 3px #a898d8}
+.wd-day b{font-size:18px}
+.wd-day span{display:flex;gap:4px}
+.wd-day i{font-style:normal;font-weight:900;font-size:13px;width:24px;height:24px;border-radius:8px;background:#ece7f6;color:#9a90b8;display:flex;align-items:center;justify-content:center}
+.wd-day i.w{background:#8fcf8f;color:#183a1a}.wd-day i.l{background:#8f88a3;color:#fff}.wd-day i.p{background:#f4cf6b;color:#4a3600}
+.wd.short .wd-pal{display:none}
+.wd.short .wd-k{min-height:44px;font-size:18px}
+.wd.short{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr;grid-template-areas:"t t" "m k";gap:6px;padding:4px 8px;align-items:center}
+.wd.short .wd-top{grid-area:t;width:100%}.wd.short .wd-main{grid-area:m;height:100%}.wd.short .wd-kb{grid-area:k;width:100%}
+@media (max-width:699px){.wd-btn,.wd-x,.wd-tab{min-width:46px;min-height:46px;font-size:20px}.wd-k{min-height:48px;font-size:18px}.wd-kr{gap:4px}.wd-top{gap:5px}.wd-title{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.wd-buddy,.wd-t.flip{animation:none}}

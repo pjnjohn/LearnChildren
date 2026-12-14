@@ -3006,6 +3006,66 @@ test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn 
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('wordday: Ô chữ hôm nay – 3 ô chữ / ngày (4, 5, 6 chữ cái) lấy từ vốn từ tiếng Anh có IPA + nghĩa; chấm xanh / vàng / xám đúng cả chữ lặp; từ lạ không mất lượt; 💡 nghĩa rồi chữ đầu; đoán đúng đọc từ + IPA + nghĩa, sao, tự sang ô sau; hết 6 lượt hiện đáp án; lịch chơi bù ngày cũ; làm dở mở lại', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[], P=wdPool(), out={};
+    for(const n of [4,5,6]){ const A=P[n].ans; out[n]=A.length; if(A.length<(n===6?70:100)) bad.push('ít từ '+n+': '+A.length);
+      A.forEach(w=>{ if(w.length!==n || !/^[a-z]+$/.test(w)) bad.push('từ '+w); if(!EN_DICT[w] || !EN_DICT[w][0] || !EN_DICT[w][1]) bad.push('thiếu IPA/nghĩa '+w); if(!P[n].ok.has(w)) bad.push('không gõ được '+w); if(WD_SKIP.has(w)) bad.push('từ chức năng '+w); });
+      const seen=new Set(); for(let d=0; d<A.length; d++) seen.add(wdWord(d,n)); if(seen.size!==A.length) bad.push('lặp trong vòng '+n);
+      if(wdWord(13,n)!==wdWord(13,n)) bad.push('không cố định'); }
+    if(wdScore('paper','apple').join('')!=='11210') bad.push('chấm chữ lặp '+wdScore('paper','apple').join(''));
+    if(wdScore('llama','hello').join('')!=='11000') bad.push('chấm chữ lặp 2 '+wdScore('llama','hello').join(''));
+    if(wdScore('apple','apple').join('')!=='22222') bad.push('chấm đúng');
+    return {bad, out}; })()`);
+  eq(data.bad.length, 0, 'Kho từ / chấm điểm: ' + data.bad.slice(0, 8).join(' | ') + ' ' + JSON.stringify(data.out));
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`store.set('wdDays', {}); goHome(); openGame('wordday')`); await sleep(700);
+    for (const n of [4, 6]) {
+      await ev(`(()=>{ const W=document.getElementById('stage').__wd; W.open(W.day(), ${n}); W.guess(${n===4?"'cake'":"'garden'"}); })()`); await sleep(1500);
+      const f = await ev(`(()=>{ const out=[]; [...document.querySelectorAll('#stage .wd-btn, #stage .wd-tab, #stage .wd-t, #stage .wd-k')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1) out.push(e.className); });
+        const k=[...document.querySelectorAll('#stage .wd-k')].map(e=>e.getBoundingClientRect()), g=document.querySelector('#stage .wd-grid').getBoundingClientRect(), kb=document.querySelector('#stage .wd-kb').getBoundingClientRect();
+        return {out:[...new Set(out)], t:document.querySelector('#stage .wd-t').getBoundingClientRect().width, kw:Math.min(...k.map(r=>r.width)), kh:Math.min(...k.map(r=>r.height)), cover:!(g.right<=kb.left+1||kb.right<=g.left+1||g.bottom<=kb.top+1||kb.bottom<=g.top+1)}; })()`);
+      eq(f.out.length, 0, `${vp} ô ${n}: ra ngoài màn hình ${f.out.join(' | ')}`);
+      assert(f.t >= 30 && f.kw >= 28 && f.kh >= 44 && !f.cover, `${vp} ô ${n}: ô chữ ${Math.round(f.t)}px, phím ${Math.round(f.kw)}×${Math.round(f.kh)}px, chồng ${f.cover}`);
+      if (vp === 'ipad') await shot('wordday-' + n);
+      if (vp !== 'ipad' && n === 6) await shot('wordday-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:6}))` }); pageErrors = [];
+  await ev(`store.set('wdDays', {}); goHome(); openGame('wordday')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), W=S.__wd, r={}; const st0=stars;
+    r.size0=W.size(); r.today=W.day()===wdToday(); const ans=W.ans();
+    // gõ bằng phím trên màn hình
+    for(const ch of 'qqqqq') S.querySelector('.wd-k[data-k="'+ch+'"]').click(); S.querySelector('.wd-enter').click(); await w(100);
+    r.unknown=W.rows().length===0 && /chưa biết/.test(S.querySelector('.wd-bubble').textContent);
+    for(let k=0;k<5;k++) S.querySelector('.wd-bs').click(); r.cleared=W.cur()==='';
+    // đoán một từ hợp lệ khác đáp án
+    const other=[...wdPool()[5].ok].find(x=>x!==ans); W.guess(other); await w(1200);
+    r.row1=W.rows().length===1 && S.querySelectorAll('.wd-t.ok, .wd-t.in, .wd-t.no').length===5 && S.querySelectorAll('.wd-k.ok, .wd-k.in, .wd-k.no').length>0;
+    S.querySelector('.wd-btn[aria-label="Gợi ý"]').click(); await w(80); r.hint1=S.querySelector('.wd-bubble').textContent.includes(EN_DICT[ans][1]);
+    S.querySelector('.wd-btn[aria-label="Gợi ý"]').click(); await w(80); r.hint2=S.querySelector('.wd-bubble').textContent.includes(ans[0].toUpperCase());
+    W.guess(ans); await w(1400); r.won=W.ov() && S.querySelector('.wd-word').textContent===ans.toUpperCase() && S.querySelector('.wd-ipa').textContent.includes(EN_DICT[ans][0]) && S.querySelector('.wd-mean').textContent===EN_DICT[ans][1];
+    r.star=stars-st0; r.saved=!!store.get('wdDays')[W.day()+':5'].won; r.tabDone=S.querySelector('.wd-tab.done')!==null;
+    await w(4300); r.next=W.size()===4 && !W.ov();
+    // ô 4: thua sau 6 lượt vẫn hiện đáp án
+    const a4=W.ans(), wrong=[...wdPool()[4].ok].filter(x=>x!==a4).slice(0,6); for(const x of wrong){ W.guess(x); await w(1000); }
+    r.lost=W.ov() && S.querySelector('.wd-word').textContent===a4.toUpperCase() && stars-st0===1;
+    // lịch: ngày cũ, chơi bù
+    W.openCal(); await w(200); const days=[...S.querySelectorAll('.wd-day')]; r.days=days.length===wdToday()+1; r.marks=days[0].querySelectorAll('i.w').length===1 && days[0].querySelectorAll('i.l').length===1;
+    days[1].click(); await w(300); r.past=W.day()===wdToday()-1 && !W.ov();
+    for(const ch of 'ab') W.type(ch); W.guess(''); return r; })()`);
+  assert(g.size0 === 5 && g.today && g.unknown && g.cleared && g.row1, 'Lớp 6 mở ô 5 chữ; từ lạ không mất lượt; ⌫; chấm màu ô và phím ' + JSON.stringify(g));
+  assert(g.hint1 && g.hint2 && g.won && g.star === 1 && g.saved && g.tabDone && g.next, '💡 nghĩa rồi chữ đầu; đoán đúng hiện từ + IPA + nghĩa, sao, tự sang ô 4 chữ ' + JSON.stringify(g));
+  assert(g.lost && g.days && g.marks && g.past, 'Hết 6 lượt hiện đáp án không trừ sao; lịch ghi xanh / xám, chơi bù ngày cũ ' + JSON.stringify(g));
+  await ev(`(()=>{ const W=document.getElementById('stage').__wd; W.back(); W.back(); W.guess([...wdPool()[W.size()].ok].find(x=>x!==W.ans())); })()`); await sleep(1200);
+  await ev(`goHome(); openGame('wordday')`); await sleep(700);
+  const res = await ev(`(()=>{ const W=document.getElementById('stage').__wd; W.open(wdToday()-1, 4); return {rows:W.rows().length}; })()`);
+  assert(res.rows === 1, 'Làm dở ngày cũ mở lại còn lượt đã đoán ' + JSON.stringify(res));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('circuit: Thắp đèn cả xóm – 15 màn giải được (điện tính thật: nối tiếp sáng yếu, song song sáng rực, đoản mạch); kéo / chạm đặt mảnh, chạm xoay, kéo ra gỡ; công tắc; bảng chân lý VÀ / HOẶC; 💡 gỡ mảnh sai / lắp mảnh đúng; xưởng tự do; xong màn lưu, tự sang màn; bản đồ khoá; làm dở mở lại', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[];

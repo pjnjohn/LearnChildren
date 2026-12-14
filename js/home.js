@@ -4,7 +4,7 @@
    (bố mẹ sắp xếp ở trang bố mẹ; lưu ở store 'homeLayout', riêng từng bé)
    ========================================================= */
 const DOORS = [
-  {id:'words',   ic:'🔤', vi:'Chữ và số',    en:'Letters & numbers', c:'#5c9bd5', quest:'learn',  ids:['math','viet','rhyme','count','letters','trace','clock']},
+  {id:'words',   ic:'🔤', vi:'Chữ và số',    en:'Letters & numbers', c:'#5c9bd5', quest:'learn',  ids:['math','viet','rhyme','wordday','count','letters','trace','clock']},
   {id:'explore', ic:'🌍', vi:'Khám phá',     en:'Discover',          c:'#5aa17a', quest:'learn',  ids:['english','science','circuit','animals','flags','life']},
   {id:'create',  ic:'🎨', vi:'Vẽ và truyện', en:'Art & stories',     c:'#a77bc0', quest:'create', ids:['color','numpaint','dots','music','stories','bedtime']},
   {id:'play',    ic:'🧩', vi:'Trò chơi',     en:'Games',             c:'#d9925b', quest:'play',   ids:['tapfast','chef','logic','pipes','shadow','nonogram','fence','creek','memory','puzzle','sort','shapes','compare']},
