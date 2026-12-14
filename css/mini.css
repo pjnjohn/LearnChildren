@@ -1538,3 +1538,17 @@
 .nl-board.tall .nl-tick.big{height:calc(var(--u)*5)}
 .nl-s-night .nl-q{color:#4f6470}
 @media (prefers-reduced-motion:reduce){.nl-waves,.nl-duck,.nl-sun,.nl-buddy,.nl-reed,.nl-fish{animation:none}}
+
+/* ===== ⚖️ Cân thăng bằng – tầng đại số (bal-, bản 134) ===== */
+.bal-y{background:#26a69a;border-radius:50%}
+.bal-ball{position:relative;display:flex;flex-direction:column;align-items:center;font-size:calc(var(--u)*4.6);line-height:1;transform-origin:50% 100%;animation:balfloat 2.2s ease-in-out infinite}
+.bal-ball b{font-size:calc(var(--u)*1.9);font-weight:900;color:#c62828;background:#fff;border-radius:99px;padding:0 calc(var(--u)*.5);margin-top:calc(var(--u)*-.6);font-style:normal}
+@keyframes balfloat{50%{transform:translateY(calc(var(--u)*-.9)) rotate(-4deg)}}
+.bal-both{gap:calc(var(--u)*.6);align-items:center;font-weight:900;font-size:max(16px,calc(var(--u)*2.3));color:#4a5a3a;min-height:56px;padding:calc(var(--u)*.6) calc(var(--u)*1.4)}
+.bal-both .bal-cube{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);font-size:calc(var(--u)*2)}
+.bal-eqb{font-size:calc(var(--u)*3.2);color:#00796b;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);flex-wrap:wrap}
+.bal-mini{display:inline-flex;align-items:center;gap:calc(var(--u)*.4);font-style:normal;font-size:calc(var(--u)*2.4);color:#4a5a3a;background:#eef5e6;border-radius:99px;padding:calc(var(--u)*.2) calc(var(--u)*1)}
+.bal-mini .bal-x{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);font-size:calc(var(--u)*2)}
+.bal-q.old{display:none}
+.bal-sopt{font-style:italic;color:#6a1b9a}
+@media (prefers-reduced-motion:reduce){.bal-ball{animation:none}}

@@ -3495,21 +3495,24 @@ test('mini-train: Đoàn tàu quy luật – mầm non quy luật hình (thiếu
 
 test('mini-balance: Cân thăng bằng – đòn cân nghiêng theo bên nặng; mầm non–lớp 1 đo bằng khối, lớp 2 kg, lớp 3–5 gam, lớp 6+ phương trình (bỏ khối hai bên bằng nhau rồi tìm x); quá nặng thì nhắc bỏ bớt; bỏ một bên thì cân nghiêng; sai 2 lần có chỉ; 4 món là xong; làm dở rồi làm tiếp; vừa màn hình', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
-  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,5,6,7,9]) for(let i=0;i<200;i++){ const t=blTask(lv);
+  const data = await ev(`(()=>{ const bad=[]; for(const lv of [0,1,2,3,5,6,7,8,9]) for(let i=0;i<200;i++){ const t=blTask(lv);
       if(t.m==='eq'){ if(t.a*t.x+t.b!==t.c || t.x<2 || t.c>16) bad.push(lv+':eq '+JSON.stringify(t)); continue; }
+      if(t.m==='eq2'){ if(t.a*t.x+t.b!==t.c*t.x+t.d || t.a<=t.c || t.d<1) bad.push(lv+':eq2 '+JSON.stringify(t)); continue; }
+      if(t.m==='neg'){ if(t.a*t.x-t.b!==t.c*t.x+t.d || t.a<=t.c || t.b<1 || t.d<1) bad.push(lv+':neg '+JSON.stringify(t)); continue; }
+      if(t.m==='sys'){ if(t.a*t.x+t.y!==t.s1 || t.x+t.y!==t.s2 || t.a<2) bad.push(lv+':sys '+JSON.stringify(t)); continue; }
       if(t.w<1 || (t.m==='g' && t.w%100)) bad.push(lv+':w'); }
-    return [blMode(0),blMode(1),blMode(2),blMode(3),blMode(5),blMode(6)].join()==='units,units,kg,g,g,eq' ? bad.slice(0,5) : ['mode']; })()`);
+    return [blMode(0),blMode(1),blMode(2),blMode(3),blMode(5),blMode(6),blMode(7),blMode(8),blMode(9)].join()==='units,units,kg,g,g,eq,eq2,neg,sys' ? bad.slice(0,5) : ['mode']; })()`);
   eq(data.length, 0, 'Đề hợp lệ: ' + data.join(','));
   for (const vp of ['ipad', 'phone', 'phoneLand']) {
     await viewport(vp); await boot(); pageErrors = [];
-    for (const lv of ['mn', 1, 2, 4, 7]) {
+    for (const lv of ['mn', 1, 2, 4, 6, 7, 8, 9]) {
       await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('balance')`); await sleep(700);
       for (const id of (vp === 'ipad' && lv === 'mn' ? ['fruit', 'veg', 'toys', 'pets', 'bakery'] : ['fruit'])) {
         await ev(`document.getElementById('stage').__open('${id}')`); await sleep(700);
         const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
         if (vp === 'ipad' && id === 'fruit') await shot('mini-balance-' + lv);
         if (vp === 'phone') await shot('mini-balance-phone');
-        for (let m = 0; m < 6; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(2500); }
+        for (let m = 0; m < 10; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(lv >= 7 ? 5200 : 2500); }
         assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 4000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 4 món thì xong`);
       }
       if (vp !== 'ipad') break;
@@ -3528,7 +3531,27 @@ test('mini-balance: Cân thăng bằng – đòn cân nghiêng theo bên nặng;
     S.querySelector('.bal-opt[data-v="'+t.w+'"]').click(); await w(2400); r.k1=S.__bal().k; return r; })()`);
   assert(g.a0 < 0 && g.heavy && g.a1 > 0, 'Đòn cân nghiêng theo bên nặng ' + JSON.stringify(g));
   assert(g.asked && g.k0 === 0 && g.k1 === 1, 'Thăng bằng thì hỏi số kg, đúng thì sang món kế ' + JSON.stringify(g));
-  await ev(`settings.level=7; saveSettings(); goHome(); openGame('balance')`); await sleep(600);
+  // lớp 7: hộp x hai bên; lớp 8: bóng bay; lớp 9: hai cân – rồi chọn dòng ký hiệu, tìm x (y)
+  const alg = {};
+  for (const [lv, t] of [[7, {m:'eq2', a:3, b:2, c:1, d:8, x:3}], [8, {m:'neg', a:2, b:3, c:1, d:1, x:4}], [9, {m:'sys', a:2, x:3, y:2, s1:8, s2:5}]]) {
+    await ev(`settings.level=${lv}; saveSettings(); goHome(); openGame('balance')`); await sleep(500);
+    await ev(`Mini.set('prog_balance', {id:'fruit', step:1, tasks:[${JSON.stringify(t)},${JSON.stringify(t)},${JSON.stringify(t)},${JSON.stringify(t)}], items:[0,1,2,3,4]}); document.getElementById('stage').__open('fruit', true)`); await sleep(800);
+    alg[lv] = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), B=()=>S.__bal(), r={};
+      const tapK=(s,k)=>{ const e=[...S.querySelectorAll('.bal-'+s.toLowerCase()+' .bal-o[data-kind="'+k+'"]')].pop(); e && e.click(); };
+      const pickOk=async()=>{ const q=[...S.querySelectorAll('.bal-q:not([data-done])')].pop(); const wr=q && q.querySelector('.bal-opt:not([data-ok="1"])'); if(wr){ wr.click(); await w(80); } const b=q && q.querySelector('[data-ok="1"]'); if(b){ b.click(); } await w(900); };
+      if(${lv}===7){ tapK('L','x'); await w(60); r.tilt=B().L!==B().R; tapK('L','u'); await w(60); r.blockSame=B().nL===3+2-1; tapK('R','x'); await w(60); r.level=B().L===B().R;
+        tapK('L','u'); tapK('R','u'); tapK('L','u'); tapK('R','u'); await w(100); }
+      if(${lv}===8){ const ball=S.querySelector('.bal-l .bal-o[data-kind="n"]'); ball.click(); await w(60); r.ballKept=B().nL===5;
+        tapK('L','x'); tapK('R','x'); for(let i=0;i<3;i++){ S.querySelector('.bal-both').click(); await w(60); }
+        r.noBalls=!S.querySelector('.bal-o[data-kind="n"]'); r.level=B().L===B().R; }
+      if(${lv}===9){ r.two=S.querySelectorAll('.bal-eq').length===2; S.querySelector('.bal-both').click(); await w(800); r.level=B().L===B().R && B().nL===1; }
+      await w(300); r.sym=[...S.querySelectorAll('.bal-sopt')].map(b=>b.textContent); r.symOk=(S.querySelector('.bal-sopt[data-ok="1"]')||{}).textContent;
+      await pickOk(); r.eq=S.querySelector('.bal-eq').textContent; await pickOk(); if(${lv}===9){ await pickOk(); } r.msg=S.querySelector('.bal-msg').textContent; await w(1800); r.k=B().k; return r; })()`);
+  }
+  assert(alg[7].tilt && alg[7].blockSame && alg[7].level && alg[7].symOk === '2x = 6' && alg[7].eq === '2x = 6' && alg[7].k === 1, 'Lớp 7: hộp x hai bên, bỏ một bên thì nghiêng (không bỏ tiếp cùng bên), ký hiệu 2x = 6 ' + JSON.stringify(alg[7]));
+  assert(alg[8].ballKept && alg[8].noBalls && alg[8].level && alg[8].symOk === 'x = 4' && alg[8].k === 1, 'Lớp 8: bóng bay không bỏ được, thêm khối hai đĩa thì khử bóng ' + JSON.stringify(alg[8]));
+  assert(alg[9].two && alg[9].level && alg[9].symOk === 'x = 3' && alg[9].msg.includes('y = 2') && alg[9].k === 1, 'Lớp 9: hai cân, bớt cân B, tìm x rồi y ' + JSON.stringify(alg[9]));
+  await ev(`settings.level=6; saveSettings(); goHome(); openGame('balance')`); await sleep(600);
   await ev(`document.getElementById('stage').__open('toys')`); await sleep(700);
   const e = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), t=S.__bal().task, r={t};
     S.querySelector('.bal-l .bal-o[data-kind="x"]').click(); await w(60); r.xKept=S.__bal().nL===t.a+t.b;
