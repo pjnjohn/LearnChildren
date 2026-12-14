@@ -79,7 +79,7 @@ function startJar(stage){
       if(x!=null) holdX=x; placeHeld(); const b=mk(cur, holdX, hjR(m,cur)+1); b.vy=20; sfx.drop && sfx.drop(); sinceMerge++; newHeld(); save(); maybeHint(); return true; }
     const toX=e=>{ const r=board.getBoundingClientRect(); return (e.clientX-r.left)/u; };
     let dragging=false;
-    board.addEventListener('pointerdown', e=>{ if(done) return; e.preventDefault(); dragging=true; holdX=toX(e); placeHeld(); Hand.clear(); });
+    board.addEventListener('pointerdown', e=>{ if(done) return; e.preventDefault(); dragging=true; try{ board.setPointerCapture(e.pointerId); }catch(x){} holdX=toX(e); placeHeld(); Hand.clear(); });
     board.addEventListener('pointermove', e=>{ if(!dragging) return; holdX=toX(e); placeHeld(); });
     const up=e=>{ if(!dragging) return; dragging=false; drop(toX(e)); };
     board.addEventListener('pointerup', up); board.addEventListener('pointercancel', ()=>{ dragging=false; });

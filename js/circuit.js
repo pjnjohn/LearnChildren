@@ -255,7 +255,7 @@ function startCircuit(stage){
     if(i>=0 && cells[i].k==='hole' && !cells[i].p){ if(!L.lab) stock[p.t]--; cells[i].p=p; sfx.pop && sfx.pop(); }
     else { sfx.whoosh && sfx.whoosh(); if(p.t==='S') sw[p.id]=0; }
     changed(); }
-  root.addEventListener('pointermove', moveDrag); root.addEventListener('pointerup', upDrag); root.addEventListener('pointercancel', ()=>{ if(drag && drag.ghost) drag.ghost.remove(); drag=null; });
+  root.addEventListener('pointermove', moveDrag); root.addEventListener('pointerup', upDrag); root.addEventListener('pointercancel', ()=>{ if(drag && drag.ghost) drag.ghost.remove(); if(drag && drag.from!=null && tiles[drag.from]) tiles[drag.from].classList.remove('lift'); drag=null; });
   // ---------- gợi ý ----------
   hintB.onclick=()=>{ if(busy || ov || !L || L.lab) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap();
     const show=i=>{ tiles[i].classList.add('hint'); setTimeout(()=>tiles[i] && tiles[i].classList.remove('hint'), 2500); };

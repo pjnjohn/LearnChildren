@@ -192,30 +192,32 @@ function startShadow(stage){
   }
   // kéo – thả (chuột, ngón tay); chạm nhẹ: mảnh trong khay thì xoay, mảnh trên bóng thì lấy ra
   function attach(p){
+    // Theo dõi ngón tay trên cả cửa sổ (không gắn vào mảnh): khi kéo mảnh đang nằm trên bóng, mảnh được chuyển về khay
+    // giữa lúc kéo – iPhone/iPad Safari khi đó mất "nhấc tay" trên mảnh, hình kéo bị treo lại trên màn hình (lỗi bản 132).
     p.elm.addEventListener('pointerdown', e=>{
       if(busy || ov || e.target.closest('.gb-flip')) return; e.preventDefault();
+      dropDrag();   // còn hình kéo cũ sót lại thì dọn trước
       const r=p.elm.querySelector('svg').getBoundingClientRect(), s = p.on ? c : ts;
-      drag={p, sx:e.clientX, sy:e.clientY, dx:(e.clientX-r.left)/s, dy:(e.clientY-r.top)/s, moved:false, ghost:null};
-      try{ p.elm.setPointerCapture(e.pointerId); }catch(x){}
+      const D=drag={p, id:e.pointerId, sx:e.clientX, sy:e.clientY, dx:(e.clientX-r.left)/s, dy:(e.clientY-r.top)/s, moved:false, ghost:null};
+      const mv=ev=>{ if(drag!==D || ev.pointerId!==D.id) return; ev.preventDefault(); const d=Math.hypot(ev.clientX-D.sx, ev.clientY-D.sy);
+        if(!D.moved && d<10) return;
+        if(!D.moved){ D.moved=true; Hand.clear(); if(p.on) unplace(p); const g=el('div','gb-ghost', gbSvg(p.cells, GB_COLORS[p.i % GB_COLORS.length])); const svg=g.querySelector('svg'); svg.style.width=(p.w*c)+'px'; svg.style.height=(p.h*c)+'px'; root.appendChild(g); D.ghost=g; p.elm.classList.add('lift'); }
+        const rr=root.getBoundingClientRect(); D.ghost.style.left=(ev.clientX-rr.left-D.dx*c)+'px'; D.ghost.style.top=(ev.clientY-rr.top-D.dy*c)+'px'; };
+      const up=ev=>{ if(drag!==D || ev.pointerId!==D.id) return; dropDrag();
+        if(dead) return;
+        if(!D.moved){ if(p.on) unplace(p); else rotate(p); return; }
+        const br=board.getBoundingClientRect(), ox=Math.round((ev.clientX-br.left)/c - D.dx), oy=Math.round((ev.clientY-br.top)/c - D.dy);
+        if(!place(p, ox, oy)){ animateOnce(p.elm,'gb-wiggle');
+          if(!gbFits(target(), new Map(), p.cells, ox, oy) && ox>=-1 && oy>=-1 && ox<=lv.W && oy<=lv.H) buddy(lv.rot ? 'Mảnh chưa vừa chỗ đó. Bé thử xoay mảnh hoặc đặt chỗ khác nhé!' : 'Mảnh chưa vừa chỗ đó. Bé thử chỗ khác nhé!', lv.rot ? 'It does not fit there. Try turning it or another spot!' : 'It does not fit there. Try another spot!', false); } };
+      const cancel=ev=>{ if(drag===D && ev.pointerId===D.id) dropDrag(); };
+      D.off=()=>{ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
+      window.addEventListener('pointermove', mv, {passive:false}); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
     });
-    p.elm.addEventListener('pointermove', e=>{
-      if(!drag || drag.p!==p) return; const d=Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy);
-      if(!drag.moved && d<10) return;
-      if(!drag.moved){ drag.moved=true; Hand.clear(); if(p.on) unplace(p); const g=el('div','gb-ghost', gbSvg(p.cells, GB_COLORS[p.i % GB_COLORS.length])); const svg=g.querySelector('svg'); svg.style.width=(p.w*c)+'px'; svg.style.height=(p.h*c)+'px'; root.appendChild(g); drag.ghost=g; p.elm.classList.add('lift'); }
-      const rr=root.getBoundingClientRect(); drag.ghost.style.left=(e.clientX-rr.left-drag.dx*c)+'px'; drag.ghost.style.top=(e.clientY-rr.top-drag.dy*c)+'px';
-    });
-    const end=e=>{
-      if(!drag || drag.p!==p) return; const D=drag; drag=null; p.elm.classList.remove('lift');
-      if(!D.moved){ if(p.on) unplace(p); else rotate(p); return; }
-      const br=board.getBoundingClientRect(), ox=Math.round((e.clientX-br.left)/c - D.dx), oy=Math.round((e.clientY-br.top)/c - D.dy);
-      if(D.ghost) D.ghost.remove();
-      if(!place(p, ox, oy)){ animateOnce(p.elm,'gb-wiggle');
-        if(!gbFits(target(), new Map(), p.cells, ox, oy) && ox>=-1 && oy>=-1 && ox<=lv.W && oy<=lv.H) buddy(lv.rot ? 'Mảnh chưa vừa chỗ đó. Bé thử xoay mảnh hoặc đặt chỗ khác nhé!' : 'Mảnh chưa vừa chỗ đó. Bé thử chỗ khác nhé!', lv.rot ? 'It does not fit there. Try turning it or another spot!' : 'It does not fit there. Try another spot!', false); }
-    };
-    p.elm.addEventListener('pointerup', end); p.elm.addEventListener('pointercancel', ()=>{ if(drag && drag.p===p){ if(drag.ghost) drag.ghost.remove(); drag=null; p.elm.classList.remove('lift'); } });
   }
+  // kết thúc lượt kéo: gỡ theo dõi, xoá hình kéo, mảnh hết mờ
+  function dropDrag(){ const D=drag; if(!D) return; drag=null; if(D.off) D.off(); if(D.ghost) D.ghost.remove(); D.p.elm.classList.remove('lift'); root.querySelectorAll('.gb-ghost').forEach(g=>g.remove()); }
   function play(n){
-    n=Math.max(1, Math.min(GB_N, n|0)); closeOv(); Hand.clear();
+    n=Math.max(1, Math.min(GB_N, n|0)); closeOv(); Hand.clear(); dropDrag();
     lv=gbGen(n) || gbGen(1); try{ Measure.lv('shadow', n); }catch(e){} moves=0; used=new Map(); busy=false;
     tray.innerHTML=''; pieces=lv.tray.map((t,i)=>({i, k:t.k, type:t.type, r:t.r, f:t.f, on:false, elm:null}));
     drawBoard(); fit(); pieces.forEach(drawPiece); showInfo();
@@ -303,6 +305,6 @@ function startShadow(stage){
   stage.__auto=()=>{ if(ov){ const a=ov.querySelector('.gb-area'); if(a){ const ok=[...ov.querySelectorAll('.gb-area')].find(b=>+b.dataset.v===lv.area); ok && ok.click(); return; }
       const b=ov.querySelector('.gb-next') || ov.querySelector('.gb-again'); b && b.click(); return; }
     stage.__gb.solve(); };
-  return ()=>{ dead=true; closeOv(); clearTimeout(rt); window.removeEventListener('resize', onResize); };
+  return ()=>{ dead=true; dropDrag(); closeOv(); clearTimeout(rt); window.removeEventListener('resize', onResize); };
 }
 GAMES.shadow = {ic:'📐', vi:'Xưởng ghép bóng', en:'Shape workshop', bg:'#c9a7d9', mascot:false, start:startShadow};
