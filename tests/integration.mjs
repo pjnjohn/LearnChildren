@@ -2937,6 +2937,61 @@ test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn 
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('pipes: Dẫn nước – 60 màn sinh từ hạt cố định (chơi lại đúng màn đó), giải được, chưa giải sẵn, khó dần (3×3 → 7×7, 2 cây từ màn 31, 3 cây từ màn 48); chạm ô thì xoay, nước tới cây thì hoa nở; xong màn lưu kỷ lục số lần xoay, lần đầu được 1 sao, 2,5 giây tự sang màn tiếp; 💡 chỉ ô cần xoay; ↩️ làm lại; bản đồ khoá màn chưa tới; vừa màn hình, ô đủ to cho tay bé', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; const t0=performance.now(); const pars=[];
+    for(let n=1;n<=60;n++){ const a=ppGen(n); if(!a){ bad.push('null '+n); continue; } const sp=ppSpec(n);
+      if(JSON.stringify(a)!==JSON.stringify(ppGen(n))) bad.push('đổi màn '+n);
+      if(a.N!==sp.size || a.plants.length!==sp.plants) bad.push('cỡ '+n);
+      if(ppWin(a, a.rot)) bad.push('giải sẵn '+n); if(!ppWin(a, a.base.map(()=>0))) bad.push('không giải được '+n);
+      pars.push(a.par); }
+    const avg=(i,j)=>pars.slice(i,j).reduce((x,y)=>x+y,0)/(j-i);
+    if(!(pars[0]<=3 && avg(0,10)<avg(10,20) && avg(10,20)<avg(20,30) && avg(20,30)<avg(40,60))) bad.push('không khó dần '+pars.join(','));
+    return {bad, ms:Math.round(performance.now()-t0)}; })()`);
+  eq(data.bad.length, 0, 'Màn hợp lệ: ' + data.bad.join(' | '));
+  assert(data.ms < 1500, 'Sinh 120 màn mất ' + data.ms + 'ms');
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`store.set('pipesMap', {best:{}}); goHome(); openGame('pipes')`); await sleep(700);
+    for (const n of [1, 12, 31, 60]) {
+      await ev(`document.getElementById('stage').__pp.play(${n})`); await sleep(500);
+      const f = await ev(`(()=>{ const out=[]; [...document.querySelectorAll('#stage .pp-cell, #stage .pp-btn, #stage .pp-side span')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1) out.push(e.className); });
+        const c=document.querySelector('#stage .pp-cell').getBoundingClientRect(); return {out, cell:Math.round(c.width)}; })()`);
+      eq(f.out.length, 0, `${vp} màn ${n}: ra ngoài màn hình ${f.out.join(' | ')}`);
+      assert(f.cell >= 44, `${vp} màn ${n}: ô ống ${f.cell}px, cần ≥ 44px`);
+      if (vp === 'ipad') await shot('pipes-' + n);
+      if (vp !== 'ipad' && n === 60) await shot('pipes-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`store.set('pipesMap', {best:{}}); goHome(); openGame('pipes')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), P=S.__pp, r={};
+    r.n0=P.lv().n; const st0=stars;
+    // 💡 chỉ đúng một ô trên đường nước đang sai
+    document.querySelector('#stage .pp-btn[aria-label="${'Gợi ý'}"]').click(); await w(100); const h=S.querySelector('.pp-cell.hint'); r.hint=!!h && P.lv().sol.includes(+h.dataset.i) && ppRot(P.lv().base[+h.dataset.i], P.rot()[+h.dataset.i])!==P.lv().base[+h.dataset.i];
+    // chạm một ô: xoay, đếm lần; ↩️ trả về như cũ
+    const rot0=P.rot().join(); S.querySelector('.pp-cell').click(); await w(250); r.t1=P.taps(); r.turned=P.rot().join()!==rot0;
+    document.querySelector('#stage .pp-btn[aria-label="${'Làm lại màn này'}"]').click(); await w(250); r.reset=P.taps()===0 && P.rot().join()===rot0;
+    P.solve(); await w(200); r.bloom=S.querySelectorAll('.pp-plant').length>0 && [...S.querySelectorAll('.pp-plant')].every(p=>p.textContent==='🌻');
+    await w(1300); r.ov=P.ov(); r.best=(store.get('pipesMap',{best:{}}).best||{})[1]; r.par=P.lv().par; r.star=stars-st0; r.stars3=S.querySelectorAll('.pp-star.on').length;
+    await w(2800); r.n1=P.lv().n; r.ov1=P.ov();
+    // chạm vào bảng xong thì không tự sang màn
+    P.solve(); await w(1400); S.querySelector('.pp-card').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(2900); r.stay=P.ov() && P.lv().n===2;
+    P.openMap(); await w(200); const nodes=[...S.querySelectorAll('.pp-node')]; r.nodes=nodes.length; r.done=S.querySelectorAll('.pp-node.done').length; r.lock3=nodes[3].classList.contains('lock') && !nodes[2].classList.contains('lock');
+    nodes[3].click(); await w(200); r.stillMap=P.ov(); nodes[2].click(); await w(400); r.n3=P.lv().n; return r; })()`);
+  assert(g.n0 === 1 && g.hint, 'Mở màn 1, 💡 chỉ ô cần xoay ' + JSON.stringify(g));
+  assert(g.t1 === 1 && g.turned && g.reset, 'Chạm thì xoay và đếm, ↩️ làm lại ' + JSON.stringify(g));
+  assert(g.bloom && g.ov && g.best === g.par && g.stars3 === 3 && g.star === 1, 'Nước tới cây thì hoa nở, lưu kỷ lục, 3 sao, lần đầu được 1 sao ' + JSON.stringify(g));
+  assert(g.n1 === 2 && !g.ov1, 'Màn xong tự sang màn tiếp sau 2,5 giây ' + JSON.stringify(g));
+  assert(g.stay, 'Bé chạm vào bảng thì không tự sang màn ' + JSON.stringify(g));
+  assert(g.nodes === 60 && g.done === 2 && g.lock3 && g.stillMap && g.n3 === 3, 'Bản đồ 60 màn, khoá màn chưa tới ' + JSON.stringify(g));
+  await ev(`goHome(); openGame('pipes')`); await sleep(600);
+  eq(await ev(`document.getElementById('stage').__pp.lv().n`), 3, 'Mở lại trò thì vào màn đầu tiên chưa qua');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
+
 test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò mới xếp lên đầu; trong cửa trò mới có nhãn "Mới"; mở trò thì nhãn tắt; vừa màn hình', async () => {
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
@@ -2947,8 +3002,8 @@ test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò m
     if (vp === 'ipad') await shot('new-tag');
     Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
       openGame('aquarium'); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
-    assert(r.doorTag && r.doorTag.includes('8') && r.inside, vp + ': cửa Đóng vai có nhãn 8 trò mới, nằm trong cửa ' + JSON.stringify(r));
-    assert(r.tiles === 8 && r.after === 7 && r.firstNew, vp + ': trong cửa có 8 nhãn Mới, mở bể cá thì còn 7 ' + JSON.stringify(r));
+    assert(r.doorTag && r.doorTag.includes('7') && r.inside, vp + ': cửa Đóng vai có nhãn 7 trò mới, nằm trong cửa ' + JSON.stringify(r));
+    assert(r.tiles === 7 && r.after === 6 && r.firstNew, vp + ': trong cửa có 7 nhãn Mới, mở bể cá thì còn 6 ' + JSON.stringify(r));
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
   await ev(`store.set('newSeen', Object.keys(NEW_GAMES)); currentDoor=null; settings.level=1; saveSettings(); goHome()`);
