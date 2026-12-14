@@ -3474,6 +3474,17 @@ test('shadow: Xưởng ghép bóng – 40 màn là hình có tên, chia mảnh t
     drag(el0, sol.x, sol.y); await w(200); r.placed=G.pieces()[0].on && G.moves()===1;
     // chạm mảnh trên bóng: lấy ra
     const on=board.querySelector('.gb-piece.on'); pe(on,'pointerdown',on.getBoundingClientRect().left+3,on.getBoundingClientRect().top+3); pe(on,'pointerup',on.getBoundingClientRect().left+3,on.getBoundingClientRect().top+3); await w(150); r.out=!G.pieces()[0].on;
+    // lỗi iPhone (bản 132): kéo mảnh đang nằm trên bóng ra – mảnh bị chuyển về khay giữa lúc kéo nên "nhấc tay" không tới mảnh.
+    // Nay theo dõi trên cả cửa sổ: nhấc tay ở bất cứ đâu cũng xong lượt kéo, không còn hình kéo treo trên màn hình
+    drag(el0, sol.x, sol.y); await w(150); r.re=G.pieces()[0].on;
+    for(let k=0;k<3;k++){ const pon=board.querySelector('.gb-piece.on'); if(!pon) break; const q=pon.getBoundingClientRect(), b=board.getBoundingClientRect();
+      pe(pon,'pointerdown',q.left+3,q.top+3); pe(document.body,'pointermove',q.left+40,q.top+40); pe(document.body,'pointermove',b.right+60,b.bottom+60); pe(document.body,'pointerup',b.right+60,b.bottom+60); await w(120);
+      if(k<2){ drag(S.querySelectorAll('.gb-tray .gb-piece')[0], sol.x, sol.y); await w(150); } }
+    r.ghosts=S.querySelectorAll('.gb-ghost').length; r.lift=S.querySelectorAll('.gb-piece.lift').length; r.out2=!G.pieces()[0].on;
+    // kéo dở mà mất hẳn "nhấc tay" (chỉ có pointerdown + move), rồi chạm mảnh khác: hình kéo cũ được dọn
+    const tp=S.querySelectorAll('.gb-tray .gb-piece'); const q0=tp[0].getBoundingClientRect(); pe(tp[0],'pointerdown',q0.left+8,q0.top+8); pe(document.body,'pointermove',q0.left+80,q0.top-80);
+    const q1=tp[tp.length-1].getBoundingClientRect(); pe(tp[tp.length-1],'pointerdown',q1.left+8,q1.top+8); pe(tp[tp.length-1],'pointerup',q1.left+8,q1.top+8); await w(100);
+    r.ghosts2=S.querySelectorAll('.gb-ghost').length; r.lift2=S.querySelectorAll('.gb-piece.lift').length;
     S.querySelector('.gb-btn[aria-label="Gợi ý"]').click(); await w(100); r.hint=!!S.querySelector('.gb-hint');
     S.querySelector('.gb-btn[aria-label="Làm lại màn này"]').click(); await w(150); r.reset=G.moves()===0;
     G.solve(); await w(300); r.name=(S.querySelector('.gb-name')||{}).textContent||''; r.goal=(S.querySelector('.gb-goal')||{}).textContent;
@@ -3491,6 +3502,7 @@ test('shadow: Xưởng ghép bóng – 40 màn là hình có tên, chia mảnh t
     G.openMap(); await w(200); const nodes=[...S.querySelectorAll('.gb-node')]; r.nodes=nodes.length; r.done=S.querySelectorAll('.gb-node.done').length; r.lock=nodes[3].classList.contains('lock') && !nodes[2].classList.contains('lock');
     nodes[3].click(); await w(200); r.stillMap=G.ov(); nodes[2].click(); await w(400); r.n3=G.lv().n; return r; })()`);
   assert(g.n0 === 1 && g.noRot && g.back && g.placed && g.out, 'Màn 1: chạm không xoay, kéo sai về khay, kéo đúng nằm lại, chạm lấy ra ' + JSON.stringify(g));
+  assert(g.re && g.out2 && g.ghosts === 0 && g.lift === 0 && g.ghosts2 === 0 && g.lift2 === 0, 'Kéo mảnh trên bóng ra (nhấc tay ngoài mảnh): không còn hình treo trên màn hình ' + JSON.stringify(g));
   assert(g.hint && g.reset, '💡 hiện chỗ của một mảnh, ↩️ làm lại ' + JSON.stringify(g));
   assert(g.name.includes('Ngôi nhà') && g.name.includes('House') && g.goal === '🏠', 'Ghép xong hiện tên hình hai thứ tiếng ' + JSON.stringify(g));
   assert(g.ov && g.best === g.par && g.stars3 === 3 && g.star === 1, 'Lưu kỷ lục, 3 sao, lần đầu được 1 sao ' + JSON.stringify(g));
@@ -4200,6 +4212,12 @@ test('mini-race: Đua xe đếm số – tung xúc xắc (chấm vẽ, đúng s�
         await ev(`document.getElementById('stage').__open('${id}')`); await sleep(600);
         const r0 = await ev(`document.getElementById('stage').__race()`); eq(r0.L, L, `${vp} ${id} lớp ${lv}: độ dài đường`); eq(r0.ND, ND, 'số xúc xắc');
         eq(await ev(`document.querySelectorAll('#stage .rc-cell').length`), L, 'đủ ô');
+        // đường thẳng (bản 142): trong một hàng số tăng từ trái sang phải, cách đều; mọi hàng bắt đầu ở mép trái
+        const lin = await ev(`(()=>{ const c=[...document.querySelectorAll('#stage .rc-cell')].map(e=>e.getBoundingClientRect()), C=document.getElementById('stage').__race().COLS, bad=[];
+          for(let i=1;i<c.length;i++){ if(i%C){ const dx=c[i].left-c[i-1].left, dx0=c[1].left-c[0].left; if(Math.abs(c[i].top-c[i-1].top)>1 || dx<=0 || Math.abs(dx-dx0)>1.5) bad.push(i+1); }
+            else if(Math.abs(c[i].left-c[0].left)>1 || c[i].top<=c[i-1].top) bad.push('hàng '+(i+1)); }
+          return {bad, C, w:Math.round(c[0].width), h:Math.round(c[0].height)}; })()`);
+        assert(lin.bad.length === 0 && lin.w >= 30, `${vp} ${id} lớp ${lv}: đường phải thẳng, ô cách đều ${JSON.stringify(lin)}`);
         const fit = await ev(MG_FIT); eq(fit.length, 0, `${vp} ${id}: ra ngoài màn hình ${fit.join(' | ')}`);
         await ev(`document.querySelector('#stage .rc-roll').click()`); await sleep(300);
         const d = await ev(`(()=>{ const t=document.getElementById('stage').__race(); return {t, pips:[...document.querySelectorAll('#stage .rc-die')].map(d=>d.querySelectorAll('i.on').length)}; })()`);
@@ -4209,7 +4227,10 @@ test('mini-race: Đua xe đếm số – tung xúc xắc (chấm vẽ, đúng s�
           assert(sz.length >= 2 && sz.every(x => x >= 44), `${vp} lớp ${lv}: nút chọn ô đủ to ${sz}`);
           const fit2 = await ev(MG_FIT); eq(fit2.length, 0, `${vp} ${id} lúc hỏi: ra ngoài màn hình ${fit2.join(' | ')}`); }
         if (vp === 'ipad' && lv === 2) await shot('mini-race');
-        if (vp === 'phone' && lv === 2) await shot('mini-race-phone');
+        if (vp === 'ipad' && lv === 'mn' && id === 'city') await shot('mini-race-mn');
+        if (vp === 'ipad' && lv === 4) await shot('mini-race-4');
+        if (vp === 'phoneLand' && lv === 'mn') await shot('mini-race-land');
+        if (vp === 'phone' && id === 'city') await shot('mini-race-phone');
         for (let m = 0; m < 80; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(250);
           if (await ev(`document.getElementById('stage').__race().pos>=document.getElementById('stage').__race().L`)) await sleep(2600); }
         assert(await ev(`!!document.querySelector('#stage .mg-done')`), `${vp} ${id} lớp ${lv}: 3 chặng thì xong`);

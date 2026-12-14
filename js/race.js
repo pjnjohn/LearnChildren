@@ -3,7 +3,10 @@
    🏎️ ĐUA XE ĐẾM SỐ (cửa Đóng vai, bản 114) – tung xúc xắc, đếm chấm, cho xe chạy đúng số ô trên đường đua uốn khúc có số.
    Học từ trạm "cờ đua + gấu" của app bản đồ đảo (chỉ lấy cách chơi). Tập: đếm chấm (nhìn nhanh số lượng), đếm tiếp trên
    trục số, cộng nhẩm.
-   - Mầm non: đường 10 ô, xúc xắc 1–3 chấm; bé chạm xe, mỗi lần đi 1 ô, gấu đếm "một, hai, ba".
+   - Bản 142 (báo cáo "Mini game thịnh hành", Siegler & Ramani 2009): đường THẲNG, ô cách đều, đánh số rõ, mỗi bước đọc to
+     số của ô xe vừa tới. Không còn đường uốn khúc (đi ngược chiều ở hàng lẻ): mỗi hàng 10 ô đi từ trái sang phải như thước,
+     hết hàng xuống đầu hàng dưới (1–10, 11–20, 21–30 thẳng cột theo hàng chục). Máy dọc: hàng 5 ô, vẫn trái → phải.
+   - Mầm non: đường 10 ô thẳng một hàng, xúc xắc 1–3 chấm; bé chạm xe, mỗi lần đi 1 ô, gấu đọc số ô "bốn, năm, sáu".
    - Lớp 1–2: đường 20 ô, xúc xắc 1–6; trước khi chạy hỏi "Xe sẽ tới ô số mấy?" (đếm tiếp: đang ở 7, đi 4 → 11).
    - Lớp 3+: đường 30 ô, 2 xúc xắc; hỏi ô tới (cộng 2 số rồi đếm tiếp).
    - Chạm thừa / chọn sai: không phạt, gấu nhắc; sai 2 lần bàn tay chỉ.  Mỗi đường đua 3 chặng (về đích 3 lần) là xong.
@@ -22,31 +25,33 @@ const rcNum = n => n<=10 ? (num(n) || String(n)) : String(n);
 function rcDie(v){ const d=el('div','rc-die'); for(let i=0;i<9;i++) d.appendChild(el('i', RC_PIPS[v] && RC_PIPS[v].includes(i) ? 'on' : '')); d.dataset.v=v; return d; }
 function startRace(stage){
   return Mini.run(stage, 'race', RC_TRACKS, ctx=>{
-    const tk=ctx.sc, lv=Mini.lv(), L = lv===0 ? 10 : lv<=2 ? 20 : 30, COLS = lv===0 ? 5 : lv<=2 ? 5 : 6, ROWS=L/COLS,
+    const tk=ctx.sc, lv=Mini.lv(), L = lv===0 ? 10 : lv<=2 ? 20 : 30; let COLS=10, ROWS=L/COLS, layout=null; const
           DMAX = lv===0 ? 3 : 6, ND = lv>=3 ? 2 : 1, ASK = lv>=1, LAPS=3;
     const root=el('div','mg rc'), wrap=el('div','mg-wrap'), board=el('div','mg-board rc-board '+tk.bg);
     root.append(Mini.head(ctx, `${tk.ic} ${tr(tk.vi, tk.en)}`), wrap); wrap.appendChild(board); stage.appendChild(root);
     // máy dọc: đường đua trên, xúc xắc dưới; máy ngang: đường đua trái, xúc xắc phải
     const fitR=()=>{ const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return; const tall=r.height>r.width*1.05, ratio=tall?3/4:4/3;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
+      const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall); const nc=(tall || w<600) ? 5 : 10; board.classList.toggle('narrow', nc===5 && !tall); if(nc!==COLS){ COLS=nc; ROWS=L/COLS; if(layout) layout(); }
       board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px'); };
     fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
     window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
     const track=el('div','rc-track'), side=el('div','rc-side'), lapEl=el('div','rc-lap'), dice=el('div','rc-dice'), roll=el('button','rc-roll', `🎲 ${tr('Tung','Roll')}`), ask=el('div','rc-ask');
     side.append(lapEl, dice, roll, ask); board.append(track, side);
-    track.style.setProperty('--c', COLS); track.style.setProperty('--r', ROWS);
     const prog=ctx.prog||{};
     let lap=Math.max(0,(prog.step||1)-1), pos=prog.pos||0, rolled=prog.rolled||null, left=prog.left||0, busy=false, miss=0;
     const save=()=>ctx.save({step:lap+1, pos, rolled, left});
-    // ô số i (0 = vạch xuất phát, L = đích) – đường uốn khúc: hàng chẵn trái → phải, hàng lẻ phải → trái, từ dưới lên
-    const cellXY=i=>{ const k=Math.max(0, i-1), r=Math.floor(k/COLS), c=r%2 ? COLS-1-k%COLS : k%COLS; return [c, ROWS-1-r]; };
+    // ô số i (0 = vạch xuất phát, L = đích) – đường thẳng: mọi hàng đi trái → phải, hàng dưới nối tiếp hàng trên (như thước kẻ)
+    const cellXY=i=>{ const k=Math.max(0, i-1); return [k%COLS, Math.floor(k/COLS)]; };
     const cells=[];
-    for(let i=1;i<=L;i++){ const [c,r]=cellXY(i), d=el('div','rc-cell'+(i===L?' fin':''), i===L ? '🏁' : String(i)); d.style.gridColumn=c+1; d.style.gridRow=r+1; track.appendChild(d); cells[i]=d; }
+    for(let i=1;i<=L;i++){ const d=el('div','rc-cell'+(i===L?' fin':''), i===L ? '🏁' : `<b>${i}</b>`); track.appendChild(d); cells[i]=d; }
     const car=el('div','rc-car', tk.car); track.appendChild(car);
+    // cảnh hai bên đường (chỉ máy ngang, chỗ trống trên và dưới đường)
+    const deco=el('div','rc-deco'); for(let i=0;i<8;i++) deco.appendChild(el('span','rc-d'+(i<4?' up':' dn'), tk.deco[i%tk.deco.length])); board.appendChild(deco);
     const placeCar=()=>{ const [c,r]=cellXY(Math.max(1,pos)); car.style.left=(c*100/COLS)+'%'; car.style.top=(r*100/ROWS)+'%'; car.classList.toggle('start', pos===0);
-      car.classList.toggle('flip', pos>0 && Math.floor((pos-1)/COLS)%2===1);
       cells.forEach((d,i)=>d && d.classList.toggle('past', i<=pos)); };
-    car.style.width=(100/COLS)+'%'; car.style.height=(100/ROWS)+'%';
+    layout=()=>{ track.style.setProperty('--c', COLS); track.style.setProperty('--r', ROWS); board.style.setProperty('--r', ROWS);
+      cells.forEach((d,i)=>{ if(!d) return; const [c,r]=cellXY(i); d.style.gridColumn=c+1; d.style.gridRow=r+1; });
+      car.style.width=(100/COLS)+'%'; car.style.height=(100/ROWS)+'%'; placeCar(); };
     const showDice=()=>{ dice.innerHTML=''; if(rolled) rolled.forEach(v=>dice.appendChild(rcDie(v))); else for(let i=0;i<ND;i++) dice.appendChild(el('div','rc-die blank','?')); };
     const total=()=>rolled ? rolled.reduce((a,b)=>a+b,0) : 0;
     const target=()=>Math.min(L, pos+left);
@@ -68,7 +73,7 @@ function startRace(stage){
       if(ASK){ say(tr('Bé chọn ô xe sẽ tới nhé!','Pick where the car will stop!')); return; }
       step1(); };
     function step1(){
-      pos++; left--; placeCar(); sfx.pop(); const n=total()-left; say(rcNum(n));
+      pos++; left--; placeCar(); sfx.pop(); say(rcNum(pos));   // đọc số của ô vừa tới (Siegler: nói tên số khi đi)
       if(left<=0) arrive(); else save(); ui();
     }
     function askWhere(){
@@ -98,7 +103,7 @@ function startRace(stage){
         return; }
       save(); later(()=>{ if(!rolled && !busy) say(tr(`Xe ở ô ${pos} rồi! Tung tiếp nhé!`, `The car is on ${pos}! Roll again!`)); }, 500);
     }
-    placeCar(); showDice(); ui();
+    layout(); showDice(); ui();
     if(rolled && ASK && left>0) later(askWhere, 500);
     later(()=>{ if(ctx.prog) say(tr('Mình đua tiếp nhé!','Let\'s keep racing!'));
       else say([tr(`Bé tung xúc xắc, đếm chấm rồi cho xe chạy về đích nhé!`, `Roll the dice, count the dots and drive to the finish!`)]); }, 400);
@@ -107,6 +112,7 @@ function startRace(stage){
       if(ASK){ if(!ask.classList.contains('on')) askWhere(); const b=ask.querySelector(`.rc-opt[data-v="${target()}"]`); b && b.click(); while(busy && pos<L){ await mwait(100); } }
       else while(left>0){ car.click(); await mwait(40); } };
     stage.__race=()=>({lap, pos, rolled, left, L, COLS, ND, ask:ASK});
+    stage.__rcXY=i=>cellXY(i);
   });
 }
 GAMES.race = {ic:'🏎️', vi:'Đua xe đếm số', en:'Counting race', bg:'#9bb7d4', start:startRace, mascot:false};
