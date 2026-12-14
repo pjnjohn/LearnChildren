@@ -2937,6 +2937,86 @@ test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn 
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('shadow: Xưởng ghép bóng – 40 màn là hình có tên, chia mảnh theo hạt cố định, kín bóng; màn 1–8 mảnh đúng chiều, 9–20 phải xoay, 21–40 có hình bình hành phải lật; kéo mảnh vào bóng (vừa thì nằm lại, không vừa về khay), chạm để xoay / lấy ra; ghép xong đọc tên hình; lớp lớn hỏi diện tích; kỷ lục, tự sang màn, bản đồ khoá', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; const t0=performance.now();
+    for(let n=1;n<=40;n++){ const a=gbGen(n); if(!a){ bad.push('null '+n); continue; }
+      if(JSON.stringify(a)!==JSON.stringify(gbGen(n))) bad.push('đổi màn '+n);
+      const T=new Map(a.target), used=new Map();
+      for(const p of a.parts){ const c=gbShape(p.type,p.r,p.f); if(!gbFits(T,used,c,p.x,p.y)) bad.push('chồng '+n); gbAdd(used,c,p.x,p.y); }
+      for(const [k,v] of T) if((used.get(k)||0)!==v) bad.push('hở '+n);
+      if(a.tray.length!==a.parts.length) bad.push('khay '+n);
+      const turned=a.tray.filter(t=>{ const p=a.parts[t.k]; return gbSteps(p.type,t.r,t.f,p.r,p.f)>0; }).length;
+      if(n<=8 && turned) bad.push('mầm non phải xoay '+n); if(n>8 && !turned) bad.push('không cần xoay '+n);
+      if(n>20 && !a.parts.some(p=>p.type==='par')) bad.push('không có hình bình hành '+n);
+      if(!a.e || !a.vi || !a.en) bad.push('thiếu tên '+n); }
+    const k=n=>gbGen(n).parts.length;
+    if(!(k(1)<=3 && k(15)>k(1) && k(36)>k(15))) bad.push('không khó dần');
+    return {bad, ms:Math.round(performance.now()-t0)}; })()`);
+  eq(data.bad.length, 0, 'Màn hợp lệ: ' + data.bad.join(' | '));
+  assert(data.ms < 3000, 'Sinh 80 màn mất ' + data.ms + 'ms');
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+    await ev(`store.set('shadowMap', {best:{}}); goHome(); openGame('shadow')`); await sleep(700);
+    for (const n of [1, 12, 30, 39]) {
+      await ev(`document.getElementById('stage').__gb.play(${n})`); await sleep(500);
+      const f = await ev(`(()=>{ const out=[]; [...document.querySelectorAll('#stage .gb-btn, #stage .gb-board, #stage .gb-piece, #stage .gb-flip')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1) out.push(e.className); });
+        return {out, c:parseFloat(getComputedStyle(document.querySelector('#stage .gb')).getPropertyValue('--c'))}; })()`);
+      eq(f.out.length, 0, `${vp} màn ${n}: ra ngoài màn hình ${f.out.join(' | ')}`);
+      assert(f.c >= 44, `${vp} màn ${n}: ô ${f.c}px, cần ≥ 44px`);
+      if (vp === 'ipad') await shot('shadow-' + n);
+      if (vp !== 'ipad' && n === 39) await shot('shadow-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  await ev(`store.set('shadowMap', {best:{}}); goHome(); openGame('shadow')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__gb, r={};
+    const L=G.lv(); r.n0=L.n; const st0=stars; const board=S.querySelector('.gb-board');
+    const c=parseFloat(getComputedStyle(S.querySelector('.gb')).getPropertyValue('--c'));
+    const pe=(node,type,x,y)=>node.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:x,clientY:y,pointerId:1}));
+    const drag=(node,cx,cy)=>{ const sr=node.querySelector('svg').getBoundingClientRect(), x0=sr.left+4, y0=sr.top+4, s=sr.width/ (+node.querySelector('svg').getAttribute('width')), dx=4/s, dy=4/s, b=board.getBoundingClientRect();
+      const X=b.left+(cx+dx)*c, Y=b.top+(cy+dy)*c; pe(node,'pointerdown',x0,y0); pe(node,'pointermove',(x0+X)/2,(y0+Y)/2); pe(node,'pointermove',X,Y); pe(node,'pointerup',X,Y); };
+    // mảnh khay thứ nhất và chỗ đúng của nó trong lời giải
+    const t0=L.tray[0], sol=L.parts[t0.k], el0=S.querySelectorAll('.gb-tray .gb-piece')[0];
+    // chạm nhẹ ở mầm non: không xoay
+    pe(el0,'pointerdown',el0.getBoundingClientRect().left+8,el0.getBoundingClientRect().top+8); pe(el0,'pointerup',el0.getBoundingClientRect().left+8,el0.getBoundingClientRect().top+8); await w(100);
+    r.noRot=G.pieces()[0].r===t0.r && G.moves()===0;
+    // kéo ra ngoài bóng: về khay
+    drag(el0, L.W+3, L.H+3); await w(150); r.back=!G.pieces()[0].on;
+    // kéo vào đúng chỗ: nằm lại
+    drag(el0, sol.x, sol.y); await w(200); r.placed=G.pieces()[0].on && G.moves()===1;
+    // chạm mảnh trên bóng: lấy ra
+    const on=board.querySelector('.gb-piece.on'); pe(on,'pointerdown',on.getBoundingClientRect().left+3,on.getBoundingClientRect().top+3); pe(on,'pointerup',on.getBoundingClientRect().left+3,on.getBoundingClientRect().top+3); await w(150); r.out=!G.pieces()[0].on;
+    S.querySelector('.gb-btn[aria-label="Gợi ý"]').click(); await w(100); r.hint=!!S.querySelector('.gb-hint');
+    S.querySelector('.gb-btn[aria-label="Làm lại màn này"]').click(); await w(150); r.reset=G.moves()===0;
+    G.solve(); await w(300); r.name=(S.querySelector('.gb-name')||{}).textContent||''; r.goal=(S.querySelector('.gb-goal')||{}).textContent;
+    await w(2400); r.ov=G.ov(); r.best=(store.get('shadowMap',{best:{}}).best||{})[1]; r.par=G.lv().par; r.star=stars-st0; r.stars3=S.querySelectorAll('.gb-star.on').length;
+    await w(2800); r.n1=G.lv().n; r.ov1=G.ov();
+    G.solve(); await w(2600); S.querySelector('.gb-card').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(2900); r.stay=G.ov() && G.lv().n===2;
+    // màn 9: chạm mảnh để xoay
+    G.play(9); await w(300); const p9=S.querySelector('.gb-tray .gb-piece'), r9=G.pieces()[0].r; pe(p9,'pointerdown',p9.getBoundingClientRect().left+8,p9.getBoundingClientRect().top+8); pe(p9,'pointerup',p9.getBoundingClientRect().left+8,p9.getBoundingClientRect().top+8); await w(100);
+    r.rot=G.pieces()[0].r===((r9+1)&3) && G.moves()===1;
+    // màn 21: nút ↔ lật mảnh; xong màn hỏi diện tích
+    G.play(21); await w(300); const f0=G.pieces()[0].f; S.querySelector('.gb-tray .gb-flip').click(); await w(100); r.flip=G.pieces()[0].f!==f0;
+    G.solve(); await w(3600); const opts=[...S.querySelectorAll('.gb-area')]; r.area=opts.length>=2 && opts.some(b=>+b.dataset.v===G.lv().area);
+    const wrong=opts.filter(b=>+b.dataset.v!==G.lv().area); wrong[0].click(); await w(100); (wrong[1]||wrong[0]).click(); await w(150); r.areaHint=!!S.querySelector('.gb-area.fe-hint');
+    opts.find(b=>+b.dataset.v===G.lv().area).click(); await w(900); r.after=!!S.querySelector('.gb-stars');
+    G.openMap(); await w(200); const nodes=[...S.querySelectorAll('.gb-node')]; r.nodes=nodes.length; r.done=S.querySelectorAll('.gb-node.done').length; r.lock=nodes[3].classList.contains('lock') && !nodes[2].classList.contains('lock');
+    nodes[3].click(); await w(200); r.stillMap=G.ov(); nodes[2].click(); await w(400); r.n3=G.lv().n; return r; })()`);
+  assert(g.n0 === 1 && g.noRot && g.back && g.placed && g.out, 'Màn 1: chạm không xoay, kéo sai về khay, kéo đúng nằm lại, chạm lấy ra ' + JSON.stringify(g));
+  assert(g.hint && g.reset, '💡 hiện chỗ của một mảnh, ↩️ làm lại ' + JSON.stringify(g));
+  assert(g.name.includes('Ngôi nhà') && g.name.includes('House') && g.goal === '🏠', 'Ghép xong hiện tên hình hai thứ tiếng ' + JSON.stringify(g));
+  assert(g.ov && g.best === g.par && g.stars3 === 3 && g.star === 1, 'Lưu kỷ lục, 3 sao, lần đầu được 1 sao ' + JSON.stringify(g));
+  assert(g.n1 === 2 && !g.ov1 && g.stay, 'Tự sang màn sau 2,5 giây; chạm bảng thì dừng ' + JSON.stringify(g));
+  assert(g.rot && g.flip, 'Màn 9 chạm để xoay, màn 21 nút ↔ lật ' + JSON.stringify(g));
+  assert(g.area && g.areaHint && g.after, 'Lớp lớn: hỏi diện tích, sai 2 lần thì chỉ đáp án, đúng thì sang bảng sao ' + JSON.stringify(g));
+  assert(g.nodes === 40 && g.done === 3 && g.lock && g.stillMap && g.n3 === 3, 'Bản đồ 40 màn, khoá màn chưa tới ' + JSON.stringify(g));
+  await ev(`goHome(); openGame('shadow')`); await sleep(600);
+  eq(await ev(`document.getElementById('stage').__gb.lv().n`), 3, 'Mở lại trò thì vào màn đầu tiên chưa qua');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('pipes: Dẫn nước – 60 màn sinh từ hạt cố định (chơi lại đúng màn đó), giải được, chưa giải sẵn, khó dần (3×3 → 7×7, 2 cây từ màn 31, 3 cây từ màn 48); chạm ô thì xoay, nước tới cây thì hoa nở; xong màn lưu kỷ lục số lần xoay, lần đầu được 1 sao, 2,5 giây tự sang màn tiếp; 💡 chỉ ô cần xoay; ↩️ làm lại; bản đồ khoá màn chưa tới; vừa màn hình, ô đủ to cho tay bé', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[]; const t0=performance.now(); const pars=[];
