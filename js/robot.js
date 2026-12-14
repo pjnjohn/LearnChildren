@@ -79,7 +79,7 @@ function startRobot(stage){
       const w=Math.max(120, Math.min(r.width, r.height*ratio)); board.classList.toggle('tall', tall);
       board.style.width=w+'px'; board.style.height=(w/ratio)+'px'; board.style.setProperty('--u', (w/(tall?75:100))+'px');
       const sw = tall ? w*.92 : w*.59, sh = tall ? (w/ratio)*.5 : (w/ratio)*.92, g=Math.min(sw*.86, sh*.8);
-      field.style.width=g+'px'; field.style.height=g+'px'; };
+      field.style.width=g+'px'; field.style.height=g+'px'; field.style.setProperty('--g', g+'px'); };
     fitR(); requestAnimationFrame(fitR); let ro=null; if(typeof ResizeObserver!=='undefined'){ ro=new ResizeObserver(fitR); ro.observe(wrap); }
     window.addEventListener('resize', fitR); ctx.off.push(()=>{ if(ro) ro.disconnect(); window.removeEventListener('resize', fitR); });
     const pr=ctx.prog||{};
@@ -94,7 +94,7 @@ function startRobot(stage){
     function drawFence(){ fence.innerHTML=''; decor.slice(-10).forEach((d,i)=>{ const e=el('span','rb-dec', d.e); e.style.left=d.x+'%'; e.style.animationDelay=(-i*0.5)+'s'; fence.appendChild(e); }); }
     function place(e, [c,r]){ e.style.left=((c+.5)/T.N*100)+'%'; e.style.top=((r+.5)/T.N*100)+'%'; }
     function build(){
-      grid.innerHTML=''; field.className='rb-field rb-'+T.m; grid.style.setProperty('--n', T.N);
+      grid.innerHTML=''; field.className='rb-field rb-'+T.m; grid.style.setProperty('--n', T.N); field.style.setProperty('--n', T.N);
       for(let r=0;r<T.N;r++) for(let c=0;c<T.N;c++){ const b=el('button','rb-cell'); b.dataset.c=c; b.dataset.r=r; b.style.left=(c/T.N*100)+'%'; b.style.top=(r/T.N*100)+'%'; b.onclick=()=>tapCell(c,r,b); grid.appendChild(b); }
       if(T.m==='coord'){ for(let i=0;i<T.N;i++){ const a=el('span','rb-lab col', colName(i)); a.style.left=((i+.5)/T.N*100)+'%'; grid.appendChild(a); const b=el('span','rb-lab row', String(T.N-i)); b.style.top=((i+.5)/T.N*100)+'%'; grid.appendChild(b); } }
       if(T.O!=null){ const ax=el('div','rb-axis x'), ay=el('div','rb-axis y'); ax.style.top=((T.O+.5)/T.N*100)+'%'; ay.style.left=((T.O+.5)/T.N*100)+'%'; grid.append(ax, ay);

@@ -1346,3 +1346,56 @@
 .pp.short .pp-title{font-size:16px}
 .pp.short .pp-pal{display:none}
 @media (prefers-reduced-motion:reduce){.pp-cell svg{transition:none}.pp-cell.wet .pp-water,.pp-buddy{animation:none}}
+/* ===== 🔍 Bản 131: phóng to hình trong các trò Đóng vai =====
+   Chủ dự án thấy hình còn nhỏ, chưa thu hút. Nhân vật, con vật, đồ vật chính to hơn khoảng 1,4–1,6 lần;
+   bạn đồng hành, lời nhắc và nút chọn cũng to hơn để lấp chỗ trống bên phải. */
+/* bạn đồng hành + lời nhắc */
+.aq-buddy,.mh-buddy,.rb-buddy,.ln-buddy{font-size:calc(var(--u)*8)}
+.vl-fox{font-size:calc(var(--u)*8.5)}
+.aq-bubble,.mh-bubble,.rb-bubble,.ln-bubble,.vl-bubble{font-size:calc(var(--u)*2.15)}
+.aq-q,.mh-q,.rb-q,.ln-q,.fl-q,.bal-q,.tl-q,.pi-q{font-size:calc(var(--u)*2.6)}
+/* nút chọn to hơn */
+.aq-opt,.mh-opt,.ln-opt,.rb-opt,.tl-opt,.bal-opt{font-size:max(18px,calc(var(--u)*3.6));min-height:max(52px,calc(var(--u)*9));min-width:max(60px,calc(var(--u)*10.5))}
+.ln-opts.letters .ln-opt{font-size:max(24px,calc(var(--u)*5.2))}
+.ln-opts.pics .ln-opt{font-size:max(30px,calc(var(--u)*7))}
+.ln-opts.sent .ln-opt,.ln-words .ln-opt{font-size:max(17px,calc(var(--u)*2.9));min-width:max(48px,calc(var(--u)*7));min-height:max(48px,calc(var(--u)*7.5))}
+.mh-opts.shapes .mh-opt svg{width:calc(var(--u)*10);height:calc(var(--u)*10)}
+.mh-popopt,.aq-decopt,.rb-decopt{font-size:calc(var(--u)*6.6)}
+.rb-key{font-size:max(22px,calc(var(--u)*4.4));min-height:max(52px,calc(var(--u)*8.5));min-width:max(56px,calc(var(--u)*9))}
+.fl-guess{font-size:max(18px,calc(var(--u)*3.2))}
+/* 🐠 bể cá */
+.aq-body{font-size:calc(var(--u)*8.6)}
+.aq-dec{font-size:calc(var(--u)*7)}
+/* 🎩 mũ ảo thuật */
+.mh-bun{font-size:calc(var(--u)*8.4)}
+.mh-pop{font-size:calc(var(--u)*6.2)}
+/* 🤖 rô-bốt: theo cỡ ô lưới */
+.rb-bot{font-size:min(calc(var(--g,40px)/var(--n,4)*.78),calc(var(--u)*10))}
+.rb-goal,.rb-block{font-size:min(calc(var(--g,40px)/var(--n,4)*.66),calc(var(--u)*8.5))}
+.rb-dec{font-size:calc(var(--u)*5.4)}
+/* 🏮 phố đèn lồng */
+.ln-pic{font-size:calc(var(--u)*11)}.ln-pic.sm{font-size:calc(var(--u)*7.5)}
+.ln-letter{font-size:calc(var(--u)*12)}
+.ln-row .ln-lamp{width:calc(var(--u)*7.4)}.ln-row .ln-lamp .ln-body{height:calc(var(--u)*7)}
+/* 🧪 chìm hay nổi */
+.fl-obj{font-size:calc(var(--u)*11);width:calc(var(--u)*13)}
+/* ⚖️ cân */
+.bal-cube{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);font-size:calc(var(--u)*3)}
+/* 📮 bác đưa thư, 🚤 cứu hộ, 🍕 pizza, 🏎️ đua xe, 🏡 làng */
+.pm-who{font-size:calc(var(--u)*7.6)}
+.rs-e{font-size:calc(var(--u)*9)}
+.pi-g{font-size:calc(var(--u)*7.4)}
+.rc-car{font-size:calc(var(--u)*8)}
+.vl-ce{font-size:calc(var(--u)*7)}
+.vl-lot span{font-size:calc(var(--u)*9.4)}
+/* điện thoại dọc: khung thấp hơn nên giữ vừa */
+.mg-board.tall .aq-buddy,.mg-board.tall .mh-buddy,.mg-board.tall .ln-buddy{font-size:calc(var(--u)*6.5)}
+.mg-board.tall .ln-pic{font-size:calc(var(--u)*7.5)}.mg-board.tall .ln-letter{font-size:calc(var(--u)*8.5)}
+.pi-bit{font-size:calc(var(--u)*3.8)}
+/* màn thấp (điện thoại xoay ngang): khung nhỏ, nút giữ cỡ vừa đủ chạm để không tràn */
+@media (max-height:520px){
+  .aq-opt,.mh-opt,.ln-opt,.rb-opt,.tl-opt,.bal-opt{min-height:44px;min-width:44px;font-size:max(16px,calc(var(--u)*3.2))}
+  .ln-opts.letters .ln-opt{font-size:max(20px,calc(var(--u)*4.4))}
+  .ln-opts.pics .ln-opt{font-size:max(24px,calc(var(--u)*5.6))}
+  .rb-key{min-height:44px;min-width:44px}
+}
