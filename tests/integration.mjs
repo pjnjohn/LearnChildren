@@ -2646,7 +2646,7 @@ test('mini: mục Mini game riêng, không có rương/sao, không vào nhiệm 
     const ids=a=>new Set(a.map(x=>x.id)).size===a.length;
     return {tiles, bad, n:[PLACE_SCENES.length, RECIPES.length, CL_SCENES.length, DZ_THEMES.length, DMOVES.length, danceSongs().length],
       uniq: ids(PLACE_SCENES)&&ids(RECIPES)&&ids(CL_SCENES)&&ids(DZ_THEMES), quest: questPicks().filter(id=>['place','cook','clean','dance','design'].includes(id)) }; })()`);
-  eq(r.tiles.length, 26, 'Cửa Đóng vai phải có 26 trò: ' + r.tiles.join(','));
+  eq(r.tiles.length, 27, 'Cửa Đóng vai phải có 27 trò: ' + r.tiles.join(','));
   eq(r.bad.length, 0, 'Dữ liệu sai: ' + r.bad.slice(0, 5).join(' | '));
   assert(r.n[0] >= 15 && r.n[1] >= 12 && r.n[2] >= 8 && r.n[3] >= 7 && r.n[5] >= 10, 'Cần đa dạng nội dung: ' + r.n.join(','));
   assert(r.uniq, 'Trùng id cảnh'); eq(r.quest.length, 0, 'Mini game không được vào nhiệm vụ hôm nay');
@@ -2868,6 +2868,72 @@ test('mini-robot: Rô-bốt giao hàng – mầm non chạm mũi tên đi từng
   await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(800);
   const r2 = await ev(`document.getElementById('stage').__rb()`);
   eq(r2.k + ':' + (r2.decor >= 1), '1:true', 'Làm tiếp: giữ lượt và đồ trang trí');
+  await ev(`settings.level=1; saveSettings(); goHome()`);
+});
+
+test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn hình chọn chữ đầu / nhìn chữ chọn hình (không để O với Ô, D với Đ cùng câu); lớp 1 ghép âm đầu + vần; lớp 2 chính tả; lớp 3 chạm từ theo thứ tự thành câu (sai 2 lần chỉ từ kế tiếp); lớp 4 động từ, tính từ, lớp 5 quan hệ từ, đại từ; lớp 6–7 đồng nghĩa, trái nghĩa, từ láy, Hán Việt; lớp 8–9 biện pháp tu từ, tục ngữ; đúng thì bé chọn kiểu đèn, đèn mang chữ treo lên phố (giữ lại); 5 việc là xong', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; const base=x=>x.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace('Đ','D');
+    for(const lv of [0,1,2,3,4,5,6,7,8,9]) for(let i=0;i<300;i++){ const t=lnTask(lv,i%5);
+      if(lnMode(lv)!==t.m) bad.push('mode '+lv+' '+t.m);
+      if(t.m!=='order' && t.m!=='kind'){ if(!t.opts || !t.opts.includes(t.want)) bad.push('want '+JSON.stringify(t));
+        if(t.m!=='spell' && t.opts.length!==3) bad.push('n3 '+JSON.stringify(t));
+        if(t.opts && new Set(t.opts).size!==t.opts.length) bad.push('dup '+JSON.stringify(t)); }
+      if(t.m==='mn' && t.kind==='letter' && new Set(t.opts.map(base)).size!==3) bad.push('lookalike '+t.opts.join(''));
+      if(t.m==='syll' && t.opts.some(v=>v!==t.want && LN_SYLL.some(s=>s[0]===(t.miss==='rime' ? t.on+v : v+t.ri)))) bad.push('syll2 '+JSON.stringify(t));
+      if(t.m==='syll' && t.on+t.ri!==t.w) bad.push('syll '+t.w);
+      if(t.m==='spell' && t.gap.replace('_',t.want)!==t.full) bad.push('spell '+t.full);
+      if(t.m==='order' && (t.mix.slice().sort().join()!==t.words.slice().sort().join() || t.mix.join(' ')===t.s)) bad.push('order '+t.s);
+      if(t.m==='kind' && !t.chunks.includes(t.want)) bad.push('kind '+JSON.stringify(t));
+      if(t.m==='pair' && t.kind==='lay' && lv>=7) bad.push('lay7');
+      if(t.m==='pair' && t.kind==='hv' && lv<7) bad.push('hv6');
+      if(t.m==='rhet' && t.kind==='pv' && lv<9) bad.push('pv8');
+      if(!t.word) bad.push('word '+JSON.stringify(t)); }
+    return bad.slice(0,5); })()`);
+  eq(data.length, 0, 'Đề hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    for (const lv of ['mn', 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      await ev(`settings.level=${JSON.stringify(lv)}; saveSettings(); goHome(); openGame('lantern')`); await sleep(700);
+      for (const id of (vp === 'ipad' && lv === 'mn' ? ['night', 'river', 'garden', 'market', 'snow'] : ['night'])) {
+        await ev(`document.getElementById('stage').__open('${id}')`); await sleep(1000);
+        const fit = await ev(MG_FIT + `.concat([...document.querySelectorAll('#stage .ln-opt, #stage .ln-card, #stage .ln-bubble')].filter(e=>{ const r=e.getBoundingClientRect(); return r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1; }).map(e=>e.className))`);
+        eq(fit.length, 0, `${vp} ${id} lớp ${lv}: ra ngoài màn hình ${fit.join(' | ')}`);
+        if (vp === 'ipad' && id === 'night') await shot('mini-lantern-' + lv);
+        if (vp === 'ipad' && lv === 'mn' && id !== 'night') await shot('mini-lantern-' + id);
+        if (vp === 'phone') await shot('mini-lantern-phone');
+        if (vp === 'phoneLand') await shot('mini-lantern-land');
+        for (let m = 0; m < 80; m++) { if (await ev(`!!document.querySelector('#stage .mg-done')`)) break; await ev(`document.getElementById('stage').__auto()`); await sleep(lv === 3 ? 500 : 900); }
+        assert(await waitFor(`!!document.querySelector('#stage .mg-done')`, 8000).then(() => true, () => false), `${vp} ${id} lớp ${lv}: 5 việc thì xong`);
+      }
+      if (vp !== 'ipad') break;
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  // mầm non: sai 2 lần có chỉ; đúng thì chọn đèn, đèn treo lên phố
+  await viewport('ipad'); await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('lantern')`); await sleep(600);
+  await ev(`Mini.set('ln_market', []); document.getElementById('stage').__open('market')`); await sleep(900);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), r={};
+    const T=S.__ln().task; r.m0=T.m; r.n=S.__ln().nOpts; r.l0=S.__ln().lamps;
+    const bad=()=>[...S.querySelectorAll('.ln-opt')].find(b=>b.dataset.v!==String(T.want));
+    bad().click(); await w(60); bad().click(); await w(60); const hh=S.querySelector('.ln-opt.fe-hint'); r.hand=!!hh && hh.dataset.v===String(T.want);
+    hh.click(); await w(1400); r.phase=S.__ln().phase; r.picks=S.querySelectorAll('.ln-pick .ln-lamp').length;
+    S.querySelector('.ln-pick').click(); await w(300); r.l1=S.__ln().lamps; const lit=S.querySelectorAll('.ln-row .ln-lamp.lit'); r.word=lit.length ? lit[lit.length-1].querySelector('b').textContent : ''; r.dim=S.querySelectorAll('.ln-row .ln-lamp.dim').length; r.want=T.word;
+    await w(1500); r.k=S.__ln().k; return r; })()`);
+  assert(g.m0 === 'mn' && g.n === 3 && g.hand, 'Mầm non: 3 lựa chọn, sai 2 lần có chỉ ' + JSON.stringify(g));
+  assert(g.phase === 'pick' && g.picks === 3 && g.l1 === g.l0 + 1 && g.word === g.want && g.dim === 4 && g.k === 1, 'Đúng thì chọn 1 trong 3 kiểu đèn, đèn mang chữ treo lên phố, còn 4 đèn mờ chờ thắp ' + JSON.stringify(g));
+  // làm tiếp
+  await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('lantern')`); await sleep(600);
+  await ev(`document.querySelector('#stage .mg-cont').click()`); await sleep(800);
+  const r2 = await ev(`document.getElementById('stage').__ln()`);
+  eq(r2.k + ':' + (r2.lamps >= 1), '1:true', 'Làm tiếp: giữ việc đang làm và đèn trên phố');
+  // lớp 3: chạm sai từ 2 lần thì bàn tay chỉ từ kế tiếp
+  await ev(`settings.level=3; saveSettings(); goHome(); openGame('lantern')`); await sleep(600);
+  await ev(`document.getElementById('stage').__open('river')`); await sleep(900);
+  const o = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), T=S.__ln().task, r={m:T.m};
+    const wrong=[...S.querySelectorAll('.ln-w')].find(b=>b.dataset.v!==T.words[0]); wrong.click(); await w(60); wrong.click(); await w(60);
+    const hh=S.querySelector('.ln-w.fe-hint'); r.hand=!!hh && hh.dataset.v===T.words[0]; hh.click(); await w(60); r.built=S.__ln().built; return r; })()`);
+  assert(o.m === 'order' && o.hand && o.built === 1, 'Lớp 3: sai 2 lần chỉ từ kế tiếp, chạm đúng thì từ vào câu ' + JSON.stringify(o));
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
