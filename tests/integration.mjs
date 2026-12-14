@@ -71,6 +71,7 @@ async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emul
 async function boot({ clear = true, setup = '', demo = false } = {}) {
   await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
   if (clear || setup) {
+    await waitFor(`typeof GAMES==='object' && typeof NEW_GAMES==='object'`).catch(() => {});   // máy bận: chờ nạp xong main.js
     // bản 94: mặc định coi như bé đã xem làm mẫu mọi trò (bài test cũ không đổi); bài thử làm mẫu gọi boot({demo:true})
     await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' + (demo ? '' : ' localStorage.setItem("demoSeen", JSON.stringify(Object.keys(GAMES)));') + ' localStorage.setItem("newSeen", JSON.stringify(Object.keys(NEW_GAMES)));' : ''} ${setup} })()`);
     await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
@@ -3005,6 +3006,67 @@ test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn 
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('nonogram: Tranh ô bí mật – 30 tranh giải được hết bằng suy luận (có ô tặng khi cần); chạm tô / chấm ✖️, kéo tô cả dãy; số của hàng khớp thì mờ; 💡 nhắc ô nhầm hoặc chỉ ô suy ra được; ↩️ xoá; giải xong hiện màu tranh + tên hai thứ tiếng, lưu bộ sưu tập, tự sang tranh sau; bản đồ khoá; làm dở mở lại đúng chỗ', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; const t0=performance.now();
+    for(let n=1;n<=NG_N;n++){ const P=ngPuzzle(n); if(P.sol.some(r=>r.length!==P.W)) bad.push('rộng '+n);
+      const g=P.sol.map(r=>r.map(()=>-1)); P.given.forEach(([x,y])=>{ g[y][x]=1; }); ngSolve(P,g);
+      if(g.some((r,y)=>r.some((v,x)=>v!==P.sol[y][x]))) bad.push('chưa giải được '+n);
+      if(P.given.length>2) bad.push('tặng nhiều '+n); if(P.W>8 || P.H>8) bad.push('to '+n);
+      if(!P.e || !P.vi || !P.en) bad.push('tên '+n);
+      for(let y=0;y<P.H;y++) for(let x=0;x<P.W;x++) if(P.sol[y][x] && !P.col[y][x]) bad.push('màu '+n); }
+    return {bad, ms:Math.round(performance.now()-t0), ids:new Set(NG_ART.map(a=>a[0])).size}; })()`);
+  eq(data.bad.length, 0, 'Tranh hợp lệ: ' + data.bad.join(' | ')); eq(data.ids, 30, '30 tranh khác nhau'); assert(data.ms < 1500, 'Kiểm 30 tranh mất ' + data.ms + 'ms');
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`store.set('ngMap', {done:{}}); goHome(); openGame('nonogram')`); await sleep(700);
+    for (const n of [1, 15, 30]) {
+      await ev(`document.getElementById('stage').__ng.play(${n})`); await sleep(500);
+      const f = await ev(`(()=>{ const out=[]; [...document.querySelectorAll('#stage .ng-btn, #stage .ng-cell, #stage .ng-cc, #stage .ng-rc')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1) out.push(e.className); });
+        return {out:[...new Set(out)], c:document.querySelector('#stage .ng-cell').getBoundingClientRect().width}; })()`);
+      eq(f.out.length, 0, `${vp} tranh ${n}: ra ngoài màn hình ${f.out.join(' | ')}`);
+      assert(f.c >= (vp === 'ipad' ? 44 : 28), `${vp} tranh ${n}: ô ${Math.round(f.c)}px`);
+      if (vp === 'ipad') await shot('nonogram-' + n);
+      if (vp !== 'ipad' && n === 30) await shot('nonogram-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`store.set('ngMap', {done:{}}); goHome(); openGame('nonogram')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__ng, r={}, B=S.querySelector('.ng-board');
+    const pe=(type,p)=>B.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:p.x,clientY:p.y,pointerId:1}));
+    const tap=(x,y)=>{ const p=G.xy(x,y); pe('pointerdown',p); pe('pointerup',p); };
+    r.n0=G.P().n; const P=G.P();   // tim: hàng 2 = ●●●●●
+    tap(0,1); await w(50); r.fill=G.st()[1][0]===1; tap(0,1); await w(50); r.clear=G.st()[1][0]===0;
+    // kéo tô cả hàng 2
+    const a=G.xy(0,1), b=G.xy(4,1); pe('pointerdown',a); pe('pointermove',G.xy(2,1)); pe('pointermove',b); pe('pointerup',b); await w(50);
+    r.row=G.st()[1].every(v=>v===1); r.rowOk=S.querySelectorAll('.ng-rc')[1].classList.contains('ok');
+    // chấm ✖️ ô (0,0)
+    S.querySelector('.ng-m[aria-label="Chấm ô trống"]').click(); tap(0,0); await w(50); r.x=G.st()[0][0]===2;
+    S.querySelector('.ng-m[aria-label="Tô ô"]').click();
+    // tô nhầm (0,4) rồi 💡 nhắc ô nhầm
+    tap(0,4); await w(50); S.querySelector('.ng-btn[aria-label="Gợi ý"]').click(); await w(80); r.wrong=!!S.querySelector('.ng-cell.wrong');
+    tap(0,4); await w(50); S.querySelector('.ng-btn[aria-label="Gợi ý"]').click(); await w(80); const h=S.querySelector('.ng-cell.hint'); r.hint=!!h;
+    if(h){ const x=+h.dataset.x, y=+h.dataset.y; r.hintOk=G.st()[y][x]!==(P.sol[y][x]?1:2); }
+    S.querySelector('.ng-btn[aria-label="Xoá làm lại"]').click(); await w(50); r.reset=G.st().flat().every(v=>v===0);
+    // làm dở rồi mở lại: còn nguyên
+    tap(2,2); await w(50); return r; })()`);
+  assert(g.n0 === 1 && g.fill && g.clear, 'Chạm tô, chạm lại xoá ' + JSON.stringify(g));
+  assert(g.row && g.rowOk && g.x, 'Kéo tô cả hàng, số hàng mờ khi khớp, chấm ✖️ ' + JSON.stringify(g));
+  assert(g.wrong && g.hint && g.hintOk && g.reset, '💡 nhắc ô nhầm / chỉ ô suy ra được, ↩️ xoá ' + JSON.stringify(g));
+  await ev(`goHome(); openGame('nonogram')`); await sleep(700);
+  eq(await ev(`document.getElementById('stage').__ng.st()[2][2]`), 1, 'Làm dở mở lại còn nguyên ô đã tô');
+  const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__ng, r={}; const st0=stars;
+    G.solve(); await w(1300); r.won=S.querySelector('.ng').classList.contains('won'); r.color=getComputedStyle(S.querySelector('.ng-cell.on')).backgroundColor; r.name=(S.querySelector('.ng-name')||{}).textContent||'';
+    await w(2300); r.ov=G.ov(); r.done=!!store.get('ngMap').done[1]; r.star=stars-st0; await w(2800); r.n1=G.P().n; r.ov1=G.ov();
+    G.openMap(); await w(200); const nodes=[...S.querySelectorAll('.ng-node')]; r.nodes=nodes.length; r.thumb=!!nodes[0].querySelector('.ng-th'); r.lock=nodes[2].classList.contains('lock') && !nodes[1].classList.contains('lock');
+    nodes[2].click(); await w(200); r.stillMap=G.ov(); return r; })()`);
+  assert(d.won && d.color !== 'rgb(79, 93, 122)' && d.name.includes('Trái tim') && d.name.includes('Heart'), 'Giải xong hiện màu tranh và tên ' + JSON.stringify(d));
+  assert(d.ov && d.done && d.star === 1 && d.n1 === 2 && !d.ov1, 'Lưu bộ sưu tập, 1 sao, tự sang tranh 2 ' + JSON.stringify(d));
+  assert(d.nodes === 30 && d.thumb && d.lock && d.stillMap, 'Bản đồ 30 tranh, tranh đã giải có ảnh nhỏ, khoá tranh chưa tới ' + JSON.stringify(d));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('shadow: Xưởng ghép bóng – 40 màn là hình có tên, chia mảnh theo hạt cố định, kín bóng; màn 1–8 mảnh đúng chiều, 9–20 phải xoay, 21–40 có hình bình hành phải lật; kéo mảnh vào bóng (vừa thì nằm lại, không vừa về khay), chạm để xoay / lấy ra; ghép xong đọc tên hình; lớp lớn hỏi diện tích; kỷ lục, tự sang màn, bản đồ khoá', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[]; const t0=performance.now();
@@ -4062,7 +4124,7 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     if (vp === 'ipad') assert(h.fit, 'iPad: màn chính phải vừa 1 màn, không cuộn');
     await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(400);
     const g = await ev(`(()=>{ const ts=[...document.querySelectorAll('#tiles .dgrid .tile')]; return {n:ts.length, back:!!document.querySelector('#tiles .door-back'), minH:Math.min(...ts.map(t=>t.offsetHeight)), names:ts.map(t=>t.querySelector('.tn').textContent), door:!!document.querySelector('#tiles .door')}; })()`);
-    assert(g.n >= 2 && g.n <= 10, vp + ': trang nhóm có 2–10 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
+    assert(g.n >= 2 && g.n <= 12, vp + ': trang nhóm có 2–12 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
     assert(g.minH >= (vp === 'ipad' ? 150 : 110), vp + ': ô trong trang nhóm phải to, thấp nhất ' + g.minH);
     await ev(`[...document.querySelectorAll('#tiles .dgrid .tile')].find(t=>t.textContent.includes('Lật thẻ')).click()`); await sleep(600);
     eq(await ev(`currentGame`), 'memory', vp + ': mở Lật thẻ');

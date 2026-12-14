@@ -86,7 +86,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none;padding
 .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.2vw,26px)}
 .dgrid .tile{position:relative;min-height:clamp(120px,26vh,260px)}
 .dgrid .tile .ic{font-size:clamp(58px,9vh,110px)}
-@media (min-width:700px){.dgrid.many{grid-template-columns:repeat(4,1fr)}.dgrid.more{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:700px){.dgrid.many{grid-template-columns:repeat(4,1fr)}.dgrid.more{grid-template-columns:repeat(5,1fr)}.dgrid.most{grid-template-columns:repeat(6,1fr)}}
 @media (max-width:699px){.dgrid{grid-template-columns:repeat(2,1fr)}}
 .notice{margin:0 16px;padding:10px 16px;border-radius:18px;background:#ffecb3;color:#5a4300;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center}
 .notice button{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;color:#5a4300;white-space:nowrap}

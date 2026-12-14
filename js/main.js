@@ -2,7 +2,7 @@
 /* =========================================================
    MÀN HÌNH CHÍNH & ĐIỀU HƯỚNG
    ========================================================= */
-const ORDER = ['math','viet','english','science','count','letters','animals','flags','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef','dressup','logic','pipes','shadow','princess','rhyme','stack','hide','garden','treasure','race','rescue','clinic','post','pizza','balance','train','float','band','tiles','village','aquarium','magic','robot','lantern','numline'];
+const ORDER = ['math','viet','english','science','count','letters','animals','flags','shapes','compare','memory','puzzle','sort','color','trace','music','stories','bedtime','numpaint','dots','life','clock','place','cook','clean','dance','design','fetch','tapfast','chef','dressup','logic','pipes','shadow','nonogram','princess','rhyme','stack','hide','garden','treasure','race','rescue','clinic','post','pizza','balance','train','float','band','tiles','village','aquarium','magic','robot','lantern','numline'];
 const levelNum = () => settings.level==='mn' ? 0 : (+settings.level||0);
 const levelShort = () => settings.level==='mn' ? tr('🎓 Mầm non','🎓 Preschool') : tr('🎓 Lớp ','🎓 Grade ')+settings.level;
 let cleanup=null;
@@ -20,7 +20,7 @@ function openDoor(id){
 }
 /* 🆕 bản 126: cho bé và bố mẹ biết có trò mới – nhãn "Mới" trên trò và trên cửa chứa trò mới.
    Bé mở trò thì nhãn tắt; nhãn tự hết sau 8 bản cập nhật. Thêm trò mới thì ghi số bản vào NEW_GAMES. */
-const NEW_GAMES = {train:120, float:121, band:122, tiles:123, village:124, aquarium:125, magic:127, robot:128, lantern:129, pipes:130, shadow:132, numline:133};
+const NEW_GAMES = {train:120, float:121, band:122, tiles:123, village:124, aquarium:125, magic:127, robot:128, lantern:129, pipes:130, shadow:132, numline:133, nonogram:135};
 const NewTag = {
   ver(){ return +String(APP_VERSION).split('·').pop().trim() || 0; },
   seen(){ return store.get('newSeen', []) || []; },
@@ -53,7 +53,7 @@ function renderHome(){
     h.onclick=()=>say(tr(D.vi,D.en));
     head.append(back,h);
     const grid=el('div','dgrid');   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
-    const dg0=doorGames(currentDoor), dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))); grid.classList.toggle('many', dg.length>6); grid.classList.toggle('more', dg.length>8);
+    const dg0=doorGames(currentDoor), dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))); grid.classList.toggle('many', dg.length>6); grid.classList.toggle('more', dg.length>8); grid.classList.toggle('most', dg.length>10);
     dg.forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
     box.append(head,grid);
     renderVoiceNotice(); showStars();

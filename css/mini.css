@@ -1552,3 +1552,66 @@
 .bal-q.old{display:none}
 .bal-sopt{font-style:italic;color:#6a1b9a}
 @media (prefers-reduced-motion:reduce){.bal-ball{animation:none}}
+
+/* ===== 🖼️ Tranh ô bí mật (ng-, bản 135) ===== */
+.ng{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 8px 10px;background:linear-gradient(170deg,#eef2fa,#e4eaf6);touch-action:none;user-select:none;-webkit-user-select:none}
+.ng-top{display:flex;align-items:center;gap:8px;width:min(100%,960px);flex:none}
+.ng-btn{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(70,90,130,.14);font-size:24px;flex:none;cursor:pointer}
+.ng-title{display:flex;align-items:baseline;gap:8px;font-weight:900;font-size:clamp(18px,2.8vw,26px);color:#3f4f6e;margin-right:auto}
+.ng-title small{font-size:.65em;color:#7a88a6}
+.ng-mode{display:flex;gap:4px;background:rgba(255,255,255,.6);border-radius:20px;padding:3px}
+.ng-m{box-shadow:none;background:transparent}
+.ng-m.on{background:#fff;box-shadow:0 0 0 3px #8ea6d8,0 3px 10px rgba(70,90,130,.14)}
+.ng-pal{display:flex;align-items:center;gap:8px;width:min(100%,760px);flex:none}
+.ng-buddy{font-size:clamp(30px,5vmin,44px);line-height:1;animation:vlbreath 3s ease-in-out infinite;flex:none}
+.ng-bubble{flex:1;background:#fff;border-radius:18px;padding:8px 14px;font-weight:700;font-size:clamp(15px,2.2vmin,19px);color:#4a5873;box-shadow:0 3px 10px rgba(70,90,130,.1)}
+.ng-main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.ng-wrap{position:relative;padding:calc(var(--c,44px)*.25);border-radius:24px;background:#fff;box-shadow:0 6px 20px rgba(70,90,130,.14)}
+.ng-board{display:grid;touch-action:none}
+.ng-corner{display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*.9);line-height:1}
+.ng-cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;padding-bottom:4px;border-radius:10px 10px 0 0;background:#f3f6fc;margin:0 1px}
+.ng-rc{display:flex;justify-content:flex-end;align-items:center;gap:calc(var(--c)*.16);padding-right:6px;border-radius:10px 0 0 10px;background:#f3f6fc;margin:1px 0}
+.ng-cc b,.ng-rc b{font-weight:900;font-size:max(14px,calc(var(--c)*.42));line-height:1.15;color:#3f4f6e;transition:color .3s}
+.ng-cc.ok b,.ng-rc.ok b{color:#b9c3d6}
+.ng-cell{position:relative;border:1.5px solid #d5ddec;margin:-0.75px;background:#fbfcff;cursor:pointer;transition:background-color .35s}
+.ng-cell.vr{border-right:2.5px solid #9aa8c4}.ng-cell.hr{border-bottom:2.5px solid #9aa8c4}
+.ng-cell.on{background:#4f5d7a;border-color:#4f5d7a}
+.ng-cell.given{background:#6b7a99}
+.ng-cell.given::after{content:'';position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.7)}
+.ng-cell.x::before{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a3aec4;font-weight:900;font-size:calc(var(--c)*.5)}
+.ng-cell.hint{box-shadow:inset 0 0 0 4px #ffcf4a;animation:gbhint .8s ease-in-out infinite alternate}
+.ng-cell.wrong{box-shadow:inset 0 0 0 4px #f4a28c}
+.ng.won .ng-cell{border-color:transparent;background:transparent}
+.ng.won .ng-cell.on{background:var(--fc,#4f5d7a);border-color:var(--fc,#4f5d7a)}
+.ng.won .ng-cell.given::after{display:none}
+.ng.won .ng-cc b,.ng.won .ng-rc b{color:#d3d9e6}
+@keyframes ng-pop{0%{transform:scale(.7)}100%{transform:scale(1)}}.ng-pop{animation:ng-pop .15s ease-out}
+@keyframes ng-tick{0%{opacity:.3}100%{opacity:1}}.ng-tick{animation:ng-tick .2s}
+@keyframes ng-no{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}.ng-no{animation:ng-no .3s}
+.ng-name{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(255,255,255,.95);border-radius:26px;padding:12px 22px;box-shadow:0 10px 28px rgba(70,90,130,.22);text-align:center;white-space:nowrap}
+.ng-ne{font-size:clamp(60px,12vmin,110px);line-height:1}
+.ng-nt{font-weight:900;font-size:clamp(20px,3.4vmin,30px);color:#3f4f6e}
+.ng-nt .bipa{font-weight:600;font-size:.7em;color:#7a88a6}
+.ng-ov{position:absolute;inset:0;z-index:6;background:rgba(238,242,250,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 12px 14px;overflow:auto}
+.ng-ov.ng-map{justify-content:flex-start;background:#eef2fa}
+.ng-card{position:relative;background:#fff;border-radius:28px;padding:18px 24px;text-align:center;max-width:94%;box-shadow:0 10px 30px rgba(70,90,130,.15);overflow:hidden}
+.ng-big{font-size:clamp(56px,11vmin,96px);line-height:1.1}
+.ng-line{font-weight:900;font-size:clamp(20px,3.2vmin,28px);color:#3f4f6e}.ng-line2{font-weight:800;font-size:clamp(16px,2.5vmin,21px);color:#5a6884;margin:4px 0 10px}
+.ng-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ng-ovh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,860px);flex:none}
+.ng-ovt{font-weight:900;font-size:clamp(20px,3vw,28px);color:#3f4f6e}
+.ng-x{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(70,90,130,.14);font-size:22px;flex:none}
+.ng-nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;width:min(100%,860px);flex:none}
+.ng-node{min-height:76px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 10px rgba(70,90,130,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#3f4f6e;cursor:pointer;padding:8px}
+.ng-node b{font-size:22px;font-weight:900}.ng-node small{font-size:16px}
+.ng-node.next{box-shadow:0 0 0 4px #9fb4e0,0 3px 10px rgba(70,90,130,.12)}
+.ng-node.lock{opacity:.45}
+.ng-th{display:grid;width:54px;gap:1px}
+.ng-th i{aspect-ratio:1;border-radius:1px}
+.ng.short{flex-direction:row;align-items:stretch;padding:6px}
+.ng.short .ng-top{display:grid;grid-template-columns:repeat(2,auto);gap:5px;width:auto;align-content:start}
+.ng.short .ng-title{grid-column:1/3;margin:0;justify-content:center;font-size:16px}
+.ng.short .ng-mode{grid-column:1/3;justify-content:center}
+.ng.short .ng-pal{display:none}
+@media (max-width:699px){.ng-btn,.ng-x{min-width:46px;min-height:46px;font-size:21px}.ng-top{gap:5px}}
+@media (prefers-reduced-motion:reduce){.ng-buddy,.ng-cell.hint{animation:none}}
