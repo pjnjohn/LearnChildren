@@ -4039,7 +4039,7 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     if (vp === 'ipad') assert(h.fit, 'iPad: màn chính phải vừa 1 màn, không cuộn');
     await ev(`document.querySelector('#tiles .door[data-id="play"]').click()`); await sleep(400);
     const g = await ev(`(()=>{ const ts=[...document.querySelectorAll('#tiles .dgrid .tile')]; return {n:ts.length, back:!!document.querySelector('#tiles .door-back'), minH:Math.min(...ts.map(t=>t.offsetHeight)), names:ts.map(t=>t.querySelector('.tn').textContent), door:!!document.querySelector('#tiles .door')}; })()`);
-    assert(g.n >= 2 && g.n <= 8, vp + ': trang nhóm có 2–8 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
+    assert(g.n >= 2 && g.n <= 10, vp + ': trang nhóm có 2–10 ô, có ' + g.n); assert(g.back, vp + ': có nút quay lại'); eq(g.door, false, vp + ': trang nhóm không còn cửa');
     assert(g.minH >= (vp === 'ipad' ? 150 : 110), vp + ': ô trong trang nhóm phải to, thấp nhất ' + g.minH);
     await ev(`[...document.querySelectorAll('#tiles .dgrid .tile')].find(t=>t.textContent.includes('Lật thẻ')).click()`); await sleep(600);
     eq(await ev(`currentGame`), 'memory', vp + ': mở Lật thẻ');

@@ -53,7 +53,7 @@ function renderHome(){
     h.onclick=()=>say(tr(D.vi,D.en));
     head.append(back,h);
     const grid=el('div','dgrid');   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
-    const dg0=doorGames(currentDoor), dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))); grid.classList.toggle('many', dg.length>6);
+    const dg0=doorGames(currentDoor), dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))); grid.classList.toggle('many', dg.length>6); grid.classList.toggle('more', dg.length>8);
     dg.forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
     box.append(head,grid);
     renderVoiceNotice(); showStars();
