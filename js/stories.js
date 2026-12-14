@@ -124,7 +124,7 @@ function startStories(stage, opt={}){
     if(i>=qs.length){ if(typeof Talk!=='undefined') Talk.story=s; return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
     const q=qs[i];
     const ov=el('div','pop squiz'), c=el('div','card send');
-    c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word',tr(q.vi,q.en)));
+    c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word', q.sayEn ? `${tr(q.vi,'Listen and pick:')} <b class="sqen">🔊 ${q.sayEn}</b>` : tr(q.vi,q.en)));
     const ch=el('div','sqch'); let tried=false, answered=false;
     q.a.forEach((a,j)=>{ const b=el('button','choice sqa',a); b.__ok=j===q.ok;
       b.onclick=()=>{
@@ -134,9 +134,10 @@ function startStories(stage, opt={}){
           afterSay(praise(), ()=>{ ov.remove(); storyQuiz(s, qs, i+1, ok); });
         } else { tried=true; sfx.bad(); b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); say(tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); }
       }; ch.appendChild(b); });
-    const rep=el('button','pbtn','🔊'); rep.onclick=()=>say(tr(q.vi,q.en));
+    const qSay=()=> q.sayEn ? [tr(q.vi,'Listen and pick:'), {lang:'en', text:q.sayEn}] : tr(q.vi,q.en);
+    const rep=el('button','pbtn','🔊'); rep.onclick=()=>say(qSay());
     c.append(ch, rep); ov.appendChild(c); document.body.appendChild(ov);
-    say((i===0?tr('Bé trả lời câu hỏi nhé! ','Let\'s answer some questions! '):'')+tr(q.vi,q.en));
+    { const lead=i===0?tr('Bé trả lời câu hỏi nhé! ','Let\'s answer some questions! '):''; const qs0=qSay(); say(Array.isArray(qs0) ? [lead+qs0[0], qs0[1]] : lead+qs0); }
   }
   function endPop(s, ok, n){
     const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>${n?`<div class="sqres">${'⭐'.repeat(ok)}${'☆'.repeat(n-ok)}</div>`:''}`);
@@ -160,17 +161,18 @@ function startStories(stage, opt={}){
     // chữ chia theo câu để sáng lên khi đọc; chạm vào một từ để nghe từ đó
     text.innerHTML=''; text.classList.toggle('verse', !!p.verse);
     // đồng dao (verse): mỗi dòng thơ là một câu; chạm một tiếng thì các tiếng cùng vần trong trang đổi màu (nối với 🚂 Tàu vần)
-    const full=tr(p.vi,p.en), parts=p.verse ? full.split('\n').map(s=>s.trim()).filter(Boolean) : splitSent(full);
+    const EN=cur.lang==='en', full=EN ? p.en : tr(p.vi,p.en), parts=p.verse ? full.split('\n').map(s=>s.trim()).filter(Boolean) : splitSent(full);
     parts.forEach(sn=>{ const sp=el('span','ssent'+(p.verse?' sline':''));
       sn.split(/\s+/).forEach((w,i)=>{ if(i) sp.append(' '); const ws=el('span','swd',w);
-        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); wordsOff(); animateOnce(ws,'pulse1'); speakRaw(w.replace(/[.,!?:;"“”]/g,''), LANG);
+        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); wordsOff(); animateOnce(ws,'pulse1'); speakRaw(w.replace(/[.,!?:;"“”]/g,''), EN ? 'en' : LANG);
           const all=[...text.querySelectorAll('.swd')]; all.forEach(x=>x.classList.remove('rhy'));
-          if(p.verse && LANG!=='en'){ const v=storyVan(w), same=all.filter(x=>storyVan(x.textContent)===v); if(v && same.length>1) same.forEach(x=>x.classList.add('rhy')); } };
+          if(p.verse && LANG!=='en' && !EN){ const v=storyVan(w), same=all.filter(x=>storyVan(x.textContent)===v); if(v && same.length>1) same.forEach(x=>x.classList.add('rhy')); } };
         sp.appendChild(ws); });
       text.append(sp,' '); });
+    if(EN && LANG!=='en') text.appendChild(el('div','sgloss', '🇻🇳 '+p.vi.replace(/\n/g,' ')));   // đồng dao tiếng Anh: nghĩa tiếng Việt nhỏ bên dưới
     num.textContent=(pg+1)+' / '+cur.pages.length;
     if(KidRec.rec) KidRec.stop();
-    { const own=cur.grp==='fun' || cur.grp==='rhyme'; bRec.hidden=!own || !Media.db; bHear.hidden=!own || !KidRec.url(cur.id, pg); }
+    { const own=cur.grp==='fun' || cur.grp==='rhyme' || cur.grp==='enrhyme'; bRec.hidden=!own || !Media.db; bHear.hidden=!own || !KidRec.url(cur.id, pg); }
     animateOnce(scene,'pulse1');
     read();
   }
@@ -198,7 +200,7 @@ function startStories(stage, opt={}){
       if(my!==gen) break;
       ss.forEach(x=>x.classList.toggle('on', x===sp));
       wordsOn(sp);
-      await say(sp.textContent);
+      await say(cur.lang==='en' ? [{lang:'en', text:sp.textContent}] : sp.textContent);
       if(my===gen) wordsOff();
     }
     ss.forEach(x=>x.classList.remove('on'));

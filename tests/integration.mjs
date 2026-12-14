@@ -4645,6 +4645,42 @@ test('surprise: câu bí ẩn đúng thì con vật nhảy ra, rương mở mỗ
   }
 });
 
+test('stories-en: Đồng dao tiếng Anh – bài dân gian, chữ tiếng Anh đọc bằng giọng Anh, từng chữ sáng, nghĩa tiếng Việt bên dưới, chạm chữ nghe tiếng Anh; câu hỏi nghe từ tiếng Anh rồi chọn hình', async () => {
+  for (const vp of ['ipad', 'phoneSE']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const d = await ev(`(()=>{ const r=STORIES.filter(s=>s.grp==='enrhyme');
+      return {n:r.length, lang:r.every(s=>s.lang==='en'), badQ:r.filter(s=>!((STORY_QUIZ[s.id]||[]).length===3 && STORY_QUIZ[s.id].every(q=>q.sayEn && q.a.length===3 && q.ok>=0 && q.ok<3 && new Set(q.a).size===3))).map(s=>s.id),
+        badPage:r.filter(s=>s.pages.length<2 || s.pages.some(p=>!(p.verse && p.vi && /\\n/.test(p.en) && STORY_BG[p.bg] && p.pic.length))).map(s=>s.id),
+        words:r.flatMap(s=>STORY_QUIZ[s.id].filter(q=>!s.pages.some(p=>p.en.toLowerCase().includes(q.sayEn.split(' ')[0])))).map(q=>q.sayEn) }; })()`);
+    assert(d.n >= 10 && d.lang, vp + ': cần ≥10 bài đồng dao tiếng Anh ' + JSON.stringify(d));
+    eq(d.badQ.join(), '', vp + ': câu hỏi hỏng'); eq(d.badPage.join(), '', vp + ': trang hỏng'); eq(d.words.join(), '', vp + ': từ hỏi phải có trong bài');
+    // mở bài: chữ tiếng Anh, đọc giọng Anh, từng chữ sáng, dòng nghĩa tiếng Việt
+    await ev(`window.__sp=[]; const o=window.speakText; window.speakText=(t,l,g)=>{ window.__sp.push(l+':'+t); return o(t,l,g); }; store.set('storyAuto', false); openGame('stories')`); await sleep(700);
+    await ev(`[...document.querySelectorAll('#stage .ggroups .gbtn')].find(b=>/tiếng Anh/.test(b.textContent)).click()`); await sleep(400);
+    await ev(`[...document.querySelectorAll('#stage .scard')].find(b=>/Ngôi sao nhỏ/.test(b.textContent)).click()`); await sleep(400);
+    const seen = new Set();
+    for (let i = 0; i < 12; i++) { const k = await ev(`[...document.querySelectorAll('#stage .stext .swd')].findIndex(w=>w.classList.contains('now'))`); if (k >= 0) seen.add(k); await sleep(120); }
+    const p = await ev(`(()=>({lines:[...document.querySelectorAll('#stage .stext .sline')].map(x=>x.textContent), gloss:(document.querySelector('#stage .sgloss')||{}).textContent||'', sp:window.__sp.slice(), fit:(()=>{ const t=document.querySelector('#stage .stext').getBoundingClientRect(), b=document.querySelector('#stage .sbar').getBoundingClientRect(); return t.right<=innerWidth+1 && b.bottom<=innerHeight+1; })()}))()`);
+    assert(p.lines[0] && /^Twinkle, twinkle, little star/.test(p.lines[0]), vp + ': chữ trên trang là tiếng Anh ' + JSON.stringify(p.lines));
+    assert(/Lấp lánh/.test(p.gloss), vp + ': có dòng nghĩa tiếng Việt ' + p.gloss);
+    assert(p.sp.some(x => /^en:Twinkle/.test(x)) && !p.sp.some(x => /^vi:Twinkle/.test(x)), vp + ': đọc bằng giọng tiếng Anh ' + JSON.stringify(p.sp));
+    assert(seen.size >= 2, vp + ': từng chữ sáng theo lời đọc ' + [...seen]); assert(p.fit, vp + ': trang vừa màn');
+    await shot('stories-en-' + vp);
+    // câu hỏi cuối bài: nghe "star" rồi chọn ⭐
+    for (let k = 0; k < 6 && !(await ev(`!!document.querySelector('.squiz')`)); k++) { await ev(`window.__sp=[]; [...document.querySelectorAll('#stage .sbar .pbtn')].find(b=>b.textContent==='➡️').click()`); await sleep(500); }
+    assert(await waitFor(`!!document.querySelector('.squiz .sqen')`, 4000).then(() => true, () => false), vp + ': hết bài có câu hỏi nghe từ tiếng Anh');
+    await waitFor(`window.__sp.includes('en:star')`, 8000).catch(() => 0);
+    const q = await ev(`(()=>({w:document.querySelector('.squiz .sqen').textContent, sp:window.__sp.slice(), n:document.querySelectorAll('.squiz .sqa').length}))()`);
+    assert(/star/.test(q.w) && q.n === 3 && q.sp.some(x => x === 'en:star'), vp + ': câu 1 nghe "star" bằng giọng Anh, 3 hình ' + JSON.stringify(q));
+    await ev(`[...document.querySelectorAll('.squiz .sqa')].find(b=>b.textContent==='⭐').click()`);
+    assert(await waitFor(`/diamond/.test((document.querySelector('.squiz .sqen')||{}).textContent||'')`, 5000).then(() => true, () => false), vp + ': chọn đúng thì sang câu 2');
+    await shot('stories-en-quiz-' + vp);
+    await ev(`document.querySelectorAll('.squiz').forEach(x=>x.remove())`);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+    await ev(`goHome()`);
+  }
+});
+
 test('stories-fun: nhóm Truyện cười và Đồng dao – đủ truyện, có câu hỏi, từng tiếng sáng theo lời đọc, đồng dao xuống dòng theo câu thơ, chạm một tiếng thấy các tiếng cùng vần', async () => {
   for (const vp of ['ipad', 'phoneSE']) {
     await viewport(vp); await boot(); pageErrors = [];
@@ -4659,7 +4695,7 @@ test('stories-fun: nhóm Truyện cười và Đồng dao – đủ truyện, c�
     assert(d.fun >= 10, vp + ': cần ít nhất 10 truyện cười, có ' + d.fun); assert(d.rhyme >= 8, vp + ': cần ít nhất 8 bài đồng dao, có ' + d.rhyme);
     eq(d.noQuiz.join(), '', vp + ': truyện thiếu câu hỏi'); eq(d.badQ.join(), '', vp + ': câu hỏi hỏng'); eq(d.badPage.join(), '', vp + ': trang hỏng');
     eq(d.long.join(), '', vp + ': truyện cười trang quá dài'); eq(d.noVerse.join(), '', vp + ': đồng dao phải chia dòng thơ'); eq(d.dup, 0, vp + ': trùng id truyện');
-    eq(d.grp, 'vn,princess,world,fun,rhyme', vp + ': thứ tự nhóm truyện'); eq(d.van, 'anh,ưa,iêng,i,a,anh', vp + ': tách vần');
+    eq(d.grp, 'vn,princess,world,fun,rhyme,enrhyme', vp + ': thứ tự nhóm truyện'); eq(d.van, 'anh,ưa,iêng,i,a,anh', vp + ': tách vần');
     // mở nhóm Truyện cười, mở một truyện: chữ sáng từng tiếng
     await ev(`store.set('storyAuto', false); openGame('stories')`); await sleep(700);
     const tabs = await ev(`[...document.querySelectorAll('#stage .ggroups .gbtn')].map(b=>({t:b.textContent, h:b.getBoundingClientRect().height}))`);

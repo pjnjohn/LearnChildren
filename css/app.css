@@ -1288,3 +1288,6 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .door-new{top:8px;left:auto;right:8px;font-size:14px;padding:6px 10px}
 @keyframes newglow{0%,100%{transform:scale(1)}50%{transform:scale(1.07);box-shadow:0 2px 12px rgba(255,170,90,.6)}}
 @media (prefers-reduced-motion:reduce){.newtag{animation:none}}
+/* 🇬🇧 đồng dao tiếng Anh (bản 144): nghĩa tiếng Việt nhỏ dưới lời; từ nghe trong câu hỏi */
+.stext .sgloss{display:block;margin-top:.5em;font-size:.62em;font-weight:600;line-height:1.35;color:#7a6f86;opacity:.9}
+.squiz .sqen{display:inline-block;margin-left:.25em;padding:.05em .45em;border-radius:12px;background:#e8f0ff;color:#2f4f9a}
