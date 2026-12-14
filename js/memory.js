@@ -31,9 +31,11 @@ function startMemory(stage){
       let cols=c0, s=0;
       for(let c=2;c<=n;c++){ if(n%c) continue; const rw=n/c, sz=Math.min((r.width-20-gap*(c-1))/c, (H-20-gap*(rw-1))/rw);
         if(sz>s+0.5 || (Math.abs(sz-s)<=0.5 && Math.abs(c-rw)<Math.abs(cols-n/cols))){ s=sz; cols=c; } }
-      s=Math.floor(Math.min(s, 190));
-      grid.style.gridTemplateColumns=`repeat(${cols}, ${s}px)`;
-      cards.forEach(c=>{ c.style.width=c.style.height=s+'px'; c.style.fontSize=s+'px'; });
+      // bố cục 2026-12-14: thẻ lấp vùng dưới hàng chọn số cặp – cạnh ngắn là s, cạnh dài giãn tối đa 1,6 lần (một hàng thẻ thì 1,9) (không chặn 190 px nữa)
+      const rws=n/cols, cw=(r.width-20-gap*(cols-1))/cols, ch=(H-28-gap*(rws-1))/rws;
+      s=Math.floor(Math.min(s, 320)); const w=Math.floor(Math.min(cw, s*1.6)), h=Math.floor(Math.min(ch, s*(rws===1 ? 1.9 : 1.6)));
+      grid.style.gridTemplateColumns=`repeat(${cols}, ${w}px)`;
+      cards.forEach(c=>{ c.style.width=w+'px'; c.style.height=h+'px'; c.style.fontSize=s+'px'; });
     }
     layout();
     window.removeEventListener('resize', onResize); onResize=layout; window.addEventListener('resize', onResize);

@@ -1328,3 +1328,15 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
   #tiles.doorhome .door .dn{font-size:clamp(18px,2.8vh,26px)}
   #tiles.doorhome .door .dmini{font-size:14px;letter-spacing:1px}
 }
+/* — Màu & hình: lưới học vừa một màn (fitLearnGrid) */
+.lg-fit{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.grid.pics.fitg{width:auto;padding:0;justify-content:center;align-content:center}
+.grid.pics.fitg .cell{aspect-ratio:auto;width:100%;height:100%;font-size:calc(var(--s)*.26)}
+.grid.pics.fitg .blob{width:calc(var(--s)*.5);height:calc(var(--s)*.5)}
+.grid.pics.fitg .pn{font-size:clamp(14px,calc(var(--s)*.13),30px)}
+.lg-fit{padding-bottom:48px}
+@media (min-aspect-ratio:3/2){.lg-fit{padding-bottom:0;padding-left:64px}}
+/* — Đếm số: đồ để đếm và đáp án to theo màn (ít đồ thì to hơn) – bố cục 2026-12-14 (1c) */
+.cnt .objs{max-width:96vw}
+.cnt .obj{font-size:clamp(46px,min(calc(62vw / var(--n,5)), calc(30vh / var(--r,1))),190px)}
+.cnt .choice{min-width:clamp(110px,min(24vw,27vh),320px);height:clamp(110px,min(24vw,27vh),320px);font-size:clamp(56px,min(13vw,15vh),190px)}

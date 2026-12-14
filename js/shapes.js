@@ -2,6 +2,8 @@
 /* =========================================================
    6. MÀU SẮC & HÌNH KHỐI
    ========================================================= */
+/* bố cục 2026-12-14 (1c): lưới học màu/hình lấp vùng – ô vuông to nhất vừa một màn (Mini.cardGrid), không cuộn */
+function fitLearnGrid(area, g){ area.classList.remove('scroll'); area.classList.add('lg-fit'); g.classList.add('fitg'); Mini.cardGrid(area, g); }
 function learnColors(area){
   area.classList.add('scroll');
   const g=el('div','grid pics');
@@ -15,7 +17,7 @@ function learnColors(area){
     };
     g.appendChild(b);
   });
-  area.appendChild(g);
+  area.appendChild(g); fitLearnGrid(area, g);
 }
 function learnShapes(area){
   area.classList.add('scroll');
@@ -31,7 +33,7 @@ function learnShapes(area){
     };
     g.appendChild(b);
   });
-  area.appendChild(g);
+  area.appendChild(g); fitLearnGrid(area, g);
 }
 function quizShapes(area){
   const colorOf=id=>SCOLORS.find(c=>c[0]===id);

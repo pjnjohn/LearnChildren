@@ -28,7 +28,7 @@ const COUNT_TASKS = [
       ask:tr(`Bé chạm vào tất cả ${cName(e)} nhé!`, `Tap all the ${cName(e)}!`)}; }
 ];
 function startCount(stage){
-  const area=el('div','area'); stage.appendChild(area); countArea=area;
+  const area=el('div','area cnt'); stage.appendChild(area); countArea=area;
   quiz(area, {
     tasks: COUNT_TASKS,
     pickTarget: r => { const max=countMax(r); return {n:randInt(1,max), e:countItem(), max}; },
@@ -42,6 +42,7 @@ function startCount(stage){
     renderChoice: n => String(n),
     renderPrompt: (box, t) => {
       const objs=el('div','objs'); let counted=0;
+      objs.style.setProperty('--n', Math.min(t.n,5)); objs.style.setProperty('--r', Math.ceil(t.n/5));   // bố cục 2026-12-14: ít đồ thì đồ to
       for(let i=0;i<t.n;i++){
         const b=el('button','obj',`<span class="${animOf(t.e,'a-jelly')}" style="display:inline-block;animation-delay:${-i*0.2}s">${t.e}</span>`);
         b.style.animationDelay=(i*0.12)+'s';
