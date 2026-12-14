@@ -1308,7 +1308,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 @media (max-width:640px) and (max-aspect-ratio:1/1){
   #tiles.doorhome{padding-bottom:64px;overflow-y:auto}
   #tiles.doorhome .lnrow{margin-bottom:8px}
-  #tiles.doorhome .learnnext{min-height:56px;display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-content:center;padding:4px 12px;column-gap:10px;row-gap:2px;border-radius:20px}
+  #tiles.doorhome .learnnext{min-height:58px;display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;align-content:center;padding:4px 12px;column-gap:10px;row-gap:2px;border-radius:20px}
   #tiles.doorhome .learnnext .lnic{grid-row:span 2}
   #tiles.doorhome .learnnext .lnchap{font-size:13px;padding:1px 8px;max-width:100%}
   #tiles.doorhome .learnnext .lnic{font-size:28px}

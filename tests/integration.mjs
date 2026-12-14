@@ -3597,7 +3597,7 @@ test('pipes: Dẫn nước – 60 màn sinh từ hạt cố định (chơi lại
 test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò mới xếp lên đầu; trong cửa trò mới có nhãn "Mới"; mở trò thì nhãn tắt; vừa màn hình', async () => {
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
-    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('newSeen', []); settings.level=2; saveSettings(); currentDoor=null; goHome(); await w(300);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('newSeen', []); NEW_GAMES.jar=NewTag.ver(); settings.level=2; saveSettings(); currentDoor=null; goHome(); await w(300);
       const d=document.querySelector('.door[data-id="mini"]'), tag=d && d.querySelector('.door-new'), out={doorTag: tag && tag.textContent, first:d.querySelector('.dmini').textContent.slice(0,2)};
       const dr=d.getBoundingClientRect(), tr2=tag.getBoundingClientRect(); out.inside = tr2.left>=dr.left-1 && tr2.right<=dr.right+1 && tr2.top>=dr.top-1;
       openDoor('mini'); await w(1200); out.tiles=document.querySelectorAll('#tiles .tile .newtag').length; out.firstNew=!!document.querySelector('#tiles .dgrid .tile:first-child .newtag'); out.want=DOORS.find(d=>d.id==='mini').ids.filter(id=>NEW_GAMES[id] && NewTag.ver()-NEW_GAMES[id]<=8).length; return out; })()`);
@@ -5105,7 +5105,7 @@ test('ban79-84: không hiện chuỗi 🔥; gấu gợi ý nghỉ ở điểm d�
     // 82: chọn mức ở Học tiếp
     const md = await ev(`(()=>{ const B=[...document.querySelectorAll('#tiles .lnmode .lnm')], t=document.querySelector('#tiles'); return {n:B.length, on:B.filter(b=>b.classList.contains('on')).map(b=>b.dataset.m).join(), small:Math.min(...B.map(b=>Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height))), over:B.some(b=>b.getBoundingClientRect().right>innerWidth+1), fit:t.scrollHeight<=t.clientHeight+2, ln:document.querySelector('#tiles .learnnext').getBoundingClientRect().height}; })()`);
     eq(md.n, 3, vp + ': có 3 mức'); eq(md.on, 'mid', vp + ': mặc định Vừa sức'); assert(md.small >= (vp === 'ipad' ? 56 : 44) && !md.over, vp + ': nút mức đủ to, không tràn: ' + JSON.stringify(md));
-    assert(md.ln >= 56, vp + ': nút Học tiếp vẫn to'); if (vp === 'ipad') assert(md.fit, 'iPad: màn chính vẫn vừa một màn');
+    assert(md.ln >= 56, vp + ': nút Học tiếp vẫn to, cao ' + md.ln); if (vp === 'ipad') assert(md.fit, 'iPad: màn chính vẫn vừa một màn');
     const pm = await ev(`(()=>{ store.set('review', null); store.set('path', null); store.set('pathMode','mid'); const mid=Path.plan(); const g=mid.game, gr=Path.grade(g), ts=Path.topics(g);
       store.set('pathMode','hard'); const hard=Path.plan();
       for(let i=0;i<4;i++) Review.hit(g+':'+gr, 'zz'+i, ts[0].topic);
