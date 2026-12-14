@@ -3006,6 +3006,83 @@ test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn 
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('circuit: Thắp đèn cả xóm – 15 màn giải được (điện tính thật: nối tiếp sáng yếu, song song sáng rực, đoản mạch); kéo / chạm đặt mảnh, chạm xoay, kéo ra gỡ; công tắc; bảng chân lý VÀ / HOẶC; 💡 gỡ mảnh sai / lắp mảnh đúng; xưởng tự do; xong màn lưu, tự sang màn; bản đồ khoá; làm dở mở lại', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[];
+    for(let n=1;n<=CT_N;n++){ const L=ctParse(n), on=L.sw.map(()=>1), sol=ctSolved(L);
+      if(!ctCheck(L,sol,on).ok) bad.push('lời giải '+n);
+      for(const s of [L.sw.map(()=>0), on]) if(ctCheck(L,L.cells,s).ok) bad.push('chưa lắp đã đạt '+n);
+      if(L.W>9 || L.H>7) bad.push('to '+n); }
+    const r4=ctEval(ctParse(4), ctSolved(ctParse(4)), []), r5=ctEval(ctParse(5), ctSolved(ctParse(5)), []), r8=ctEval(ctParse(8), ctSolved(ctParse(8)), []);
+    if(r4.b.A!==0.5 || r5.b.A!==1 || Math.abs(r8.b.A-1/3)>.01) bad.push('độ sáng '+JSON.stringify([r4.b,r5.b,r8.b]));
+    const L7=ctParse(7), c7=ctSolved(L7); c7[L7.holes.find(h=>!L7.sol[h])]={k:'hole',p:{t:'I',m:5}}; if(!ctEval(L7,c7,[]).short) bad.push('đoản mạch');
+    const L12=ctParse(12), t12=ctCheck(L12, ctSolved(L12), [0,0]); if(t12.rows.length!==4) bad.push('bảng VÀ');
+    return bad; })()`);
+  eq(data.length, 0, 'Màn hợp lệ: ' + data.join(' | '));
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`store.set('ctMap', {done:{}}); goHome(); openGame('circuit')`); await sleep(700);
+    for (const n of [1, 9, 14, 0]) {
+      await ev(n ? `document.getElementById('stage').__ct.play(${n})` : `document.getElementById('stage').__ct.lab()`); await sleep(500);
+      const f = await ev(`(()=>{ const out=[]; [...document.querySelectorAll('#stage .ct-btn, #stage .ct-t, #stage .ct-piece, #stage .ct-row, #stage .ct-chip')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1) out.push(e.className); });
+        const b=document.querySelector('#stage .ct-wrap').getBoundingClientRect(), g=document.querySelector('#stage .ct-goal').getBoundingClientRect(), t=document.querySelector('#stage .ct-tray').getBoundingClientRect();
+        const hit=(a,c)=>!(a.right<=c.left+1||c.right<=a.left+1||a.bottom<=c.top+1||c.bottom<=a.top+1);
+        return {out:[...new Set(out)], c:document.querySelector('#stage .ct-t').getBoundingClientRect().width, cover:hit(b,g)||hit(b,t)}; })()`);
+      eq(f.out.length, 0, `${vp} màn ${n}: ra ngoài màn hình ${f.out.join(' | ')}`);
+      assert(f.c >= (vp.startsWith('ipad') ? 44 : 34) && !f.cover, `${vp} màn ${n}: ô ${Math.round(f.c)}px, chồng nhau ${f.cover}`);
+      if (vp === 'ipad') await shot('circuit-' + n);
+      if (vp !== 'ipad' && n === 14) await shot('circuit-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`store.set('ctMap', {done:{}}); store.set('ctLab', null); goHome(); openGame('circuit')`); await sleep(700);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__ct, r={}; const st0=stars;
+    const tile=i=>S.querySelectorAll('.ct-t')[i], ctr=n=>{ const b=n.getBoundingClientRect(); return {x:b.left+b.width/2, y:b.top+b.height/2}; };
+    const pe=(n,type,p)=>n.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:p.x,clientY:p.y,pointerId:1}));
+    const tap=n=>{ const p=ctr(n); pe(n,'pointerdown',p); pe(n,'pointerup',p); };
+    const dragTo=(from,to)=>{ const a=ctr(from), b=ctr(to); pe(from,'pointerdown',a); pe(from,'pointermove',{x:a.x+20,y:a.y+5}); pe(from,'pointermove',b); pe(document.elementFromPoint(b.x,b.y)||from,'pointerup',b); };
+    // màn 3: chọn mảnh ở khay rồi chạm ô trống
+    G.play(3); await w(200); const L=G.L(), h0=L.holes[0];
+    tap(S.querySelector('.ct-piece[data-t="L"]')); await w(50); tap(tile(h0)); await w(80); r.placed=!!G.cells()[h0].p && G.cells()[h0].p.t==='L' && G.stock().L===1;
+    const m0=G.cells()[h0].p.m; tap(tile(h0)); await w(80); r.rot=G.cells()[h0].p.m===CT_ROT(m0);
+    // kéo mảnh ra khỏi bàn: gỡ về khay
+    dragTo(tile(h0), S.querySelector('.ct-tray')); await w(80); r.removed=!G.cells()[h0].p && G.stock().L===2;
+    // kéo từ khay vào ô
+    dragTo(S.querySelector('.ct-piece[data-t="I"]'), tile(L.holes[1])); await w(80); r.dragIn=!!G.cells()[L.holes[1]].p;
+    // 💡 x3 lắp đúng → thắng
+    for(let k=0;k<6 && !G.ov() && !S.querySelector('.ct.won'); k++){ S.querySelector('.ct-btn[aria-label="Gợi ý"]').click(); await w(120); }
+    r.hintWin=!!S.querySelector('.ct.won');
+    await w(1800); r.ov=G.ov(); r.done=!!store.get('ctMap').done[3]; r.star=stars-st0; await w(2800); r.n1=G.L().n; r.ov1=G.ov();
+    // màn 7: đặt dây thẳng ngang vào ô mồi → đoản mạch
+    G.play(7); await w(200); const L7=G.L(), dx=L7.holes.find(h=>!L7.sol[h]);
+    tap(S.querySelector('.ct-piece[data-t="I"]')); await w(40); tap(tile(dx)); await w(60); if(G.cells()[dx].p.m!==5){ tap(tile(dx)); await w(60); }
+    r.short=S.querySelector('.ct').classList.contains('shorted') && /Đoản mạch/.test(S.querySelector('.ct-bubble').textContent) && !!S.querySelector('.ct-t.hot');
+    S.querySelector('.ct-btn[aria-label="Gợi ý"]').click(); await w(100); r.hintRemove=!G.cells()[dx].p && !S.querySelector('.ct.shorted');
+    // màn 12 (VÀ): lắp xong, bảng chân lý đủ 4 dòng đạt
+    G.play(12); await w(200); r.ttRows=S.querySelectorAll('.ct-row').length; G.solve(); await w(100); r.ttWin=!!S.querySelector('.ct.won');
+    await w(1900); G.openMap(); await w(200); const nodes=[...S.querySelectorAll('.ct-node')]; r.nodes=nodes.length; r.lock=nodes[13].classList.contains('lock') && !nodes[12].classList.contains('lock');
+    // xưởng tự do: pin + 1 nhà + dây
+    nodes[nodes.length-1].click(); await w(300); r.lab=G.L().lab===true;
+    return r; })()`);
+  assert(g.placed && g.rot && g.removed && g.dragIn, 'Chọn mảnh rồi chạm ô, chạm xoay, kéo ra gỡ, kéo vào đặt ' + JSON.stringify(g));
+  assert(g.hintWin && g.ov && g.done && g.star === 1 && g.n1 === 4 && !g.ov1, '💡 lắp đúng tới khi sáng, lưu, 1 sao, tự sang màn 4 ' + JSON.stringify(g));
+  assert(g.short && g.hintRemove, 'Đoản mạch: pin nóng, nhắc nhẹ; 💡 gỡ dây gây đoản mạch ' + JSON.stringify(g));
+  assert(g.ttRows === 4 && g.ttWin && g.nodes === 16 && g.lock && g.lab, 'Bảng chân lý VÀ 4 dòng, bản đồ 15 màn + xưởng, khoá màn xa ' + JSON.stringify(g));
+  // xưởng: đặt nhà rồi nối vòng quanh pin (pin ở ô 3 của lưới 7×5)
+  const lab = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__ct; const C=G.cells();
+    const put=(i,t,m,id)=>{ C[i].p={t,m}; if(id!=null) C[i].p.id=id; };
+    put(2,'I',5); put(1,'I',5); put(0,'L',3); put(7,'I',10); put(14,'L',9); put(15,'B',5,'A'); put(16,'I',5); put(17,'S',5,0); put(18,'I',5); put(19,'I',5); put(20,'L',12); put(13,'I',10); put(6,'L',6); put(5,'I',5); put(4,'I',5);
+    G.sw()[0]=0; const off=ctEval(G.L(),C,G.sw()).b.A; G.sw()[0]=1; const on=ctEval(G.L(),C,G.sw()).b.A; return {off, on}; })()`);
+  assert(lab.off === 0 && lab.on === 1, 'Xưởng tự do: công tắc mở thì tắt, đóng thì sáng ' + JSON.stringify(lab));
+  await ev(`(async()=>{ const G=document.getElementById('stage').__ct; G.play(5); })()`); await sleep(200);
+  await ev(`(()=>{ const S=document.getElementById('stage'); S.querySelector('.ct-btn[aria-label="Gợi ý"]').click(); })()`); await sleep(200);
+  await ev(`goHome(); openGame('circuit')`); await sleep(700);
+  const res = await ev(`(()=>{ const G=document.getElementById('stage').__ct; return {n:G.L().n, placed:G.cells().filter(c=>c.k==='hole'&&c.p).length}; })()`);
+  assert(res.n === 5 && res.placed === 1, 'Làm dở mở lại đúng màn, còn mảnh đã lắp ' + JSON.stringify(res));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('creek: Hai bạn qua suối – 20 màn giải được, từ màn 9 đi một mình không về được nhà; gấu không bơi, vịt không đẩy thùng; thùng xuống suối thành cầu; nút mở cổng; ↶ lùi, ↩️ làm lại; 💡 chỉ đúng nút cần bấm; bàn phím WASD / mũi tên; cả hai về 🏡 thì xong, lưu, tự sang màn; bản đồ khoá; làm dở mở lại', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[]; const t0=performance.now();
