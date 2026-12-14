@@ -87,7 +87,7 @@ function startNumline(stage){
     function drawBridge(){ floats.innerHTML=''; tasks.slice(0,k).forEach((t,i)=>{ const v=nlNum(t.t).v; if(v<t.a-1e-9 || v>t.b+1e-9) return; const f=el('span','nl-plank c'+(i%5)); f.style.left=((v-T.a)/(T.b-T.a)*100)+'%'; floats.appendChild(f); }); }
     function start(){
       T=tasks[k]; N=nlNum(T.t); miss=0; busy=false; hinted=false; Hand.clear(); choose.innerHTML=''; choose.classList.remove('on');
-      queue.innerHTML=''; tasks.forEach((_,i)=>queue.appendChild(el('span', i<k?'done':i===k?'cur':'', i<k?'🟠':'⚪')));
+      queue.innerHTML=''; tasks.forEach((_,i)=>queue.appendChild(el('span', i<k?'done':i===k?'cur':'', i<k?'🔵':'⚪')));
       drawLine(); drawBridge(); save();
       ducks.innerHTML=''; ducks.classList.toggle('on', !!T.ducks);
       if(T.ducks){ for(let i=0;i<T.ducks;i++){ const d=el('span','nl-duck','🦆'); d.style.animationDelay=(i*0.25)+'s'; ducks.appendChild(d); }
