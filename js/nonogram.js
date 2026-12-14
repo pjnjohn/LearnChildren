@@ -143,7 +143,7 @@ function startNonogram(stage){
     win();
   }
   function clearHint(){ clearTimeout(hintT); cells.forEach(d=>d.classList.remove('hint','wrong')); }
-  hintB.onclick=()=>{ if(busy || ov || !P) return; sfx.tap && sfx.tap(); clearHint();
+  hintB.onclick=()=>{ if(busy || ov || !P) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap(); clearHint();
     // ô tô nhầm: nhắc nhẹ
     for(let y=0;y<P.H;y++) for(let x=0;x<P.W;x++) if(st[y][x]===1 && !P.sol[y][x] || st[y][x]===2 && P.sol[y][x]){ const d=cellAt(x,y); d.classList.add('wrong'); hintT=setTimeout(clearHint, 3000);
       buddy(st[y][x]===1 ? 'Ô này chưa cần tô đâu. Bé đếm lại số của hàng này nhé!' : 'Ô này có thể phải tô đấy. Bé xem lại nhé!', st[y][x]===1 ? 'This cell should stay empty. Count this row again!' : 'This cell may need filling. Check again!'); return; }
@@ -159,7 +159,7 @@ function startNonogram(stage){
     buddy(best.v ? `Nhìn số của ${L}: ô sáng chắc chắn phải tô.` : `Nhìn số của ${L}: ô sáng chắc chắn để trống, chấm ✖️ nhé.`, best.v ? `Look at ${L}: the glowing cell must be filled.` : `Look at ${L}: the glowing cell must be empty – mark it ✖️.`); };
   resetB.onclick=()=>{ if(busy || ov || !P) return; sfx.tap && sfx.tap(); clearHint(); st=P.sol.map(r=>r.map(()=>0)); P.given.forEach(([x,y])=>{ st[y][x]=1; }); paint(); saveCur(); };
   function play(n, keep){
-    n=Math.max(1, Math.min(NG_N, n|0)); closeOv(); Hand.clear(); clearHint(); P=ngPuzzle(n); busy=false; root.classList.remove('won');
+    n=Math.max(1, Math.min(NG_N, n|0)); closeOv(); Hand.clear(); clearHint(); P=ngPuzzle(n); try{ Measure.lv('nonogram', n); }catch(e){} busy=false; root.classList.remove('won');
     const D=ngData(); st = keep && D.cur && D.cur.n===n && Array.isArray(D.cur.st) && D.cur.st.length===P.H ? D.cur.st : P.sol.map(r=>r.map(()=>0));
     P.given.forEach(([x,y])=>{ st[y][x]=1; });
     title.innerHTML=`<b>${tr('Tranh','Picture')} ${n}</b><small>${P.W}×${P.H}</small>`;
@@ -168,7 +168,7 @@ function startNonogram(stage){
     else buddy(`Tranh ${n}: ${P.W}×${P.H} ô. Bé bắt đầu từ hàng có số lớn nhé!`, `Picture ${n}: ${P.W}×${P.H}. Start with the big numbers!`, n<=3);
   }
   function win(){
-    busy=true; const n=P.n, D=ngData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('ngMap', D); if(firstTime) addStar();
+    busy=true; try{ Measure.win('nonogram', P.n); }catch(e){} const n=P.n, D=ngData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('ngMap', D); if(firstTime) addStar();
     track(true, null); sfx.win && sfx.win(); clearHint();
     // hiện màu tranh
     for(let y=0;y<P.H;y++) for(let x=0;x<P.W;x++){ const d=cellAt(x,y); d.classList.remove('x'); if(P.sol[y][x]){ d.style.setProperty('--fc', P.col[y][x]); d.style.transitionDelay=((x+y)*35)+'ms'; } }

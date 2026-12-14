@@ -216,14 +216,14 @@ function startShadow(stage){
   }
   function play(n){
     n=Math.max(1, Math.min(GB_N, n|0)); closeOv(); Hand.clear();
-    lv=gbGen(n) || gbGen(1); moves=0; used=new Map(); busy=false;
+    lv=gbGen(n) || gbGen(1); try{ Measure.lv('shadow', n); }catch(e){} moves=0; used=new Map(); busy=false;
     tray.innerHTML=''; pieces=lv.tray.map((t,i)=>({i, k:t.k, type:t.type, r:t.r, f:t.f, on:false, elm:null}));
     drawBoard(); fit(); pieces.forEach(drawPiece); showInfo();
     if(first){ first=false; buddy(lv.rot ? `Ghép ${lv.vi.toLowerCase()}: kéo mảnh vào cho kín bóng xám, chạm mảnh để xoay.` : `Ghép ${lv.vi.toLowerCase()}: bé kéo các mảnh vào cho kín bóng xám nhé!`, lv.rot ? `Make the ${lv.en.toLowerCase()}: drag pieces into the grey shape, tap to turn.` : `Make the ${lv.en.toLowerCase()}: drag the pieces into the grey shape!`); }
     else buddy(lv.flip && n===21 ? 'Màn này có mảnh cần lật: bấm nút ↔ dưới mảnh.' : lv.rot && n===9 ? 'Từ màn này mảnh nằm lệch: chạm mảnh để xoay nhé!' : `Mình ghép ${lv.vi.toLowerCase()} nhé!`, lv.flip && n===21 ? 'Some pieces need flipping: tap ↔.' : lv.rot && n===9 ? 'Pieces are turned now: tap to rotate!' : `Let's make: ${lv.en}!`, n===9 || n===21);
   }
   function win(){
-    busy=true; const n=lv.n, s=ppStars(moves, lv.par), D=gbData(), old=+D.best[n]||0; let rec=false;
+    busy=true; try{ Measure.win('shadow', lv.n); }catch(e){} const n=lv.n, s=ppStars(moves, lv.par), D=gbData(), old=+D.best[n]||0; let rec=false;
     if(!old || moves<old){ D.best[n]=moves; store.set('shadowMap', D); rec=true; }
     if(!old) addStar();
     track(true, null); sfx.win && sfx.win(); board.classList.add('done'); burstAt(board, 14, ['✨','⭐','🧩']);
@@ -277,7 +277,7 @@ function startShadow(stage){
   // màn bắt đầu theo lớp: mầm non màn 1, lớp 1–3 màn 9, lớp 4 trở lên màn 21 (màn trước vẫn mở để chơi)
   function gbStart(){ const g=levelNum(); return g<=0 ? 1 : g<=3 ? 9 : 21; }
   mapB.onclick=()=>{ sfx.tap && sfx.tap(); openMap(); };
-  hintB.onclick=()=>{ if(busy || !lv) return; sfx.tap && sfx.tap(); Hand.clear(); board.querySelectorAll('.gb-hint').forEach(e=>e.remove());
+  hintB.onclick=()=>{ if(busy || !lv) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap(); Hand.clear(); board.querySelectorAll('.gb-hint').forEach(e=>e.remove());
     // một mảnh của lời giải chưa có ai nằm đúng chỗ: hiện bóng mờ ở chỗ đó, chỉ vào mảnh cùng loại trong khay
     const free=pieces.filter(p=>!p.on);
     for(const s of lv.parts){ const cells=gbShape(s.type, s.r, s.f); if(!gbFits(target(), used, cells, s.x, s.y)) continue;

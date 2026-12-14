@@ -2599,6 +2599,43 @@ test('stickers: 3 lượt = 1 sticker, tối đa 3/ngày, giữ sticker cũ, m�
   assert(!r.pop, 'Không được bật bảng sticker khi cộng sao');
 });
 
+test('measure: đo trò mới ẩn danh – quay lại ngày sau, bỏ dở màn, xong sau mấy gợi ý; giới hạn mỗi ngày; không gửi dữ liệu của bé', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={}, sent=[];
+    const realGoat=TELEMETRY.goat; TELEMETRY.goat='test'; TELEMETRY.test=true; Tele.send=u=>{ sent.push(decodeURIComponent(u)); return Promise.resolve(); };
+    localStorage.removeItem('teleM'); localStorage.removeItem('teleQueue');
+    const day0=Measure.day(); let fake=day0; Measure.day=()=>fake;
+    // ngày đầu: mở 2 lần không gửi gì; hôm sau mở lại → back/fence/d1
+    openGame('fence'); await w(500); goHome(); openGame('fence'); await w(300); goHome();
+    out.back0=sent.filter(u=>u.includes('back/')).length;
+    const d=new Date(Date.parse(day0)+86400e3); fake=d.toISOString().slice(0,10);
+    openGame('fence'); await w(300); goHome(); openGame('fence'); await w(300); goHome();
+    out.back1=sent.filter(u=>u.includes('back/fence/d1')).length;
+    // một màn: 2 lần gợi ý rồi xong → solve/fence/h2
+    openGame('fence'); await w(600); const S=document.getElementById('stage');
+    Measure.cur.at-=30000; S.querySelector('.fg-hint') && 0; Measure.hint(); Measure.hint(); Measure.win('fence', Measure.cur.n); goHome();
+    out.solve=sent.filter(u=>u.includes('solve/fence/h2')).length;
+    // bỏ dở: vào màn quá 20 giây rồi về → quit/creek/<màn>; dưới 20 giây thì không tính
+    openGame('creek'); await w(600); goHome(); out.quick=sent.filter(u=>u.includes('quit/')).length;
+    openGame('creek'); await w(600); Measure.cur.at-=25000; goHome(); out.quit=sent.filter(u=>/quit\\/creek\\/\\d+/.test(u)).length;
+    // giới hạn 40 sự kiện / ngày
+    for(let i=0;i<60;i++) Measure.send('solve/test/h0','');
+    out.cap=JSON.parse(localStorage.getItem('teleM')).c;
+    out.noPrivate=!sent.some(u=>/profiles|stars|callName|wdDays|ngMap/.test(u));
+    TELEMETRY.goat=realGoat; TELEMETRY.test=false; delete Measure.day; return out; })()`);
+  eq(r.back0, 0, 'Ngày đầu chơi chưa tính quay lại');
+  eq(r.back1, 1, 'Hôm sau mở lại: một lượt back/fence/d1 (mở nhiều lần trong ngày chỉ tính một)');
+  eq(r.solve, 1, 'Xong màn sau 2 gợi ý: solve/fence/h2');
+  eq(r.quick, 0, 'Mở thử dưới 20 giây không tính bỏ dở'); eq(r.quit, 1, 'Ở lâu rồi rời đi: quit/creek/<màn>');
+  eq(r.cap, 40, 'Tối đa 40 sự kiện đo mỗi ngày'); assert(r.noPrivate, 'Không được gửi dữ liệu của bé');
+  // gắn vào trò thật: gợi ý trong Vườn rào số đếm được
+  await ev(`settings.level=2; saveSettings(); goHome(); openGame('fence')`); await sleep(800);
+  const h = await ev(`(()=>{ const b=[...document.querySelectorAll('#stage button')].find(x=>/💡/.test(x.textContent)); if(!b) return -1; b.click(); return Measure.cur ? Measure.cur.h : -2; })()`);
+  eq(h, 1, 'Bấm gợi ý trong trò thì đếm được');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
+
 test('telemetry: đếm lượt mở & trò chơi, tự báo lỗi, giữ hàng đợi khi mất mạng, luôn bật', async () => {
   await viewport('ipad'); await boot();
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};

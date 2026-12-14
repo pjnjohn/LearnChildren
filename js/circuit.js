@@ -257,7 +257,7 @@ function startCircuit(stage){
     changed(); }
   root.addEventListener('pointermove', moveDrag); root.addEventListener('pointerup', upDrag); root.addEventListener('pointercancel', ()=>{ if(drag && drag.ghost) drag.ghost.remove(); drag=null; });
   // ---------- gợi ý ----------
-  hintB.onclick=()=>{ if(busy || ov || !L || L.lab) return; sfx.tap && sfx.tap();
+  hintB.onclick=()=>{ if(busy || ov || !L || L.lab) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap();
     const show=i=>{ tiles[i].classList.add('hint'); setTimeout(()=>tiles[i] && tiles[i].classList.remove('hint'), 2500); };
     const same=(p,m)=> p && (CT_KIND(m)==='I' ? CT_KIND(p.m)==='I' && (p.m===m) : p.m===m);
     let i=L.holes.find(h=>cells[h].p && !same(cells[h].p, L.sol[h]));
@@ -269,7 +269,7 @@ function startCircuit(stage){
   const save=()=>{ const D=ctData(), st={placed:{}, sw}; cells.forEach((cl,i)=>{ if(cl.k==='hole' && cl.p) st.placed[i]=cl.p; });
     if(L.lab) store.set('ctLab', st); else { D.cur={n:L.n, ...st}; store.set('ctMap', D); } };
   function load(n, keep){
-    closeOv(); Hand.clear(); L = n ? ctParse(n) : ctLab(); busy=false; sel=null; wasShort=false; root.classList.remove('won');
+    closeOv(); Hand.clear(); L = n ? ctParse(n) : ctLab(); if(n) try{ Measure.lv('circuit', n); }catch(e){} else try{ Measure.end(); }catch(e){} busy=false; sel=null; wasShort=false; root.classList.remove('won');
     cells=L.cells.map(x=>({...x})); sw=L.sw.slice();
     const D=ctData(), st = !n ? store.get('ctLab', null) : (keep && D.cur && D.cur.n===n ? D.cur : null);
     if(st && st.placed){ for(const [i,p] of Object.entries(st.placed)) if(cells[i] && cells[i].k==='hole' && p && p.t) cells[i].p=p; if(Array.isArray(st.sw)) sw=sw.map((v,j)=>st.sw[j]?1:0); }
@@ -280,7 +280,7 @@ function startCircuit(stage){
   }
   const play = (n, keep) => load(Math.max(1, Math.min(CT_N, n|0)), keep);
   function win(){
-    busy=true; const n=L.n, D=ctData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('ctMap', D); if(firstTime) addStar();
+    busy=true; try{ Measure.win('circuit', L.n); }catch(e){} const n=L.n, D=ctData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('ctMap', D); if(firstTime) addStar();
     track(true, null); sfx.win && sfx.win(); root.classList.add('won');
     burstAt(wrap, 12, ['✨','💡','⭐']); buddy('Cả xóm sáng đèn rồi!','The whole street is lit!');
     later(()=>{ if(dead || !L || L.n!==n) return; donePanel(); }, 1700);

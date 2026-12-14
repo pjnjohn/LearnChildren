@@ -86,7 +86,7 @@ function startWordday(stage){
   }
   function save(done, won){ const dd=D(); dd[keyOf(day,size)]={g:rows, done:!!done, won:!!won, h:hints}; store.set('wdDays', dd); }
   function open(d, n){
-    closeOv(); day=d; size=n; ans=wdWord(day, n); cur=''; busy=false;
+    closeOv(); day=d; size=n; ans=wdWord(day, n); cur=''; busy=false; try{ Measure.lv('wordday', n+'-'+(day===wdToday() ? 'today' : 'old')); }catch(e){}
     const s=D()[keyOf(day,n)]; rows = s && Array.isArray(s.g) ? s.g.filter(g=>typeof g==='string' && g.length===n).slice(0,WD_TRIES) : []; hints = s && s.h || 0;
     const dt=wdDate(day), today=day===wdToday();
     title.innerHTML=`<b>${today ? tr('Hôm nay','Today') : `${dt.d}/${dt.m}`}</b><small>${dt.d}/${dt.m}/${dt.y}</small>`;
@@ -110,12 +110,12 @@ function startWordday(stage){
     sfx.flip && sfx.flip();
     later(()=>{ if(dead) return; paintTabs();
       if(won){ sfx.win && sfx.win(); const s=D()[keyOf(day,size)]; if(!s.star){ s.star=1; const dd=D(); dd[keyOf(day,size)]=s; store.set('wdDays', dd); addStar(); }
-        track(true, null); burstAt(grid, 10, ['✨','⭐','🔠']); reveal(true); }
-      else if(lost){ track(false, null); reveal(true); }
+        track(true, null); try{ Measure.win('wordday', size+'-'+(day===wdToday() ? 'today' : 'old')); }catch(e){} burstAt(grid, 10, ['✨','⭐','🔠']); reveal(true); }
+      else if(lost){ track(false, null); try{ Measure.miss('wordday', size+'-'+(day===wdToday() ? 'today' : 'old')); }catch(e){} reveal(true); }
       else { busy=false; paintGrid(); const g2=sc.filter(v=>v===2).length, y=sc.filter(v=>v===1).length;
         if(g2||y) buddy(`${g2} ô xanh, ${y} ô vàng. Bé đoán tiếp nhé!`, `${g2} green, ${y} yellow. Keep going!`, false); else buddy('Không có chữ nào. Các chữ xám đã bị loại, bé thử chữ khác.', 'No letters match. Grey letters are out — try others.', false); } }, 120*size+380);
   }
-  hintB.onclick=()=>{ if(busy || ov || !size) return; sfx.tap && sfx.tap(); hints=Math.min(2, hints+1); save(false,false);
+  hintB.onclick=()=>{ if(busy || ov || !size) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap(); hints=Math.min(2, hints+1); save(false,false);
     if(hints===1) buddy(`Gợi ý: nghĩa tiếng Việt là "${meaning(ans)}".`, `Hint: in Vietnamese it means "${meaning(ans)}".`);
     else buddy(`Gợi ý: từ bắt đầu bằng chữ ${ans[0].toUpperCase()}. Nghĩa là "${meaning(ans)}".`, `Hint: it starts with ${ans[0].toUpperCase()}.`); };
   function nextOpen(){ const dd=D(); return [4,5,6].find(n=>!(dd[keyOf(day,n)]||{}).done); }

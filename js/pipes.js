@@ -142,12 +142,12 @@ function startPipes(stage){
   function play(n){
     n=Math.max(1, Math.min(PP_N, n|0)); closeOv(); Hand.clear();
     lv=ppGen(n); if(!lv){ lv=ppGen(1); }
-    rot=lv.rot.slice(); ang=rot.slice(); taps=0; busy=false; fit(); draw(); showInfo();
+    rot=lv.rot.slice(); ang=rot.slice(); taps=0; busy=false; try{ Measure.lv('pipes', n); }catch(e){} fit(); draw(); showInfo();
     if(first){ first=false; buddy('Chạm vào ống để xoay. Bé nối nước từ vòi tới cây nhé!', 'Tap a pipe to turn it. Bring the water to the plant!'); }
     else buddy(lv.plants.length>1 ? `Màn ${n}: có ${lv.plants.length} cây cần nước đấy!` : `Màn ${n}. Bé thử nhé!`, lv.plants.length>1 ? `Level ${n}: ${lv.plants.length} plants need water!` : `Level ${n}. Have a go!`, lv.plants.length>1);
   }
   function win(){
-    busy=true; const n=lv.n, s=ppStars(taps, lv.par), D=ppData(), old=+D.best[n]||0; let rec=false;
+    busy=true; try{ Measure.win('pipes', lv.n); }catch(e){} const n=lv.n, s=ppStars(taps, lv.par), D=ppData(), old=+D.best[n]||0; let rec=false;
     if(!old || taps<old){ D.best[n]=taps; store.set('pipesMap', D); rec=true; }
     if(!old) addStar();
     track(true, null); sfx.win && sfx.win(); board.classList.add('done'); burstAt(board, 14, ['💧','🌻','✨']);
@@ -185,7 +185,7 @@ function startPipes(stage){
     const nx=nodes.querySelector('.pp-node.next'); if(nx && nx.scrollIntoView) try{ nx.scrollIntoView({block:'center'}); }catch(e){}
   }
   mapB.onclick=()=>{ sfx.tap && sfx.tap(); openMap(); };
-  hintB.onclick=()=>{ if(busy || !lv) return; const c=lv.sol.find(i=>ppRot(lv.base[i], rot[i])!==lv.base[i]); if(c===undefined) return;
+  hintB.onclick=()=>{ if(busy || !lv) return; try{ Measure.hint(); }catch(e){} const c=lv.sol.find(i=>ppRot(lv.base[i], rot[i])!==lv.base[i]); if(c===undefined) return;
     const b=board.querySelector(`.pp-cell[data-i="${c}"]`); if(!b) return; b.classList.add('hint'); Hand.tap(b, {ms:2400}); buddy('Bé thử xoay ống này xem!', 'Try turning this pipe!'); };
   resetB.onclick=()=>{ if(busy || !lv) return; sfx.tap && sfx.tap(); rot=lv.rot.slice(); ang=ang.map((a,i)=>a+((lv.rot[i]-a)%4+4)%4); taps=0; draw(); showInfo(); };
   let rt=0; const onResize=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!dead && root.isConnected) fit(); }, 120); };

@@ -93,6 +93,35 @@ const Tele = {
   }
 };
 
+/* ĐO TRÒ MỚI (bản 141, theo báo cáo "Mini game thịnh hành có ích cho bé"): ẩn danh, chỉ mã trò + số màn + con số.
+   - back/<trò>/<khoảng>: mở lại một trò vào ngày khác ngày đầu chơi (mỗi trò 1 lần/ngày) → bé có quay lại không
+   - quit/<trò>/<màn>: vào màn quá 20 giây rồi rời đi mà chưa xong → màn bị bỏ dở
+   - solve/<trò>/h0|h1|h2|h3+ (hoặc /miss khi hết lượt): xong màn sau bao nhiêu lần gợi ý
+   Tối đa 40 sự kiện đo mỗi ngày mỗi máy. Lưu trên máy: ngày đầu / ngày gần nhất chơi từng trò (không theo bé). */
+const Measure = {
+  KEY:'teleM', CAP:40, cur:null, log:[],
+  day(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; },
+  st(){ try{ const o=JSON.parse(localStorage.getItem(this.KEY)); return o && typeof o==='object' ? o : {}; }catch(e){ return {}; } },
+  put(o){ try{ localStorage.setItem(this.KEY, JSON.stringify(o)); }catch(e){} },
+  send(p, t){ const o=this.st(), d=this.day(); if(o.d!==d){ o.d=d; o.c=0; } if((o.c||0)>=this.CAP) return false; o.c=(o.c||0)+1; this.put(o);
+    this.log.push(p); if(this.log.length>50) this.log.shift(); try{ Tele.hit(p, t); }catch(e){} return true; },
+  /* mở một trò */
+  open(g){ if(!g) return; const o=this.st(), d=this.day(); o.f=o.f||{}; o.l=o.l||{};
+    if(!o.f[g]){ o.f[g]=d; o.l[g]=d; this.put(o); return; }
+    if(o.l[g]===d) return; o.l[g]=d; this.put(o);
+    const k=Math.round((Date.parse(d)-Date.parse(o.f[g]))/864e5), b = k<=1 ? 'd1' : k<=3 ? 'd2-3' : k<=7 ? 'd4-7' : k<=30 ? 'd8-30' : 'd31+';
+    this.send(`back/${g}/${b}`, 'Quay lại trò sau '+k+' ngày'); },
+  /* bắt đầu một màn (n: số màn hay mã cảnh) */
+  lv(g, n){ const c=this.cur; if(c && c.g===g && c.n===String(n) && !c.won) return; this.end(); this.cur={g, n:String(n), at:Date.now(), h:0}; },
+  hint(){ if(this.cur) this.cur.h++; },
+  win(g, n){ const c=this.cur; if(c && c.g===g && c.n===String(n) && !c.won){ c.won=true; this.send(`solve/${g}/h${c.h>=3 ? '3+' : c.h}`, 'Màn '+n); } },
+  miss(g, n){ const c=this.cur; if(c && c.g===g && c.n===String(n) && !c.won){ c.won=true; this.send(`solve/${g}/miss`, 'Màn '+n); } },
+  /* rời màn (sang màn khác, về màn chính, ẩn app) */
+  end(){ const c=this.cur; this.cur=null; if(c && !c.won && Date.now()-c.at>20000) this.send(`quit/${c.g}/${c.n}`, 'Bỏ dở màn '+c.n+(c.h ? ' sau '+c.h+' gợi ý' : '')); }
+};
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') Measure.end(); });
+window.addEventListener('pagehide', ()=>Measure.end());
+
 /* bắt lỗi toàn app (kể cả lỗi khi tải các file sau) */
 window.addEventListener('error', e=>{
   if(e.target && e.target!==window && (e.target.src||e.target.href)){   // file không tải được
@@ -175,5 +204,5 @@ function feedbackSection(box){
     const del=el('button','pbtn','🗑️ '+tr('Xoá nhật ký','Clear log')); del.onclick=()=>{ ErrLog.clear(); lg.remove(); };
     r.append(cl, del); lg.appendChild(r); box.appendChild(lg);
   }
-  box.appendChild(el('p','phint',tr('App gửi thống kê ẩn danh (trò được chơi, lỗi kỹ thuật) để cải thiện app; không gửi tên, ảnh hay giọng của bé.','The app sends anonymous usage and error reports; no child data.')));
+  box.appendChild(el('p','phint',tr('App gửi thống kê ẩn danh (trò được chơi, trò nào bé quay lại, màn chơi xong hay bỏ dở và số lần gợi ý, lỗi kỹ thuật) để cải thiện app; không gửi tên, ảnh, giọng hay nội dung bé làm.','The app sends anonymous usage (games played, which games children come back to, levels finished or left, hints used) and error reports; no child name, photo, voice or work is sent.')));
 }

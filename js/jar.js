@@ -47,7 +47,7 @@ const hjCol = v => typeof v==='object' ? HJ_COL[(v.a*3+v.b)%HJ_COL.length] : HJ_
 
 function startJar(stage){
   return Mini.run(stage, 'jar', HJ_SCENES, ctx=>{
-    const sc=ctx.sc, lv=Mini.lv(), m=hjMode(lv), prog=ctx.prog||{};
+    const sc=ctx.sc, lv=Mini.lv(), m=hjMode(lv), prog=ctx.prog||{}; try{ Measure.lv('jar', m); }catch(e){}
     const root=el('div','mg hj hj-s-'+sc.id), wrap=el('div','mg-wrap hj-wrapb'), board=el('div','hj-board');
     root.append(Mini.head(ctx, `${sc.ic} ${tr(sc.vi, sc.en)}`), wrap); stage.appendChild(root);
     const side=el('div','hj-side'), pal=el('div','hj-pal','<span class="hj-buddy">🐝</span>'), bubble=el('div','hj-bubble'), nextBox=el('div','hj-next'), starJar=el('div','hj-stars');
@@ -113,7 +113,7 @@ function startJar(stage){
     // gợi ý: 5 lần thả mà chưa gộp được → chỉ một cặp đang có (hoặc nói viên đang cầm cần gặp viên nào)
     function maybeHint(){ if(sinceMerge<5 || done) return; const live=balls.filter(b=>!b.dying);
       for(let i=0;i<live.length;i++) for(let j=i+1;j<live.length;j++) if(hjRule(m, live[i].v, live[j].v)){ const A=live[i], B=live[j]; A.el.classList.add('hint'); B.el.classList.add('hint');
-        const sa=hjSay(A.v), sb=hjSay(B.v); buddy(`Viên ${sa[0]} và viên ${sb[0]} gộp được đấy. Bé thả bi cho hai viên chạm nhau nhé!`, `${sa[1]} and ${sb[1]} go together. Make them touch!`); sinceMerge=2; return; }
+        const sa=hjSay(A.v), sb=hjSay(B.v); buddy(`Viên ${sa[0]} và viên ${sb[0]} gộp được đấy. Bé thả bi cho hai viên chạm nhau nhé!`, `${sa[1]} and ${sb[1]} go together. Make them touch!`); sinceMerge=2; try{ Measure.hint(); }catch(e){} return; }
       const want = m==='same' ? cur : m==='frac' ? {a:cur.b-cur.a, b:cur.b} : m==='neg' ? -cur : (m==='ten'?10:100)-cur, sw=hjSay(want), sc0=hjSay(cur);
       buddy(m==='same' ? `Viên ${sc0[0]} cần gặp một viên ${sw[0]} nữa.` : `Viên ${sc0[0]} cần gặp viên ${sw[0]}.`, `${sc0[1]} needs ${sw[1]}.`); sinceMerge=2; }
     // hũ đầy: không thua, đổ bớt mấy viên dưới đáy
@@ -128,7 +128,7 @@ function startJar(stage){
     ctx.off.push(()=>{ if(raf) cancelAnimationFrame(raf); raf=0; });
     function finish(){ if(done) return; done=true; busyEnd=true; sfx.win && sfx.win(); burstAt(jar, 14, ['⭐','✨', sc.ic]);
       buddy('Hũ đầy sao rồi! Bé gộp giỏi quá!', 'A jar full of stars! Great merging!');
-      later(()=>ctx.done(tr('Hũ sao đầy ắp rồi!','The star jar is full!')), 1800); }
+      try{ Measure.win('jar', m); }catch(e){} later(()=>ctx.done(tr('Hũ sao đầy ắp rồi!','The star jar is full!')), 1800); }
     // ---------- bắt đầu ----------
     if(Array.isArray(prog.balls)) prog.balls.forEach(p=>{ if(p && p.v!=null) mk(p.v, +p.x||50, +p.y||60); });
     paintStars(); newHeld(); fitR(); requestAnimationFrame(fitR); raf=requestAnimationFrame(loop);

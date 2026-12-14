@@ -168,13 +168,13 @@ function startCreek(stage){
     // thùng/cầu đổi: dựng lại thùng cho khớp
     for(const [,n] of crates) n.remove(); crates.clear(); place(); save(); };
   resetB.onclick=()=>{ if(busy || ov || !L) return; sfx.tap && sfx.tap(); s=L.s0; hist=[]; for(const [,n] of crates) n.remove(); crates.clear(); place(); save(); };
-  hintB.onclick=()=>{ if(busy || ov || !L) return; sfx.tap && sfx.tap();
+  hintB.onclick=()=>{ if(busy || ov || !L) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap();
     const p=qsSolve(L,s);
     if(!p){ buddy('Đường này bị kẹt rồi. Bé bấm ↶ lùi lại vài bước nhé!','Stuck! Tap ↶ to go back a few steps.'); animateOnce(undoB,'qs-bump'); undoB.classList.add('hint'); setTimeout(()=>undoB.classList.remove('hint'), 2500); return; }
     if(!p.length) return; const [w,d]=p[0], k=pads[w].querySelector('.qs-k'+d); k.classList.add('hint'); setTimeout(()=>k.classList.remove('hint'), 3000);
     buddy(`${QS_WHO[w].vi} đi ${QS_DV[d][0]} nhé! Còn khoảng ${p.length} bước.`, `${QS_WHO[w].en} goes ${QS_DV[d][1]}! About ${p.length} steps to go.`); };
   function play(n, keep){
-    n=Math.max(1, Math.min(QS_N, n|0)); closeOv(); Hand.clear(); L=qsParse(n); busy=false; root.classList.remove('won');
+    n=Math.max(1, Math.min(QS_N, n|0)); closeOv(); Hand.clear(); L=qsParse(n); try{ Measure.lv('creek', n); }catch(e){} busy=false; root.classList.remove('won');
     const D=qsData(); const cur=keep && D.cur && D.cur.n===n && D.cur.s ? D.cur : null;
     s = cur ? cur.s : L.s0; hist = cur && Array.isArray(cur.hist) ? cur.hist : [];
     title.innerHTML=`<b>${tr('Màn','Level')} ${n}</b><small>${L.W}×${L.H}</small>`;
@@ -190,7 +190,7 @@ function startCreek(stage){
     if(tips.length) buddy(...tips[0]); else buddy(`Màn ${n}. Hai bạn bàn nhau nhé!`, `Level ${n}. Plan together!`, false);
   }
   function win(){
-    busy=true; const n=L.n, D=qsData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('qsMap', D); if(firstTime) addStar();
+    busy=true; try{ Measure.win('creek', L.n); }catch(e){} const n=L.n, D=qsData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('qsMap', D); if(firstTime) addStar();
     track(true, null); sfx.win && sfx.win(); root.classList.add('won');
     burstAt(wrap, 14, ['💛','✨','🎉']); buddy('Hai bạn về nhà rồi! Giỏi quá!','Both friends are home!');
     later(()=>{ if(dead || !L || L.n!==n) return; donePanel(); }, 1600);

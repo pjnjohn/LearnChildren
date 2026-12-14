@@ -188,6 +188,7 @@ function openGame(id){
   const g=GAMES[id];
   FullScr.on();
   if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
+  try{ Measure.end(); }catch(e){}
   stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); NewTag.mark(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
@@ -195,12 +196,13 @@ function openGame(id){
   Mascot.show(g.mascot!==false);
   Music.paused = g.bgm===false; Music.sync();
   cleanup = g.start(stage) || null;
-  Tele.game(id);
+  Tele.game(id); try{ Measure.open(id); }catch(e){}
   // trò không có lượt: chơi đủ thời gian là xong việc (trò có lượt xong khi mở rương cuối lượt)
   if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
   if(typeof Metrics!=='undefined') Metrics.left();
+  try{ Measure.end(); }catch(e){}
   stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML='';
   Mascot.show(true); sfx.whoosh(); renderHome();

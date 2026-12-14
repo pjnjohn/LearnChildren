@@ -165,10 +165,15 @@ Cấu hình nằm ở `js/telemetry.js`, dòng `goat: 'trungnguyen'`. Thống k�
 | `installed` | Máy đã "Thêm vào màn hình chính" (dùng như app) |
 | `feedback/form` | Số lần bố mẹ bấm nút góp ý |
 | `error/…` | **Lỗi tự báo** (xem mục 9) |
+| `back/fence/d1`, `back/creek/d2-3`… | **Bé có quay lại trò không** (bản 141): mở lại trò vào một ngày sau ngày đầu chơi. Đuôi là khoảng cách tới ngày đầu: `d1` hôm sau, `d2-3`, `d4-7`, `d8-30`, `d31+`. Mỗi trò đếm 1 lần/ngày/máy |
+| `quit/creek/9`, `quit/fence/17`… | **Màn bị bỏ dở**: ở trong màn quá 20 giây rồi rời đi mà chưa xong. Màn nào lên nhiều là màn quá khó hoặc khó hiểu |
+| `solve/nonogram/h0` … `h3+`, `solve/wordday/miss` | **Xong màn sau mấy lần gợi ý** (`h0` tự làm, `h3+` cần 3 gợi ý trở lên; `miss` là Ô chữ hết lượt). Tiêu đề ghi số màn |
+
+Phần đo màn (`quit/`, `solve/`) gắn vào các trò có màn: dẫn nước, ghép bóng, tranh ô bí mật, vườn rào số, hai bạn qua suối, thắp đèn, ô chữ hôm nay, hũ gộp số. Mỗi máy gửi tối đa 40 sự kiện đo mỗi ngày. Cách đọc nhanh: so `back/<trò>` với `game/<trò>` để biết trò nào bé thật sự quay lại; trò nhiều `quit/` ở cùng một màn thì nên dễ hoá màn đó.
 
 - Bấm vào từng dòng để xem biểu đồ theo ngày. Chọn khoảng thời gian ở góc trên.
 - Mục *Sizes* là cỡ màn hình. *Locations* là quốc gia.
-- Khi máy không có mạng, lượt đếm được giữ lại (tối đa 40) và gửi khi có mạng. Số liệu có thể đến trễ.
+- Khi máy không có mạng, lượt đếm được giữ lại (tối đa 20 lượt, 3 ngày) và gửi khi có mạng. Số liệu có thể đến trễ.
 - **Không gửi:** tên bé, ảnh, giọng thu, số sao, nội dung bé làm. GoatCounter không dùng cookie.
 
 ---

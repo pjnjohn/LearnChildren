@@ -117,7 +117,7 @@ function startFence(stage){
   }
   const save=()=>{ const D=fgData(); D.cur={n:P.n, v}; store.set('fgMap', D); };
   function check(){ if(v.every((x,i)=>x===P.sol[i])) win(); }
-  hintB.onclick=()=>{ if(busy || ov || !P) return; sfx.tap && sfx.tap();
+  hintB.onclick=()=>{ if(busy || ov || !P) return; try{ Measure.hint(); }catch(e){} sfx.tap && sfx.tap();
     // ô sai trước, rồi ô trống ở luống ít ô trống nhất
     let i=v.findIndex((x,j)=>x && x!==P.sol[j]);
     if(i>=0){ select(i); cells[i].classList.add('hint'); setTimeout(()=>cells[i] && cells[i].classList.remove('hint'), 2500);
@@ -129,7 +129,7 @@ function startFence(stage){
     check(); };
   resetB.onclick=()=>{ if(busy || ov || !P) return; sfx.tap && sfx.tap(); v=v.map(()=>0); paint(); save(); };
   function play(n, keep){
-    n=Math.max(1, Math.min(FG_N, n|0)); closeOv(); Hand.clear(); P=fgGen(n); busy=false; sel=-1; root.classList.remove('won');
+    n=Math.max(1, Math.min(FG_N, n|0)); closeOv(); Hand.clear(); P=fgGen(n); try{ Measure.lv('fence', n); }catch(e){} busy=false; sel=-1; root.classList.remove('won');
     const D=fgData(); v = keep && D.cur && D.cur.n===n && Array.isArray(D.cur.v) && D.cur.v.length===P.N*P.N ? D.cur.v : Array(P.N*P.N).fill(0);
     title.innerHTML=`<b>${tr('Màn','Level')} ${n}</b><small>${P.N}×${P.N} · ${[...new Set(P.cages.map(C=>C.op).filter(o=>o!=='='))].join(' ')}</small>`;
     fit(); build(); save();
@@ -138,7 +138,7 @@ function startFence(stage){
     else if(newOp) buddy(...newOp); else buddy(`Màn ${n}. Bé bắt đầu từ luống một ô nhé!`, `Level ${n}. Start with one-square beds!`, false);
   }
   function win(){
-    busy=true; const n=P.n, D=fgData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('fgMap', D); if(firstTime) addStar();
+    busy=true; try{ Measure.win('fence', P.n); }catch(e){} const n=P.n, D=fgData(), firstTime=!D.done[n]; D.done[n]=1; D.cur=null; store.set('fgMap', D); if(firstTime) addStar();
     track(true, null); sfx.win && sfx.win(); root.classList.add('won');
     cells.forEach((d,i)=>{ const f=el('span','fg-fl', FG_FLOWERS[(P.cageOf[i]+i)%FG_FLOWERS.length]); f.style.animationDelay=(i*25)+'ms'; d.appendChild(f); });
     burstAt(board, 12, ['🌸','✨','🐝']); buddy('Vườn nở hoa rồi! Bé giỏi quá!','The garden is in bloom!');
