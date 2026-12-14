@@ -1289,7 +1289,7 @@
 /* ===== 💧 Dẫn nước (bản 130, cửa Trò chơi) ===== */
 .pp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 8px 10px;background:linear-gradient(170deg,#eef6f1,#e4efe9)}
 .pp-top{display:flex;align-items:center;gap:8px;width:min(100%,900px);flex:none}
-.pp-btn{min-width:52px;min-height:52px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(60,90,80,.14);font-size:24px;flex:none;cursor:pointer}
+.pp-btn{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(60,90,80,.14);font-size:24px;flex:none;cursor:pointer}
 .pp-title{font-weight:900;font-size:clamp(18px,2.8vw,26px);color:#3d5a52}
 .pp-info{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pp-info span{background:#fff;border-radius:99px;padding:4px 10px;font-weight:900;font-size:clamp(15px,2.2vw,20px);color:#3d5a52;box-shadow:0 2px 6px rgba(60,90,80,.1)}
@@ -1329,7 +1329,7 @@
 @keyframes ppauto{from{transform:scaleX(0)}}
 .pp-ovh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,860px);flex:none}
 .pp-ovt{font-weight:900;font-size:clamp(20px,3vw,28px);color:#3d5a52}
-.pp-x{min-width:52px;min-height:52px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(60,90,80,.14);font-size:22px;flex:none}
+.pp-x{min-width:56px;min-height:56px;border:0;border-radius:18px;background:#fff;box-shadow:0 3px 10px rgba(60,90,80,.14);font-size:22px;flex:none}
 .pp-nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;width:min(100%,860px);flex:none}
 .pp-node{min-height:70px;border:0;border-radius:20px;background:#fff;box-shadow:0 3px 10px rgba(60,90,80,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#3d5a52;font-family:inherit;line-height:1.1;cursor:pointer}
 .pp-node b{font-size:22px;font-weight:900}.pp-node small{font-size:14px}.pp-node em{font-style:normal;font-size:12px;font-weight:800}

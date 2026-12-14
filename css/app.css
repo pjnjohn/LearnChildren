@@ -1284,7 +1284,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .a2more{font-size:15px;margin-top:6px}.a2more summary{cursor:pointer;font-weight:800}
 /* 🆕 nhãn trò mới (bản 126) */
 .tile,.door{position:relative}
-.newtag{position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#ffcf6b,#ff9e6b);color:#fff;font-weight:900;font-size:13px;line-height:1;padding:5px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(255,140,80,.35);pointer-events:none;animation:newglow 2.4s ease-in-out infinite;text-shadow:0 1px 1px rgba(160,70,20,.35);white-space:nowrap}
+.newtag{position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#ffe6ad,#ffc9a3);color:#6a3410;font-weight:900;font-size:13px;line-height:1;padding:5px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(255,140,80,.3),inset 0 0 0 1px rgba(200,110,50,.25);pointer-events:none;animation:newglow 2.4s ease-in-out infinite;white-space:nowrap}
 .door-new{top:8px;left:auto;right:8px;font-size:14px;padding:6px 10px}
 @keyframes newglow{0%,100%{transform:scale(1)}50%{transform:scale(1.07);box-shadow:0 2px 12px rgba(255,170,90,.6)}}
 @media (prefers-reduced-motion:reduce){.newtag{animation:none}}

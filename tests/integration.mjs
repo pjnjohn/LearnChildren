@@ -72,7 +72,7 @@ async function boot({ clear = true, setup = '', demo = false } = {}) {
   await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
   if (clear || setup) {
     // bản 94: mặc định coi như bé đã xem làm mẫu mọi trò (bài test cũ không đổi); bài thử làm mẫu gọi boot({demo:true})
-    await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' + (demo ? '' : ' localStorage.setItem("demoSeen", JSON.stringify(Object.keys(GAMES)));') : ''} ${setup} })()`);
+    await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' + (demo ? '' : ' localStorage.setItem("demoSeen", JSON.stringify(Object.keys(GAMES)));') + ' localStorage.setItem("newSeen", JSON.stringify(Object.keys(NEW_GAMES)));' : ''} ${setup} })()`);
     await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
   }
   await waitFor(`typeof GAMES==='object' && !!document.getElementById('play')`);
@@ -2211,7 +2211,7 @@ const CONTRAST_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); 
 test('contrast: chữ rõ, nền không chói – cả chế độ sáng và tối, màn chính, trò học, trang bố mẹ, popup', async () => {
   const fails = [];
   for (const th of ['light', 'dark']) {
-    await viewport('phoneSE'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:2, theme:'${th}'}))` }); pageErrors = [];
+    await viewport('phoneSE'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:2, theme:'${th}'})); localStorage.setItem('newSeen', '[]')` }); pageErrors = [];   // hiện cả nhãn 🆕 để kiểm màu chữ
     const check = async name => { await sleep(450); const r = await ev(CONTRAST_JS); for (const x of r.low) fails.push(`${th}/${name}: chữ mờ ${x}`); for (const x of r.glare) fails.push(`${th}/${name}: chói ${x}`); };
     await check('home');
     for (const [g, fn] of [['math', 'g2Word'], ['math', 'g2Chart'], ['viet', 'doc2'], ['english', null], ['science', null]]) {
@@ -2998,12 +2998,12 @@ test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò m
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('newSeen', []); settings.level=2; saveSettings(); currentDoor=null; goHome(); await w(300);
       const d=document.querySelector('.door[data-id="mini"]'), tag=d && d.querySelector('.door-new'), out={doorTag: tag && tag.textContent, first:d.querySelector('.dmini').textContent.slice(0,2)};
       const dr=d.getBoundingClientRect(), tr2=tag.getBoundingClientRect(); out.inside = tr2.left>=dr.left-1 && tr2.right<=dr.right+1 && tr2.top>=dr.top-1;
-      openDoor('mini'); await w(1200); out.tiles=document.querySelectorAll('#tiles .tile .newtag').length; out.firstNew=!!document.querySelector('#tiles .dgrid .tile:first-child .newtag'); return out; })()`);
+      openDoor('mini'); await w(1200); out.tiles=document.querySelectorAll('#tiles .tile .newtag').length; out.firstNew=!!document.querySelector('#tiles .dgrid .tile:first-child .newtag'); out.want=DOORS.find(d=>d.id==='mini').ids.filter(id=>NEW_GAMES[id] && NewTag.ver()-NEW_GAMES[id]<=8).length; return out; })()`);
     if (vp === 'ipad') await shot('new-tag');
     Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
       openGame('aquarium'); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
-    assert(r.doorTag && r.doorTag.includes('7') && r.inside, vp + ': cửa Đóng vai có nhãn 7 trò mới, nằm trong cửa ' + JSON.stringify(r));
-    assert(r.tiles === 7 && r.after === 6 && r.firstNew, vp + ': trong cửa có 7 nhãn Mới, mở bể cá thì còn 6 ' + JSON.stringify(r));
+    assert(r.want >= 2 && r.doorTag && r.doorTag.includes(String(r.want)) && r.inside, vp + ': cửa Đóng vai có nhãn đúng số trò mới (theo NEW_GAMES), nằm trong cửa ' + JSON.stringify(r));
+    assert(r.tiles === r.want && r.after === r.want - 1 && r.firstNew, vp + ': trong cửa có đủ nhãn Mới, mở bể cá thì bớt 1 ' + JSON.stringify(r));
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
   await ev(`store.set('newSeen', Object.keys(NEW_GAMES)); currentDoor=null; settings.level=1; saveSettings(); goHome()`);
