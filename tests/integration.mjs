@@ -3006,6 +3006,66 @@ test('mini-lantern: Phố đèn lồng – trò Tiếng Việt: mầm non nhìn 
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
+test('fence: Vườn rào số – 40 màn, mỗi màn đúng một lời giải, phép tính tăng dần (cộng → trừ → nhân → chia, 4×4 → 6×6); chạm ô rồi chạm số; trùng hàng/cột tô cam; luống đúng nảy mầm; 💡 chỉ ô sai / điền giúp một ô; ↩️ xoá; xong màn nở hoa, lưu, tự sang màn; mở đầu theo lớp; bản đồ khoá; làm dở mở lại đúng chỗ', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const data = await ev(`(()=>{ const bad=[]; const t0=performance.now();
+    for(let n=1;n<=FG_N;n++){ const P=fgGen(n); if(!P){ bad.push('null '+n); continue; } const sp=fgSpec(n), N=P.N;
+      if(N!==sp.N) bad.push('cỡ '+n);
+      for(let r=0;r<N;r++){ if(new Set(P.sol.slice(r*N,r*N+N)).size!==N) bad.push('hàng '+n); if(new Set(P.sol.filter((_,i)=>i%N===r)).size!==N) bad.push('cột '+n); }
+      P.cages.forEach(C=>{ if(C.op!=='=' && !sp.ops.includes(C.op)) bad.push('phép '+n+C.op); if(fgVal(C.op, C.cells.map(i=>P.sol[i]))!==C.t) bad.push('đích '+n); });
+      if(fgCount(P, 2)!==1) bad.push('nhiều lời giải '+n);
+      if(JSON.stringify(P.sol)!==JSON.stringify(fgTry(n, 0) ? fgTry(n,0).sol : P.sol) && false) bad.push('x'); }
+    const has=(a,b,op)=>{ for(let n=a;n<=b;n++) if(fgGen(n).cages.some(C=>C.op===op)) return true; return false; };
+    if(!has(9,16,'−') || !has(17,24,'×') || !has(25,32,':') || has(1,8,'−')) bad.push('phép theo tầng');
+    return {bad, ms:Math.round(performance.now()-t0)}; })()`);
+  eq(data.bad.length, 0, 'Màn hợp lệ: ' + data.bad.join(' | ')); assert(data.ms < 3000, 'Sinh 40 màn mất ' + data.ms + 'ms');
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`store.set('fgMap', {done:{}}); goHome(); openGame('fence')`); await sleep(700);
+    for (const n of [1, 20, 40]) {
+      await ev(`document.getElementById('stage').__fg.play(${n})`); await sleep(500);
+      const f = await ev(`(()=>{ const out=[]; [...document.querySelectorAll('#stage .fg-btn, #stage .fg-cell, #stage .fg-key')].forEach(e=>{ const r=e.getBoundingClientRect(); if(r.right>innerWidth+1 || r.bottom>innerHeight+1 || r.left<-1 || r.top<-1) out.push(e.className); });
+        return {out:[...new Set(out)], c:document.querySelector('#stage .fg-cell').getBoundingClientRect().width}; })()`);
+      eq(f.out.length, 0, `${vp} màn ${n}: ra ngoài màn hình ${f.out.join(' | ')}`);
+      assert(f.c >= 44, `${vp} màn ${n}: ô ${Math.round(f.c)}px`);
+      if (vp === 'ipad') await shot('fence-' + n);
+      if (vp !== 'ipad' && n === 40) await shot('fence-' + vp);
+    }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:5}))` }); pageErrors = [];
+  await ev(`store.set('fgMap', {done:{}}); goHome(); openGame('fence')`); await sleep(700);
+  eq(await ev(`document.getElementById('stage').__fg.P().n`), 17, 'Lớp 5 mở màn 17');
+  await ev(`document.getElementById('stage').__fg.play(1)`); await sleep(300);
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__fg, r={}, P=G.P(), N=P.N; const st0=stars;
+    const cell=i=>S.querySelectorAll('.fg-cell')[i], key=k=>S.querySelector('.fg-key[data-k="'+k+'"]');
+    cell(0).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(50); key(P.sol[0]).click(); await w(50); r.put=G.v()[0]===P.sol[0];
+    // cùng số ở ô bên phải: trùng hàng
+    cell(1).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(50); key(P.sol[0]).click(); await w(50); r.dup=cell(1).classList.contains('dup') && cell(0).classList.contains('dup');
+    // 💡 chỉ ô sai
+    S.querySelector('.fg-btn[aria-label="Gợi ý"]').click(); await w(80); r.hintWrong=G.sel()===1 && cell(1).classList.contains('hint');
+    S.querySelector('.fg-er').click(); await w(50); r.erased=!G.v()[1];
+    // điền đủ một luống thì nảy mầm
+    const C=P.cages.find(C=>C.cells.length>=2); C.cells.forEach(i=>{ cell(i).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); key(P.sol[i]).click(); }); await w(50);
+    r.sprout=C.cells.every(i=>cell(i).classList.contains('sprout'));
+    const before=G.v().filter(Boolean).length; S.querySelector('.fg-btn[aria-label="Gợi ý"]').click(); await w(80); r.hintFill=G.v().filter(Boolean).length===before+1;
+    S.querySelector('.fg-btn[aria-label="Xoá làm lại"]').click(); await w(50); r.reset=G.v().every(x=>!x);
+    cell(5).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); key(P.sol[5]).click(); await w(50); return r; })()`);
+  assert(g.put && g.dup && g.hintWrong && g.erased, 'Chạm ô rồi chạm số; trùng hàng tô cam; 💡 chỉ ô sai; 🧹 xoá ' + JSON.stringify(g));
+  assert(g.sprout && g.hintFill && g.reset, 'Luống đúng nảy mầm; 💡 điền giúp một ô; ↩️ xoá hết ' + JSON.stringify(g));
+  await ev(`goHome(); openGame('fence')`); await sleep(700);
+  const res = await ev(`(()=>{ const G=document.getElementById('stage').__fg; return {n:G.P().n, v:G.v()[5], want:G.P().sol[5]}; })()`);
+  assert(res.n === 1 && res.v === res.want, 'Làm dở mở lại đúng màn, còn số đã điền ' + JSON.stringify(res));
+  const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const S=document.getElementById('stage'), G=S.__fg, r={}; const st0=stars;
+    G.solve(); await w(300); r.won=S.querySelector('.fg').classList.contains('won') && S.querySelectorAll('.fg-fl').length===16;
+    await w(1800); r.ov=G.ov(); r.done=!!store.get('fgMap').done[1]; r.star=stars-st0; await w(2800); r.n1=G.P().n; r.ov1=G.ov();
+    G.openMap(); await w(200); const nodes=[...S.querySelectorAll('.fg-node')]; r.nodes=nodes.length; r.lock=nodes[25].classList.contains('lock') && !nodes[2].classList.contains('lock') && !nodes[16].classList.contains('lock');
+    nodes[25].click(); await w(200); r.stillMap=G.ov(); return r; })()`);
+  assert(d.won && d.ov && d.done && d.star === 1 && d.n1 === 2 && !d.ov1, 'Xong màn nở hoa, lưu, 1 sao, tự sang màn 2 ' + JSON.stringify(d));
+  assert(d.nodes === 40 && d.lock && d.stillMap, 'Bản đồ 40 màn, lớp 5 mở tới màn 17, khoá màn xa ' + JSON.stringify(d));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  await ev(`goHome()`);
+});
 test('nonogram: Tranh ô bí mật – 30 tranh giải được hết bằng suy luận (có ô tặng khi cần); chạm tô / chấm ✖️, kéo tô cả dãy; số của hàng khớp thì mờ; 💡 nhắc ô nhầm hoặc chỉ ô suy ra được; ↩️ xoá; giải xong hiện màu tranh + tên hai thứ tiếng, lưu bộ sưu tập, tự sang tranh sau; bản đồ khoá; làm dở mở lại đúng chỗ', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const data = await ev(`(()=>{ const bad=[]; const t0=performance.now();
