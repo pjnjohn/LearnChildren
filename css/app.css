@@ -277,7 +277,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 
 /* ===== hình khối ===== */
 .shp{display:block;overflow:visible}
-.blob{width:70%;height:70%;border-radius:50%;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.blob{width:70%;height:70%;border-radius:50%;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 0 0 3px rgba(60,50,90,.14)}
 
 /* ===== lật thẻ ===== */
 .mgrid{display:grid;gap:12px;perspective:900px}
@@ -1346,3 +1346,19 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .a2inv .a2x{width:44px;height:44px;border-radius:50%;font-size:18px;font-weight:900;color:#6b7a90;background:rgba(255,255,255,.7);flex:none}
 [data-theme="dark"] .a2inv{background:#2b3550}
 [data-theme="dark"] .a2inv .a2go{color:#dfe8ff}
+
+/* ===== bản 153: chữ và nền không tiệp màu (test contrast-games đo mọi trò, cả sáng và tối) ===== */
+/* chữ cái nhiều màu: chế độ sáng dùng tông đậm hơn để đọc rõ trên thẻ trắng */
+.cell:nth-child(6n+1){color:#d6336c}.cell:nth-child(6n+2){color:#c45f00}.cell:nth-child(6n+3){color:#16804d}
+.cell:nth-child(6n+4){color:#2259c7}.cell:nth-child(6n+5){color:#8e3bbf}.cell:nth-child(6n){color:#9a6b00}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .cell:nth-child(6n+1){color:#ff7aa2} :root:not([data-theme=light]) .cell:nth-child(6n+2){color:#ffb04d} :root:not([data-theme=light]) .cell:nth-child(6n+3){color:#4fd08f}
+  :root:not([data-theme=light]) .cell:nth-child(6n+4){color:#7fb0ff} :root:not([data-theme=light]) .cell:nth-child(6n+5){color:#d08cf5} :root:not([data-theme=light]) .cell:nth-child(6n){color:#ffd24d} }
+:root[data-theme=dark] .cell:nth-child(6n+1){color:#ff7aa2} :root[data-theme=dark] .cell:nth-child(6n+2){color:#ffb04d} :root[data-theme=dark] .cell:nth-child(6n+3){color:#4fd08f}
+:root[data-theme=dark] .cell:nth-child(6n+4){color:#7fb0ff} :root[data-theme=dark] .cell:nth-child(6n+5){color:#d08cf5} :root[data-theme=dark] .cell:nth-child(6n){color:#ffd24d}
+/* tên nước, tên tranh: một màu chữ theo giao diện (không lấy màu cầu vồng của ô chữ cái) */
+.cell.flagcell,.grid.pics .cell{color:var(--text)}
+/* thẻ truyện màu tươi: tên truyện và số trang nằm trên nhãn trắng mờ */
+.scard .sn,.scard small{background:rgba(255,255,255,.88);color:#2b2340;border-radius:10px;padding:2px 8px;opacity:1}
+/* nút đang chọn nền vàng (Phòng vẽ…): chữ và chấm luôn tối */
+.cpanel .tool.on{color:#3a3a5a}
+#stage.wpz .msz:not(.on){color:#3a3a5a}

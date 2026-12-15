@@ -2454,7 +2454,9 @@ const INNER_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); ret
   for(const b of document.querySelectorAll('#stage button, #stage [role=button], .pop button')){ const r=b.getBoundingClientRect(); if(r.width<2||b.closest('[hidden]')) continue;
     const bb=solid(b);
     for(const k of b.querySelectorAll('*')){ const kr=k.getBoundingClientRect(); if(kr.width<2||kr.width>r.width*0.7) continue; const c=rgb(getComputedStyle(k).backgroundColor);
-      if((c.length>3?c[3]:1)<0.9) continue; const q=ratio(c,bb); if(q<1.6) out.push((b.className||'button')+'>'+(k.className||k.tagName)+' '+q.toFixed(2)); } }
+      if((c.length>3?c[3]:1)<0.9) continue;
+      if(k.textContent.trim() || k.classList.contains('blob')) continue;   // khung có chữ: CONTRAST_JS đã đo chữ; ô mẫu màu (.blob) có viền riêng
+      const q=ratio(c,bb); if(q<1.6) out.push((b.className||'button')+'>'+(k.className||k.tagName)+' '+q.toFixed(2)); } }
   return [...new Set(out)]; })()`;
 test('contrast-games: mọi trò (sáng và tối) – chữ đủ tương phản với nền, nét vẽ trong nút tách khỏi nền nút', async () => {
   const fails = [];

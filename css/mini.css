@@ -2012,3 +2012,20 @@
 .fe-item{width:clamp(60px,15vmin,140px);height:clamp(60px,15vmin,140px);font-size:clamp(40px,10.5vmin,96px)}
 .fe-tray{min-height:clamp(76px,16vmin,150px)}
 .fe-scene{justify-content:space-evenly}
+
+/* ===== bản 153: khung chơi nền sáng cố định – chữ luôn tối, kể cả khi máy ở giao diện tối (test contrast-games) ===== */
+.pr-tab,.pr-tab .nm{color:#4b3f72}
+.rb-empty{color:#566272}
+.rc-die.blank{color:#6f7a8f}
+.mh-band{color:#4a1f33}
+.rc-roll{color:#3a2e10}
+.gd-step{opacity:.72}.gd-step.cur{opacity:1;color:#4b3f72}
+.gd-basket .gd-n{color:#4b3f72}
+.pm-env small{color:#6e5f50}
+.rs-dots{background:rgba(255,255,255,.92)}
+.hj-next small,.hj-stars small{color:#76603f}
+.ln-queue{color:#5e4f78;background:rgba(255,255,255,.92)}.ln-queue span{opacity:.75}.ln-queue .cur{color:#9a4e2e}.ln-name .bipa{color:#6f6189}
+.vl-cost b,.vl-want b{color:#93561a}
+.ng-title small{color:#56637f}.fg-title small{color:#566b4b}.qs-title small{color:#4f6c64}.ct-title small{color:#575c84}
+.wd-title small,.wd-tab small{color:#655b84}
+.fl-name .bipa{color:#53707e}.gb-nt .bipa{color:#5f5277}.ng-nt .bipa{color:#56637f}
