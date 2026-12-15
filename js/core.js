@@ -248,11 +248,14 @@ const Music = {
     snow:{root:392, scale:[0,2,4,7,9,12,14,16], step:0.45, mel:'sine', bassEvery:8, bell:true, seed:5, sparse:true},
     night:{root:196, scale:[0,2,4,6,7,9,11,12], step:0.5, mel:'sine', bassEvery:8, seed:31, sparse:true},
     bouncy:{root:261.63, scale:[0,2,4,5,7,9,11,12], step:0.25, mel:'tri', bassEvery:2, kick:true, seed:17, short:true},
-    adventure:{root:220, scale:[0,3,5,7,10,12,15], step:0.3, mel:'tri', bassEvery:2, kick:true, seed:41}
+    adventure:{root:220, scale:[0,3,5,7,10,12,15], step:0.3, mel:'tri', bassEvery:2, kick:true, seed:41},
+    // bản 153: hai điệu nhảy nhanh cho 🎬 Studio (không dùng làm nhạc nền cảnh)
+    party:{root:293.66, scale:[0,2,4,7,9,12,14], step:0.24, mel:'tri', bassEvery:2, kick:true, arp:true, seed:53, short:true},
+    disco:{root:246.94, scale:[0,3,5,7,10,12], step:0.22, mel:'tri', bassEvery:2, kick:true, seed:67, short:true}
   },
-  make(name){
+  make(name, level){
     const P=this.THEMES[name]; if(!P) return this.url();
-    const notes=[], N=Math.round(24/P.step/2)*2, lv=this.level; let note=2, seed=P.seed;
+    const notes=[], N=Math.round(24/P.step/2)*2, lv=level==null ? this.level : level; let note=2, seed=P.seed;
     const r=()=>{ seed=(seed*1103515245+12345)>>>0; return seed/4294967296; }, fr=s=>P.root*Math.pow(2,s/12);
     for(let i=0;i<N;i++){ const t=i*P.step;
       if(i%2===0 || r()<(P.sparse?0.15:0.4)){ const d=[-2,-1,-1,0,1,1,2][Math.floor(r()*7)]; note=Math.max(0,Math.min(P.scale.length-1, i>=N-6 ? note+Math.sign(2-note) : note+d));

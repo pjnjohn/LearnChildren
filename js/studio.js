@@ -17,6 +17,9 @@ function studioAnchor(item, face, W, H){
   const fw=face.w*W, off=(item.dy||0)*fw, rot=face.rot||0;
   return {x:face.x*W - Math.sin(rot)*off, y:face.y*H + Math.cos(rot)*off, s:(item.w||1)*fw, rot};
 }
+const STUDIO_TUNES = ['bouncy','party','disco','adventure','sea','forest','snow','night'];
+const STUDIO_TUNE_NAME = {bouncy:['Vui nhộn','Bouncy','🎈'], party:['Tiệc tùng','Party','🎉'], disco:['Sàn nhảy','Disco','💃'], adventure:['Phiêu lưu','Adventure','🗺️'],
+  sea:['Biển xanh','Ocean','🌊'], forest:['Khu rừng','Forest','🌳'], snow:['Tuyết rơi','Snow','❄️'], night:['Đêm sao','Starry night','🌙']};
 const STUDIO_DRAG0 = {head:{x:0.5,y:0.26,s:0.36}, ears:{x:0.5,y:0.24,s:0.42}, face:{x:0.5,y:0.42,s:0.3}};
 const Studio = {
   state:{mode:'camera', video:null, stream:null, canvas:null, ctx:null, landscape:false, backdrop:'castle'},
@@ -100,15 +103,17 @@ const Studio = {
     if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(STUDIO_DRAG0[it.group]) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
     Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
   },
-  tab(g){ if(STUDIO_GROUPS.includes(g)){ this._tab=g; this.renderTray(); } },
+  tab(g){ if(STUDIO_GROUPS.includes(g) || g==='music'){ this._tab=g; this.renderTray(); } },
   buildTray(root){
     const tray=el('div','sd-tray'), tabs=el('div','sd-tabs'), row=el('div','sd-items');
-    STUDIO_GROUPS.forEach(g=>{ const n=STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
+    [...STUDIO_GROUPS,'music'].forEach(g=>{ const n=g==='music' ? ['Nhạc','Music','🎵'] : STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
     tray.append(tabs, row); root.appendChild(tray); this._tray=tray; this.renderTray();
   },
   renderTray(){
     const tray=this._tray; if(!tray) return; const row=tray.querySelector('.sd-items'); row.innerHTML='';
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
+    if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
+      b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
     STUDIO_ITEMS.filter(x=>x.group===this._tab).forEach(it=>{
       const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.width=cv.height=112;
       b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
@@ -166,12 +171,11 @@ const Studio = {
     }
   },
   onDown(e){
-    if(this.face.mode!=='drag' && !(this.face.mode==='track' && !this.face.faces.length)) return;
     const c=this.state.canvas, b=c.getBoundingClientRect(), px=e.clientX-b.left, py=e.clientY-b.top, inR=r=>r && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
+    const canDrag=this.face.mode==='drag' || (this.face.mode==='track' && !this.face.faces.length);
     let g=null, mode='move';
-    if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; }
-    else g=['face','head','ears'].find(x=>this.chosen[x] && inR(this.dragRect(x)));
-    if(!g) return;
+    if(canDrag){ if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; } else g=['face','head','ears'].find(x=>this.chosen[x] && inR(this.dragRect(x))); }
+    if(!g){ if(inR(this.buddyRect())){ this.buddySide = this.buddySide==='left' ? 'right' : 'left'; sfx.tap(); } return; }
     this._active=g; e.preventDefault();
     const p=this.pos(g), x0=e.clientX, y0=e.clientY, p0=Object.assign({}, p), cw=b.width, ch=b.height;
     const mv=ev=>{ const dx=ev.clientX-x0, dy=ev.clientY-y0;
@@ -180,7 +184,49 @@ const Studio = {
     const up=()=>{ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   },
-  draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawItems(st.ctx, c.width, c.height); },
+  /* ---- nhạc của Studio (Web Audio: phát ra loa và vào clip) ---- */
+  audio:null, _tune:'bouncy', _bufs:{},
+  get beat(){ return (Music.THEMES[this._tune] || Music.THEMES.bouncy).step*2; },
+  audioOn(){
+    if(this.audio) return this.audio; const AC=window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+    const ctx=new AC(), gain=ctx.createGain(), dest=ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
+    gain.connect(ctx.destination); if(dest) gain.connect(dest);
+    return (this.audio={ctx, gain, dest, src:null, t0:0});
+  },
+  audioOff(){ const A=this.audio; this.audio=null; if(!A) return; try{ A.src && A.src.stop(); }catch(e){} try{ A.ctx.close(); }catch(e){} },
+  async tune(name){
+    if(!Music.THEMES[name]) return; this._tune=name; if(this._tray && this._tab==='music') this.renderTray();
+    const A=this.audioOn(); if(!A) return;
+    A.gain.gain.value = settings.bgm===false ? 0 : 0.9;
+    try{ if(A.ctx.state!=='running') await A.ctx.resume(); }catch(e){}
+    let buf=this._bufs[name];
+    if(!buf){ try{ const url=Music.make(name, 0.32), ab=await (await fetch(url)).arrayBuffer(); URL.revokeObjectURL(url);
+      buf=this._bufs[name]=await new Promise((res,rej)=>A.ctx.decodeAudioData(ab, res, rej)); }catch(e){ return; } }
+    if(this._tune!==name || this.audio!==A) return;
+    try{ A.src && A.src.stop(); }catch(e){}
+    const src=A.ctx.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(A.gain); src.start(); A.src=src; A.t0=A.ctx.currentTime;
+  },
+  time(){ const A=this.audio; return A && A.src ? A.ctx.currentTime-A.t0 : performance.now()/1000; },
+  /* ---- bạn nhảy ---- */
+  buddySide:'left',
+  buddyPose(t){
+    const b=this.beat, ph=((t%b)+b)%b/b, calm=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, k=calm ? 0.3 : 1;
+    return {dy:calm ? 0 : -Math.abs(Math.sin(Math.PI*ph))*0.05, rot:calm ? 0 : 0.08*Math.sin(Math.PI*t/b), sx:1+0.03*k*Math.cos(2*Math.PI*ph), sy:1-0.03*k*Math.cos(2*Math.PI*ph), arm:0.6*Math.sin(2*Math.PI*t/b)};
+  },
+  buddyRect(){
+    const id=this.chosen.buddy, c=this.state.canvas; if(!id || !c) return null;
+    const cr=c.getBoundingClientRect(), Wc=cr.width, Hc=cr.height; let r=Wc, b=Hc;
+    if(this._tray && !this._tray.hidden){ const t=this._tray.getBoundingClientRect(); if(t.top-cr.top > Hc*0.5) b=t.top-cr.top-6; else if(t.left-cr.left > Wc*0.5) r=t.left-cr.left-6; }
+    const im=this.img(id), ar=(im.width||im.naturalWidth)/(im.height||im.naturalHeight), h=Math.min(b*0.6, (r*0.42)/ar), w=h*ar, m=Math.max(8, r*0.03);
+    return {x:this.buddySide==='left' ? m : r-w-m, y:b-h, w, h};
+  },
+  drawBuddy(ctx){
+    const r=this.buddyRect(); if(!r) return; const d=this.dpr(), p=this.buddyPose(this.time()), im=this.img(this.chosen.buddy);
+    ctx.save(); ctx.translate((r.x+r.w/2)*d, (r.y+r.h)*d + p.dy*r.h*d); ctx.rotate(p.rot); ctx.scale(p.sx, p.sy);
+    ctx.drawImage(im, -r.w/2*d, -r.h*d, r.w*d, r.h*d); ctx.restore();
+  },
+  drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
+  draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },
   loop(){ if(!this.live) return; if(!document.hidden) this.draw(); this.raf=requestAnimationFrame(()=>this.loop()); }
 };
 
@@ -200,8 +246,10 @@ function startStudio(stage){
   const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden) Studio.camOff(); else if(Studio.live) Studio.camOn(); };
   window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
   canvas.addEventListener('pointerdown', e=>Studio.onDown(e));
+  root.addEventListener('pointerdown', ()=>{ const A=Studio.audio; if(A && A.ctx.state==='suspended') A.ctx.resume().catch(()=>{}); }, true);
+  Studio.buddySide='left'; Studio.tune(Studio._tune);
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
-  return ()=>{ Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop();
+  return ()=>{ Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

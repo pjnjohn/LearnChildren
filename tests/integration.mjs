@@ -250,6 +250,52 @@ test('mini-studio-face: vị trí đồ theo khuôn mặt (studioAnchor), nhận
   }
 });
 
+test('mini-studio-music: 8 giai điệu (2 điệu nhảy mới), nhạc chỉ trong Studio qua Web Audio, bố mẹ tắt nhạc thì im; bạn nhảy nhún theo nhịp; khung phủ màn hình; nhạc nền chung tạm dừng rồi chạy lại', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true; settings.bgm=true; saveSettings()`);
+    await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+    const d = await ev(`({n:STUDIO_TUNES.length, all:STUDIO_TUNES.every(t=>!!Music.THEMES[t]), dance:['party','disco'].every(t=>STUDIO_TUNES.includes(t))})`);
+    eq(d.n, 8, vp + ': 8 giai điệu'); assert(d.all && d.dance, vp + ': giai điệu có trong Music.THEMES, có party và disco');
+    eq(await ev(`GAMES.studio.bgm`), false, vp + ': nhạc nền chung tạm dừng trong Studio');
+    await ev(`Studio.tab('music')`); await sleep(100);
+    const chips = await ev(`[...document.querySelectorAll('#stage .sd-tune')].length`); eq(chips, 8, vp + ': 8 nút giai điệu');
+    await ev(`document.querySelector('#stage .sd-tune[data-t="party"]').click()`);
+    await waitFor(`Studio.audio && Studio.audio.ctx.state==='running' && Studio.audio.src`, 6000);
+    eq(await ev(`Studio.beat`), await ev(`Music.THEMES.party.step*2`), vp + ': nhịp theo giai điệu');
+    assert(await ev(`Studio.audio.gain.gain.value>0`), vp + ': bật nhạc thì có tiếng');
+    const p = await ev(`[Studio.buddyPose(0), Studio.buddyPose(Studio.beat/2)]`);
+    assert(JSON.stringify(p[0]) !== JSON.stringify(p[1]), vp + ': bạn nhảy đang nhún');
+    for (const q of p) { assert(Math.abs(q.rot) <= 0.2 && q.sx >= 0.94 && q.sx <= 1.06 && q.sy >= 0.94 && q.sy <= 1.06, vp + ': biên độ ' + JSON.stringify(q)); }
+    // bạn nhảy hiện trên canvas
+    const px = `(()=>{ const c=Studio.state.canvas, r=Studio.buddyRect(); if(!r) return null; const d=Studio.dpr(); return [...c.getContext('2d').getImageData(Math.round((r.x+r.w/2)*d), Math.round((r.y+r.h*0.55)*d), 1, 1).data].join(); })()`;
+    await ev(`Studio.pick('buddy-teddy')`); await sleep(400);
+    assert(await ev(`!!Studio.buddyRect()`), vp + ': có chỗ của bạn nhảy');
+    const withB = await ev(px); await ev(`Studio.pick('buddy-teddy')`); await sleep(300);
+    eq(await ev(`Studio.buddyRect()`), null, vp + ': bỏ bạn nhảy');
+    await ev(`Studio.pick('buddy-teddy')`); await sleep(300);
+    const r = await ev(`Studio.buddyRect()`); await ev(`Studio.pick('buddy-teddy')`); await sleep(300);
+    const without = await ev(`(()=>{ const c=Studio.state.canvas, d=Studio.dpr(), r=${JSON.stringify(r)}; return [...c.getContext('2d').getImageData(Math.round((r.x+r.w/2)*d), Math.round((r.y+r.h*0.55)*d), 1, 1).data].join(); })()`);
+    assert(withB && withB !== without, vp + ': bạn nhảy vẽ lên canvas (' + withB + ' / ' + without + ')');
+    // chạm bạn nhảy thì đổi bên
+    await ev(`Studio.pick('buddy-princess')`); await sleep(200);
+    const side0 = await ev(`Studio.buddySide`);
+    await ev(`(()=>{ const c=Studio.state.canvas, b=c.getBoundingClientRect(), r=Studio.buddyRect(), x=b.left+r.x+r.w/2, y=b.top+r.y+r.h/2;
+      c.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,bubbles:true,pointerId:2})); window.dispatchEvent(new PointerEvent('pointerup',{clientX:x,clientY:y,bubbles:true,pointerId:2})); })()`); await sleep(200);
+    assert(await ev(`Studio.buddySide`) !== side0, vp + ': chạm bạn nhảy thì đổi bên');
+    // khung phủ màn hình
+    await ev(`Studio.pick('frame-castle'); Studio.pick('crown-gold')`); await sleep(300);
+    await shot('studio-music-' + vp);
+    // bố mẹ tắt nhạc
+    await ev(`settings.bgm=false; saveSettings(); Studio.tune('party')`); await sleep(300);
+    eq(await ev(`Studio.audio.gain.gain.value`), 0, vp + ': bố mẹ tắt nhạc thì im');
+    await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+    eq(await ev(`Studio.audio===null || Studio.audio.ctx.state==='closed'`), true, vp + ': rời Studio thì đóng âm thanh');
+    eq(await ev(`Music.paused`), false, vp + ': về nhà nhạc nền chung chạy lại');
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+});
+
 test('studio-assets: công cụ tools/studio-assets.mjs xoá nền trắng, cắt sát, thu nhỏ, ghi webp và danh sách STUDIO_ART', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-assets-')), inD = path.join(tmp, 'raw'), outD = path.join(tmp, 'out'); fs.mkdirSync(inD);
   await viewport('ipad'); await send('Page.navigate', { url: BASE + 'tests/blank.html' }).catch(() => {}); await sleep(300);
