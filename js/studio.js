@@ -57,7 +57,8 @@ const Studio = {
     const st=this.state, c=st.canvas; if(!c || !this.root) return;
     const r=this.root.getBoundingClientRect(), dpr=Math.min(2, window.devicePixelRatio||1);
     st.landscape = r.width>r.height;
-    c.width=Math.max(2, Math.round(r.width*dpr)); c.height=Math.max(2, Math.round(r.height*dpr));
+    const k = this.rec && this.rec.big ? 960/Math.max(r.width, r.height, 1) : dpr;   // khi quay: cạnh dài 960 px, giữ đúng tỉ lệ màn hình
+    c.width=Math.max(2, Math.round(r.width*k)); c.height=Math.max(2, Math.round(r.height*k));
   },
   drawBackdrop(ctx, W, H){
     const b=STUDIO_BACKDROPS.find(x=>x.id===this.state.backdrop) || STUDIO_BACKDROPS[0];
@@ -117,7 +118,7 @@ const Studio = {
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
       b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
     STUDIO_ITEMS.filter(x=>x.group===this._tab).forEach(it=>{
-      const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.width=cv.height=112;
+      const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.className='sd-thumb'; cv.width=cv.height=112;
       b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
       b.onclick=()=>this.pick(it.id); row.appendChild(b); });
   },
@@ -235,8 +236,154 @@ const Studio = {
   },
   drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },
-  loop(){ if(!this.live) return; if(!document.hidden) this.draw(); this.raf=requestAnimationFrame(()=>this.loop()); }
+  loop(){ if(!this.live) return; if(!document.hidden) this.draw();
+    const r=this.rec; if(r && r.state==='rec' && this._ctl) this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(performance.now()-r.t0)/this._maxMs).toFixed(3)); this.raf=requestAnimationFrame(()=>this.loop()); }
 };
+
+/* =========================================================
+   🎞️ Quay clip của Studio: đếm 3-2-1 → quay tối đa 15 giây (hình canvas + nhạc + micro nếu bật) → xem lại → giữ / quay lại.
+   Thư viện trên IndexedDB 'behocvui-studio', mỗi bé tối đa 8 clip, cả máy 24; chia sẻ và xoá qua cổng bố mẹ.
+   Máy không quay được (không có MediaRecorder) thì nút thành 📸 chụp ảnh.
+   ========================================================= */
+const STUDIO_KID_MAX = 8, STUDIO_ALL_MAX = 24;
+function studioEvict(list, kid){
+  const old=a=>a.slice().sort((x,y)=>x.ts-y.ts)[0].id, mine=list.filter(r=>r.kid===kid);
+  if(mine.length>=STUDIO_KID_MAX) return [old(mine)];
+  if(list.length>=STUDIO_ALL_MAX){ const n={}; list.forEach(r=>{ n[r.kid]=(n[r.kid]||0)+1; }); const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]; return [old(list.filter(r=>r.kid===top))]; }
+  return [];
+}
+const StudioLib = {
+  _db:null,
+  open(){
+    if(!this._db){ this._db=new Promise((ok,no)=>{ if(!window.indexedDB) return no(new Error('no indexedDB'));
+      const q=indexedDB.open('behocvui-studio', 1);
+      q.onupgradeneeded=()=>{ const s=q.result.createObjectStore('clips', {keyPath:'id'}); s.createIndex('kid', 'kid'); };
+      q.onsuccess=()=>ok(q.result); q.onerror=()=>no(q.error); }); this._db.catch(()=>{ this._db=null; }); }
+    return this._db;
+  },
+  req(mode, fn){ return this.open().then(db=>new Promise((ok,no)=>{ const t=db.transaction('clips', mode), s=t.objectStore('clips'); let out; const r=fn(s);
+    if(r) r.onsuccess=()=>{ out=r.result; }; t.oncomplete=()=>ok(out); t.onerror=()=>no(t.error); t.onabort=()=>no(t.error || new DOMException('abort','AbortError')); })); },
+  all(){ return this.req('readonly', s=>s.getAll()).then(a=>a||[]); },
+  list(kid){ return this.all().then(a=>a.filter(r=>r.kid===kid).sort((x,y)=>y.ts-x.ts).map(r=>{ const o=Object.assign({}, r); delete o.blob; return o; })); },
+  get(id){ return this.req('readonly', s=>s.get(id)); },
+  del(id){ return this.req('readwrite', s=>s.delete(id)); },
+  add(rec){ return this.all().then(a=>{ const ev=studioEvict(a, rec.kid); return this.req('readwrite', s=>{ ev.forEach(id=>s.delete(id)); return s.put(rec); }).then(()=>({evicted:ev})); }); },
+};
+Object.assign(Studio, {
+  rec:null, mic:null, _micSrc:null, _countMs:3000, _maxMs:15000,
+  recMime(){ const MR=window.MediaRecorder; if(!MR || !HTMLCanvasElement.prototype.captureStream) return '';
+    for(const m of ['video/mp4','video/webm;codecs=vp8,opus','video/webm']){ try{ if(MR.isTypeSupported(m)) return m; }catch(e){} } return ''; },
+  recTracks(){ const r=this.rec; return r && r.stream ? r.stream.getTracks() : []; },
+  buildCtl(root){
+    const ctl=el('div','sd-ctl'), lib=el('button','sd-lib','🎞️'), mic=el('button','sd-mic','🎤'), rec=el('button','sd-rec', this.recMime() ? '<i></i>' : '📸');
+    lib.setAttribute('aria-label', tr('Thư viện clip','Clip library')); mic.setAttribute('aria-label', tr('Micro','Microphone')); rec.setAttribute('aria-label', this.recMime() ? tr('Quay clip','Record') : tr('Chụp ảnh','Take photo'));
+    if(this.recMime()) rec.classList.add('vid');
+    mic.hidden = !this.camAllowed() || !this.recMime();
+    lib.onclick=()=>{ sfx.tap(); this.libOpen(); }; mic.onclick=()=>{ sfx.tap(); this.mic ? this.micOff() : this.micOn(); }; rec.onclick=()=>this.recPress();
+    const count=el('div','sd-count'); count.hidden=true;
+    ctl.append(rec, mic, lib); root.append(ctl, count); this._ctl=ctl; this.rec={state:'idle', mime:this.recMime()};
+  },
+  async micOn(){
+    if(this.mic || !this.camAllowed()) return; const A=this.audioOn(); if(!A || !A.dest) return;
+    try{ const s=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!this.live){ s.getTracks().forEach(t=>t.stop()); return; }
+      this.mic=s; this._micSrc=A.ctx.createMediaStreamSource(s); this._micSrc.connect(A.dest);   // chỉ vào clip, không ra loa (tránh hú)
+      this._ctl && this._ctl.querySelector('.sd-mic').classList.add('on');
+    }catch(e){ this.note('Chưa mở được micro. Clip vẫn có nhạc nhé!','Could not open the microphone. The clip still has music!'); }
+  },
+  micOff(){ if(this._micSrc){ try{ this._micSrc.disconnect(); }catch(e){} } this._micSrc=null; if(this.mic) this.mic.getTracks().forEach(t=>t.stop()); this.mic=null;
+    this._ctl && this._ctl.querySelector('.sd-mic').classList.remove('on'); },
+  recPress(){
+    const r=this.rec; if(!r) return; sfx.tap();
+    if(r.state==='rec') return this.recStop();
+    if(r.state!=='idle') return;
+    if(!r.mime) return this.snap();
+    StudioLib.list(KID).then(a=>{ if(a.length>=STUDIO_KID_MAX && this.rec===r && r.state!=='idle') this.note('Bé đã có 8 clip – clip cũ nhất sẽ được thay khi giữ clip mới.','You have 8 clips – the oldest one will be replaced when you keep a new one.'); }).catch(()=>{});
+    r.state='count'; const cnt=this.root.querySelector('.sd-count'), step=this._countMs/3; let n=3;
+    const tick=()=>{ if(this.rec!==r || r.state!=='count') return; if(n===0){ cnt.hidden=true; return this.recBegin(); } cnt.hidden=false; cnt.textContent=n; animateOnce(cnt,'mg-pop'); n--; r.timer=setTimeout(tick, step); };
+    tick();
+  },
+  recBegin(){
+    const r=this.rec, st=this.state; if(!this.live || !r || r.state!=='count') return;
+    r.big=true; this.size();   // quay ở cỡ vừa đủ (cạnh dài 960) cho nhẹ máy
+    const stream=st.canvas.captureStream(30), A=this.audio;
+    if(A && A.dest) A.dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t.clone()));
+    let mr; try{ mr=new MediaRecorder(stream, {mimeType:r.mime, videoBitsPerSecond:1500000}); }catch(e){ try{ mr=new MediaRecorder(stream); }catch(e2){ stream.getTracks().forEach(t=>t.stop()); r.big=false; this.size(); r.state='idle'; r.mime=''; return this.snap(); } }
+    const chunks=[]; mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); if(r.cancel || this.rec!==r) return;
+      const blob=new Blob(chunks, {type:(mr.mimeType||r.mime).split(';')[0]}); this.review({kind:'video', mime:blob.type, dur:r.dur, blob, thumb:r.thumb}); };
+    Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false});
+    this._ctl.querySelector('.sd-rec').classList.add('rec');
+    mr.start(500); r.stop=setTimeout(()=>this.recStop(), this._maxMs);
+  },
+  thumb(){ const c=this.state.canvas, k=200/Math.max(c.width, c.height), t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k);
+    t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.7); },
+  recStop(){
+    const r=this.rec; if(!r || r.state!=='rec') return; clearTimeout(r.stop);
+    r.dur=Math.round((performance.now()-r.t0)/100)/10; r.thumb=this.thumb(); r.state='saving';
+    this._ctl.querySelector('.sd-rec').classList.remove('rec'); this._ctl.querySelector('.sd-rec').style.removeProperty('--p');
+    r.big=false; this.size(); try{ r.mr.stop(); }catch(e){}
+  },
+  recCancel(){
+    const r=this.rec; if(!r) return; clearTimeout(r.timer); clearTimeout(r.stop); r.cancel=true;
+    if(r.mr && r.mr.state!=='inactive'){ try{ r.mr.stop(); }catch(e){} }
+    if(r.stream) r.stream.getTracks().forEach(t=>t.stop());
+    const cnt=this.root && this.root.querySelector('.sd-count'); if(cnt) cnt.hidden=true;
+    if(this._ctl){ const b=this._ctl.querySelector('.sd-rec'); b.classList.remove('rec'); b.style.removeProperty('--p'); }
+    this.reviewClose(); this.rec={state:'idle', mime:r.mime}; if(r.big){ r.big=false; this.size(); }
+  },
+  snap(){
+    const r=this.rec, c=this.state.canvas; r.state='saving'; const fl=el('div','sd-flash'); this.root.appendChild(fl); setTimeout(()=>fl.remove(), 400);
+    const th=this.thumb();
+    c.toBlob(b=>{ if(this.rec!==r) return; if(!b){ r.state='idle'; return; } this.review({kind:'photo', mime:'image/jpeg', dur:0, blob:b, thumb:th}); }, 'image/jpeg', 0.9);
+  },
+  review(clip){
+    const r=this.rec; if(!this.root) return; r.state='review'; r.clip=clip; this.note('');
+    const ov=el('div','sd-review'), url=URL.createObjectURL(clip.blob), box=el('div','sd-rbox');
+    const media = clip.kind==='video' ? el('video') : el('img'); media.src=url;
+    if(clip.kind==='video'){ media.controls=true; media.loop=true; media.playsInline=true; media.setAttribute('playsinline',''); media.play().catch(()=>{}); }
+    const keep=el('button','sd-keep', '💾 <b>'+tr('Giữ lại','Keep')+'</b>'), redo=el('button','sd-redo', '🔁 <b>'+(clip.kind==='video' ? tr('Quay lại','Redo') : tr('Chụp lại','Retake'))+'</b>');
+    keep.onclick=()=>this.keep(); redo.onclick=()=>{ sfx.tap(); this.reviewClose(); this.rec={state:'idle', mime:r.mime}; };
+    const row=el('div','sd-rrow'); row.append(redo, keep); box.append(media, row); ov.appendChild(box); this.root.appendChild(ov); r.url=url; r.ov=ov;
+  },
+  reviewClose(){ const r=this.rec; if(!r) return; if(r.ov) r.ov.remove(); if(r.url) URL.revokeObjectURL(r.url); r.ov=null; r.url=null; },
+  keep(){
+    const r=this.rec; if(!r || r.state!=='review' || r.busy) return; r.busy=true; const c=r.clip;
+    const rec={id:'c'+Date.now()+'-'+Math.random().toString(36).slice(2,7), kid:KID, ts:Date.now(), kind:c.kind, mime:c.mime, dur:c.dur, blob:c.blob, thumb:c.thumb};
+    StudioLib.add(rec).then(()=>{ if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
+      e=>{ r.busy=false; if(this.rec!==r) return;
+        if(e && (e.name==='QuotaExceededError' || /quota/i.test(e.message||''))) this.note('Bộ nhớ của máy đã đầy. Bố mẹ xoá bớt clip trong thư viện 🎞️ rồi bé giữ lại nhé.','The device storage is full. A parent can delete clips in the 🎞️ library, then keep this one.');
+        else this.note('Chưa lưu được clip. Bé thử giữ lại lần nữa nhé.','Could not save the clip. Try again.'); });
+  },
+  libOpen(){
+    if(!this.root || (this.rec && this.rec.state!=='idle')) return; const ov=el('div','sd-libv'), head=el('div','sd-lhead', '<b>🎞️ '+tr('Clip của bé','My clips')+'</b>'), close=el('button','sd-close','✖'), grid=el('div','sd-grid');
+    close.setAttribute('aria-label', tr('Đóng','Close')); close.onclick=()=>{ sfx.tap(); ov.remove(); }; head.appendChild(close); ov.append(head, grid); this.root.appendChild(ov);
+    const fill=()=>StudioLib.list(KID).then(a=>{ grid.innerHTML='';
+      if(!a.length){ grid.appendChild(el('div','sd-empty', tr('Chưa có clip nào. Bấm nút đỏ để quay nhé!','No clips yet. Press the red button to record!'))); return; }
+      a.forEach(r=>{ const it=el('div','sd-clip'), pv=el('button','sd-pv', (r.thumb ? `<img src="${r.thumb}" alt="">` : '')+`<span>${r.kind==='video' ? '▶' : '📸'}</span>`);
+        pv.setAttribute('aria-label', r.kind==='video' ? tr('Xem clip','Play clip') : tr('Xem ảnh','View photo'));
+        pv.onclick=()=>{ sfx.tap(); this.libView(r.id); };
+        const sh=el('button','sd-share','📤'), dl=el('button','sd-del','🗑️'); sh.setAttribute('aria-label', tr('Gửi cho người thân','Share')); dl.setAttribute('aria-label', tr('Xoá','Delete'));
+        sh.onclick=()=>{ sfx.tap(); parentGate(()=>this.share(r.id)); };
+        dl.onclick=()=>{ sfx.tap(); parentGate(()=>StudioLib.del(r.id).then(fill)); };
+        const bar=el('div','sd-cbar'); bar.append(sh, dl); it.append(pv, bar); grid.appendChild(it); });
+    }).catch(()=>{ grid.innerHTML=''; grid.appendChild(el('div','sd-empty', tr('Máy này chưa lưu được clip.','This device cannot store clips.'))); });
+    fill();
+  },
+  libView(id){
+    StudioLib.get(id).then(r=>{ if(!r || !this.root) return; const ov=el('div','sd-review'), box=el('div','sd-rbox'), url=URL.createObjectURL(r.blob), m=r.kind==='video' ? el('video') : el('img');
+      m.src=url; if(r.kind==='video'){ m.controls=true; m.playsInline=true; m.setAttribute('playsinline',''); m.play().catch(()=>{}); }
+      const close=el('button','sd-redo', '✖ <b>'+tr('Đóng','Close')+'</b>'), row=el('div','sd-rrow'); close.onclick=()=>{ sfx.tap(); URL.revokeObjectURL(url); ov.remove(); };
+      row.appendChild(close); box.append(m, row); ov.appendChild(box); this.root.appendChild(ov); }).catch(()=>{});
+  },
+  share(id){
+    StudioLib.get(id).then(r=>{ if(!r) return; const type=r.mime.split(';')[0], ext=/mp4/.test(type) ? 'mp4' : /jpeg/.test(type) ? 'jpg' : 'webm';
+      const f=new File([r.blob], 'be-hoc-vui-'+new Date(r.ts).toISOString().slice(0,10)+'.'+ext, {type});
+      if(navigator.share && navigator.canShare && navigator.canShare({files:[f]})) return navigator.share({files:[f]}).catch(()=>{});
+      const a=document.createElement('a'), u=URL.createObjectURL(f); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
+    }).catch(()=>{});
+  },
+});
 
 function startStudio(stage){
   stage.innerHTML='';
@@ -246,18 +393,18 @@ function startStudio(stage){
   const pal=el('div','sd-pal','<span class="sd-buddy">🦊</span>'), bubble=el('div','sd-bubble'); pal.appendChild(bubble);
   root.append(canvas, video, pal, note); stage.appendChild(root);
   Object.assign(st, {canvas, ctx:canvas.getContext('2d'), video, mode:'camera', stream:null});
-  Studio.root=root; Studio.live=true; Studio.rec=null; Studio.loadPick(); Studio.buildTray(root);
+  Studio.root=root; Studio.live=true; Studio.rec=null; Studio.mic=null; Studio.loadPick(); Studio.buildTray(root); Studio.buildCtl(root);
   const buddy=(vi,en)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(!Grown.on()) say(tr(vi,en)); };
   if(!store.get('studioIntro', false)){ store.set('studioIntro', true); buddy('Mình cùng quay clip nhé! Chọn đồ đội lên đầu rồi bấm nút quay.','Let\'s make a clip! Pick something to wear, then press record.'); }
   else pal.hidden=true;
   Studio.size();
-  const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden) Studio.camOff(); else if(Studio.live) Studio.camOn(); };
+  const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden){ if(Studio.rec && (Studio.rec.state==='rec' || Studio.rec.state==='count')) Studio.recCancel(); Studio.camOff(); } else if(Studio.live) Studio.camOn(); };
   window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
   canvas.addEventListener('pointerdown', e=>Studio.onDown(e));
   root.addEventListener('pointerdown', ()=>{ const A=Studio.audio; if(A && A.ctx.state==='suspended') A.ctx.resume().catch(()=>{}); }, true);
   Studio.buddySide='left'; Studio.tune(Studio._tune);
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
-  return ()=>{ Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
-    window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; };
+  return ()=>{ Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
+    window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};
