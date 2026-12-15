@@ -148,6 +148,7 @@ function renderParent(){
   sy.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
   sy.append(row(tr('Ôn xen câu lớp dưới (khoảng 1/6 số câu)','Mix in questions from the grade below'), switchEl(settings.mixPrev!==false, on=>{ settings.mixPrev=on; saveSettings(); })));
   if(FullScr.can()) sy.append(row(tr('Toàn màn hình khi chơi','Full screen while playing'), switchEl(settings.fullscreen!==false, on=>{ settings.fullscreen=on; saveSettings(); if(!on) FullScr.off(); })));
+  sy.append(row(tr('Cho bé dùng camera và micro trong 🎬 Studio <small>(clip chỉ lưu trong máy)</small>','Let the child use the camera and microphone in 🎬 Studio <small>(clips stay on this device)</small>'), switchEl(settings.studioCam!==false, on=>{ settings.studioCam=on; saveSettings(); })));
   sy.append(row(tr('Kiểu dáng cho bé lớn (lớp 4–9) <small>(lời khen ngắn, không pháo hoa, bạn đồng hành ít nói)</small>','Grown-up style for grades 4–9 <small>(short praise, no confetti, quieter buddy)</small>'), switchEl(settings.grownStyle!==false, on=>{ settings.grownStyle=on; saveSettings(); Grown.sync(); })));
   sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
   const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');

@@ -42,7 +42,7 @@ const CHROME = CANDIDATES.find(p => fs.existsSync(p));
 if (!CHROME) { console.error('❌ Không tìm thấy Chrome. Đặt biến CHROME=<đường dẫn trình duyệt>.'); process.exit(2); }
 const PORT = 9300 + Math.floor(Math.random() * 600);
 const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'bhv-test-'));
-const chrome = spawn(CHROME, ['--headless=new', '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--no-default-browser-check',
+const chrome = spawn(CHROME, ['--headless=new', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--no-first-run', '--no-default-browser-check',
   `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
 let tabs;
 for (let i = 0; i < 60 && !tabs; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json(); } catch (e) { await sleep(300); } }
@@ -117,6 +117,45 @@ test('deploy: mọi file app cần (sw.js, cả hình Twemoji và font cờ) n�
   const miss = [...new Set(used.map(f => f.split('/')[0]))].filter(top => !shipped.includes(top));
   eq(miss.length, 0, 'deploy.yml chưa chép: ' + miss.join(', '));
   assert(shipped.includes('vendor'), 'deploy.yml chưa chép thư mục vendor (MediaPipe của Studio)');
+});
+
+/* ---------- 🎬 Studio của bé ---------- */
+const STUDIO_OPEN = `(async()=>{ settings.enabled.studio=true; saveSettings(); goHome(); openGame('studio'); })()`;
+const STUDIO_TRACKS = `(()=>{ const st=typeof Studio==='object'&&Studio.state; return st&&st.stream ? st.stream.getTracks().map(t=>t.readyState) : []; })()`;
+test('mini-studio-cam: Studio ẩn mặc định, bố mẹ bật thì hiện ở cửa Vẽ và truyện; camera trước chạy, rời trò hay ẩn trang thì tắt; bố mẹ tắt camera hoặc bé từ chối quyền thì dùng phông vẽ sẵn', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    assert(!(await ev(`availGames().includes('studio')`)), vp + ': Studio phải ẩn mặc định');
+    eq(await ev(`settings.enabled.studio`), false, vp + ': settings.enabled.studio mặc định');
+    await ev(`settings.enabled.studio=true; saveSettings()`);
+    assert(await ev(`doorGames('create').includes('studio')`), vp + ': bật rồi thì có ở cửa create');
+    await ev(STUDIO_OPEN);
+    await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && Studio.state.video && Studio.state.video.readyState>=2`, 8000);
+    const cov = await ev(FILL_OF); assert(cov >= 85, vp + ': Studio dùng ' + cov + '% màn hình');
+    assert(await ev(`!!document.querySelector('#stage canvas.sd-canvas')`), vp + ': có canvas.sd-canvas');
+    await sleep(500); await shot('studio-cam-' + vp);
+    await ev(`window.__trk=Studio.state.stream.getTracks(); goHome()`); await sleep(200);
+    assert(await ev(`__trk.every(t=>t.readyState==='ended')`), vp + ': rời trò thì tắt camera');
+    // ẩn trang → tắt; hiện lại → bật camera mới
+    await ev(STUDIO_OPEN); await waitFor(`Studio.state.mode==='camera' && Studio.state.stream`, 8000);
+    await ev(`window.__trk=Studio.state.stream.getTracks(); Object.defineProperty(document,'hidden',{value:true,configurable:true}); document.dispatchEvent(new Event('visibilitychange'))`); await sleep(300);
+    assert(await ev(`__trk.every(t=>t.readyState==='ended')`), vp + ': ẩn trang thì tắt camera');
+    await ev(`Object.defineProperty(document,'hidden',{value:false,configurable:true}); document.dispatchEvent(new Event('visibilitychange'))`);
+    await waitFor(`Studio.state.stream && Studio.state.stream!==null && Studio.state.stream.getTracks().every(t=>t.readyState==='live') && !__trk.includes(Studio.state.stream.getTracks()[0])`, 8000);
+    await ev(`goHome()`);
+    // bố mẹ tắt camera → phông vẽ sẵn, không gọi getUserMedia
+    await ev(`window.__gum=0; const o=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=c=>{ __gum++; return o(c); }; settings.studioCam=false; saveSettings()`);
+    await ev(STUDIO_OPEN); await sleep(800);
+    eq(await ev(`Studio.state.mode`), 'backdrop', vp + ': tắt camera → phông');
+    eq(await ev(`__gum`), 0, vp + ': không gọi getUserMedia khi bố mẹ tắt camera');
+    await ev(`goHome(); settings.studioCam=true; saveSettings(); navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('no','NotAllowedError'))`);
+    await ev(STUDIO_OPEN); await sleep(800);
+    eq(await ev(`Studio.state.mode`), 'backdrop', vp + ': từ chối quyền → phông');
+    assert(await ev(`!!document.querySelector('#stage .sd-note') && document.querySelector('#stage .sd-note').textContent.length>10`), vp + ': có dòng giải thích');
+    await shot('studio-backdrop-' + vp);
+    await ev(`goHome()`);
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
 });
 
 test('studio-vendor: MediaPipe Face Landmarker đóng gói sẵn trong vendor/mediapipe, SW lưu khi dùng (không tải trước cùng app)', async () => {

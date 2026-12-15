@@ -28,6 +28,8 @@ if(!settings.musicV2 && !window.BHV_TEST){ settings.musicV2=true; settings.bgm=t
 /* bản 106: chưa chọn giọng → mặc định giọng AI (đọc mọi câu, tải ngầm ~80 MB một lần lúc ở màn hình chính). Bố mẹ đã chọn giọng khác thì giữ.
    Bài test tự động (window.BHV_TEST) giữ giọng của máy để không tải mô hình. */
 if(settings.voicePack===undefined && !window.BHV_TEST) settings.voicePack='ai';
+// bản 153: 🎬 Studio đang thử nghiệm → ẩn cho tới khi bố mẹ bật trong danh sách trò
+if(settings.enabled.studio===undefined) settings.enabled.studio=false;
 // mỗi bé có cấp độ và cách gọi riêng (bé đầu tiên chưa đặt tên thì dùng cài đặt chung như trước)
 if(kidCur().level) settings.level = kidCur().level;
 settings.callName = kidCur().callName || kidCur().name || (KID==='p0' ? settings.callName : 'con');
@@ -36,7 +38,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-15 · 152';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-15 · 153';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;
