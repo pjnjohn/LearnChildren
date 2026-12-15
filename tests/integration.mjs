@@ -20,7 +20,7 @@ const FILTER = process.argv[2] || '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- máy chủ tĩnh ---------- */
-const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
+const MIME = { '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.webp': 'image/webp', '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.json':'application/json', '.png':'image/png', '.mp3':'audio/mpeg', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -207,6 +207,47 @@ test('mini-studio-items: 26 món đúng danh sách hình AI, khay chọn theo nh
   await boot({ clear: false }); await ev(STUDIO_OPEN); await waitFor(`!!document.querySelector('#stage .sd-tray')`, 8000);
   eq(await ev(`Studio.chosen.head||null`), null, 'bé thứ hai chưa chọn gì');
   await ev(`goHome(); localStorage.setItem('kid','p0')`);
+});
+
+test('mini-studio-face: vị trí đồ theo khuôn mặt (studioAnchor), nhận diện trong Worker không treo, máy yếu/không hỗ trợ thì kéo tay (dời và phóng to), không đứng hình', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const a = await ev(`[studioAnchor({w:1.2,dy:-0.9},{x:0.5,y:0.4,w:0.3,rot:0},540,960), studioAnchor({w:1.2,dy:-0.9},{x:0.5,y:0.4,w:0.3,rot:Math.PI/2},540,960)]`);
+  const near = (x, y) => Math.abs(x - y) < 0.5;
+  assert(near(a[0].s, 194.4) && near(a[0].x, 270) && near(a[0].y, 384 - 145.8) && near(a[0].rot, 0), 'anchor thẳng: ' + JSON.stringify(a[0]));
+  assert(near(a[1].x, 270 + 145.8) && near(a[1].y, 384), 'đầu nghiêng 90° thì đồ dịch sang phải: ' + JSON.stringify(a[1]));
+  // nhận diện thật (camera giả không có mặt): không treo, không lỗi
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  await ev(`Studio.pick('crown-gold')`);
+  const ok = await waitFor(`Studio.face.status==='ready' || Studio.face.status==='error' || Studio.face.status==='slow'`, 30000).then(() => true, () => false);
+  assert(ok, 'Worker phải báo ready/error trong 30 giây, đang: ' + await ev(`Studio.face.status`));
+  assert(await ev(`Studio.face.status!=='error'`), 'Chrome phải nạp được MediaPipe: ' + await ev(`Studio.face.err||''`));
+  await sleep(3500);
+  const f = await ev(`({mode:Studio.face.mode, status:Studio.face.status, fps:Studio.face.fps, n:Studio.face.faces.length})`);
+  assert(f.mode === 'track' ? f.fps >= 6 : f.mode === 'drag', 'mode/fps không khớp: ' + JSON.stringify(f));
+  if (process.env.STUDIO_DEBUG) console.log('FACE ' + JSON.stringify(f) + ' ' + await ev(`Studio.face.err||''`));
+  // không đứng hình khi worker chạy
+  const gap = await ev(`new Promise(r=>{ const t=[]; const f=x=>{ t.push(x); if(t.length<40) requestAnimationFrame(f); else r((t[t.length-1]-t[0])/(t.length-1)); }; requestAnimationFrame(f); })`);
+  assert(gap < 40, 'khung hình trung bình ' + gap.toFixed(1) + ' ms');
+  await ev(`goHome()`);
+  eq(await ev(`Studio.face.worker`), null, 'rời trò thì dừng worker');
+  // kéo tay
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+    eq(await ev(`Studio.face.mode`), 'drag', vp + ': STUDIO_NO_FACE → kéo tay');
+    await ev(`Studio.pick('crown-gold')`); await sleep(200);
+    const r0 = await ev(`Studio.dragRect('head')`); const x0 = await ev(`Studio.dragPos.head.x`);
+    await ev(`(()=>{ const c=Studio.state.canvas, b=c.getBoundingClientRect(), r=Studio.dragRect('head'), P=(t,x,y)=>{ const e=new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1}); (t==='pointerdown'?c:window).dispatchEvent(e); };
+      const sx=b.left+r.x+r.w/2, sy=b.top+r.y+r.h/2; P('pointerdown',sx,sy); P('pointermove',sx+40,sy+10); P('pointermove',sx+80,sy+20); P('pointerup',sx+80,sy+20); })()`); await sleep(100);
+    assert(await ev(`Studio.dragPos.head.x`) > x0 + 0.02, vp + ': kéo thì dời sang phải');
+    const s0 = await ev(`Studio.dragPos.head.s`);
+    await ev(`(()=>{ const c=Studio.state.canvas, b=c.getBoundingClientRect(), h=Studio.handleRect('head'), P=(t,x,y)=>{ const e=new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1}); (t==='pointerdown'?c:window).dispatchEvent(e); };
+      const sx=b.left+h.x+h.w/2, sy=b.top+h.y+h.h/2; P('pointerdown',sx,sy); P('pointermove',sx+30,sy+30); P('pointermove',sx+60,sy+60); P('pointerup',sx+60,sy+60); })()`); await sleep(100);
+    assert(await ev(`Studio.dragPos.head.s`) > s0 * 1.1, vp + ': kéo nút góc thì to ra');
+    await shot('studio-drag-' + vp);
+    await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
 });
 
 test('studio-assets: công cụ tools/studio-assets.mjs xoá nền trắng, cắt sát, thu nhỏ, ghi webp và danh sách STUDIO_ART', async () => {

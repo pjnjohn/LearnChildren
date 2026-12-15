@@ -12,6 +12,12 @@ const STUDIO_BACKDROPS = [
   {id:'stars',  c:['#33386b','#7466b5'], dots:'#fff6c2'},
   {id:'sea',    c:['#cdeef8','#78b8de'], dots:'#ffffffb0'}
 ];
+// vị trí vẽ một món theo khuôn mặt (toạ độ chuẩn hoá theo canvas W×H): tâm, bề rộng s (px), góc
+function studioAnchor(item, face, W, H){
+  const fw=face.w*W, off=(item.dy||0)*fw, rot=face.rot||0;
+  return {x:face.x*W - Math.sin(rot)*off, y:face.y*H + Math.cos(rot)*off, s:(item.w||1)*fw, rot};
+}
+const STUDIO_DRAG0 = {head:{x:0.5,y:0.26,s:0.36}, ears:{x:0.5,y:0.24,s:0.42}, face:{x:0.5,y:0.42,s:0.3}};
 const Studio = {
   state:{mode:'camera', video:null, stream:null, canvas:null, ctx:null, landscape:false, backdrop:'castle'},
   root:null, live:false, raf:0, _gen:0,
@@ -91,7 +97,7 @@ const Studio = {
   loadPick(){ const p=Mini.get('sd_pick', null); this.chosen = (p && typeof p==='object') ? Object.assign({}, p) : {}; },
   pick(id){
     const it=this.item(id); if(!it) return;
-    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
+    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(STUDIO_DRAG0[it.group]) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
     Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
   },
   tab(g){ if(STUDIO_GROUPS.includes(g)){ this._tab=g; this.renderTray(); } },
@@ -108,7 +114,73 @@ const Studio = {
       b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
       b.onclick=()=>this.pick(it.id); row.appendChild(b); });
   },
-  draw(){ const st=this.state, c=st.canvas; if(!c) return; this.drawBase(st.ctx, c.width, c.height); },
+  /* ---- nhận diện khuôn mặt (Worker) ---- */
+  face:{mode:'drag', status:'off', fps:0, faces:[], worker:null, busy:false, last:0, seenAt:0, readyAt:0, count:0},
+  faceStart(){
+    const F=this.face; Object.assign(F, {mode:'drag', status:'off', fps:0, faces:[], busy:false, last:0, seenAt:0, readyAt:0, count:0});
+    if(window.STUDIO_NO_FACE || typeof Worker==='undefined' || typeof createImageBitmap==='undefined') return;
+    let w; try{ w=new Worker('js/studio-face-worker.js', {type:'module'}); }catch(e){ F.status='error'; return; }
+    F.worker=w; F.status='loading';
+    w.onerror=()=>{ F.status='error'; this.faceStop(); };
+    w.onmessage=e=>{ const m=e.data||{};
+      if(m.type==='ready'){ F.status='ready'; F.mode='track'; F.readyAt=performance.now(); F.count=0; }
+      else if(m.type==='error'){ F.status='error'; F.err=m.msg; this.faceStop(); }
+      else if(m.type==='faces'){ F.busy=false; F.count++;
+        const now=performance.now(), el=now-F.readyAt;
+        if(el>=3000 && !F.fps){ F.fps=F.count*1000/el; if(F.fps<6){ F.status='slow'; this.faceStop(); return; } }
+        if(m.faces.length){ F.seenAt=now; F.faces=this.smooth(F.faces, m.faces.map(f=>this.mapFace(f))); } } };
+    w.postMessage({type:'init', base:new URL('vendor/mediapipe/', location.href).href});
+  },
+  faceStop(){ const F=this.face; if(F.worker){ try{ F.worker.terminate(); }catch(e){} } F.worker=null; F.busy=false; F.mode='drag'; F.faces=[]; },
+  facePump(){
+    const F=this.face, v=this.state.video, now=performance.now();
+    if(F.status!=='ready' || F.busy || !F.worker || this.state.mode!=='camera' || !v || v.readyState<2 || now-F.last<66) return;
+    F.busy=true; F.last=now;
+    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
+  },
+  // toạ độ khung camera (đã lật) → toạ độ chuẩn hoá trên canvas (camera phủ kín, cắt giữa)
+  mapFace(f){
+    const v=this.state.video, c=this.state.canvas; if(!v || !v.videoWidth || !c) return f;
+    const W=c.width, H=c.height, k=Math.max(W/v.videoWidth, H/v.videoHeight), dx=(W-v.videoWidth*k)/2, dy=(H-v.videoHeight*k)/2;
+    return {x:(dx+f.x*v.videoWidth*k)/W, y:(dy+f.y*v.videoHeight*k)/H, w:f.w*v.videoWidth*k/W, rot:f.rot};
+  },
+  smooth(old, nw){ return nw.map((f,i)=>{ const o=old[i]; if(!o || Math.abs(o.x-f.x)>0.2) return f; const m=(a,b)=>a+(b-a)*0.55; return {x:m(o.x,f.x), y:m(o.y,f.y), w:m(o.w,f.w), rot:m(o.rot,f.rot)}; }); },
+  /* ---- vẽ đồ ---- */
+  dragPos:{}, _active:'head',
+  pos(group){ if(!this.dragPos[group]) this.dragPos[group]=Object.assign({}, STUDIO_DRAG0[group]); return this.dragPos[group]; },
+  dpr(){ const c=this.state.canvas; return c && c.clientWidth ? c.width/c.clientWidth : 1; },
+  dragRect(group){ const c=this.state.canvas, id=this.chosen[group]; if(!c || !id) return null; const p=this.pos(group), im=this.img(id), d=this.dpr();
+    const w=p.s*c.width, h=w*((im.height||im.naturalHeight)/(im.width||im.naturalWidth)); return {x:(p.x*c.width-w/2)/d, y:(p.y*c.height-h/2)/d, w:w/d, h:h/d}; },
+  handleRect(group){ const r=this.dragRect(group); if(!r) return null; return {x:r.x+r.w-26, y:r.y+r.h-26, w:52, h:52}; },
+  drawItem(ctx, id, x, y, w, rot){ const im=this.img(id); if(!im) return; const h=w*((im.height||im.naturalHeight)/(im.width||im.naturalWidth));
+    ctx.save(); ctx.translate(x,y); if(rot) ctx.rotate(rot); ctx.drawImage(im, -w/2, -h/2, w, h); ctx.restore(); },
+  drawItems(ctx, W, H){
+    const F=this.face, track=F.mode==='track' && F.faces.length && performance.now()-F.seenAt<800;
+    ['ears','head','face'].forEach(g=>{ const id=this.chosen[g]; if(!id) return; const it=this.item(id);
+      if(track) F.faces.forEach(f=>{ const a=studioAnchor(it, f, W, H); this.drawItem(ctx, id, a.x, a.y, a.s, a.rot); });
+      else { const p=this.pos(g); this.drawItem(ctx, id, p.x*W, p.y*H, p.s*W, 0); } });
+    if(!track && F.mode==='drag' && this.chosen[this._active] && STUDIO_DRAG0[this._active] && !(this.rec && this.rec.state==='rec')){
+      const h=this.handleRect(this._active), d=this.dpr(); if(h){ ctx.save(); ctx.fillStyle='#ffffffee'; ctx.strokeStyle='#c79bd8'; ctx.lineWidth=4*d;
+        ctx.beginPath(); ctx.arc((h.x+h.w/2)*d, (h.y+h.h/2)*d, 18*d, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#7a5aa0'; ctx.font=(22*d)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('↘', (h.x+h.w/2)*d, (h.y+h.h/2)*d); ctx.restore(); }
+    }
+  },
+  onDown(e){
+    if(this.face.mode!=='drag' && !(this.face.mode==='track' && !this.face.faces.length)) return;
+    const c=this.state.canvas, b=c.getBoundingClientRect(), px=e.clientX-b.left, py=e.clientY-b.top, inR=r=>r && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
+    let g=null, mode='move';
+    if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; }
+    else g=['face','head','ears'].find(x=>this.chosen[x] && inR(this.dragRect(x)));
+    if(!g) return;
+    this._active=g; e.preventDefault();
+    const p=this.pos(g), x0=e.clientX, y0=e.clientY, p0=Object.assign({}, p), cw=b.width, ch=b.height;
+    const mv=ev=>{ const dx=ev.clientX-x0, dy=ev.clientY-y0;
+      if(mode==='move'){ p.x=Math.max(0, Math.min(1, p0.x+dx/cw)); p.y=Math.max(0, Math.min(1, p0.y+dy/ch)); }
+      else p.s=Math.max(0.08, Math.min(1.2, p0.s+(dx+dy)/cw)); };
+    const up=()=>{ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  },
+  draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawItems(st.ctx, c.width, c.height); },
   loop(){ if(!this.live) return; if(!document.hidden) this.draw(); this.raf=requestAnimationFrame(()=>this.loop()); }
 };
 
@@ -127,8 +199,9 @@ function startStudio(stage){
   Studio.size();
   const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden) Studio.camOff(); else if(Studio.live) Studio.camOn(); };
   window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
-  Studio.camOn(); Studio.loop();
-  return ()=>{ Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff();
+  canvas.addEventListener('pointerdown', e=>Studio.onDown(e));
+  Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
+  return ()=>{ Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};
