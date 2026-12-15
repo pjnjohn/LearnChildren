@@ -250,7 +250,7 @@ function startPuzzle(stage){
     const n=cols*rows;
     // mảnh trong khay: thu nhỏ nếu khay chật (16 mảnh trên điện thoại), về đúng cỡ khi cầm lên
     const tc=Math.max(1,Math.round(Math.sqrt(n*tray.w/tray.h))), trr=Math.ceil(n/tc), cellW=tray.w/tc, cellH=tray.h/trr;
-    const sc0=Math.min(1, (cellW-6)/pw, (cellH-6)/ph);
+    const big=Math.max(pw,ph), sc0=n>=12 ? Math.min(1, (cellW-6)/big, (cellH-6)/big) : Math.min(1, (cellW-6)/pw, (cellH-6)/ph);   // mức xoay mảnh: chừa chỗ cho mảnh nằm ngang hay dọc
     const spots=shuffle([...Array(tc*trr).keys()]).slice(0,n);
     let placed=0, k=0; const kk=idx+'|'+n, TURN=n>=12, hint={}; if(keep.k!==kk){ keep={k:kk, done:new Set(), turn:{}}; if(TURN) pzTurns(n, idx*7919+29).forEach((t,i)=>{ keep.turn[i]=t; }); }
     for(let rr=0;rr<rows;rr++) for(let cc=0;cc<cols;cc++){ const pi=rr*cols+cc;

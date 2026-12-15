@@ -394,7 +394,7 @@ test('puzzle-layout: ghép hình nhiều mảnh – đủ mảnh, mảnh ngoài 
     eq(r.out, 0, tag + ': mảnh ra ngoài màn hình'); eq(r.tiny, 0, tag + ': mảnh quá nhỏ');
     if (vp === 'ipad') {
       // ghép 2 mảnh rồi xoay máy: vẫn còn 2 mảnh đã ghép
-      await ev(`(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); for(let i=0;i<2;i++){ const p=[...document.querySelectorAll('#stage .piece:not(.done)')][0];
+      await ev(`(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); for(let i=0;i<2;i++){ const p=[...document.querySelectorAll('#stage .piece:not(.done)')].find(p=>!(p.turn%360));   // mảnh đang đúng chiều (mức nhiều mảnh có mảnh bị xoay)
         __drag(p, p.tx-p.x, p.ty-p.y); await w(400); } })()`);
       eq(await ev(`document.querySelectorAll('#stage .piece.done').length`), 2, tag + ': ghép được 2 mảnh');
       await viewport('ipadPortrait'); await sleep(1500);
@@ -601,7 +601,7 @@ for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
         const stR=st.getBoundingClientRect();
         // nút bị cắt khỏi màn hình mà không vuốt tới được → bé không bấm được
         const H=innerHeight, cut=[];
-        const hScroller=e=>e.matches('.tabs,.ggroups,.lcats,.chips');
+        const hScroller=e=>e.matches('.tabs,.ggroups,.lcats,.chips,.sd-items');
         const vScroller=e=>{ const cs=getComputedStyle(e); return /auto|scroll/.test(cs.overflowY) && e.scrollHeight>e.clientHeight+2; };
         for(const b of st.querySelectorAll('button')){
           const r=b.getBoundingClientRect(); if(r.width<4||r.height<4||getComputedStyle(b).visibility==='hidden') continue;
