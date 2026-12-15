@@ -315,6 +315,16 @@ test('studio-assets: công cụ tools/studio-assets.mjs xoá nền trắng, cắ
   assert(Math.abs(r.w / r.h - 1.5) < 0.05, 'cắt sát theo vật (600×400 → tỉ lệ 1.5): ' + r.w + '×' + r.h);
   assert(r.center > 200, 'chấm trắng bên trong vật phải giữ lại (alpha ' + r.center + ')');
   assert(r.edge > 200, 'mép vật phải còn (alpha ' + r.edge + ')');
+  // ảnh nền đen kiểu Gemini có dấu ✦ nhỏ ở góc dưới phải: tự nhận nền đen, bỏ dấu (đốm nhỏ tách rời)
+  const png2 = await ev(`(()=>{ const c=document.createElement('canvas'); c.width=1000; c.height=1000; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,1000,1000);
+    x.fillStyle='#e05a7a'; x.beginPath(); x.arc(450,450,250,0,Math.PI*2); x.fill(); x.fillStyle='#ccc'; x.fillRect(900,900,30,30); return c.toDataURL('image/png').split(',')[1]; })()`);
+  fs.rmSync(outD, { recursive: true, force: true }); fs.rmSync(inD, { recursive: true, force: true }); fs.mkdirSync(inD);
+  fs.writeFileSync(path.join(inD, 'big-bow.png'), Buffer.from(png2, 'base64'));
+  execFileSync(process.execPath, [path.join(ROOT, 'tools/studio-assets.mjs'), '--in', inD, '--out', outD, '--items', manifest], { encoding: 'utf8', timeout: 120000 });
+  const r2 = await ev(`new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0);
+    res({w:im.width,h:im.height,corner:x.getImageData(0,0,1,1).data[3],center:x.getImageData(im.width>>1,im.height>>1,1,1).data[3]}); }; im.src='data:image/webp;base64,${fs.readFileSync(path.join(outD, 'big-bow.webp')).toString('base64')}'; })`);
+  assert(Math.abs(r2.w / r2.h - 1) < 0.05, 'nền đen: cắt sát hình tròn, bỏ dấu góc (tỉ lệ ' + r2.w + '×' + r2.h + ')');
+  assert(r2.corner === 0 && r2.center > 200, 'nền đen thành trong suốt, vật giữ nguyên ' + JSON.stringify(r2));
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
@@ -2428,13 +2438,44 @@ const CONTRAST_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); 
   const low=[], glare=[]; const dark=matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
   for(const e of document.querySelectorAll('body *')){ if(!vis(e)) continue;
     const txt=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-    if(txt && /[\\p{L}\\p{N}]/u.test(txt) && !(e instanceof HTMLOptionElement)){ const cs=getComputedStyle(e), fs=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700;
+    if(txt && (/[\\p{L}\\p{N}]/u.test(txt) || (window.__SYM && /[^\\s\\p{Extended_Pictographic}\\uFE0F\\u200D\\u20E3]/u.test(txt))) && !(e instanceof HTMLOptionElement)){ const cs=getComputedStyle(e), fs=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700;
       const need=(fs>=24||(bold&&fs>=18.6))?3:4.5, c=rgb(cs.color), r=ratio(c, bgOf(e));
       if(r<need) low.push((e.className||e.tagName)+' "'+txt.slice(0,24)+'" '+r.toFixed(2)); }
     if(dark){ const cs=getComputedStyle(e), c=rgb(cs.backgroundColor), a=c.length>3?c[3]:1, rr=e.getBoundingClientRect();
       if(a>0.6 && lum(c)>0.55 && rr.width*rr.height>innerWidth*innerHeight*0.06 && !e.closest('.canvasbox,.paper,.cbox,.nboard'))
         glare.push((e.className||e.tagName)+' '+Math.round(rr.width)+'x'+Math.round(rr.height)+' lum '+lum(c).toFixed(2)); } }
   return {low:[...new Set(low)], glare:[...new Set(glare)]}; })()`;
+// nét vẽ trong nút (chấm cỡ cọ, vạch…) phải tách khỏi nền của nút: phần tử nhỏ có màu nền nằm trong nút
+const INNER_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); return m?m.map(Number):[0,0,0,0]; };
+  const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
+  const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+  const solid=e=>{ for(;e && e.nodeType===1;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if((c.length>3?c[3]:1)>0.9) return c; } return [255,255,255]; };
+  const out=[];
+  for(const b of document.querySelectorAll('#stage button, #stage [role=button], .pop button')){ const r=b.getBoundingClientRect(); if(r.width<2||b.closest('[hidden]')) continue;
+    const bb=solid(b);
+    for(const k of b.querySelectorAll('*')){ const kr=k.getBoundingClientRect(); if(kr.width<2||kr.width>r.width*0.7) continue; const c=rgb(getComputedStyle(k).backgroundColor);
+      if((c.length>3?c[3]:1)<0.9) continue; const q=ratio(c,bb); if(q<1.6) out.push((b.className||'button')+'>'+(k.className||k.tagName)+' '+q.toFixed(2)); } }
+  return [...new Set(out)]; })()`;
+test('contrast-games: mọi trò (sáng và tối) – chữ đủ tương phản với nền, nét vẽ trong nút tách khỏi nền nút', async () => {
+  const fails = [];
+  for (const th of ['light', 'dark']) {
+    await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, theme:'${th}'}))` }); pageErrors = [];
+    const ids = (await ev(`ORDER.filter(id=>GAMES[id])`)).filter(id => !process.env.CONTRAST_ONLY || new RegExp(process.env.CONTRAST_ONLY).test(id));
+    for (const id of ids) {
+      await ev(`window.__SYM=1; settings.enabled.studio=true; goHome(); openGame('${id}')`); await sleep(900);
+      const chk = async key => { const r = await ev(CONTRAST_JS), inner = await ev(INNER_JS);
+        for (const x of r.low) fails.push(`${th}/${key}: chữ mờ ${x}`); for (const x of inner) fails.push(`${th}/${key}: nét trong nút mờ ${x}`); };
+      await chk(id);
+      if (await ev(`!!document.getElementById('stage').__open && !!document.querySelector('#stage .mg-card')`)) {
+        await ev(`[...document.querySelectorAll('#stage .mg-card')].filter(x=>!/Chọn giúp/.test(x.textContent))[0].click()`); await sleep(1000); await chk(id + '#cảnh'); }
+    }
+    await ev(`goHome()`);
+  }
+  if (process.env.CONTRAST_DUMP) console.log('CONTRAST\n' + fails.join('\n'));
+  const uniq = [...new Set(fails)];
+  eq(uniq.length, 0, uniq.length + ' chỗ:\n  ' + uniq.slice(0, 80).join('\n  '));
+});
+
 test('contrast: chữ rõ, nền không chói – cả chế độ sáng và tối, màn chính, trò học, trang bố mẹ, popup', async () => {
   const fails = [];
   for (const th of ['light', 'dark']) {

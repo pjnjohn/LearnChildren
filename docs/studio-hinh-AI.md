@@ -1,13 +1,20 @@
 # Hình cho 🎬 Studio của bé: danh sách và câu lệnh tạo bằng AI
 
-Dùng công cụ nào cũng được: ChatGPT (tạo ảnh), Gemini, Midjourney, Ideogram… Câu lệnh viết bằng tiếng Anh vì các công cụ hiểu tốt hơn.
+Dùng công cụ nào cũng được. **Gemini cho hình 3D rất chân thực và đẹp**, nên dùng Gemini. Câu lệnh viết bằng tiếng Anh vì các công cụ hiểu tốt hơn.
+
+**Lưu ý khi dùng Gemini** (đã thử với hình mẫu "3 bạn chạy trong bong bóng"):
+- Dấu ✦ của Gemini ở góc ảnh: **không cần xoá**, công cụ tự bỏ.
+- Nền trắng hay nền đen đều được, công cụ tự nhận màu nền ở mép ảnh. Nền **trắng** vẫn tốt nhất.
+- **Không** để vật nằm trong bong bóng, khối kính, khói, tia sáng hay vệt chuyển động: phần bên trong những thứ đó không cắt được, sẽ còn một mảng nền.
+- Mỗi ảnh **một vật**, đứng tách hẳn khỏi mép ảnh.
 
 ## Quy tắc chung (dán kèm mọi câu lệnh)
 
 ```
-photorealistic 3D render, soft studio lighting, high detail, cute and friendly for young children,
-single object centered, fully visible with nothing cut off, plain pure white background,
-no text, no watermark, no shadow on the ground, not resembling any existing cartoon or brand character
+high-quality 3D animated film style render, realistic materials and soft studio lighting, high detail,
+cute and friendly for young children, single object centered, fully visible with nothing cut off,
+plain pure white background, no bubble, no glass, no smoke, no motion streaks, no light rays,
+no text, no shadow on the ground, not resembling any existing cartoon or brand character
 ```
 
 - **Nền trắng trơn** (hoặc nền trong suốt nếu công cụ có tùy chọn "transparent background", ví dụ ChatGPT). Tôi sẽ tự cắt nền.

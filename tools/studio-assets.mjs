@@ -3,7 +3,8 @@
    Mặc định đọc promo/studio-raw/*.png, ghi img/studio/<id>.webp, cập nhật dòng `const STUDIO_ART = [...]` trong js/studio-items.js.
    Tuỳ chọn: --in <thư mục> --out <thư mục> --items <file js>
    Cách làm (trong Chrome headless, không cần thư viện):
-   - xoá nền trắng: loang từ mép ảnh qua các điểm gần trắng (chấm trắng nằm trong vật không nối ra mép thì giữ), viền mềm 1 px;
+   - xoá nền (trắng, đen hay màu khác – lấy màu ở mép ảnh): loang từ mép ảnh qua các điểm gần màu nền;
+   - chỉ giữ vật lớn nhất, bỏ đốm nhỏ tách rời (dấu ✦ của Gemini ở góc) (chấm trắng nằm trong vật không nối ra mép thì giữ), viền mềm 1 px;
    - ảnh đã có nền trong suốt thì giữ nguyên độ trong;
    - cắt sát vật, thu về cạnh dài tối đa 512 px (buddy-*: 768 px, frame-*: đúng 540×960, không cắt), ghi webp chất lượng 0.85. */
 import fs from 'node:fs';
@@ -39,7 +40,10 @@ const PROCESS = `async (b64, kind) => {
   const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
   const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H), p = d.data;
-  const near = i => p[i+3] > 0 && p[i] >= 232 && p[i+1] >= 232 && p[i+2] >= 232;
+  // màu nền = trung vị các điểm ở mép ảnh (nền trắng, đen hay màu khác đều được)
+  const edge = []; for (let i = 0; i < W; i += 4) { edge.push(i * 4, ((H - 1) * W + i) * 4); } for (let j = 0; j < H; j += 4) { edge.push(j * W * 4, (j * W + W - 1) * 4); }
+  const med = k => { const a = edge.map(i => p[i + k]).sort((x, y) => x - y); return a[a.length >> 1]; }, BG = [med(0), med(1), med(2)];
+  const near = i => p[i+3] > 0 && Math.abs(p[i] - BG[0]) + Math.abs(p[i+1] - BG[1]) + Math.abs(p[i+2] - BG[2]) <= 60;
   const bg = new Uint8Array(W * H), q = new Int32Array(W * H); let h = 0, t = 0;
   const push = k => { if (!bg[k] && near(k * 4)) { bg[k] = 1; q[t++] = k; } };
   for (let i = 0; i < W; i++) { push(i); push((H - 1) * W + i); }
@@ -49,6 +53,17 @@ const PROCESS = `async (b64, kind) => {
   for (let k = 0; k < W * H; k++) if (bg[k]) p[k * 4 + 3] = 0;
   for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (bg[k]) continue;
     if (bg[k - 1] || bg[k + 1] || bg[k - W] || bg[k + W]) p[k * 4 + 3] = Math.min(p[k * 4 + 3], 150); }
+  // chỉ giữ vật lớn nhất (bỏ đốm nhỏ tách rời như dấu ✦ của Gemini ở góc) – trừ khung phủ màn hình
+  if (kind !== 'frame') {
+    const lab = new Int32Array(W * H); let best = 0, bestN = 0, L = 0;
+    for (let k0 = 0; k0 < W * H; k0++) { if (bg[k0] || lab[k0] || p[k0 * 4 + 3] <= 12) continue;
+      L++; let n = 0; h = 0; t = 0; q[t++] = k0; lab[k0] = L;
+      while (h < t) { const k = q[h++], i = k % W, j = (k / W) | 0; n++;
+        for (const nb of [i > 0 ? k - 1 : -1, i < W - 1 ? k + 1 : -1, j > 0 ? k - W : -1, j < H - 1 ? k + W : -1])
+          if (nb >= 0 && !lab[nb] && !bg[nb] && p[nb * 4 + 3] > 12) { lab[nb] = L; q[t++] = nb; } }
+      if (n > bestN) { bestN = n; best = L; } }
+    for (let k = 0; k < W * H; k++) if (lab[k] && lab[k] !== best) p[k * 4 + 3] = 0;
+  }
   x.putImageData(d, 0, 0);
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (p[(j * W + i) * 4 + 3] > 12) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
