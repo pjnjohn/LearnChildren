@@ -2,6 +2,7 @@
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
 const CACHE = 'be-hoc-vui-v152';
 const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
+const STUDIO_CACHE = 'be-hoc-vui-studio-1';   // 🎬 Studio: MediaPipe (vendor/) + hình đồ (img/studio/) – chỉ tải khi mở Studio, giữ qua các bản
 const AIVOICE = 'be-hoc-vui-ai';   // giọng AI (~80 MB, js/aivoice-worker.js): cũng giữ lại, không bắt tải lại sau mỗi lần cập nhật
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './css/app.css', './css/report.css',
   './js/core.js', './js/formats.js', './js/telemetry.js', './js/aivoice.js', './js/aivoice-worker.js', './js/data.js', './js/basic.js', './js/shapes.js', './js/flags.js', './js/woodpuz.js', './fonts/TwemojiCountryFlags.woff2', './js/memory.js', './js/compare.js',
@@ -17,7 +18,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE && k !== AIVOICE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE && k !== AIVOICE && k !== STUDIO_CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -30,6 +31,13 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;   // thống kê, link ngoài: để trình duyệt tự xử lý
+  if (/\/(vendor\/|img\/studio\/)/.test(url.pathname)) {   // Studio: lấy từ bộ nhớ riêng, thiếu thì tải rồi lưu
+    e.respondWith(safe(() => caches.open(STUDIO_CACHE).then(c => c.match(e.request))).then(hit => hit || fetch(e.request).then(res => {
+      if (res.ok) { const cp = res.clone(); safe(() => caches.open(STUDIO_CACHE).then(c => c.put(e.request, cp))); }
+      return res;
+    }).catch(() => Response.error())));
+    return;
+  }
   if (/\/voice\/[^/]+\/[^/]+\.mp3$/.test(url.pathname)) {   // file giọng: không đổi nội dung → lấy từ bộ nhớ, thiếu thì tải
     e.respondWith(safe(() => caches.open(VOICE).then(c => c.match(e.request))).then(hit => hit || fetch(e.request).then(res => {
       // app tự tải ngầm (cache: 'no-store') thì app tự lưu → ở đây không ghi trùng (ghi dồn dập dễ làm WebKit báo lỗi)

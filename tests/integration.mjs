@@ -116,6 +116,33 @@ test('deploy: mọi file app cần (sw.js, cả hình Twemoji và font cờ) n�
   const used = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]).filter(Boolean);
   const miss = [...new Set(used.map(f => f.split('/')[0]))].filter(top => !shipped.includes(top));
   eq(miss.length, 0, 'deploy.yml chưa chép: ' + miss.join(', '));
+  assert(shipped.includes('vendor'), 'deploy.yml chưa chép thư mục vendor (MediaPipe của Studio)');
+});
+
+test('studio-vendor: MediaPipe Face Landmarker đóng gói sẵn trong vendor/mediapipe, SW lưu khi dùng (không tải trước cùng app)', async () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const st = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.statSync(p).size : -1; };
+  assert(st('vendor/mediapipe/face_landmarker.task') > 1000000, 'thiếu model face_landmarker.task');
+  assert(st('vendor/mediapipe/vision_bundle.mjs') > 1000, 'thiếu vision_bundle.mjs');
+  assert(fs.existsSync(path.join(ROOT, 'vendor/mediapipe/wasm')) && fs.readdirSync(path.join(ROOT, 'vendor/mediapipe/wasm')).some(f => f.endsWith('.wasm')), 'thiếu wasm');
+  assert(st('vendor/mediapipe/LICENSE') > 0, 'thiếu LICENSE');
+  assert(/STUDIO_CACHE\s*=\s*'be-hoc-vui-studio-1'/.test(sw), 'sw.js chưa có STUDIO_CACHE');
+  const files = (sw.match(/const FILES = \[([\s\S]*?)\];/) || [])[1] || '';
+  assert(!/vendor\/|img\/studio\//.test(files), 'vendor/ hay img/studio/ không được nằm trong FILES tải trước');
+  // SW: lần đầu tải từ mạng rồi lưu vào STUDIO_CACHE; lần sau lấy từ bộ nhớ dù mất mạng
+  const vm = await import('node:vm');
+  const store = {}; let net = 0, online = true;
+  const mkCache = name => ({ match: async r => (store[name] || {})[r.url || r], put: async (r, res) => { (store[name] = store[name] || {})[r.url || r] = res; }, keys: async () => [] });
+  const ctx = { self: { location: { origin: 'https://x.io' }, addEventListener: (t, f) => { ctx['on' + t] = f; }, skipWaiting() {}, clients: { claim() {} } },
+    caches: { open: async n => mkCache(n), match: async () => undefined, keys: async () => Object.keys(store), delete: async n => { delete store[n]; return true; } },
+    fetch: async r => { if (!online) throw new Error('offline'); net++; return { ok: true, status: 200, clone() { return this; } }; },
+    URL, Response: { error: () => ({ error: true }) }, Promise, console, setTimeout };
+  vm.createContext(ctx); vm.runInContext(sw, ctx);
+  const get = async url => { let p; ctx.onfetch({ request: { method: 'GET', url, cache: 'default' }, respondWith: x => { p = x; } }); return p && await p; };
+  const u = 'https://x.io/app/vendor/mediapipe/face_landmarker.task';
+  const r1 = await get(u); await sleep(20); online = false; const r2 = await get(u);
+  assert(r1 && r1.ok && r2 && r2.ok && net === 1, 'vendor phải tải 1 lần rồi lấy từ STUDIO_CACHE khi mất mạng (net=' + net + ')');
+  assert(store['be-hoc-vui-studio-1'], 'chưa ghi vào STUDIO_CACHE');
 });
 
 test('sw: bộ nhớ đệm của máy báo lỗi (WebKit internal error) thì vẫn mở được app từ mạng; file giọng chỉ ghi 1 lần', async () => {
