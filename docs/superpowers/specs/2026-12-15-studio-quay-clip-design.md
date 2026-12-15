@@ -134,5 +134,5 @@ Làm ngay sau, thiết kế riêng. Dùng lại phần chọn nhạc, phần ghi
 ## 10. Chủ dự án đã trả lời (2026-12-15)
 
 1. **Nguồn hình**: chủ dự án tự tạo bằng công cụ AI theo danh sách câu lệnh trong `docs/studio-hinh-AI.md`. Người làm cắt nền, chỉnh cỡ, nén. Bạn nhảy xin tách mảnh; nếu chỉ có hình nguyên con thì dùng chuyển động cả người.
-2. **Giữ ẩn**: Studio chỉ hiện khi bật công tắc "Studio (thử nghiệm)" trong trang bố mẹ, mặc định tắt. Có hình thật mới mở cho mọi người. Trong lúc chờ dùng hình tạm.
+2. **Giữ ẩn**: Studio mặc định tắt trong danh sách trò của trang bố mẹ (dùng lại công tắc bật/tắt từng trò sẵn có); bố mẹ bật thì Studio hiện. Có hình thật mới mở cho mọi người. Trong lúc chờ dùng hình tạm.
 3. **Máy**: các bé dùng iPad. Thử chính trên cỡ iPad (dọc và ngang), vẫn giữ dự phòng cho iPad cũ.
