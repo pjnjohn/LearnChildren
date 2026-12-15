@@ -296,6 +296,32 @@ test('mini-studio-music: 8 giai điệu (2 điệu nhảy mới), nhạc chỉ t
   }
 });
 
+test('studio-chars: 6 bạn nhảy vẽ bằng code (công chúa, hoàng tử, gấu bông, mèo con, cún con, kỳ lân) – vẽ được, có cử động, đứng trong khung, dùng trong Studio và khay', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const out={}; for(const it of STUDIO_ITEMS.filter(x=>x.group==='buddy')){ const ch=STUDIO_CHARS[it.id]; if(!ch){ out[it.id]='thiếu'; continue; }
+    const shot=t=>{ const c=document.createElement('canvas'); c.width=300; c.height=400; const x=c.getContext('2d'); x.translate(150,390); ch.draw(x,360,t,0.5); return x.getImageData(0,0,300,400).data; };
+    const a=shot(0), b=shot(0.37); let ink=0, diff=0, top=400, edge=0;
+    for(let i=3;i<a.length;i+=4){ if(a[i]>20){ ink++; const y=((i-3)/4/300)|0, xx=((i-3)/4)%300; if(y<top) top=y; if(xx<2||xx>297) edge++; } if(Math.abs(a[i]-b[i])>40) diff++; }
+    out[it.id]={ink, diff, top, edge, aspect:ch.aspect}; } return out; })()`);
+  for (const [id, v] of Object.entries(r)) {
+    assert(typeof v === 'object', id + ': chưa có hình vẽ');
+    assert(v.ink > 300 * 400 * 0.08, id + ': hình quá ít nét ' + v.ink);
+    assert(v.diff > 400, id + ': không cử động giữa hai thời điểm (' + v.diff + ')');
+    assert(v.top >= 10 && v.top <= 120, id + ': đầu bị cắt hoặc quá thấp (top ' + v.top + ')');
+    eq(v.edge, 0, id + ': tràn mép khung');
+    assert(v.aspect > 0.3 && v.aspect < 1.2, id + ': tỉ lệ ' + v.aspect);
+  }
+  eq(Object.keys(r).length, 6, 'đủ 6 bạn nhảy');
+  // Studio dùng hình vẽ bằng code cho bạn nhảy (không dùng hình tạm)
+  await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  await ev(`Studio.pick('buddy-unicorn')`); await sleep(300);
+  eq(await ev(`Studio.buddyIsChar()`), true, 'Studio vẽ kỳ lân bằng code');
+  await ev(`Studio.tab('buddy')`); await sleep(150);
+  await shot('studio-chars-ipad');
+  await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('studio-assets: công cụ tools/studio-assets.mjs xoá nền trắng, cắt sát, thu nhỏ, ghi webp và danh sách STUDIO_ART', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-assets-')), inD = path.join(tmp, 'raw'), outD = path.join(tmp, 'out'); fs.mkdirSync(inD);
   await viewport('ipad'); await send('Page.navigate', { url: BASE + 'tests/blank.html' }).catch(() => {}); await sleep(300);

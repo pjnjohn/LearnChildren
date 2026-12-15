@@ -79,6 +79,8 @@ const Studio = {
   placeholder(it){
     const fr=it.group==='frame', bd=it.group==='buddy', W=fr?540:256, H=fr?960:bd?384:256;
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+    const ch=bd && typeof STUDIO_CHARS==='object' && STUDIO_CHARS[it.id];
+    if(ch){ x.translate(W/2, H-6); ch.draw(x, H-14, 0.3, 0.5); return c; }
     x.textAlign='center'; x.textBaseline='middle';
     if(fr){ x.lineWidth=70; x.strokeStyle=it.c; x.globalAlpha=0.85; x.strokeRect(35,35,W-70,H-70); x.globalAlpha=1; x.font='64px sans-serif';
       for(let i=0;i<10;i++){ const t=i/10, p=i<5 ? [35+t*2*(W-70), 35] : [W-35-(t-0.5)*2*(W-70), H-35]; x.fillText(it.ic, p[0], p[1]); }
@@ -220,8 +222,14 @@ const Studio = {
     const im=this.img(id), ar=(im.width||im.naturalWidth)/(im.height||im.naturalHeight), h=Math.min(b*0.6, (r*0.42)/ar), w=h*ar, m=Math.max(8, r*0.03);
     return {x:this.buddySide==='left' ? m : r-w-m, y:b-h, w, h};
   },
+  buddyIsChar(){ const id=this.chosen.buddy; return !!(id && typeof STUDIO_CHARS==='object' && STUDIO_CHARS[id]); },
   drawBuddy(ctx){
-    const r=this.buddyRect(); if(!r) return; const d=this.dpr(), p=this.buddyPose(this.time()), im=this.img(this.chosen.buddy);
+    const r=this.buddyRect(); if(!r) return; const d=this.dpr();
+    if(this.buddyIsChar()){   // bạn nhảy vẽ bằng code: tự chớp mắt, vẫy tay, nhún theo nhịp (máy bật giảm chuyển động thì chậm lại)
+      const calm=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t=this.time()*(calm ? 0.35 : 1);
+      ctx.save(); ctx.translate((r.x+r.w/2)*d, (r.y+r.h)*d); STUDIO_CHARS[this.chosen.buddy].draw(ctx, r.h*d*0.97, t, this.beat*(calm ? 2 : 1)); ctx.restore(); return;
+    }
+    const p=this.buddyPose(this.time()), im=this.img(this.chosen.buddy);
     ctx.save(); ctx.translate((r.x+r.w/2)*d, (r.y+r.h)*d + p.dy*r.h*d); ctx.rotate(p.rot); ctx.scale(p.sx, p.sy);
     ctx.drawImage(im, -r.w/2*d, -r.h*d, r.w*d, r.h*d); ctx.restore();
   },
