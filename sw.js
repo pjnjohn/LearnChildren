@@ -1,6 +1,6 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
-const CACHE = 'be-hoc-vui-v154';
+const CACHE = 'be-hoc-vui-v155';
 const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
 const STUDIO_CACHE = 'be-hoc-vui-studio-1';   // 🎬 Studio: MediaPipe (vendor/) + hình đồ (img/studio/) – chỉ tải khi mở Studio, giữ qua các bản
 const AIVOICE = 'be-hoc-vui-ai';   // giọng AI (~80 MB, js/aivoice-worker.js): cũng giữ lại, không bắt tải lại sau mỗi lần cập nhật

@@ -296,6 +296,149 @@ test('mini-studio-music: 8 giai điệu (2 điệu nhảy mới), nhạc chỉ t
   }
 });
 
+test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem lại rồi giữ, thư viện riêng từng bé (8 clip/bé, 24/máy), micro mặc định tắt, chia sẻ qua cổng bố mẹ, rời trò lúc quay không lưu, bộ nhớ đầy báo rõ, máy không quay được thì chụp ảnh', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  // studioEvict (thuần)
+  const ev1 = await ev(`(()=>{ const L=(kid,n,t0)=>[...Array(n)].map((_,i)=>({id:kid+i, kid, ts:t0+i}));
+    return { a:studioEvict(L('A',8,100), 'A'), b:studioEvict([...L('A',5,100), ...L('B',10,10), ...L('C',9,50)], 'A'), c:studioEvict(L('A',3,1), 'A') }; })()`);
+  eq(JSON.stringify(ev1.a), '["A0"]', 'bé đủ 8 clip: xoá clip cũ nhất của bé');
+  eq(JSON.stringify(ev1.b), '["B0"]', 'cả máy 24: xoá clip cũ nhất của bé nhiều clip nhất');
+  eq(JSON.stringify(ev1.c), '[]', 'dưới giới hạn: không xoá');
+  // dọn thư viện, ghi lại lời gọi camera/micro và lời đọc
+  await ev(`(async()=>{ for(const k of ['p0','p1']) for(const r of await StudioLib.list(k)) await StudioLib.del(r.id); })()`);
+  await ev(`(()=>{ window.__gum=[]; const md=navigator.mediaDevices, g=md.getUserMedia.bind(md); md.getUserMedia=c=>{ __gum.push(JSON.stringify(c)); return g(c); };
+    window.__say=0; const s0=window.say; window.say=function(){ if(typeof Studio==='object' && Studio.rec && Studio.rec.state==='rec') __say++; return s0.apply(this, arguments); };
+    window.__share=0; navigator.share=()=>{ __share++; return Promise.resolve(); }; navigator.canShare=()=>true; window.STUDIO_NO_FACE=true; })()`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  eq(await ev(`__gum.some(c=>c.includes('"audio":true'))`), false, 'chưa bật micro thì không xin micro');
+  assert(await ev(`!!document.querySelector('#stage .sd-rec') && !!document.querySelector('#stage .sd-mic') && !!document.querySelector('#stage .sd-lib')`), 'có nút quay, micro, thư viện');
+  await shot('studio-rec-idle');
+  // quay thật với camera giả
+  await ev(`Studio._countMs=600; Studio._maxMs=15000; Studio.pick('buddy-princess')`);
+  await ev(`document.querySelector('#stage .sd-rec').click()`);
+  eq(await ev(`Studio.rec.state`), 'count', 'bấm quay: đếm ngược');
+  await waitFor(`Studio.rec.state==='rec'`, 4000);
+  await ev(`Studio.pick('crown-gold')`); await sleep(1800);
+  await ev(`document.querySelector('#stage .sd-rec').click()`);
+  await waitFor(`Studio.rec.state==='review'`, 5000);
+  await waitFor(`(()=>{ const v=document.querySelector('#stage .sd-review video'); return v && v.readyState>=1; })()`, 6000);
+  assert(await ev(`document.querySelector('#stage .sd-review video').duration>0`), 'video xem lại có độ dài');
+  eq(await ev(`__say`), 0, 'không đọc lời nào lúc đang quay');
+  await shot('studio-rec-review');
+  await ev(`document.querySelector('#stage .sd-keep').click()`);
+  await waitFor(`Studio.rec.state==='idle'`, 5000);
+  const L1 = await ev(`StudioLib.list(KID).then(a=>a.map(r=>({kind:r.kind, thumb:!!r.thumb, blob:'blob' in r})))`);
+  eq(L1.length, 1, 'lưu 1 clip'); eq(L1[0].kind, 'video', 'loại video'); assert(L1[0].thumb && !L1[0].blob, 'có ảnh nhỏ, danh sách không kèm video');
+  assert(await ev(`StudioLib.list(KID).then(a=>StudioLib.get(a[0].id)).then(r=>r.blob.size>0)`), 'video có dữ liệu');
+  // tự dừng
+  await ev(`Studio._maxMs=1500; document.querySelector('#stage .sd-rec').click()`);
+  await waitFor(`Studio.rec.state==='review'`, 6000);
+  await ev(`document.querySelector('#stage .sd-redo').click()`); await waitFor(`Studio.rec.state==='idle'`, 3000);
+  eq(await ev(`StudioLib.list(KID).then(a=>a.length)`), 1, 'quay lại thì không lưu clip vừa rồi');
+  // bộ nhớ đầy
+  await ev(`document.querySelector('#stage .sd-rec').click()`); await waitFor(`Studio.rec.state==='review'`, 6000);
+  await ev(`window.__add=StudioLib.add; StudioLib.add=()=>Promise.reject(new DOMException('full','QuotaExceededError'))`);
+  await ev(`document.querySelector('#stage .sd-keep').click()`); await sleep(500);
+  eq(await ev(`Studio.rec.state`), 'review', 'bộ nhớ đầy: vẫn ở màn xem lại');
+  assert(/bộ nhớ/i.test(await ev(`document.querySelector('#stage .sd-note').textContent`)), 'bộ nhớ đầy: báo một dòng');
+  await ev(`StudioLib.add=__add; document.querySelector('#stage .sd-redo').click()`); await waitFor(`Studio.rec.state==='idle'`, 3000);
+  // micro
+  await ev(`document.querySelector('#stage .sd-mic').click()`); await sleep(800);
+  eq(await ev(`__gum.filter(c=>c.includes('"audio":true')).length`), 1, 'bật micro: xin micro một lần');
+  await ev(`document.querySelector('#stage .sd-mic').click()`); await sleep(200);
+  eq(await ev(`Studio.mic ? Studio.mic.getTracks().filter(t=>t.readyState==='live').length : 0`), 0, 'tắt micro: dừng micro');
+  // bé đã 8 clip: báo trước
+  await ev(`(async()=>{ const b=new Blob(['x'],{type:'video/webm'}); for(let i=0;i<7;i++) await StudioLib.add({id:'f'+i, kid:KID, ts:i, kind:'video', mime:'video/webm', dur:1, blob:b, thumb:''}); })()`);
+  await ev(`Studio._countMs=3000; document.querySelector('#stage .sd-rec').click()`); await sleep(200);
+  assert(/clip cũ nhất sẽ được thay/.test(await ev(`document.querySelector('#stage .sd-note').textContent`)), 'đủ 8 clip: báo clip cũ nhất sẽ được thay');
+  // về nhà giữa lúc quay
+  await ev(`Studio._countMs=300`); await waitFor(`Studio.rec.state==='rec'`, 5000);
+  const tracks = await ev(`(()=>{ window.__rt=Studio.recTracks(); return __rt.length; })()`); assert(tracks > 0, 'đang quay có track');
+  await ev(`goHome()`); await sleep(1200);
+  eq(await ev(`StudioLib.list(KID).then(a=>a.length)`), 8, 'về nhà lúc quay: không lưu');
+  eq(await ev(`__rt.every(t=>t.readyState==='ended')`), true, 'về nhà lúc quay: tắt hết track');
+  // thư viện: chia sẻ qua cổng bố mẹ, bé khác thì rỗng
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.canvas`, 8000);
+  await ev(`document.querySelector('#stage .sd-lib').click()`); await sleep(400);
+  eq(await ev(`document.querySelectorAll('#stage .sd-clip').length`), 8, 'thư viện có 8 clip');
+  await shot('studio-rec-lib');
+  await ev(`document.querySelector('#stage .sd-clip .sd-share').click()`); await sleep(200);
+  assert(await ev(`!!document.querySelector('.pop .gate')`), 'chia sẻ: hiện cổng bố mẹ trước'); eq(await ev(`__share`), 0, 'chưa qua cổng thì không chia sẻ');
+  await ev(`document.querySelector('.pop').click()`);
+  await ev(`goHome(); KID='p1'`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.canvas`, 8000);
+  await ev(`document.querySelector('#stage .sd-lib').click()`); await sleep(400);
+  eq(await ev(`document.querySelectorAll('#stage .sd-clip').length`), 0, 'bé khác: thư viện rỗng');
+  await ev(`goHome(); KID='p0'`);
+  // máy không có MediaRecorder: chụp ảnh
+  await ev(`window.__MR=window.MediaRecorder; delete window.MediaRecorder`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.canvas`, 8000);
+  assert(/📸/.test(await ev(`document.querySelector('#stage .sd-rec').textContent`)), 'không quay được: nút chụp ảnh');
+  await ev(`document.querySelector('#stage .sd-rec').click()`); await waitFor(`Studio.rec.state==='review'`, 5000);
+  await ev(`document.querySelector('#stage .sd-keep').click()`); await waitFor(`Studio.rec.state==='idle'`, 5000);
+  eq(await ev(`StudioLib.list(KID).then(a=>a[0].kind)`), 'photo', 'lưu ảnh chụp');
+  await ev(`window.MediaRecorder=__MR; goHome(); window.STUDIO_NO_FACE=false`);
+  await ev(`(async()=>{ for(const k of ['p0','p1']) for(const r of await StudioLib.list(k)) await StudioLib.del(r.id); })()`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
+test('puzzle-layout: ghép hình nhiều mảnh – đủ mảnh, mảnh ngoài bảng không chồng lên nhau, nằm trong màn hình; xoay máy giữ các mảnh đã ghép', async () => {
+  for (const [mode, n] of [['wood', 12], ['wood', 8], ['grid', 16], ['grid', 12]]) for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = []; await ev(DRAG);
+    await ev(`(()=>{ settings.level='lop5'; saveSettings(); store.set('puzMode','${mode}'); store.set('${mode === 'wood' ? 'puzWood' : 'puzSize'}', ${n}); goHome(); openGame('puzzle'); })()`);
+    await waitFor(`document.querySelectorAll('#stage .piece').length===${n}`, 15000); await sleep(1800);   // chờ hiệu ứng mảnh hiện ra xong
+    const r = await ev(`(()=>{ const sr=document.getElementById('stage').getBoundingClientRect(), ps=[...document.querySelectorAll('#stage .piece:not(.done)')].map(p=>p.getBoundingClientRect());
+      let worst=0; for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){ const a=ps[i], b=ps[j], o=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)); worst=Math.max(worst, o/Math.min(a.width*a.height, b.width*b.height)); }
+      const out=ps.filter(a=>a.left<sr.left-2||a.right>sr.right+2||a.top<sr.top-2||a.bottom>sr.bottom+2).length, tiny=ps.filter(a=>Math.min(a.width,a.height)<28).length;
+      return {worst:+worst.toFixed(2), out, tiny}; })()`);
+    const tag = `${mode} ${n} @${vp}`;
+    assert(r.worst <= 0.12, tag + ': mảnh chồng lên nhau ' + r.worst);
+    eq(r.out, 0, tag + ': mảnh ra ngoài màn hình'); eq(r.tiny, 0, tag + ': mảnh quá nhỏ');
+    if (vp === 'ipad') {
+      // ghép 2 mảnh rồi xoay máy: vẫn còn 2 mảnh đã ghép
+      await ev(`(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); for(let i=0;i<2;i++){ const p=[...document.querySelectorAll('#stage .piece:not(.done)')][0];
+        __drag(p, p.tx-p.x, p.ty-p.y); await w(400); } })()`);
+      eq(await ev(`document.querySelectorAll('#stage .piece.done').length`), 2, tag + ': ghép được 2 mảnh');
+      await viewport('ipadPortrait'); await sleep(1500);
+      await waitFor(`document.querySelectorAll('#stage .piece').length===${n}`, 15000); await sleep(500);
+      eq(await ev(`document.querySelectorAll('#stage .piece.done').length`), 2, tag + ': xoay máy vẫn giữ 2 mảnh đã ghép');
+      await shot(`puzzle-layout-${mode}${n}`);
+    }
+    eq(pageErrors.join(' | '), '', tag + ': lỗi JS');
+  }
+  await ev(`store.set('puzMode','wood'); store.set('puzWood', null); store.set('puzSize', null); goHome()`);
+});
+
+test('puzzle-turn: mức nhiều mảnh (gỗ ≥8, ô vuông ≥12) mảnh bị xoay, chạm để xoay 90°; sai chiều thì không khớp và nhắc nhẹ; đúng chiều thì khớp; mức ít mảnh không xoay', async () => {
+  for (const [mode, n, on] of [['wood', 12, true], ['grid', 16, true], ['wood', 6, false], ['grid', 9, false]]) {
+    await viewport('ipad'); await boot(); pageErrors = []; await ev(DRAG);
+    await ev(`(()=>{ store.set('puzMode','${mode}'); store.set('${mode === 'wood' ? 'puzWood' : 'puzSize'}', ${n}); goHome(); openGame('puzzle'); })()`);
+    await waitFor(`document.querySelectorAll('#stage .piece').length===${n}`, 15000); await sleep(1800);
+    const tag = mode + ' ' + n;
+    const turned = await ev(`[...document.querySelectorAll('#stage .piece')].filter(p=>p.turn%360!==0).length`);
+    if (!on) { eq(turned, 0, tag + ': ít mảnh thì không xoay'); eq(await ev(`document.querySelectorAll('#stage .piece.turnable').length`), 0, tag + ': không có dấu xoay'); continue; }
+    assert(turned >= Math.ceil(n / 2), tag + ': phần lớn mảnh bị xoay (' + turned + ')');
+    eq(await ev(`document.querySelectorAll('#stage .piece.turnable').length`), n, tag + ': mảnh có dấu xoay');
+    // mảnh sai chiều: kéo đúng chỗ vẫn không khớp, có lời nhắc
+    const r = await ev(`(async()=>{ const w=t=>new Promise(r=>setTimeout(r,t)); window.__said=[]; const s0=window.say; window.say=function(x){ __said.push(JSON.stringify(x)); return s0.apply(this, arguments); };
+      const p=[...document.querySelectorAll('#stage .piece')].find(p=>p.turn%360!==0), k=p.dataset.k, t0=p.turn;
+      __drag(p, p.tx-p.x, p.ty-p.y); await w(500); const wrong={done:p.classList.contains('done'), hint:__said.some(s=>/xoay/i.test(s))};
+      // chạm (không kéo) để xoay đến đúng chiều
+      const taps=((360-(t0%360))%360)/90; const c=p.getBoundingClientRect(), x=c.left+c.width/2, y=c.top+c.height/2, o={bubbles:true,pointerId:1,isPrimary:true,clientX:x,clientY:y};
+      for(let i=0;i<taps;i++){ p.dispatchEvent(new PointerEvent('pointerdown',o)); p.dispatchEvent(new PointerEvent('pointerup',o)); await w(250); }
+      const turnOk=p.turn%360===0;
+      __drag(p, p.tx-p.x, p.ty-p.y); await w(500);
+      window.say=s0; return {wrong, taps, turnOk, done:p.classList.contains('done')}; })()`);
+    eq(r.wrong.done, false, tag + ': sai chiều thì không khớp'); assert(r.wrong.hint, tag + ': sai chiều có lời nhắc xoay');
+    assert(r.taps >= 1 && r.turnOk, tag + ': chạm để xoay về đúng chiều'); eq(r.done, true, tag + ': đúng chiều thì khớp');
+    await shot('puzzle-turn-' + mode);
+    // xoay máy: giữ chiều đã xoay của các mảnh
+    const before = await ev(`JSON.stringify([...document.querySelectorAll('#stage .piece')].map(p=>p.dataset.k+':'+(p.turn%360)).sort())`);
+    await viewport('ipadPortrait'); await sleep(1500); await waitFor(`document.querySelectorAll('#stage .piece').length===${n}`, 15000); await sleep(400);
+    eq(await ev(`JSON.stringify([...document.querySelectorAll('#stage .piece')].map(p=>p.dataset.k+':'+(p.turn%360)).sort())`), before, tag + ': xoay máy giữ chiều các mảnh');
+    eq(pageErrors.join(' | '), '', tag + ': lỗi JS');
+  }
+  await ev(`store.set('puzMode','wood'); store.set('puzWood', null); store.set('puzSize', null); goHome()`);
+});
+
 test('studio-chars: 6 bạn nhảy vẽ bằng code (công chúa, hoàng tử, gấu bông, mèo con, cún con, kỳ lân) – vẽ được, có cử động, đứng trong khung, dùng trong Studio và khay', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const out={}; for(const it of STUDIO_ITEMS.filter(x=>x.group==='buddy')){ const ch=STUDIO_CHARS[it.id]; if(!ch){ out[it.id]='thiếu'; continue; }
@@ -468,7 +611,7 @@ for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
           if(!okX||!okY) cut.push((b.className||'button')+' "'+b.textContent.trim().slice(0,14)+'"');
         }
         return {vis:vis.length, pageScroll, cut:[...new Set(cut)].slice(0,4), stageOut: stR.right>W+2 || stR.bottom>innerHeight+2,
-                svg:[...st.querySelectorAll('svg.dotsvg,canvas:not(.wpzc)')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
+                svg:[...st.querySelectorAll('svg.dotsvg,canvas:not(.wpzc):not(.sd-thumb)')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
       if (r.vis < 3) bad.push(`${g}: màn trống (${r.vis} phần tử)`);
       if (r.pageScroll) bad.push(`${g}: trang bị tràn ngang`);
       if (r.stageOut) bad.push(`${g}: khung trò chơi vượt màn hình`);

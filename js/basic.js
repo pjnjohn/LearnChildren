@@ -216,6 +216,7 @@ function startPuzzle(stage){
   const LV=[[4,2,2],[6,3,2],[9,3,3],[12,4,3],[16,4,4]];   // [số mảnh, cột, hàng]
   const chosen=()=>{ const n=store.get('puzSize', null); return LV.find(l=>l[0]===n) || LV.find(l=>l[0]===(settings.level==='mn'?4:6)); };
   let solved=0, idx=0, z=10;
+  let keep={k:'', done:new Set(), turn:{}};   // bản 155: mảnh đã ghép của tranh đang chơi – xoay máy (vẽ lại) vẫn giữ
   const order=shuffle(PUZ_SCENES.slice());
   let img=null, curIdx=-1;
   function build(){
@@ -251,8 +252,8 @@ function startPuzzle(stage){
     const tc=Math.max(1,Math.round(Math.sqrt(n*tray.w/tray.h))), trr=Math.ceil(n/tc), cellW=tray.w/tc, cellH=tray.h/trr;
     const sc0=Math.min(1, (cellW-6)/pw, (cellH-6)/ph);
     const spots=shuffle([...Array(tc*trr).keys()]).slice(0,n);
-    let placed=0, k=0;
-    for(let rr=0;rr<rows;rr++) for(let cc=0;cc<cols;cc++){
+    let placed=0, k=0; const kk=idx+'|'+n, TURN=n>=12, hint={}; if(keep.k!==kk){ keep={k:kk, done:new Set(), turn:{}}; if(TURN) pzTurns(n, idx*7919+29).forEach((t,i)=>{ keep.turn[i]=t; }); }
+    for(let rr=0;rr<rows;rr++) for(let cc=0;cc<cols;cc++){ const pi=rr*cols+cc;
       const p=el('div','piece'), slot=slots[rr*cols+cc];
       Object.assign(p.style,{width:pw+'px',height:ph+'px',backgroundImage:`url(${img})`,
         backgroundSize:`${B}px ${B}px`,backgroundPosition:`${-cc*pw}px ${-rr*ph}px`,animationDelay:(k++*0.06)+'s'});
@@ -264,18 +265,22 @@ function startPuzzle(stage){
       p.x=cx-pw/2; p.y=cy-ph/2;
       const minX=-(pw*(1-sc0))/2, minY=top-(ph*(1-sc0))/2;
       p.x=Math.min(Math.max(minX,p.x), W-pw-minX); p.y=Math.min(Math.max(minY,p.y), sr.height-ph+(ph*(1-sc0))/2);
+      if(keep.done.has(pi)){ p.x=p.tx; p.y=p.ty; p.locked=true; p.classList.add('done'); placed++; }
+      p.dataset.k=pi;
       const place=()=>{ p.style.left=p.x+'px'; p.style.top=p.y+'px'; };
-      place(); p.style.zIndex=++z;
-      let ox=0, oy=0;
+      place(); p.style.zIndex=p.locked ? 5 : ++z; pzTurnSetup(p, pi, keep, TURN);
+      let ox=0, oy=0, far=0;
       const near=()=>Math.hypot(p.x-p.tx, p.y-p.ty) < Math.min(pw,ph)*0.45;
       draggable(p, {
-        onStart(){ if(p.locked) return; ox=p.x; oy=p.y; p.style.zIndex=++z; p.classList.add('drag'); sfx.tap(); },
-        onMove(dx,dy){ if(p.locked) return; p.x=ox+dx; p.y=oy+dy; place(); slot.classList.toggle('near', near()); },
+        onStart(){ if(p.locked) return; ox=p.x; oy=p.y; far=0; p.style.zIndex=++z; p.classList.add('drag'); if(!TURN) sfx.tap(); },
+        onMove(dx,dy){ if(p.locked) return; far=Math.max(far, Math.hypot(dx,dy)); p.x=ox+dx; p.y=oy+dy; place(); slot.classList.toggle('near', near()); },
         onDrop(){
           if(p.locked) return;
           p.classList.remove('drag'); slot.classList.remove('near');
-          if(near()){
-            p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done','snap'); p.style.zIndex=5;
+          if(TURN && far<10){ p.x=ox; p.y=oy; place(); pzTurnTap(p, pi, keep); if(!(p.turn%360===0 && near())) return; }   // xoay đúng chiều ngay tại chỗ thì khớp luôn
+          if(near() && TURN && p.turn%360!==0){ pzWrong(p, hint); return; }
+          if(near()){ pzDone(p);
+            p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done','snap'); p.style.zIndex=5; keep.done.add(pi);
             tone(520+placed*40,0.12,'triangle'); sfx.pop(); burstAt(p,8);
             if(++placed===n) finish(board, ghost, name, sc);
           } else if(p.y+ph*sc0 < by || p.x > W){ /* thả ra ngoài: không sao */ }
@@ -283,7 +288,7 @@ function startPuzzle(stage){
       });
       stage.appendChild(p);
     }
-    later(()=>say(solved===0 ? tr('Bé ghép hình nhé!','Let\'s do the puzzle!') : tr('Ghép tiếp nào!','Next puzzle!')), 300);
+    later(()=>say(TURN && solved===0 ? tr('Có mảnh bị xoay rồi! Bé chạm vào mảnh để xoay cho đúng chiều, rồi kéo vào khung nhé.','Some pieces are turned! Tap a piece to turn it, then drag it into the frame.') : solved===0 ? tr('Bé ghép hình nhé!','Let\'s do the puzzle!') : tr('Ghép tiếp nào!','Next puzzle!')), 300);
   }
   function finish(board, ghost, name, sc){
     solved++; ghost.style.opacity=1; board.classList.add('win'); sfx.win(); addStar(); burstAt(board, 30);

@@ -64,7 +64,7 @@ const LN_KIND_Q = {'động từ':['từ chỉ hoạt động','the action word'
 const lnData = (v, fb) => Array.isArray(v) && v.length ? v : fb;
 const lnEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const lnMode = lv => lv===0 ? 'mn' : lv===1 ? 'syll' : lv===2 ? 'spell' : lv===3 ? 'order' : lv<=5 ? 'kind' : lv<=7 ? 'pair' : 'rhet';
-const lnOthers = (pool, want, n) => shuffle(pool.filter(v=>v!==want)).slice(0, n);
+const lnOthers = (pool, want, n) => shuffle([...new Set(pool)].filter(v=>v!==want)).slice(0, n);
 function lnTask(lv, i){
   const m = lnMode(lv);
   if(m==='mn'){ const [L,e,vi,en]=pick(LN_ABC), base=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace('Đ','D'), others=[]; for(const a of shuffle(LN_ABC.slice())) if(others.length<2 && ![L, ...others.map(o=>o[0])].some(x=>base(x)===base(a[0]))) others.push(a);
@@ -86,7 +86,7 @@ function lnTask(lv, i){
     if(kind==='lay'){ const want=pick(LAYW); return {m, kind, want, opts:shuffle([want, ...lnOthers(GHEPW, want, 2)]), word:want}; }
     const P = kind==='syn' ? SYN : kind==='ant' ? ANT : HV, [a,b]=pick(P), flip = kind!=='hv' && Math.random()<.5;
     const q = flip ? b : a, want = flip ? a : b, pool = [...new Set(P.flat())].filter(v=>v!==q && v!==want && !P.some(p=>p.includes(q) && p.includes(v)));
-    return {m, kind, q, want, opts:shuffle([want, ...shuffle(kind==='hv' ? P.map(p=>p[1]).filter(v=>v!==want) : pool).slice(0,2)]), word:want}; }
+    return {m, kind, q, want, opts:shuffle([want, ...shuffle(kind==='hv' ? [...new Set(P.map(p=>p[1]))].filter(v=>v!==want) : pool).slice(0,2)]), word:want}; }
   // lớp 8–9: biện pháp tu từ, lớp 9 thêm tục ngữ
   const RH=lnData(typeof RHET!=='undefined' && RHET,[['So sánh',['"Trẻ em như búp trên cành"']],['Nhân hoá',['"Ông trời mặc áo giáp đen ra trận"']],['Nói quá',['"Đẹp nghiêng nước nghiêng thành"']]]);
   const PV=lnData(typeof PROVERB!=='undefined' && PROVERB,[['Uống nước nhớ nguồn','Lòng biết ơn'],['Có công mài sắt, có ngày nên kim','Kiên trì, nhẫn nại']]);

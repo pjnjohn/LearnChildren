@@ -66,6 +66,13 @@ function puzPrScene(x, W, H, k){
   if(typeof PRS!=='object' || !PRS.list.includes(k)) return false;
   const s=Math.max(W,H)/800; x.save(); x.translate((W-800*s)/2, (H-800*s)/2); x.scale(s,s); PRS.draw(x, k, '#fdf1f7'); x.restore(); return true; }
 /* số ngẫu nhiên có hạt: cùng tranh thì cảnh và cách cắt giữ nguyên khi xoay màn hình */
+/* bản 155: mức nhiều mảnh (gỗ ≥8, ô vuông ≥12) mảnh bày ra bị xoay; bé chạm để xoay 90°, chỉ khớp khi đúng chiều (sai chiều: lắc nhẹ, nhắc một lần) */
+const pzTurns = (n, seed) => { const r=seeded(seed); return [...Array(n)].map((_,k)=>k%5===0 ? 0 : 90*(1+Math.floor(r()*3))); };
+function pzTurnSetup(p, k, keep, on){ p.turn = p.locked ? 0 : (keep.turn[k]||0); p.style.setProperty('--turn', p.turn+'deg'); if(on){ p.dataset.notap='1'; if(!p.locked) p.classList.add('turnable'); } }
+function pzTurnTap(p, k, keep){ p.turn+=90; keep.turn[k]=p.turn; p.style.setProperty('--turn', p.turn+'deg'); sfx.tap(); if(p.turn%360===0) burstAt(p,4); }
+function pzWrong(p, st){ p.classList.remove('pzno'); void p.offsetWidth; p.classList.add('pzno');
+  if(!st.hinted){ st.hinted=true; say(tr('Mảnh này chưa đúng chiều. Bé chạm vào mảnh để xoay nhé!','This piece is turned. Tap it to turn it around!')); } }
+function pzDone(p){ p.turn=0; p.style.setProperty('--turn','0deg'); p.classList.remove('turnable'); }
 const seeded = s => () => { s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 
 async function woodFigure(sc, R){
@@ -230,6 +237,7 @@ function startWoodPuzzle(stage){
   const LV=[3,4,6,8,12];
   const chosen=()=>{ const n=store.get('puzWood', null); return LV.includes(n) ? n : (settings.level==='mn' ? 4 : 6); };
   let solved=0, idx=0, z=10, chestDue=false, built=0;
+  let keep={k:'', done:new Set(), turn:{}};   // mảnh đã ghép của tranh đang chơi: xoay máy (vẽ lại) vẫn giữ
   const catOf=()=>{ const c=store.get('puzCat','all'); return PUZ_CATS.some(x=>x[0]===c) ? c : 'all'; };
   let order=[]; const reorder=()=>{ const c=catOf(); order=shuffle(PUZ_SCENES.filter(sc=>c==='all' || PUZ_CAT_OF(sc)===c)); if(!order.length) order=shuffle(PUZ_SCENES.slice()); idx=0; };
   reorder(); const seedOf=i=>(i*7919+13)|0, cache={};
@@ -281,32 +289,43 @@ function startWoodPuzzle(stage){
     wood.className='wpzwood'; board.appendChild(wood); stage.appendChild(board);
     // cỡ mảnh ngoài bảng: nhỏ lại khi chỗ trống ít (điện thoại), cầm lên thì về đúng cỡ
     const area=cut.pieces.reduce((a,p)=>a+p.w*p.h*s*s,0), free=Math.max(1, W*AH - B*B*0.95 - decos.length*D*D);
-    const sc0=Math.max(0.45, Math.min(1, Math.sqrt(free*0.38/area)));
-    const occ=[{x:bx-6, y:by-6, w:B+12, h:B+12, k:6}].concat(decos.map(d=>({x:d.cx-D/2, y:d.cy-D/2, w:D, h:D, k:2})));
+    const kk=idx+'|'+n0, TURN=n0>=8, hint={}; if(keep.k!==kk){ keep={k:kk, done:new Set(), turn:{}}; if(TURN) pzTurns(cut.pieces.length, seedOf(idx)+11).forEach((t,k)=>{ keep.turn[k]=t; }); }
+    const occ0=[{x:bx-6, y:by-6, w:B+12, h:B+12, k:6}].concat(decos.map(d=>({x:d.cx-D/2, y:d.cy-D/2, w:D, h:D, k:2})));
     const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-    const rnd=seeded(seedOf(idx)+7);
+    // bản 155: xếp mảnh ngoài bảng không chồng lên nhau (chồng thì có mảnh bị che, bé tưởng thiếu); chật thì thu nhỏ dần rồi xếp lại
+    const rots=(()=>{ const r=seeded(seedOf(idx)+3); return cut.pieces.map(()=>(r()*2-1)*7); })();
+    const layout=sc=>{ const rnd=seeded(seedOf(idx)+7), occ=occ0.slice(), pos=[]; let bad=0;
+      cut.pieces.forEach((pc,k)=>{ if(keep.done.has(k)){ pos.push(null); return; }
+        const ra=Math.abs(rots[k])*Math.PI/180, pw=pc.w*s, ph=pc.h*s, vw=(pw*Math.cos(ra)+ph*Math.sin(ra))*sc+6, vh=(pw*Math.sin(ra)+ph*Math.cos(ra))*sc+6;
+        let best=null;
+        for(let t=0;t<160;t++){ const cx=vw/2+4+rnd()*Math.max(1,W-vw-8), cy=top+vh/2+4+rnd()*Math.max(1,AH-vh-8), r={x:cx-vw/2, y:cy-vh/2, w:vw, h:vh};
+          const v=occ.reduce((a,o)=>a+ov(r,o)*(o.k||1),0); if(!best || v<best.v) best={v, cx, cy, r}; if(v===0) break; }
+        bad+=occ.slice(occ0.length).reduce((a,o)=>a+ov(best.r,o),0) + ov(best.r, occ0[0]);
+        occ.push({...best.r, k:4}); pos.push(best); });
+      return {pos, bad}; };
+    let sc0=Math.max(0.45, Math.min(1, Math.sqrt(free*0.38/area))), L=layout(sc0);
+    for(let i=0;i<8 && L.bad>0 && sc0>0.3;i++){ sc0*=0.9; L=layout(sc0); }
     let placed=0; const n=cut.pieces.length;
     cut.pieces.forEach((pc,k)=>{
-      const rot=(rnd()*2-1)*7, ra=Math.abs(rot)*Math.PI/180, pw=pc.w*s, ph=pc.h*s, vw=(pw*Math.cos(ra)+ph*Math.sin(ra))*sc0+6, vh=(pw*Math.sin(ra)+ph*Math.cos(ra))*sc0+6;
+      const rot=rots[k], pw=pc.w*s, ph=pc.h*s;
       const p=el('div','piece wpiece'), pcv=hiP[k]; pcv.className='wpzc'; p.appendChild(pcv);
       Object.assign(p.style,{width:pw+'px', height:ph+'px', animationDelay:(k*0.06)+'s'});
       p.style.setProperty('--rot', rot.toFixed(1)+'deg'); p.style.setProperty('--s', sc0);
-      p.tx=bx+pc.x*s; p.ty=by+pc.y*s;
-      let best=null;
-      for(let t=0;t<70;t++){ const cx=vw/2+4+rnd()*Math.max(1,W-vw-8), cy=top+vh/2+4+rnd()*Math.max(1,AH-vh-8), r={x:cx-vw/2, y:cy-vh/2, w:vw, h:vh};
-        const sc=occ.reduce((a,o)=>a+ov(r,o)*(o.k||1),0); if(!best || sc<best.sc) best={sc, cx, cy, r}; if(sc===0) break; }
-      occ.push({...best.r, k:1});
-      p.x=best.cx-pw/2; p.y=best.cy-ph/2;
+      p.tx=bx+pc.x*s; p.ty=by+pc.y*s; p.dataset.k=k;
+      const best=L.pos[k];
+      if(best){ p.x=best.cx-pw/2; p.y=best.cy-ph/2; } else { p.x=p.tx; p.y=p.ty; p.locked=true; p.classList.add('done'); placed++; }
       const place=()=>{ p.style.left=p.x+'px'; p.style.top=p.y+'px'; };
-      place(); p.style.zIndex=++z;
-      let ox=0, oy=0;
+      place(); p.style.zIndex=p.locked ? 5 : ++z; pzTurnSetup(p, k, keep, TURN);
+      let ox=0, oy=0, far=0;
       const near=()=>Math.hypot(p.x-p.tx, p.y-p.ty) < Math.max(26, B*0.085);
       draggable(p, {
-        onStart(){ if(p.locked) return; ox=p.x; oy=p.y; p.style.zIndex=++z; p.classList.add('drag'); sfx.tap(); },
-        onMove(dx,dy){ if(p.locked) return; p.x=ox+dx; p.y=oy+dy; place(); },
+        onStart(){ if(p.locked) return; ox=p.x; oy=p.y; far=0; p.style.zIndex=++z; p.classList.add('drag'); if(!TURN) sfx.tap(); },
+        onMove(dx,dy){ if(p.locked) return; far=Math.max(far, Math.hypot(dx,dy)); p.x=ox+dx; p.y=oy+dy; place(); },
         onDrop(){
           if(p.locked) return; p.classList.remove('drag');
-          if(near()){ p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done','snap'); p.style.zIndex=5;
+          if(TURN && far<10){ p.x=ox; p.y=oy; place(); pzTurnTap(p, k, keep); if(!(p.turn%360===0 && near())) return; }   // xoay đúng chiều ngay tại chỗ thì khớp luôn
+          if(near() && TURN && p.turn%360!==0){ pzWrong(p, hint); return; }
+          if(near()){ pzDone(p); p.x=p.tx; p.y=p.ty; place(); p.locked=true; p.classList.add('done','snap'); p.style.zIndex=5; keep.done.add(k);
             tone(520+placed*40,0.12,'triangle'); sfx.pop(); burstAt(p,8);
             if(++placed===n) finish(board, fig, name, sc, decos); }
           else { // thả ra ngoài màn hình thì kéo về trong
@@ -315,7 +334,7 @@ function startWoodPuzzle(stage){
       });
       stage.appendChild(p);
     });
-    later(()=>say(solved===0 ? tr('Bé ghép hình vào tấm gỗ nhé!','Put the pieces into the wooden board!') : tr('Ghép tiếp nào!','Next puzzle!')), 300);
+    later(()=>say(TURN && solved===0 ? tr('Có mảnh bị xoay rồi! Bé chạm vào mảnh để xoay cho đúng chiều, rồi kéo vào tấm gỗ nhé.','Some pieces are turned! Tap a piece to turn it, then drag it into the board.') : solved===0 ? tr('Bé ghép hình vào tấm gỗ nhé!','Put the pieces into the wooden board!') : tr('Ghép tiếp nào!','Next puzzle!')), 300);
   }
   function finish(board, fig, name, sc, decos){
     solved++; chestDue=true; sfx.win(); addStar(); burstAt(board, 30);
