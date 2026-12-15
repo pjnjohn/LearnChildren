@@ -63,6 +63,51 @@ const Studio = {
       ctx.save(); ctx.translate(W,0); ctx.scale(-1,1); ctx.drawImage(v, (W-w)/2, (H-h)/2, w, h); ctx.restore();
     } else this.drawBackdrop(ctx, W, H);
   },
+  /* ---- đồ gắn: hình thật nếu có, không thì hình tạm vẽ một lần ---- */
+  chosen:{}, _cache:{}, _tab:'head', _tray:null,
+  _src(id){ return STUDIO_ART.includes(id) ? 'img/studio/'+id+'.webp' : ''; },
+  item(id){ return STUDIO_ITEMS.find(x=>x.id===id); },
+  placeholder(it){
+    const fr=it.group==='frame', bd=it.group==='buddy', W=fr?540:256, H=fr?960:bd?384:256;
+    const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+    x.textAlign='center'; x.textBaseline='middle';
+    if(fr){ x.lineWidth=70; x.strokeStyle=it.c; x.globalAlpha=0.85; x.strokeRect(35,35,W-70,H-70); x.globalAlpha=1; x.font='64px sans-serif';
+      for(let i=0;i<10;i++){ const t=i/10, p=i<5 ? [35+t*2*(W-70), 35] : [W-35-(t-0.5)*2*(W-70), H-35]; x.fillText(it.ic, p[0], p[1]); }
+      for(let i=1;i<6;i++){ x.fillText(it.ic, 35, i*H/6); x.fillText(it.ic, W-35, i*H/6); } return c; }
+    const g=x.createRadialGradient(W*0.4,H*0.35,10,W/2,H/2,W*0.6); g.addColorStop(0,'#ffffff'); g.addColorStop(1,it.c);
+    x.fillStyle=g; x.beginPath(); if(bd){ x.ellipse(W/2,H*0.62,W*0.42,H*0.36,0,0,Math.PI*2); x.moveTo(W/2+W*0.26,H*0.22); x.arc(W/2,H*0.22,W*0.26,0,Math.PI*2); } else x.ellipse(W/2,H/2,W*0.46,H*0.4,0,0,Math.PI*2); x.fill();
+    x.font=(bd?150:150)+'px sans-serif'; x.fillText(it.ic, W/2, bd?H*0.5:H/2+6); return c;
+  },
+  img(id){
+    const k=this._cache[id]; if(k) return k.el;
+    const it=this.item(id); if(!it) return null;
+    const rec=this._cache[id]={el:this.placeholder(it)}, src=this._src(id);
+    if(src){ const im=new Image(); im.onload=()=>{ if(this._cache[id]===rec){ rec.el=im; this.refreshThumb(id); } }; im.src=src; }
+    return rec.el;
+  },
+  refreshThumb(id){ const t=this._tray && this._tray.querySelector('.sd-item[data-id="'+id+'"] canvas'); if(t) this.paintThumb(t, id); },
+  paintThumb(cv, id){ const im=this.img(id), x=cv.getContext('2d'), W=cv.width, H=cv.height, w=im.width||im.naturalWidth, h=im.height||im.naturalHeight, s=Math.min(W/w, H/h)*0.92;
+    x.clearRect(0,0,W,H); x.drawImage(im, (W-w*s)/2, (H-h*s)/2, w*s, h*s); },
+  loadPick(){ const p=Mini.get('sd_pick', null); this.chosen = (p && typeof p==='object') ? Object.assign({}, p) : {}; },
+  pick(id){
+    const it=this.item(id); if(!it) return;
+    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
+    Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
+  },
+  tab(g){ if(STUDIO_GROUPS.includes(g)){ this._tab=g; this.renderTray(); } },
+  buildTray(root){
+    const tray=el('div','sd-tray'), tabs=el('div','sd-tabs'), row=el('div','sd-items');
+    STUDIO_GROUPS.forEach(g=>{ const n=STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
+    tray.append(tabs, row); root.appendChild(tray); this._tray=tray; this.renderTray();
+  },
+  renderTray(){
+    const tray=this._tray; if(!tray) return; const row=tray.querySelector('.sd-items'); row.innerHTML='';
+    tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
+    STUDIO_ITEMS.filter(x=>x.group===this._tab).forEach(it=>{
+      const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.width=cv.height=112;
+      b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
+      b.onclick=()=>this.pick(it.id); row.appendChild(b); });
+  },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.drawBase(st.ctx, c.width, c.height); },
   loop(){ if(!this.live) return; if(!document.hidden) this.draw(); this.raf=requestAnimationFrame(()=>this.loop()); }
 };
@@ -75,7 +120,7 @@ function startStudio(stage){
   const pal=el('div','sd-pal','<span class="sd-buddy">🦊</span>'), bubble=el('div','sd-bubble'); pal.appendChild(bubble);
   root.append(canvas, video, pal, note); stage.appendChild(root);
   Object.assign(st, {canvas, ctx:canvas.getContext('2d'), video, mode:'camera', stream:null});
-  Studio.root=root; Studio.live=true;
+  Studio.root=root; Studio.live=true; Studio.rec=null; Studio.loadPick(); Studio.buildTray(root);
   const buddy=(vi,en)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(!Grown.on()) say(tr(vi,en)); };
   if(!store.get('studioIntro', false)){ store.set('studioIntro', true); buddy('Mình cùng quay clip nhé! Chọn đồ đội lên đầu rồi bấm nút quay.','Let\'s make a clip! Pick something to wear, then press record.'); }
   else pal.hidden=true;
@@ -84,6 +129,6 @@ function startStudio(stage){
   window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
   Studio.camOn(); Studio.loop();
   return ()=>{ Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff();
-    window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; };
+    window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

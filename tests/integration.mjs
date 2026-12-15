@@ -76,8 +76,10 @@ async function boot({ clear = true, setup = '', demo = false } = {}) {
     await ev(`(async()=>{ ${clear ? 'localStorage.clear(); for(const n of ["behocvui-art","behocvui-media"]) indexedDB.deleteDatabase(n);' + (demo ? '' : ' localStorage.setItem("demoSeen", JSON.stringify(Object.keys(GAMES)));') + ' localStorage.setItem("newSeen", JSON.stringify(Object.keys(NEW_GAMES)));' : ''} ${setup} })()`);
     await send('Page.navigate', { url: BASE + 'index.html?t=' + Date.now() }); await sleep(1500);
   }
-  await waitFor(`typeof GAMES==='object' && !!document.getElementById('play')`);
+  // chờ cả main.js (nút ▶, goHome, openGame) – chỉ chờ GAMES (core.js) thì máy bận sẽ bấm ▶ khi chưa có trình xử lý
+  await waitFor(`typeof GAMES==='object' && typeof NEW_GAMES==='object' && typeof goHome==='function' && typeof openGame==='function' && !!document.getElementById('play')`, 15000);
   await ev(`document.getElementById('play').click()`); await sleep(400);
+  await waitFor(`!document.getElementById('start')`, 5000).catch(async () => { await ev(`document.getElementById('play') && document.getElementById('play').click()`); await sleep(400); });
 }
 async function waitFor(expr, ms = 6000) {
   const t0 = Date.now();
@@ -156,6 +158,77 @@ test('mini-studio-cam: Studio ẩn mặc định, bố mẹ bật thì hiện �
     await ev(`goHome()`);
     eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
   }
+});
+
+test('mini-studio-items: 26 món đúng danh sách hình AI, khay chọn theo nhóm (mỗi nhóm một món), đọc tên hai thứ tiếng, hình tạm khi chưa có ảnh, mỗi bé giữ đồ riêng', async () => {
+  const doc = fs.readFileSync(path.join(ROOT, 'docs/studio-hinh-AI.md'), 'utf8');
+  const want = [...new Set([...doc.matchAll(/^\| ([a-z-]+)\.png \|/gm)].map(m => m[1]))].filter(id => !/-(body|head|arm)$/.test(id)).sort();
+  eq(want.length, 26, 'docs/studio-hinh-AI.md phải có 26 món');
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const d = await ev(`(()=>{ const ids=STUDIO_ITEMS.map(x=>x.id); return { n:STUDIO_ITEMS.length, ids:ids.slice().sort(), uniq:new Set(ids).size,
+    badGroup:STUDIO_ITEMS.filter(x=>!STUDIO_GROUPS.includes(x.group)).map(x=>x.id), badText:STUDIO_ITEMS.filter(x=>!(x.vi&&x.en&&x.ipa)).map(x=>x.id),
+    groups:STUDIO_GROUPS.join() }; })()`);
+  eq(d.n, 26, 'số món'); eq(d.uniq, 26, 'id trùng'); eq(d.groups, 'head,ears,face,frame,buddy', 'nhóm');
+  eq(d.ids.join(), want.join(), 'id khớp tên file trong docs/studio-hinh-AI.md');
+  eq(d.badGroup.join(), '', 'nhóm sai'); eq(d.badText.join(), '', 'thiếu vi/en/ipa');
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && !!document.querySelector('#stage .sd-tray')`, 8000);
+    // nút trong khay đủ lớn
+    const small = await ev(`[...document.querySelectorAll('#stage .sd-tray button')].filter(b=>b.offsetParent && Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height)<48).length`);
+    eq(small, 0, vp + ': nút khay nhỏ hơn 48 px');
+    await ev(`window.__said=[]; window.__oldSay=say; say=x=>{ __said.push(JSON.stringify(x)); return __oldSay(x); }`);
+    await ev(`Studio.tab('head'); document.querySelector('#stage .sd-item[data-id="crown-gold"]').click()`); await sleep(150);
+    eq(await ev(`Studio.chosen.head`), 'crown-gold', vp + ': chọn vương miện');
+    assert(await ev(`__said.some(x=>/crown/i.test(x)) && __said.some(x=>/vương miện/i.test(x))`), vp + ': đọc tên hai thứ tiếng');
+    await ev(`document.querySelector('#stage .sd-item[data-id="tiara-silver"]').click()`); await sleep(100);
+    eq(await ev(`Studio.chosen.head`), 'tiara-silver', vp + ': cùng nhóm thì thay thế');
+    await ev(`document.querySelector('#stage .sd-item[data-id="tiara-silver"]').click()`); await sleep(100);
+    eq(await ev(`Studio.chosen.head||null`), null, vp + ': chạm lại thì bỏ');
+    await ev(`Studio.tab('ears'); document.querySelector('#stage .sd-item[data-id="ears-cat"]').click()`); await sleep(100);
+    eq(await ev(`Studio.chosen.ears`), 'ears-cat', vp + ': nhóm khác giữ riêng');
+    await ev(`say=__oldSay`);
+    // chưa có ảnh thật → canvas hình tạm; ảnh hợp lệ → <img>
+    eq(await ev(`Studio.img('crown-gold') instanceof HTMLCanvasElement`), true, vp + ': hình tạm là canvas');
+    await ev(`(()=>{ const o=Studio._src.bind(Studio); window.__oldSrc=o; Studio._cache={}; Studio._src=id=>id==='tiara-silver' ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' : 'img/studio/khong-co-'+id+'.webp'; Studio.img('tiara-silver'); Studio.img('crown-gold'); })()`);
+    await sleep(600);
+    eq(await ev(`Studio.img('tiara-silver') instanceof HTMLImageElement`), true, vp + ': ảnh tải được thì dùng ảnh');
+    eq(await ev(`Studio.img('crown-gold') instanceof HTMLCanvasElement`), true, vp + ': ảnh lỗi thì vẫn hình tạm');
+    eq(await ev(`[...document.querySelectorAll('#stage img')].filter(i=>i.complete && !i.naturalWidth).length`), 0, vp + ': không có ảnh vỡ trong trang');
+    await ev(`Studio._src=__oldSrc; Studio._cache={}`);
+    await shot('studio-items-' + vp);
+    await ev(`goHome()`);
+    eq(pageErrors.filter(e => !/khong-co-/.test(e)).join(' | '), '', vp + ': lỗi JS');
+  }
+  // bé thứ hai: đồ chọn riêng
+  await viewport('ipad'); await boot(); await ev(STUDIO_OPEN); await waitFor(`!!document.querySelector('#stage .sd-tray')`, 8000);
+  await ev(`Studio.tab('head'); document.querySelector('#stage .sd-item[data-id="crown-gold"]').click(); goHome();
+    store.set('profiles',[{id:'p0',name:'A',av:'🧒'},{id:'p1',name:'B',av:'👧'}]); localStorage.setItem('kid','p1')`);
+  await boot({ clear: false }); await ev(STUDIO_OPEN); await waitFor(`!!document.querySelector('#stage .sd-tray')`, 8000);
+  eq(await ev(`Studio.chosen.head||null`), null, 'bé thứ hai chưa chọn gì');
+  await ev(`goHome(); localStorage.setItem('kid','p0')`);
+});
+
+test('studio-assets: công cụ tools/studio-assets.mjs xoá nền trắng, cắt sát, thu nhỏ, ghi webp và danh sách STUDIO_ART', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sd-assets-')), inD = path.join(tmp, 'raw'), outD = path.join(tmp, 'out'); fs.mkdirSync(inD);
+  await viewport('ipad'); await send('Page.navigate', { url: BASE + 'tests/blank.html' }).catch(() => {}); await sleep(300);
+  // ảnh mẫu 1200×1000: nền trắng, vương miện giả màu vàng ở giữa (có một chấm trắng bên trong – không được bị xoá vì không nối ra mép)
+  const png = await ev(`(()=>{ const c=document.createElement('canvas'); c.width=1200; c.height=1000; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1200,1000);
+    x.fillStyle='#f2c230'; x.fillRect(300,300,600,400); x.fillStyle='#fff'; x.fillRect(560,460,80,80); return c.toDataURL('image/png').split(',')[1]; })()`);
+  fs.writeFileSync(path.join(inD, 'crown-gold.png'), Buffer.from(png, 'base64'));
+  const manifest = path.join(tmp, 'items.js'); fs.writeFileSync(manifest, "const X=1;\nconst STUDIO_ART = [];\nconst Y=2;\n");
+  const { execFileSync } = await import('node:child_process');
+  const log = execFileSync(process.execPath, [path.join(ROOT, 'tools/studio-assets.mjs'), '--in', inD, '--out', outD, '--items', manifest], { encoding: 'utf8', timeout: 120000 });
+  const f = path.join(outD, 'crown-gold.webp'); assert(fs.existsSync(f), 'chưa ghi crown-gold.webp. ' + log);
+  assert(/STUDIO_ART = \['crown-gold'\];/.test(fs.readFileSync(manifest, 'utf8')), 'chưa ghi STUDIO_ART');
+  const r = await ev(`new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0);
+    const a=(px,py)=>x.getImageData(px,py,1,1).data[3]; res({w:im.width,h:im.height,corner:a(0,0),center:a(im.width>>1,im.height>>1),edge:a(im.width>>1,2)}); }; im.onerror=()=>res(null); im.src='data:image/webp;base64,${fs.readFileSync(f).toString('base64')}'; })`);
+  assert(r, 'không đọc được webp');
+  assert(r.w <= 512 && r.h <= 512 && Math.max(r.w, r.h) >= 500, 'cỡ sau khi thu: ' + r.w + '×' + r.h);
+  assert(Math.abs(r.w / r.h - 1.5) < 0.05, 'cắt sát theo vật (600×400 → tỉ lệ 1.5): ' + r.w + '×' + r.h);
+  assert(r.center > 200, 'chấm trắng bên trong vật phải giữ lại (alpha ' + r.center + ')');
+  assert(r.edge > 200, 'mép vật phải còn (alpha ' + r.edge + ')');
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 test('studio-vendor: MediaPipe Face Landmarker đóng gói sẵn trong vendor/mediapipe, SW lưu khi dùng (không tải trước cùng app)', async () => {
