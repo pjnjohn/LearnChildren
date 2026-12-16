@@ -676,6 +676,32 @@ const ANSWER_RIGHT = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); 
   let t0=Date.now(); while(Date.now()-t0<8000){ const b=[...document.querySelectorAll('#stage .choice')].find(x=>x.__ok && !x.classList.contains('right')); if(b){ await w(400); const tg=area.__target; b.click();
     t0=Date.now(); while(Date.now()-t0<12000){ await w(150); if(document.querySelector('.chestwrap') || (area.__target!==tg && !document.querySelector('#stage .choice.right'))) return true; } return 'stuck'; } await w(150); } return 'nochoice'; })()`;
 
+test('chest-off: rương sticker mặc định tắt – lượt ra sticker cũng tự chơi tiếp, không sticker, không rương vàng; bố mẹ bật lại trong Cài đặt chung', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={};
+    const T=window.BHV_TEST; window.BHV_TEST=0; delete settings.stickers; o.def=Reward.on(); window.BHV_TEST=T;
+    window.BHV_QUICK=1; settings.stickers=false; settings.level='mn'; saveSettings();
+    store.set('chest', {fill:2, day:todayKey(), today:0}); const k0=stickerCount();
+    const S=document.getElementById('stage'), again=()=>{ o.again=(o.again||0)+1; };
+    goHome(); openGame('math'); await w(600);
+    Reward.showChest(S, {again, home:goHome, info:'x'}); await w(900);
+    const cw=S.querySelector('.chestwrap'); o.quick=cw.classList.contains('quick'); o.opened=S.querySelector('.chest').disabled;
+    o.meter=S.querySelector('.chestmeter').hidden; o.book=!![...S.querySelectorAll('.chestwrap .btn')].find(b=>/📒/.test(b.textContent));
+    await w(3000); o.gone=!S.querySelector('.chestwrap'); o.stk=stickerCount()-k0;
+    const q=Quest.today(); Quest.active().forEach(id=>Quest.mark(id)); o.goldRule=Quest.goldReady(); goHome(); await w(300); o.homeGold=!!document.querySelector('.qgold');
+    S.querySelector('.chestwrap')?.remove(); delete window.BHV_QUICK; settings.stickers=true; saveSettings(); goHome(); await w(300); o.homeGoldOn=!!document.querySelector('.qgold') || !o.goldRule; return o; })()`);
+  eq(r.def, false, 'Máy thật chưa chỉnh: rương sticker tắt');
+  assert(r.quick && r.opened && r.meter && !r.book, 'Tắt: rương tự mở, không vạch đếm lượt, không nút sổ sticker ' + JSON.stringify(r));
+  assert(r.gone && r.again === 1, 'Tắt: tự chơi tiếp ' + JSON.stringify(r));
+  eq(r.stk, 0, 'Tắt: không ra sticker');
+  assert(!r.homeGold, 'Tắt: màn chính không có nút rương vàng');
+  assert(r.homeGoldOn, 'Bật lại: có nút rương vàng khi xong nhiệm vụ');
+  await ev(`(()=>{ settings.stickers=false; saveSettings(); openParent(); })()`); await sleep(500);
+  assert(await ev(`[...document.querySelectorAll('#parent .prow')].some(r=>/Rương sticker/.test(r.textContent))`), 'Trang bố mẹ có công tắc rương sticker');
+  await ev(`(()=>{ delete settings.stickers; saveSettings(); goHome(); })()`);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('chest-quick: lượt thường (chưa ra sticker) rương tự mở, không nhắc "còn mấy lượt", tự chơi tiếp; bé chạm vào thì dừng chờ bé chọn; lượt ra sticker vẫn chờ bé mở rương; câu đúng không thả pháo giấy kín màn', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); window.BHV_QUICK=1; const o={};

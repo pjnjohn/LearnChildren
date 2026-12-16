@@ -145,6 +145,7 @@ function renderParent(){
   { const b=el('button','pbtn', levelShort()); b.id='lvPick'; b.onclick=()=>pickLevel(); sy.append(row(tr('Lớp của bé','Grade'), b)); }
   sy.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
   sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
+  sy.append(row(tr('Rương sticker sau mỗi vài lượt và rương vàng <small>(tắt: hết lượt chỉ khen ngắn rồi tự chơi tiếp)</small>','Sticker chest every few rounds and golden chest <small>(off: short praise, then play on)</small>'), switchEl(Reward.on(), v=>{ settings.stickers=v; saveSettings(); })));
   sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); else Music.sync(); })));
   sy.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
   sy.append(row(tr('Ôn xen câu lớp dưới (khoảng 1/6 số câu)','Mix in questions from the grade below'), switchEl(settings.mixPrev!==false, on=>{ settings.mixPrev=on; saveSettings(); })));

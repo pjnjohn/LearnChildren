@@ -73,7 +73,7 @@ Reward.grantGold = function(){
   return Stk.next();
 };
 Reward.showGold = function(){
-  if(!Quest.goldReady()){ if(typeof goHome==='function') goHome(); return; }   // nút còn từ hôm qua (qua nửa đêm): vẽ lại màn hình chính
+  if(!Reward.on() || !Quest.goldReady()){ if(typeof goHome==='function') goHome(); return; }   // nút còn từ hôm qua (qua nửa đêm): vẽ lại màn hình chính
   const old=document.querySelector('.goldwrap'); if(old) old.remove();
   const wrap=el('div','chestwrap goldwrap'), box=el('div','chestbox');
   const chest=el('button','chest gold','🏆'), msg=el('div','chestmsg', tr('Rương vàng! Bé chạm vào nhé!','Golden chest! Tap it!')), btns=el('div','chestbtns');

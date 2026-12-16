@@ -8,12 +8,17 @@
 const Reward = {
   NEED: 3,
   DAILY: 3,
+  /* bản 157: rương sticker và rương vàng mặc định TẮT (bố mẹ: bảng chờ bé chạm sau vài lượt gây bất tiện).
+     Tắt: hết lượt chỉ khen ngắn rồi tự chơi tiếp, không ra sticker, không rương vàng. Bố mẹ bật lại trong trang bố mẹ.
+     Bài test tự động (BHV_TEST) giữ kiểu cũ khi chưa đặt, để các bài về sticker vẫn chạy. */
+  on(){ return settings.stickers===true || (settings.stickers===undefined && !!window.BHV_TEST); },
   state(){
     const s = Object.assign({fill:0, day:todayKey(), today:0}, store.get('chest', {}));
     if(s.day !== todayKey()){ s.day = todayKey(); s.today = 0; }
     return s;
   },
   grant(){
+    if(!this.on()){ if(typeof Quest!=='undefined') Quest.mark(currentGame); return {sticker:null, completedSet:null, fill:0, capped:false, full:false, off:true}; }
     const s = this.state();
     s.fill = Math.min(this.NEED, s.fill + 1);
     let full = stickerCount() >= REWARD_STK.length, sticker = null, completedSet = null;
@@ -42,7 +47,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
   const chest = el('button','chest','🎁'), msg = el('div','chestmsg', tr('Bé chạm vào rương nhé!','Tap the chest!'));
   const meter = el('div','chestmeter'), btns = el('div','chestbtns');
   const drawMeter = f => { meter.innerHTML=''; for(let i=0;i<Reward.NEED;i++) meter.appendChild(el('span','cm'+(i<f?' on':''))); };
-  drawMeter(Reward.state().fill);
+  drawMeter(Reward.state().fill); if(!Reward.on()) meter.hidden = true;
   if(info) box.appendChild(el('div','chestinfo', info));   // điều bé vừa làm được (vd. "Bé đúng ngay 4 trên 5 câu!")
   const cando = typeof CanDo!=='undefined' ? CanDo.card(currentGame) : null;   // 🌟 chủ đề vừa vững: "Bé làm được: …!"
   if(cando) box.appendChild(cando);
@@ -53,16 +58,17 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
   /* bản 112 – lượt "thường" (lượt này chưa ra sticker, không có thẻ Bé làm được / chương / Học tiếp / rương vàng):
      không bắt bé chạm rương, không nhắc "còn mấy lượt nữa có sticker"; rương tự mở, khen ngắn rồi tự chơi tiếp sau vài giây.
      Bé chạm vào màn rương (hay có lời gợi ý nghỉ hiện ra) thì dừng tự chạy, bé tự chọn. Bài test tự động giữ kiểu cũ trừ khi bật BHV_QUICK. */
-  const s0 = Reward.state(), willStk = s0.fill + 1 >= Reward.NEED && s0.today < Reward.DAILY && stickerCount() < REWARD_STK.length;
-  const quick = !willStk && !cando && !chap && !(typeof Path!=='undefined' && Path.active && Path.plan()) && !Quest.goldReady() && (!window.BHV_TEST || window.BHV_QUICK);
+  const s0 = Reward.state(), willStk = Reward.on() && s0.fill + 1 >= Reward.NEED && s0.today < Reward.DAILY && stickerCount() < REWARD_STK.length;
+  const quick = !willStk && (!Reward.on() || (!cando && !chap)) && !(typeof Path!=='undefined' && Path.active && Path.plan()) && !(Reward.on() && Quest.goldReady()) && (!window.BHV_TEST || window.BHV_QUICK);
   wrap.classList.toggle('quick', quick);
   sfx.whoosh && sfx.whoosh();
-  if(!quick) say([info, cando ? cando.__say : '', chap ? chap.__say : '', tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!')].filter(Boolean));
+  if(!quick) say([info, cando ? cando.__say : '', chap ? chap.__say : '', Reward.on() ? tr('Hết lượt rồi! Bé mở rương xem có gì nào!','Round complete! Open the chest!') : ''].filter(Boolean));
+  if(!Reward.on()) msg.textContent = '';
   let opened = false, held = false;
   wrap.addEventListener('pointerdown', e=>{ if(quick && !e.target.closest('.autogo')) { held = true; wrap.classList.add('held'); } }, true);
   chest.onclick = () => {
     if(opened) return; opened = true;
-    const g = Reward.grant(); stopSpeech(); const gold = Quest.goldReady();
+    const g = Reward.grant(); stopSpeech(); const gold = Reward.on() && Quest.goldReady();
     const kind = typeof Surprise!=='undefined' ? Surprise.chest() : ['', null];   // mỗi lần mở một kiểu hoạt cảnh (thưởng vẫn theo luật cũ)
     chest.classList.add('open'); if(kind[0]) chest.classList.add(kind[0]); chest.disabled = true;
     burstAt(chest, 24, kind[1] || undefined); confetti(); Mascot.cheer(); sfx.sparkle && sfx.sparkle();
@@ -78,12 +84,12 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
     } else {
       chest.textContent = pick(['🎉','🌈','🎆','🦄','🎊']); drawMeter(g.fill);
       const n = Reward.roundsToNext();
-      talk = g.full ? tr('Bé đã sưu tập đủ sticker rồi, giỏi quá!','You collected every sticker, amazing!')
+      talk = g.off ? praise() : g.full ? tr('Bé đã sưu tập đủ sticker rồi, giỏi quá!','You collected every sticker, amazing!')
            : g.capped ? tr('Hôm nay bé nhận đủ sticker rồi, giỏi quá!','That\'s all the stickers for today, well done!')   // bản 89: không hẹn trẻ quay lại
            : tr(`Còn ${n} lượt nữa là có sticker!`, `${n} more rounds for a sticker!`);
       msg.textContent = talk;
     }
-    if(quick){ msg.textContent = ''; say([info || praise()].filter(Boolean)); } else say(talk);
+    if(quick){ msg.textContent = ''; say([info || praise(), cando ? cando.__say : '', chap ? chap.__say : ''].filter(Boolean)); } else say(talk);   // tắt sticker: thẻ Bé làm được / chương vẫn hiện và đọc, nhưng không bắt bé chạm
     const a = el('button','btn'+(quick?' autogo':''),againLabel||tr('🔁 Chơi lượt nữa','🔁 Play again')), h = el('button','btn',homeLabel||tr('🏠 Về','🏠 Home'));
     a.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); again(); };
     h.onclick = () => { sfx.tap(); stopSpeech(); wrap.remove(); home(); };
@@ -97,7 +103,7 @@ Reward.showChest = function(stage, {again, home, againLabel, homeLabel, info}){
     if(gold){ const gb = el('button','btn gold',tr('🏆 Rương vàng','🏆 Golden chest')); gb.onclick = () => { sfx.tap(); stopSpeech(); Reward.showGold(); }; btns.prepend(gb); }
     if(quick && !gold) later(()=>{ if(wrap.isConnected && !held && !document.querySelector('.pop') && !(box.querySelector('.chestjoke.open'))) a.click(); }, 2500);   // bản 114: 2,5 giây (bố mẹ chốt)
   };
-  if(quick) later(()=>{ if(!opened) chest.onclick(); }, 500);
+  if(quick || !Reward.on()) later(()=>{ if(!opened) chest.onclick(); }, 500);   // tắt sticker: không bắt bé chạm rương
 };
 
 /* đếm lượt cho các trò tự làm vòng chơi: step(next) sau mỗi câu đúng, đủ len câu thì mở rương */
