@@ -4145,7 +4145,7 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
       o.board=!!document.querySelector('#tiles .map-learn'); o.quests=document.querySelectorAll('#tiles .map-q').length;
       const imgs=[...document.querySelectorAll('#tiles .map-scene img')]; await w(600); o.imgs=imgs.length; o.broken=imgs.filter(i=>!i.complete || !i.naturalWidth).map(i=>i.src);
       const sc=document.querySelector('#tiles .map-scroll'), scene=document.querySelector('#tiles .map-scene');
-      o.sceneW=scene.offsetWidth; o.scrollW=sc.clientWidth; o.bottom=Math.round(sc.getBoundingClientRect().bottom); o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1;
+      o.sceneW=scene.offsetWidth; o.scrollW=sc.clientWidth; o.row=sc.classList.contains('map-row'); o.vScroll=sc.scrollHeight>sc.clientHeight+2; o.dim=[sc.clientHeight, sc.scrollHeight, scene.offsetHeight, scene.style.getPropertyValue('--s'), Math.round(sc.getBoundingClientRect().top)]; o.bottom=Math.round(sc.getBoundingClientRect().bottom); o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1;
       // nút đủ to (≥ 44 px) và các nơi không đè nhau
       const R=[...document.querySelectorAll('#tiles .map-hit, #tiles .map-learn, #tiles .map-q, #tiles .map-mode .lnm')].map(b=>{ const r=b.getBoundingClientRect(); return {id:b.dataset.id||b.className, w:r.width, h:r.height}; });
       o.small=R.filter(x=>x.w<44||x.h<44);
@@ -4172,6 +4172,8 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
     assert(r.bottom <= r.vh + 1, vp + ': bản đồ nằm trong màn ' + JSON.stringify({b:r.bottom, vh:r.vh}));
     if (vp === 'phone') assert(r.sceneW > r.scrollW, 'iPhone dọc: bản đồ rộng hơn màn, kéo ngang');
     if (vp === 'ipad') assert(r.sceneW <= r.scrollW + 2, 'iPad: bản đồ vừa khung, không phải kéo');
+    if (vp === 'phoneLand') assert(r.row && !r.vScroll && r.sceneW > r.scrollW, 'iPhone ngang: một hàng kéo ngang, không phải kéo dọc ' + JSON.stringify({row:r.row, v:r.vScroll, dim:r.dim}));
+    else assert(!r.row, vp + ': bản đồ đầy đủ (không phải một hàng)');
     eq(r.doorsBack, 5, vp + ': bố mẹ chọn dạng cửa thì về 5 cửa');
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
   }

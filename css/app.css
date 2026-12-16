@@ -1387,6 +1387,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 
 /* ===== 🗺️ bản 161: màn chính dạng bản đồ (js/map.js, tranh img/map/) ===== */
 #tiles.maphome{padding-top:4px}
+#tiles.maphome .map-scroll{flex:none}
 .map-scroll{position:relative;width:100%;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:clamp(14px,2.4vw,28px);overscroll-behavior:contain;scrollbar-width:none}
 .map-scroll::-webkit-scrollbar{display:none}
 .map-scene{position:relative;margin:0 auto;overflow:hidden;border-radius:inherit;--s:.6}

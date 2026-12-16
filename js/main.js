@@ -73,7 +73,7 @@ function renderHome(){
     return;
   }
   // 🗺️ bản 161: màn chính dạng bản đồ (bố mẹ chọn dạng cửa thì vẽ như cũ bên dưới)
-  if(MapHome.on()){ MapHome.render(box); renderVoiceNotice(); showStars(); return; }
+  if(MapHome.on()){ renderVoiceNotice(); MapHome.render(box); showStars(); return; }   // dòng báo giọng vẽ trước để bản đồ đo đúng chỗ còn lại
   // ▶️ Học tiếp: app chọn hộ bài vừa sức (xem path.js); dòng nhỏ cho biết bài sắp mở
   const nextUp=Path.plan();
   if(nextUp){
