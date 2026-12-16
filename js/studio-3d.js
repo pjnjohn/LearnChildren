@@ -79,8 +79,11 @@ const Buddy3D = {
     const obj = gltf && gltf.scene;
     if (!obj) return false;
     if (gen !== this._gen || seq !== this._seq || !this._scene) { this._free(obj); return false; }
-    // đo chiều cao, đưa về cao 1 × scale, chân ở y = lift
-    const box = new T.Box3().setFromObject(obj), size = box.getSize(new T.Vector3());
+    // đo chiều cao (tư thế gốc), đưa về cao 1 × scale, chân ở y = lift
+    this._fitVisits = 0;
+    const v = new T.Vector3(), box = new T.Box3();
+    let thin = this._fit(obj, box, v);
+    const size = box.getSize(new T.Vector3());
     if (!(size.y > 0)) { this._free(obj); return false; }
     const k = (e.scale || 1) / size.y;
     obj.scale.setScalar(k);
@@ -99,14 +102,31 @@ const Buddy3D = {
     const n = clip && clip.duration > 0 ? 8 : 1, b = new T.Box3();
     for (let i = 0; i < n; i++) {
       if (clip) mixer.setTime(clip.duration * i / n);
-      obj.updateMatrixWorld(true);
-      b.makeEmpty(); b.setFromObject(obj, true);
+      if (this._fit(obj, b, v)) thin = true;
       if (b.isEmpty()) continue;
       hw = Math.max(hw, -b.min.x, b.max.x, -b.min.z, b.max.z); top = Math.max(top, b.max.y);
     }
     if (clip) mixer.setTime(0);
+    if (thin) { hw *= 1.04; top += 0.03; }   // chỉ đo một phần đỉnh: chừa thêm lề cho đỉnh lọt giữa hai điểm đo
     this._models[id] = { root: root, mixer: mixer, clip: clip, hw: hw, top: top };
     return true;
+  },
+
+  /* đo hộp bao theo tư thế hiện tại (cả khung xương và morph). Mỗi mesh chỉ đo tối đa FIT_N đỉnh cách đều:
+     mô hình AI 100 nghìn đỉnh đo đủ thì iPad đứng hình cả giây. Trả true nếu có mesh bị đo thưa. */
+  FIT_N: 4000,
+  _fitVisits: 0,       // số đỉnh đã đo trong lần load gần nhất (test kiểm có giới hạn)
+  _fit(obj, box, v) {
+    box.makeEmpty(); obj.updateMatrixWorld(true);
+    let thin = false;
+    obj.traverse(o => {
+      const p = o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+      if (!p) return;
+      const n = p.count, step = Math.max(1, Math.ceil(n / this.FIT_N));
+      if (step > 1) thin = true;
+      for (let i = 0; i < n; i += step) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); box.expandByPoint(v); this._fitVisits++; }
+    });
+    return thin;
   },
 
   ready(id) { return !!this._models[id]; },

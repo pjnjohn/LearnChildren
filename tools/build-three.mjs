@@ -11,6 +11,9 @@
    Cần: Node 22+ và mạng (tải three + esbuild qua npm). Dự án KHÔNG có package.json,
    nên script cài vào thư mục tạm của hệ điều hành (hoặc đặt BUILD_THREE_TMP=<thư mục>)
    rồi chạy lại được bao nhiêu lần cũng được. Muốn nâng cấp three: sửa THREE_VERSION.
+   LƯU Ý khi nâng cấp three: ĐỔI LUÔN TÊN FILE KẾT QUẢ (ví dụ three-studio-171.mjs, sửa biến out bên dưới)
+   và sửa dòng import trong js/studio-3d-boot.mjs cùng đường dẫn trong test studio-3d-files cho khớp. File này nằm trong bộ nhớ Studio của sw.js
+   theo kiểu lấy bộ nhớ trước, không có số bản: giữ tên cũ thì iPad giữ mãi gói three cũ, không bao giờ tải bản mới.
    ========================================================= */
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';

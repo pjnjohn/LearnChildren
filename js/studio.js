@@ -101,9 +101,13 @@ const Studio = {
   refreshThumb(id){ const t=this._tray && this._tray.querySelector('.sd-item[data-id="'+id+'"] canvas'); if(t) this.paintThumb(t, id); },
   paintThumb(cv, id){ const im=this.img(id), x=cv.getContext('2d'), W=cv.width, H=cv.height, w=im.width||im.naturalWidth, h=im.height||im.naturalHeight, s=Math.min(W/w, H/h)*0.92;
     x.clearRect(0,0,W,H); x.drawImage(im, (W-w*s)/2, (H-h*s)/2, w*s, h*s); },
-  loadPick(){ const p=Mini.get('sd_pick', null); this.chosen = (p && typeof p==='object') ? Object.assign({}, p) : {}; },
+  loadPick(){ const p=Mini.get('sd_pick', null); this.chosen = (p && typeof p==='object') ? Object.assign({}, p) : {};
+    if(this.chosen.buddy && this.no3D(this.chosen.buddy)) delete this.chosen.buddy; },   // máy không có 3D: bạn nhảy chỉ có 3D thì thôi
+  // bạn nhảy chỉ có bản 3D (không vẽ 2D, không có ảnh pic) trên máy không có WebGL2: ẩn khỏi khay, khỏi hiện emoji tạm
+  no3D(id){ const e=typeof STUDIO_3D==='object' && STUDIO_3D[id];
+    return !!(e && !e.pic && !(typeof STUDIO_CHARS==='object' && STUDIO_CHARS[id]) && !(typeof Buddy3D==='object' && Buddy3D.supported())); },
   pick(id){
-    const it=this.item(id); if(!it) return;
+    const it=this.item(id); if(!it || this.no3D(id)) return;
     if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(STUDIO_DRAG0[it.group]) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
     Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
     if(it.group==='buddy' && this.chosen.buddy===id) this.load3D(id);
@@ -119,7 +123,7 @@ const Studio = {
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
       b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
-    STUDIO_ITEMS.filter(x=>x.group===this._tab).forEach(it=>{
+    STUDIO_ITEMS.filter(x=>x.group===this._tab && !this.no3D(x.id)).forEach(it=>{
       const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.className='sd-thumb'; cv.width=cv.height=112;
       b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
       if(typeof STUDIO_3D==='object' && STUDIO_3D[it.id]) b.appendChild(el('span','sd-3d','3D'));

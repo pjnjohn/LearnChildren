@@ -138,6 +138,10 @@ function glbParse(p) {
   return { json, bin };
 }
 const glbAnimNames = p => (glbParse(p).json.animations || []).map(a => a.name);
+/* tổng số đỉnh của mọi mesh trong GLB (cộng count của accessor POSITION từng primitive) */
+const glbVertexCount = p => { const j = glbParse(p).json; let n = 0;
+  for (const m of j.meshes || []) for (const pr of m.primitives || []) if (pr.attributes && pr.attributes.POSITION != null) n += j.accessors[pr.attributes.POSITION].count;
+  return n; };
 /* cỡ lớn nhất (px) của các hình dán trong GLB: đọc PNG (IHDR) hoặc JPEG (SOFn) từ bufferView của ảnh */
 function glbMaxTexture(p) {
   const { json, bin } = glbParse(p); let max = 0;
@@ -157,7 +161,7 @@ function glbMaxTexture(p) {
   }
   return max;
 }
-test('studio-3d-files: gói three ≤ 1 MB; mọi nhân vật trong STUDIO_3D có file ≤ 5 MB, có điệu khai báo, hình dán ≤ 1024 px', async () => {
+test('studio-3d-files: gói three ≤ 1 MB; mọi nhân vật trong STUDIO_3D có file ≤ 5 MB, ≤ 60 nghìn đỉnh, có điệu khai báo, hình dán ≤ 1024 px', async () => {
   const three = path.join(ROOT, 'vendor/three/three-studio.mjs');
   assert(fs.existsSync(three), 'thiếu vendor/three/three-studio.mjs (chạy node tools/build-three.mjs)');
   assert(fs.statSync(three).size <= 1024 * 1024, 'gói three quá 1 MB');
@@ -172,6 +176,8 @@ test('studio-3d-files: gói three ≤ 1 MB; mọi nhân vật trong STUDIO_3D c�
     assert(fs.statSync(path.join(ROOT, p)).size <= 5 * 1024 * 1024, p + ' quá 5 MB');
     assert(glbAnimNames(p).includes(e.clip), id + ': không có điệu "' + e.clip + '" trong ' + p + ' (có: ' + glbAnimNames(p) + ')');
     assert(glbMaxTexture(p) <= 1024, p + ': hình dán quá 1024 px');
+    const verts = glbVertexCount(p);
+    assert(verts <= 60000, p + ': có ' + verts + ' đỉnh, quá 60 nghìn đỉnh (iPad cũ sẽ giật). Xuất lại từ Meshy/Tripo với số mặt khoảng 20–30 nghìn');
     if (e.pic) assert(fs.existsSync(path.join(ROOT, 'img/studio/3d/' + id + '.webp')), id + ': khai pic:true nhưng thiếu img/studio/3d/' + id + '.webp');
   }
 });
@@ -271,6 +277,18 @@ test('mini-studio-3d-engine: Buddy3D tải rô-bốt, vẽ khung có hình, nh�
   eq(await ev(`!!window.__studio3d || !!document.querySelector('script[src*="studio-3d-boot"]')`), false, 'mở Studio chưa tải gói three');
   assert(await ev(`Buddy3D.supported()`), 'Chrome test có WebGL2');
   assert(await ev(`Buddy3D.load('buddy-robot')`), 'tải rô-bốt');
+  // đo khung không quét hết đỉnh: số đỉnh đã đo có trần, không phụ thuộc tốc độ máy (mô hình AI 100k đỉnh không làm đứng iPad)
+  const fv = await ev(`(()=>{ let m=0; Buddy3D._models['buddy-robot'].root.traverse(o=>{ if(o.isMesh) m++; }); return {v:Buddy3D._fitVisits, m}; })()`);
+  assert(fv.v > 0 && fv.v <= 5000 * fv.m * 8, 'số đỉnh đo khi tải rô-bốt: ' + fv.v + ' (' + fv.m + ' mesh)');
+  const big = await ev(`(()=>{ const T=window.__studio3d.THREE, N=100000, pos=new Float32Array(N*3), si=new Uint16Array(N*4), sw=new Float32Array(N*4);
+    for(let i=0;i<N;i++){ pos[i*3]=Math.sin(i)*0.3; pos[i*3+1]=i/N; pos[i*3+2]=Math.cos(i)*0.3; si[i*4]=i%20; sw[i*4]=1; }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4)); g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
+    const bones=[]; for(let i=0;i<20;i++){ const b=new T.Bone(); if(i){ b.position.y=0.05; bones[i-1].add(b); } bones.push(b); }
+    const sm=new T.SkinnedMesh(g,new T.MeshBasicMaterial()); sm.add(bones[0]); sm.updateMatrixWorld(true); sm.bind(new T.Skeleton(bones));
+    Buddy3D._fitVisits=0; const box=new T.Box3(), thin=Buddy3D._fit(sm, box, new T.Vector3()); g.dispose(); sm.material.dispose();
+    return {v:Buddy3D._fitVisits, thin, y0:box.min.y, y1:box.max.y}; })()`);
+  assert(big.v <= 5000 && big.thin, 'mesh có xương 100k đỉnh: chỉ đo ≤ 5000 đỉnh (đo ' + big.v + ')');
+  assert(Math.abs(big.y0) < 0.01 && big.y1 > 0.99, 'đo thưa vẫn ra đúng hộp bao: ' + JSON.stringify(big));
   const px = await ev(`(()=>{ const c=Buddy3D.render('buddy-robot',200,300,1.2,0.5); const x=document.createElement('canvas'); x.width=200; x.height=300; const g=x.getContext('2d'); g.drawImage(c,0,0,200,300); const d=g.getImageData(0,0,200,300).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>20) n++; return n; })()`);
   assert(px > 2000, 'rô-bốt có hình (điểm ảnh không trong suốt: ' + px + ')');
   // ảnh để xem bằng mắt: chép khung 3D vào giữa màn hình
@@ -282,13 +300,17 @@ test('mini-studio-3d-engine: Buddy3D tải rô-bốt, vẽ khung có hình, nh�
   // đổi cỡ: canvas theo cỡ mới, không méo (Review Focus 5)
   eq(await ev(`(()=>{ const c=Buddy3D.render('buddy-robot',300,200,1,0.5); return [c.width,c.height].join('x'); })()`), '512x341', 'cạnh dài 512, giữ tỉ lệ');
   // tay chân không bị cắt ở mép khung trong cả điệu nhảy (8 thời điểm, khung dọc và ngang): 2 cột mép trái/phải và 2 hàng trên trong suốt
-  const edge = await ev(`(()=>{ const out=[], D=Buddy3D.clipDur('buddy-robot'); for(const [w,h] of [[200,300],[300,200],[180,320]]) for(let i=0;i<8;i++){
+  const EDGE = `(()=>{ const out=[], D=Buddy3D.clipDur('buddy-robot'); for(const [w,h] of [[200,300],[300,200],[180,320]]) for(let i=0;i<8;i++){
     const c=Buddy3D.render('buddy-robot',w,h,D*i/8,0), x=document.createElement('canvas'); x.width=c.width; x.height=c.height; const g=x.getContext('2d'); g.drawImage(c,0,0);
     const d=g.getImageData(0,0,c.width,c.height).data, W=c.width, H=c.height; let n=0;
     for(let y=0;y<H;y++) for(const xx of [0,1,W-2,W-1]) if(d[(y*W+xx)*4+3]>10) n++;
     for(let y=0;y<2;y++) for(let xx=0;xx<W;xx++) if(d[(y*W+xx)*4+3]>10) n++;
-    if(n) out.push(w+'x'+h+'@'+i+':'+n); } return out.join(' '); })()`);
-  eq(edge, '', 'rô-bốt chạm mép khung');
+    if(n) out.push(w+'x'+h+'@'+i+':'+n); } return out.join(' '); })()`;
+  eq(await ev(EDGE), '', 'rô-bốt chạm mép khung');
+  // đo thưa (mỗi mesh chỉ 150 đỉnh): lề thêm vẫn giữ tay chân trong khung
+  await ev(`Buddy3D.dispose(); Buddy3D.FIT_N=150`); assert(await ev(`Buddy3D.load('buddy-robot')`), 'tải lại để đo thưa');
+  eq(await ev(EDGE), '', 'đo thưa: rô-bốt chạm mép khung');
+  await ev(`Buddy3D.FIT_N=4000`);
   // mất ngữ cảnh (Review Focus 3)
   eq(await ev(`Buddy3D._lose(); Buddy3D.render('buddy-robot',200,300,1,0.5)`), null, 'mất ngữ cảnh: không vẽ');
   // chậm
@@ -356,12 +378,18 @@ test('mini-studio-3d: bạn nhảy 3D trong Studio – vẽ vào canvas (cả cl
     // rời Studio: giải phóng
     await ev(`goHome()`); await sleep(200);
     eq(await ev(`Buddy3D.ready('buddy-robot')`), false, vp + ': rời Studio thì giải phóng mô hình');
-    // tắt 3D rồi mở lại (rô-bốt vẫn được chọn): vẽ 2D/ảnh, không lỗi
+    // tắt 3D (máy không có WebGL2) rồi mở lại: rô-bốt chỉ có 3D, không có ảnh pic → ẩn khỏi khay, bỏ chọn (không hiện emoji tạm), không lỗi
     await ev(`window.STUDIO_NO_3D=true`); await SD3_OPEN();
-    eq(await ev(`Studio.chosen.buddy`), 'buddy-robot', vp + ': vẫn nhớ rô-bốt');
+    eq(await ev(`Studio.chosen.buddy||null`), null, vp + ': không 3D thì bỏ rô-bốt đã chọn');
     await sleep(600);
     eq(await ev(`Studio.buddy3D()`), false, vp + ': tắt 3D thì không vẽ 3D');
-    const ink = await ev(SD3_INK); assert(ink > 0.05, vp + ': tắt 3D vẫn vẽ bạn nhảy (' + ink.toFixed(3) + ')');
+    await ev(`Studio.tab('buddy')`); await sleep(100);
+    eq(await ev(`!!document.querySelector('#stage .sd-item[data-id="buddy-robot"]')`), false, vp + ': không 3D thì khay ẩn rô-bốt');
+    assert(await ev(`!!document.querySelector('#stage .sd-item[data-id="buddy-teddy"]')`), vp + ': gấu 2D vẫn trong khay');
+    await ev(`Studio.pick('buddy-robot')`); eq(await ev(`Studio.chosen.buddy||null`), null, vp + ': không 3D thì không chọn được rô-bốt');
+    // có ảnh pic thì vẫn hiện (máy cũ thấy ảnh)
+    eq(await ev(`(()=>{ const k=Studio._cache['buddy-robot']; Studio._cache['buddy-robot']={el:document.createElement('canvas')}; STUDIO_3D['buddy-robot'].pic=true; Studio.renderTray();
+      const r=!!document.querySelector('#stage .sd-item[data-id="buddy-robot"]'); delete STUDIO_3D['buddy-robot'].pic; if(k) Studio._cache['buddy-robot']=k; else delete Studio._cache['buddy-robot']; Studio.renderTray(); return r; })()`), true, vp + ': có pic:true thì vẫn hiện trong khay');
     await ev(`goHome(); window.STUDIO_NO_3D=false; window.STUDIO_NO_FACE=false`);
     eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
   }
