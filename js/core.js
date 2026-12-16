@@ -389,8 +389,11 @@ const Voices = {
     if(v.localService) s+=1;
     return s;
   },
+  /* bản 159: giọng báo hỏng (synthesis-failed…) thì bỏ qua giọng đó, như máy không có giọng: chỉ hiện chữ, chờ đủ lâu để bé đọc.
+     Gặp trên Windows có giọng "Microsoft An" và trên máy cài giọng chưa tải xong. */
+  bad:{},
   best(lang){
-    const c=this.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang));
+    const c=this.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(lang) && !this.bad[v.name]);
     if(!c.length) return null;
     const want=(settings.voices||{})[lang], chosen=want && c.find(v=>v.name===want);   // bố mẹ tự chọn giọng
     if(chosen && (chosen.localService || navigator.onLine)) return chosen;
@@ -415,7 +418,11 @@ function speakRaw(text, lang=LANG, opt={}){
     if(!v && Voices.ready){ setTimeout(fin, 500 + text.length*45); return; }   // không có giọng đúng → im lặng, chỉ hiện chữ
     const u=new SpeechSynthesisUtterance(text);
     u.lang = lang==='en' ? 'en-US' : 'vi-VN'; if(v && !opt.noVoice) u.voice=v; u.rate=opt.rate||settings.rate; u.pitch = settings.pitch ? +settings.pitch : (lang==='vi' ? 1 : 1.1);   // tiếng Việt giữ cao độ gốc để không méo thanh điệu
-    u.onend=fin; u.onerror=fin;
+    u.onend=fin; const t0=Date.now();
+    u.onerror=e=>{ const er=e && e.error;
+      if(!er || er==='interrupted' || er==='canceled' || !v) return fin();
+      Voices.bad[v.name]=true;   // giọng hỏng: lần sau không dùng; lần này chờ như khi không có giọng
+      setTimeout(fin, Math.max(0, 500 + text.length*45 - (Date.now()-t0))); };
     u.onboundary=e=>{ if(speakRaw.onword) try{ speakRaw.onword(e, text); }catch(x){} };   // truyện: chữ sáng theo đúng tiếng đang đọc (máy nào báo thì dùng)
     speechSynthesis.speak(u);
     setTimeout(fin, 1500 + text.length*110/settings.rate);   // phòng khi trình duyệt không báo đọc xong

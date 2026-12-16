@@ -4088,6 +4088,22 @@ test('music-themes: nhạc nền nhiều giai điệu – mỗi kiểu cảnh m�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('voice-bad: giọng máy báo hỏng (synthesis-failed) thì lời dẫn vẫn chờ đủ lâu để bé đọc chữ, lần sau bỏ qua giọng đó', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const o={}; const fake={name:'Giọng hỏng', lang:'vi-VN', localService:true, default:false};
+    const L0=Voices.list; Voices.list=[fake]; Voices.bad={}; const sp=speechSynthesis.speak;
+    speechSynthesis.speak=u=>{ if(u.voice===fake) o.spoke=(o.spoke||0)+1; setTimeout(()=>{ const e=new Event('error'); e.error='synthesis-failed'; u.onerror(e); }, 5); };
+    const SU=window.SpeechSynthesisUtterance; window.SpeechSynthesisUtterance=function(t){ this.text=t; };
+    let t0=performance.now(); await speakRaw('Mình học toán nhé, hôm nay mình học đếm số', 'vi'); o.ms1=Math.round(performance.now()-t0);
+    o.bad=!!Voices.bad['Giọng hỏng']; Voices.list=[fake]; o.best=Voices.best('vi');
+    Voices.list=[fake]; t0=performance.now(); await speakRaw('Câu thứ hai', 'vi'); o.ms2=Math.round(performance.now()-t0);
+    speechSynthesis.speak=sp; window.SpeechSynthesisUtterance=SU; Voices.list=L0; Voices.bad={}; return o; })()`);
+  assert(r.ms1 >= 1000, 'Giọng hỏng: vẫn chờ đủ lâu (' + r.ms1 + ' ms)');
+  assert(r.bad && r.best === null, 'Đánh dấu giọng hỏng, không chọn nữa ' + JSON.stringify(r));
+  assert(r.spoke === 1 && r.ms2 >= 500, 'Câu sau không gọi giọng hỏng, chỉ hiện chữ và chờ ' + JSON.stringify(r));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('music-songs: bản 158 – bài hát ~1 phút dựng trong Worker (màn hình không khựng), 3 bài mỗi chủ đề, hết bài sang bài kế, chủ đề mới quán bánh và vũ trụ, giữ tối đa 4 bài', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={}; window.BHV_SONGS=1;
