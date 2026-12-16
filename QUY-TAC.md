@@ -12,6 +12,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 - **Không** có bảng xếp hạng, chuỗi ngày, vòng quay may mắn, cửa hàng đổi thưởng, hay phạt khi sai.
 - Sai không trừ gì. Gấu hoặc bạn đồng hành **gợi ý cách nghĩ**; sai 2 lần thì bàn tay chỉ đáp án.
 - Không làm phiền: rương mở nhanh, màn "xong" tự chơi tiếp sau **2,5 giây** (bé chạm vào thì dừng lại).
+- Rương sticker sau mỗi vài lượt và rương vàng **mặc định tắt** (bố mẹ bật trong Cài đặt chung). Bảng thưởng nào bắt bé dừng lại phải có công tắc của bố mẹ và mặc định tắt.
 - Trò ở cửa **Đóng vai** là chơi tự do: không lượt, không sao, không rương. Chỉ lưu chỗ làm dở ("Làm tiếp").
 
 ## 3. Giao diện: đẹp, hiện đại, không chói mắt
@@ -28,7 +29,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 - **Bé được tự chọn**: chọn món muốn làm, chọn chỗ đặt, có nút "chọn cái khác".
 - **Học xong thì thế giới thay đổi**: làng lớn dần, bể cá có thêm đồ trang trí, và giữ lại lần sau. Không thay bằng sticker.
 - **Mọi thứ phải "sống"**: cá bơi, rong đung đưa, nhân vật thở, nhún khi được chạm. Mọi khung chơi Đóng vai có sẵn lớp nền chuyển động nhẹ (`Mini.ambient`: bong bóng, tuyết, bướm, lá, mây, ánh lấp lánh) chọn theo cảnh.
-- **Nhạc nền đa dạng**: mỗi kiểu cảnh một giai điệu (biển, rừng, tuyết, đêm, vui nhộn, phiêu lưu), nhỏ nhẹ, bố mẹ tắt được.
+- **Nhạc nền đa dạng**: mỗi chủ đề có 3 bài hát khoảng 1 phút (êm, biển, rừng, tuyết, đêm, vui nhộn, phiêu lưu, quán bánh, vũ trụ), dựng trong `js/music-worker.js`, nhỏ nhẹ, bố mẹ tắt được. Thêm chủ đề: thêm vào `SONGS` trong worker và `Music.SONG_THEMES`, rồi gắn cảnh trong `Mini.ambient`.
 - Mục tiêu rõ ràng, phản hồi ngay bằng chuyển động và âm thanh.
 - Chuyển động chỉ dùng CSS `transform` và `opacity`, chậm, màu nhạt. Tắt khi máy bật "giảm chuyển động".
 

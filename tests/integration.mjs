@@ -4088,6 +4088,35 @@ test('music-themes: nhạc nền nhiều giai điệu – mỗi kiểu cảnh m�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('music-songs: bản 158 – bài hát ~1 phút dựng trong Worker (màn hình không khựng), 3 bài mỗi chủ đề, hết bài sang bài kế, chủ đề mới quán bánh và vũ trụ, giữ tối đa 4 bài', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={}; window.BHV_SONGS=1;
+    settings.bgm=true; Music.stop(); Music.el=null; Music.theme='calm'; Music.songVar={}; goHome();
+    let gap=0, last=performance.now(); const iv=setInterval(()=>{ const n=performance.now(); gap=Math.max(gap, n-last); last=n; }, 16);
+    Music.start(); out.fallback=Music.el && Music.el.loop;
+    for(let i=0;i<60 && Music.song!=='calm:0';i++) await w(200);
+    clearInterval(iv); out.song=Music.song; out.gap=Math.round(gap); out.loop=Music.el.loop; out.src=Music.el.src===Music.songs['calm:0'];
+    const blob=await (await fetch(Music.songs['calm:0'])).blob(); out.sec=Math.round((blob.size-44)/2/22050);
+    for(let i=0;i<40 && !Music.songs['calm:1'];i++) await w(200);
+    Music.el.dispatchEvent(new Event('ended')); for(let i=0;i<20 && Music.song!=='calm:1';i++) await w(100); out.next=Music.song;
+    goHome(); openGame('robot'); await w(500); const c=document.querySelector('#stage .mg-card'); c && c.click(); await w(800); out.robot=Music.theme;
+    goHome(); openGame('pizza'); await w(500); const c2=document.querySelector('#stage .mg-card'); c2 && c2.click(); await w(800); out.pizza=Music.theme;
+    for(let i=0;i<50 && Music.song!=='cafe:0';i++) await w(200); out.cafe=Music.song;
+    out.cap=Music.songOrder.length; out.ms=Music.lastMs;
+    settings.bgm=false; Music.sync(); delete window.BHV_SONGS; goHome(); return out; })()`);
+  assert(r.fallback, 'Bật nhạc: phát ngay đoạn lặp cũ trong lúc dựng bài ' + JSON.stringify(r));
+  eq(r.song, 'calm:0', 'Màn chính phát bài 1 của chủ đề êm');
+  assert(!r.loop && r.src, 'Đang phát bài hát (không lặp, hết bài sang bài kế) ' + JSON.stringify(r));
+  assert(r.sec >= 50 && r.sec <= 75, 'Bài dài khoảng 1 phút: ' + r.sec + ' giây');
+  assert(r.gap < 250, 'Dựng bài trong Worker, màn hình không khựng (khoảng lặng dài nhất ' + r.gap + ' ms)');
+  eq(r.next, 'calm:1', 'Hết bài sang bài 2');
+  eq(r.robot, 'space', 'Rô-bốt giao hàng: chủ đề vũ trụ');
+  eq(r.pizza, 'cafe', 'Tiệm pizza: chủ đề quán bánh');
+  eq(r.cafe, 'cafe:0', 'Đổi chủ đề thì phát bài của chủ đề đó');
+  assert(r.cap <= 4, 'Giữ tối đa 4 bài trong bộ nhớ: ' + r.cap);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('trace-strokes: Tập tô có hướng nét – mọi chữ số và chữ cái (tiếng Việt, tiếng Anh) có nét theo thứ tự, số thứ tự ở điểm bắt đầu, mũi tên, bút mẫu chạy theo nét, nút 👀 xem lại mẫu; bé chạm tô thì bút mẫu dừng', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const miss = await ev(`(()=>{ const out=[]; const chars=[...Array(10).keys()].map(String).concat(LETTERS_VI.map(l=>l[0]), LETTERS_EN.map(l=>l[0]));

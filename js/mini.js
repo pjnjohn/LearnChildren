@@ -141,7 +141,11 @@ const Mini = {
     if(kind==='night' || kind==='air') for(let i=0;i<6;i++) add('mga-tw','',{'--x':R(3,97)+'%','--y':R(3,90)+'%','--d':R(2.5,5)+'s','--dl':-R(0,5)+'s'});
     b.insertBefore(L, b.firstChild);
     // nhạc nền theo cảnh
-    const theme = /treasure|race|rescue|post/.test(key) ? 'adventure' : {water:'sea', snow:'snow', nature:'forest', night:'night', air:'bouncy'}[kind];
+    // bản 158: quán bánh / bếp → cafe; vũ trụ, rô-bốt, ảo thuật → space
+    const sid=(sc && sc.id || '')+' '+key;
+    const theme = /space|moon|rocket|planet/.test(sid) || /robot|magic|circuit/.test(key) ? 'space'
+      : /cook|pizza|stack|bake|cake|shop|market|cafe/.test(sid) ? 'cafe'
+      : /treasure|race|rescue|post/.test(key) ? 'adventure' : {water:'sea', snow:'snow', nature:'forest', night:'night', air:'bouncy'}[kind];
     if(typeof Music!=='undefined') Music.setTheme(theme);
   },
   run(stage, key, list, play){

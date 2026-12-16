@@ -268,14 +268,59 @@ const Music = {
     }
     return wavURL(notes, N*P.step);
   },
-  urlFor(name){ if(!this.urls[name]) this.urls[name] = name==='calm' ? this.url() : this.make(name); return this.urls[name]; },
+  urlFor(name){ if(!this.urls[name]) this.urls[name] = name==='calm' || !this.THEMES[name] ? this.url() : this.make(name); return this.urls[name]; },
+  /* bản 158: bài hát ~1 phút (vòng hợp âm, đoạn A–B–A, nhiều nhạc cụ), 3 bài mỗi chủ đề, dựng trong js/music-worker.js.
+     Chưa có bài thì phát đoạn lặp cũ (dựng tức thì) rồi đổi sang bài khi Worker xong. Hết bài thì sang bài kế của chủ đề.
+     Giữ tối đa SONG_CAP bài trong bộ nhớ (~2,6 MB mỗi bài). Bài test tự động dùng đoạn lặp cũ trừ khi bật BHV_SONGS. */
+  SONG_THEMES:['calm','sea','forest','snow','night','bouncy','adventure','cafe','space'], SONG_N:3, SONG_CAP:4,
+  songs:{}, songOrder:[], songVar:{}, _mw:null, _mwId:0, _mwWait:{},
+  songsOn(){ return typeof Worker!=='undefined' && (!window.BHV_TEST || !!window.BHV_SONGS) && this._mw!==false; },
+  songKey(name, v){ return name+':'+v; },
+  songAsk(name, v){
+    const k=this.songKey(name, v); if(this.songs[k]) return Promise.resolve(this.songs[k]); if(this._mwWait[k]) return this._mwWait[k].p;
+    if(!this.songsOn()) return Promise.resolve(null);
+    if(!this._mw){ try{ this._mw=new Worker('js/music-worker.js'); this._mw.onmessage=e=>this.songDone(e.data||{}); this._mw.onerror=()=>{ this._mw=false; Object.values(this._mwWait).forEach(w=>w.res(null)); this._mwWait={}; }; }
+      catch(e){ this._mw=false; return Promise.resolve(null); } }
+    let res; const p=new Promise(r=>res=r), id=++this._mwId; this._mwWait[k]={p, res, id};
+    this._mw.postMessage({type:'song', id, theme:name, v, level:this.level});
+    return p;
+  },
+  songDone(m){
+    const k=Object.keys(this._mwWait).find(x=>this._mwWait[x].id===m.id); if(!k) return; const w=this._mwWait[k]; delete this._mwWait[k];
+    if(!m.buf){ w.res(null); return; }
+    const url=URL.createObjectURL(new Blob([m.buf], {type:'audio/wav'})); this.songs[k]=url; this.songOrder.push(k);
+    // bộ nhớ có hạn: bỏ bài cũ nhất (không phải bài đang phát)
+    while(this.songOrder.length>this.SONG_CAP){ const i=this.songOrder.findIndex(x=>!this.el || this.el.src!==this.songs[x]); if(i<0) break;
+      const old=this.songOrder.splice(i,1)[0]; try{ URL.revokeObjectURL(this.songs[old]); }catch(e){} delete this.songs[old]; }
+    this.lastMs=m.ms; w.res(url);
+  },
+  /* phát bài hiện tại của chủ đề (dựng nếu chưa có); bài kế được dựng sẵn khi bài này bắt đầu */
+  playSong(name){
+    if(!this.songsOn() || !this.SONG_THEMES.includes(name) || !this.on || !settings.bgm) return;   // tắt nhạc thì không dựng bài
+    const v=this.songVar[name]||0;
+    this.songAsk(name, v).then(url=>{
+      if(!url || this.theme!==name || !this.el) return;
+      if(this.el.src!==url){ const was=this.on && settings.bgm && !this.paused; try{ this.el.pause(); this.el.src=url; this.el.loop=false; this.el.currentTime=0; }catch(e){} if(was) this.sync(); }
+      this.song=name+':'+v;
+      setTimeout(()=>{ if(this.theme===name) this.songAsk(name, (v+1)%this.SONG_N); }, 4000);   // dựng sẵn bài kế, sau khi bài này đã phát
+    });
+  },
+  songEnded(){
+    if(!this.el) return; const name=this.theme;
+    if(!this.SONG_THEMES.includes(name) || !this.songsOn()){ try{ this.el.currentTime=0; }catch(e){} this.sync(); return; }
+    this.songVar[name]=((this.songVar[name]||0)+1)%this.SONG_N;
+    const k=this.songKey(name, this.songVar[name]);
+    if(!this.songs[k]){ try{ this.el.currentTime=0; }catch(e){} this.sync(); }   // bài kế chưa xong: phát lại bài này trong lúc chờ
+    this.playSong(name);
+  },
   setTheme(name){
     if(!name || name===this.theme) return; this.theme=name;
     if(!this.el) return;   // chưa bật nhạc: khi bật sẽ dùng giai điệu này
-    // dựng giai điệu mới sau khi cảnh đã hiện (khoảng 50 ms), không làm khựng lúc mở trò
+    // đã có bài dựng sẵn: đổi ngay; chưa có thì phát đoạn lặp cũ rồi đổi khi Worker xong
     clearTimeout(this._sw); this._sw=setTimeout(()=>{ if(this.theme!==name) return;
-    try{ const was=!this.el.paused; this.el.pause(); this.el.src=this.urlFor(name); this.el.loop=true; if(was) this.el.currentTime=0; }catch(e){}
-    this.sync(); }, 350);
+    const ready=this.songs[this.songKey(name, this.songVar[name]||0)];
+    if(!ready){ try{ const was=!this.el.paused; this.el.pause(); this.el.src=this.urlFor(name); this.el.loop=true; if(was) this.el.currentTime=0; }catch(e){} }
+    this.sync(); this.playSong(name); }, 350);
   },
   url(){
     const pent=[0,2,4,7,9,12,14,16], notes=[], STEP=0.33, N=72; let note=3, seed=7;
@@ -290,9 +335,9 @@ const Music = {
   start(){
     this.on=true;
     if(!this.el && typeof Audio!=='undefined'){
-      try{ this.el=new Audio(this.urlFor(this.theme)); this.el.loop=true; this.el.setAttribute('playsinline',''); }catch(e){ this.el=null; }
+      try{ this.el=new Audio(this.urlFor(this.theme)); this.el.loop=true; this.el.setAttribute('playsinline',''); this.el.addEventListener('ended', ()=>this.songEnded()); }catch(e){ this.el=null; }
     }
-    if(this.el){ this.sync(); return; }
+    if(this.el){ this.sync(); this.playSong(this.theme); return; }
     this.startSynth();
   },
   /* phát / dừng theo cài đặt: bật nhạc nền, không ở trò tự có nhạc, app đang hiện */
