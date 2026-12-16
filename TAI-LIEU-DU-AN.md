@@ -243,3 +243,7 @@ Loại `error/load xxx.js` nghĩa là máy không tải được file. Thường
 - App phải chạy được trên **Safari iPad, không cần cài đặt** (mở web rồi *Thêm vào MH chính*). Mọi tính năng mới cần thử trên cỡ iPad và điện thoại (bộ test đã làm việc này).
 - Màu sắc dịu mắt, nút to cho bé. Tránh màu chói.
 - Quy tắc làm trò chơi (giao diện, phần thưởng, chống chán, danh sách kiểm khi thêm trò, kiểm thử): xem **`QUY-TAC.md`**.
+
+## 14. Bạn nhảy 3D trong Studio
+
+Studio có bạn nhảy 3D thật đứng cạnh bé. Cách làm nhân vật 3D bằng AI, chép vào dự án và kiểm tra nằm ở `img/studio/3d/README.md`.
