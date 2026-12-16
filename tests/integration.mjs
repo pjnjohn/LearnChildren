@@ -666,7 +666,7 @@ test('puzzle-turn: mức nhiều mảnh (gỗ ≥8, ô vuông ≥12) mảnh bị
 
 test('studio-chars: 6 bạn nhảy vẽ bằng code (công chúa, hoàng tử, gấu bông, mèo con, cún con, kỳ lân) – vẽ được, có cử động, đứng trong khung, dùng trong Studio và khay', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(()=>{ const out={}; for(const it of STUDIO_ITEMS.filter(x=>x.group==='buddy')){ const ch=STUDIO_CHARS[it.id]; if(!ch){ out[it.id]='thiếu'; continue; }
+  const r = await ev(`(()=>{ const out={}; for(const it of STUDIO_ITEMS.filter(x=>x.group==='buddy' && !(STUDIO_3D[x.id] && !STUDIO_CHARS[x.id]))){ const ch=STUDIO_CHARS[it.id];   /* bạn chỉ có bản 3D (rô-bốt) không cần hình vẽ code – test mini-studio-3d lo */ if(!ch){ out[it.id]='thiếu'; continue; }
     const shot=t=>{ const c=document.createElement('canvas'); c.width=300; c.height=400; const x=c.getContext('2d'); x.translate(150,390); ch.draw(x,360,t,0.5); return x.getImageData(0,0,300,400).data; };
     const a=shot(0), b=shot(0.37); let ink=0, diff=0, top=400, edge=0;
     for(let i=3;i<a.length;i+=4){ if(a[i]>20){ ink++; const y=((i-3)/4/300)|0, xx=((i-3)/4)%300; if(y<top) top=y; if(xx<2||xx>297) edge++; } if(Math.abs(a[i]-b[i])>40) diff++; }
