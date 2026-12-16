@@ -100,7 +100,7 @@ const MapHome = {
       m.onclick=()=>{ if(Path.busy) return; sfx.tap(); Path.setMode(id); say(tr(vi,en)); renderHome(); }; md.appendChild(m); });
     card.append(go, md); spot.appendChild(card); return true;
   },
-  /* 🪧 cột mốc: 3 việc hôm nay trên 3 mũi tên, xong thì có ✅ */
+  /* cột mốc: 3 việc hôm nay trên 3 mũi tên, xong thì có ✅ */
   quest(spot){
     const picks=Quest.active().filter(id=>GAMES[id]); if(!picks.length) return false;
     const done=todayDone(), dn=picks.filter(id=>done.includes(id)).length;
