@@ -264,6 +264,33 @@ test('mini-studio-items: 27 món đúng danh sách hình AI, khay chọn theo nh
   await ev(`goHome(); localStorage.setItem('kid','p0')`);
 });
 
+test('mini-studio-3d-engine: Buddy3D tải rô-bốt, vẽ khung có hình, nhảy theo nhịp, đổi cỡ không méo, mất ngữ cảnh/chậm thì không vẽ, giải phóng', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && !!document.querySelector('#stage .sd-tray')`, 8000);
+  eq(await ev(`!!window.__studio3d || !!document.querySelector('script[src*="studio-3d-boot"]')`), false, 'mở Studio chưa tải gói three');
+  assert(await ev(`Buddy3D.supported()`), 'Chrome test có WebGL2');
+  assert(await ev(`Buddy3D.load('buddy-robot')`), 'tải rô-bốt');
+  const px = await ev(`(()=>{ const c=Buddy3D.render('buddy-robot',200,300,1.2,0.5); const x=document.createElement('canvas'); x.width=200; x.height=300; const g=x.getContext('2d'); g.drawImage(c,0,0,200,300); const d=g.getImageData(0,0,200,300).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>20) n++; return n; })()`);
+  assert(px > 2000, 'rô-bốt có hình (điểm ảnh không trong suốt: ' + px + ')');
+  // ảnh để xem bằng mắt: chép khung 3D vào giữa màn hình
+  await ev(`(()=>{ const c=Buddy3D.render('buddy-robot',200,300,1.2,0.5); const x=document.createElement('canvas'); x.id='t3d'; x.width=200; x.height=300; x.style.cssText='position:fixed;left:40px;top:40px;z-index:99999;background:#cde'; x.getContext('2d').drawImage(c,0,0,200,300); document.body.appendChild(x); })()`);
+  await shot('studio-3d-engine'); await ev(`document.getElementById('t3d').remove()`);
+  // nhịp: có beats thì một vòng = beats × beat; không có thì 0.5/beat, kẹp [0.6, 1.6]
+  eq(await ev(`STUDIO_3D['buddy-robot'].beats=8; Buddy3D.speed('buddy-robot',0.5).toFixed(3)`), await ev(`(Buddy3D.clipDur('buddy-robot')/(8*0.5)).toFixed(3)`), 'beats khớp nhịp');
+  eq(await ev(`delete STUDIO_3D['buddy-robot'].beats; Buddy3D.speed('buddy-robot',0.25)`), 1.6, 'nhạc rất nhanh: kẹp 1.6');
+  // đổi cỡ: canvas theo cỡ mới, không méo (Review Focus 5)
+  eq(await ev(`(()=>{ const c=Buddy3D.render('buddy-robot',300,200,1,0.5); return [c.width,c.height].join('x'); })()`), '512x341', 'cạnh dài 512, giữ tỉ lệ');
+  // mất ngữ cảnh (Review Focus 3)
+  eq(await ev(`Buddy3D._lose(); Buddy3D.render('buddy-robot',200,300,1,0.5)`), null, 'mất ngữ cảnh: không vẽ');
+  // chậm
+  eq(await ev(`Buddy3D._fakeFps(12); Buddy3D.slow`), true, 'dưới 20 khung/giây: lui về 2D');
+  await ev(`Buddy3D.dispose()`); eq(await ev(`Buddy3D.ready('buddy-robot')`), false, 'giải phóng');
+  // tải xong sau khi đã giải phóng thì vứt kết quả
+  eq(await ev(`(async()=>{ const p=Buddy3D.load('buddy-robot'); Buddy3D.dispose(); return [await p, Buddy3D.ready('buddy-robot')].join(); })()`), 'false,false', 'tải cũ bị vứt');
+  await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+  eq(pageErrors.length, 0);
+});
+
 test('mini-studio-face: vị trí đồ theo khuôn mặt (studioAnchor), nhận diện trong Worker không treo, máy yếu/không hỗ trợ thì kéo tay (dời và phóng to), không đứng hình', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const a = await ev(`[studioAnchor({w:1.2,dy:-0.9},{x:0.5,y:0.4,w:0.3,rot:0},540,960), studioAnchor({w:1.2,dy:-0.9},{x:0.5,y:0.4,w:0.3,rot:Math.PI/2},540,960)]`);
