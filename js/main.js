@@ -11,7 +11,7 @@ function stopAll(){
   stopSpeech(); Mascot.quiet(); Hand.clear(); if(typeof TapDrag!=='undefined') TapDrag.clear();
   document.querySelectorAll('.pop:not(#start):not(.timeup)').forEach(p=>p.remove());
 }
-let currentDoor=null;   // cửa đang mở ở màn chính (null = màn chính 5 cửa)
+let currentDoor=null, doorAll=null;   // doorAll: cửa đang hiện đủ trò (đã bấm Thêm trò)   // cửa đang mở ở màn chính (null = màn chính 5 cửa)
 function openDoor(id){
   const ids=doorGames(id), D=homeLayout().find(d=>d.id===id);
   if(ids.length===1){ currentDoor=null; openGame(ids[0]); return; }
@@ -49,12 +49,17 @@ function renderHome(){
     const D=homeLayout().find(d=>d.id===currentDoor), picks=Quest.active();
     const head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${D.ic} ${tr(D.vi,D.en)}`);
     head.style.setProperty('--hc', deepBg(D.c));
-    back.onclick=()=>{ sfx.whoosh(); currentDoor=null; renderHome(); };
+    back.onclick=()=>{ sfx.whoosh(); currentDoor=null; doorAll=null; renderHome(); };
     h.onclick=()=>say(tr(D.vi,D.en));
     head.append(back,h);
     const grid=el('div','dgrid');   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
-    const dg0=doorGames(currentDoor), dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))); grid.classList.toggle('many', dg.length>6); grid.classList.toggle('more', dg.length>8); grid.classList.toggle('most', dg.length>10);
+    // bản 160: rút gọn theo tuổi – trò còn lại sau nút "Thêm trò" (bấm thì hiện đủ, về màn chính thì gọn lại)
+    const sp=doorSplit(currentDoor), full=doorAll===currentDoor, dg0=full ? sp.shown.concat(sp.rest) : sp.shown;
+    const dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))), more=!full && sp.rest.length>0, cnt=dg.length+(more?1:0);
+    grid.classList.toggle('many', cnt>6); grid.classList.toggle('more', cnt>8); grid.classList.toggle('most', cnt>10);
     dg.forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
+    if(more){ const m=el('button','tile moregames',`<span class="ic">➕</span><span class="tn">${tr('Thêm trò','More games')} (${sp.rest.length})</span><span class="mgic">${sp.rest.slice(0,4).map(id=>GAMES[id].ic).join('')}</span>`);
+      m.onclick=()=>{ sfx.boing(); doorAll=currentDoor; renderHome(); }; grid.appendChild(m); }
     box.append(head,grid);
     renderVoiceNotice(); showStars();
     return;

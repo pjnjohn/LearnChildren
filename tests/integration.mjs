@@ -4088,6 +4088,52 @@ test('music-themes: nhạc nền nhiều giai điệu – mỗi kiểu cảnh m�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('door-trim: bố cục phần 2 – rút gọn theo tuổi: mầm non ≤8 trò/cửa, lớp 1–3 ≤12, lớp 4+ hiện hết; trò bé hay mở được giữ; ➕ Thêm trò hiện đủ, ra vào cửa thì gọn lại; bố mẹ xếp riêng thì theo thứ tự đó; công tắc trang bố mẹ', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={doors:{}};
+      const T=window.BHV_TEST; window.BHV_TEST=0; delete settings.trimDoors; o.def=doorTrimOn(); window.BHV_TEST=T;
+      settings.trimDoors=true; settings.level='mn'; saveSettings(); currentDoor=null; goHome(); await w(200);
+      const tiles=()=>[...document.querySelectorAll('#tiles .dgrid .tile:not(.moregames)')].map(t=>t.textContent);
+      for(const D of homeLayout()){ const all=doorGames(D.id); if(all.length<2) continue; openDoor(D.id); await w(250);
+        const mg=document.querySelector('#tiles .moregames'); o.doors[D.id]={all:all.length, shown:tiles().length, more:!!mg, over:document.documentElement.scrollWidth>innerWidth+1};
+        if(mg){ mg.click(); await w(250); o.doors[D.id].full=tiles().length; o.doors[D.id].mgGone=!document.querySelector('#tiles .moregames');
+          document.querySelector('#tiles .door-back').click(); await w(200); openDoor(D.id); await w(250); o.doors[D.id].again=tiles().length; }
+        currentDoor=null; doorAll=null; goHome(); await w(150); }
+      // trò bé hay mở (cuối danh sách cửa) phải được hiện
+      const big=homeLayout().find(D=>doorGames(D.id).length>8);
+      if(big){ const ids=doorGames(big.id), fav=ids[ids.length-1]; const k=todayKey(); stats.open=stats.open||{}; stats.open[k]=Object.assign({}, stats.open[k], {[fav]:9});
+        o.favShown=doorSplit(big.id).shown.includes(fav);
+        // bố mẹ xếp riêng: lấy đúng 8 trò đầu theo thứ tự đã xếp
+        const L=homeLayout(), rev=ids.slice().reverse(); saveHomeLayout({doors:L.map(d=>d.id), ids:Object.fromEntries(L.map(d=>[d.id, d.id===big.id ? rev : d.ids])), custom:[big.id]});
+        o.custom=JSON.stringify(doorSplit(big.id).shown)===JSON.stringify(rev.filter(id=>availGames().includes(id)).slice(0,8)); saveHomeLayout(null); delete stats.open[k][fav]; }
+      settings.level=2; saveSettings(); o.g2=Math.max(...homeLayout().map(D=>doorSplit(D.id).shown.length));
+      settings.level=5; saveSettings(); o.g5=homeLayout().every(D=>doorSplit(D.id).rest.length===0);
+      settings.level='mn'; settings.trimDoors=false; saveSettings(); o.off=homeLayout().every(D=>doorSplit(D.id).rest.length===0);
+      openParent(); await w(400); o.row=[...document.querySelectorAll('#parent .prow')].some(r=>/Rút gọn mỗi cửa/.test(r.textContent));
+      closeParent(); delete settings.trimDoors; saveSettings(); goHome(); return o; })()`);
+    eq(r.def, true, vp + ': máy thật mặc định bật rút gọn');
+    const ds = Object.entries(r.doors);
+    assert(ds.length >= 3, vp + ': có các cửa để đo ' + JSON.stringify(r.doors));
+    for (const [id, d] of ds) {
+      assert(d.shown <= 8 && d.shown === Math.min(8, d.all), `${vp} cửa ${id}: mầm non hiện tối đa 8 trò ` + JSON.stringify(d));
+      eq(d.more, d.all > 8, `${vp} cửa ${id}: có nút Thêm trò khi còn trò ẩn`);
+      assert(!d.over, `${vp} cửa ${id}: không tràn ngang`);
+      if (d.more) { eq(d.full, d.all, `${vp} cửa ${id}: Thêm trò hiện đủ`); assert(d.mgGone, `${vp} cửa ${id}: hiện đủ thì ẩn nút`); eq(d.again, d.shown, `${vp} cửa ${id}: ra vào lại thì gọn`); }
+    }
+    assert(ds.some(([, d]) => d.more), vp + ': ít nhất một cửa mầm non có trò ẩn sau Thêm trò ' + JSON.stringify(r.doors));
+    assert(r.favShown, vp + ': trò bé hay mở được giữ lại');
+    assert(r.custom, vp + ': bố mẹ xếp riêng thì lấy đúng 8 trò đầu theo thứ tự đó');
+    assert(r.g2 <= 12, vp + ': lớp 2 tối đa 12 trò/cửa: ' + r.g2);
+    assert(r.g5 && r.off, vp + ': lớp 5 và khi bố mẹ tắt thì hiện hết');
+    assert(r.row, vp + ': trang bố mẹ có công tắc rút gọn');
+    await ev(`(()=>{ settings.trimDoors=true; settings.level='mn'; saveSettings(); const D=homeLayout().find(D=>doorGames(D.id).length>8); currentDoor=null; doorAll=null; goHome(); if(D) openDoor(D.id); })()`); await sleep(600);
+    await shot('door-trim-' + vp);
+    await ev(`(()=>{ delete settings.trimDoors; saveSettings(); currentDoor=null; doorAll=null; goHome(); })()`);
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('voice-bad: giọng máy báo hỏng (synthesis-failed) thì lời dẫn vẫn chờ đủ lâu để bé đọc chữ, lần sau bỏ qua giọng đó', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const o={}; const fake={name:'Giọng hỏng', lang:'vi-VN', localService:true, default:false};

@@ -44,6 +44,29 @@ function doorGames(doorId){
   const last = ids.filter(id=>lp[id]).sort((a,b)=>lp[b]-lp[a])[0];
   return last ? [last, ...ids.filter(id=>id!==last)] : ids;
 }
+/* bản 160 – Bố cục phần 2: RÚT GỌN THEO TUỔI (spec 2026-12-14-bo-cuc-toan-man, mục Phần 2).
+   Mầm non mỗi cửa hiện tối đa 8 trò, lớp 1–3 tối đa 12, lớp 4+ hiện hết. Trò hiện: bé mở nhiều (14 ngày), trò mới, trò của nhiệm vụ hôm nay,
+   rồi thứ tự cửa. Bố mẹ đã tự xếp cửa thì lấy đúng các trò đầu theo thứ tự đó. Còn lại nằm sau nút "Thêm trò" (không xoá, không khoá).
+   Bố mẹ tắt trong Cài đặt chung (settings.trimDoors=false). Bài test tự động giữ kiểu cũ trừ khi đặt settings.trimDoors=true. */
+function doorCap(){ const l=settings.level; return l==='mn' ? 8 : (+l>=1 && +l<=3) ? 12 : Infinity; }
+function doorTrimOn(){ return settings.trimDoors===true || (settings.trimDoors===undefined && !window.BHV_TEST); }
+function doorOpens(days=14){
+  const o={}, open=(typeof stats==='object' && stats && stats.open) || {};
+  for(let i=0;i<days;i++){ const d=new Date(); d.setDate(d.getDate()-i); const day=open[todayKey(d)]; if(day) for(const g in day) o[g]=(o[g]||0)+(+day[g]||0); }
+  return o;
+}
+/* {shown, rest}: trò hiện ngay và trò sau nút "Thêm trò"; thứ tự hiện giữ như doorGames (trò vừa chơi đầu, hoặc thứ tự bố mẹ xếp) */
+function doorSplit(doorId){
+  const all=doorGames(doorId), cap=doorCap();
+  if(!doorTrimOn() || all.length<=cap) return {shown:all, rest:[]};
+  const d=homeLayout().find(x=>x.id===doorId);
+  let keep;
+  if(d && d.custom) keep=all.slice(0, cap);
+  else { const op=doorOpens(), q=typeof Quest!=='undefined' ? Quest.active() : [], isNew=id=>typeof NewTag!=='undefined' && NewTag.is(id);
+    const score=id=>(q.includes(id) ? 1e6 : 0) + (op[id]||0)*100 + (isNew(id) ? 50 : 0);
+    keep=all.map((id,i)=>[id,i]).sort((a,b)=>score(b[0])-score(a[0]) || a[1]-b[1]).slice(0, cap).map(x=>x[0]); }
+  return {shown:all.filter(id=>keep.includes(id)), rest:all.filter(id=>!keep.includes(id))};
+}
 function homeLastPlayed(){ const lp=store.get('lastPlayed', {}); return lp && typeof lp==='object' && !Array.isArray(lp) ? lp : {}; }
 function markPlayed(id){ const lp = homeLastPlayed(); lp[id]=Date.now(); store.set('lastPlayed', lp); noteOpen(id); }
 /* đếm số lần bé mở từng trò theo ngày (chỉ nằm trên máy, cho bảng "Bé hay mở gì nhất" ở trang bố mẹ); giữ 35 ngày gần nhất, kể cả số phút chơi theo trò */

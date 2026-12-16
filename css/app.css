@@ -1377,3 +1377,10 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .piece.drag::after{display:none}
 .piece.pzno{animation:pzno .45s}
 @keyframes pzno{20%{margin-left:-10px}50%{margin-left:9px}80%{margin-left:-5px}}
+
+/* bản 160: nút ➕ Thêm trò ở cuối lưới cửa (rút gọn theo tuổi) */
+.dgrid .tile.moregames{background:#eef1fb;color:#3d4470;border:3px dashed #b9c1e6;box-shadow:none}
+.dgrid .tile.moregames .ic{font-size:clamp(44px,7vh,84px)}
+.dgrid .tile.moregames .mgic{font-size:clamp(18px,2.6vh,28px);opacity:.85;letter-spacing:2px}
+:root[data-theme=dark] .dgrid .tile.moregames{background:#2b3050;color:#e6e9ff;border-color:#5a6396}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .dgrid .tile.moregames{background:#2b3050;color:#e6e9ff;border-color:#5a6396} }
