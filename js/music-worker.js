@@ -93,22 +93,35 @@ function compose(theme, v){
   // bố cục: A A B A' (+ kết), mỗi đoạn là các câu 4 ô
   const phrases=bars/4, plan=[]; for(let p=0;p<phrases;p++) plan.push(p===phrases-1 ? 'E' : (p%4===2 ? 'B' : 'A'));
   const notes=scaleNotes(S, S.key+2, S.key+19), RH=S.meter===3 ? RHY3 : RHY4;
-  // motif: nhịp + đường nét (bước đi trong điệu), dùng lại ở mọi câu A; câu B có motif riêng
-  const mkMotif=()=>{ const rh=RH[Math.floor(r()*RH.length)], steps=rh.map((_,i)=>i===0?0:[-2,-1,-1,1,1,2,0][Math.floor(r()*7)]); return {rh, steps}; };
+  // motif: nhịp + mẫu bước (tính theo bậc trong điệu, quanh nốt trụ của ô). Câu A dùng chung motif → nghe ra "bài", câu B motif riêng
+  const SHAPES=[[0,1,2,1],[0,-1,0,2],[2,1,0,-1],[0,2,1,0],[0,1,0,-1],[0,-1,-2,-1],[0,2,3,2],[0,1,-1,0]];
+  const mkMotif=()=>{ const rh=RH[Math.floor(r()*RH.length)], sh=SHAPES[Math.floor(r()*SHAPES.length)]; return {rh, steps:rh.map((_,i)=>sh[i%sh.length])}; };
   const motA=mkMotif(), motB=mkMotif();
+  // đường cong của câu 4 ô (bậc so với nốt giữa): lên ở ô 2–3, về ô 4. Câu B cao hơn một chút
+  const ARCH={A:[0,2,3,0], B:[2,4,3,1], E:[1,2,0,-2]}, mid=Math.floor(notes.length/2)-2;
   const events=[];   // [kind, time, ...]
-  let cur=nearest(notes, chord(S, progA[0])[2]+12);
+  const isCT=(m, ch)=>ch.some(c=>(c-m)%12===0); let lastNote=null;
   for(let b=0;b<bars;b++){
     const sec=plan[Math.floor(b/4)], pos=b%4, prog=sec==='B' ? progB : progA, deg=prog[pos], t0=b*bar, ch=chord(S, deg);
     const swing=x=>S.swing && x%1===0.5 ? x+0.17 : x;
-    // giai điệu: phách mạnh bám nốt hợp âm, phách yếu đi bước trong điệu; ô cuối câu là nốt dài kết
+    // nốt trụ: nốt hợp âm gần đường cong nhất
+    const want=mid+ARCH[sec][pos], cts=notes.map((m,i)=>[m,i]).filter(([m])=>isCT(m, ch));
+    const sc=c=>Math.abs(c[1]-want)+(lastNote==null ? 0 : Math.max(0, Math.abs(c[0]-lastNote)-5)*0.6);   // gần đường cong, không nhảy xa nốt trước
+    const anchor=cts.reduce((a,c)=>sc(c)<sc(a)?c:a)[1];
     const mot=sec==='B' ? motB : motA, last=pos===3;
-    if(last){ const tgt=nearest(notes.filter(m=>ch.map(c=>c%12).includes(m%12)), cur); cur=tgt;
-      events.push(['lead', t0, hz(cur), bar*0.9]); }
-    else { const shift=pos===2 && sec!=='E' ? (r()<0.5?1:-1) : 0;   // ô 3: biến tấu
-      mot.rh.forEach(([st, ln], i)=>{ let idx=notes.indexOf(cur)+mot.steps[i]+(i===0?shift:0); idx=Math.max(0, Math.min(notes.length-1, idx)); let m=notes[idx];
-        if(st%1===0 && st%2===0){ m=nearest(notes.filter(x=>ch.map(c=>c%12).includes(x%12)), m); }
-        cur=m; events.push(['lead', t0+swing(st)*beat, hz(m), ln*beat]); }); }
+    if(last){   // ô cuối câu: nốt dài; câu cuối bài về nốt chủ
+      let m=notes[anchor]; if(sec==='E' || b===bars-1){ const tn=notes.filter(x=>(x-S.key)%12===0); m=nearest(tn, m); }
+      events.push(['lead', t0, hz(m), bar*0.9]); lastNote=m; barBacking(b, t0, ch, sec); continue; }
+    const steps = pos===2 ? mot.steps.map(x=>-x) : mot.steps;   // ô 3: đảo chiều motif (biến tấu)
+    let prev=null, rep=0;
+    mot.rh.forEach(([st, ln], i)=>{ let idx=Math.max(0, Math.min(notes.length-1, anchor+steps[i])), m=notes[idx];
+      if(st===0 && !isCT(m, ch)) m=notes[anchor];
+      if(m===prev && ++rep>=2){ idx=Math.min(notes.length-1, idx+1); m=notes[idx]; rep=0; } else if(m!==prev) rep=0;
+      prev=m; lastNote=m; events.push(['lead', t0+swing(st)*beat, hz(m), ln*beat]); });
+    barBacking(b, t0, ch, sec);
+  }
+  function barBacking(b, t0, ch, sec){
+    const swing=x=>S.swing && x%1===0.5 ? x+0.17 : x;
     // bass: nốt gốc hợp âm (quãng tám dưới), thêm nốt năm ở phách 3
     const root=ch[0]-24; events.push(['bass', t0, hz(root), S.meter===3 ? bar*0.95 : beat*2*0.95]);
     if(S.meter===4) events.push(['bass', t0+2*beat, hz(r()<0.5 ? root+7 : root), beat*2*0.95]);
