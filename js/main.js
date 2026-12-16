@@ -34,8 +34,8 @@ function renderHome(){
   const box=$('#tiles'); box.innerHTML='';
   $('#levelBtn').textContent = levelShort();
   renderKidBtn();
-  if(currentDoor && doorGames(currentDoor).length<2) currentDoor=null;   // cửa đã hết trò (bố mẹ tắt, đổi lớp): về màn chính
-  box.classList.toggle('doorpage', !!currentDoor); box.classList.toggle('doorhome', !currentDoor);
+  if(currentDoor && currentDoor!=='corner' && doorGames(currentDoor).length<2) currentDoor=null;   // cửa đã hết trò (bố mẹ tắt, đổi lớp): về màn chính
+  box.classList.toggle('doorpage', !!currentDoor); box.classList.toggle('doorhome', !currentDoor); box.classList.remove('maphome');
   let n=0;
   const tile=(id,cls='tile')=>{
     const g=GAMES[id], done=cls.includes('today') && todayDone().includes(id);
@@ -45,6 +45,14 @@ function renderHome(){
     t.onclick=()=>{ sfx.boing(); if(cls.includes('today')) currentDoor=null; openGame(id); };   // từ ô nhiệm vụ: 🏠 về màn chính để thấy ✅ tiến độ
     return t;
   };
+  // 🏠 bản 161: nhà của bé trên bản đồ → trang Góc của bé
+  if(currentDoor==='corner'){
+    const C=MAP.CORNER, head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${C.ic} ${tr(C.vi,C.en)}`);
+    head.style.setProperty('--hc', deepBg('#e07a8f')); back.onclick=()=>{ sfx.whoosh(); currentDoor=null; renderHome(); }; h.onclick=()=>say(tr(C.vi,C.en));
+    head.append(back,h); box.appendChild(head);
+    const cn=Corner.render(); if(cn) box.appendChild(cn); else { currentDoor=null; return renderHome(); }
+    renderVoiceNotice(); showStars(); return;
+  }
   if(currentDoor){
     const D=homeLayout().find(d=>d.id===currentDoor), picks=Quest.active();
     const head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${D.ic} ${tr(D.vi,D.en)}`);
@@ -64,6 +72,8 @@ function renderHome(){
     renderVoiceNotice(); showStars();
     return;
   }
+  // 🗺️ bản 161: màn chính dạng bản đồ (bố mẹ chọn dạng cửa thì vẽ như cũ bên dưới)
+  if(MapHome.on()){ MapHome.render(box); renderVoiceNotice(); showStars(); return; }
   // ▶️ Học tiếp: app chọn hộ bài vừa sức (xem path.js); dòng nhỏ cho biết bài sắp mở
   const nextUp=Path.plan();
   if(nextUp){

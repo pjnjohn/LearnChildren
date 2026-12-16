@@ -145,6 +145,7 @@ function renderParent(){
   { const b=el('button','pbtn', levelShort()); b.id='lvPick'; b.onclick=()=>pickLevel(); sy.append(row(tr('Lớp của bé','Grade'), b)); }
   sy.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
   sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
+  sy.append(row(tr('Màn chính','Home screen'), selectEl([['map',tr('🗺️ Bản đồ thế giới','🗺️ World map')],['doors',tr('🚪 5 cửa lớn','🚪 5 big doors')]], MapHome.on() ? 'map' : 'doors', v=>{ settings.homeStyle=v; saveSettings(); })));
   sy.append(row(tr('Rút gọn mỗi cửa theo tuổi <small>(mầm non 8 trò, lớp 1–3: 12 trò – trò bé hay chơi và trò mới; còn lại sau nút ➕ Thêm trò)</small>','Fewer games per door by age <small>(preschool 8, grades 1–3: 12 – favourites and new ones; the rest behind ➕ More games)</small>'), switchEl(doorTrimOn(), v=>{ settings.trimDoors=v; saveSettings(); })));
   sy.append(row(tr('Rương sticker sau mỗi vài lượt và rương vàng <small>(tắt: hết lượt chỉ khen ngắn rồi tự chơi tiếp)</small>','Sticker chest every few rounds and golden chest <small>(off: short praise, then play on)</small>'), switchEl(Reward.on(), v=>{ settings.stickers=v; saveSettings(); })));
   sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); else Music.sync(); })));

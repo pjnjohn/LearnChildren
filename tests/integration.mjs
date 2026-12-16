@@ -4134,6 +4134,49 @@ test('door-trim: bố cục phần 2 – rút gọn theo tuổi: mầm non ≤8 
   }
 });
 
+test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi chốn là 5 cửa, bảng tin Học tiếp, cột mốc nhiệm vụ, nhà của bé; chạm đúng nơi mở đúng cửa; nút đủ to, không đè nhau; màn hẹp kéo ngang; bố mẹ chọn lại dạng cửa', async () => {
+  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map'}))` }); pageErrors = [];
+    await sleep(500);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={};
+      const T=window.BHV_TEST; window.BHV_TEST=0; const hs=settings.homeStyle; delete settings.homeStyle; o.def=MapHome.on(); settings.homeStyle=hs; window.BHV_TEST=T;
+      o.map=!!document.querySelector('#tiles .map-scene'); o.doors=document.querySelectorAll('#tiles .door').length;
+      o.places=[...document.querySelectorAll('#tiles .map-hit')].map(b=>b.dataset.id);
+      o.board=!!document.querySelector('#tiles .map-learn'); o.quests=document.querySelectorAll('#tiles .map-q').length;
+      const imgs=[...document.querySelectorAll('#tiles .map-scene img')]; await w(600); o.imgs=imgs.length; o.broken=imgs.filter(i=>!i.complete || !i.naturalWidth).map(i=>i.src);
+      const sc=document.querySelector('#tiles .map-scroll'), scene=document.querySelector('#tiles .map-scene');
+      o.sceneW=scene.offsetWidth; o.scrollW=sc.clientWidth; o.bottom=Math.round(sc.getBoundingClientRect().bottom); o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1;
+      // nút đủ to (≥ 44 px) và các nơi không đè nhau
+      const R=[...document.querySelectorAll('#tiles .map-hit, #tiles .map-learn, #tiles .map-q, #tiles .map-mode .lnm')].map(b=>{ const r=b.getBoundingClientRect(); return {id:b.dataset.id||b.className, w:r.width, h:r.height}; });
+      o.small=R.filter(x=>x.w<44||x.h<44);
+      const P=[...document.querySelectorAll('#tiles .map-hit')].map(b=>b.getBoundingClientRect()), hit=(a,b)=>a.left<b.right-4 && b.left<a.right-4 && a.top<b.bottom-4 && b.top<a.bottom-4;
+      o.overlap=0; for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++) if(hit(P[i],P[j])) o.overlap++;
+      o.opened={}; for(const id of ['words','explore','create','play','mini']){ const b=document.querySelector('#tiles .map-hit[data-id="'+id+'"]'); if(!b) continue; b.click(); await w(250);
+        o.opened[id]=currentDoor===id && !!document.querySelector('#tiles .dgrid'); document.querySelector('#tiles .door-back').click(); await w(200); o.back=!!document.querySelector('#tiles .map-scene'); }
+      const hb=document.querySelector('#tiles .map-hit[data-id="corner"]'); if(hb){ hb.click(); await w(300); o.corner=!!document.querySelector('#tiles .corner'); document.querySelector('#tiles .door-back').click(); await w(200); }
+      const q=document.querySelector('#tiles .map-q'); if(q){ const id=q.dataset.id; q.click(); await w(400); o.quest=currentGame===id; goHome(); await w(300); }
+      settings.homeStyle='doors'; saveSettings(); renderHome(); o.doorsBack=document.querySelectorAll('#tiles .door').length; settings.homeStyle='map'; saveSettings(); renderHome(); await w(300);
+      return o; })()`);
+    await shot('home-map-' + vp);
+    eq(r.def, true, vp + ': máy thật mặc định là bản đồ');
+    assert(r.map && r.doors === 0, vp + ': màn chính là bản đồ ' + JSON.stringify(r));
+    eq(['words','explore','create','play','mini'].filter(id => r.places.includes(id)).length, 5, vp + ': đủ 5 nơi chốn');
+    assert(r.places.includes('corner') && r.corner, vp + ': nhà của bé mở Góc của bé');
+    assert(r.board, vp + ': bảng tin Học tiếp');
+    assert(r.quests >= 1 && r.quest, vp + ': cột mốc nhiệm vụ, chạm mở trò');
+    eq(r.broken.length, 0, vp + ': tranh bản đồ tải được ' + JSON.stringify(r.broken));
+    assert(Object.values(r.opened).length === 5 && Object.values(r.opened).every(Boolean) && r.back, vp + ': chạm nơi nào mở đúng cửa đó, ⬅️ về bản đồ ' + JSON.stringify(r.opened));
+    eq(r.small.length, 0, vp + ': nút đủ to ' + JSON.stringify(r.small));
+    eq(r.overlap, 0, vp + ': các nơi không đè nhau');
+    assert(!r.pageOver, vp + ': trang không tràn ngang (chỉ bản đồ kéo được)');
+    assert(r.bottom <= r.vh + 1, vp + ': bản đồ nằm trong màn ' + JSON.stringify({b:r.bottom, vh:r.vh}));
+    if (vp === 'phone') assert(r.sceneW > r.scrollW, 'iPhone dọc: bản đồ rộng hơn màn, kéo ngang');
+    if (vp === 'ipad') assert(r.sceneW <= r.scrollW + 2, 'iPad: bản đồ vừa khung, không phải kéo');
+    eq(r.doorsBack, 5, vp + ': bố mẹ chọn dạng cửa thì về 5 cửa');
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('voice-bad: giọng máy báo hỏng (synthesis-failed) thì lời dẫn vẫn chờ đủ lâu để bé đọc chữ, lần sau bỏ qua giọng đó', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const o={}; const fake={name:'Giọng hỏng', lang:'vi-VN', localService:true, default:false};
