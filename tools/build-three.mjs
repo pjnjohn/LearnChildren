@@ -19,7 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const THREE_VERSION = '0.170.0';
-const ESBUILD_VERSION = '0.24';
+const ESBUILD_VERSION = '0.24.2';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'vendor', 'three');
 const TMP = process.env.BUILD_THREE_TMP || path.join(os.tmpdir(), 'bhv-build-three');

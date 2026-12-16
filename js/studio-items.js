@@ -35,5 +35,6 @@ const STUDIO_ITEMS = [
   {id:'buddy-teddy',   group:'buddy', vi:'gấu bông',       en:'teddy bear',     ipa:'/ˈtedi ber/',         ic:'🧸', c:'#d2a679'},
   {id:'buddy-kitten',  group:'buddy', vi:'mèo con',        en:'kitten',         ipa:'/ˈkɪtən/',            ic:'🐈', c:'#f1e4d8'},
   {id:'buddy-puppy',   group:'buddy', vi:'cún con',        en:'puppy',          ipa:'/ˈpʌpi/',             ic:'🐶', c:'#e7c27d'},
-  {id:'buddy-unicorn', group:'buddy', vi:'kỳ lân',         en:'unicorn',        ipa:'/ˈjuːnɪkɔːrn/',       ic:'🦄', c:'#e5d2f5'}
+  {id:'buddy-unicorn', group:'buddy', vi:'kỳ lân',         en:'unicorn',        ipa:'/ˈjuːnɪkɔːrn/',       ic:'🦄', c:'#e5d2f5'},
+  {id:'buddy-robot',   group:'buddy', vi:'rô-bốt',         en:'robot',          ipa:'/ˈroʊbɑːt/',          ic:'🤖', c:'#b9d3e8'}
 ];

@@ -21,7 +21,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- máy chủ tĩnh ---------- */
 const MIME = { '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.webp': 'image/webp', '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
-  '.json':'application/json', '.png':'image/png', '.mp3':'audio/mpeg', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json' };
+  '.json':'application/json', '.glb':'model/gltf-binary', '.png':'image/png', '.mp3':'audio/mpeg', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -128,7 +128,10 @@ function glbParse(p) {
   assert(b.readUInt32LE(0) === 0x46546C67, p + ': không phải file GLB');
   let off = 12, json = null, bin = null;
   while (off < b.length) {
-    const len = b.readUInt32LE(off), type = b.readUInt32LE(off + 4), data = b.subarray(off + 8, off + 8 + len);
+    if (off + 8 > b.length) throw new Error(p + ': GLB bị cắt dở ở đầu chunk (offset ' + off + ')');
+    const len = b.readUInt32LE(off), type = b.readUInt32LE(off + 4);
+    if (off + 8 + len > b.length) throw new Error(p + ': GLB bị cắt dở, chunk dài ' + len + ' nhưng file chỉ còn ' + (b.length - off - 8) + ' byte');
+    const data = b.subarray(off + 8, off + 8 + len);
     if (type === 0x4E4F534A) json = JSON.parse(data.toString('utf8')); else if (type === 0x004E4942) bin = data;
     off += 8 + len;
   }
@@ -139,7 +142,7 @@ const glbAnimNames = p => (glbParse(p).json.animations || []).map(a => a.name);
 function glbMaxTexture(p) {
   const { json, bin } = glbParse(p); let max = 0;
   for (const im of json.images || []) {
-    if (im.bufferView == null) continue;
+    if (im.bufferView == null) throw new Error(p + ': hình dán dùng uri/không có bufferView, test không đo được cỡ — nhúng vào GLB (bufferView) hoặc mở rộng test');
     const v = json.bufferViews[im.bufferView], d = bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength);
     if (d.readUInt32BE(0) === 0x89504E47) max = Math.max(max, d.readUInt32BE(16), d.readUInt32BE(20));
     else if (d[0] === 0xFF && d[1] === 0xD8) {
@@ -149,19 +152,27 @@ function glbMaxTexture(p) {
         if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { max = Math.max(max, d.readUInt16BE(o + 5), d.readUInt16BE(o + 7)); break; }
         o += 2 + d.readUInt16BE(o + 2);
       }
-    }
+      if (!max) throw new Error(p + ': không đọc được cỡ ảnh JPEG');
+    } else throw new Error(p + ': hình dán không phải PNG/JPEG, test không đo được cỡ');
   }
   return max;
 }
-test('studio-3d-files: gói three ≤ 1 MB; mô hình rô-bốt thử ≤ 5 MB, có điệu "Dance", hình dán ≤ 1024 px', async () => {
+test('studio-3d-files: gói three ≤ 1 MB; mọi nhân vật trong STUDIO_3D có file ≤ 5 MB, có điệu khai báo, hình dán ≤ 1024 px', async () => {
   const three = path.join(ROOT, 'vendor/three/three-studio.mjs');
   assert(fs.existsSync(three), 'thiếu vendor/three/three-studio.mjs (chạy node tools/build-three.mjs)');
   assert(fs.statSync(three).size <= 1024 * 1024, 'gói three quá 1 MB');
-  const p = 'img/studio/3d/robot.glb';
-  assert(fs.existsSync(path.join(ROOT, p)), 'thiếu ' + p);
-  assert(fs.statSync(path.join(ROOT, p)).size <= 5 * 1024 * 1024, p + ' quá 5 MB');
-  assert(glbAnimNames(p).includes('Dance'), 'không có điệu "Dance" trong ' + p + ' (có: ' + glbAnimNames(p) + ')');
-  assert(glbMaxTexture(p) <= 1024, p + ': hình dán quá 1024 px');
+  const src = fs.readFileSync(path.join(ROOT, 'js/studio-3d-list.js'), 'utf8');
+  const vm = await import('node:vm'); const ctx = {}; vm.runInNewContext(src + ';this.STUDIO_3D=STUDIO_3D', ctx);
+  const ids = Object.keys(ctx.STUDIO_3D);
+  assert(ids.length > 0, 'STUDIO_3D rỗng');
+  for (const id of ids) {
+    const e = ctx.STUDIO_3D[id], p = 'img/studio/3d/' + e.file;
+    assert(e.file && e.clip, id + ': thiếu file hoặc clip');
+    assert(fs.existsSync(path.join(ROOT, p)), id + ': thiếu ' + p);
+    assert(fs.statSync(path.join(ROOT, p)).size <= 5 * 1024 * 1024, p + ' quá 5 MB');
+    assert(glbAnimNames(p).includes(e.clip), id + ': không có điệu "' + e.clip + '" trong ' + p + ' (có: ' + glbAnimNames(p) + ')');
+    assert(glbMaxTexture(p) <= 1024, p + ': hình dán quá 1024 px');
+  }
 });
 
 const STUDIO_OPEN = `(async()=>{ settings.enabled.studio=true; saveSettings(); goHome(); openGame('studio'); })()`;
@@ -202,7 +213,7 @@ test('mini-studio-cam: Studio ẩn mặc định, bố mẹ bật thì hiện �
   }
 });
 
-test('mini-studio-items: 26 món đúng danh sách hình AI, khay chọn theo nhóm (mỗi nhóm một món), đọc tên hai thứ tiếng, hình tạm khi chưa có ảnh, mỗi bé giữ đồ riêng', async () => {
+test('mini-studio-items: 27 món đúng danh sách hình AI, khay chọn theo nhóm (mỗi nhóm một món), đọc tên hai thứ tiếng, hình tạm khi chưa có ảnh, mỗi bé giữ đồ riêng', async () => {
   const doc = fs.readFileSync(path.join(ROOT, 'docs/studio-hinh-AI.md'), 'utf8');
   const want = [...new Set([...doc.matchAll(/^\| ([a-z-]+)\.png \|/gm)].map(m => m[1]))].filter(id => !/-(body|head|arm)$/.test(id)).sort();
   eq(want.length, 26, 'docs/studio-hinh-AI.md phải có 26 món');
@@ -210,8 +221,10 @@ test('mini-studio-items: 26 món đúng danh sách hình AI, khay chọn theo nh
   const d = await ev(`(()=>{ const ids=STUDIO_ITEMS.map(x=>x.id); return { n:STUDIO_ITEMS.length, ids:ids.slice().sort(), uniq:new Set(ids).size,
     badGroup:STUDIO_ITEMS.filter(x=>!STUDIO_GROUPS.includes(x.group)).map(x=>x.id), badText:STUDIO_ITEMS.filter(x=>!(x.vi&&x.en&&x.ipa)).map(x=>x.id),
     groups:STUDIO_GROUPS.join() }; })()`);
-  eq(d.n, 26, 'số món'); eq(d.uniq, 26, 'id trùng'); eq(d.groups, 'head,ears,face,frame,buddy', 'nhóm');
-  eq(d.ids.join(), want.join(), 'id khớp tên file trong docs/studio-hinh-AI.md');
+  eq(d.n, 27, 'số món'); eq(d.uniq, 27, 'id trùng'); eq(d.groups, 'head,ears,face,frame,buddy', 'nhóm');
+  eq(d.ids.filter(x => x !== 'buddy-robot').join(), want.join(), 'id khớp tên file trong docs/studio-hinh-AI.md (trừ rô-bốt 3D, không có hình 2D)');
+  assert(await ev(`STUDIO_ITEMS.some(i=>i.id==='buddy-robot' && i.group==='buddy')`), 'thiếu buddy-robot');
+  eq(await ev(`Object.keys(STUDIO_3D).filter(k=>!STUDIO_ITEMS.some(i=>i.id===k && i.group==='buddy')).join()`), '', 'STUDIO_3D có khoá không phải bạn đồng hành');
   eq(d.badGroup.join(), '', 'nhóm sai'); eq(d.badText.join(), '', 'thiếu vi/en/ipa');
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
