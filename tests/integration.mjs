@@ -122,6 +122,48 @@ test('deploy: mọi file app cần (sw.js, cả hình Twemoji và font cờ) n�
 });
 
 /* ---------- 🎬 Studio của bé ---------- */
+/* đọc GLB (header 12 byte + các chunk): trả về JSON và cục nhị phân */
+function glbParse(p) {
+  const b = fs.readFileSync(path.join(ROOT, p));
+  assert(b.readUInt32LE(0) === 0x46546C67, p + ': không phải file GLB');
+  let off = 12, json = null, bin = null;
+  while (off < b.length) {
+    const len = b.readUInt32LE(off), type = b.readUInt32LE(off + 4), data = b.subarray(off + 8, off + 8 + len);
+    if (type === 0x4E4F534A) json = JSON.parse(data.toString('utf8')); else if (type === 0x004E4942) bin = data;
+    off += 8 + len;
+  }
+  return { json, bin };
+}
+const glbAnimNames = p => (glbParse(p).json.animations || []).map(a => a.name);
+/* cỡ lớn nhất (px) của các hình dán trong GLB: đọc PNG (IHDR) hoặc JPEG (SOFn) từ bufferView của ảnh */
+function glbMaxTexture(p) {
+  const { json, bin } = glbParse(p); let max = 0;
+  for (const im of json.images || []) {
+    if (im.bufferView == null) continue;
+    const v = json.bufferViews[im.bufferView], d = bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength);
+    if (d.readUInt32BE(0) === 0x89504E47) max = Math.max(max, d.readUInt32BE(16), d.readUInt32BE(20));
+    else if (d[0] === 0xFF && d[1] === 0xD8) {
+      for (let o = 2; o + 9 < d.length;) {
+        if (d[o] !== 0xFF) { o++; continue; }
+        const m = d[o + 1];
+        if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { max = Math.max(max, d.readUInt16BE(o + 5), d.readUInt16BE(o + 7)); break; }
+        o += 2 + d.readUInt16BE(o + 2);
+      }
+    }
+  }
+  return max;
+}
+test('studio-3d-files: gói three ≤ 1 MB; mô hình rô-bốt thử ≤ 5 MB, có điệu "Dance", hình dán ≤ 1024 px', async () => {
+  const three = path.join(ROOT, 'vendor/three/three-studio.mjs');
+  assert(fs.existsSync(three), 'thiếu vendor/three/three-studio.mjs (chạy node tools/build-three.mjs)');
+  assert(fs.statSync(three).size <= 1024 * 1024, 'gói three quá 1 MB');
+  const p = 'img/studio/3d/robot.glb';
+  assert(fs.existsSync(path.join(ROOT, p)), 'thiếu ' + p);
+  assert(fs.statSync(path.join(ROOT, p)).size <= 5 * 1024 * 1024, p + ' quá 5 MB');
+  assert(glbAnimNames(p).includes('Dance'), 'không có điệu "Dance" trong ' + p + ' (có: ' + glbAnimNames(p) + ')');
+  assert(glbMaxTexture(p) <= 1024, p + ': hình dán quá 1024 px');
+});
+
 const STUDIO_OPEN = `(async()=>{ settings.enabled.studio=true; saveSettings(); goHome(); openGame('studio'); })()`;
 const STUDIO_TRACKS = `(()=>{ const st=typeof Studio==='object'&&Studio.state; return st&&st.stream ? st.stream.getTracks().map(t=>t.readyState) : []; })()`;
 test('mini-studio-cam: Studio ẩn mặc định, bố mẹ bật thì hiện ở cửa Vẽ và truyện; camera trước chạy, rời trò hay ẩn trang thì tắt; bố mẹ tắt camera hoặc bé từ chối quyền thì dùng phông vẽ sẵn', async () => {
