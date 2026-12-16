@@ -26,11 +26,12 @@ const Buddy3D = {
   },
 
   lib() {
+    if (this._libNull && window.__studio3d) { this._libNull = false; this._libP = null; }   // gói tới muộn sau 15 giây
     if (this._libP) return this._libP;
     this._libP = new Promise(res => {
       if (window.__studio3d) return res(window.__studio3d);
       let done = false, timer = 0;
-      const fin = v => { if (done) return; done = true; clearTimeout(timer); window.removeEventListener('studio3d-lib', onLib); res(v); };
+      const fin = v => { if (done) return; done = true; this._libNull = !v; clearTimeout(timer); window.removeEventListener('studio3d-lib', onLib); res(v); };
       const onLib = () => fin(window.__studio3d || null);
       window.addEventListener('studio3d-lib', onLib);
       timer = setTimeout(() => fin(null), 15000);
@@ -48,7 +49,7 @@ const Buddy3D = {
       const cv = document.createElement('canvas');
       const r = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
       r.setPixelRatio(1); r.setClearColor(0x000000, 0);
-      cv.addEventListener('webglcontextlost', () => { this._lost = true; });
+      cv.addEventListener('webglcontextlost', () => { if (this._cv === cv) this._lost = true; });   // canvas cũ đã dispose báo muộn thì bỏ qua
       const scene = new T.Scene();
       scene.add(new T.HemisphereLight(0xffffff, 0xb8c4d8, 2.2));
       const sun = new T.DirectionalLight(0xffffff, 1.8); sun.position.set(-2, 4, 3); scene.add(sun);

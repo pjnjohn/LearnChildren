@@ -287,6 +287,10 @@ test('mini-studio-3d-engine: Buddy3D tải rô-bốt, vẽ khung có hình, nh�
   await ev(`Buddy3D.dispose()`); eq(await ev(`Buddy3D.ready('buddy-robot')`), false, 'giải phóng');
   // tải xong sau khi đã giải phóng thì vứt kết quả
   eq(await ev(`(async()=>{ const p=Buddy3D.load('buddy-robot'); Buddy3D.dispose(); return [await p, Buddy3D.ready('buddy-robot')].join(); })()`), 'false,false', 'tải cũ bị vứt');
+  // đổi bạn nhảy nhanh: dispose rồi load ngay – sự kiện mất ngữ cảnh muộn của canvas cũ không được làm hỏng renderer mới
+  assert(await ev(`Buddy3D.load('buddy-robot')`), 'tải lại');
+  assert(await ev(`(async()=>{ Buddy3D.dispose(); const ok=await Buddy3D.load('buddy-robot'); await new Promise(r=>setTimeout(r,300)); return ok && !!Buddy3D.render('buddy-robot',200,300,1,0.5); })()`), 'dispose rồi load ngay: vẫn vẽ được');
+  await ev(`Buddy3D.dispose()`);
   await ev(`goHome(); window.STUDIO_NO_FACE=false`);
   eq(pageErrors.length, 0);
 });
