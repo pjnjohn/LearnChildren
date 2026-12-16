@@ -39,6 +39,7 @@ function saveSettings(){ store.set('settings', settings);
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 const APP_VERSION = '2026-12-15 · 155';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
 const recordsOn = () => settings.records!==false;

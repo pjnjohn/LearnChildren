@@ -159,6 +159,27 @@ const Buddy3D = {
     this._lost = false; this.slow = false; this._fps = { t0: 0, n: 0, done: false };
   },
 
+  // giữ tối đa KEEP mô hình trong bộ nhớ Studio: prune(id) ghi lần dùng id, rồi xoá GLB ngoài KEEP id mới dùng nhất và các bản ?v= cũ
+  KEEP: 8,
+  prune(id) {
+    let u = store.get('studio3dUsed', {});
+    if (!u || typeof u !== 'object' || Array.isArray(u)) u = {};
+    const has = typeof STUDIO_3D === 'object';
+    if (id) {
+      u[id] = Date.now();
+      const clean = {}; for (const k in u) if (has && STUDIO_3D[k]) clean[k] = u[k];   // bỏ id không còn khai báo
+      u = clean; store.set('studio3dUsed', u);
+    }
+    if (!has || !window.caches || typeof STUDIO_CACHE_NAME !== 'string') return Promise.resolve(0);
+    const keep = {};
+    Object.keys(u).filter(k => STUDIO_3D[k]).sort((a, b) => u[b] - u[a]).slice(0, this.KEEP).forEach(k => {
+      const e = STUDIO_3D[k]; keep[new URL(this._base + e.file + '?v=' + (e.v || 1), location.href).href] = 1;
+    });
+    return caches.open(STUDIO_CACHE_NAME).then(c => c.keys().then(ks => Promise.all(ks
+      .filter(q => /\/img\/studio\/3d\/[^/]+\.glb$/.test(new URL(q.url).pathname) && !keep[q.url])
+      .map(q => c.delete(q))))).then(a => a.length).catch(() => 0);
+  },
+
   // ---- móc chỉ dùng cho test ----
   _lose() {
     this._lost = true;

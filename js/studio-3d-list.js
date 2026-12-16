@@ -6,6 +6,7 @@
      beats – số nhịp của một vòng điệu nhảy (không bắt buộc)
      scale – nhân thêm vào chiều cao tự đo (mặc định 1)
      lift  – độ nâng chân, tính theo phần của chiều cao (mặc định 0)
+     pic   – true nếu có ảnh chụp sẵn img/studio/3d/<id>.webp cho ô trong khay (không có thì app tự chụp khi mô hình tải xong)
    Thêm nhân vật mới: (1) thêm món nhóm 'buddy' vào js/studio-items.js,
    (2) bỏ file .glb vào img/studio/3d/, (3) thêm một dòng ở đây,
    (4) chạy test studio-3d-files để kiểm file, điệu nhảy và cỡ hình dán. */

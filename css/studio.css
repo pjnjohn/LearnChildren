@@ -55,3 +55,6 @@
 .sd-pal{max-width:calc(100% - 120px)}
 @media (orientation:landscape) and (min-width:600px){ .sd-note{right:300px} .sd-pal{max-width:calc(100% - 320px)} }
 @media (orientation:landscape) and (max-height:500px){ .sd-tray{padding:6px;gap:4px} .sd-tab{min-width:52px;min-height:48px;font-size:24px} .sd-item{width:66px;height:66px} .sd-tune{height:64px} .sd-ctl{gap:8px;top:8px} .sd-ctl button{width:52px;height:52px} .sd-ctl .sd-rec{width:68px;height:68px} }
+/* bạn nhảy 3D: nhãn nhỏ dịu màu ở góc ô */
+.sd-item{position:relative}
+.sd-3d{position:absolute;right:5px;bottom:5px;padding:1px 6px;border-radius:9px;background:#f1ecf8;color:#7a5aa0;font-size:11px;font-weight:800;line-height:16px;box-shadow:0 1px 3px rgba(40,20,70,.15);pointer-events:none}

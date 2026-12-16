@@ -295,6 +295,102 @@ test('mini-studio-3d-engine: Buddy3D tải rô-bốt, vẽ khung có hình, nh�
   eq(pageErrors.length, 0);
 });
 
+/* mở Studio, tắt camera cho khung ổn định (phông vẽ sẵn), có hàm chụp vùng và đếm điểm ảnh khác */
+const SD3_OPEN = async () => {
+  await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  await ev(`Studio.camOff(); Studio.state.mode='backdrop';
+    window.__sdSnap=r=>{ const c=Studio.state.canvas, d=Studio.dpr(); return c.getContext('2d').getImageData(Math.round(r.x*d), Math.round(r.y*d), Math.max(1,Math.round(r.w*d)), Math.max(1,Math.round(r.h*d))).data; };
+    window.__sdDiff=(a,b)=>{ const N=Math.min(a.length,b.length)/4; let n=0; for(let i=0;i<N*4;i+=4) if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>40) n++; return n/N; };
+    window.__sdBare=id=>{ const o=Studio.chosen.buddy; Studio.chosen.buddy=id; const r=Studio.buddyRect(); if(o) Studio.chosen.buddy=o; else delete Studio.chosen.buddy; return r; }`);
+  await sleep(300);
+};
+/* tỉ lệ điểm ảnh khác giữa vùng bạn nhảy hiện tại và cùng vùng khi bỏ bạn nhảy */
+const SD3_INK = `(async()=>{ const r=Studio.buddyRect(), a=__sdSnap(r), id=Studio.chosen.buddy; delete Studio.chosen.buddy; await new Promise(z=>setTimeout(z,250));
+  const b=__sdSnap(r); Studio.chosen.buddy=id; return __sdDiff(a,b); })()`;
+test('mini-studio-3d: bạn nhảy 3D trong Studio – vẽ vào canvas (cả clip), nhãn 3D trong khay, vừa khung, tắt 3D/đổi bạn/rời sớm/file hỏng thì về 2D không lỗi, giữ 8 mô hình', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await SD3_OPEN();
+    // khung trước khi chọn (cùng vùng bạn nhảy sẽ đứng)
+    await ev(`window.__r0=__sdBare('buddy-robot'); window.__s0=__sdSnap(__r0)`);
+    await ev(`Studio.tab('buddy')`); await sleep(100);
+    await ev(`document.querySelector('#stage .sd-item[data-id="buddy-robot"]').click()`);
+    await waitFor(`Studio.buddy3D()`, 8000); await sleep(450);   // qua 300 ms mờ dần
+    const diff = await ev(`__sdDiff(__sdSnap(Studio.buddyRect()), __s0)`);
+    assert(diff > 0.05, vp + ': vùng bạn nhảy 3D khác khung trước khi chọn (' + diff.toFixed(3) + ')');
+    assert(await ev(`!!document.querySelector('#stage .sd-item[data-id="buddy-robot"] .sd-3d')`), vp + ': ô rô-bốt có nhãn 3D');
+    eq(await ev(`!!document.querySelector('#stage .sd-item[data-id="buddy-teddy"] .sd-3d')`), false, vp + ': gấu 2D không có nhãn 3D');
+    // nằm trong khung, không đè nút quay (cả hai bên)
+    for (const side of ['left', 'right']) {
+      const f = await ev(`(()=>{ Studio.buddySide='${side}'; const r=Studio.buddyRect(), c=Studio.state.canvas.getBoundingClientRect(), b=document.querySelector('#stage .sd-rec').getBoundingClientRect();
+        const x=b.left-c.left, y=b.top-c.top, hit=r.x<x+b.width && x<r.x+r.w && r.y<y+b.height && y<r.y+r.h;
+        return {inside:r.x>=0 && r.y>=0 && r.x+r.w<=c.width+0.5 && r.y+r.h<=c.height+0.5, hit}; })()`);
+      assert(f.inside, vp + ' ' + side + ': bạn nhảy ra ngoài khung'); eq(f.hit, false, vp + ' ' + side + ': bạn nhảy đè nút quay');
+    }
+    await ev(`Studio.buddySide='left'`); await sleep(200);
+    await shot('studio-3d-' + vp);
+    // quay 2 giây: clip có thời lượng
+    await ev(`Studio._countMs=300; document.querySelector('#stage .sd-rec').click()`);
+    await waitFor(`Studio.rec.state==='rec'`, 4000); await sleep(1000);
+    assert(await ev(`Studio.buddy3D()`), vp + ': đang quay vẫn vẽ 3D'); await sleep(1000);
+    await ev(`document.querySelector('#stage .sd-rec').click()`);
+    await waitFor(`Studio.rec.state==='review'`, 5000);
+    await waitFor(`(()=>{ const v=document.querySelector('#stage .sd-review video'); return v && v.readyState>=1; })()`, 6000);
+    assert(await ev(`document.querySelector('#stage .sd-review video').duration>0`), vp + ': clip có thời lượng');
+    await ev(`document.querySelector('#stage .sd-redo').click()`); await waitFor(`Studio.rec.state==='idle'`, 3000);
+    // rời Studio: giải phóng
+    await ev(`goHome()`); await sleep(200);
+    eq(await ev(`Buddy3D.ready('buddy-robot')`), false, vp + ': rời Studio thì giải phóng mô hình');
+    // tắt 3D rồi mở lại (rô-bốt vẫn được chọn): vẽ 2D/ảnh, không lỗi
+    await ev(`window.STUDIO_NO_3D=true`); await SD3_OPEN();
+    eq(await ev(`Studio.chosen.buddy`), 'buddy-robot', vp + ': vẫn nhớ rô-bốt');
+    await sleep(600);
+    eq(await ev(`Studio.buddy3D()`), false, vp + ': tắt 3D thì không vẽ 3D');
+    const ink = await ev(SD3_INK); assert(ink > 0.05, vp + ': tắt 3D vẫn vẽ bạn nhảy (' + ink.toFixed(3) + ')');
+    await ev(`goHome(); window.STUDIO_NO_3D=false; window.STUDIO_NO_FACE=false`);
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+  await viewport('ipad');
+  // Review Focus 1: chọn rô-bốt rồi đổi ngay sang gấu → gấu 2D
+  await boot(); pageErrors = []; await SD3_OPEN();
+  await ev(`Studio.pick('buddy-robot'); Studio.pick('buddy-teddy')`); await sleep(3000);
+  eq(await ev(`Studio.buddy3D()`), false, 'đổi sang gấu: không vẽ 3D');
+  eq(await ev(`Studio.chosen.buddy+','+Studio.buddyIsChar()`), 'buddy-teddy,true', 'đang vẽ gấu 2D');
+  const inkT = await ev(SD3_INK); assert(inkT > 0.05, 'gấu có trên canvas (' + inkT.toFixed(3) + ')');
+  await ev(`goHome()`);
+  // Review Focus 2: chọn rô-bốt rồi rời sau 50 ms
+  await SD3_OPEN();
+  await ev(`Studio.pick('buddy-robot')`); await sleep(50); await ev(`goHome()`); await sleep(2000);
+  eq(pageErrors.length, 0, 'rời sớm không lỗi: ' + pageErrors.join(' | '));
+  eq(await ev(`Buddy3D.ready('buddy-robot')`), false, 'rời sớm: không giữ mô hình');
+  // Review Focus 4: file mô hình không tải được → bạn nhảy vẫn vẽ, không báo lỗi
+  await ev(`Buddy3D._base='img/studio/3d-missing/'`); await SD3_OPEN();
+  await sleep(2500);
+  eq(await ev(`Studio.chosen.buddy`), 'buddy-robot', 'file hỏng: vẫn chọn rô-bốt');
+  eq(await ev(`Studio.buddy3D()`), false, 'file hỏng: không vẽ 3D');
+  const inkM = await ev(SD3_INK); assert(inkM > 0.05, 'file hỏng: bạn nhảy vẫn vẽ (' + inkM.toFixed(3) + ')');
+  eq(await ev(`document.querySelector('#stage .sd-note').hidden`), true, 'file hỏng: không có dòng báo lỗi');
+  await ev(`goHome(); Buddy3D._base='img/studio/3d/'`);
+  eq(pageErrors.filter(e => !/3d-missing/.test(e)).join(' | '), '', 'file hỏng: lỗi JS');
+  // giữ 8 mô hình: tên bộ nhớ trùng sw.js; xoá GLB ngoài 8 mô hình mới dùng nhất và bản ?v= cũ
+  const swName = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/const STUDIO_CACHE = '([^']+)'/)[1];
+  eq(await ev(`STUDIO_CACHE_NAME`), swName, 'STUDIO_CACHE_NAME trùng STUDIO_CACHE trong sw.js');
+  const P = await ev(`(async()=>{ const c=await caches.open(STUDIO_CACHE_NAME), U=f=>new URL('img/studio/3d/'+f, location.href).href;
+    for(const q of await c.keys()) if(/\\/img\\/studio\\/3d\\//.test(q.url)) await c.delete(q);
+    const u={}; for(let i=0;i<10;i++){ STUDIO_3D['fake'+i]={file:'fake'+i+'.glb', clip:'Dance', v:2}; u['fake'+i]=1000+i; await c.put(U('fake'+i+'.glb?v=2'), new Response('x')); }
+    await c.put(U('fake9.glb?v=1'), new Response('old')); await c.put(U('fake8.glb'), new Response('old')); await c.put(U('fake0.webp'), new Response('pic'));
+    store.set('studio3dUsed', u); await Buddy3D.prune();
+    const all=(await c.keys()).map(q=>new URL(q.url)).filter(x=>/\\/img\\/studio\\/3d\\//.test(x.pathname)).map(x=>x.pathname.split('/').pop()+x.search);
+    await Buddy3D.prune('fake1'); const rec=store.get('studio3dUsed',{}).fake1>1e12;
+    for(const q of await c.keys()) if(/\\/img\\/studio\\/3d\\/fake/.test(q.url)) await c.delete(q);
+    for(let i=0;i<10;i++) delete STUDIO_3D['fake'+i]; store.set('studio3dUsed', {});
+    return {glb:all.filter(f=>/\\.glb/.test(f)).sort(), webp:all.includes('fake0.webp'), rec}; })()`);
+  eq(P.glb.join(), [2, 3, 4, 5, 6, 7, 8, 9].map(i => 'fake' + i + '.glb?v=2').join(), 'giữ đúng 8 mô hình mới dùng nhất, bỏ bản ?v= cũ');
+  assert(P.webp, 'không xoá ảnh .webp'); assert(P.rec, 'prune(id) ghi lần dùng');
+  await ev(`window.STUDIO_NO_FACE=false`);
+  eq(pageErrors.filter(e => !/3d-missing/.test(e)).join(' | '), '', 'lỗi JS');
+});
+
 test('mini-studio-face: vị trí đồ theo khuôn mặt (studioAnchor), nhận diện trong Worker không treo, máy yếu/không hỗ trợ thì kéo tay (dời và phóng to), không đứng hình', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const a = await ev(`[studioAnchor({w:1.2,dy:-0.9},{x:0.5,y:0.4,w:0.3,rot:0},540,960), studioAnchor({w:1.2,dy:-0.9},{x:0.5,y:0.4,w:0.3,rot:Math.PI/2},540,960)]`);
