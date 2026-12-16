@@ -85,6 +85,8 @@ button{border:0;cursor:pointer;touch-action:manipulation;background:none;padding
 .door-back{flex:none}
 .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.2vw,26px)}
 .dgrid .tile{position:relative;min-height:clamp(120px,26vh,260px)}
+/* bản 162: có dòng báo giọng đọc thì ô thấp bớt để trang cửa vẫn vừa một màn */
+#voiceNotice:not([hidden]) + #tiles .dgrid .tile{min-height:clamp(112px,22vh,240px)}
 .dgrid .tile .ic{font-size:clamp(58px,9vh,110px)}
 @media (min-width:700px){.dgrid.many{grid-template-columns:repeat(4,1fr)}.dgrid.more{grid-template-columns:repeat(5,1fr)}.dgrid.most{grid-template-columns:repeat(6,1fr)}}
 @media (max-width:699px){.dgrid{grid-template-columns:repeat(2,1fr)}}
