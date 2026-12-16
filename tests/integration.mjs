@@ -172,6 +172,7 @@ test('studio-3d-files: gói three ≤ 1 MB; mọi nhân vật trong STUDIO_3D c�
     assert(fs.statSync(path.join(ROOT, p)).size <= 5 * 1024 * 1024, p + ' quá 5 MB');
     assert(glbAnimNames(p).includes(e.clip), id + ': không có điệu "' + e.clip + '" trong ' + p + ' (có: ' + glbAnimNames(p) + ')');
     assert(glbMaxTexture(p) <= 1024, p + ': hình dán quá 1024 px');
+    if (e.pic) assert(fs.existsSync(path.join(ROOT, 'img/studio/3d/' + id + '.webp')), id + ': khai pic:true nhưng thiếu img/studio/3d/' + id + '.webp');
   }
 });
 
@@ -280,10 +281,24 @@ test('mini-studio-3d-engine: Buddy3D tải rô-bốt, vẽ khung có hình, nh�
   eq(await ev(`delete STUDIO_3D['buddy-robot'].beats; Buddy3D.speed('buddy-robot',0.25)`), 1.6, 'nhạc rất nhanh: kẹp 1.6');
   // đổi cỡ: canvas theo cỡ mới, không méo (Review Focus 5)
   eq(await ev(`(()=>{ const c=Buddy3D.render('buddy-robot',300,200,1,0.5); return [c.width,c.height].join('x'); })()`), '512x341', 'cạnh dài 512, giữ tỉ lệ');
+  // tay chân không bị cắt ở mép khung trong cả điệu nhảy (8 thời điểm, khung dọc và ngang): 2 cột mép trái/phải và 2 hàng trên trong suốt
+  const edge = await ev(`(()=>{ const out=[], D=Buddy3D.clipDur('buddy-robot'); for(const [w,h] of [[200,300],[300,200],[180,320]]) for(let i=0;i<8;i++){
+    const c=Buddy3D.render('buddy-robot',w,h,D*i/8,0), x=document.createElement('canvas'); x.width=c.width; x.height=c.height; const g=x.getContext('2d'); g.drawImage(c,0,0);
+    const d=g.getImageData(0,0,c.width,c.height).data, W=c.width, H=c.height; let n=0;
+    for(let y=0;y<H;y++) for(const xx of [0,1,W-2,W-1]) if(d[(y*W+xx)*4+3]>10) n++;
+    for(let y=0;y<2;y++) for(let xx=0;xx<W;xx++) if(d[(y*W+xx)*4+3]>10) n++;
+    if(n) out.push(w+'x'+h+'@'+i+':'+n); } return out.join(' '); })()`);
+  eq(edge, '', 'rô-bốt chạm mép khung');
   // mất ngữ cảnh (Review Focus 3)
   eq(await ev(`Buddy3D._lose(); Buddy3D.render('buddy-robot',200,300,1,0.5)`), null, 'mất ngữ cảnh: không vẽ');
   // chậm
   eq(await ev(`Buddy3D._fakeFps(12); Buddy3D.slow`), true, 'dưới 20 khung/giây: lui về 2D');
+  eq(await ev(`Buddy3D._fakeFps(3); Buddy3D.slow`), true, 'hụt hơi liên tục (3 khung/giây): lui về 2D');
+  // khoảng nghỉ (trang ẩn, đổi bạn nhảy) không bị tính là chậm: đo lại từ đầu
+  const F0 = `Buddy3D._fps={t0:0,n:0,last:0,gaps:0,done:false}; Buddy3D.slow=false;`;
+  eq(await ev(`(()=>{ ${F0} let t=1; for(;t<1000;t+=16) Buddy3D.tick(t); t+=3500; for(const e=t+3200;t<e;t+=16) Buddy3D.tick(t); return Buddy3D.slow+','+Buddy3D._fps.done; })()`), 'false,true', 'nghỉ 3,5 giây giữa chừng: không coi là chậm');
+  eq(await ev(`(()=>{ ${F0} Buddy3D.tick(1); Buddy3D.tick(17); Buddy3D.pauseFps(); Buddy3D.tick(4000); return Buddy3D.slow+','+Buddy3D._fps.gaps; })()`), 'false,0', 'pauseFps: không tính là hụt hơi');
+  await ev(F0);
   await ev(`Buddy3D.dispose()`); eq(await ev(`Buddy3D.ready('buddy-robot')`), false, 'giải phóng');
   // tải xong sau khi đã giải phóng thì vứt kết quả
   eq(await ev(`(async()=>{ const p=Buddy3D.load('buddy-robot'); Buddy3D.dispose(); return [await p, Buddy3D.ready('buddy-robot')].join(); })()`), 'false,false', 'tải cũ bị vứt');

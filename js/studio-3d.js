@@ -12,7 +12,7 @@ const Buddy3D = {
   _models: {},         // id → { root, mixer, clip, hw }
   _seq: 0, _gen: 0,    // số thứ tự lần tải / số lần giải phóng: kết quả cũ thì vứt
   _lost: false,
-  _fps: { t0: 0, n: 0, done: false },
+  _fps: { t0: 0, n: 0, last: 0, gaps: 0, done: false },
 
   supported() {
     if (window.STUDIO_NO_3D) return false;
@@ -94,11 +94,25 @@ const Buddy3D = {
     if (!clip) clip = anims[0] || null;
     const mixer = new T.AnimationMixer(obj);
     if (clip) mixer.clipAction(clip).play();
-    this._models[id] = { root: root, mixer: mixer, clip: clip, hw: Math.max(size.x, size.z) * k / 2 };
+    // khung camera đo trên cả điệu nhảy (8 thời điểm, theo khung xương), không chỉ tư thế gốc: tay vươn ra không bị cắt
+    let hw = Math.max(size.x, size.z) * k / 2, top = 1;
+    const n = clip && clip.duration > 0 ? 8 : 1, b = new T.Box3();
+    for (let i = 0; i < n; i++) {
+      if (clip) mixer.setTime(clip.duration * i / n);
+      obj.updateMatrixWorld(true);
+      b.makeEmpty(); b.setFromObject(obj, true);
+      if (b.isEmpty()) continue;
+      hw = Math.max(hw, -b.min.x, b.max.x, -b.min.z, b.max.z); top = Math.max(top, b.max.y);
+    }
+    if (clip) mixer.setTime(0);
+    this._models[id] = { root: root, mixer: mixer, clip: clip, hw: hw, top: top };
     return true;
   },
 
   ready(id) { return !!this._models[id]; },
+
+  // đang vẽ được bằng 3D (chưa lui về 2D)
+  active(id) { return this.supported() && !this.slow && !this._lost && this.ready(id); },
 
   clipDur(id) { const m = this._models[id]; return m && m.clip ? m.clip.duration : 0; },
 
@@ -120,21 +134,26 @@ const Buddy3D = {
     m.mixer.setTime(Math.max(0, t) * this.speed(id, beat) * (calm ? 0.5 : 1));
     // camera ngang ngực, đủ cả người (cao 1, chân ở 0) theo cả chiều dọc lẫn chiều ngang
     const cam = this._cam, aspect = cw / ch, tn = Math.tan(cam.fov * Math.PI / 360), cy = 0.55;
-    const d = Math.max(0.62 / tn, (m.hw * 1.25 + 0.05) / (tn * aspect));
+    const d = Math.max(Math.max(0.62, m.top - cy + 0.06) / tn, (m.hw * 1.12 + 0.05) / (tn * aspect));
     cam.aspect = aspect; cam.position.set(0, cy, d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
     this._shadow.scale.setScalar(Math.max(0.18, m.hw * 0.9));
     r.render(this._scene, cam);
     return this._cv;
   },
 
-  // đo khung/giây trong 3 giây đầu kể từ khung 3D đầu tiên; Studio gọi mỗi khung có vẽ 3D
+  // đo khung/giây trong 3 giây liền kể từ khung 3D đầu tiên; Studio gọi mỗi khung có vẽ 3D.
+  // Khoảng trống > 250 ms (trang ẩn, bé đổi bạn nhảy rồi chọn lại) thì đo lại từ đầu; máy hụt hơi liên tục (8 lần) thì coi là chậm.
   tick(now) {
     const f = this._fps;
     if (f.done || this.slow) return;
+    if (f.t0 && now - f.last > 250) { if (++f.gaps >= 8) { f.done = true; this.slow = true; return; } f.t0 = 0; }
+    f.last = now;
     if (!f.t0) { f.t0 = now || 1e-6; f.n = 0; return; }
     f.n++;
     if (now - f.t0 >= 3000) { f.done = true; if (f.n * 1000 / (now - f.t0) < 20) this.slow = true; }
   },
+  // Studio gọi khi khung không vẽ 3D hoặc trang bị ẩn: lần vẽ 3D sau đo lại từ đầu (không tính là hụt hơi)
+  pauseFps() { const f = this._fps; if (!f.done) f.t0 = 0; },
 
   _free(obj) {
     obj.traverse(o => {
@@ -156,7 +175,7 @@ const Buddy3D = {
     if (this._shadow) { this._shadow.geometry.dispose(); this._shadow.material.dispose(); }
     if (this._r) { try { this._r.dispose(); this._r.forceContextLoss(); } catch (e) {} }
     this._r = this._cv = this._scene = this._cam = this._shadow = null;
-    this._lost = false; this.slow = false; this._fps = { t0: 0, n: 0, done: false };
+    this._lost = false; this.slow = false; this._fps = { t0: 0, n: 0, last: 0, gaps: 0, done: false };
   },
 
   // giữ tối đa KEEP mô hình trong bộ nhớ Studio: prune(id) ghi lần dùng id, rồi xoá GLB ngoài KEEP id mới dùng nhất và các bản ?v= cũ
@@ -187,7 +206,7 @@ const Buddy3D = {
     if (x) x.loseContext();
   },
   _fakeFps(n) {
-    this._fps = { t0: 0, n: 0, done: false }; this.slow = false;
+    this._fps = { t0: 0, n: 0, last: 0, gaps: 0, done: false }; this.slow = false;
     if (!(n > 0)) n = 1;
     const step = 1000 / n;
     for (let t = 1; ; t += step) { this.tick(t); if (this._fps.done) break; }

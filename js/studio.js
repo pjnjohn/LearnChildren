@@ -228,8 +228,7 @@ const Studio = {
   },
   /* ---- bạn nhảy 3D (js/studio-3d.js): tải ở nền, chưa xong hay lui về 2D thì vẽ 2D như cũ ---- */
   _3dId:null, _3dAt:0,
-  buddy3D(){ const id=this.chosen.buddy; return !!(id && typeof STUDIO_3D==='object' && STUDIO_3D[id] && typeof Buddy3D==='object'
-    && Buddy3D.supported() && !Buddy3D.slow && !Buddy3D._lost && Buddy3D.ready(id)); },
+  buddy3D(){ const id=this.chosen.buddy; return !!(id && typeof STUDIO_3D==='object' && STUDIO_3D[id] && typeof Buddy3D==='object' && Buddy3D.active(id)); },
   load3D(id){
     if(typeof STUDIO_3D!=='object' || !STUDIO_3D[id] || typeof Buddy3D!=='object' || !Buddy3D.supported()) return;
     Buddy3D.load(id).then(ok=>{ if(!ok || !this.live || !Buddy3D.ready(id)) return; this.shot3D(id); Buddy3D.prune(id); }).catch(()=>{});
@@ -243,9 +242,9 @@ const Studio = {
   },
   buddyIsChar(){ const id=this.chosen.buddy; return !!(id && typeof STUDIO_CHARS==='object' && STUDIO_CHARS[id]); },
   drawBuddy(ctx){
-    const r=this.buddyRect(); if(!r) return; const d=this.dpr(), id=this.chosen.buddy;
+    const r=this.buddyRect(); if(!r){ if(typeof Buddy3D==='object') Buddy3D.pauseFps(); return; } const d=this.dpr(), id=this.chosen.buddy;
     const c3=this.buddy3D() ? Buddy3D.render(id, r.w*d, r.h*d, this.time(), this.beat) : null;
-    if(!c3){ this._3dId=null; return this.drawBuddy2D(ctx, r, d); }
+    if(!c3){ this._3dId=null; if(typeof Buddy3D==='object') Buddy3D.pauseFps(); return this.drawBuddy2D(ctx, r, d); }
     const now=performance.now(); Buddy3D.tick(now);
     if(this._3dId!==id){ this._3dId=id; this._3dAt=now; }
     const a=Math.min(1, (now-this._3dAt)/300);   // 300 ms đầu: hình 3D hiện dần, hình 2D mờ đi
@@ -263,7 +262,7 @@ const Studio = {
   },
   drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },
-  loop(){ if(!this.live) return; if(!document.hidden) this.draw();
+  loop(){ if(!this.live) return; if(!document.hidden) this.draw(); else if(typeof Buddy3D==='object') Buddy3D.pauseFps();
     const r=this.rec; if(r && r.state==='rec' && this._ctl) this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(performance.now()-r.t0)/this._maxMs).toFixed(3)); this.raf=requestAnimationFrame(()=>this.loop()); }
 };
 
@@ -425,7 +424,7 @@ function startStudio(stage){
   if(!store.get('studioIntro', false)){ store.set('studioIntro', true); buddy('Mình cùng quay clip nhé! Chọn đồ đội lên đầu rồi bấm nút quay.','Let\'s make a clip! Pick something to wear, then press record.'); }
   else pal.hidden=true;
   Studio.size();
-  const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden){ if(Studio.rec && (Studio.rec.state==='rec' || Studio.rec.state==='count')) Studio.recCancel(); Studio.camOff(); } else if(Studio.live) Studio.camOn(); };
+  const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden){ if(typeof Buddy3D==='object') Buddy3D.pauseFps(); if(Studio.rec && (Studio.rec.state==='rec' || Studio.rec.state==='count')) Studio.recCancel(); Studio.camOff(); } else if(Studio.live) Studio.camOn(); };
   window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
   canvas.addEventListener('pointerdown', e=>Studio.onDown(e));
   root.addEventListener('pointerdown', ()=>{ const A=Studio.audio; if(A && A.ctx.state==='suspended') A.ctx.resume().catch(()=>{}); }, true);
