@@ -86,7 +86,15 @@ const MapHome = {
     // xoay máy: đổi giữa bản đồ và một hàng thì vẽ lại, không thì chỉ co giãn
     this._onrz=()=>{ clearTimeout(this._rz); this._rz=setTimeout(()=>{ if(!scroll.isConnected) return; if(this.useRow(scroll)!==Lay.row) renderHome(); else this.fit(scroll, scene, Lay); }, 120); };
     addEventListener('resize', this._onrz);
+    if(!scroll.getBoundingClientRect().width) this.whenShown(scroll);
     return s;
+  },
+  /* vẽ lúc màn chính đang ẩn (đóng trang bố mẹ, đổi bé…) thì đo ra 0 và bản đồ cao 1px – màn trắng trơn.
+     Chờ khung hiện ra rồi đo lại (đổi bố cục nếu cần). */
+  whenShown(scroll){
+    const go=()=>{ if(!scroll.isConnected) return true; if(!scroll.getBoundingClientRect().width) return false; this._onrz(); return true; };
+    if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(go()) ro.disconnect(); }); ro.observe(scroll); }
+    else { const tick=()=>{ if(!go()) setTimeout(tick, 250); }; setTimeout(tick, 250); }
   },
   /* 📋 bảng tin: Học tiếp (bé chạm là gấu dẫn vào bài) + 🐢🐰🦁 bé tự chọn mức */
   board(spot){

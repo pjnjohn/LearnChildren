@@ -4179,6 +4179,24 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
   }
 });
 
+test('home-map-hidden: màn chính vẽ lúc đang ẩn (đóng trang bố mẹ, đổi bé, quay lại app) vẫn hiện đủ bản đồ khi hiện ra, không trắng trơn', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map'}))` }); pageErrors = [];
+    await sleep(400);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={};
+      const h=()=>{ const sc=document.querySelector('#tiles .map-scroll'); return sc ? Math.round(sc.getBoundingClientRect().height) : -1; };
+      o.before=h();
+      openParent && openParent(); await w(300); closeParent(); await w(400); o.parent=h();
+      $('#home').hidden=true; renderHome(); $('#home').hidden=false; await w(400); o.hidden=h();
+      return o; })()`);
+    await shot('home-map-hidden-' + vp);
+    assert(r.before > 150, vp + ': bản đồ cao bình thường lúc đầu ' + JSON.stringify(r));
+    assert(r.parent > 150, vp + ': đóng trang bố mẹ, bản đồ vẫn hiện ' + JSON.stringify(r));
+    assert(r.hidden > 150, vp + ': vẽ lúc ẩn rồi hiện ra, bản đồ vẫn hiện ' + JSON.stringify(r));
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
 test('voice-bad: giọng máy báo hỏng (synthesis-failed) thì lời dẫn vẫn chờ đủ lâu để bé đọc chữ, lần sau bỏ qua giọng đó', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const o={}; const fake={name:'Giọng hỏng', lang:'vi-VN', localService:true, default:false};
