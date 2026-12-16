@@ -5620,6 +5620,7 @@ test('ban79-84: không hiện chuỗi 🔥; gấu gợi ý nghỉ ở điểm d�
     // 81: câu gợi ý hỏi con ở màn rương
     const chest = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openGame('clock'); await w(600); Reward.tracker($('#stage .area')||$('#stage'), 1).step(()=>{}); await w(250); document.querySelector('#stage .chestwrap .chest').click(); await w(400);
       const c=document.querySelector('#stage .talkcard'); return c ? {t:c.textContent, say:c.querySelector('.talksay').getBoundingClientRect().height, right:c.getBoundingClientRect().right<=innerWidth+1} : null; })()`;
+    eq(await ev(`(()=>{ const b=settings.breakMin; delete settings.breakMin; const m=Rest.mins(); settings.breakMin=b; return m; })()`), 0, vp + ': mặc định không nhắc nghỉ');
     await ev(`settings.breakMin=0; settings.talkTips=true`);
     const tc = await ev(chest);
     assert(tc && /Bố mẹ hỏi bé/.test(tc.t) && /Đồng hồ/.test(tc.t), vp + ': màn rương có câu hỏi về trò vừa chơi: ' + JSON.stringify(tc)); assert(tc.say >= 44 && tc.right, vp + ': nút đọc đủ to, thẻ không tràn');

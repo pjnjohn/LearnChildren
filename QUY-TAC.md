@@ -12,7 +12,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 - **Không** có bảng xếp hạng, chuỗi ngày, vòng quay may mắn, cửa hàng đổi thưởng, hay phạt khi sai.
 - Sai không trừ gì. Gấu hoặc bạn đồng hành **gợi ý cách nghĩ**; sai 2 lần thì bàn tay chỉ đáp án.
 - Không làm phiền: rương mở nhanh, màn "xong" tự chơi tiếp sau **2,5 giây** (bé chạm vào thì dừng lại).
-- Rương sticker sau mỗi vài lượt và rương vàng **mặc định tắt** (bố mẹ bật trong Cài đặt chung). Bảng thưởng nào bắt bé dừng lại phải có công tắc của bố mẹ và mặc định tắt.
+- Rương sticker sau mỗi vài lượt và rương vàng **mặc định tắt** (bố mẹ bật trong Cài đặt chung). Gấu gợi ý nghỉ cũng mặc định tắt (bố mẹ chọn số phút). Bảng nào tự bật lên bắt bé dừng lại phải có công tắc của bố mẹ và mặc định tắt.
 - Trò ở cửa **Đóng vai** là chơi tự do: không lượt, không sao, không rương. Chỉ lưu chỗ làm dở ("Làm tiếp").
 
 ## 3. Giao diện: đẹp, hiện đại, không chói mắt

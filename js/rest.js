@@ -1,7 +1,7 @@
 'use strict';
 /* =========================================================
    🌿 LỜI CHÀO DỪNG ÊM (bản 80)
-   Bé chơi liền được một khoảng (bố mẹ chọn, mặc định 20 phút) thì gấu gợi ý nghỉ và một việc ngoài màn hình.
+   Bé chơi liền được một khoảng (bố mẹ chọn; từ bản 159 mặc định tắt) thì gấu gợi ý nghỉ và một việc ngoài màn hình.
    Hiện ở điểm dừng tự nhiên: lúc mở rương cuối lượt, lúc hết truyện, lúc về màn chính. Trò chơi tự do không có điểm dừng
    thì hiện sau thêm 5 phút. Không chặn, không đếm ngược, không mất gì: bé chọn "Nghỉ thôi" hoặc "Chơi thêm một chút".
    Chỉ đếm thời gian đang chơi (timeTick 10 giây/lần); máy tắt màn hình quá 10 phút thì đếm lại từ đầu.
@@ -18,7 +18,7 @@ const REST_IDEAS = [
 ];
 const Rest = {
   sec:0, last:0, open:false, n:0,
-  mins(){ const v=settings.breakMin; return v===undefined || v===null || v==='' ? 20 : Math.max(0, +v||0); },
+  mins(){ const v=settings.breakMin; return v===undefined || v===null || v==='' ? 0 : Math.max(0, +v||0); },   // bản 159: mặc định Không nhắc (bố mẹ chọn số phút trong trang bố mẹ)
   /* gọi mỗi 10 giây khi bé đang trong một trò */
   tick(){
     const now=Date.now(); if(this.last && now-this.last>10*60*1000) this.sec=0;
