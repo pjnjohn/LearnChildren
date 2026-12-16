@@ -268,7 +268,7 @@ function toggleLang(){ sfx.tap(); setLang(LANG==='vi'?'en':'vi'); }
 $('#langBtn').onclick=toggleLang;
 function toggleMusic(){ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); else Music.sync(); renderHome(); }
 $('#bgmBtn').onclick=toggleMusic;
-$('#parentBtn').onclick=()=>QuickPanel.open();
+$('#parentBtn').onclick=()=>{ sfx.tap(); parentGate(()=>openParent()); };   // bản 156: hỏi phép cộng rồi vào thẳng trang bố mẹ (bỏ bảng trung gian)
 $('#a2hsBtn').onclick=()=>A2HS.help(); A2HS.sync();
 $('#levelBtn').onclick=()=>pickLevel();
 function pickLevel(){
@@ -276,7 +276,7 @@ function pickLevel(){
   const p=el('div','pop'), c=el('div','card'), g=el('div','lvgrid');
   LEVELS.forEach(l=>{
     const b=el('button','lvbtn'+(String(l)===String(settings.level)?' on':''), l==='mn'?'🧸<br>'+tr('Mầm non','Preschool'):`<b>${l}</b><br>${tr('Lớp','Grade')}`);
-    b.onclick=()=>{ settings.level=l; saveSettings(); p.remove(); sfx.good(); renderHome(); say(l==='mn'?tr('Mầm non','Preschool'):tr('Lớp '+l,'Grade '+l)); };
+    b.onclick=()=>{ settings.level=l; saveSettings(); p.remove(); sfx.good(); renderHome(); if(!$('#parent').hidden) renderParent(); say(l==='mn'?tr('Mầm non','Preschool'):tr('Lớp '+l,'Grade '+l)); };
     g.appendChild(b);
   });
   c.append(el('div','word','🎓 '+tr('Bé học lớp mấy?','Which grade?')), g);

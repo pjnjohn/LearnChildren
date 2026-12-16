@@ -1294,6 +1294,11 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 
 /* ===== 👨‍👩‍👧 Màn chính gọn (bố cục 2026-12-14, mục 1a): thanh trên chỉ còn nút bố mẹ; các nút cũ vào bảng nhanh ===== */
 #home .bar .hb-x{display:none!important}
+/* bản 156: thanh trên màn chính có lại nút nhạc và đổi bé (bấm thẳng); ngôn ngữ, lớp, 📲 nằm trong trang bố mẹ */
+#home .bar{gap:8px}
+#home .bar #kidBtn{max-width:min(34vw,200px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px}
+@media (max-width:520px){ #home .bar #homeTitle{font-size:clamp(15px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} }
+@media (max-width:420px){ #home .bar #homeTitle{display:none} #home .bar .starbox{margin-left:auto} }
 .qp{max-width:min(560px,94vw)}
 .qpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:clamp(10px,2vw,16px);margin-top:12px}
 .qpb{min-height:112px;border-radius:24px;background:#f1f4fb;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;font-weight:800;font-size:18px;box-shadow:0 4px 0 var(--sh)}

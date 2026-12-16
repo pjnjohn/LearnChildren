@@ -25,7 +25,7 @@ const Studio = {
   state:{mode:'camera', video:null, stream:null, canvas:null, ctx:null, landscape:false, backdrop:'castle'},
   root:null, live:false, raf:0, _gen:0,
   camAllowed(){ return settings.studioCam!==false && window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
-  note(vi, en){ const n=this.root && this.root.querySelector('.sd-note'); if(!n) return; n.textContent=vi ? tr(vi,en) : ''; n.hidden=!vi; },
+  note(vi, en){ const n=this.root && this.root.querySelector('.sd-note'); if(!n) return; n.textContent=vi ? tr(vi,en) : ''; n.hidden=!vi; const pal=this.root.querySelector('.sd-pal'); if(pal && vi) pal.hidden=true; },   // có dòng báo thì ẩn bóng nói của cáo cho khỏi đè
   async camOn(){
     const st=this.state, gen=++this._gen;
     if(!this.camAllowed()){

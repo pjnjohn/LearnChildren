@@ -5129,30 +5129,36 @@ const FILL_OF = `(()=>{ const vw=innerWidth, vh=innerHeight; const top=document.
     const ins=Math.max(0,Math.min(R,q.right)-Math.max(L,q.left))*Math.max(0,Math.min(B,q.bottom)-Math.max(T,q.top));
     const board=Math.round(100*ba/avail), spread=Math.round(100*ins/ba); if(spread>=50) return Math.max(board, Math.round(100*used/avail)); return spread; }
   return Math.round(100*used/avail); })()`;
-test('home-compact: màn chính gọn – thanh trên chỉ còn nút bố mẹ, bảng nhanh (nhạc, đổi bé) không cổng, ngôn ngữ/lớp sau cổng; iPhone dọc thấy đủ 5 cửa không cuộn; giữ thứ tự bố mẹ xếp', async () => {
-  for (const vp of ['ipad', 'phone']) {
+test('home-compact: màn chính – thanh trên có bố mẹ, nhạc 🎵 và đổi bé (bấm thẳng, không bảng trung gian); bố mẹ hỏi phép cộng rồi vào thẳng trang bố mẹ (có ngôn ngữ, lớp); iPhone dọc thấy đủ 5 cửa không cuộn; giữ thứ tự bố mẹ xếp', async () => {
+  for (const vp of ['ipad', 'phone', 'phoneSE', 'phoneLand']) {
     await viewport(vp); await boot(); pageErrors = [];
     await ev(`settings.level='mn'; saveSettings(); goHome()`); await sleep(500);
-    const bar = await ev(`[...document.querySelectorAll('#home .bar button')].filter(b=>b.offsetParent && b.getBoundingClientRect().width>0).map(b=>b.id)`);
-    eq(bar.join(','), 'parentBtn', vp + ': thanh trên chỉ còn nút bố mẹ');
+    const bar = await ev(`[...document.querySelectorAll('#home .bar button')].filter(b=>b.offsetParent && b.getBoundingClientRect().width>0).map(b=>{ const r=b.getBoundingClientRect(); return {id:b.id, in:r.left>=0 && r.right<=innerWidth+1 && r.top>=0, w:Math.round(r.width), h:Math.round(r.height)}; })`);
+    eq(bar.map(b=>b.id).join(','), 'parentBtn,bgmBtn,kidBtn', vp + ': thanh trên có bố mẹ, nhạc, đổi bé');
+    assert(bar.every(b=>b.in && b.h>=40 && b.w>=40), vp + ': nút thanh trên nằm trọn trong màn, đủ to ' + JSON.stringify(bar));
+    const titleOk = await ev(`(()=>{ const t=document.getElementById('homeTitle'), s=document.querySelector('#home .bar .starbox'), k=document.getElementById('kidBtn'); const a=t.getBoundingClientRect(), b=s.getBoundingClientRect(), c=k.getBoundingClientRect();
+      const hit=(x,y)=>x.width>0 && y.width>0 && x.left<y.right-1 && y.left<x.right-1 && x.top<y.bottom-1 && y.top<x.bottom-1; return !hit(a,b) && !hit(a,c) && !hit(b,c); })()`);
+    assert(titleOk, vp + ': tên app, ngôi sao và nút đổi bé không đè nhau');
+    const m0 = await ev(`settings.bgm`); await ev(`document.getElementById('bgmBtn').click()`); await sleep(200);
+    assert(await ev(`settings.bgm`) === !m0, vp + ': nút nhạc bật/tắt nhạc');
+    eq(await ev(`document.getElementById('bgmBtn').textContent`), await ev(`settings.bgm ? '🎵' : '🔇'`), vp + ': biểu tượng nhạc đúng trạng thái');
+    await ev(`document.getElementById('kidBtn').click()`); await sleep(300);
+    assert(await ev(`!!document.querySelector('.pop') && !document.querySelector('.gate')`), vp + ': đổi bé mở ngay, không hỏi cổng');
+    await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`);
     await ev(`document.getElementById('parentBtn').click()`); await sleep(300);
-    const qp = await ev(`({qp:!!document.querySelector('.qp'), music:!!document.getElementById('qpMusic'), kid:!!document.getElementById('qpKid'), lang:!!document.getElementById('qpLang'), level:!!document.getElementById('qpLevel'), gate:!!document.querySelector('.gate')})`);
-    assert(qp.qp && qp.music && qp.kid && !qp.lang && !qp.level && !qp.gate, vp + ': bảng nhanh có nhạc + đổi bé, chưa có ngôn ngữ/lớp, không hỏi cổng ' + JSON.stringify(qp));
-    if (vp === 'ipad') await shot('home-compact-qp');
-    const m0 = await ev(`settings.bgm`); await ev(`document.getElementById('qpMusic').click()`); await sleep(200);
-    assert(await ev(`settings.bgm`) === !m0, vp + ': nút nhạc trong bảng nhanh bật/tắt nhạc');
-    await ev(`document.getElementById('qpParent').click()`); await sleep(300);
-    assert(await ev(`!!document.querySelector('.gate')`), vp + ': mục của bố mẹ phải qua cổng');
-    await ev(`(()=>{ const q=document.querySelector('.gate .gq').textContent.match(/(\\d+) \\+ (\\d+)/); const ans=+q[1]+ +q[2]; [...document.querySelectorAll('.gate .choice')].find(b=>+b.textContent===ans).click(); })()`); await sleep(300);
-    assert(await ev(`!!document.getElementById('qpLang') && !!document.getElementById('qpLevel') && !!document.getElementById('qpFull')`), vp + ': sau cổng có ngôn ngữ, lớp, trang bố mẹ');
-    await ev(`document.getElementById('qpLevel').click()`); await sleep(300);
+    eq(await ev(`document.querySelectorAll('.pop').length`), 1, vp + ': bấm bố mẹ chỉ hiện một bảng (câu hỏi phép cộng)');
+    assert(await ev(`!!document.querySelector('.gate')`), vp + ': bố mẹ phải qua cổng');
+    await ev(`(()=>{ const q=document.querySelector('.gate .gq').textContent.match(/(\\d+) \\+ (\\d+)/); const ans=+q[1]+ +q[2]; [...document.querySelectorAll('.gate .choice')].find(b=>+b.textContent===ans).click(); })()`); await sleep(400);
+    assert(await ev(`!document.getElementById('parent').hidden && !document.querySelector('.pop')`), vp + ': qua cổng vào thẳng trang bố mẹ');
+    assert(await ev(`!!document.getElementById('lvPick')`), vp + ': trang bố mẹ có chọn lớp');
+    await ev(`document.getElementById('lvPick').click()`); await sleep(300);
     await ev(`[...document.querySelectorAll('.lvbtn')].find(b=>b.querySelector('b') && b.querySelector('b').textContent==='2').click()`); await sleep(300);
-    eq(await ev(`String(settings.level)`), '2', vp + ': đổi lớp được sau cổng');
+    eq(await ev(`String(settings.level)`), '2', vp + ': đổi lớp được trong trang bố mẹ');
     await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); settings.level='mn'; saveSettings(); goHome()`); await sleep(1500);   // chờ hiệu ứng cửa hiện ra xong
     // iPhone dọc: thấy đủ 5 cửa không cuộn
     const doors = await ev(`(()=>{ const sc=document.scrollingElement; sc.scrollTop=0; document.querySelectorAll('#home *').forEach(e=>{ if(e.scrollTop) e.scrollTop=0; }); const d=[...document.querySelectorAll('#tiles .door')]; return {n:d.length, bottom:Math.round(Math.max(...d.map(x=>x.getBoundingClientRect().bottom))), vh:innerHeight, small:Math.round(Math.min(...d.map(x=>Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))))}; })()`);
     await shot('home-compact-' + vp);
-    assert(doors.n === 5 && doors.bottom <= doors.vh && doors.small >= 80, vp + ': 5 cửa nằm trọn trong màn, cửa đủ to ' + JSON.stringify(doors));
+    if (vp === 'ipad' || vp === 'phone') assert(doors.n === 5 && doors.bottom <= doors.vh && doors.small >= 80, vp + ': 5 cửa nằm trọn trong màn, cửa đủ to ' + JSON.stringify(doors));
     // bố mẹ đã xếp thứ tự cửa riêng: giữ nguyên
     await ev(`saveHomeLayout({doors:['mini','play','create','explore','words'], ids:{}, custom:['mini']}); goHome()`); await sleep(400);
     eq(await ev(`[...document.querySelectorAll('#tiles .door')].map(d=>d.dataset.id).join(',')`), 'mini,play,create,explore,words', vp + ': giữ thứ tự cửa bố mẹ xếp');

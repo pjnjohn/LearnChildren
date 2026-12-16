@@ -142,6 +142,7 @@ function renderParent(){
   const sy=sec('⚙️ '+tr('Cài đặt chung','General settings'),'sys');
   { const b=el('button','pbtn', A2HS.standalone() ? '✅ Đang mở từ màn hình chính' : '📲 Xem cách'); b.id='a2hsHelp'; b.disabled=A2HS.standalone(); b.onclick=()=>A2HS.help();
     sy.append(row('Đưa app ra màn hình chính <small>(chạm biểu tượng là vào chơi, kín màn hình, chơi không cần mạng)</small>', b)); }
+  { const b=el('button','pbtn', levelShort()); b.id='lvPick'; b.onclick=()=>pickLevel(); sy.append(row(tr('Lớp của bé','Grade'), b)); }
   sy.append(row(tr('Ngôn ngữ','Language'), selectEl([['vi','🇻🇳 Tiếng Việt'],['en','🇬🇧 English']], LANG, v=>setLang(v, true))));
   sy.append(row(tr('Giao diện','Theme'), selectEl([['auto',tr('Tự động theo máy','Auto (system)')],['light',tr('Sáng','Light')],['dark',tr('Tối','Dark')]], settings.theme, v=>{ settings.theme=v; saveSettings(); applyTheme(); })));
   sy.append(row(tr('Nhạc nền','Background music'), switchEl(settings.bgm, on=>{ settings.bgm=on; saveSettings(); if(on) Music.start(); else Music.sync(); })));
