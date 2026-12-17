@@ -182,3 +182,13 @@ Chính tả gần như sạch. Các lỗi thật nằm ở những chỗ sau.
 - **Bài nghe âm đầu của mầm non.** Giọng Bắc đọc "chuối" và "trứng" có âm đầu giống nhau, nhưng app chấm là khác.
 - **Bài xếp câu chỉ nhận một thứ tự.** "Em quét nhà giúp mẹ" và "Em giúp mẹ quét nhà" đều đúng.
 - **Phương án sai lẫn từ gần nghĩa** với đáp án, ví dụ "to" và "lớn".
+
+## 13. Soát kho truyện: 68 truyện, 26 lỗi mới (bản ST-FIX, làm sau VI-FIX)
+
+- **Giờ đi ngủ:** app hiện có thể tự kể tiếp cả truyện đánh giặc, chằn tinh, sói. Sẽ không chọn các truyện này lúc đi ngủ nữa.
+- **"Sự tích cây vú sữa":** truyện kết thúc khi mẹ chưa về. Đề xuất thêm kết mẹ về, mẹ con ôm nhau.
+- **Tác quyền:** ba câu của "Sự tích cây vú sữa" gần như nguyên văn bài tập đọc trong sách giáo khoa. Sẽ tự viết lại.
+- **Nhãn:** 6 truyền thuyết chưa có nhãn "📖 Truyền thuyết".
+- **Câu hỏi sai:** câu hỏi "Củ cải khổng lồ" lấy củ cà rốt làm đáp án.
+
+Có 5 câu cần anh/chị chọn. Đã thêm vào phiếu duyệt, mục D, dòng 23–27.

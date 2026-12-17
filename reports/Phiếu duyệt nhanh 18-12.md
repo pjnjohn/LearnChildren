@@ -38,6 +38,16 @@ Phần nội dung bé sẽ nghe hoặc thấy (câu chữ an toàn, truyện, th
 | 22 | Thêm câu an toàn mới: "Bé dưới 10 tuổi và thấp hơn 1,35 m ngồi ghế sau, có ghế an toàn" (quy định áp dụng từ 1/1/2026), vào Kỹ năng sống và TNXH mầm non – lớp 3? | MN–3 | **Đồng ý** |
 | 21 | Sau khi đánh răng: "súc miệng" hay "chỉ nhổ bọt, không súc" (theo NHS)? | MN–2 | **Giữ "súc miệng"** cho đến khi anh/chị chọn |
 
+## D. Kho truyện (bản ST-FIX)
+
+| # | Câu hỏi | Mặc định |
+|---|---|---|
+| 23 | Khi bé đi ngủ, app không tự kể tiếp những truyện có cảnh đánh nhau hoặc đáng sợ (Thánh Gióng, Thạch Sanh, Sơn Tinh, Ba chú heo, Cậu bé chăn cừu, Bạch Tuyết)? Ban ngày bé vẫn đọc các truyện này bình thường. | **Đồng ý** |
+| 24 | Thêm kết cho "Sự tích cây vú sữa": mẹ về, mẹ con ôm nhau, để bé không lo bị bỏ lại? | **Đồng ý soạn** |
+| 25 | Viết lại vài chỗ mang định kiến: "da trắng như tuyết"; vợ Cuội bị trách "hay quên"; cô gái được "gả" mà không được hỏi ý? | **Đồng ý soạn** |
+| 26 | Bài "Nu na nu nống": giữ bản cải biên hiện đại đang có trong app (chưa rõ tác giả), hay dùng bản cổ? | **Bản cổ** |
+| 27 | Bé từ mầm non đến lớp 3 không thấy các truyện dành cho bé từ 9 tuổi trở lên? | **Đồng ý** |
+
 ## C. Việc anh/chị cần tự làm
 
 - Đăng nhập lại GitHub trên máy để phiên làm mã push được Bản 188, 189, 190.
