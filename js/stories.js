@@ -32,7 +32,7 @@ function startStories(stage, opt={}){
   const bed=!!opt.bedtime;
   let sgrp=store.get('storyGrp','vn'), cur=null, pg=0, auto=bed||store.get('storyAuto', true), gen=0;
   // bản 170: giờ đi ngủ kể nối nhiều truyện (bố mẹ chọn số truyện, mặc định 3) rồi mới sang nhạc ru
-  const bedN=bedStoryCount(), bedRead=[];
+  const bedN=bedStoryCount(), bedRead=[]; let bedEn=false, glossOn=false;   // bản 181: bedEn = đã kể truyện tiếng Anh hôm nay; glossOn = đang hiện nghĩa tiếng Việt
   const root=el('div','stories'+(bed?' bedtime':'')); stage.appendChild(root);
 
   function shelf(){
@@ -61,7 +61,7 @@ function startStories(stage, opt={}){
   let asked=false;   // bản 87: mỗi lần đọc một truyện, gấu hỏi tối đa một câu giữa truyện
   function open(s){ cur=s; pg=0; asked=false; if(typeof StoryAsk!=='undefined') StoryAsk.reset(); root.innerHTML=''; build(); show(); }
 
-  let scene, text, num, bPlay, bAuto, bRec, bHear;
+  let scene, text, num, bPlay, bAuto, bRec, bHear, bGl;
   function build(){
     const book=el('div','sbook'); scene=el('div','sscene'); text=el('div','stext'); num=el('span','snum');
     const bar=el('div','sbar');
@@ -69,7 +69,7 @@ function startStories(stage, opt={}){
     bPlay=el('button','pbtn','🔊'); bAuto=el('button','pbtn sauto','');
     const setAuto=()=>{ bAuto.textContent = auto ? '▶️ '+tr('Tự lật','Auto') : '✋ '+tr('Tự bấm','Manual'); bAuto.classList.toggle('on',auto); };
     bAuto.onclick=()=>{ auto=!auto; store.set('storyAuto',auto); setAuto(); sfx.tap(); if(auto) read(); }; setAuto();
-    bBack.onclick=()=>{ sfx.tap(); shelf(); };
+    bBack.onclick=()=>{ sfx.tap(); if(opt.back){ gen++; stopSpeech(); wordsOff(); opt.back(); } else shelf(); };
     bPrev.onclick=()=>{ if(pg>0){ pg--; sfx.whoosh(); show(); } };
     bNext.onclick=()=>next();
     bPlay.onclick=()=>read();
@@ -91,7 +91,8 @@ function startStories(stage, opt={}){
       else say(tr('Máy này chưa cho thu âm, bố mẹ giúp bé nhé.','Recording is not available on this device.'));
     };
     bHear.onclick=()=>{ if(!cur) return; gen++; wordsOff(); sfx.tap(); KidRec.play(cur.id, pg); };
-    bar.append(bBack,bPrev,num,bNext,bPlay,bAuto,bRec,bHear);
+    bGl=el('button','pbtn sglb','🇻🇳'); bGl.setAttribute('aria-label', tr('Xem nghĩa tiếng Việt','Vietnamese meaning')); bGl.onclick=e=>{ e.stopPropagation(); glossOn=!glossOn; sfx.tap(); bGl.classList.toggle('on', glossOn); const g=text.querySelector('.sgloss'); if(g) g.hidden=!glossOn; };
+    bar.append(bBack,bPrev,num,bNext,bPlay,bAuto,bRec,bHear,bGl);
     book.append(scene,text); root.append(book,bar);
   }
 
@@ -117,7 +118,9 @@ function startStories(stage, opt={}){
     const s=cur;
     if(bed){ // giờ đi ngủ: hết truyện → còn lượt thì kể truyện tiếp, hết lượt thì chúc ngủ ngon → nhạc ru có hẹn giờ
       cur=null; bedRead.push(s.id);
-      if(bedRead.length<bedN){ const nx=bedNext(s); if(nx) return bedBetween(nx); }
+      if(s.grp==='enworld'){ if(typeof EnBed==='object') EnBed.told(s.enTopic); }
+      else if(bedRead.length<bedN){ const nx=bedNext(s); if(nx) return bedBetween(nx); }
+      if(!bedEn && s.grp!=='enworld' && typeof EnBed==='object' && EnBed.on()){ const nx=EnBed.story(); if(nx){ bedEn=true; return bedBetween(nx); } }   // bản 181: 🌙 truyện tiếng Anh hôm nay – ngay trước nhạc ru
       afterSay(tr('Hết truyện rồi. Giờ mình nghe nhạc ru và ngủ ngon nhé!','The end. Now let\'s listen to a lullaby and go to sleep!'), ()=>{ window.__bedtimeMusic=true; openGame('music'); });
       return;
     }
@@ -136,12 +139,13 @@ function startStories(stage, opt={}){
   function bedBetween(nx){
     const my=++gen; root.innerHTML='';
     const c=el('div','bednext'), n=bedRead.length+1;
-    c.append(el('div','bnic', nx.ic), el('div','bnt', tr(`Truyện thứ ${n}/${bedN}`,`Story ${n} of ${bedN}`)), el('div','bnn', tr(nx.vi, nx.en)));
+    const EW=nx.grp==='enworld';
+    c.append(el('div','bnic', nx.ic), el('div','bnt', EW ? '🌙 '+tr('Truyện tiếng Anh hôm nay','Today\'s English story') : tr(`Truyện thứ ${n}/${bedN}`,`Story ${n} of ${bedN}`)), el('div','bnn', EW ? nx.en : tr(nx.vi, nx.en)));
     const go=el('button','btn bngo', '▶️ '+tr('Nghe tiếp','Keep going')), music=el('button','btn bnmus', '🎵 '+tr('Nghe nhạc ru luôn','Lullaby now'));
     let left=false; const toMusic=()=>{ left=true; gen++; window.__bedtimeMusic=true; openGame('music'); }, next=()=>{ if(left || gen!==my || !root.isConnected) return; left=true; open(nx); };
     go.onclick=()=>{ sfx.tap(); next(); }; music.onclick=()=>{ sfx.tap(); stopSpeech(); toMusic(); };
     const row=el('div','bnrow'); row.append(go, music); c.appendChild(row); root.appendChild(c);
-    afterSay(tr(`Mình nghe tiếp truyện ${nx.vi} nhé.`,`Next story: ${nx.en}.`), ()=>setTimeout(next, 1500));
+    afterSay(EW ? tr('Giờ mình nghe truyện tiếng Anh hôm nay nhé.','Now today\'s English story.') : tr(`Mình nghe tiếp truyện ${nx.vi} nhé.`,`Next story: ${nx.en}.`), ()=>setTimeout(next, 1500));
   }
   function storyQuiz(s, qs, i, ok){
     if(i>=qs.length){ if(typeof Talk!=='undefined') Talk.story=s; return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
@@ -165,7 +169,8 @@ function startStories(stage, opt={}){
   function endPop(s, ok, n){
     const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>${n?`<div class="sqres">${'⭐'.repeat(ok)}${'☆'.repeat(n-ok)}</div>`:''}`);
     const again=el('button','btn',tr('🔁 Đọc lại','🔁 Read again')), back=el('button','btn',tr('📚 Truyện khác','📚 Another story'));
-    again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); shelf(); };
+    again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); if(opt.back) opt.back(); else shelf(); };
+    if(opt.back) back.textContent=tr('⬅️ Quay lại','⬅️ Back');
     c.append(again,back);
     if(typeof Talk!=='undefined'){ Talk.story=s; const tc=Talk.card(); if(tc) c.appendChild(tc); }
     ov.appendChild(c); document.body.appendChild(ov);
@@ -192,7 +197,10 @@ function startStories(stage, opt={}){
           if(p.verse && LANG!=='en' && !EN){ const v=storyVan(w), same=all.filter(x=>storyVan(x.textContent)===v); if(v && same.length>1) same.forEach(x=>x.classList.add('rhy')); } };
         sp.appendChild(ws); });
       text.append(sp,' '); });
-    if(EN && LANG!=='en') text.appendChild(el('div','sgloss', '🇻🇳 '+p.vi.replace(/\n/g,' ')));   // đồng dao tiếng Anh: nghĩa tiếng Việt nhỏ bên dưới
+    if(EN && LANG!=='en'){ const gl=el('div','sgloss', '🇻🇳 '+p.vi.replace(/\n/g,' ')); if(cur.glossTap) gl.hidden=!glossOn; text.appendChild(gl); }   // đồng dao tiếng Anh: nghĩa tiếng Việt nhỏ bên dưới; truyện Thế giới tiếng Anh: bé chạm 🇻🇳 mới hiện
+    bGl.hidden=!(EN && cur.glossTap && LANG!=='en');
+    { const tp=(cur.tips||[]).find(x=>x[0]===pg); if(tp){ const c=el('div','sparent', '👨‍👩‍👧 '+tp[1]); c.title=tr('Câu gợi cho bố mẹ','For parents'); scene.appendChild(c); } }   // bản 181: câu gợi tiếng Việt cho bố mẹ (không đọc to)
+    if(cur.enTopic && typeof EnSeen==='object'){ const T=EN_TOPICS.find(x=>x.id===cur.enTopic); if(T) EnSeen.add(EnSeen.inText(T, p.en)); }
     num.textContent=(pg+1)+' / '+cur.pages.length;
     if(KidRec.rec) KidRec.stop();
     { const own=cur.grp==='fun' || cur.grp==='rhyme' || cur.grp==='enrhyme'; bRec.hidden=!own || !Media.db; bHear.hidden=!own || !KidRec.url(cur.id, pg); }
@@ -233,7 +241,7 @@ function startStories(stage, opt={}){
     if(auto){ await new Promise(r=>setTimeout(r,1400)); if(my===gen && cur) next(); }
   }
 
-  shelf();
+  if(opt.story) open(opt.story); else shelf();
   return ()=>{ gen++; stopSpeech(); wordsOff(); KidRec.stop(); if(typeof StoryAsk!=='undefined') StoryAsk.reset(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
 // số truyện kể nối trước nhạc ru (bố mẹ chọn ở Cài đặt chung, mặc định 3)

@@ -157,6 +157,7 @@ function renderParent(){
   sy.append(row(tr('Rút gọn mỗi cửa theo tuổi <small>(mầm non 8 trò, lớp 1–3: 12 trò – trò bé hay chơi và trò mới; còn lại sau nút ➕ Thêm trò)</small>','Fewer games per door by age <small>(preschool 8, grades 1–3: 12 – favourites and new ones; the rest behind ➕ More games)</small>'), switchEl(doorTrimOn(), v=>{ settings.trimDoors=v; saveSettings(); })));
   sy.append(row(tr('Rương sticker sau mỗi vài lượt và rương vàng <small>(tắt: hết lượt chỉ khen ngắn rồi tự chơi tiếp)</small>','Sticker chest every few rounds and golden chest <small>(off: short praise, then play on)</small>'), switchEl(Reward.on(), v=>{ settings.stickers=v; saveSettings(); })));
   sy.append(row(tr('🌙 Giờ đi ngủ: kể mấy truyện rồi mới nghe nhạc ru','🌙 Bedtime: stories before the lullaby'), selectEl([1,2,3,4,5].map(n=>[n, tr(n+' truyện', n+(n>1?' stories':' story'))]), bedStoryCount(), v=>{ settings.bedStories=+v; saveSettings(); })));
+  sy.append(row(tr('🌙 Giờ đi ngủ: thêm “Truyện tiếng Anh hôm nay” trước nhạc ru <small>(cùng một truyện tiếng Anh trong 4 tối rồi mới đổi – bé nhớ từ tốt hơn)</small>','🌙 Bedtime: add “Today\'s English story” before the lullaby <small>(same story for 4 nights)</small>'), switchEl(settings.bedEn!==false, on=>{ settings.bedEn=on; saveSettings(); })));
   // bản 175: thẻ học trong Studio – số thẻ mỗi buổi (giống Giờ đi ngủ chọn số truyện), tuổi bé mầm non, Rạp phim nhà mình
   sy.append(row(tr('📚 Thẻ học trong Studio: mỗi buổi bé chọn mấy thẻ <small>(xong thẻ cuối là chào kết, không tự mở thẻ tiếp)</small>','📚 Studio learning cards per session <small>(ends with a goodbye, never auto-plays more)</small>'), selectEl([1,2,3].map(n=>[n, tr(n+' thẻ', n+(n>1?' cards':' card'))]), (+settings.studioCards>=1 && +settings.studioCards<=3) ? +settings.studioCards : 2, v=>{ settings.studioCards=+v; saveSettings(); })));
   sy.append(row(tr('Thẻ học mầm non cho bé','Preschool learning cards for'), selectEl([['small',tr('3–4 tuổi (kể ít tranh, 2 câu)','Age 3–4 (fewer pictures)')],['big',tr('5–6 tuổi','Age 5–6')]], settings.mnAge==='small' ? 'small' : 'big', v=>{ settings.mnAge=v; saveSettings(); })));
@@ -289,13 +290,29 @@ function renderParent(){
 
   /* điểm yếu theo chủ đề (14 ngày) — bấm luyện thì mở đúng môn, đúng lớp, chỉ chủ đề đó */
   const sw=sec('🎯 '+tr('Điểm yếu (14 ngày qua)','Weak spots (last 14 days)'),'prog');
-  const W=Review.weak();
+  const W=Review.weak().filter(w=>!(w.game==='english' && (w.grade==='mn' || +w.grade<=1)));   // bản 181: tiếng Anh mầm non – lớp 1 không gọi là "điểm yếu" (xem mục 🌍 Con đã quen)
   if(!W.length) sw.append(el('p',null,tr('Chưa có — bé làm tốt lắm! 👍','Nothing yet — great job! 👍')));
   W.forEach(w=>{ const G=GAMES[w.game]; if(!G) return;
     const r=el('div','weakrow'), gl=w.grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp '+w.grade,'Grade '+w.grade);
     r.append(el('div','weakinfo',`<b>${G.ic} ${tr(G.vi,G.en)} · ${gl}</b><br>${w.topic} — ${tr('sai','missed')} <b>${w.bad}</b> · ${tr('đúng','right')} ${w.ok}`));
     const b=el('button','btn small',tr('🎯 Luyện chủ đề này','🎯 Practise this')); b.onclick=()=>{ sfx.tap(); closeParent(); Review.practice(w); };
     r.append(b); sw.append(r); });
+
+  /* 🌍 bản 181: tiếng Anh – tiến bộ chỉ bố mẹ thấy: từ đã quen theo chủ đề, khoảnh khắc làm được, một gợi ý mỗi tuần */
+  if(typeof EnSeen==='object'){ const se=sec('🌍 '+tr('Tiếng Anh: con đã quen','English: words your child knows'),'prog'); se.id='pEnSeen';
+    const lv=levelNum(), need=lv>=1 ? 4 : 3, all=EnSeen.list();
+    se.append(el('p','psmall', tr(`“Quen rồi” ✅ = gặp khoảng ${EnSeen.KNOWN} lần trong ít nhất ${need} ngày khác nhau. Con không thấy số này – đây chỉ cho bố mẹ.`, `“Known” ✅ = met about ${EnSeen.KNOWN} times on at least ${need} different days. Your child never sees these numbers.`)));
+    if(!all.length) se.append(el('p',null,tr('Con chưa gặp từ tiếng Anh nào trong 🌍 Thế giới tiếng Anh.','No English words met yet in 🌍 English world.')));
+    const inTopic=new Set();
+    EN_TOPICS.forEach(t=>{ const ws=t.words.map(w=>w[1]).filter(w=>EnSeen.n(w)>0); if(!ws.length) return; ws.forEach(w=>inTopic.add(w));
+      const k=ws.filter(w=>EnSeen.known(w, lv)).length, r=el('div','enseenrow');
+      r.append(el('b',null, `${t.ic} ${t.en} · ${tr(t.vi, t.en)} — ${tr('quen','known')} ${k}/${t.words.length}`));
+      const box=el('div','enseenw'); ws.forEach(w=>{ const g=EnSeen.get(w); box.appendChild(el('span','enw'+(EnSeen.known(w, lv) ? ' known' : ''), `${w} <small>${g.n} ${tr('lần','×')} · ${g.d} ${tr('ngày','d')}</small>${EnSeen.known(w, lv) ? ' ✅' : ''}`)); });
+      r.appendChild(box); se.appendChild(r); });
+    const rest=all.filter(([w])=>!inTopic.has(w)).slice(0, 30); if(rest.length){ const box=el('div','enseenw'); rest.forEach(([w, g])=>box.appendChild(el('span','enw', `${w} <small>${g.n} · ${g.d}${tr('ng','d')}</small>`))); se.append(el('b',null,tr('Từ khác','Other words')), box); }
+    const M=store.get('enMoments', []) || []; if(M.length){ se.append(el('b',null,'🌟 '+tr('Khoảnh khắc con làm được','Moments')));
+      M.slice(0, 5).forEach(m=>se.append(el('p','psmall', tr(`Con nghe và chọn đúng “${m.w}” ngay lần đầu ở 3 ngày khác nhau`, `Picked “${m.w}” right first time on 3 different days`)+` · ${new Date(m.t).toLocaleDateString(LANG==='vi' ? 'vi-VN' : 'en-GB')}`))); }
+    const wk=Math.floor(Date.now()/(7*864e5)); se.append(el('p','entip', '💡 '+tr('Gợi ý tuần này: ','This week: ')+EN_WEEK_TIPS[wk % EN_WEEK_TIPS.length])); }
 
   /* ảnh & giọng */
   const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'),'media');

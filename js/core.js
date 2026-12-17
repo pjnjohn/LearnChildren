@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -38,7 +38,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-17 · 180';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-17 · 181';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -871,7 +871,10 @@ function quiz(area, o){
     /* sai: dùng chung */
     function onWrong(b, text){
       if(b){ b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 600); }
-      sfx.bad(); Mascot.oops();
+      // bản 181: tiếng Anh cho bé nhỏ (o.gentle): không âm báo sai, không mặt buồn – bạn đồng hành tự nhận nhầm, cho nghe lại câu hỏi rồi thử lại
+      const soft=!!(o.gentle && o.gentle());
+      if(soft){ sfx.tap(); text=[tr('Ồ, mình cũng hay nhầm hai cái này! Mình nghe lại nhé.','Oh, I mix those up too! Let\'s listen again.')].concat(askText() || []); }
+      else { sfx.bad(); Mascot.oops(); }
       // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
       if(++miss===2) lvl=Math.max(0, lvl-2);
       if(miss===1 && !retry.some(r=>keyOf(r.t)===keyOf(target))) retry.push({t:target, wait:2});

@@ -1474,3 +1474,59 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* bản 180: 🔊 nghe câu hỏi / đáp án tiếng Anh (lớp 6+ không tự đọc) */
 .enhear{border:0;background:#eef1ff;border-radius:999px;min-width:44px;min-height:44px;font-size:22px;line-height:1;cursor:pointer;margin-right:6px;vertical-align:middle}
 .enhear:active{transform:scale(.94)}
+/* ===== 🌍 Thế giới tiếng Anh (bản 181) – pastel dịu, hình to, chữ rõ ===== */
+.ew{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:12px clamp(10px,3vw,28px) 16px;overflow-y:auto;background:linear-gradient(#eef2ff,#f7f4ff 60%,#eefaf3)}
+.ewhead{display:flex;align-items:center;gap:10px;min-height:48px}
+.ewback{border:0;background:#fff;border-radius:16px;min-width:48px;min-height:48px;font-size:24px;box-shadow:0 2px 6px rgba(80,90,160,.15);cursor:pointer}
+.ewtitle{font-size:clamp(20px,3.2vw,30px);font-weight:800;color:#3f4a8a}
+.ewpal{display:flex;align-items:center;gap:10px}
+.ewbuddy{font-size:clamp(40px,6vw,60px);line-height:1;flex:none}
+.ewbub{background:#fff;border-radius:20px;padding:10px 16px;font-size:clamp(16px,2.4vw,22px);color:#3c3f58;box-shadow:0 2px 8px rgba(80,90,160,.12);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ewen{color:#4b5bd0;font-weight:800;margin-left:6px}
+.ewtopics,.ewdoors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,14px)}
+.ewtwo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ewtopic,.ewdoor{border:0;border-radius:26px;background:var(--tc,#fff);min-height:clamp(120px,24vh,220px);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;cursor:pointer;box-shadow:0 4px 14px rgba(80,90,160,.14);color:#33365a}
+.ewdoor{background:#fff}
+.ewd-listen,.ewd-story{background:#e3f0ff}.ewd-play,.ewd-oops,.ewd-meet{background:#fff1dc}.ewd-talk,.ewd-chant{background:#ffe6f0}.ewd-eng{background:#e6f7ec}
+.ewtopic:active,.ewdoor:active{transform:scale(.97)}
+.ewti,.ewdi{font-size:clamp(44px,9vw,90px);line-height:1}
+.ewtopic b,.ewdoor b{font-size:clamp(17px,3vw,28px);text-align:center;overflow-wrap:anywhere}
+.ewtopic small,.ewdoor small{font-size:clamp(12px,2vw,18px);color:#5b5f80;text-align:center}
+.ewwords{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ewword{border:0;background:#fff;border-radius:16px;padding:6px 12px;min-height:48px;display:flex;align-items:center;gap:6px;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(80,90,160,.1)}
+.ewpic{font-size:28px;line-height:1}
+.ewsw{display:inline-block;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)}
+.ewstory{position:relative;flex:1;min-height:0;margin:-4px}
+.ewstory .stories{height:100%}
+.ewchant{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.ewdancer{position:relative;width:clamp(110px,18vw,170px);height:clamp(110px,18vw,170px);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(80,90,160,.14)}
+.ewbody{font-size:clamp(64px,10vw,100px);line-height:1}
+.ewmove{position:absolute;right:-6px;bottom:-6px;font-size:clamp(36px,5vw,52px)}
+.ewbeat{animation:ewbeat .35s ease}
+@keyframes ewbeat{50%{transform:scale(1.08)}}
+.ewmcard{background:#fff;border-radius:20px;padding:10px 16px;display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.6vw,24px);box-shadow:0 2px 8px rgba(80,90,160,.12)}
+.ewmcard span{font-size:clamp(34px,5vw,48px)}
+.ewbeats{display:flex;gap:8px}.ewbeats i{width:18px;height:18px;border-radius:50%;background:#dfe3f6}.ewbeats i.on{background:#7b8fd6}
+.ewlines{display:flex;flex-direction:column;gap:6px;align-items:center}
+.ewline{background:#fff;border-radius:16px;padding:8px 16px;font-size:clamp(18px,2.8vw,26px);text-align:center;opacity:.75;transition:opacity .2s,transform .2s}
+.ewline small{display:block;font-size:clamp(13px,1.8vw,16px);color:#6a6e8c}
+.ewline.on{opacity:1;transform:scale(1.04);box-shadow:0 0 0 3px #b9c3f2}
+.ewplay{align-self:center;min-height:56px;font-size:22px}
+.ewoops,.ewmeet{display:flex;flex-direction:column;align-items:center;gap:14px;flex:1}
+.ewfox{align-self:stretch;justify-content:flex-start}
+.ewbig{border:0;background:#fff;border-radius:30px;padding:16px 30px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 14px rgba(80,90,160,.14);cursor:pointer}
+.ewbigpic{font-size:clamp(96px,18vh,170px);line-height:1}
+.ewbigpic.ewsw{width:clamp(110px,20vh,180px);height:clamp(110px,20vh,180px)}
+.ewbigw{font-size:clamp(26px,4vw,38px);color:#3f4a8a}
+.ewpeek{animation:ewpeek .9s ease}
+@keyframes ewpeek{30%{transform:rotate(-6deg) scale(1.05)}60%{transform:rotate(5deg)}}
+.ewyn,.ewopts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.ewyn .btn{min-height:60px;font-size:22px;padding:0 26px}
+.ewopt{border:0;background:#fff;border-radius:20px;min-width:140px;min-height:64px;font-size:clamp(22px,3vw,30px);color:#3f4a8a;box-shadow:0 2px 8px rgba(80,90,160,.14);cursor:pointer}
+.ewopt.right{background:#dff5e6}.ewopt.dim{opacity:.4}
+.ewdots{display:flex;gap:8px;justify-content:center}.ewdots i{width:14px;height:14px;border-radius:50%;background:#dfe3f6}.ewdots i.on{background:#f0a65c}
+.sparent{position:absolute;left:8px;top:8px;max-width:min(78%,420px);background:rgba(255,255,255,.92);border-radius:14px;padding:6px 10px;font-size:14px;color:#4a4d68;box-shadow:0 2px 6px rgba(0,0,0,.08);z-index:3}
+.sglb.on{background:#e3f0ff}
+.enseenrow{margin:8px 0}.enseenw{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.enw{background:#f1f3fb;border-radius:12px;padding:4px 10px;font-size:15px}.enw small{color:#6a6e8c}.enw.known{background:#e1f5e8}
+.entip{background:#fff8e6;border-radius:12px;padding:8px 12px}

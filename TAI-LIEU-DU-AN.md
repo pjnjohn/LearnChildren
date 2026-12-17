@@ -369,3 +369,14 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Tự đọc**: `enAuto(g)` – mầm non → lớp 5 tự đọc câu hỏi và đáp án; lớp 6+ có nút 🔊 (`.enhear`) cạnh câu hỏi và đáp án. Bố mẹ tắt được (`settings.enAutoRead`).
 - **Ghi công & giấy phép**: trang bố mẹ → Thông tin → 📜; thư mục `licenses/` (README + CMUdict-LICENSE), `tools/data/cefrj/` (CEFR-J + điều khoản).
 - Test: `english-voice`.
+
+## 32. 🌍 Thế giới tiếng Anh – mầm non (bản 181)
+- `js/english-world.js`: kho chủ đề `EN_TOPICS` (Animals, Colors, Head to toes – mầm non). Mỗi từ: `[hình hoặc '#màu', từ, cụm cho câu "This is …", số nhiều, cử chỉ]` (cử chỉ = khoá `DANCE_MOVES` hoặc `[emoji, vi, en]`). Mỗi chủ đề có `story` (4–6 trang, `tips` = 1–2 câu gợi tiếng Việt cho bố mẹ ở giữa truyện, có một câu cố tình nói sai) và `chant` (4 dòng, mỗi dòng một động tác).
+- Trên bản đồ là một **nơi riêng** (`MAP.places` id `enworld`, ảnh `img/map/globe.svg`), chạm là mở thẳng khu – không phải cửa thứ 6 (màn chính dạng cửa giữ 5 cửa; trò nằm trong cửa Khám phá).
+- Ba cửa: 🎧 Nghe (truyện dùng lại `startStories(stage,{story, back})`, chữ sáng theo giọng AI, 🇻🇳 chạm mới hiện nghĩa; chant: bạn cáo + thẻ động tác + đếm 4 phách, nhạc chậm, không chấm điểm) · 🎮 Chơi (🌟 Gặp từ = vòng năm bước; 🙊 Bạn cáo nói nhầm; trò Tiếng Anh) · 🎤 Nói (`window.EN_WORLD_TOPIC` → Studio mở thẳng thẻ Bé nói tiếng Anh với từ của chủ đề).
+- Vòng gặp từ năm bước: tranh + tiếng → cử chỉ → nói cùng (rồi khoảng lặng nói sau) → cáo nói nhầm, bé sửa → phút cuối "cáo quên tên", chờ 2,6 giây rồi cáo nói. 3 từ ít ngày gặp nhất.
+- `EnSeen` (sổ từ, theo bé, `enSeen`): `{n, d, last, f:[đúng ngay, số lần hỏi], fd, fl}`; "quen rồi" = n ≥ 10 và d ≥ 3 (mầm non) / 4 (lớp 1+); khoảnh khắc khi đúng ngay ở ngày thứ 3 (`enMoments`). Trang bố mẹ → Bé học thế nào → 🌍 Con đã quen (theo chủ đề, khoảnh khắc, gợi ý tuần `EN_WEEK_TIPS`). Tiếng Anh mầm non – lớp 1 không hiện trong "Điểm yếu".
+- `EnBed`: Giờ đi ngủ – sau chuỗi truyện tiếng Việt mở "🌙 Truyện tiếng Anh hôm nay" của chủ đề đang học, cùng truyện trong 4 tối (`enBed {id, days}`), rồi nhạc ru. Bố mẹ tắt ở Cài đặt chung (`settings.bedEn`).
+- Tiếng Anh mầm non, lớp 1 (`gentle` trong `startEnglish` → `quiz` của core.js): chọn sai không âm báo sai, không `Mascot.oops` – lời "Ồ, mình cũng hay nhầm…" rồi nghe lại câu hỏi. Studio: "Cùng nói nào!" ở mọi từ mới (mầm non, lớp 1), lớp 1 không giới hạn Nghe lại.
+- Thêm chủ đề: thêm mục vào `EN_TOPICS` (từ có trong EN_RAW; từ mới thì chạy `tools/ipa_us.mjs`), chạy `node tools/en_check.mjs` (CEFR-J trong `tools/data/cefrj/`), đưa chủ dự án duyệt truyện/chant. Không cần tạo file giọng.
+- Test: `english-world`.

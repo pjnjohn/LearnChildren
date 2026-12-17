@@ -84,7 +84,7 @@ Object.assign(StudioCards, {
     if(id==='retell'){ const L=typeof MN_STORY!=='undefined' ? MN_STORY : [], it=L[nx('mn:retell') % L.length]; const P=it[0].map(x=>x.split(' ')[0]);
       const ix=big ? P.map((_, i)=>i) : [...new Set([0, Math.floor((P.length-1)/2), P.length-1])];
       cur.steps=ix.map(i=>({e:P[i]})); cur.model=it[1]; cur.key='retell:'+P.join(''); }
-    else if(id==='english'){ const T=this.enTopics(), t=T[nx('mn:en') % T.length], W=t[2].slice().sort(()=>Math.random()-0.5).slice(0, 3);
+    else if(id==='english'){ const W0=window.EN_WORLD_TOPIC, T=W0 ? [W0] : this.enTopics(), t=W0 ? W0 : T[nx('mn:en') % T.length],   /* bản 181: mở từ 🌍 Thế giới tiếng Anh – dùng từ của chủ đề đang học */ W=t[2].slice().sort(()=>Math.random()-0.5).slice(0, 3);
       cur.steps=W.map(w=>({e:w.e, c:w.c, w:w.w}));
       if(big){ const ch=STUDIO_CHANT[nx('mn:chant') % STUDIO_CHANT.length]; cur.steps.push({e:ch[0], w:ch[1]+' '+ch[2], chant:[ch[1], ch[2]]}); }
       cur.key='english:'+t[0]; cur.topic=t; }
@@ -145,7 +145,7 @@ Object.assign(StudioCards, {
       const dots=el('div','sdk-dots'); c.steps.forEach((_, i)=>dots.appendChild(el('i', i===c.i && (rec || c.phase==='seg') ? 'now' : i<c.i ? 'done' : ''))); x.appendChild(dots); }
     const vol=el('div','sdk-vol', '<span>👂</span><b><i></i></b>'); vol.hidden=!S.mic; x.appendChild(vol);
     if(rec && c.id!=='intro'){ const row=el('div','sd-cbtns');
-      if(c.id==='english'){ const h=el('button','sd-cbtn sdk-hear','🔊 '+tr('Nghe lại','Again')); h.disabled=(c.hears||[])[c.i]>=2; h.onclick=()=>{ sfx.tap(); this.enModel(S, true); }; row.appendChild(h); }
+      if(c.id==='english'){ const h=el('button','sd-cbtn sdk-hear','🔊 '+tr('Nghe lại','Again')); h.disabled=levelNum()>1 && (c.hears||[])[c.i]>=2; h.onclick=()=>{ sfx.tap(); this.enModel(S, true); }; row.appendChild(h); }
       const last=c.i>=c.steps.length-1, n=el('button','sd-cbtn sdk-next', last ? '⏹ '+tr('Xong','Done') : '➡️'); n.setAttribute('aria-label', last ? tr('Xong','Done') : tr('Tiếp','Next'));
       n.onclick=()=>{ sfx.tap(); if(last) S.recStop(); else this.step(S, c.i+1); }; row.appendChild(n); x.appendChild(row); }
     S.root.appendChild(x); if(c.phase==='demo'){ const m=x.querySelector('.sdk-mate'); if(m) m.classList.add('talk'); }
@@ -156,7 +156,7 @@ Object.assign(StudioCards, {
     const done=()=>{ if(this.cur===c && c.marks[i]===m) m.t1=(performance.now()-r.t0)/1000; };
     if(c.id==='retell'){ const k=i===0 ? 0 : i===c.steps.length-1 ? 2 : 1; speakRaw(tr(STUDIO_RETELL_SAY[k][0], STUDIO_RETELL_SAY[k][1]), LANG).then(done); }
     else if(c.id==='english'){ this.enModel(S).then(()=>{ done();
-      if(i===0 && !store.get('studioEnTogether', false)){ store.set('studioEnTogether', true); setTimeout(()=>{ if(this.cur===c && c.i===0 && S.rec===r) speakRaw(tr('Cùng nói nào!','Together!'), LANG).then(()=>this.enModel(S, false, true)); }, 400); } }); }   // lần đầu: bạn đồng hành nói cùng bé
+      if(!(c.steps[i] && c.steps[i].chant) && (c.mn || levelNum()<=1)){ store.set('studioEnTogether', true); setTimeout(()=>{ if(this.cur===c && c.i===i && S.rec===r) speakRaw(tr('Cùng nói nào!','Together!'), LANG).then(()=>this.enModel(S, false, true)); }, 400); } }); }   // bản 181: thang nói – mỗi từ mới (mầm non, lớp 1) đều có bậc nói cùng bạn đồng hành, không còn chỉ một lần
     else if(c.id==='read'){ const s=c.steps[i]; stopSpeech(); speakRaw(s.l, 'vi', {rate:this.rate()}).then(()=>{ done(); if(this.cur!==c || c.i!==i || S.rec!==r) return;
       c.tm=setTimeout(()=>{ if(this.cur!==c || c.i!==i || S.rec!==r || r.state!=='rec') return; if(i<c.steps.length-1) this.step(S, i+1); else S.recStop(); }, Math.max(2200, s.l.length*110)); }); }   // chờ bé nói theo rồi tự sang dòng sau
     else { const s=c.steps[i]; speakRaw(tr(s.q[0], s.q[1]), LANG).then(done); }
@@ -310,7 +310,7 @@ Object.assign(StudioCards, {
 /* nối vào StudioCards có sẵn (bản 174): thẻ mầm non đi đường riêng, thanh nhắc có thanh kế hoạch */
 (function(){
   const C=StudioCards, _start=C.start, _bar=C.bar, _stop=C.stop, _after=C.after, _max=C.maxMs;
-  C.start=function(S, id, next){ if(!S.root) return; if(this.isMN() && !next) return this.mnStart(S, id); return _start.call(this, S, id, next); };
+  C.start=function(S, id, next){ if(!S.root) return; if((this.isMN() || (id==='english' && window.EN_WORLD_TOPIC)) && !next) return this.mnStart(S, id); return _start.call(this, S, id, next); };
   C.bar=function(S){ if(!S.root || !this.cur) return; if(this.cur.mn) this.mnBar(S); else _bar.call(this, S); this.planIcons(S); };
   C.stop=function(S){ if(this.cur) clearTimeout(this.cur.tm); this.plan=null; this.voice=false; this._r=null; if(this._an){ try{ this._an.disconnect(); }catch(e){} this._an=null; } _stop.call(this, S); };
   C.after=function(S, card){ _after.call(this, S, card); if(this.plan) this.next(S); };

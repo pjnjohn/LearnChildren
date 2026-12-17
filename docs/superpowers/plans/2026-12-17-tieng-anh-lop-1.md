@@ -22,7 +22,9 @@ Nghe và hiểu đi trước, nói theo mẫu đi sau, chữ cái để sang h�
 | 13 chữ cái (học kỳ 2) | Thứ tự b m h t p n s l c g, rồi f w a. Khung màu riêng có nhãn 🌍, không cùng màn với chữ tiếng Việt. Khi tìm được danh sách chính thức của Bộ thì đối chiếu lại. |
 | Bài ghép chữ 3 chữ cái | Chuyển hẳn sang lớp 2. |
 | Chính tả theo giọng | Đổi theo `settings.enAccent`: mum/mom, colour/color (danh sách đầy đủ do phiên làm rà trong từ lõi) Lưu một dạng gốc kèm bảng đổi. |
-| Chủ đề mầm non "My body" | Đổi tên thành "Head to toes" cho khỏi trùng tên Unit của Smart Start. Nếu Bản B đã đặt "My body" thì sửa ở Bản C. |
+| Chủ đề mầm non "My body" | Đổi tên thành "Head to toes" cho khỏi trùng tên Unit của Smart Start (đã đặt ngay ở Bản B). |
+| Giọng (đổi 2026-12-17) | Không còn gói mp3 Kokoro: tiếng Anh đọc bằng giọng AI Piper chạy trong máy (bản 180). Thêm từ, truyện, chant **không phải tạo file giọng**. |
+| Áp báo cáo "Giúp trẻ nắm tiếng Anh nhanh" (2026-12-17) | Sổ từ đếm số ngày; "quen rồi" lớp 1 = ~10 lần **và** ≥ 4 ngày. Vòng gặp từ năm bước dùng chung. Truyện tiếng Anh hôm nay trước giờ ngủ. Câu gợi tiếng Việt cạnh mỗi truyện. Tiến bộ chỉ bố mẹ thấy, bỏ cách gọi "Điểm yếu" cho tiếng Anh lớp 1. Sai không có âm báo sai / mặt buồn. |
 
 ## Quy tắc chung
 
@@ -68,17 +70,17 @@ Các chữ còn lại trong 13 chữ (g, n, p, m, f…) lấy từ ví dụ đã
 
 Mỗi chủ đề có 6–8 lượt. Mỗi lượt 5–10 phút, gồm 1–3 hoạt động rồi tự kết thúc. Bạn đồng hành gợi ý 2–3 việc qua ba cửa Nghe, Chơi, Nói.
 
-1. **Gặp từ:** nghe và chỉ 4 từ đầu, chưa bắt nói.
-2. **Gặp thêm:** 3–4 từ còn lại, kèm động tác làm theo lời (TPR).
-3. **Chant:** hát kèm động tác cùng bạn nhảy (dùng lại phần 💃 Nhảy cùng bạn và nhạc của Studio). Không chấm điểm.
-4. **Truyện:** 4–6 trang, mỗi trang một câu, lặp mẫu câu của chủ đề ít nhất 3 lần. Chữ sáng theo giọng đọc, có nút nghe lại và nút xem nghĩa tiếng Việt. Bé được khuyến khích nghe lại cùng một truyện.
+1. **Gặp từ:** 4 từ đầu đi qua **vòng gặp từ năm bước** của Bản B (tranh + tiếng → cử chỉ cố định `gesture` → nói cùng → bạn đồng hành làm mẫu đúng rồi nói nhầm, bé sửa → nhắc lại ở phút cuối). Thang nói lớp 1: chạm → nói cùng → nói sau → tự nói.
+2. **Gặp thêm:** 3–4 từ còn lại, cùng vòng năm bước, kèm động tác làm theo lời (TPR).
+3. **Chant:** hát kèm động tác cùng bạn nhảy (dùng lại phần 💃 Nhảy cùng bạn và nhạc của Studio). Âm cuối và -s rơi vào phách (cats, bags, books); có một chỗ bạn nhảy dừng để bé điền từ. Không chấm điểm.
+4. **Truyện:** 4–6 trang, mỗi trang một câu, lặp mẫu câu của chủ đề ít nhất 3 lần. Chữ sáng theo giọng đọc, có nút nghe lại và nút xem nghĩa tiếng Việt, 1–2 câu gợi tiếng Việt cho bố mẹ (có một câu cố tình nói sai). Cùng một truyện được gợi ý lại 3–5 ngày và vào "Truyện tiếng Anh hôm nay" của Giờ đi ngủ.
 5. **Chơi:** tìm trong cảnh; Nghe và đưa lọc theo từ của chủ đề; bạn đồng hành nói nhầm để bé sửa.
 6. **Nói:** thẻ Studio với 3 từ và 1 mẫu câu, nghe mẫu rồi nghe lại giọng mình.
 7. **Chữ cái** (chỉ học kỳ 2): nghe âm đầu rồi chọn tranh, và tô chữ.
 
 Gợi ý ưu tiên lượt nào giúp các từ ít lần gặp (theo sổ từ của Bản B) được gặp thêm. Không bắt đi theo thứ tự.
-- **Ôn xen kẽ:** mỗi lượt của chủ đề mới có 1–2 từ của hai chủ đề trước. Cứ vài ngày có một lượt "Ôn vui" ngắn, lấy các từ có ít lần gặp nhất.
-- **Chủ đề "quen rồi"** khi phần lớn từ đã gặp khoảng 10 lần. Lúc đó khu Thế giới có thêm một cảnh nhỏ, ví dụ một bạn thú đi lại hay một gian hàng. Không có popup, không có rương.
+- **Ôn xen kẽ:** mỗi lượt của chủ đề mới có 1–2 từ của hai chủ đề trước. Cứ vài ngày có một lượt "Ôn vui" ngắn, lấy các từ có **ít ngày gặp** nhất và tỉ lệ chọn đúng lần đầu thấp; giữ tỉ lệ đúng của lượt ôn quanh 80–90%.
+- **Chủ đề "quen rồi"** khi phần lớn từ đã gặp khoảng 10 lần trong ít nhất 4 ngày. Lúc đó khu Thế giới có thêm một cảnh nhỏ, ví dụ một bạn thú đi lại hay một gian hàng. Không có popup, không có rương.
 
 ---
 
@@ -99,7 +101,8 @@ C2. **Thu hẹp phần đã có** (`js/english.js`):
 C3. **Từ điển và giọng:**
 - Thêm vào `EN_RAW` các từ còn thiếu: hi, head, jump, desk, doll, kite, toy, boat, insect. Mỗi từ có nghĩa, IPA Anh-Mỹ và IPA Anh-Anh.
 - Thêm bảng chính tả theo giọng (mum/mom, colour/color).
-- Thêm mọi từ, mẫu câu, truyện và chant mới vào danh sách câu của gói giọng tiếng Anh, rồi chạy lại công cụ tạo giọng Kokoro (chỉ tạo câu còn thiếu).
+- ~~Chạy lại công cụ tạo giọng Kokoro~~ – không cần nữa (giọng AI đọc mọi câu). Từ mới thêm vào EN_RAW thì chạy lại `tools/ipa_us.mjs`.
+- Mẫu câu dạng **khung có chỗ trống** (trường `frame`, ví dụ "I like ___." với 4 hình để chạm).
 
 C4. **Nội dung mới cho chủ đề 1–5:**
 - 5 truyện và 5 chant do AI viết, kiểm bằng `en_check`.
@@ -108,6 +111,7 @@ C4. **Nội dung mới cho chủ đề 1–5:**
 
 C5. **Nói trong Studio:**
 - Thẻ Bé nói tiếng Anh cho lớp 1 lấy 3 từ và 1 mẫu câu của chủ đề đang chọn, thay cho 6 câu chung.
+- "Cùng nói nào!" là bậc đầu của **mỗi từ mới** (cờ `studioEnTogether` không còn giới hạn một lần – đã bỏ ở Bản B). Nới giới hạn "Nghe lại" 2 lần cho lớp 1.
 - Thêm nhánh lớp 1 trong `studio-plan.js`, giống `enTopics()` của mầm non.
 
 C6. **Nghe và đưa:** `js/fetch.js` nhận danh sách từ từ ngoài (từ của chủ đề) cho các cảnh `bag`, `toys`, `farm`, `lunch`, `house` khi mở từ khu Thế giới.
@@ -120,7 +124,7 @@ C7. **Học kỳ và chữ:**
 C8. **`en_check`:**
 - Thêm danh sách lớp 1: từ lõi của 12 chủ đề, từ chức năng A1, tên nhân vật của app.
 - Truyện của chủ đề 1–10 không được có từ ngoài danh sách. Mỗi câu không quá 6–7 từ, mỗi trang một câu, mẫu câu của chủ đề xuất hiện ít nhất 3 lần.
-- Danh sách CEFR-J để trong `data/en/cefrj/`, kèm dòng trích dẫn bắt buộc: "The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies".
+- Danh sách CEFR-J để trong `tools/data/cefrj/` (đã có từ Bản B), kèm dòng trích dẫn bắt buộc: "The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies".
 
 **Test Bản C** (`english-g1`):
 - Hồ sơ lớp 1 chỉ gặp từ lõi và từ ôn.
@@ -149,18 +153,20 @@ D2. **Chữ cái:**
 - Khung màu chàm nhạt có nhãn 🌍. Không bao giờ cùng màn với chữ tiếng Việt.
 - Chỉ bật khi học kỳ là 2. Không đánh vần, không chính tả.
 
-D3. **Ôn vui:** lượt ngắn lấy các từ có ít lần gặp nhất trong sổ từ, cách vài ngày một lần, do bạn đồng hành gợi ý. Không nhắc, không đếm ngày.
+D3. **Ôn vui:** lượt ngắn lấy các từ có ít ngày gặp nhất trong sổ từ (rồi tỉ lệ đúng lần đầu thấp), cách vài ngày một lần, do bạn đồng hành gợi ý. Không nhắc, không đếm ngày.
 
 D4. **Khu bố mẹ:**
 - **"10 phút cùng con"** cho mỗi chủ đề, năm bước bằng tiếng Việt:
   1. bấm nghe truyện;
-  2. hỏi con theo câu gợi có sẵn;
+  2. hỏi con theo câu gợi có sẵn (chỉ 1–2 câu);
   3. chơi một trò động tác với đồ thật trong nhà, có nút phát mẫu;
-  4. để con dạy lại bố mẹ một từ;
+  4. để con dạy lại bố mẹ một từ, có một câu "bố mẹ cố tình nói sai để con sửa";
   5. khen cụ thể, không sửa phát âm.
 - Ghi "nếu cả nhà rảnh". Không có chữ "bài tập", không nhắc giờ.
 - **"Con đang học Unit mấy ở trường?"**: chọn bộ sách (Global Success 1 hoặc i-Learn Smart Start 1) và số Unit. App đưa chủ đề tương ứng lên đầu danh sách gợi ý, không khoá chủ đề khác. Dữ liệu đối chiếu lấy từ bảng tra trong báo cáo.
-- **"Từ tiếng Anh con đã gặp"** (sổ từ của Bản B) nhóm theo chủ đề lớp 1.
+- **"Con đã quen"** (sổ từ của Bản B) nhóm theo chủ đề lớp 1, kèm khoảnh khắc làm được và một gợi ý mỗi tuần; tiếng Anh lớp 1 không dùng cách gọi "Điểm yếu".
+
+D6. **Cặp âm** (trò nhỏ): nghe rồi chạm một hay nhiều (cat/cats, book/books, pen/pens), dựng bằng `fmt:'find'`, trường `minimal` trong chủ đề. Không cần nhận dạng giọng.
 
 D5. **Mở thêm thế giới:** mỗi chủ đề "quen rồi" thì khu Thế giới tiếng Anh có thêm một cảnh nhỏ: đồ chơi đi lại, bạn thú, gian hàng… Vẽ bằng code, nhẹ nhàng, không có popup.
 
@@ -179,7 +185,8 @@ D5. **Mở thêm thế giới:** mỗi chủ đề "quen rồi" thì khu Thế g
 - Tổng số từ khác nhau bé lớp 1 gặp trong ngân hàng: mục tiêu khoảng 78 từ lõi cộng từ ôn, không còn khoảng 250.
 - Sau 2–3 tuần các bé ở nhà dùng: đọc sổ từ xem phần lớn từ lõi có đạt khoảng 10 lần gặp không.
 - Bé có tự quay lại chủ đề lớp 1 mà không cần nhắc không: quan sát, chưa dùng số liệu GoatCounter.
-- Dung lượng gói giọng tăng thêm bao nhiêu.
+- Số ngày gặp mỗi từ lõi; tỉ lệ chọn đúng ngay lần đầu ở từ chưa gặp hôm đó (mục tiêu 80–90%).
+- Kiểm 12 từ lõi bằng trò chỉ tranh do bố mẹ làm ở tuần 0 và tuần 3; so từ có trong truyện Giờ đi ngủ với từ không có.
 
 ## Còn phải kiểm (không chặn việc làm)
 

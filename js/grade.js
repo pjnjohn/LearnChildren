@@ -62,6 +62,7 @@ function gradeGame(stage, o){
       renderPrompt: (box,q) => { box.append(el('div','mtopic',(q.prev ? `<span class="prevbadge">🔁 ${tr('Ôn lớp '+q.prev,'Review grade '+q.prev)}</span> ` : '')+q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); if(o.promptExtra) try{ o.promptExtra(box,q,grade); }catch(e){} },
       onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); if(o.rightExtra) try{ o.rightExtra(box,q,grade); }catch(e){} },
       askText: q => (o.say && o.say(q,grade)) || '',
+      gentle: o.gentle ? ()=>o.gentle(grade) : null,
       rightText: q => [praise(), ...((o.sayRight && o.sayRight(q,grade)) || [])],
       wrongText: () => tr('Chưa đúng, bé thử lại nhé!','Not quite, try again!')
     });

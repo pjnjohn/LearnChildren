@@ -10,14 +10,15 @@
 const MAP = {
   W:1600, H:1000, dir:'img/map/', bg:'bg.svg',
   places:[
-    {id:'words',   file:'school.svg',     x:30,   y:150, w:320, ar:400/320, rank:1, aw:350},
-    {id:'explore', file:'zoo.svg',        x:380,  y:130, w:320, ar:400/320, rank:2, aw:350},
-    {id:'create',  file:'theater.svg',    x:730,  y:140, w:300, ar:400/320, rank:3, aw:370},
-    {id:'play',    file:'playground.svg', x:1060, y:150, w:330, ar:400/320, rank:4, aw:390},
-    {id:'mini',    file:'street.svg',     x:460,  y:540, w:560, ar:560/300, rank:6, aw:560},
+    {id:'words',   file:'school.svg',     x:20,   y:150, w:290, ar:400/320, rank:1, aw:350},
+    {id:'explore', file:'zoo.svg',        x:325,  y:130, w:290, ar:400/320, rank:2, aw:350},
+    {id:'enworld', file:'globe.svg',      x:630,  y:150, w:270, ar:400/320, rank:3, aw:340},   // bản 181: 🌍 Thế giới tiếng Anh
+    {id:'create',  file:'theater.svg',    x:915,  y:140, w:280, ar:400/320, rank:4, aw:370},
+    {id:'play',    file:'playground.svg', x:1210, y:150, w:300, ar:400/320, rank:5, aw:390},
+    {id:'mini',    file:'street.svg',     x:460,  y:540, w:560, ar:560/300, rank:7, aw:560},
     {id:'learn',   file:'board.svg',      x:40,   y:570, w:380, ar:320/240, rank:0, aw:460, minPx:150},
-    {id:'quest',   file:'signpost.svg',   x:1050, y:560, w:250, ar:240/260, rank:7, aw:260, minPx:130},
-    {id:'corner',  file:'home.svg',       x:1330, y:560, w:250, ar:320/300, rank:5, aw:320},
+    {id:'quest',   file:'signpost.svg',   x:1050, y:560, w:250, ar:240/260, rank:8, aw:260, minPx:130},
+    {id:'corner',  file:'home.svg',       x:1330, y:560, w:250, ar:320/300, rank:6, aw:320},
     {id:'world',   file:null,             x:40,   y:874, w:1520, ar:1520/116}   // bản 171: dải thế giới của bé (js/map-world.js)
   ],
   CORNER:{id:'corner', ic:'🏠', vi:'Nhà của bé', en:'My house'},
@@ -96,6 +97,13 @@ const MapHome = {
       }
       else if(P.id==='learn'){ if(!this.board(spot)) spot.classList.add('map-quiet'); }
       else if(P.id==='quest'){ if(!this.quest(spot)) spot.classList.add('map-quiet'); }
+      else if(P.id==='enworld'){   // bản 181: 🌍 Thế giới tiếng Anh – một nơi riêng, chạm là mở thẳng khu (không phải cửa thứ 6)
+        if(!availGames().includes('enworld')) continue;
+        const b=el('button','map-hit'); b.dataset.id='enworld'; b.setAttribute('aria-label', tr('Thế giới tiếng Anh','English world')); spot.appendChild(b);
+        const chip=el('span','map-chip', `<b>🌍</b> ${tr('Tiếng Anh','English')}`); chip.style.setProperty('--hc', deepBg('#7b8fd6')); spot.appendChild(chip);
+        if(NewTag.is('enworld')) spot.appendChild(el('span','newtag map-new', tr('🆕 Mới','🆕 New')));
+        b.onclick=()=>{ sfx.boing(); animateOnce(spot, 'map-pop'); MapWorld.go('enworld', ()=>openGame('enworld')); };
+      }
       else if(P.id==='corner'){
         if(!(Corner.has('color') || Corner.has('princess') || Corner.has('design'))) continue;
         const C=MAP.CORNER, b=el('button','map-hit'); b.dataset.id='corner'; b.setAttribute('aria-label', tr(C.vi, C.en)); spot.appendChild(b);

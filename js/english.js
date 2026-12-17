@@ -2462,6 +2462,7 @@ function startEnglish(stage){
   gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => { if(!enAuto(g)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
     sayRight: (q,g) => enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : '',
+    gentle: g => g==='mn' || +g<=1,   // bản 181: mầm non, lớp 1 – sai không âm báo sai, không mặt buồn
     promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};
