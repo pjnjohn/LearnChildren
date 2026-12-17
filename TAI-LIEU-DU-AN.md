@@ -314,3 +314,9 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Bộ nhớ:** trước khi giữ clip, app kiểm chỗ trống, chừa 20 MB. Lần đầu lưu thì xin trình duyệt giữ bộ nhớ (`storage.persist`, đánh dấu ở `bhvPersist`).
 - **Xem lại có ích:** lời khen nỗ lực. Nếu có đoạn nhiều phép màu nhất thì video nhảy tới khoảng 1 giây trước đoạn đó.
 - **🍿 Rạp phim nhà mình** trong thư viện clip: phát lần lượt các clip của bé, kèm câu gợi chuyện cho bố mẹ (`STUDIO_CINEMA_TIPS`).
+
+## 25. Mặt nạ do mặt bé điều khiển, thẻ học, bản đồ điện thoại (bản 174)
+- 🎭 `js/studio-mask.js`: 3 mặt nạ vẽ bằng code (mèo, gấu, rô-bốt) trong thẻ 😎, che kín mặt bé. Nét mặt lấy từ StudioExpr: bé nháy mắt thì nhân vật nhắm, há miệng thì há, cười thì cười. Không thấy mặt thì mặt nạ đứng ở chỗ bé kéo, tự chớp mắt.
+- 📚 `js/studio-cards.js`: nút 📚 trong cột nút Studio. Thẻ Bé kể lại (3 tranh của truyện vừa nghe, `store lastStory`, tranh sáng theo thời gian quay), Bé nói tiếng Anh (câu theo cấp, IPA, đọc mẫu theo tốc độ học chữ), Bé đọc to (đọc 3 lần thì nút 🎧 nghe lần 1 và lần 3), Bé giới thiệu (lớp 4+, quay 30 giây). Clip giữ lại có `rec.card={id,key,n}`; số lần ở `store studioTries`.
+- Màn chính dọc: ngoài bố cục 4 hàng có thêm bố cục 3 cột (`MAP.COL3`); app chọn bố cục cho hình to hơn, nên điện thoại có thanh Safari không còn hở hai bên.
+- Test: `mini-studio-learn`, `home-world` (thêm cỡ phoneSafari, phoneSE, kiểm bản đồ rộng ≥90% bề ngang).

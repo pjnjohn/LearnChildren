@@ -24,12 +24,14 @@ const MAP = {
   /* bản 165: không bắt bé kéo – màn nào cũng thấy toàn cảnh. Màn không vừa bản đồ rộng thì xếp các nơi thành hàng, mỗi nơi đứng trên mặt đất.
      [id, bề rộng] theo thứ tự từ trái. ROW: màn ngang thấp (iPhone ngang) – 2 hàng × 4 nơi; COL: màn dọc (iPhone, iPad dọc) – 4 hàng × 2 nơi. */
   ROW:{gap:50, ground:30, rows:[[['learn',360],['words',330],['explore',330],['create',310]], [['play',340],['mini',480],['quest',250],['corner',270]]]},
-  COL:{gap:40, ground:30, rows:[[['learn',460],['corner',380]], [['words',450],['explore',450]], [['create',440],['play',460]], [['mini',600],['quest',280]], [['world',900,210]]]}
+  COL:{gap:40, ground:30, rows:[[['learn',460],['corner',380]], [['words',450],['explore',450]], [['create',440],['play',460]], [['mini',600],['quest',280]], [['world',900,180]]]},
+  /* bản 174: màn dọc thấp (điện thoại có thanh Safari): 3 cột – rộng hơn, đỡ hở hai bên. Chọn giữa COL và COL3 bố cục nào cho hình to hơn */
+  COL3:{gap:40, ground:30, rows:[[['learn',400],['words',380],['explore',380]], [['create',370],['play',390],['corner',320]], [['mini',560],['quest',260]], [['world',1100,170]]]}
 };
 /* bố cục đang dùng: {W, H, places, row} – kind: false (bản đồ rộng) | 'row' | 'col' */
 function mapLayout(kind, aspect){   // aspect = cao/rộng của khung: còn dư chiều cao thì giãn khoảng giữa các hàng cho kín màn
   if(!kind) return {W:MAP.W, H:MAP.H, places:MAP.places, row:false};
-  const R=kind==='col' ? MAP.COL : MAP.ROW, P=id=>MAP.places.find(p=>p.id===id);
+  const R=kind==='col' ? MAP.COL : kind==='col3' ? MAP.COL3 : MAP.ROW, P=id=>MAP.places.find(p=>p.id===id);
   const rows=R.rows.map(r=>r.filter(([id])=>P(id)));
   const W=Math.max(...rows.map(r=>r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length+1))), places=[];
   const hOf=([id,w,h])=>h || w/P(id).ar;   // [id, rộng, cao?] – cao riêng cho dải thế giới trên màn dọc
@@ -38,7 +40,7 @@ function mapLayout(kind, aspect){   // aspect = cao/rộng của khung: còn dư
   for(const r of rows){ const rh=Math.max(...r.map(hOf)); let x=(W-(r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length-1)))/2;
     for(const e of r){ const [id, w]=e, h=hOf(e); places.push({...P(id), x, y:y+rh-h, w, ar:w/h}); x+=w+R.gap; }
     y+=rh+vg; }
-  return {W, H:y-vg+R.ground, places, row:kind};
+  return {W, H:y-vg+R.ground, places, row:kind==='col3' ? 'col' : kind, kind};
 }
 const MapHome = {
   on(){ return settings.homeStyle==='map' || (settings.homeStyle===undefined && !window.BHV_TEST); },
@@ -62,7 +64,8 @@ const MapHome = {
     const td=typeof MapWorld==='object' && MapWorld.today();   // bản 171: hàng "Bé thích" một chạm là chơi
     if(td && innerHeight<430 && innerWidth>innerHeight*1.5){ const wr=el('div','mw-wrap'); td.classList.add('mw-col'); wr.append(td, scroll); box.appendChild(wr); }   // màn thấp (điện thoại ngang): thành cột bên trái
     else { if(td) box.appendChild(td); box.appendChild(scroll); }   // gắn trước để đo khung còn lại, chọn bố cục
-    const rm=this.room(scroll), Lay=mapLayout(this.useRow(scroll), rm.H/rm.W); scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
+    const rm=this.room(scroll), kd=this.useRow(scroll), sc=L=>Math.min(rm.W/L.W, rm.H/L.H);
+    const Lay=kd==='col' && sc(mapLayout('col3')) > sc(mapLayout('col')) ? mapLayout('col3', rm.H/rm.W) : mapLayout(kd, rm.H/rm.W);   /* màn dọc: 4 hàng hay 3 cột, cái nào hình to hơn */ scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
     const bg=el('img','map-bg'); bg.src=MAP.dir+MAP.bg; bg.alt=''; bg.draggable=false; scene.appendChild(bg);
     // chuyển động nhẹ: mây trôi, khói ống khói (chỉ transform/opacity; tắt khi máy bật giảm chuyển động)
     for(let i=0;i<3;i++){ const c=el('span','map-cloud'); c.style.top=(4+i*9)+'%'; c.style.animationDelay=(-i*23)+'s'; c.style.setProperty('--cs', (0.8+i*0.25).toFixed(2)); scene.appendChild(c); }

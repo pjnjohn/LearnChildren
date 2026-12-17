@@ -223,6 +223,11 @@ const Studio = {
     ctx.save(); ctx.translate(x,y); if(rot) ctx.rotate(rot); if(sx && sx!==1) ctx.scale(sx, 1); ctx.drawImage(im, -w/2, -h/2, w, h); ctx.restore(); },
   drawItems(ctx, W, H){
     const F=this.face, track=F.mode==='track' && F.faces.length && performance.now()-F.seenAt<800;
+    // 🎭 bản 174: mặt nạ che kín mặt bé, nhắm/há/cười theo bé (js/studio-mask.js); vẽ trước để mũ, tai đội lên trên
+    const mk=this.chosen.mask; if(mk && typeof StudioMask==='object'){
+      if(track) F.faces.forEach(f=>{ const c=f.pts && f.pts.nose ? f.pts.nose : {x:f.x, y:f.y+f.w*0.25}; StudioMask.draw(ctx, mk, c.x*W, c.y*H, f.w*W*1.6, f.rot||0, Math.max(0.35, Math.cos(f.yaw||0)), f.ex); });
+      else { const p=this.pos('mask'), t=performance.now()/1000, b=this.beat||0.5, ph=(t%b)/b;   // không thấy mặt: tự chớp mắt, nhún miệng theo nhịp
+        StudioMask.draw(ctx, mk, p.x*W, p.y*H, p.s*W, 0, 1, {blink:(t%3.6)<0.14 ? 1 : 0, mouth:0, smile:0.5+0.3*Math.sin(ph*Math.PI*2)}); } }
     ['ears','head','face','nose'].forEach(g=>{ const id=this.chosen[g]; if(!id) return; const it=this.item(id); if(!it) return;
       if(track) F.faces.forEach(f=>{ (typeof studioAnchors==='function' ? studioAnchors(it, f, W, H) : [studioAnchor(it, f, W, H)]).forEach(a=>this.drawItem(ctx, id, a.x, a.y, a.s, a.rot, a.sx)); });
       else { const p=this.pos(g); this.drawItem(ctx, id, p.x*W, p.y*H, p.s*W, 0); } });
@@ -239,7 +244,7 @@ const Studio = {
     const c=this.state.canvas, b=c.getBoundingClientRect(), px=e.clientX-b.left, py=e.clientY-b.top, inR=r=>r && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
     const canDrag=this.face.mode==='drag' || (this.face.mode==='track' && !this.face.faces.length);
     let g=null, mode='move';
-    if(canDrag){ if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; } else g=['nose','face','head','ears'].find(x=>this.chosen[x] && inR(this.dragRect(x))); }
+    if(canDrag){ if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; } else g=['nose','face','head','ears','mask'].find(x=>this.chosen[x] && inR(this.dragRect(x))); }
     if(!g){ if(inR(this.buddyRect())){ this.buddySide = this.buddySide==='left' ? 'right' : 'left'; sfx.tap(); } return; }
     this._active=g; e.preventDefault();
     const p=this.pos(g), x0=e.clientX, y0=e.clientY, p0=Object.assign({}, p), cw=b.width, ch=b.height;
@@ -366,8 +371,9 @@ const Studio = {
   drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },
   loop(){ if(!this.live) return; if(!document.hidden) this.draw(); else if(typeof Buddy3D==='object') Buddy3D.pauseFps();
-    const r=this.rec; if(r && r.state==='rec' && this._ctl){ const now=performance.now(); this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(now-r.t0)/this._maxMs).toFixed(3));
-      const n=typeof StudioFx==='object' ? StudioFx.parts.length : 0; if(n>(r.peak ? r.peak.n : 0)) r.peak={n, t:(now-r.t0)/1000}; }   // bản 173: lúc phép màu nhiều nhất = đoạn hay nhất
+    const r=this.rec; if(r && r.state==='rec' && this._ctl){ const now=performance.now(); this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(now-r.t0)/(r.max||this._maxMs)).toFixed(3));
+      const n=typeof StudioFx==='object' ? StudioFx.parts.length : 0; if(n>(r.peak ? r.peak.n : 0)) r.peak={n, t:(now-r.t0)/1000};
+      if(typeof StudioCards==='object') StudioCards.tick(this, (now-r.t0)/(r.max||this._maxMs)); }   // bản 173: lúc phép màu nhiều nhất = đoạn hay nhất
     this.raf=requestAnimationFrame(()=>this.loop()); }
 };
 
@@ -429,7 +435,8 @@ Object.assign(Studio, {
     mic.hidden = !this.camAllowed() || !this.recMime();
     lib.onclick=()=>{ sfx.tap(); this.libOpen(); }; mic.onclick=()=>{ sfx.tap(); this.mic ? this.micOff() : this.micOn(); }; rec.onclick=()=>this.recPress();
     const count=el('div','sd-count'); count.hidden=true;
-    ctl.append(rec, mic, lib); root.append(ctl, count); this._ctl=ctl; this.rec={state:'idle', mime:this.recMime()};
+    const cards=el('button','sd-cards','📚'); cards.setAttribute('aria-label', tr('Thẻ học','Learning cards')); cards.onclick=()=>{ sfx.tap(); if(typeof StudioCards==='object') StudioCards.pick(this); };   // bản 174
+    ctl.append(rec, cards, mic, lib); root.append(ctl, count); this._ctl=ctl; this.rec={state:'idle', mime:this.recMime()};
   },
   async micOn(){
     if(this.mic || !this.camAllowed()) return; const A=this.audioOn(); if(!A || !A.dest) return;
@@ -465,9 +472,10 @@ Object.assign(Studio, {
       const blob=new Blob(chunks, {type:(mr.mimeType||r.mime).split(';')[0]}); this.review({kind:'video', mime:blob.type, dur:r.dur, blob, thumb:r.thumb}); };
     mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); if(r.state==='saving' && mr.state==='inactive') setTimeout(finish, 60); };   // đoạn cuối sau khi dừng
     mr.onstop=finish; r.finish=finish;
-    Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false, peak:null, wore:Object.keys(this.chosen).filter(g=>this.chosen[g]).length});
+    const max=typeof StudioCards==='object' && StudioCards.cur && StudioCards.cur.id==='intro' ? Math.max(this._maxMs, 30000) : this._maxMs;   // 🎤 Bé giới thiệu: 30 giây
+    Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false, peak:null, max, wore:Object.keys(this.chosen).filter(g=>this.chosen[g]).length});
     this._ctl.querySelector('.sd-rec').classList.add('rec');
-    mr.start(500); r.stop=setTimeout(()=>this.recStop(), this._maxMs);
+    mr.start(500); r.stop=setTimeout(()=>this.recStop(), max);
   },
   thumb(){ const c=this.state.canvas, k=200/Math.max(c.width, c.height), t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k);
     t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.7); },
@@ -512,12 +520,13 @@ Object.assign(Studio, {
     if(best!=null){ const go=()=>{ try{ media.currentTime=best; }catch(e){} }; if(media.readyState>=1) go(); else media.addEventListener('loadedmetadata', go, {once:true}); r.best=best; }
     if(!Grown.on()) setTimeout(()=>{ if(this.rec===r && r.state==='review') say(tr(msg[0], msg[1])); }, 500);
   },
-  reviewClose(){ const r=this.rec; if(!r) return; if(r.ov) r.ov.remove(); if(r.url) URL.revokeObjectURL(r.url); r.ov=null; r.url=null; },
+  reviewClose(){ const r=this.rec; if(!r) return; if(r.ov){ r.ov.querySelectorAll('video,img').forEach(m=>{ m.onerror=null; if(m.pause) m.pause(); m.removeAttribute('src'); if(m.load) m.load(); }); r.ov.remove(); } if(r.url){ const u=r.url; setTimeout(()=>URL.revokeObjectURL(u), 300); } r.ov=null; r.url=null; },   // gỡ nguồn rồi mới thu hồi blob
   keep(){
     const r=this.rec; if(!r || r.state!=='review' || r.busy) return; r.busy=true; const c=r.clip;
     const rec={id:'c'+Date.now()+'-'+Math.random().toString(36).slice(2,7), kid:KID, ts:Date.now(), kind:c.kind, mime:c.mime, dur:c.dur, blob:c.blob, thumb:c.thumb};
+    const card=typeof StudioCards==='object' && StudioCards.cur ? {id:StudioCards.cur.id, key:StudioCards.cur.key} : null; if(card) rec.card=card;   // bản 174: nhãn thẻ học
     // bản 173: kiểm chỗ trống trước khi lưu (chừa 20 MB cho dữ liệu học); lần đầu lưu thì xin trình duyệt giữ bộ nhớ (không bị xoá khi máy đầy)
-    studioRoom().then(room=>{ if(room < c.blob.size+20e6){ const e=new Error('quota'); e.name='QuotaExceededError'; throw e; } return StudioLib.add(rec); }).then(()=>{ studioPersist(); if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
+    studioRoom().then(room=>{ if(room < c.blob.size+20e6){ const e=new Error('quota'); e.name='QuotaExceededError'; throw e; } if(card){ const t=StudioCards.tag(); rec.card=t; } return StudioLib.add(rec); }).then(()=>{ studioPersist(); if(rec.card) StudioCards.after(this, rec.card); if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
       e=>{ r.busy=false; if(this.rec!==r) return;
         if(e && (e.name==='QuotaExceededError' || /quota/i.test(e.message||''))) this.note('Bộ nhớ của máy đã đầy. Bố mẹ xoá bớt clip trong thư viện 🎞️ rồi bé giữ lại nhé.','The device storage is full. A parent can delete clips in the 🎞️ library, then keep this one.');
         else this.note('Chưa lưu được clip. Bé thử giữ lại lần nữa nhé.','Could not save the clip. Try again.'); });
@@ -529,7 +538,7 @@ Object.assign(Studio, {
     head.append(cine, close); ov.append(head, grid); this.root.appendChild(ov);
     const fill=()=>StudioLib.list(KID).then(a=>{ grid.innerHTML='';
       if(!a.length){ grid.appendChild(el('div','sd-empty', tr('Chưa có clip nào. Bấm nút đỏ để quay nhé!','No clips yet. Press the red button to record!'))); return; }
-      a.forEach(r=>{ const it=el('div','sd-clip'), pv=el('button','sd-pv', (r.thumb ? `<img src="${r.thumb}" alt="">` : '')+`<span>${r.kind==='video' ? '▶' : '📸'}</span>`);
+      a.forEach(r=>{ const cd=r.card && typeof StudioCards==='object' ? StudioCards.card(r.card.id) : null, it=el('div','sd-clip'), pv=el('button','sd-pv', (r.thumb ? `<img src="${r.thumb}" alt="">` : '')+`<span>${r.kind==='video' ? '▶' : '📸'}</span>`+(cd ? `<i class="sd-ctag">${cd.ic}${r.card.n ? ' '+r.card.n : ''}</i>` : ''));
         pv.setAttribute('aria-label', r.kind==='video' ? tr('Xem clip','Play clip') : tr('Xem ảnh','View photo'));
         pv.onclick=()=>{ sfx.tap(); this.libView(r.id); };
         const sh=el('button','sd-share','📤'), dl=el('button','sd-del','🗑️'); sh.setAttribute('aria-label', tr('Gửi cho người thân','Share')); dl.setAttribute('aria-label', tr('Xoá','Delete'));
@@ -540,17 +549,18 @@ Object.assign(Studio, {
     fill();
   },
   /* 🍿 bản 173: Rạp phim nhà mình – phát lần lượt các clip của bé (cũ trước, mới sau) để cả nhà cùng xem; dưới màn có câu gợi chuyện cho bố mẹ */
-  cinema(){
+  cinema(ids, labels){   // ids: chỉ phát các clip này theo đúng thứ tự (vd. 📢 lần 1 và lần 3), labels: nhãn từng clip
     if(!this.root) return;
-    StudioLib.list(KID).then(L=>{ if(!this.root) return; L=L.slice().reverse(); if(!L.length){ this.note('Chưa có clip nào. Bé quay một clip trước nhé!','No clips yet. Record one first!'); return; }
+    StudioLib.list(KID).then(L=>{ if(!this.root) return; L=ids ? ids.map(id=>L.find(r=>r.id===id)).filter(Boolean) : L.slice().reverse(); if(!L.length){ this.note('Chưa có clip nào. Bé quay một clip trước nhé!','No clips yet. Record one first!'); return; }
       const ov=el('div','sd-review sd-cinema'), box=el('div','sd-rbox'), stage=el('div','sd-cstage'), cap=el('div','sd-ccap'), tip=el('div','sd-ctip');
       const prev=el('button','sd-redo','⏮'), next=el('button','sd-redo','⏭'), close=el('button','sd-keep','✖ <b>'+tr('Đóng','Close')+'</b>'), row=el('div','sd-rrow');
       prev.setAttribute('aria-label', tr('Clip trước','Previous')); next.setAttribute('aria-label', tr('Clip sau','Next'));
       row.append(prev, close, next); box.append(stage, cap, tip, row); ov.appendChild(box); this.root.appendChild(ov);
       let i=0, url=null, tm=0, alive=true;
-      const end=()=>{ alive=false; clearTimeout(tm); if(url) URL.revokeObjectURL(url); ov.remove(); };
-      const show=k=>{ if(!alive) return; i=(k+L.length)%L.length; clearTimeout(tm); if(url){ URL.revokeObjectURL(url); url=null; } stage.innerHTML='';
-        cap.textContent=tr(`Clip ${i+1}/${L.length}`, `Clip ${i+1} of ${L.length}`)+' · '+new Date(L[i].ts).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN');
+      const drop=()=>{ stage.querySelectorAll('video,img').forEach(m=>{ m.onerror=null; m.onended=null; if(m.pause) m.pause(); m.removeAttribute('src'); if(m.load) m.load(); }); if(url){ const u=url; url=null; setTimeout(()=>URL.revokeObjectURL(u), 300); } };   // gỡ nguồn trước rồi mới thu hồi blob (tránh lỗi tải blob đã huỷ)
+      const end=()=>{ alive=false; clearTimeout(tm); drop(); ov.remove(); };
+      const show=k=>{ if(!alive) return; i=(k+L.length)%L.length; clearTimeout(tm); drop(); stage.innerHTML='';
+        cap.textContent=(labels && labels[i] ? labels[i] : tr(`Clip ${i+1}/${L.length}`, `Clip ${i+1} of ${L.length}`))+' · '+new Date(L[i].ts).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN');
         const P=STUDIO_CINEMA_TIPS[i % STUDIO_CINEMA_TIPS.length]; tip.textContent='💬 '+tr(P[0], P[1]);
         StudioLib.get(L[i].id).then(r=>{ if(!alive || !r || !r.blob) return; url=URL.createObjectURL(r.blob);
           const m=r.kind==='video' ? el('video') : el('img'); m.src=url; stage.appendChild(m); ov.dataset.at=i;
@@ -596,7 +606,7 @@ function startStudio(stage){
   if(typeof StudioArt==='object'){ StudioArt.reset(); Studio._artPh=null; StudioArt.load().then(()=>{ if(Studio.live && Studio._tray) Studio.renderTray(); }); }
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
-  return ()=>{ clearTimeout(Studio._camT); if(Studio._cineEnd){ Studio._cineEnd(); Studio._cineEnd=null; } Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
+  return ()=>{ clearTimeout(Studio._camT); if(typeof StudioCards==='object') StudioCards.stop(Studio); if(Studio._cineEnd){ Studio._cineEnd(); Studio._cineEnd=null; } Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
     if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset(); if(typeof StudioHand==='object') StudioHand.reset(); if(typeof StudioExpr==='object') StudioExpr.reset();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }

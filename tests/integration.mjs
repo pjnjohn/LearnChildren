@@ -65,7 +65,7 @@ await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'
 // bản 106: app mặc định giọng AI (tải ~80 MB) – bài test giữ giọng của máy; bài nào cần giọng AI thì tự đặt voicePack:'ai'
 let BHV_INIT = (await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.BHV_TEST=1' })).result.identifier;
 
-const VIEWPORTS = { ipadPro: [1366, 1024], desktop: [1920, 1080], ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667] };
+const VIEWPORTS = { ipadPro: [1366, 1024], desktop: [1920, 1080], ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667], phoneSafari: [390, 664] };   // phoneSafari: iPhone dọc trừ thanh địa chỉ và thanh công cụ của Safari
 async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
 /* mở app sạch (xoá dữ liệu nếu cần) và bấm nút ▶ bắt đầu */
 async function boot({ clear = true, setup = '', demo = false } = {}) {
@@ -813,6 +813,84 @@ test('mini-studio-hand: bản 168 – phép tay: 👍 sao, ✌️ hoa, 🤟 tim,
   const gap = await ev(`new Promise(r=>{ const t=[]; const f=x=>{ t.push(x); if(t.length<40) requestAnimationFrame(f); else r((t[t.length-1]-t[0])/(t.length-1)); }; requestAnimationFrame(f); })`);
   assert(gap < 40, 'khung hình trung bình khi chạy cả mặt và tay ' + gap.toFixed(1) + ' ms');
   await ev(`goHome()`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
+test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khiển (che kín mặt, nháy mắt / há miệng theo bé, không thấy mặt thì đứng ở chỗ kéo); 📚 thẻ học: kể lại 3 tranh sáng theo thời gian, nói tiếng Anh có IPA và câu mẫu đọc chậm, đọc to 3 lần thì nghe lần 1 và lần 3, giới thiệu 30 giây cho lớp 4+', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true; window.__gum=[]; const md=navigator.mediaDevices, g=md.getUserMedia.bind(md); md.getUserMedia=c=>{ __gum.push(JSON.stringify(c)); return g(c); };
+      window.__sp=[]; speechSynthesis.speak=u=>{ __sp.push(u.lang+'|'+Math.round(u.rate*100)/100+'|'+u.text); setTimeout(()=>u.onend && u.onend(), 20); };`);
+    await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && !!Studio.state.stream`, 8000); await sleep(600);
+    // 🎭 mặt nạ
+    await ev(`Studio.tab('face')`); await sleep(150);
+    const tray = await ev(`[...document.querySelectorAll('#stage .sd-tray .sd-item')].map(b=>b.dataset.id)`);
+    assert(['mask-cat','mask-bear','mask-robot'].every(id => tray.includes(id)), vp + ': thẻ 😎 có 3 mặt nạ ' + JSON.stringify(tray));
+    await ev(`window.__fx={mouth:0, blink:0, smile:0}; window.__face=setInterval(()=>{ const F=Studio.face; F.mode='track'; F.seenAt=performance.now();
+      F.faces=[{x:0.5,y:0.4,w:0.36,rot:0,yaw:0,ex:Object.assign({},__fx),pts:{nose:{x:0.5,y:0.47},lipTop:{x:0.5,y:0.52},mouth:{x:0.5,y:0.55},cheekL:{x:0.4,y:0.5},cheekR:{x:0.6,y:0.5},chin:{x:0.5,y:0.62},top:{x:0.5,y:0.25},eyeL:{x:0.44,y:0.4},eyeR:{x:0.56,y:0.4}}}]; }, 30)`);
+    const mp = (u, v) => ev(`(()=>{ const c=Studio.state.canvas, w=0.36*c.width*1.6; return [...c.getContext('2d').getImageData(Math.round(0.5*c.width+${u}*w), Math.round(0.47*c.height+${v}*w), 1, 1).data].slice(0,3); })()`);
+    await ev(`Studio.pick('mask-cat')`); await sleep(300);
+    const fur = await mp(0.36, 0); assert(fur[0] > 200 && fur[1] > 120 && fur[1] < 200 && fur[2] < 140, vp + ': mặt nạ mèo che mặt (lông cam, không thấy camera xanh) ' + fur);
+    const eye0 = await mp(-0.205, -0.06); const m0 = await mp(0, 0.2);
+    await ev(`__fx.blink=1; __fx.mouth=1`); await sleep(300);
+    const eye1 = await mp(-0.205, -0.06); const m1 = await mp(0, 0.2);
+    assert(eye0[0] < 90 && eye1[0] > 200, vp + ': bé nháy mắt thì mèo nhắm mắt ' + eye0 + ' → ' + eye1);
+    assert(m0[0] > 230 && m0[1] > 220 && (m1[1] < 160), vp + ': bé há miệng thì mèo há miệng ' + m0 + ' → ' + m1);
+    await shot('studio-mask-' + vp);
+    await ev(`__fx.blink=0; __fx.mouth=0; Studio.pick('mask-robot')`); await sleep(200);
+    const rb = await mp(0.4, -0.3); assert(rb[2] > 190 && rb[0] > 170, vp + ': mặt nạ rô-bốt ' + rb);
+    await ev(`clearInterval(__face); Studio.face.mode='drag'; Studio.face.faces=[]`); await sleep(300);
+    const dr = await ev(`(()=>{ const c=Studio.state.canvas, p=Studio.pos('mask'); const d=c.getContext('2d').getImageData(Math.round(p.x*c.width), Math.round(p.y*c.height - p.s*c.width*0.35), 1, 1).data; return [d[0],d[1],d[2]]; })()`);
+    assert(dr[2] > 190, vp + ': không thấy mặt thì mặt nạ đứng ở chỗ kéo ' + dr);
+    await ev(`Studio.pick('mask-robot')`); await sleep(100); eq(await ev(`Studio.chosen.mask||null`), null, vp + ': chạm lần nữa thì bỏ mặt nạ');
+    // 📚 thẻ học
+    const btn = await ev(`(()=>{ const b=document.querySelector('#stage .sd-cards'); const r=b.getBoundingClientRect(); return {w:r.width, h:r.height}; })()`); assert(btn.w >= 48 && btn.h >= 48, vp + ': nút 📚 đủ to');
+    await ev(`document.querySelector('#stage .sd-cards').click()`); await sleep(200);
+    eq(await ev(`[...document.querySelectorAll('#stage .sd-cpick')].map(b=>b.dataset.id).join()`), 'retell,english,read', vp + ': lớp 1 có 3 thẻ (chưa có Bé giới thiệu)');
+    await ev(`__sp=[]; __gum=[]; document.querySelector('#stage .sd-cpick[data-id="english"]').click()`); await sleep(600);
+    const en = await ev(`({line:document.querySelector('#stage .sd-cline').textContent, ipa:document.querySelector('#stage .sd-cipa').textContent, sp:__sp.join(' ; '), mic:__gum.some(c=>c.includes('"audio":true')), barIn:(()=>{ const b=document.querySelector('#stage .sd-cardbar').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth+1 && b.top>=0; })()})`);
+    assert(/^\/.+\/$/.test(en.ipa) && en.line.length > 3, vp + ': câu tiếng Anh có IPA ' + JSON.stringify(en));
+    assert(en.sp.includes('en-US|0.7|' + en.line), vp + ': đọc câu mẫu bằng giọng Anh, chậm ' + en.sp);
+    assert(en.mic, vp + ': thẻ nói thì bật micro'); assert(en.barIn, vp + ': thanh nhắc nằm trong màn');
+    await shot('studio-card-english-' + vp);
+    await ev(`document.querySelectorAll('#stage .sd-cbtn')[1].click()`); await sleep(200);
+    assert(await ev(`document.querySelector('#stage .sd-cline').textContent`) !== en.line, vp + ': 🔀 đổi câu khác');
+    // 📖 kể lại: 3 tranh sáng theo thời gian quay
+    await ev(`store.set('lastStory', STORIES[0].id); document.querySelector('#stage .sd-cards').click()`); await sleep(150);
+    await ev(`document.querySelector('#stage .sd-cpick[data-id="retell"]').click()`); await sleep(200);
+    const rt = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), on=()=>[...document.querySelectorAll('#stage .sd-cstep')].findIndex(e=>e.classList.contains('on')), o={n:document.querySelectorAll('#stage .sd-cstep').length, title:document.querySelector('#stage .sd-ctitle').textContent};
+      Studio._countMs=300; Studio._maxMs=1800; Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); await w(200); o.a=on(); await w(700); o.b=on(); await w(600); o.c=on();
+      for(let i=0;i<80 && Studio.rec.state!=='review';i++) await w(50); o.st=Studio.rec.state; Studio.reviewClose(); Studio.rec={state:'idle', mime:Studio.rec.mime}; Studio._maxMs=15000; return o; })()`);
+    assert(rt.n === 3 && rt.title.includes(await ev(`tr(STORIES[0].vi, STORIES[0].en)`)), vp + ': 3 tranh của truyện vừa nghe ' + JSON.stringify(rt));
+    assert(rt.a === 0 && rt.b === 1 && rt.c === 2, vp + ': tranh sáng theo phần thời gian ' + JSON.stringify(rt));
+    await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+  // 📢 đọc to 3 lần → nghe lần 1 và lần 3 (MediaRecorder giả cho nhanh)
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  await ev(`(()=>{ class FakeMR{ constructor(){ this.state='inactive'; this.mimeType='video/webm'; } start(){ this.state='recording'; this._iv=setInterval(()=>this.ondataavailable({data:new Blob([new Uint8Array(500)],{type:'video/webm'})}),150); }
+    stop(){ clearInterval(this._iv); this.state='inactive'; setTimeout(()=>{ this.ondataavailable({data:new Blob([new Uint8Array(200)],{type:'video/webm'})}); this.onstop && this.onstop(); }, 30); } static isTypeSupported(m){ return /webm/.test(m); } }
+    window.MediaRecorder=FakeMR; window.STUDIO_NO_FACE=true; speechSynthesis.speak=u=>setTimeout(()=>u.onend && u.onend(), 20); })()`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  const rd = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; for(const r of await StudioLib.list(KID)) await StudioLib.del(r.id); store.set('studioTries', {});
+    StudioCards.start(Studio, 'read'); await w(200); o.line=document.querySelector('#stage .sd-cline').textContent; Studio._countMs=200;
+    for(let k=0;k<3;k++){ Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); await w(400); Studio.recStop(); for(let i=0;i<60 && Studio.rec.state!=='review';i++) await w(50);
+      Studio.keep(); for(let i=0;i<60 && Studio.rec.state!=='idle';i++) await w(50); await w(300); if(k===1) o.cmp2=!!document.querySelector('#stage .sd-cmp'); }
+    o.tries=document.querySelector('#stage .sd-cmean') && document.querySelector('#stage .sd-cmean').textContent;
+    o.cards=(await StudioLib.list(KID)).map(r=>r.card ? r.card.id+r.card.n : '-').sort().join();
+    const b=document.querySelector('#stage .sd-cmp'); o.cmp=!!b; if(b){ b.click(); await w(700); const ov=document.querySelector('#stage .sd-cinema'); o.cap1=ov && ov.querySelector('.sd-ccap').textContent;
+      ov.querySelectorAll('.sd-rrow button')[2].click(); await w(500); o.cap2=ov.querySelector('.sd-ccap').textContent; ov.querySelectorAll('.sd-rrow button')[1].click(); }
+    Studio.libOpen(); await w(500); o.tags=[...document.querySelectorAll('#stage .sd-ctag')].map(x=>x.textContent).join(); return o; })()`);
+  eq(rd.cards, 'read1,read2,read3', 'clip đọc to có nhãn thẻ và số lần');
+  assert(!rd.cmp2 && rd.cmp, 'đọc đủ 3 lần mới mời nghe so sánh ' + JSON.stringify(rd));
+  assert(/^Lần 1/.test(rd.cap1) && /^Lần 3/.test(rd.cap2), 'phát lần 1 rồi lần 3 ' + JSON.stringify([rd.cap1, rd.cap2]));
+  assert(/đọc 3 lần/.test(rd.tries || ''), 'thanh nhắc ghi số lần đã đọc ' + rd.tries);
+  assert(rd.tags.includes('📢 1') && rd.tags.includes('📢 3'), 'thư viện có nhãn thẻ trên clip ' + rd.tags);
+  // 🎤 giới thiệu: lớp 4 trở lên, quay 30 giây
+  const it = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); document.querySelector('#stage .sd-libv').remove(); settings.level=4; const o={list:StudioCards.list().map(c=>c.id).join()};
+    StudioCards.start(Studio, 'intro'); Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); o.max=Studio.rec.max; Studio.recCancel(); StudioCards.stop(Studio); o.gone=!document.querySelector('#stage .sd-cardbar'); settings.level=1; return o; })()`);
+  eq(it.list, 'retell,english,read,intro', 'lớp 4 có thêm Bé giới thiệu'); eq(it.max, 30000, 'Bé giới thiệu quay 30 giây'); assert(it.gone, 'bỏ thẻ thì ẩn thanh nhắc');
+  await ev(`goHome(); window.STUDIO_NO_FACE=false`);
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
@@ -4887,7 +4965,7 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
 });
 
 test('home-world: bản 171 – thế giới của bé: hàng "Bé thích" một chạm là chơi (🎬 🎨 🧩 ❤️ 🆕), avatar của bé đi tới nơi bé chạm rồi mới mở cửa, dải thế giới có nhà bé đã xây, cá, tranh mới nhất; chưa có gì thì mời xây làng, nuôi cá; màn nào cũng không phải kéo', async () => {
-  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand', 'phoneSafari', 'phoneSE']) {
     // lần 1: bé mới, chưa có gì
     await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map'}))` }); pageErrors = []; await sleep(500);
     const e = await ev(`({vil:!!document.querySelector('#tiles .mw-vil.empty'), pond:!!document.querySelector('#tiles .mw-pond.empty'), band:!!document.querySelector('#tiles .mw-band'), kid:!!document.querySelector('#tiles .mw-kid'),
@@ -4908,6 +4986,7 @@ test('home-world: bản 171 – thế giới của bé: hàng "Bé thích" một
       const sc=document.querySelector('#tiles .map-scroll'), scene=document.querySelector('#tiles .map-scene');
       o.fit=scene.offsetWidth<=sc.clientWidth+2 && sc.scrollHeight<=sc.clientHeight+2; o.bottom=sc.getBoundingClientRect().bottom; o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1 || sc.getBoundingClientRect().right>innerWidth+1 || scene.getBoundingClientRect().right>innerWidth+1 || $('#tiles').scrollWidth>$('#tiles').clientWidth+1;
       o.col=sc.classList.contains('map-col'); o.row=sc.classList.contains('map-row');
+      o.fill=scene.offsetWidth/sc.clientWidth;   // bản đồ chiếm bao nhiêu bề ngang (màn dọc không hở hai bên)
       const all=[...document.querySelectorAll('#tiles .mw-card, #tiles .mw-band button:not([hidden]), #tiles .map-hit')].map(b=>({id:b.dataset.id, r:b.getBoundingClientRect()}));
       o.small=all.filter(x=>x.r.width<44||x.r.height<44).map(x=>x.id+':'+Math.round(x.r.width)+'x'+Math.round(x.r.height));
       const hit=(a,b)=>a.left<b.right-4 && b.left<a.right-4 && a.top<b.bottom-4 && b.top<a.bottom-4; o.overlap=[];
@@ -4934,7 +5013,7 @@ test('home-world: bản 171 – thế giới của bé: hàng "Bé thích" một
       eq(r.vgame, 'village', vp + ': chạm làng mở Ngôi làng của bé');
     }
     assert(r.fit && r.bottom <= r.vh + 1 && !r.pageOver, vp + ': thấy toàn cảnh, không phải kéo ' + JSON.stringify({fit:r.fit, b:r.bottom, vh:r.vh}));
-    if (vp === 'phone' || vp === 'ipadPortrait') assert(r.col, vp + ': màn dọc xếp 4 hàng'); else if (vp === 'phoneLand') assert(r.row, 'iPhone ngang: 2 hàng'); else assert(!r.col && !r.row, 'iPad ngang: bản đồ rộng');
+    if (['phone','ipadPortrait','phoneSafari','phoneSE'].includes(vp)) { assert(r.col, vp + ': màn dọc xếp theo hàng dọc'); assert(r.fill >= 0.9, vp + ': bản đồ rộng gần hết bề ngang, không hở hai bên ' + r.fill.toFixed(2)); } else if (vp === 'phoneLand') assert(r.row, 'iPhone ngang: 2 hàng'); else assert(!r.col && !r.row, 'iPad ngang: bản đồ rộng');
     eq(r.small.length, 0, vp + ': nút đủ to ' + JSON.stringify(r.small));
     eq(r.overlap.length, 0, vp + ': không đè nhau ' + JSON.stringify(r.overlap));
     assert(r.early !== 'play' && r.moved > 20 && r.door === 'play' && r.at === 'play', vp + ': avatar đi tới rồi mới mở ' + JSON.stringify({e:r.early, m:r.moved, d:r.door, at:r.at}));

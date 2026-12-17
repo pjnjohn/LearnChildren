@@ -110,6 +110,7 @@ function startStories(stage, opt={}){
   }
   function finish(){
     gen++; const d=storyDone(); d[cur.id]=(d[cur.id]||0)+1; store.set('storiesRead',d);
+    store.set('lastStory', cur.id);   // bản 174: thẻ 📖 Bé kể lại trong Studio lấy 3 tranh của truyện vừa nghe
     if(typeof Metrics!=='undefined') Metrics.mark();   // hết truyện: chỗ dừng tự nhiên
     if(typeof addStar==='function') addStar();
     if(typeof markToday==='function') markToday('stories');
