@@ -977,6 +977,56 @@ test('mini-studio-cards: bản 175 – thẻ học mầm non: màn chọn 3 th�
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
+test('mini-studio-face-ch: bản 176 – nét mặt 16 kênh tên ARKit (có nét mặt MediaPipe thì lấy thẳng, không thì ước lượng từ điểm), góc quay đầu từ ma trận khuôn mặt (máy chậm thì tắt ma trận, dùng cách cũ), tất cả qua StudioExpr (mức nền, One Euro, khoảng đệm), mặt nạ soi gương đổi chéo Left/Right', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const u = await ev(`(()=>{ const L=Array.from({length:478}, ()=>({x:0.5, y:0.5})), S=(i,x,y)=>{ L[i]={x,y}; };
+    // khung CHƯA lật: mắt phải của bé (33/133/159/145) nằm bên trái ảnh
+    S(33,0.38,0.40); S(133,0.46,0.40); S(159,0.42,0.385); S(145,0.42,0.415); S(263,0.62,0.40); S(362,0.54,0.40); S(386,0.58,0.385); S(374,0.58,0.415);
+    S(234,0.30,0.45); S(454,0.70,0.45); S(1,0.50,0.50); S(152,0.50,0.70); S(205,0.40,0.55); S(425,0.60,0.55); S(13,0.50,0.58); S(14,0.50,0.59); S(0,0.50,0.56); S(10,0.50,0.25);
+    S(61,0.42,0.585); S(291,0.58,0.585); S(105,0.40,0.35); S(334,0.60,0.35); S(107,0.45,0.35); S(336,0.55,0.35); S(468,0.42,0.40); S(473,0.58,0.40);
+    const o={}, a=studioFaceCalc(L, 640, 480, null); o.keys=STUDIO_EX_CH.filter(k=>typeof a.ex[k]==='number').length; o.pose=a.pose; o.open=[a.ex.eyeBlinkLeft, a.ex.eyeBlinkRight];
+    S(386,0.58,0.399); S(374,0.58,0.401); const b=studioFaceCalc(L, 640, 480, null); o.wink=[b.ex.eyeBlinkLeft, b.ex.eyeBlinkRight];   // bé nháy mắt TRÁI
+    const bs={}; STUDIO_EX_CH.forEach(k=>bs[k]=0.1); bs.eyeBlinkLeft=0.9; bs.cheekPuff=0.7; const c=studioFaceCalc(L, 640, 480, bs); o.bs=[c.ex.eyeBlinkLeft, c.ex.cheekPuff, c.ex.eyeLookOutRight];
+    const M=[1,0,0,0, 0,1,0,0, 0.5,0,0.866,0, 0,0,-50,1], d=studioFaceCalc(L, 640, 480, bs, M); o.mat=[d.pose, Math.round(d.yaw*1000)/1000];
+    const M2=[1,0,0,0, 0,1,0,0, 0,-0.4,0.9,0, 0,0,-50,1], e=studioFaceCalc(L, 640, 480, bs, M2); o.pitch=e.pitch;
+    // StudioExpr: mọi kênh qua mức nền + khoảng đệm
+    StudioExpr.reset(); const f0={x:.5,y:.4,w:.3,ex:null}; let t=0, r; const feed=(v, n)=>{ for(let i=0;i<n;i++){ t+=33; const ex={mouth:0, blink:0, smile:0}; STUDIO_EX_CH.forEach(k=>ex[k]=0.05); Object.assign(ex, v); r=StudioExpr.apply([Object.assign({}, f0, {ex})], t)[0].ex; } };
+    feed({}, 30); o.idle=[r.on.eyeBlinkLeft, STUDIO_EX_CH.filter(k=>typeof r[k]==='number' && k in r.on).length];
+    feed({eyeBlinkLeft:0.95, browInnerUp:0.8}, 12); o.on=[r.on.eyeBlinkLeft, r.on.browInnerUp, r.on.eyeBlinkRight];
+    feed({eyeBlinkLeft:0.38}, 12); o.hold=r.on.eyeBlinkLeft;   // giữa hai ngưỡng: vẫn bật (khoảng đệm)
+    feed({}, 20); o.off=r.on.eyeBlinkLeft;
+    const m=StudioExpr.mirror({eyeBlinkLeft:1, eyeBlinkRight:0, jawOpen:0.4, on:{eyeBlinkLeft:true}}); o.mir=[m.eyeBlinkRight, m.eyeBlinkLeft, m.jawOpen, m.on.eyeBlinkRight];
+    return o; })()`);
+  eq(u.keys, 16, 'đủ 16 kênh ARKit khi ước lượng từ điểm'); eq(u.pose, 'pts', 'không có ma trận: góc ước lượng từ điểm');
+  assert(u.open[0] < 0.2 && u.open[1] < 0.2, 'mắt mở ' + u.open); assert(u.wink[0] > 0.8 && u.wink[1] < 0.2, 'nháy mắt trái: chỉ kênh Left ' + u.wink);
+  eq(u.bs.join(), '0.9,0.7,0.1', 'có nét mặt MediaPipe thì lấy thẳng');
+  eq(u.mat.join(), 'mat,-0.524', 'góc quay đầu lấy từ ma trận'); assert(u.pitch > 0.3, 'cúi đầu: pitch dương ' + u.pitch);
+  eq(u.idle.join(), 'false,16', 'StudioExpr xử lý đủ 16 kênh'); eq(u.on.join(), 'true,true,false', 'nháy mắt trái, nhướn mày bật đúng kênh');
+  assert(u.hold === true && u.off === false, 'khoảng đệm bật/tắt ' + JSON.stringify(u));
+  eq(u.mir.join(), '1,0,0.4,true', 'soi gương đổi chéo Left/Right, giữ kênh giữa');
+  // máy chậm: khung gửi mat:false; nhanh: mat:true
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && Studio.state.video && Studio.state.video.readyState>=2`, 8000);
+  const mt = await ev(`(async()=>{ const F=Studio.face, keep={w:F.worker, s:F.status, fps:F.fps}, got=[]; F.worker={postMessage:m=>{ got.push(m.mat); if(m.bmp && m.bmp.close) m.bmp.close(); F.busy=false; }, terminate(){} };
+    F.status='ready'; F.busy=false; F.last=0; F.fps=20; Studio.facePump(); await new Promise(r=>setTimeout(r,150)); F.last=0; F.fps=8; Studio.facePump(); await new Promise(r=>setTimeout(r,150));
+    F.worker=keep.w; F.status=keep.s; F.fps=keep.fps; return got; })()`);
+  assert(mt[0] === true && mt[mt.length - 1] === false, 'máy nhanh dùng ma trận, máy chậm (dưới 12 khung/giây) tắt ma trận ' + mt);
+  const src = await ev(`fetch('js/studio-face-worker.js').then(r=>r.text())`); assert(/outputFacialTransformationMatrixes:\s*true/.test(src) && /setOptions\(\{\s*outputFacialTransformationMatrixes:\s*false/.test(src), 'worker bật ma trận, máy chậm thì tắt');
+  // mặt nạ: bé nháy mắt TRÁI → mắt bên TRÁI màn hình của mặt nạ nhắm (soi gương), mắt kia mở
+  await ev(`window.STUDIO_NO_FACE=true; Studio.faceStop(); window.__ex={mouth:0, blink:0, smile:0}; STUDIO_EX_CH.forEach(k=>__ex[k]=0); window.__face=setInterval(()=>{ const F=Studio.face; F.mode='track'; F.seenAt=performance.now();
+    F.faces=[{x:0.5,y:0.4,w:0.36,rot:0,yaw:0,ex:Object.assign({},__ex),pts:{nose:{x:0.5,y:0.47},lipTop:{x:0.5,y:0.52},mouth:{x:0.5,y:0.55},cheekL:{x:0.4,y:0.5},cheekR:{x:0.6,y:0.5},chin:{x:0.5,y:0.62},top:{x:0.5,y:0.25},eyeL:{x:0.44,y:0.4},eyeR:{x:0.56,y:0.4}}}]; }, 30)`);
+  const mp = (u2, v) => ev(`(()=>{ const c=Studio.state.canvas, w=0.36*c.width*1.6; return [...c.getContext('2d').getImageData(Math.round(0.5*c.width+${u2}*w), Math.round(0.47*c.height+${v}*w), 1, 1).data].slice(0,3); })()`);
+  await ev(`Studio.pick('mask-cat')`); await sleep(300);
+  await ev(`__ex.eyeBlinkLeft=1`); await sleep(300);
+  const L1 = await mp(-0.19, -0.07), R1 = await mp(0.19, -0.07);
+  assert(L1[0] > 200 && R1[0] < 90, 'bé nháy mắt trái: mắt trái màn hình của mặt nạ nhắm, mắt phải mở ' + L1 + ' / ' + R1);
+  await ev(`__ex.eyeBlinkLeft=0; __ex.eyeBlinkRight=1`); await sleep(300);
+  const L2 = await mp(-0.19, -0.07), R2 = await mp(0.19, -0.07);
+  assert(L2[0] < 90 && R2[0] > 200, 'bé nháy mắt phải: đổi bên ' + L2 + ' / ' + R2);
+  await shot('studio-face-ch');
+  await ev(`clearInterval(__face); goHome(); window.STUDIO_NO_FACE=false`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('mini-studio-care: bản 173 – camera bị iOS tắt giữa chừng thì hiện màn chờ và tự mở lại (đang quay thì bỏ clip); nét mặt theo mức nền từng bé, có khoảng đệm, không nhấp nháy, không lưu; kiểm chỗ trống trước khi lưu và xin giữ bộ nhớ một lần; xem lại xong khen nỗ lực, nhảy tới đoạn hay nhất; Rạp phim nhà mình có câu gợi chuyện', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // 7. StudioExpr (thuần)

@@ -327,3 +327,9 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Thẻ mầm non: Bé kể lại (`MN_STORY`, bạn đồng hành kể mẫu, tranh sáng lần lượt, lúc quay có câu mở "Ngày xưa… / Rồi… / Cuối cùng…", 5–6 tuổi có 👤 ❗ 🎉), Bé nói tiếng Anh (3 từ có tranh từ EN_BODY / ANIMALS / EN_TOYS / EN_COLORS / EN_HELLO, 5–6 tuổi thêm chant; nghe mẫu tối đa 2 lần; xem lại có "Nghe mẫu rồi nghe con" theo mốc thời gian trong clip), Nói theo (đồng dao `grp:'rhyme'`, không chữ, tự sang dòng sau; lần sau xem hai clip cạnh nhau), Bé giới thiệu (2–3 câu hỏi, mỗi câu một đoạn quay ≤10 giây, lưu `rec.parts`, phát nối tiếp bằng `StudioCards.chain`).
 - Clip thẻ học: `rec.card = {id, key, n, date, mn, first, marks}`. `studioEvict` bỏ qua clip có `card.first` khi `STUDIO_KEEP_FIRST`. 🎙️ Chỉ ghi âm: canvas vẽ khung tranh thay cho camera (`StudioCards.drawVoice`).
 - Test: `mini-studio-cards`.
+
+## 27. Nét mặt 16 kênh và góc quay đầu từ ma trận (bản 176)
+- `js/studio-face-calc.js`: `ex` giữ `mouth/blink/smile` và thêm 16 kênh tên ARKit (`STUDIO_EX_CH`: jawOpen, eyeBlinkLeft/Right, mouthSmileLeft/Right, browInnerUp, browOuterUpLeft/Right, mouthPucker, cheekPuff, eyeLookUp/Down/Out Left/Right). Có nét mặt của MediaPipe thì lấy thẳng; không có thì ước lượng từ điểm mốc (con ngươi 468/473). Left/Right là theo bé.
+- Worker bật `outputFacialTransformationMatrixes`; yaw/pitch lấy từ cột 3 của ma trận (`pose:'mat'`). Máy chậm (dưới 12 khung/giây, `F.fps`) gửi `mat:false` → worker tắt ma trận, góc ước lượng từ điểm như cũ (`pose:'pts'`).
+- `StudioExpr` chạy mọi kênh qua mức nền từng bé, One Euro và khoảng đệm bật/tắt (không lưu). `StudioExpr.mirror(ex)` đổi chéo Left/Right để vẽ nhân vật soi gương; mặt nạ dùng cách này: từng mắt nhắm riêng, con ngươi nhìn theo, lông mày nhướn, mỗi khoé miệng cười riêng, chu môi.
+- Test: `mini-studio-face-ch`.

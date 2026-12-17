@@ -195,13 +195,13 @@ const Studio = {
     F.busy=true; F.last=now;
     const seg=!!this.chosen.bg && typeof StudioBg==='object' && !StudioBg.off;   // bản 167: có phông thì tách nền luôn
     const hand=!!this.chosen.hand && typeof StudioHand==='object' && !StudioHand.off;   // bản 168: phép tay
-    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now, seg, hand}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
+    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now, seg, hand, mat:!F.fps || F.fps>=12}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
   },
   // toạ độ khung camera (đã lật) → toạ độ chuẩn hoá trên canvas (camera phủ kín, cắt giữa)
   mapFace(f){
     const v=this.state.video, c=this.state.canvas; if(!v || !v.videoWidth || !c) return f;
     const W=c.width, H=c.height, k=Math.max(W/v.videoWidth, H/v.videoHeight), dx=(W-v.videoWidth*k)/2, dy=(H-v.videoHeight*k)/2;
-    const mp=p=>({x:(dx+p.x*v.videoWidth*k)/W, y:(dy+p.y*v.videoHeight*k)/H}), o=Object.assign(mp(f), {w:f.w*v.videoWidth*k/W, rot:f.rot, yaw:f.yaw, pitch:f.pitch, ex:f.ex});
+    const mp=p=>({x:(dx+p.x*v.videoWidth*k)/W, y:(dy+p.y*v.videoHeight*k)/H}), o=Object.assign(mp(f), {w:f.w*v.videoWidth*k/W, rot:f.rot, yaw:f.yaw, pitch:f.pitch, pose:f.pose, ex:f.ex});
     if(f.pts){ o.pts={}; for(const n in f.pts) o.pts[n]=mp(f.pts[n]); }   // bản 166: điểm trên mặt
     return o;
   },

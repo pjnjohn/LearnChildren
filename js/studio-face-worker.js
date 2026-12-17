@@ -7,7 +7,10 @@
      mask:{w, h, buf: Uint8 0–255} (≤ 192 px, theo khung CHƯA lật) và segMs. Nạp lỗi → {type:'seg-error'}.
    Bản 168: frame có hand:true → nhận cử chỉ tay (gesture_recognizer.task, nạp lần đầu cần, chạy cách một khung), trả thêm
      hands:[{g: tên cử chỉ, s: độ chắc, pts:{wrist, thumb, index, middle, palm}}] (0–1, ĐÃ lật gương). Nạp xong {type:'hand-ready'}, lỗi {type:'hand-error'}.
+   Bản 176: bật outputFacialTransformationMatrixes để lấy góc quay đầu chính xác (yaw/pitch từ ma trận). Frame có mat:false (máy chậm)
+     thì tắt ma trận, góc ước lượng từ điểm như cũ. Nét mặt trả đủ 16 kênh ARKit.
    Toạ độ chuẩn hoá 0–1 theo khung camera ĐÃ LẬT GƯƠNG: x,y = giữa hai mắt, w = bề rộng mặt, rot = góc nghiêng đường nối hai mắt. */
+let mat = true, matBusy = false;
 let lm = null, files = null, Seg = null, seg = null, segLoading = false, Ges = null, ges = null, gesLoading = false, gesN = 0;
 // MediaPipe xoá ModuleFactory sau tác vụ đầu (nhận diện mặt); module wasm đã nạp nên import lại không gắn nữa → gắn lại tay trước mỗi tác vụ mới
 const factory = () => import(files.wasmLoaderPath).then(mf => { if (!self.ModuleFactory && mf && mf.default) self.ModuleFactory = mf.default; });
@@ -32,7 +35,7 @@ self.onmessage = async e => {
       files = await FilesetResolver.forVisionTasks(m.base + 'wasm', true);
       lm = await FaceLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: m.base + 'face_landmarker.task', delegate: 'CPU' },
-        runningMode: 'VIDEO', numFaces: 2, outputFaceBlendshapes: true
+        runningMode: 'VIDEO', numFaces: 2, outputFaceBlendshapes: true, outputFacialTransformationMatrixes: true
       });
       self.postMessage({ type: 'ready' });
     } catch (err) { self.postMessage({ type: 'error', msg: String((err && err.message) || err) }); }
@@ -40,13 +43,16 @@ self.onmessage = async e => {
   }
   if (m.type === 'frame') {
     const bmp = m.bmp; let faces = [];
+    if (lm && m.mat === false && mat && !matBusy) {   // máy chậm: bỏ ma trận cho nhẹ (một lần)
+      matBusy = true; mat = false; Promise.resolve().then(() => lm.setOptions({ outputFacialTransformationMatrixes: false })).catch(() => {}).finally(() => { matBusy = false; }); }
     try {
       if (lm && bmp) {
         const W = bmp.width, H = bmp.height, r = lm.detectForVideo(bmp, m.t);
         faces = (r.faceLandmarks || []).slice(0, 2).map((L, k) => {
           const B = r.faceBlendshapes && r.faceBlendshapes[k] && r.faceBlendshapes[k].categories, bs = {};
           if (B) for (const c of B) bs[c.categoryName] = c.score;
-          return self.studioFaceCalc(L, W, H, B ? bs : null);
+          const T = mat && r.facialTransformationMatrixes && r.facialTransformationMatrixes[k], M = T && T.data ? Array.from(T.data) : null;
+          return self.studioFaceCalc(L, W, H, B ? bs : null, M);
         });
       }
     } catch (err) { /* khung lỗi: bỏ qua */ }

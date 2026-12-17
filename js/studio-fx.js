@@ -165,7 +165,18 @@ OneEuro.prototype.f=function(x, t){
   const cut=this.mc+this.b*Math.abs(this.dx); this.x+= a(cut)*(x-this.x); return this.x;
 };
 const StudioExpr = {
-  CH:{ mouth:{on:0.30, off:0.15, cap:0.30}, blink:{on:0.50, off:0.25, cap:0.40}, smile:{on:0.45, off:0.25, cap:0.45} },
+  CH:{ mouth:{on:0.30, off:0.15, cap:0.30}, blink:{on:0.50, off:0.25, cap:0.40}, smile:{on:0.45, off:0.25, cap:0.45},
+    // bản 176: 16 kênh ARKit (giá trị thô từ js/studio-face-calc.js) – cùng cách: mức nền từng bé, One Euro, khoảng đệm bật/tắt
+    jawOpen:{on:0.30, off:0.15, cap:0.30}, eyeBlinkLeft:{on:0.50, off:0.25, cap:0.45}, eyeBlinkRight:{on:0.50, off:0.25, cap:0.45},
+    mouthSmileLeft:{on:0.45, off:0.25, cap:0.45}, mouthSmileRight:{on:0.45, off:0.25, cap:0.45}, browInnerUp:{on:0.35, off:0.18, cap:0.40},
+    browOuterUpLeft:{on:0.35, off:0.18, cap:0.40}, browOuterUpRight:{on:0.35, off:0.18, cap:0.40}, mouthPucker:{on:0.40, off:0.20, cap:0.40},
+    cheekPuff:{on:0.35, off:0.18, cap:0.30}, eyeLookUpLeft:{on:0.40, off:0.20, cap:0.35}, eyeLookUpRight:{on:0.40, off:0.20, cap:0.35},
+    eyeLookDownLeft:{on:0.40, off:0.20, cap:0.35}, eyeLookDownRight:{on:0.40, off:0.20, cap:0.35}, eyeLookOutLeft:{on:0.40, off:0.20, cap:0.35},
+    eyeLookOutRight:{on:0.40, off:0.20, cap:0.35} },
+  /* soi gương: nhân vật đối diện bé – mắt trái của bé (hiện bên trái màn) là mắt PHẢI của nhân vật → đổi chéo các kênh Left/Right khi vẽ */
+  mirror(ex){ if(!ex) return ex; const o={}, sw=k=>/Left$/.test(k) ? k.replace(/Left$/, 'Right') : /Right$/.test(k) ? k.replace(/Right$/, 'Left') : k;
+    for(const k in ex){ if(k==='on' || k==='raw') continue; o[sw(k)]=ex[k]; }
+    if(ex.on){ o.on={}; for(const k in ex.on) o.on[sw(k)]=ex.on[k]; } return o; },
   st:[], seen:0,
   reset(){ this.st=[]; this.seen=0; },
   apply(faces, t){
@@ -174,7 +185,7 @@ const StudioExpr = {
     return faces.map((f, i)=>{ const raw=f.ex; if(!raw) return f;
       const S=this.st[i] || (this.st[i]={});
       const ex={on:{}, raw};
-      for(const k in this.CH){ const C=this.CH[k], s=S[k] || (S[k]={f:new OneEuro(1.2, 0.35, 1), b:null, on:false});
+      for(const k in this.CH){ if(!(k in raw)) continue; const C=this.CH[k], s=S[k] || (S[k]={f:new OneEuro(1.2, 0.35, 1), b:null, on:false});
         const x=s.f.f(+raw[k]||0, t);
         if(s.b==null) s.b=Math.min(C.cap, x); else s.b+= (x<s.b ? 0.3 : 0.004)*(x-s.b);
         s.b=Math.min(C.cap, Math.max(0, s.b));
