@@ -400,3 +400,13 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - `pluralQ3` (lớp 3): chỉ số nhiều có quy tắc (`PLURALS_REG`), tranh một / nhiều, mọi phương án viết đúng; `pluralQ` bất quy tắc giữ cho lớp 4.
 - Thế giới tiếng Anh theo đúng lớp: chủ đề của lớp bé trước (lớp 1 theo học kỳ), chủ đề lớp dưới để ôn (lớp gần nhất trước), không hiện lớp trên; chữ nhỏ (`en-quiet`) chỉ lớp 1 học kỳ 1.
 - Test: `english-fix183`.
+
+## 35. 🌍 Tiếng Anh lớp 1 – học kỳ 2 (bản 185)
+- 7 chủ đề `term:2`: 🧸 Hộp đồ chơi · 🙂 Mắt mũi tay chân · 🐾 Bạn thú · 🍎 Món ngon · 🏃 Bé vận động, và 2 chủ đề nghe thêm (`extra:true`, chỉ truyện, không chant): 🏠 Nhà mình · 🌳 Ra ngoài chơi. Trường mới: `tpr` (lời làm theo cho "10 phút cùng con"), `minimal` (cặp âm một/nhiều). Đồng dao đã có gắn vào: Pat-a-Cake (Món ngon), Row Your Boat (Vận động), Twinkle + Rain (Ra ngoài chơi).
+- `EN_G1_LETTERS`: 13 chữ theo thứ tự b m h t p n s l c g f w a, mỗi chữ có từ ví dụ bắt đầu đúng âm (c chỉ lấy /k/). Khung màu chàm riêng có nhãn 🌍 (`--ew-ind*`), không cùng màn với chữ tiếng Việt. Chỉ khi lớp 1 học kỳ 2 (hoặc lớp 2+). Trò: 👂 Nghe và tìm (cáo đọc 2 từ ví dụ, bé chọn tranh bắt đầu giống vậy), ✍️ Tô chữ (`traceView(area, 'en', ch)`). Trò Tiếng Anh lớp 1 học kỳ 2: `eg1Letter` dùng 13 chữ này.
+- 🔁 Ôn vui (`EnFun`): hiện khi đã gặp ≥ 6 từ và lần trước ≥ 3 ngày (`enFun`); 5 lượt, từ ít ngày gặp nhất.
+- Cặp âm: cửa "Một hay nhiều?" ở chủ đề có `minimal` (cat/cats…).
+- Thế giới lớn dần: chủ đề "quen rồi" (`enwKnown`: ≥ 60% từ đã quen) → bạn nhỏ đi lại ở cuối màn chọn chủ đề (`.ewworld`).
+- Khu bố mẹ: chọn bộ sách + Unit đang học (`settings.enBook {b:'gs'|'ss', u}`) → chủ đề tương ứng có 🏫 và lên đầu, không khoá chủ đề khác; "👨‍👩‍👧 10 phút cùng con" (5 bước, nút nghe truyện, nút phát lời làm theo).
+- `en_check`: chủ đề không có chant vẫn kiểm được truyện.
+- Test: `english-g1-term2`. Sửa test `bedtime-chain` (tắt truyện tiếng Anh, đã có test riêng).

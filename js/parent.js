@@ -323,8 +323,32 @@ function renderParent(){
         d.appendChild(el('summary', null, '📚 '+tr('Con học bài nào ở trường thì mở chủ đề nào?','Which topic matches the school book?')));
         const U=a=>(a||[]).map(x=>typeof x==='number' ? x : tr('phần mở đầu','intro')).join(', ');
         G.forEach(t=>d.appendChild(el('p','psmall', `${t.ic} <b>${t.vi}</b> — Global Success 1: Unit ${U(t.ref.gs)}${t.ref.ss && t.ref.ss.length ? ` · i-Learn Smart Start 1: ${t.ref.ss.every(x=>typeof x==='number') ? 'Unit ' : ''}${U(t.ref.ss)}` : ''}`)));
+        /* bản 185: con đang học Unit mấy ở trường → chủ đề tương ứng lên đầu (🏫), không khoá chủ đề khác */
+        const bk=settings.enBook||{}, bs=el('select'), us=el('select'); bs.id='enBook'; us.id='enUnit';
+        [['', tr('— chưa chọn —','— none —')],['gs','Global Success 1'],['ss','i-Learn Smart Start 1']].forEach(([v, t])=>{ const o=el('option', null, t); o.value=v; bs.appendChild(o); });
+        const fillU=()=>{ us.innerHTML=''; const n=bs.value==='ss' ? 10 : 16; for(let i=1;i<=n;i++){ const o=el('option', null, 'Unit '+i); o.value=String(i); us.appendChild(o); } us.disabled=!bs.value; };
+        bs.value=bk.b||''; fillU(); if(bk.u) us.value=String(bk.u);
+        const saveB=()=>{ settings.enBook=bs.value ? {b:bs.value, u:+us.value} : null; saveSettings(); };
+        bs.onchange=()=>{ fillU(); saveB(); }; us.onchange=saveB;
+        const ub=el('div','prow'); ub.append(el('div','lbl', tr('Con đang học bài nào ở trường? <small>(chủ đề tương ứng có 🏫 và lên đầu danh sách)</small>','Which unit at school? <small>(the matching topic gets 🏫 and moves first)</small>')), bs, us); d.appendChild(ub);
         d.appendChild(el('p','psmall', tr('App tự đặt tên chủ đề và tự viết truyện, chant – không chép sách. Thứ tự theo chủ đề gần gũi nên khác thứ tự sách.','Topic names, stories and chants are the app\'s own – nothing is copied from the books.')));
-        se.appendChild(d); } } }
+        se.appendChild(d); }
+      /* bản 185: "10 phút cùng con" – mỗi chủ đề năm bước bằng tiếng Việt, nếu cả nhà rảnh. Không nhắc giờ, không giao bài */
+      const C=EN_TOPICS.filter(t=>t.lvl===1 && t.story); if(C.length){ const d2=el('details','enref'); d2.id='pEn10';
+        d2.appendChild(el('summary', null, '👨‍👩‍👧 '+tr('10 phút cùng con – nếu cả nhà rảnh','10 minutes together – if you have time')));
+        C.forEach(t=>{ const c=el('div','en10'); c.dataset.id=t.id; c.appendChild(el('b', null, `${t.ic} ${t.vi}`));
+          const play=el('button','pbtn','🔊 '+tr('Nghe truyện','Play story')); play.onclick=()=>{ stopSpeech(); const L=t.story.pages.map(p=>enSp(p[3])); (function nx(i){ if(i<L.length) Promise.resolve(speakRaw(L[i], 'en')).then(()=>setTimeout(()=>nx(i+1), 500)); })(0); };
+          const tpr=(t.tpr||[])[0], tb=el('button','pbtn','🔊 '+(tpr||'')); tb.onclick=()=>{ stopSpeech(); speakRaw(tpr, 'en'); };
+          const tip=(t.story.tips||[])[0], slip=t.slip ? t.slip[1] : '';
+          const ol=el('ol','en10s');
+          const li=(html, btn)=>{ const x=el('li', null, html); if(btn) x.appendChild(btn); ol.appendChild(x); };
+          li(tr('Cùng nghe truyện “','Listen to “')+t.story.vi+'” (2 '+tr('phút','min')+'). ', play);
+          li(tr('Hỏi con: ','Ask: ')+(tip ? tip[1] : ''));
+          if(tpr) li(tr('Chơi động tác với đồ thật trong nhà: ','Play with real things at home: ')+'<i>'+tpr+'</i> ', tb);
+          li(tr('Để con dạy lại bố mẹ một từ. Bố mẹ cố tình nói sai: ','Let your child teach you a word. Say it wrong on purpose: ')+'<i>“'+slip+'”</i>'+tr(' – để con sửa.',' – let them fix it.'));
+          li(tr('Khen cụ thể (“Con chỉ đúng rồi!”), không sửa phát âm.','Praise something specific; don\'t correct pronunciation.'));
+          c.appendChild(ol); d2.appendChild(c); });
+        se.appendChild(d2); } } }
 
   /* ảnh & giọng */
   const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'),'media');

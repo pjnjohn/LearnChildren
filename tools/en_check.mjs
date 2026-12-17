@@ -45,7 +45,7 @@ for (const t of EN_TOPICS) {
     const n = t.story.pages.filter(p => p[3].toLowerCase().includes(key)).length;
     if (n < 3) out.push({ topic: t.id, kind: 'story', text: t.story.rep || '(thiếu story.rep)', issue: `mẫu câu chỉ lặp ${n} lần (cần ≥ 3)` });
   }
-  const lines = [...t.story.pages.map(p => ['story', p[3]]), ...t.chant.lines.map(l => ['chant', l[0]])];
+  const lines = [...t.story.pages.map(p => ['story', p[3]]), ...(t.chant ? t.chant.lines : []).map(l => ['chant', l[0]])];
   for (const [kind, text] of lines) {
     const ss = text.split(/(?<=[.!?])\s+/);   // lớp 1: mỗi trang một câu (cặp hỏi – đáp được tính là một)
     if (g1 && kind === 'story' && ss.length > 1 && !(ss.length === 2 && /\?$/.test(ss[0]))) out.push({ topic: t.id, kind, text, issue: `trang có ${ss.length} câu (lớp 1: một câu mỗi trang)` });

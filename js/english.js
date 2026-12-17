@@ -258,7 +258,11 @@ const eg1Class = () => { const L=EN_CLASS.filter(x=>!(enTerm()===1 && /write/i.t
   return {topic:'Lời cô giáo nói|Classroom English', q:`🔊 <b>${it[0]}</b><br>${tr('Bé làm theo nhé – cô bảo gì?','Do it! What did the teacher say?')}`, a:tr(it[1],it[2]), opts:[tr(it[1],it[2]),...others], sayEn:it[0], move:true}; };
 const eg1Review = () => { const M=typeof EN_TOPICS!=='undefined' ? EN_TOPICS.filter(t=>t.lvl==='mn' && t.words.filter(x=>x[0][0]!=='#').length>=4) : []; if(!M.length) return colorQ(); const t=pick(M), W=t.words.filter(x=>x[0][0]!=='#'); const w=pick(W), others=shuffle(W.filter(x=>x!==w)).slice(0,3).map(x=>x[0]);
   return {topic:'Ôn lại|Warm-up', q:`🔊 <b>${w[1]}</b>`, a:w[0], opts:[w[0], ...others], sayEn:w[1]}; };
-const eg1Letter = () => enTerm()===2 ? letterQ() : eg1Listen();
+/* học kỳ 2 (bản 185): 13 chữ của EN_G1_LETTERS – chữ trong khung chàm 🌍, nghe âm đầu qua từ ví dụ rồi chọn tranh bắt đầu giống vậy (không đọc tên chữ, không đánh vần) */
+const eg1Letter = () => { if(enTerm()!==2 || typeof EN_G1_LETTERS==='undefined') return eg1Listen();
+  const pics=L=>L[1].filter(w=>w[0][0]!=='#'), L=pick(EN_G1_LETTERS), P=pics(L), T=pick(P), ex=shuffle(P.filter(w=>w!==T)).slice(0,2).map(w=>w[1]);
+  const others=shuffle(EN_G1_LETTERS.filter(x=>x[0]!==L[0])).slice(0,2).map(x=>pick(pics(x))[0]);
+  return {topic:'Chữ cái tiếng Anh|English letters', q:`<span class="enletter">${L[0]}<i>🌍</i></span><br>🔊 <b>${ex.join(', ')}…</b>`, a:T[0], opts:[T[0], ...others], sayEn:ex.join(', ')+'…', ansEn:T[1]}; };
 const ENG1_X = [eg1Frame, eg1Frame, eg1Class, eg1Review, eg1Letter];
 
 /* TIẾNG ANH LỚP 2 (CT làm quen tiếng Anh lớp 1–2): số 1–20, ngày trong tuần, cảm xúc, quần áo, phương tiện, con vật,
@@ -1552,6 +1556,9 @@ const ENG_TASKS = {
    Mỗi dòng: từ|phiên âm|nghĩa. Dạng số nhiều, -s, -ing, -ed được suy ra từ từ gốc (xem enLookup).
    ========================================================= */
 const EN_RAW = `
+doll|dɒl|búp bê
+kite|kaɪt|cái diều
+bath|bɑːθ|bồn tắm
 hi|haɪ|chào
 photo|ˈfəʊtəʊ|tấm ảnh
 bunny|ˈbʌni|thỏ con

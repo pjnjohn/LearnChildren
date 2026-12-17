@@ -1477,9 +1477,9 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* ===== 🌍 Thế giới tiếng Anh (bản 181) – pastel dịu, hình to, chữ rõ ===== */
 /* Thế giới tiếng Anh: màu theo chế độ sáng / tối (bản 182 – trước đây màu sáng viết cứng, chế độ tối chữ trùng nền) */
 :root{--ew-bg:linear-gradient(#eef2ff,#f7f4ff 60%,#eefaf3);--ew-card:#fff;--ew-text:#3c3f58;--ew-title:#3f4a8a;--ew-sub:#5b5f80;--ew-acc:#4b5bd0;--ew-tile-text:#2f3250;
-  --ew-t1:#e3f0ff;--ew-t2:#fff1dc;--ew-t3:#ffe6f0;--ew-t4:#e6f7ec;--ew-dot:#dfe3f6;--ew-ring:#b9c3f2;--ew-ok:#dff5e6;--ew-tile-f:none}
+  --ew-t1:#e3f0ff;--ew-t2:#fff1dc;--ew-t3:#ffe6f0;--ew-t4:#e6f7ec;--ew-dot:#dfe3f6;--ew-ring:#b9c3f2;--ew-ok:#dff5e6;--ew-tile-f:none;--ew-ind:#e8eaf6;--ew-ind-b:#9fa8da;--ew-ind-t:#303f9f}
 [data-mode=dark]{--ew-bg:linear-gradient(#1b1a31,#231d3a 60%,#152a33);--ew-card:#2d2c48;--ew-text:#eceaff;--ew-title:#c9d0ff;--ew-sub:#aeb0cf;--ew-acc:#9fb0ff;--ew-tile-text:#23253d;
-  --ew-t1:#2a3a5c;--ew-t2:#4a3a26;--ew-t3:#4a2a3c;--ew-t4:#23412f;--ew-dot:#45476a;--ew-ring:#7b8fd6;--ew-ok:#1f6b41;--ew-tile-f:brightness(.8) saturate(.9)}
+  --ew-t1:#2a3a5c;--ew-t2:#4a3a26;--ew-t3:#4a2a3c;--ew-t4:#23412f;--ew-dot:#45476a;--ew-ring:#7b8fd6;--ew-ok:#1f6b41;--ew-tile-f:brightness(.8) saturate(.9);--ew-ind:#262b52;--ew-ind-b:#5c6bc0;--ew-ind-t:#c5cae9}
 .ew{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:12px clamp(10px,3vw,28px) 16px;overflow-y:auto;background:var(--ew-bg);color:var(--ew-text)}
 .ewhead{display:flex;align-items:center;gap:10px;min-height:48px}
 .ewback{border:0;color:var(--ew-text);background:var(--ew-card);border-radius:16px;min-width:48px;min-height:48px;font-size:24px;box-shadow:0 2px 6px rgba(80,90,160,.15);cursor:pointer}
@@ -1549,3 +1549,28 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 [data-mode=dark] .ewdoor,[data-mode=dark] .ewdoor small{color:var(--ew-text)}
 [data-mode=dark] .ewtopic small{color:#3b3e5c}
 [data-mode=dark] .ewtopic .ewen{color:#2f3fa8}
+/* bản 185: tiếng Anh lớp 1 học kỳ 2 – chữ cái trong khung màu chàm riêng có nhãn 🌍 (không lẫn với chữ tiếng Việt), Ôn vui, thế giới lớn dần, cặp âm */
+.ewextra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.6vw,14px)}
+.ewextra .ewdoor{min-height:clamp(90px,15vh,150px)}
+.ewd-letters{background:var(--ew-ind)!important;box-shadow:inset 0 0 0 3px var(--ew-ind-b)}.ewd-fun,.ewd-find,.ewd-pairs{background:var(--ew-t4)}.ewd-trace,.ewd-fetch,.ewd-rhyme{background:var(--ew-t2)}
+.ewletters{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(74px,14vw,120px),1fr));gap:12px}
+.ewletter{position:relative;aspect-ratio:1;border:0;border-radius:22px;background:var(--ew-ind);box-shadow:inset 0 0 0 3px var(--ew-ind-b),0 3px 8px rgba(60,70,150,.15);color:var(--ew-ind-t);cursor:pointer}
+.ewletter b{font-size:clamp(40px,7vw,64px);font-family:ui-rounded,"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif}
+.ewletter i,.ewlbig i{position:absolute;right:8px;top:6px;font-style:normal;font-size:14px;color:var(--ew-ind-t)}
+.ewlbig{position:relative;align-self:center;min-width:min(60vw,260px);padding:4px 40px;border-radius:28px;background:var(--ew-ind);box-shadow:inset 0 0 0 4px var(--ew-ind-b);text-align:center;color:var(--ew-ind-t)}
+.ewlbig b{font-size:clamp(90px,18vh,170px);line-height:1.1;font-family:ui-rounded,"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif}
+.ewword u{text-decoration:none;color:var(--ew-ind-t);background:var(--ew-ind);border-radius:6px;padding:0 3px}
+.ewpicopt{min-width:clamp(110px,22vw,170px);min-height:clamp(110px,22vw,170px);font-size:clamp(56px,10vw,90px);display:flex;align-items:center;justify-content:center}
+.ewpicopt .ewsw{width:clamp(70px,12vw,110px);height:clamp(70px,12vw,110px)}
+.ewpair .ewpic{font-size:clamp(44px,8vw,72px);letter-spacing:-.1em}
+.ewtrace{position:relative;flex:1;min-height:360px;border-radius:22px;background:var(--ew-ind);box-shadow:inset 0 0 0 3px var(--ew-ind-b);padding:8px}
+.ewschool{position:absolute;right:10px;top:8px;font-size:22px}
+.ewtopic{position:relative}
+.ewworld{position:relative;height:64px;flex:none;border-radius:20px;background:linear-gradient(transparent 60%,var(--ew-t4) 60%);overflow:hidden}
+.ewwalker{position:absolute;bottom:8px;font-size:38px;animation:ewwalk 7s ease-in-out infinite alternate}
+@keyframes ewwalk{0%{transform:translateX(-14px) rotate(-4deg)}50%{transform:translateX(10px) translateY(-6px) rotate(4deg)}100%{transform:translateX(30px) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.ewwalker{animation:none}}
+.en10{margin:8px 0;padding:8px 10px;border-radius:12px;background:var(--ew-t1)}
+.en10s{margin:4px 0 0 18px;padding:0}.en10s li{margin:4px 0}.en10s .pbtn{margin-left:6px;padding:2px 10px;min-height:32px}
+.enletter{position:relative;display:inline-block;min-width:1.6em;padding:0 .3em;border-radius:18px;background:var(--ew-ind);box-shadow:inset 0 0 0 3px var(--ew-ind-b);color:var(--ew-ind-t);font-size:1.6em;font-weight:900}
+.enletter i{position:absolute;right:4px;top:0;font-size:.3em;font-style:normal}

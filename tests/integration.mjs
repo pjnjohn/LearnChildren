@@ -4028,7 +4028,7 @@ test('bedtime-chain: bản 170 – Giờ đi ngủ kể nối nhiều truyện (
     await viewport(vp); await boot(); pageErrors = [];
     eq(await ev(`bedStoryCount()`), 3, vp + ': mặc định 3 truyện');
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
-      settings.bedStories=2; saveSettings();
+      settings.bedStories=2; settings.bedEn=false; saveSettings();   // bản 181+: truyện tiếng Anh sau chuỗi có test riêng (english-world)
       const end=async()=>{ for(let i=0;i<60 && !document.querySelector('.bednext') && currentGame==='bedtime' && document.querySelector('.sbar'); i++){ document.querySelectorAll('.sbar .pbtn')[2].click(); await w(80); } await w(700); };
       openGame('bedtime'); await w(700); o.title=document.querySelector('.stories .word').textContent;
       const first=document.querySelector('.scard .sn').textContent; document.querySelector('.scard').click(); await w(500);
@@ -8173,12 +8173,60 @@ test('stack-phone: bản 184 – Quầy bánh trên điện thoại dọc dùng 
     if (tall) assert(r.frac > 0.55 && r.lw >= 180, 'điện thoại dọc: cảnh cao > 55% màn hình, bánh rộng ≥ 180px ' + JSON.stringify(r));
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]); }
 });
+test('english-g1-term2: bản 185 – lớp 1 học kỳ 2: 12 chủ đề có truyện (1–10 có chant), 13 chữ cái khung chàm 🌍 chỉ ở học kỳ 2 (nghe âm đầu chọn tranh, tô chữ), Ôn vui, cặp âm một/nhiều, chọn Unit ở trường thì chủ đề lên đầu, thế giới lớn dần, 10 phút cùng con', async () => {
+  let chk = ''; try { chk = (await import('node:child_process')).execFileSync(process.execPath, [path.join(ROOT, 'tools/en_check.mjs'), '--json'], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }
+  eq(JSON.parse(chk).errors.length, 0, 'en_check học kỳ 2 không lỗi ' + chk.slice(0, 300));
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ const G=EN_TOPICS.filter(t=>t.lvl===1), out={};
+    out.ids=G.map(t=>t.id).join(','); out.story=G.every(t=>t.story && t.story.pages.length>=4); out.chant=G.filter(t=>!t.extra).every(t=>t.chant && t.chant.lines.length===4); out.extra=G.filter(t=>t.extra).map(t=>t.id+(t.chant?'+chant':'')).join(',');
+    out.emoji=G.map(t=>t.ic).join(''); out.gest=G.every(t=>t.words.every(w=>!!enGest(w[4]))); out.ref=G.every(t=>t.ref);
+    out.letters=EN_G1_LETTERS.map(L=>L[0]).join(''); out.ex=EN_G1_LETTERS.every(L=>L[1].length>=3);
+    const H=EN_TOPICS.filter(t=>t.lvl==='mn' || t.term===1), heard=new Set(H.flatMap(t=>t.words.map(w=>w[1])).concat(H.flatMap(t=>t.story.pages.map(p=>p[3]).concat(t.chant ? t.chant.lines.map(l=>l[0]) : [])).join(' ').toLowerCase().match(/[a-z]+/g))); out.heard=EN_G1_LETTERS.filter(L=>!'fwa'.includes(L[0])).every(L=>L[1].filter(w=>heard.has(w[1])).length>=1);
+    out.ok1=EN_G1_LETTERS.every(L=>L[1].every(w=>w[1][0]===L[0])); let lq=0; for(let i=0;i<40;i++){ const q=eg1Letter(); if(/Chữ cái tiếng Anh/.test(T(q.topic)) && q.opts.includes(q.a)) lq++; } out.lq=lq; return out; })()`);
+  eq(r.ids, 'g1-hello,g1-school,g1-colours,g1-family,g1-numbers,g1-toys,g1-face,g1-animals,g1-food,g1-move,g1-home,g1-park', '12 chủ đề lớp 1');
+  assert(r.story && r.chant && r.gest && r.ref, '12 chủ đề có truyện, 1–10 có chant, cử chỉ, bảng tra'); eq(r.extra, 'g1-home,g1-park', 'chủ đề 11–12 nghe thêm, không chant');
+  eq(r.emoji, '👋🎒🌈👪🔢🧸🙂🐾🍎🏃🏠🌳', 'emoji 12 chủ đề'); eq(r.letters, 'bmhtpnslcgfwa', '13 chữ theo thứ tự');
+  assert(r.ex && r.ok1 && r.heard, 'mỗi chữ ≥ 3 từ ví dụ bắt đầu đúng chữ, có từ bé đã nghe'); assert(r.lq >= 30, 'câu chữ cái học kỳ 2 ' + r.lq);
+  // khu Thế giới: chữ cái, nghe âm đầu, tô chữ; Unit ở trường; cặp âm; Ôn vui; thế giới lớn dần
+  const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={};
+    settings.enBook={b:'gs', u:14}; const D=EnSeen.day(); const seen={}; ['ball','bike','car','doll','kite','teddy bear','cat','dog'].forEach(x=>seen[x]={n:12, d:5, last:D, f:[3,4], fd:0, fl:''}); store.set('enSeen', seen); store.set('enFun', ''); store.set('enwTopic', '');
+    openGame('enworld'); await w(500); const ids=[...document.querySelectorAll('.ewtopic')].map(b=>b.dataset.id); o.first=ids[0]; o.school=!!document.querySelector('.ewtopic[data-id="'+ids[0]+'"] .ewschool');
+    o.extra=[...document.querySelectorAll('.ewextra .ewdoor')].map(b=>b.dataset.go).join(','); o.walkers=document.querySelectorAll('.ewworld .ewwalker').length;
+    document.querySelector('.ewdoor[data-go="letters"]').click(); await w(300); o.nl=document.querySelectorAll('.ewletter').length; o.viet=/[ăâđêôơư]/i.test(document.querySelector('.ewletters').textContent);
+    document.querySelector('.ewletter[data-ch="b"]').click(); await w(300); o.lbig=(document.querySelector('.ewlbig b')||{}).textContent;
+    document.querySelector('.ewdoor[data-go="find"]').click(); await w(300); const ok=document.querySelector('.ewpicopt[data-ok="1"]'); o.opts=document.querySelectorAll('.ewpicopt').length; ok.click(); await w(1600); o.dot=document.querySelectorAll('.ewdots i.on').length;
+    let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++; const wr=document.querySelector('.ewpicopt:not([data-ok="1"])'); if(wr) wr.click(); await w(200); o.bad=bad; sfx.bad=sb;
+    document.querySelector('.ewback').click(); await w(300); document.querySelector('.ewdoor[data-go="trace"]').click(); await w(600); o.trace=!!document.querySelector('.ewtrace canvas');
+    document.querySelector('.ewback').click(); await w(200); document.querySelector('.ewback').click(); await w(200); document.querySelector('.ewback').click(); await w(300);
+    document.querySelector('.ewdoor[data-go="fun"]').click(); await w(400); o.fun=document.querySelectorAll('.ewpicopt').length; document.querySelector('.ewpicopt[data-ok="1"]').click(); await w(1500); o.funDot=document.querySelectorAll('.ewdots i.on').length;
+    document.querySelector('.ewback').click(); await w(300); document.querySelector('.ewtopic[data-id="g1-animals"]').click(); await w(300); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    o.play=[...document.querySelectorAll('.ewdoor')].map(b=>b.dataset.go).join(','); document.querySelector('.ewdoor[data-go="pairs"]').click(); await w(400); o.pairs=document.querySelectorAll('.ewpair').length;
+    document.querySelector('.ewpair[data-ok="1"]').click(); await w(1900); o.pairDot=document.querySelectorAll('.ewdots i.on').length;
+    goHome(); await w(200); settings.enBook=null; return o; })()`);
+  eq(d.first, 'g1-toys', 'chọn Global Success Unit 14 → Hộp đồ chơi lên đầu'); assert(d.school, 'có dấu 🏫');
+  eq(d.extra, 'letters,fun', 'học kỳ 2 có chữ cái, đủ từ thì có Ôn vui'); assert(d.walkers >= 1, 'chủ đề quen rồi có bạn nhỏ đi lại');
+  eq(d.nl, 13, '13 chữ'); assert(!d.viet, 'màn chữ tiếng Anh không có chữ tiếng Việt'); eq(d.lbig, 'b', 'trang chữ b');
+  eq(d.opts, 3, 'nghe âm đầu: 3 tranh'); eq(d.dot, 2, 'đúng thì sang lượt sau'); eq(d.bad, 0, 'sai không âm báo sai'); assert(d.trace, 'tô chữ có khung vẽ');
+  assert(d.fun === 3 && d.funDot === 2, 'Ôn vui chạy ' + JSON.stringify(d)); assert(/pairs/.test(d.play) && d.pairs === 2 && d.pairDot === 2, 'cặp âm một / nhiều ' + JSON.stringify(d));
+  // học kỳ 1: không có chữ cái
+  const t1 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.enTerm=1; store.set('enwTopic', ''); openGame('enworld'); await w(500); const o={letters:!!document.querySelector('.ewdoor[data-go="letters"]'), g2:!!document.querySelector('.ewtopic[data-id="g1-toys"]')}; goHome(); await w(200); settings.enTerm=2; return o; })()`);
+  assert(!t1.letters && !t1.g2, 'học kỳ 1 không có chữ cái, chưa có chủ đề học kỳ 2');
+  // khu bố mẹ: 10 phút cùng con + chọn Unit
+  const p = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openParent(); await w(600); const c=document.getElementById('pEn10');
+    return {n:c ? c.querySelectorAll('.en10').length : 0, book:!!document.getElementById('enBook'), txt:c ? c.textContent : ''}; })()`);
+  assert(p.n === 12 && p.book && /nếu cả nhà rảnh/.test(p.txt) && !/bài tập/i.test(p.txt), '10 phút cùng con cho 12 chủ đề, không có chữ "bài tập" ' + JSON.stringify({ n: p.n, book: p.book }));
+  for (const vp of ['phone', 'phoneLand']) { await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` });
+    const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic', ''); openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-go="letters"]').click(); await w(300);
+      const L=[...document.querySelectorAll('.ewletter')]; return {over:L.some(b=>b.getBoundingClientRect().right>innerWidth+1), wide:document.querySelector('.ew').scrollWidth>innerWidth+1}; })()`);
+    assert(!f.over && !f.wide, vp + ': màn chữ cái vừa khung'); await shot('english-g1-letters-' + vp); }
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề (truyện, chant, mẫu câu, cáo nói nhầm), chỉ từ lõi + ôn, học kỳ 1 không chữ cái, không ghép chữ ở lớp 1, Studio 3 từ + 1 mẫu câu, Nghe và đưa theo chủ đề, colour/color theo giọng, tên Unit chỉ ở khu bố mẹ', async () => {
   const { execFileSync } = await import('node:child_process');
   let chk = ''; try { chk = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_check.mjs'), '--json'], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }
   eq(JSON.parse(chk).errors.length, 0, 'en_check lớp 1 không lỗi ' + chk.slice(0, 300));
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:1}))` }); pageErrors = [];
-  const r = await ev(`(()=>{ LANG='vi'; const G=EN_TOPICS.filter(t=>t.lvl===1), out={};
+  const r = await ev(`(()=>{ LANG='vi'; const G=EN_TOPICS.filter(t=>t.lvl===1 && t.term===1), out={};
     out.topics=G.map(t=>[t.id, t.term, !!t.story, t.chant.lines.length, (t.patterns||[]).length, !!t.slip, t.words.every(w=>!!enGest(w[4])), !!t.ref]);
     out.emoji=G.map(t=>t.ic).join(''); out.from=EN_TOPICS.filter(t=>t.lvl==='mn' && t.from).map(t=>t.from).join(',');
     const core=new Set(G.flatMap(t=>t.words.map(w=>w[1]))), mnW=new Set(EN_TOPICS.filter(t=>t.lvl==='mn').flatMap(t=>t.words.map(w=>w[0]))), bad=[], topics=new Set(); let letters=0;

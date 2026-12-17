@@ -2,10 +2,11 @@
 /* =========================================================
    10. TẬP TÔ CHỮ & SỐ: bé dùng ngón tay tô theo nét chấm
    ========================================================= */
-function traceView(area, kind){
+function traceView(area, kind, start){
   const S=600;
-  const list = kind==='num' ? [...Array(10).keys()].map(n=>({ch:String(n), n})) : kind==='van' ? VAN1.map(([v,ws])=>({ch:v, V:ws[0]})) : LETTERS().map(L=>({ch:L[0], L}));
-  let idx = kind==='num' ? 1 : 0;
+  // bản 185: kind 'en' = 13 chữ cái tiếng Anh lớp 1 (EN_G1_LETTERS, js/english-world.js) – chữ thường, nói âm qua từ ví dụ, không đọc tên chữ
+  const list = kind==='num' ? [...Array(10).keys()].map(n=>({ch:String(n), n})) : kind==='van' ? VAN1.map(([v,ws])=>({ch:v, V:ws[0]})) : kind==='en' ? EN_G1_LETTERS.map(E=>({ch:E[0], E})) : LETTERS().map(L=>({ch:L[0], L}));
+  let idx = kind==='num' ? 1 : 0; if(start!=null){ const i=list.findIndex(x=>x.ch===start); if(i>=0) idx=i; }
   const wrap=el('div','twrap'), box=el('div','canvasbox'), side=el('div','tside');
   const gc=document.createElement('canvas'), dc=document.createElement('canvas'), ic=document.createElement('canvas');
   gc.width=gc.height=dc.width=dc.height=ic.width=ic.height=S; gc.className='lines'; gc.style.pointerEvents='none'; dc.className='lines tdemo';
@@ -16,8 +17,8 @@ function traceView(area, kind){
   let targets=[], zone=null, pts=0, outPts=0, done=false, hue=0, lineW=30, reach=60, path=[];
   const trk=Reward.tracker(area, 3);   // tô xong 3 chữ = 1 lượt
   const font = F => `900 ${F}px ui-rounded,"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif`;
-  const talkOf = it => it.V ? `vần ${it.ch}` : it.L ? (LANG==='en' ? `${it.L[1]}` : `chữ ${it.L[1]}`) : tr(`số ${num(it.n)}`, `number ${num(it.n)}`);
-  const talkDone = it => it.V ? `vần ${it.ch}, ${it.V[1]}` : it.L ? letterTalk(it.L) : tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`);
+  const talkOf = it => it.E ? tr(`chữ ${it.ch} tiếng Anh`, `the letter ${it.ch}`) : it.V ? `vần ${it.ch}` : it.L ? (LANG==='en' ? `${it.L[1]}` : `chữ ${it.L[1]}`) : tr(`số ${num(it.n)}`, `number ${num(it.n)}`);
+  const talkDone = it => it.E ? {lang:'en', text:it.E[1].slice(0, 3).map(w=>w[1]).join(', ')} : it.V ? `vần ${it.ch}, ${it.V[1]}` : it.L ? letterTalk(it.L) : tr(`Số ${num(it.n)}`, `Number ${num(it.n)}`);
 
   function draw(){
     const it=list[idx]; done=false; pts=0; outPts=0; path=[];
@@ -50,7 +51,8 @@ function traceView(area, kind){
     demo();
     reach=halfW*0.8+lineW*0.5;
     // gợi ý bên cạnh
-    if(it.V){ ex.className='tex'; ex.innerHTML=it.V[0]; exw.textContent=it.V[1]; ex.style.fontSize=''; }
+    if(it.E){ const w=it.E[1][0]; ex.className='tex'; ex.innerHTML=w[0][0]==='#' ? `<span style="color:${w[0]}">●</span>` : pic(w[0]); exw.textContent=it.E[1].slice(0, 3).map(x=>x[1]).join(' · '); }
+    else if(it.V){ ex.className='tex'; ex.innerHTML=it.V[0]; exw.textContent=it.V[1]; ex.style.fontSize=''; }
     else if(it.L){ ex.className='tex '+animOf(it.L[3]); ex.innerHTML=pic(it.L[3]); exw.textContent=it.L[2]; }
     else { ex.className='tex'; ex.innerHTML=it.n ? '🍎'.repeat(it.n) : '🧺'; ex.style.fontSize=it.n>5?'min(4.5vh,28px)':''; exw.textContent=num(it.n); }
     animateOnce(box,'pulse1');
@@ -170,7 +172,7 @@ function traceView(area, kind){
     if(cover>=0.9 && gap<=maxGap && out<=0.15 && much<=0.9){
       done=true; const it=list[idx];
       addStar(); sfx.win(); animateOnce(box,'win'); burstAt(box,24);
-      track(true, it.ch, (it.V?'Vần ':it.L?tr('Chữ ','Letter '):tr('Số ','Number '))+it.ch);
+      track(true, it.ch, (it.E?tr('Chữ tiếng Anh ','English letter '):it.V?'Vần ':it.L?tr('Chữ ','Letter '):tr('Số ','Number '))+it.ch);
       afterSay([praise(), talkDone(it)], ()=>later(()=>trk.step(()=>{ idx=(idx+1)%list.length; draw(); }), 400));
     } else if((out>0.25 || much>1) && pts>30){
       say(tr('Bé tô theo nét chấm nhé!','Follow the dotted line!'));
