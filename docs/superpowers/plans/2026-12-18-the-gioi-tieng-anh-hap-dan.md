@@ -47,7 +47,7 @@ Liên quan: `docs/superpowers/plans/2026-12-17-the-gioi-mon-hoc.md` (⭐ ẩn to
 - **Giọng:**
   - Mỗi buổi chỉ dùng một giọng: nếu giọng AI chưa nạp xong khi buổi bắt đầu thì cả buổi dùng giọng máy, buổi sau mới dùng giọng AI. Không đổi giọng giữa chừng.
   - Có chỉ báo nhỏ "đang chuẩn bị giọng" trong khu bố mẹ.
-  - **Việc tự tải khoảng 83 MB lần đầu: giữ như hiện tại** (chủ dự án đã chốt tự tải). Chờ chủ dự án quyết có chuyển sang hỏi bố mẹ trước hay không.
+  - **Tải giọng AI (khoảng 83 MB) – chốt 2026-12-18 (chủ dự án giao phiên nghiên cứu quyết): hỏi bố mẹ trước.** Lần đầu mở, hiện một câu ngắn chỉ người lớn đọc: "Tải giọng đọc hay (83 MB, nên dùng Wi-Fi)" hoặc "Dùng giọng có sẵn của máy". Chưa chọn thì dùng giọng máy, không chặn bé chơi. Đổi lựa chọn được ở khu bố mẹ. Tải chạy nền, không chặn giao diện. Giữ cả hai giọng Mỹ và Anh khi đã tải.
 - **Kỹ thuật:**
   - `cv.width=0` khi dừng hoạt cảnh; dừng vẽ lại khi cảnh đứng yên;
   - `EnSeen` đọc một lần mỗi màn rồi cache;
@@ -67,7 +67,7 @@ Liên quan: `docs/superpowers/plans/2026-12-17-the-gioi-mon-hoc.md` (⭐ ẩn to
   - chant đọc theo nhịp, gọi–đáp, dừng 3–4 giây chờ bé;
   - một hoạt cảnh.
 
-  Nội dung qua `en_check` và **chủ dự án duyệt trước khi commit** (chủ dự án chưa duyệt danh sách chủ đề; nếu muốn đổi chủ đề thì báo trước khi viết).
+  Danh sách chủ đề đã chốt 2026-12-18. Truyện, chant, cảnh vẫn qua `en_check` và **chủ dự án duyệt nội dung trước khi commit**.
 - Gắn 10 đồng dao tiếng Anh sẵn có vào các chủ đề hợp.
 - **Thế giới lớn dần ở chỗ bé thấy:**
   - đưa các bạn nhỏ lên màn 3 cửa, dùng con vật hay nhân vật `CAST` thay biểu tượng chủ đề;
@@ -109,7 +109,7 @@ Liên quan: `docs/superpowers/plans/2026-12-17-the-gioi-mon-hoc.md` (⭐ ẩn to
 - Emoji Unicode ≤ 12. Không chặn giao diện.
 - Mỗi bản một commit. Chạy toàn bộ test một lần ở cuối đợt. Báo cáo tiếng Việt.
 
-## Chờ chủ dự án
+## Đã chốt 2026-12-18
 
-1. Tự tải 83 MB hay hỏi bố mẹ trước.
-2. Duyệt 5 chủ đề mầm non mới.
+1. Hỏi bố mẹ trước khi tải giọng AI 83 MB.
+2. 5 chủ đề mầm non: Family, Toys, Food, Feelings, Shapes.
