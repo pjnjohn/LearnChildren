@@ -623,6 +623,75 @@ test('mini-studio-art: bản 165 – Tranh biết nhảy: tranh bé vẽ thành 
   await ev(`(async()=>{ await Art.del('free-test1'); await new Promise(r=>{ const t=Art.db.transaction('art','readwrite'); t.objectStore('art').delete('p9:free-other'); t.oncomplete=r; t.onerror=r; }); })()`);
 });
 
+test('mini-studio-ai: bản 166 – camera AI: đọc mũi/môi/gò má, quay đầu, nét mặt (há miệng, nháy mắt, cười) từ 478 điểm; mũi heo, mũi cún (há miệng thè lưỡi), ria mép bám đúng chỗ; ✨ phép màu theo nét mặt; kéo tay vẫn có phép màu nhẹ', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  // 1. đọc khuôn mặt từ điểm (mặt giả nhìn thẳng)
+  const c = await ev(`(()=>{ const L=Array.from({length:478},()=>({x:0.5,y:0.5})), S=(i,x,y)=>{ L[i]={x,y}; };
+    S(33,0.42,0.40); S(263,0.58,0.40); S(234,0.36,0.45); S(454,0.64,0.45); S(1,0.5,0.50); S(152,0.5,0.66); S(10,0.5,0.28); S(0,0.5,0.55);
+    S(13,0.5,0.575); S(14,0.5,0.58); S(61,0.45,0.58); S(291,0.55,0.58); S(205,0.43,0.52); S(425,0.57,0.52);
+    S(159,0.44,0.392); S(145,0.44,0.408); S(133,0.46,0.40); S(386,0.56,0.392); S(374,0.56,0.408); S(362,0.54,0.40);
+    const a=studioFaceCalc(L,640,480,null); S(14,0.5,0.64); const open=studioFaceCalc(L,640,480,null).ex.mouth; S(14,0.5,0.58);
+    S(1,0.44,0.50); const turn=studioFaceCalc(L,640,480,null).yaw; S(1,0.5,0.50);
+    S(159,0.44,0.399); S(145,0.44,0.401); S(386,0.56,0.399); S(374,0.56,0.401); const blink=studioFaceCalc(L,640,480,null).ex.blink;
+    const bs=studioFaceCalc(L,640,480,{jawOpen:0.9, eyeBlinkLeft:0, eyeBlinkRight:0, mouthSmileLeft:0.9, mouthSmileRight:0.9}).ex;
+    return {x:a.x, w:a.w, yaw:a.yaw, nose:a.pts.nose, mouth:a.ex.mouth, blink0:a.ex.blink, open, turn, blink, bs}; })()`);
+  const near = (x, y, e = 0.02) => Math.abs(x - y) < e;
+  assert(near(c.x, 0.5) && near(c.w, 0.28) && near(c.yaw, 0, 0.05), 'mặt nhìn thẳng: giữa, rộng 0,28, không quay ' + JSON.stringify(c));
+  assert(near(c.nose.x, 0.5) && near(c.nose.y, 0.5), 'có điểm mũi');
+  assert(c.mouth < 0.1 && c.open > 0.8, 'ngậm miệng ≈ 0, há miệng ≈ 1 ' + JSON.stringify([c.mouth, c.open]));
+  assert(c.turn > 0.2, 'mũi lệch sang phải màn hình (đã lật gương) → yaw dương: ' + c.turn);
+  assert(c.blink0 < 0.2 && c.blink > 0.8, 'mở mắt ≈ 0, nhắm mắt ≈ 1 ' + JSON.stringify([c.blink0, c.blink]));
+  assert(c.bs.mouth > 0.9 && c.bs.smile > 0.9 && c.bs.blink === 0, 'có nét mặt của MediaPipe thì dùng ' + JSON.stringify(c.bs));
+  // 2. vị trí đồ theo điểm, quay đầu thì hẹp lại
+  const an = await ev(`(()=>{ const f={x:0.5,y:0.4,w:0.3,rot:0,yaw:0,pts:{nose:{x:0.52,y:0.5},cheekL:{x:0.42,y:0.52},cheekR:{x:0.58,y:0.52},lipTop:{x:0.5,y:0.55},mouth:{x:0.5,y:0.58}}};
+    const pig=STUDIO_ITEMS2.find(x=>x.id==='nose-pig'), ch=STUDIO_ITEMS.find(x=>x.id==='cheeks-sparkle');
+    return {pig:studioAnchors(pig,f,1000,1000), ch:studioAnchors(ch,f,1000,1000), turn:studioAnchors(pig,Object.assign({},f,{yaw:0.9}),1000,1000)[0].sx, old:studioAnchors(pig,{x:0.5,y:0.4,w:0.3,rot:0},1000,1000).length}; })()`);
+  assert(near(an.pig[0].x, 520, 1) && Math.abs(an.pig[0].y - 506) < 2, 'mũi heo đúng chóp mũi ' + JSON.stringify(an.pig));
+  eq(an.ch.length, 2, 'má hồng vẽ ở hai gò má'); assert(an.turn < 0.7, 'quay đầu thì đồ hẹp lại: ' + an.turn); eq(an.old, 1, 'mặt không có điểm: vẫn đặt theo mắt như cũ');
+  // 3. trong Studio với mặt giả
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+    await ev(`Studio.tab('face')`); await sleep(150);
+    const tray = await ev(`[...document.querySelectorAll('#stage .sd-tray .sd-item')].map(b=>b.dataset.id)`);
+    assert(['nose-pig','nose-puppy','mustache','fx-hearts','fx-rainbow','fx-sparkle','fx-confetti'].every(id => tray.includes(id)), vp + ': thẻ 😎 có đồ mới và phép màu ' + JSON.stringify(tray));
+    // mặt giả ở giữa canvas, cập nhật liên tục như Worker
+    await ev(`window.__fx={mouth:0, blink:0, smile:0}; window.__face=setInterval(()=>{ const F=Studio.face; F.mode='track'; F.seenAt=performance.now();
+      F.faces=[{x:0.5,y:0.4,w:0.36,rot:0,yaw:0,ex:Object.assign({},__fx),pts:{nose:{x:0.5,y:0.47},lipTop:{x:0.5,y:0.52},mouth:{x:0.5,y:0.55},cheekL:{x:0.4,y:0.5},cheekR:{x:0.6,y:0.5},chin:{x:0.5,y:0.62},top:{x:0.5,y:0.25},eyeL:{x:0.44,y:0.4},eyeR:{x:0.56,y:0.4}}}]; }, 30)`);
+    const px = (x, y) => ev(`(()=>{ const c=Studio.state.canvas; return [...c.getContext('2d').getImageData(Math.round(${x}*c.width), Math.round(${y}*c.height), 1, 1).data].slice(0,3); })()`);
+    await ev(`Studio.pick('nose-pig')`); await sleep(300);
+    const pig = await px(0.5, 0.47); assert(pig[0] > 200 && pig[0] - pig[1] > 30 && pig[2] > 120, vp + ': mũi heo hồng ở chóp mũi ' + pig);
+    await ev(`Studio.pick('nose-puppy')`); await sleep(200); const t0 = await px(0.5, 0.58);
+    await ev(`__fx.mouth=1`); await sleep(300); const t1 = await px(0.5, 0.58);
+    assert(t1[0] > 200 && t1[0] - t1[1] > 60 && t0.join() !== t1.join(), vp + ': há miệng thì cún thè lưỡi ' + t0 + ' → ' + t1);
+    await ev(`__fx.mouth=0`);
+    await ev(`Studio.pick('fx-hearts')`); await sleep(300); const n0 = await ev(`StudioFx.parts.length`);
+    await ev(`__fx.mouth=1`); await sleep(600); const n1 = await ev(`StudioFx.parts.filter(p=>p.kind==='heart').length`);
+    await shot('studio-ai-' + vp);
+    await ev(`__fx.mouth=0`); await sleep(2800); const n2 = await ev(`StudioFx.parts.length`);
+    assert(n0 === 0 && n1 >= 3, vp + ': ngậm miệng không ra tim, há miệng ra tim ' + JSON.stringify([n0, n1]));
+    eq(n2, 0, vp + ': ngậm miệng lại thì tim bay hết');
+    await ev(`Studio.pick('fx-sparkle')`); await ev(`__fx.blink=1`); await sleep(200); const st = await ev(`StudioFx.parts.filter(p=>p.kind==='star').length`);
+    await ev(`__fx.blink=0`); assert(st >= 10, vp + ': nháy mắt ra lấp lánh ở hai mắt: ' + st);
+    await ev(`Studio.pick('fx-confetti')`); await ev(`__fx.smile=1`); await sleep(400); const cf = await ev(`StudioFx.parts.filter(p=>p.kind==='paper').length`);
+    assert(cf >= 20, vp + ': cười tươi ra pháo giấy: ' + cf);
+    await ev(`Studio.pick('fx-rainbow')`); await ev(`__fx.smile=0; __fx.mouth=1`); await sleep(1500);
+    assert(await ev(`StudioFx.parts.length<=${160}`), vp + ': tối đa 160 hạt');
+    assert(await ev(`StudioFx.parts.some(p=>p.kind==='dot')`), vp + ': há miệng ra cầu vồng');
+    // kéo tay (không đọc được mặt): thỉnh thoảng tự bắn nhẹ
+    await ev(`clearInterval(__face); __fx.mouth=0; Studio.face.faces=[]; Studio.face.mode='drag'; StudioFx.parts=[]`); await sleep(2200);
+    assert(await ev(`StudioFx.parts.length>0`), vp + ': kéo tay vẫn có phép màu nhẹ');
+    // khung hình không chậm khi có nhiều hạt
+    await ev(`Studio.face.mode='track'; window.__face=setInterval(()=>{ const F=Studio.face; F.seenAt=performance.now(); F.faces=[{x:0.5,y:0.4,w:0.36,rot:0,yaw:0,ex:{mouth:1,blink:0,smile:0},pts:{nose:{x:0.5,y:0.47},lipTop:{x:0.5,y:0.52},mouth:{x:0.5,y:0.55},cheekL:{x:0.4,y:0.5},cheekR:{x:0.6,y:0.5},chin:{x:0.5,y:0.62},top:{x:0.5,y:0.25},eyeL:{x:0.44,y:0.4},eyeR:{x:0.56,y:0.4}}}]; }, 30)`);
+    await sleep(1500);
+    const gap = await ev(`new Promise(r=>{ const t=[]; const f=x=>{ t.push(x); if(t.length<40) requestAnimationFrame(f); else r((t[t.length-1]-t[0])/(t.length-1)); }; requestAnimationFrame(f); })`);
+    assert(gap < 40, vp + ': khung hình trung bình ' + gap.toFixed(1) + ' ms');
+    await ev(`clearInterval(__face); goHome(); window.STUDIO_NO_FACE=false`);
+    eq(await ev(`StudioFx.parts.length`), 0, vp + ': rời Studio thì xoá hạt');
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+});
+
 test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem lại rồi giữ, thư viện riêng từng bé (8 clip/bé, 24/máy), micro mặc định tắt, chia sẻ qua cổng bố mẹ, rời trò lúc quay không lưu, bộ nhớ đầy báo rõ, máy không quay được thì chụp ảnh', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // studioEvict (thuần)

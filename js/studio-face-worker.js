@@ -1,7 +1,8 @@
 /* 🎬 Studio: nhận diện khuôn mặt trong module Worker (không làm khựng giao diện).
    MediaPipe Face Landmarker đóng gói ở vendor/mediapipe/, chạy hoàn toàn trên máy – khung hình không gửi đi đâu.
    Vào: {type:'init', base:<URL tuyệt đối tới vendor/mediapipe/>}  → ra {type:'ready'} | {type:'error', msg}
-   Vào: {type:'frame', bmp:ImageBitmap, t:ms}                      → ra {type:'faces', t, faces:[{x,y,w,rot}]}
+   Vào: {type:'frame', bmp:ImageBitmap, t:ms}                      → ra {type:'faces', t, faces:[{x,y,w,rot,yaw,pitch,pts,ex}]}
+   Bản 166: đọc thêm mũi, môi, gò má, hướng quay đầu và nét mặt (há miệng, nháy mắt, cười) – js/studio-face-calc.js.
    Toạ độ chuẩn hoá 0–1 theo khung camera ĐÃ LẬT GƯƠNG: x,y = giữa hai mắt, w = bề rộng mặt, rot = góc nghiêng đường nối hai mắt. */
 let lm = null;
 // MediaPipe in dòng thông tin ("INFO: Created TensorFlow Lite XNNPACK delegate…") qua console.error: bỏ riêng các dòng INFO, lỗi thật vẫn hiện
@@ -12,10 +13,11 @@ self.onmessage = async e => {
   if (m.type === 'init') {
     try {
       const { FilesetResolver, FaceLandmarker } = await import(m.base + 'vision_bundle.mjs');
+      await import('./studio-face-calc.js');   // gắn self.studioFaceCalc
       const files = await FilesetResolver.forVisionTasks(m.base + 'wasm', true);
       lm = await FaceLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: m.base + 'face_landmarker.task', delegate: 'CPU' },
-        runningMode: 'VIDEO', numFaces: 2
+        runningMode: 'VIDEO', numFaces: 2, outputFaceBlendshapes: true
       });
       self.postMessage({ type: 'ready' });
     } catch (err) { self.postMessage({ type: 'error', msg: String((err && err.message) || err) }); }
@@ -26,12 +28,10 @@ self.onmessage = async e => {
     try {
       if (lm && bmp) {
         const W = bmp.width, H = bmp.height, r = lm.detectForVideo(bmp, m.t);
-        faces = (r.faceLandmarks || []).slice(0, 2).map(L => {
-          const P = i => ({ x: 1 - L[i].x, y: L[i].y });            // lật gương
-          let a = P(33), b = P(263); if (a.x > b.x) { const t = a; a = b; b = t; }   // a: mắt bên trái màn hình
-          const c1 = P(234), c2 = P(454);
-          return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, w: Math.hypot((c2.x - c1.x) * W, (c2.y - c1.y) * H) / W,
-            rot: Math.atan2((b.y - a.y) * H, (b.x - a.x) * W) };
+        faces = (r.faceLandmarks || []).slice(0, 2).map((L, k) => {
+          const B = r.faceBlendshapes && r.faceBlendshapes[k] && r.faceBlendshapes[k].categories, bs = {};
+          if (B) for (const c of B) bs[c.categoryName] = c.score;
+          return self.studioFaceCalc(L, W, H, B ? bs : null);
         });
       }
     } catch (err) { /* khung lỗi: bỏ qua */ }

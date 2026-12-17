@@ -77,7 +77,7 @@ const Studio = {
   chosen:{}, _cache:{}, _tab:'head', _tray:null,
   _src(id){ if(STUDIO_ART.includes(id)) return 'img/studio/'+id+'.webp';
     const e=typeof STUDIO_3D==='object' && STUDIO_3D[id]; return e && e.pic ? 'img/studio/3d/'+id+'.webp' : ''; },   // bạn nhảy 3D có ảnh chụp sẵn (pic:true)
-  item(id){ return STUDIO_ITEMS.find(x=>x.id===id) || (typeof StudioArt==='object' && /^art:/.test(id) ? StudioArt.item(id) : undefined); },   // bản 165: tranh của bé (js/studio-art.js)
+  item(id){ return STUDIO_ITEMS.find(x=>x.id===id) || (typeof STUDIO_ITEMS2==='object' && STUDIO_ITEMS2.find(x=>x.id===id)) || (typeof StudioArt==='object' && /^art:/.test(id) ? StudioArt.item(id) : undefined); },   // bản 165: tranh của bé (js/studio-art.js)
   placeholder(it){
     const fr=it.group==='frame', bd=it.group==='buddy', W=fr?540:256, H=fr?960:bd?384:256;
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -96,6 +96,7 @@ const Studio = {
       return cut || StudioArt.thumb(id, done) || this._artPh || (this._artPh=this.placeholder(it)); }
     const k=this._cache[id]; if(k) return k.el;
     const it=this.item(id); if(!it) return null;
+    if(typeof STUDIO_DRAWN==='object' && STUDIO_DRAWN[id] && !STUDIO_ART.includes(id)) return (this._cache[id]={el:STUDIO_DRAWN[id]()}).el;   // bản 166: món vẽ bằng code
     const rec=this._cache[id]={el:this.placeholder(it)}, src=this._src(id);
     if(src){ const im=new Image(); im.onload=()=>{ if(this._cache[id]===rec){ rec.el=im; this.refreshThumb(id); } }; im.src=src; }
     return rec.el;
@@ -110,7 +111,7 @@ const Studio = {
     return !!(e && !e.pic && !(typeof STUDIO_CHARS==='object' && STUDIO_CHARS[id]) && !(typeof Buddy3D==='object' && Buddy3D.supported())); },
   pick(id){
     const it=this.item(id); if(!it || this.no3D(id)) return;
-    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(STUDIO_DRAG0[it.group]) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
+    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(this.drag0(it.group)) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
     Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
     if(it.group==='buddy' && this.chosen.buddy===id) this.load3D(id);
   },
@@ -125,7 +126,7 @@ const Studio = {
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
       b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
-    const list=this._tab==='art' ? (typeof StudioArt==='object' ? StudioArt.items : []) : STUDIO_ITEMS.filter(x=>x.group===this._tab && !this.no3D(x.id));
+    const list=this._tab==='art' ? (typeof StudioArt==='object' ? StudioArt.items : []) : STUDIO_ITEMS.concat(typeof STUDIO_ITEMS2==='object' ? STUDIO_ITEMS2 : []).filter(x=>(x.tab||x.group)===this._tab && !this.no3D(x.id));
     if(this._tab==='art' && !list.length){   // bé chưa vẽ tranh nào: mời sang Phòng vẽ
       const e=el('button','sd-artnone', `<span>🎨</span><b>${tr(StudioArt.loaded ? 'Bé vẽ một tranh ở Phòng vẽ, tranh sẽ nhảy ở đây!' : 'Đang tìm tranh của bé…', StudioArt.loaded ? 'Draw a picture in the Art Studio and it will dance here!' : 'Finding your drawings…')}</b>`);
       if(StudioArt.loaded) e.onclick=()=>{ sfx.tap(); openGame('color'); };
@@ -164,24 +165,33 @@ const Studio = {
   mapFace(f){
     const v=this.state.video, c=this.state.canvas; if(!v || !v.videoWidth || !c) return f;
     const W=c.width, H=c.height, k=Math.max(W/v.videoWidth, H/v.videoHeight), dx=(W-v.videoWidth*k)/2, dy=(H-v.videoHeight*k)/2;
-    return {x:(dx+f.x*v.videoWidth*k)/W, y:(dy+f.y*v.videoHeight*k)/H, w:f.w*v.videoWidth*k/W, rot:f.rot};
+    const mp=p=>({x:(dx+p.x*v.videoWidth*k)/W, y:(dy+p.y*v.videoHeight*k)/H}), o=Object.assign(mp(f), {w:f.w*v.videoWidth*k/W, rot:f.rot, yaw:f.yaw, pitch:f.pitch, ex:f.ex});
+    if(f.pts){ o.pts={}; for(const n in f.pts) o.pts[n]=mp(f.pts[n]); }   // bản 166: điểm trên mặt
+    return o;
   },
-  smooth(old, nw){ return nw.map((f,i)=>{ const o=old[i]; if(!o || Math.abs(o.x-f.x)>0.2) return f; const m=(a,b)=>a+(b-a)*0.55; return {x:m(o.x,f.x), y:m(o.y,f.y), w:m(o.w,f.w), rot:m(o.rot,f.rot)}; }); },
+  smooth(old, nw){ return nw.map((f,i)=>{ const o=old[i]; if(!o || Math.abs(o.x-f.x)>0.2) return f; const m=(a,b)=>a+(b-a)*0.55;
+    const r={x:m(o.x,f.x), y:m(o.y,f.y), w:m(o.w,f.w), rot:m(o.rot,f.rot), ex:f.ex};
+    if(f.yaw!=null) r.yaw=o.yaw!=null ? m(o.yaw,f.yaw) : f.yaw; if(f.pitch!=null) r.pitch=f.pitch;
+    if(f.pts){ r.pts={}; for(const n in f.pts){ const a=o.pts && o.pts[n], b=f.pts[n]; r.pts[n]=a ? {x:m(a.x,b.x), y:m(a.y,b.y)} : b; } }
+    return r; }); },
+  drag0(g){ return STUDIO_DRAG0[g] || (typeof STUDIO_DRAG0_2==='object' && STUDIO_DRAG0_2[g]) || null; },
   /* ---- vẽ đồ ---- */
   dragPos:{}, _active:'head',
-  pos(group){ if(!this.dragPos[group]) this.dragPos[group]=Object.assign({}, STUDIO_DRAG0[group]); return this.dragPos[group]; },
+  pos(group){ if(!this.dragPos[group]) this.dragPos[group]=Object.assign({}, this.drag0(group)); return this.dragPos[group]; },
   dpr(){ const c=this.state.canvas; return c && c.clientWidth ? c.width/c.clientWidth : 1; },
   dragRect(group){ const c=this.state.canvas, id=this.chosen[group]; if(!c || !id) return null; const p=this.pos(group), im=this.img(id), d=this.dpr();
     const w=p.s*c.width, h=w*((im.height||im.naturalHeight)/(im.width||im.naturalWidth)); return {x:(p.x*c.width-w/2)/d, y:(p.y*c.height-h/2)/d, w:w/d, h:h/d}; },
   handleRect(group){ const r=this.dragRect(group); if(!r) return null; return {x:r.x+r.w-26, y:r.y+r.h-26, w:52, h:52}; },
-  drawItem(ctx, id, x, y, w, rot){ const im=this.img(id); if(!im) return; const h=w*((im.height||im.naturalHeight)/(im.width||im.naturalWidth));
-    ctx.save(); ctx.translate(x,y); if(rot) ctx.rotate(rot); ctx.drawImage(im, -w/2, -h/2, w, h); ctx.restore(); },
+  drawItem(ctx, id, x, y, w, rot, sx){ const im=this.img(id); if(!im) return; const h=w*((im.height||im.naturalHeight)/(im.width||im.naturalWidth));
+    ctx.save(); ctx.translate(x,y); if(rot) ctx.rotate(rot); if(sx && sx!==1) ctx.scale(sx, 1); ctx.drawImage(im, -w/2, -h/2, w, h); ctx.restore(); },
   drawItems(ctx, W, H){
     const F=this.face, track=F.mode==='track' && F.faces.length && performance.now()-F.seenAt<800;
-    ['ears','head','face'].forEach(g=>{ const id=this.chosen[g]; if(!id) return; const it=this.item(id);
-      if(track) F.faces.forEach(f=>{ const a=studioAnchor(it, f, W, H); this.drawItem(ctx, id, a.x, a.y, a.s, a.rot); });
+    ['ears','head','face','nose'].forEach(g=>{ const id=this.chosen[g]; if(!id) return; const it=this.item(id); if(!it) return;
+      if(track) F.faces.forEach(f=>{ (typeof studioAnchors==='function' ? studioAnchors(it, f, W, H) : [studioAnchor(it, f, W, H)]).forEach(a=>this.drawItem(ctx, id, a.x, a.y, a.s, a.rot, a.sx)); });
       else { const p=this.pos(g); this.drawItem(ctx, id, p.x*W, p.y*H, p.s*W, 0); } });
-    if(!track && F.mode==='drag' && this.chosen[this._active] && STUDIO_DRAG0[this._active] && !(this.rec && this.rec.state==='rec')){
+    // ✨ phép màu theo nét mặt + lưỡi cún (js/studio-fx.js)
+    if(typeof StudioFx==='object') StudioFx.step(ctx, W, H, this.chosen.fx, track ? F.faces : [], track ? null : STUDIO_DRAG0.face, track && this.chosen.nose==='nose-puppy');
+    if(!track && F.mode==='drag' && this.chosen[this._active] && this.drag0(this._active) && !(this.rec && this.rec.state==='rec')){
       const h=this.handleRect(this._active), d=this.dpr(); if(h){ ctx.save(); ctx.fillStyle='#ffffffee'; ctx.strokeStyle='#c79bd8'; ctx.lineWidth=4*d;
         ctx.beginPath(); ctx.arc((h.x+h.w/2)*d, (h.y+h.h/2)*d, 18*d, 0, Math.PI*2); ctx.fill(); ctx.stroke();
         ctx.fillStyle='#7a5aa0'; ctx.font=(22*d)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('↘', (h.x+h.w/2)*d, (h.y+h.h/2)*d); ctx.restore(); }
@@ -191,7 +201,7 @@ const Studio = {
     const c=this.state.canvas, b=c.getBoundingClientRect(), px=e.clientX-b.left, py=e.clientY-b.top, inR=r=>r && px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h;
     const canDrag=this.face.mode==='drag' || (this.face.mode==='track' && !this.face.faces.length);
     let g=null, mode='move';
-    if(canDrag){ if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; } else g=['face','head','ears'].find(x=>this.chosen[x] && inR(this.dragRect(x))); }
+    if(canDrag){ if(inR(this.handleRect(this._active))){ g=this._active; mode='size'; } else g=['nose','face','head','ears'].find(x=>this.chosen[x] && inR(this.dragRect(x))); }
     if(!g){ if(inR(this.buddyRect())){ this.buddySide = this.buddySide==='left' ? 'right' : 'left'; sfx.tap(); } return; }
     this._active=g; e.preventDefault();
     const p=this.pos(g), x0=e.clientX, y0=e.clientY, p0=Object.assign({}, p), cw=b.width, ch=b.height;
@@ -488,7 +498,7 @@ function startStudio(stage){
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
   return ()=>{ Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
-    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset();
+    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

@@ -256,3 +256,11 @@ Từ bản 164, 8 điệu trong khay 🎵 của Studio là nhạc nhảy sôi đ
 
 - Trong Studio có thẻ 🎨 **Tranh của bé**: 12 tranh mới nhất bé vẽ ở Phòng vẽ. Bé chọn một tranh thì app cắt bỏ nền giấy trắng, thêm viền trắng như hình dán, rồi cho tranh uốn như thạch theo nhịp nhạc (chân đứng yên, thân lắc, đầu lúc lắc). Tranh có trong clip quay ra. Mã ở `js/studio-art.js`.
 - Màn chính dạng bản đồ luôn thấy toàn cảnh: máy dọc (iPhone, iPad dọc) xếp các nơi thành 4 hàng, iPhone ngang 2 hàng, iPad ngang giữ bản đồ rộng. Thứ tự các nơi nằm ở `MAP.COL` và `MAP.ROW` trong `js/map.js`.
+
+## 17. Camera AI trong Studio (bản 166)
+
+Studio dùng MediaPipe Face Landmarker (chạy trên máy, không gửi hình đi) để đọc 478 điểm trên mặt. Từ bản 166 app đọc thêm mũi, môi, gò má, hướng quay đầu và nét mặt (há miệng, nháy mắt, cười) – `js/studio-face-calc.js`.
+
+- Đồ mới vẽ bằng code trong thẻ 😎: mũi heo, mũi cún (há miệng thì thè lưỡi), ria mép. Mũi hề, râu mèo, má hồng bám đúng mũi và gò má. Quay đầu thì đồ hẹp lại như thật.
+- ✨ Phép màu (cũng trong thẻ 😎): há miệng ra trái tim hoặc cầu vồng, nháy mắt ra lấp lánh, cười tươi ra pháo giấy. Có trong clip quay ra. Máy không nhận diện được mặt thì phép màu tự bắn nhẹ vài giây một lần.
+- Thêm món hay phép màu: `STUDIO_ITEMS2`, `STUDIO_DRAWN` và `StudioFx` trong `js/studio-fx.js` (trường `at` là điểm bám: nose, lipTop, mouth, cheekL, cheekR, chin, top, eyeL, eyeR).
