@@ -486,7 +486,7 @@ test('mini-studio-music: 8 giai điệu (2 điệu nhảy mới), nhạc chỉ t
     await ev(`Studio.tab('music')`); await sleep(100);
     const chips = await ev(`[...document.querySelectorAll('#stage .sd-tune')].length`); eq(chips, 8, vp + ': 8 nút giai điệu');
     await ev(`document.querySelector('#stage .sd-tune[data-t="party"]').click()`);
-    await waitFor(`Studio.audio && Studio.audio.ctx.state==='running' && Studio.audio.src`, 6000);
+    await waitFor(`Studio.audio && Studio.audio.ctx.state==='running' && Studio.audio.src && Studio._playing && Studio._playing.name==='party'`, 6000);   // bản 164: nhịp theo bài đang phát thật
     eq(await ev(`Studio.beat`), await ev(`Music.THEMES.party.step*2`), vp + ': nhịp theo giai điệu');
     assert(await ev(`Studio.audio.gain.gain.value>0`), vp + ': bật nhạc thì có tiếng');
     const p = await ev(`[Studio.buddyPose(0), Studio.buddyPose(Studio.beat/2)]`);
@@ -519,6 +519,51 @@ test('mini-studio-music: 8 giai điệu (2 điệu nhảy mới), nhạc chỉ t
     eq(await ev(`Music.paused`), false, vp + ': về nhà nhạc nền chung chạy lại');
     eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
   }
+});
+
+test('mini-studio-dance: bản 164 – nhạc nhảy sôi động cho 8 điệu Studio, dựng trong Worker (dưới 2 giây, không khựng), độ dài đúng số ô nhịp (lặp không lệch phách), đủ to mà không rè; Studio phát đoạn lặp cũ rồi đổi sang bài nhảy, nhịp bạn nhảy theo bài; tắt nhạc thì không dựng; rời Studio dừng Worker', async () => {
+  // phần dựng: chạy thẳng music-worker.js trong Node
+  const src = fs.readFileSync(path.join(ROOT, 'js/music-worker.js'), 'utf8');
+  const M = new Function(src + '\nreturn {renderDance, DANCE};')();
+  const tunes = await (async () => { await viewport('ipad'); await boot(); return ev(`STUDIO_TUNES`); })();
+  eq(Object.keys(M.DANCE).sort().join(), [...tunes].sort().join(), 'mỗi điệu Studio có một kiểu nhạc nhảy');
+  for (const s of tunes) {
+    const t0 = Date.now(), o = M.renderDance(s, 0, 0.32), ms = Date.now() - t0, dv = new DataView(o.buf), n = (o.buf.byteLength - 44) / 2;
+    assert(ms < 2000, s + ': dựng ' + ms + ' ms');
+    const want = o.bars * 4 * 60 / o.bpm * 22050; assert(Math.abs(n - want) <= 1, s + ': dài đúng ' + o.bars + ' ô (' + n + ' / ' + want + ' mẫu)');
+    const sec = n / 22050; assert(sec >= 50 && sec <= 70, s + ': khoảng 1 phút (' + sec.toFixed(1) + ' s)');
+    let pk = 0, ss = 0, first = 0; for (let i = 0; i < n; i++) { const x = dv.getInt16(44 + i * 2, true) / 32767, a = Math.abs(x); if (a > pk) pk = a; ss += x * x; if (i < 22050 * 2) first += x * x; }
+    const rms = Math.sqrt(ss / n); assert(rms > 0.12 && pk < 0.95, s + ': đủ to, không rè (rms ' + rms.toFixed(3) + ', đỉnh ' + pk.toFixed(2) + ')');
+    assert(Math.sqrt(first / 44100) > 0.08, s + ': vào là có nhịp ngay (2 giây đầu không im)');
+  }
+  // trong Studio
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(`window.STUDIO_NO_FACE=true; window.BHV_SONGS=1; settings.bgm=true; saveSettings()`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), out={};
+    let gap=0, last=performance.now(); const iv=setInterval(()=>{ const n=performance.now(); gap=Math.max(gap, n-last); last=n; }, 16);
+    for(let i=0;i<40 && !(Studio._playing && Studio._playing.kind==='loop');i++) await w(50); out.first=Studio._playing && Studio._playing.kind;
+    for(let i=0;i<100 && !(Studio._playing && Studio._playing.kind==='dance');i++) await w(100);
+    clearInterval(iv); out.gap=Math.round(gap); out.kind=Studio._playing && Studio._playing.kind; out.beat=Studio.beat; out.tune=Studio._tune;
+    const b=Studio.audio.src.buffer; out.loopOk=Math.abs(b.duration/Studio.beat - Math.round(b.duration/Studio.beat))<0.01;
+    Studio.tune('party'); for(let i=0;i<100 && !(Studio._playing && Studio._playing.kind==='dance' && Studio._playing.name==='party');i++) await w(100);
+    out.party=Studio.beat;
+    Studio.tune('bouncy'); await w(300); out.cached=Studio._playing.kind; out.keep=Studio._danceOrder.length;
+    settings.bgm=false; saveSettings(); Studio._dance={}; Studio._danceOrder=[]; Studio.tune('disco'); await w(1500); out.off=Studio._playing.kind; out.offAsk=Object.keys(Studio._dwWait).length;
+    settings.bgm=true; saveSettings(); return out; })()`);
+  eq(r.first, 'loop', 'mở Studio: phát ngay đoạn lặp cũ trong lúc dựng bài ' + JSON.stringify(r));
+  eq(r.kind, 'dance', 'đổi sang bài nhảy khi Worker xong ' + JSON.stringify(r));
+  assert(r.gap < 250, 'dựng bài trong Worker, màn hình không khựng (' + r.gap + ' ms)');
+  assert(Math.abs(r.beat - 60 / 120) < 1e-6, 'Vui nhộn 120 nhịp/phút → bạn nhảy theo phách 0,5 s: ' + r.beat);
+  assert(r.loopOk, 'bài dài đúng bội số phách: lặp không lệch nhịp');
+  assert(Math.abs(r.party - 60 / 124) < 1e-6, 'Tiệc tùng 124 nhịp/phút: ' + r.party);
+  eq(r.cached, 'dance', 'quay lại điệu đã dựng thì phát ngay bài nhảy');
+  assert(r.keep <= 3, 'giữ tối đa 3 bài: ' + r.keep);
+  eq(r.off, 'loop', 'bố mẹ tắt nhạc: không dựng bài nhảy'); eq(r.offAsk, 0, 'không có yêu cầu dựng khi tắt nhạc');
+  await shot('studio-dance');
+  await ev(`goHome(); window.STUDIO_NO_FACE=false; delete window.BHV_SONGS`);
+  eq(await ev(`Studio._dw===null && Object.keys(Studio._dwWait).length===0`), true, 'rời Studio: dừng Worker');
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
 test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem lại rồi giữ, thư viện riêng từng bé (8 clip/bé, 24/máy), micro mặc định tắt, chia sẻ qua cổng bố mẹ, rời trò lúc quay không lưu, bộ nhớ đầy báo rõ, máy không quay được thì chụp ảnh', async () => {

@@ -30,6 +30,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 - **Học xong thì thế giới thay đổi**: làng lớn dần, bể cá có thêm đồ trang trí, và giữ lại lần sau. Không thay bằng sticker.
 - **Mọi thứ phải "sống"**: cá bơi, rong đung đưa, nhân vật thở, nhún khi được chạm. Mọi khung chơi Đóng vai có sẵn lớp nền chuyển động nhẹ (`Mini.ambient`: bong bóng, tuyết, bướm, lá, mây, ánh lấp lánh) chọn theo cảnh.
 - **Nhạc nền đa dạng**: mỗi chủ đề có 3 bài hát khoảng 1 phút (êm, biển, rừng, tuyết, đêm, vui nhộn, phiêu lưu, quán bánh, vũ trụ), dựng trong `js/music-worker.js`, nhỏ nhẹ, bố mẹ tắt được. Thêm chủ đề: thêm vào `SONGS` trong worker và `Music.SONG_THEMES`, rồi gắn cảnh trong `Mini.ambient`.
+- **Nhạc nhảy của 🎬 Studio** (bản 164) là nhạc riêng, to và sôi động: mỗi điệu một bài khoảng 1 phút trong `DANCE` của `js/music-worker.js` (trống, bass, hợp âm giật, điệp khúc), độ dài đúng số ô nhịp để lặp không lệch phách. Studio phát đoạn lặp cũ trong lúc dựng rồi đổi vào đúng phách. Thêm điệu: thêm vào `DANCE`, `STUDIO_TUNES`, `STUDIO_TUNE_NAME` và `Music.THEMES` (đoạn lặp tạm).
 - Mục tiêu rõ ràng, phản hồi ngay bằng chuyển động và âm thanh.
 - Chuyển động chỉ dùng CSS `transform` và `opacity`, chậm, màu nhạt. Tắt khi máy bật "giảm chuyển động".
 

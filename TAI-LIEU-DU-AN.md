@@ -247,3 +247,7 @@ Loại `error/load xxx.js` nghĩa là máy không tải được file. Thường
 ## 14. Bạn nhảy 3D trong Studio
 
 Studio có bạn nhảy 3D thật đứng cạnh bé. Cách làm nhân vật 3D bằng AI, chép vào dự án và kiểm tra nằm ở `img/studio/3d/README.md`.
+
+## 15. Nhạc nhảy trong Studio
+
+Từ bản 164, 8 điệu trong khay 🎵 của Studio là nhạc nhảy sôi động dựng ngay trên máy (`DANCE` trong `js/music-worker.js`), không cần tải file nhạc. Mỗi bài dựng mất dưới nửa giây trên máy tính; trong lúc chờ, Studio phát đoạn nhạc ngắn cũ. Bố mẹ tắt nhạc thì Studio không dựng bài và clip quay ra không có nhạc.

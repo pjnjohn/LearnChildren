@@ -196,25 +196,66 @@ const Studio = {
   },
   /* ---- nhạc của Studio (Web Audio: phát ra loa và vào clip) ---- */
   audio:null, _tune:'bouncy', _bufs:{},
-  get beat(){ return (Music.THEMES[this._tune] || Music.THEMES.bouncy).step*2; },
+  /* bản 164: nhạc nhảy sôi động dựng trong js/music-worker.js (renderDance). Chưa xong thì phát đoạn lặp cũ, xong thì đổi vào đúng phách.
+     Giữ tối đa DANCE_CAP bài đã giải mã (~12 MB mỗi bài ở 48 kHz). Bài test tự động dùng đoạn lặp cũ trừ khi bật BHV_SONGS. */
+  DANCE_CAP:3, _dance:{}, _danceOrder:[], _dw:null, _dwId:0, _dwWait:{}, _playing:null,
+  get beat(){ const p=this._playing; if(p && p.beat) return p.beat; return (Music.THEMES[this._tune] || Music.THEMES.bouncy).step*2; },
+  danceOn(){ return typeof Worker!=='undefined' && (!window.BHV_TEST || !!window.BHV_SONGS) && this._dw!==false; },
+  danceAsk(name){
+    if(this._dwWait[name]) return this._dwWait[name].p;
+    if(!this.danceOn()) return Promise.resolve(null);
+    if(!this._dw){ try{ this._dw=new Worker('js/music-worker.js'); this._dw.onmessage=e=>this.danceDone(e.data||{}); this._dw.onerror=()=>this.danceStop(true); }
+      catch(e){ this._dw=false; return Promise.resolve(null); } }
+    let res; const p=new Promise(r=>res=r), id=++this._dwId; this._dwWait[name]={p, res, id};
+    this._dw.postMessage({type:'dance', id, style:name, v:0, level:0.32});
+    return p;
+  },
+  danceDone(m){
+    const name=Object.keys(this._dwWait).find(x=>this._dwWait[x].id===m.id); if(!name) return; const w=this._dwWait[name]; delete this._dwWait[name];
+    w.res(m.buf ? {buf:m.buf, bpm:m.bpm, ms:m.ms} : null);
+  },
+  // rời Studio: dừng Worker (bài đang dựng bỏ đi); broken = Worker lỗi thì thôi không dùng nữa
+  danceStop(broken){ const w=this._dw; this._dw=broken ? false : null; if(w) try{ w.terminate(); }catch(e){} Object.values(this._dwWait).forEach(x=>x.res(null)); this._dwWait={}; },
+  danceKeep(name, item){
+    this._dance[name]=item; this._danceOrder=this._danceOrder.filter(x=>x!==name).concat(name);
+    while(this._danceOrder.length>this.DANCE_CAP){ const i=this._danceOrder.findIndex(x=>x!==this._tune); if(i<0) break; delete this._dance[this._danceOrder.splice(i,1)[0]]; }
+  },
+  // phát buf trên A; at = lúc bắt đầu (đúng phách của bài cũ để bạn nhảy không khựng)
+  play(A, buf, beat, kind, at){
+    const old=A.src, src=A.ctx.createBufferSource(), t=Math.max(A.ctx.currentTime, at||0); src.buffer=buf; src.loop=true; src.connect(A.gain); src.start(t);
+    try{ old && old.stop(t); }catch(e){} A.src=src; A.t0=t; this._playing={name:this._tune, beat, kind};
+  },
   audioOn(){
     if(this.audio) return this.audio; const AC=window.AudioContext || window.webkitAudioContext; if(!AC) return null;
     const ctx=new AC(), gain=ctx.createGain(), dest=ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     gain.connect(ctx.destination); if(dest) gain.connect(dest);
     return (this.audio={ctx, gain, dest, src:null, t0:0});
   },
-  audioOff(){ const A=this.audio; this.audio=null; if(!A) return; try{ A.src && A.src.stop(); }catch(e){} try{ A.ctx.close(); }catch(e){} },
+  audioOff(){ const A=this.audio; this.audio=null; this._playing=null; this.danceStop(); if(!A) return; try{ A.src && A.src.stop(); }catch(e){} try{ A.ctx.close(); }catch(e){} },
   async tune(name){
     if(!Music.THEMES[name]) return; this._tune=name; if(this._tray && this._tab==='music') this.renderTray();
     const A=this.audioOn(); if(!A) return;
     A.gain.gain.value = settings.bgm===false ? 0 : 0.9;
     try{ if(A.ctx.state!=='running') await A.ctx.resume(); }catch(e){}
+    if(this._tune!==name || this.audio!==A) return;
+    // bài nhảy đã dựng: phát ngay
+    const ready=this._dance[name];
+    if(ready){ this.play(A, ready.buf, ready.beat, 'dance'); this.danceKeep(name, ready); return; }
+    // bố mẹ tắt nhạc thì không dựng bài mới (clip quay ra không có nhạc), chỉ giữ đoạn lặp cũ cho nhịp bạn nhảy
+    const wantDance=settings.bgm!==false && this.danceOn();
     let buf=this._bufs[name];
     if(!buf){ try{ const url=Music.make(name, 0.32), ab=await (await fetch(url)).arrayBuffer(); URL.revokeObjectURL(url);
       buf=this._bufs[name]=await new Promise((res,rej)=>A.ctx.decodeAudioData(ab, res, rej)); }catch(e){ return; } }
     if(this._tune!==name || this.audio!==A) return;
-    try{ A.src && A.src.stop(); }catch(e){}
-    const src=A.ctx.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(A.gain); src.start(); A.src=src; A.t0=A.ctx.currentTime;
+    this.play(A, buf, Music.THEMES[name].step*2, 'loop');
+    if(!wantDance) return;
+    const got=await this.danceAsk(name); if(!got || this.audio!==A) return;
+    let dec; try{ dec=await new Promise((res,rej)=>A.ctx.decodeAudioData(got.buf, res, rej)); }catch(e){ return; }
+    const item={buf:dec, beat:60/got.bpm, ms:got.ms}; this.danceKeep(name, item);
+    if(this._tune!==name || this.audio!==A || !this._playing || this._playing.kind!=='loop') return;
+    // đổi vào phách kế tiếp của đoạn lặp đang phát
+    const ob=this._playing.beat, now=A.ctx.currentTime, next=A.t0+Math.ceil((now-A.t0)/ob+0.05)*ob;
+    this.play(A, dec, item.beat, 'dance', next);
   },
   time(){ const A=this.audio; return A && A.src ? A.ctx.currentTime-A.t0 : performance.now()/1000; },
   /* ---- bạn nhảy ---- */

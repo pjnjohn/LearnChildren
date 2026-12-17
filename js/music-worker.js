@@ -167,6 +167,150 @@ function render(theme, v, level){
   return wav(d);
 }
 
+/* =========================================================
+   💃 NHẠC NHẢY CHO 🎬 STUDIO (bản 164) – sôi động, to, vào là có nhịp ngay (clip chỉ 15 giây)
+   Mỗi điệu một bài ~1 phút, lặp liền (độ dài đúng số ô nhịp nên lặp không lệch phách).
+   Bố cục theo đoạn 4 ô: V C V C D C C V (V = đoạn kể, C = điệp khúc cao và dày hơn, D = lắng xuống rồi dồn trống).
+   Trống: four = trống cái mỗi phách (house/disco), pop = nhịp pop có nghịch phách, half = chậm nửa nhịp (lofi).
+   Bass: house (nghịch phách), disco (quãng tám), pop (nghịch phách kiểu pop), half (dài).
+   Hợp âm giật (stab) và nền bị "nén theo trống cái" (pump) như nhạc nhảy thật.
+   ========================================================= */
+const DANCE = {
+  bouncy:    {key:60, mode:'major',  bpm:120, A:[1,5,6,4], B:[4,5,1,6], lead:'marimba', drums:'pop',  bass:'pop',   stab:'saw',   pump:false, clap:true},
+  party:     {key:62, mode:'major',  bpm:124, A:[6,4,1,5], B:[4,5,6,1], lead:'pluck',   drums:'four', bass:'house', stab:'saw',   pump:true,  clap:true},
+  disco:     {key:57, mode:'dorian', bpm:116, A:[1,4,1,4], B:[6,7,1,1], lead:'bell',    drums:'four', bass:'disco', stab:'piano', pump:false, clap:true, open:true},
+  adventure: {key:62, mode:'dorian', bpm:112, A:[1,7,6,7], B:[4,1,7,7], lead:'flute',   drums:'pop',  bass:'disco', stab:'saw',   pump:true,  tom:true},
+  sea:       {key:65, mode:'major',  bpm:104, A:[1,5,6,4], B:[6,4,1,5], lead:'marimba', drums:'four', bass:'house', stab:'pluck', pump:true,  shaker:true, waves:true},
+  forest:    {key:67, mode:'major',  bpm:108, A:[1,4,6,5], B:[4,1,5,5], lead:'flute',   drums:'pop',  bass:'pop',   stab:'pluck', pump:false, clap:true, birds:true},
+  snow:      {key:65, mode:'major',  bpm:100, A:[1,6,4,5], B:[4,5,3,6], lead:'bell',    drums:'pop',  bass:'pop',   stab:'piano', pump:false, sleigh:true},
+  night:     {key:57, mode:'minor',  bpm:90,  A:[1,6,3,7], B:[4,5,1,1], lead:'piano',   drums:'half', bass:'half',  stab:'epiano', pump:false, swing:true}
+};
+const DPLAN = ['V','C','V','C','D','C','C','V'];
+// nhạc cụ thêm cho nhạc nhảy
+const DINSTR = {
+  // hợp âm giật: răng cưa (8 hoạ âm 1/k), tắt nhanh
+  saw(d, at, f, dur, v){ const H=[]; for(let k=1;k<=8;k++) H.push([k*(1+0.0007*k), 1/k, 4+k*1.5]); partials(d, at, dur+0.12, f, H, 0, v, 0.003, dur, 25); },
+  epiano(d, at, f, dur, v){ partials(d, at, Math.min(2.5, dur+0.8), f, [[1,1,1.8],[2,0.25,3],[4.01,0.08,6],[7.02,0.03,9]], 0, v, 0.004, dur+0.1, 7); },
+  synbass(d, at, f, dur, v){ partials(d, at, dur+0.08, f, [[1,1,2],[2,0.45,5],[3,0.22,8],[4,0.1,12]], 0, v, 0.004, dur, 30); },
+  clap(d, at, v, r){ add(d, at, 0.16, t=>{ const n=r()*2-1, e=t<0.03 ? (Math.floor(t*300)%3===2 ? 0.4 : 1) : Math.exp(-(t-0.03)*28); return v*n*e; }); },
+  snare(d, at, v, r){ add(d, at, 0.18, t=>v*((r()*2-1)*0.75*Math.exp(-t*22) + 0.5*Math.sin(TWO_PI*185*t)*Math.exp(-t*30))); },
+  ohat(d, at, v, r){ let p=0; add(d, at, 0.22, t=>{ const n=r()*2-1, h=n-p; p=n; return v*0.45*h*Math.exp(-t*14); }); },
+  tom(d, at, f, v){ add(d, at, 0.3, t=>v*Math.sin(TWO_PI*(f*t+f*0.6*(1-Math.exp(-t*12))/12))*Math.exp(-t*9)); },
+  sleigh(d, at, v, r){ add(d, at, 0.12, t=>v*0.3*(r()*2-1)*(0.6+0.4*Math.sin(TWO_PI*5200*t))*Math.exp(-t*30)); }
+};
+// nhịp một ô của giai điệu nhảy: [ô 1/16 bắt đầu, độ dài 1/16] – có nghịch phách cho sôi động
+const DRHY = [
+  [[0,2],[2,2],[4,2],[6,1],[7,3],[10,2],[12,4]],
+  [[0,3],[3,3],[6,2],[8,2],[10,2],[12,2],[14,2]],
+  [[0,2],[2,1],[3,3],[6,2],[8,4],[12,2],[14,2]],
+  [[0,1],[2,2],[4,2],[6,2],[8,3],[11,3],[14,2]],
+  [[0,4],[4,2],[6,2],[8,2],[10,1],[11,3],[14,2]]
+];
+const DSHAPES = [[0,1,2,1,0,-1,0],[0,2,1,0,1,2,3],[2,1,0,1,2,1,0],[0,0,1,2,1,0,-1],[0,-1,0,2,1,0,1],[0,1,0,1,2,3,2]];
+
+function composeDance(style, v){
+  const S=DANCE[style] || DANCE.bouncy, r=rng(style.length*6007 + v*7919 + S.key*31), beat=60/S.bpm, bar=beat*4, six=beat/4;
+  const bars=Math.max(16, Math.min(32, Math.round(60/bar/4)*4)), plan=DPLAN.slice(0, bars/4); plan[plan.length-1]='V';
+  const notes=scaleNotes(S, S.key+2, S.key+21), mid=Math.floor(notes.length/2)-2;
+  const isCT=(m, ch)=>ch.some(c=>(c-m)%12===0);
+  const motif=()=>({rh:DRHY[Math.floor(r()*DRHY.length)], sh:DSHAPES[Math.floor(r()*DSHAPES.length)]});
+  const mot={V:motif(), C:motif(), D:motif()};
+  const ARCH={V:[0,1,2,0], C:[3,4,5,2], D:[1,2,1,0]};
+  const ev={drum:[], bass:[], lead:[], back:[]};
+  const sw=k=>S.swing && k%2===1 ? 0.33 : 0;   // swing 1/16 (lofi)
+  const T=(t0, k)=>t0+(k+sw(k))*six;
+  let last=null;
+  for(let b=0;b<bars;b++){
+    const sec=plan[Math.floor(b/4)], pos=b%4, prog=sec==='C' ? S.B : S.A, ch=chord(S, prog[pos]), t0=b*bar, root=ch[0]-24, endPh=pos===3;
+    /* ---- trống ---- */
+    if(sec!=='D'){
+      for(let k=0;k<16;k++){ const t=T(t0,k);
+        if(S.drums==='four'){ if(k%4===0) ev.drum.push(['kick', t]); if(k%4===2) ev.drum.push([S.open ? 'ohat' : 'hat', t, S.open ? 0.9 : 1.3]); else if(k%2===1 && sec==='C') ev.drum.push(['hat', t, 0.6]); }
+        else if(S.drums==='pop'){ if(k===0 || k===8 || k===10 || (k===7 && r()<0.5)) ev.drum.push(['kick', t]); if(k%2===0) ev.drum.push(['hat', t, k%4===0 ? 0.8 : 1.1]); if(sec==='C' && k%2===1) ev.drum.push(['hat', t, 0.45]); }
+        else { if(k===0 || k===10) ev.drum.push(['kick', t]); if(k%2===0) ev.drum.push(['hat', t, 0.7]); }
+        const back = S.drums==='half' ? k===8 : (k===4 || k===12);
+        if(back){ ev.drum.push([S.clap ? 'clap' : 'snare', t, 1]); if(S.clap && sec==='C') ev.drum.push(['snare', t, 0.45]); }
+        if(S.shaker && k%2===1) ev.drum.push(['shaker', t, 1]);
+        if(S.sleigh && k%2===0) ev.drum.push(['sleigh', t, k%4===0 ? 1 : 0.6]);
+      }
+      // dồn trống cuối câu điệp khúc
+      if(endPh && sec==='C'){ if(S.tom) [12,13,14,15].forEach((k,i)=>ev.drum.push(['tom', T(t0,k), 220-i*30])); else [14,15].forEach(k=>ev.drum.push(['snare', T(t0,k), 0.7])); }
+    } else {
+      // đoạn lắng: chỉ vỗ tay nhẹ, ô cuối dồn trống tăng dần rồi bùng vào điệp khúc
+      if(pos<3){ [4,12].forEach(k=>ev.drum.push([S.clap ? 'clap' : 'snare', T(t0,k), 0.5])); }
+      else for(let k=0;k<16;k++) if(k<8 ? k%2===0 : true) ev.drum.push(['snare', T(t0,k), 0.25+0.75*k/15]);
+    }
+    if(b===0) ev.drum.push(['crash', t0]); else if(pos===0 && sec==='C' && plan[Math.floor(b/4)-1]!=='C') ev.drum.push(['crash', t0]);
+    /* ---- bass ---- */
+    const bp = sec==='D' ? (pos<3 ? [[0,16]] : []) :
+      S.bass==='house' ? [[2,2],[6,2],[10,2],[14,2]] :
+      S.bass==='disco' ? [[0,2,0],[2,2,12],[4,2,0],[6,2,12],[8,2,0],[10,2,12],[12,2,0],[14,2,12]] :
+      S.bass==='pop' ? [[0,3],[3,3],[6,2],[8,3],[11,3],[14,2]] : [[0,10],[10,6]];
+    bp.forEach(([k, ln, oct])=>ev.bass.push([T(t0,k), hz(root+(oct||0)), ln*six*0.85]));
+    /* ---- hợp âm giật + nền ---- */
+    const st = sec==='D' ? [] : S.drums==='four' ? [2,6,10,14] : S.drums==='pop' ? [0,3,6,10] : [0];
+    const sl = S.drums==='half' ? bar*0.9 : six*(S.drums==='four' ? 1.6 : 2.2);
+    st.forEach(k=>ch.concat([ch[0]+12]).forEach(m=>ev.back.push([S.stab, T(t0,k), hz(m-12), sl, sec==='C' ? 1 : 0.75])));
+    if(sec!=='V' || S.drums==='half') ev.back.push(['pad', t0, ch.map(m=>hz(m-12)), bar, sec==='D' ? 1.3 : 0.8]);
+    /* ---- giai điệu ---- */
+    const want=mid+ARCH[sec][pos], cts=notes.map((m,i)=>[m,i]).filter(([m])=>isCT(m, ch));
+    const sc=c=>Math.abs(c[1]-want)+(last==null ? 0 : Math.max(0, Math.abs(c[0]-last)-5)*0.6);
+    const anchor=cts.reduce((a,c)=>sc(c)<sc(a)?c:a)[1], M=mot[sec];
+    const lv=sec==='C' ? 1 : sec==='D' ? 0.7 : 0.8;
+    if(endPh){   // ô cuối câu: hai nốt rồi ngân
+      const m=notes[anchor]; ev.lead.push([T(t0,0), hz(m), six*3, lv]); ev.lead.push([T(t0,4), hz(m), six*10, lv]); last=m; continue; }
+    if(sec==='D'){ const m=notes[anchor]; ev.lead.push([T(t0,0), hz(m), six*7, lv]); ev.lead.push([T(t0,8), hz(notes[Math.min(notes.length-1, anchor+1)]), six*7, lv]); last=m; continue; }
+    const steps = pos===2 ? M.sh.map(x=>-x) : M.sh;   // ô 3 đảo chiều (biến tấu)
+    M.rh.forEach(([k, ln], i)=>{ let m=notes[Math.max(0, Math.min(notes.length-1, anchor+steps[i%steps.length]))];
+      if(k===0 && !isCT(m, ch)) m=notes[anchor];
+      ev.lead.push([T(t0,k), hz(m), ln*six*0.9, lv]); last=m; });
+  }
+  return {ev, total:bars*bar, beat, bars};
+}
+
+// nốt lặp lại (cùng nhạc cụ, cao độ, độ dài) chỉ dựng một lần rồi chép vào – nhạc nhảy lặp rất nhiều nên nhanh hơn nhiều lần
+function noteCache(){
+  const C=new Map();
+  return (d, at, fn, f, ln, v)=>{
+    const key=fn.name+'|'+(Array.isArray(f) ? f.map(x=>x.toFixed(1)).join(',') : f.toFixed(2))+'|'+ln.toFixed(3);
+    let b=C.get(key);
+    if(!b){ const tmp=new Float32Array(Math.round((ln+3)*SR)); fn(tmp, 0, f, ln, 1); let e=tmp.length; while(e>0 && Math.abs(tmp[e-1])<1e-5) e--; b=tmp.slice(0, e); C.set(key, b); }
+    const s0=Math.max(0, Math.round(at*SR)), m=Math.min(b.length, d.length-s0); for(let i=0;i<m;i++) d[s0+i]+=b[i]*v;
+  };
+}
+function renderDance(style, v, level){
+  const S=DANCE[style] || DANCE.bouncy, song=composeDance(style, v), n=Math.round(song.total*SR), r=rng(v*53+11), N=noteCache();
+  const dry=new Float32Array(n), wet=new Float32Array(n), back=new Float32Array(n);
+  for(const e of song.ev.drum){ const [k, t, g=1]=e;
+    if(k==='kick') INSTR.kick(dry, t, 0.62);
+    else if(k==='hat') INSTR.hat(dry, t, 0.1*g, r);
+    else if(k==='ohat') DINSTR.ohat(dry, t, 0.1*g, r);
+    else if(k==='clap') DINSTR.clap(dry, t, 0.2*g, r);
+    else if(k==='snare') DINSTR.snare(dry, t, 0.22*g, r);
+    else if(k==='shaker') INSTR.shaker(dry, t, 0.1*g, r);
+    else if(k==='sleigh') DINSTR.sleigh(dry, t, 0.22*g, r);
+    else if(k==='tom') DINSTR.tom(dry, t, e[2], 0.32);
+    else if(k==='crash'){ let p=0; add(wet, t, 1.4, x=>{ const q=r()*2-1, h=q-p; p=q; return 0.07*h*Math.exp(-x*2.6); }); }
+  }
+  for(const [t, f, ln] of song.ev.bass) N(dry, t, DINSTR.synbass, f, ln, 0.3);
+  for(const [t, f, ln, g] of song.ev.lead){ N(wet, t, INSTR[S.lead], f, ln, 0.3*g); if(g>=1) N(wet, t, INSTR.bell, f*2, 0, 0.06); }
+  const BV={pad:0.05, saw:0.05, epiano:0.07, piano:0.06, pluck:0.06};
+  for(const e of song.ev.back){ const [k, t, f, ln, g]=e, fn=k==='pad' ? INSTR.pad : (DINSTR[k] || INSTR[k]); if(fn) N(back, t, fn, f, ln, BV[k]*g); }
+  // nén theo trống cái: nền nhỏ đi ngay phách rồi phồng lên
+  if(S.pump){ const B=song.beat*SR; for(let i=0;i<n;i++){ const ph=(i%B)/B; back[i]*=0.3+0.7*Math.min(1, ph/0.45); } }
+  if(S.waves){ let p=0; for(let i=0;i<n;i++){ const q=r()*2-1; p=p*0.995+q*0.005; back[i]+=p*0.35*(0.5+0.5*Math.sin(TWO_PI*i/SR/7)); } }
+  if(S.birds){ for(let b=0;b<song.bars;b++) if(r()<0.3) INSTR.chirp(back, (b+r())*song.beat*4, 1800+r()*1600, 0.05); }
+  for(let i=0;i<n;i++) wet[i]+=back[i];
+  reverb(wet, S.bpm<100 ? 0.28 : 0.18);
+  for(let i=0;i<n;i++) dry[i]+=wet[i];
+  // to và chắc: chuẩn hoá theo độ to trung bình rồi nén mềm đỉnh (tanh) cho khỏi rè
+  let ss=0; for(let i=0;i<n;i++) ss+=dry[i]*dry[i];
+  const lv=level||0.32, g=lv*0.55/Math.max(1e-6, Math.sqrt(ss/n));
+  for(let i=0;i<n;i++) dry[i]=Math.tanh(dry[i]*g*1.2)/1.2;
+  const f=64; for(let i=0;i<f;i++){ dry[i]*=i/f; dry[n-1-i]*=i/f; }   // chỉ vuốt rất ngắn: lặp liền không mất phách
+  return {buf:wav(dry), bpm:S.bpm, bars:song.bars};
+}
+
 function wav(d){
   const n=d.length, buf=new ArrayBuffer(44+n*2), v=new DataView(buf), w=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
   w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
@@ -179,6 +323,8 @@ if(typeof self!=='undefined' && typeof self.postMessage==='function' && typeof w
   self.onmessage = e => { const m=e.data||{};
     if(m.type==='song'){ try{ const t0=Date.now(), buf=render(m.theme, m.v|0, m.level); self.postMessage({id:m.id, buf, ms:Date.now()-t0}, [buf]); }
       catch(err){ self.postMessage({id:m.id, error:String(err && err.message || err)}); } }
-    else if(m.type==='themes') self.postMessage({id:m.id, themes:Object.keys(SONGS)});
+    else if(m.type==='dance'){ try{ const t0=Date.now(), o=renderDance(m.style, m.v|0, m.level); self.postMessage({id:m.id, buf:o.buf, bpm:o.bpm, bars:o.bars, ms:Date.now()-t0}, [o.buf]); }
+      catch(err){ self.postMessage({id:m.id, error:String(err && err.message || err)}); } }
+    else if(m.type==='themes') self.postMessage({id:m.id, themes:Object.keys(SONGS), dance:Object.keys(DANCE)});
   };
 }
