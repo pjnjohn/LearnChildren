@@ -1506,6 +1506,20 @@ const ENG_TASKS = {
    Mỗi dòng: từ|phiên âm|nghĩa. Dạng số nhiều, -s, -ing, -ed được suy ra từ từ gốc (xem enLookup).
    ========================================================= */
 const EN_RAW = `
+these|ðiːz|những cái này
+love|lʌv|yêu
+jump|dʒʌmp|nhảy
+stamp|stæmp|dậm (chân)
+shake|ʃeɪk|lắc
+roll|rəʊl|lăn, xoay
+body|ˈbɒdi|cơ thể
+meow|miˈaʊ|meo meo
+woof|wʊf|gâu gâu
+quack|kwæk|cạp cạp
+moo|muː|ò ò
+ribbit|ˈrɪbɪt|ộp ộp
+head|hed|cái đầu
+tummy|ˈtʌmi|cái bụng
 i|aɪ|tôi
 you|juː|bạn
 he|hiː|anh ấy
@@ -2369,6 +2383,11 @@ bow|bəʊ|cái nơ
 const EN_DICT = {};
 EN_RAW.trim().split('\n').forEach(l => { const [w, ipa, vi] = l.split('|'); if (w && !EN_DICT[w]) EN_DICT[w] = [ipa, vi || '']; });
 
+/* bản 180: IPA theo giọng bố mẹ chọn (settings.enAccent 'us' mặc định | 'uk'). EN_RAW ghi IPA Anh-Anh; IPA Anh-Mỹ lấy từ CMUdict (js/english-ipa-us.js) */
+const enAccent = () => settings.enAccent==='uk' ? 'uk' : 'us';
+const enD = w => { const d = EN_DICT[w]; if (!d) return null; const us = enAccent()==='us' && typeof EN_IPA_US==='object' ? EN_IPA_US[w] : null; return us ? [us, d[1]] : d; };
+/* hiện IPA cho một từ / câu tiếng Anh theo giọng đang chọn; không tra được thì dùng IPA viết sẵn (fb) */
+function enIPAor(en, fb){ return (typeof enIPA==='function' && enIPA(en)) || fb || ''; }
 /* chỉ tính từ mới suy ra dạng so sánh -er / -est (player, singer không phải "chơi hơn", "hát hơn") */
 const EN_ADJ = new Set('big small large tall short long old young new fast slow strong heavy easy hot cold warm cool happy sad quiet noisy busy nice kind clever brave late lucky sleepy hungry'.split(' '));
 /* đuôi -s / -es: /s/ sau âm vô thanh, /ɪz/ sau âm xuýt, còn lại /z/ */
@@ -2377,17 +2396,17 @@ const enPast = ipa => /(t|d)$/.test(ipa) ? ipa + 'ɪd' : /(p|k|f|θ|s|ʃ|tʃ)$/.
 /* tra một từ: có sẵn → dùng luôn; không thì thử bỏ đuôi -s, -es, -ies, -ing, -ed, 's */
 function enLookup(word){
   const w = String(word).toLowerCase().replace(/[’]/g, "'");
-  if (EN_DICT[w]) return EN_DICT[w];
-  const base = (cands, f) => { for (const c of cands) if (EN_DICT[c]) return [f(EN_DICT[c][0]), EN_DICT[c][1]]; return null; };
+  if (enD(w)) return enD(w);
+  const base = (cands, f) => { for (const c of cands) if (enD(c)) return [f(enD(c)[0]), enD(c)[1]]; return null; };
   let m;
   if ((m = w.match(/^(.+)'s$/))) { const r = base([m[1]], enPlural); if (r) return r; }
   if ((m = w.match(/^(.+)ies$/))) { const r = base([m[1] + 'y'], enPlural); if (r) return r; }
   if ((m = w.match(/^(.+)es$/))) { const r = base([m[1], m[1] + 'e'], enPlural); if (r) return r; }
   if ((m = w.match(/^(.+)s$/))) { const r = base([m[1]], enPlural); if (r) return r; }
   if ((m = w.match(/^(.+)ing$/))) { const r = base([m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1')], i => i + 'ɪŋ'); if (r) return r; }
-  const adj = c => EN_DICT[c] && EN_ADJ.has(c);
-  if ((m = w.match(/^(.+)est$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [EN_DICT[c][0] + 'ɪst', EN_DICT[c][1] + ' nhất']; }
-  if ((m = w.match(/^(.+)er$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [EN_DICT[c][0] + 'ə', EN_DICT[c][1] + ' hơn']; }
+  const adj = c => enD(c) && EN_ADJ.has(c);
+  if ((m = w.match(/^(.+)est$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [enD(c)[0] + 'ɪst', enD(c)[1] + ' nhất']; }
+  if ((m = w.match(/^(.+)er$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [enD(c)[0] + 'ə', enD(c)[1] + ' hơn']; }
   if ((m = w.match(/^(.+)ied$/))) { const r = base([m[1] + 'y'], enPast); if (r) return r; }
   if ((m = w.match(/^(.+)ed$/))) { const r = base([m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1')], enPast); if (r) return r; }
   return null;
@@ -2401,7 +2420,7 @@ function biName(vi, en){ const ipa = en ? enIPA(en) : ''; return `${plain(vi)} �
 const biSay = (vi, en) => LANG==='en' ? [{lang:'en', text:en}] : [vi, {lang:'en', text:en}];
 function enIPA(text){
   const s = String(text || '').replace(/<[^>]+>/g, ' ').trim().toLowerCase().replace(/[’]/g, "'").replace(/[.?!,]+$/, '');
-  if (EN_DICT[s]) return '/' + EN_DICT[s][0] + '/';
+  if (enD(s)) return '/' + enD(s)[0] + '/';
   const raw = String(text || '').replace(/<[^>]+>/g, ' ').replace(/[’]/g, "'").match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
   if (!raw.length || raw.length > 14) return '';
   const out = []; let known = 0;
@@ -2414,31 +2433,35 @@ function enIPA(text){
 /* bảng từ: [từ, phiên âm, nghĩa] cho các từ có nghĩa trong câu (bỏ từ lặp, bỏ từ không cần dịch như "the") */
 function enGloss(text, max = 8){
   const s = String(text || '').replace(/<[^>]+>/g, ' ').trim().toLowerCase().replace(/[’]/g, "'").replace(/[.?!,]+$/, '');
-  if (EN_DICT[s] && EN_DICT[s][1]) return [[s, EN_DICT[s][0], EN_DICT[s][1]]];
+  if (enD(s) && enD(s)[1]) return [[s, enD(s)[0], enD(s)[1]]];
   const seen = new Set(), out = [];
   for (const t of enTokens(text)) { if (seen.has(t)) continue; seen.add(t); const r = enLookup(t); if (r && r[1]) out.push([t, r[0], r[1]]); }
   return out.slice(0, max);
 }
 /* phiên âm + nghĩa tiếng Việt: dưới câu được đọc hiện phiên âm, bấm "Nghĩa" mới hiện nghĩa từng từ; trả lời đúng thì hiện phiên âm và nghĩa của đáp án */
 const enGlossHtml = gl => gl.map(([w,i,v]) => `<span class="engl"><b>${w}</b> <i>/${i}/</i> ${v}</span>`).join('');
+/* bản 180: tự đọc câu hỏi + đáp án tiếng Anh ở mầm non – lớp 5 (giọng đọc sẵn); lớp 6+ bé chạm 🔊 để nghe. Bố mẹ tắt được (settings.enAutoRead=false) */
+const enAuto = g => settings.enAutoRead!==false && (g==='mn' || +g<=5);
+const enHear = txt => { const b=el('button','enhear','🔊'); b.type='button'; b.setAttribute('aria-label', tr('Nghe','Listen'));
+  b.onclick=e=>{ e.stopPropagation(); unlockAudio(); stopSpeech(); speakRaw(plain(txt), 'en'); }; return b; };
 function enPromptHelp(box, q){
   const txt=q.sayEn; if(!txt || !enIsEnglish(txt)) return;
-  const ipa=enIPA(txt), gl=LANG==='vi' ? enGloss(txt) : []; if(!ipa && !gl.length) return;
-  const row=el('div','enhelp'); if(ipa) row.append(el('span','enipa',ipa));
+  const ipa=enIPA(txt), gl=LANG==='vi' ? enGloss(txt) : [];
+  const row=el('div','enhelp'); row.append(enHear(txt)); if(ipa) row.append(el('span','enipa',ipa));
   if(gl.length){ const b=el('button','enmean','💡 '+tr('Nghĩa','Meaning')); b.type='button';
     b.onclick=e=>{ e.stopPropagation(); b.replaceWith(el('div','engloss',enGlossHtml(gl))); if(typeof Tele!=='undefined' && Tele.hit) try{ Tele.hit('english/nghia'); }catch(_){} }; row.append(b); }
   box.append(row);
 }
 function enAnswerHelp(box, q){
   const a=plain(q.ansEn||q.a); if(!enIsEnglish(a)) return;
-  const ipa=enIPA(a), gl=LANG==='vi' ? enGloss(a) : []; if(!ipa && !gl.length) return;
+  const ipa=enIPA(a), gl=LANG==='vi' ? enGloss(a) : [];
   const one=gl.length===1 && enTokens(a).length<=3;
-  box.append(el('div','enans', `<b>${a}</b>${ipa?` <i>${ipa}</i>`:''}${one?` – ${gl[0][2]}`:''}${!one && gl.length?`<div class="engloss">${enGlossHtml(gl)}</div>`:''}`));
+  const d=el('div','enans', `<b>${a}</b>${ipa?` <i>${ipa}</i>`:''}${one?` – ${gl[0][2]}`:''}${!one && gl.length?`<div class="engloss">${enGlossHtml(gl)}</div>`:''}`); d.insertBefore(enHear(a), d.firstChild); box.append(d);
 }
 function startEnglish(stage){
   gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
-    say: (q,g) => { if(!(g==='mn'||g<=3)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
-    sayRight: (q,g) => (g==='mn'||g<=5) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : '',
+    say: (q,g) => { if(!enAuto(g)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
+    sayRight: (q,g) => enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : '',
     promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};

@@ -33,7 +33,7 @@ Object.assign(StudioCards, {
   mnBig(){ return settings.mnAge!=='small'; },   // 5–6 tuổi (mặc định) / 3–4 tuổi
   planSize(){ const n=+settings.studioCards; return n>=1 && n<=3 ? n : 2; },
   name(id){ return STUDIO_CARD_NAME[id==='read' && this.isMN() ? 'readMN' : id] || STUDIO_CARD_NAME.retell; },
-  nameHtml(id){ const n=this.name(id); return `${n[0]} · <i>${n[1]}</i> <span class="bipa">${n[2]}</span>`; },
+  nameHtml(id){ const n=this.name(id); return `${n[0]} · <i>${n[1]}</i> <span class="bipa">${(typeof enIPAor==='function' ? enIPAor(n[1], n[2]) : n[2])}</span>`; },
   ids(){ return this.isMN() ? ['retell','english','read','intro'] : this.list().map(c=>c.id); },
   /* "Từ bài con vừa học": truyện / đồng dao bé nghe trong 2 ngày */
   recent(){ const id=store.get('lastStory', null), at=+store.get('lastStoryAt', 0); if(!id || Date.now()-at>2*864e5 || typeof STORIES==='undefined') return null;

@@ -6,7 +6,8 @@ const ORT_JS = ORT + 'esm/ort.wasm-core.min.js', ORT_WASM = ORT + 'ort-wasm-simd
 const PH = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
 const PH_JS = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
 const HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
-const PATHS = { 'vi_VN-vais1000-medium':'vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx', 'vi_VN-vivos-x_low':'vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx' };
+const PATHS = { 'vi_VN-vais1000-medium':'vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx', 'vi_VN-vivos-x_low':'vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx',
+  'en_US-kristin-medium':'en/en_US/kristin/medium/en_US-kristin-medium.onnx' };   // bản 180: giọng tiếng Anh (dữ liệu LibriVox – công cộng), chạy ở luồng riêng thứ hai
 const CACHE = 'be-hoc-vui-ai';
 let ort = null, createPh = null, sess = null, step = '';
 const files = v => [ORT_JS, ORT_WASM, PH_JS, PH + '.wasm', PH + '.data', HF + PATHS[v] + '.json', HF + PATHS[v]];
@@ -26,7 +27,7 @@ async function lib(){
   ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.wasm.wasmPaths = {'ort-wasm-simd.wasm': await blobUrl(ORT_WASM, 'application/wasm')};
   createPh = (await import(await blobUrl(PH_JS, 'text/javascript'))).createPiperPhonemize;
 }
-const SIZES = {'vi_VN-vais1000-medium': 63.2e6, 'vi_VN-vivos-x_low': 27.8e6};   // ước lượng để hiện % (mô hình + thư viện ~ 20 MB)
+const SIZES = {'vi_VN-vais1000-medium': 63.2e6, 'vi_VN-vivos-x_low': 27.8e6, 'en_US-kristin-medium': 63.5e6};   // ước lượng để hiện % (mô hình + thư viện ~ 20 MB)
 async function download(v, onProg){
   step = 'tải giọng'; const total = SIZES[v] + 20e6; let done = 0;
   for (const u of files(v)) { const r = await cachedFetch(u, onProg, done, total); done += +r.headers.get('x-size') || 0; onProg({loaded: done, total}); }
@@ -66,6 +67,9 @@ self.onmessage = async e => {
     else if (op === 'download') { await download(args.v, p => postMessage({id, prog: p})); postMessage({id, ok: true}); }
     else if (op === 'warm') { await predict('a', args.v); postMessage({id, ok: true}); }
     else if (op === 'predict') { const r = await predict(args.text, args.v); postMessage({id, ok: r}, [r.pcm.buffer]); }
-    else if (op === 'remove') { sess = null; await caches.delete(CACHE); postMessage({id, ok: true}); }
+    else if (op === 'remove') { sess = null;   // bản 180: xoá đúng giọng được chọn; không còn giọng nào thì xoá luôn thư viện
+      const c = await caches.open(CACHE); if (args && args.v && PATHS[args.v]) for (const u of [HF + PATHS[args.v], HF + PATHS[args.v] + '.json']) await c.delete(u);
+      const ks = new Set((await c.keys()).map(r => r.url)); if (!args || !args.v || !Object.keys(PATHS).some(v => ks.has(HF + PATHS[v]))) await caches.delete(CACHE);
+      postMessage({id, ok: true}); }
   } catch (err) { postMessage({id, err: `[${step}] ${(err && (err.name + ': ' + err.message)) || err}`}); }
 };

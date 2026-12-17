@@ -30,7 +30,7 @@ const DANCE_REST = [['Uống một ngụm nước nhé!','Have a sip of water!']
 const StudioDance = {
   live:false, phase:'', speed:1, fakeMotion:false, sit:false,
   songs(){ const n=+settings.danceSongs; return n>=1 && n<=3 ? n : 2; },
-  moveHtml(id){ const m=DANCE_MOVES[id]; return `${m[1]} · <i>${m[2]}</i> <span class="bipa">${m[3]}</span>`; },
+  moveHtml(id){ const m=DANCE_MOVES[id]; return `${m[1]} · <i>${m[2]}</i> <span class="bipa">${(typeof enIPAor==='function' ? enIPAor(m[2], m[3]) : m[3])}</span>`; },
   /* ---------- mở: màn nhắc an toàn ---------- */
   open(S){
     if(this.live || !S.root || (S.rec && S.rec.state!=='idle')) return;
@@ -39,7 +39,7 @@ const StudioDance = {
     S.faceStop();   // tắt nhận diện mặt, cử chỉ tay, tách nền (cùng một Worker) cho máy nhẹ
     const ov=el('div','sdd-safe'), box=el('div','sdd-sbox');
     const close=el('button','sd-close','✖'); close.setAttribute('aria-label', tr('Đóng','Close')); close.onclick=()=>{ sfx.tap(); this.close(); };
-    box.append(close, el('h2','', '💃 '+tr('Nhảy cùng bạn','Dance with me')+' <span class="bipa">/dæns wɪð miː/</span>'));
+    box.append(close, el('h2','', '💃 '+tr('Nhảy cùng bạn','Dance with me')+' <span class="bipa">'+(typeof enIPAor==='function' ? enIPAor('Dance with me', '/dæns wɪð miː/') : '/dæns wɪð miː/')+'</span>'));
     const tips=el('div','sdd-tips');
     [['📱','Dựng iPad đứng vững','Stand the iPad up'],['↩️','Lùi ra xa – thấy nửa người là được','Step back – half your body is enough'],['🧸','Dọn chỗ trống xung quanh','Clear some space around you']]
       .forEach(([e, vi, en])=>tips.appendChild(el('div','sdd-tip', `<span>${e}</span><b>${tr(vi, en)}</b>`)));

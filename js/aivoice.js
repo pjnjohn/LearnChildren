@@ -93,8 +93,43 @@ const AIVoice = {
   },
   /* tạo trước một câu sắp đọc (vd câu hỏi tiếp theo) – không chặn gì, lỗi thì bỏ qua */
   prefetch(t){ if(this.active()) for(const s of splitSent(callBe(t))) this.synth(s).catch(()=>{}); },
-  async remove(){ this.ready=false; this.cache.clear(); try{ await this.call('remove', {}); }catch(e){} this.emit(); }
+  async remove(){ this.ready=false; this.cache.clear(); try{ await this.call('remove', {v:this.ID}); }catch(e){} this.emit(); }
 };
+/* 🇺🇸 bản 180: GIỌNG AI TIẾNG ANH – cùng cách với giọng AI tiếng Việt (Piper trong Worker riêng, tải ngầm một lần ~65 MB, chạy offline), đọc MỌI câu tiếng Anh,
+   không cần thu sẵn từng câu. Giọng en_US-kristin-medium (dữ liệu LibriVox, công cộng). Anh-Anh (settings.enAccent='uk') chưa có giọng AI: đọc giọng máy, IPA Anh-Anh.
+   Chưa nạp xong thì đọc giọng máy ngay (không chờ) – nạp xong thì dùng giọng AI. Chữ sáng theo giọng: báo từng chữ theo tỉ lệ độ dài như onboundary. */
+const AIVoiceEn = Object.assign(Object.create(AIVoice), {
+  ID:'en_US-kristin-medium', w:null, rid:0, pend:{}, ready:false, loading:false, prog:null, err:'', cache:new Map(), MAXC:40, turn:0, onchange:null, stored:false, tries:0, loadMs:0, t:0, used:0,
+  wanted(){ return settings.enAI!==false && settings.enAccent!=='uk' && typeof Worker!=='undefined' && 'caches' in window && (!window.BHV_TEST || !!window.BHV_AIEN); },
+  busy(){}, need:false,
+  /* chỉ nạp mô hình vào bộ nhớ khi app cần đọc tiếng Anh (đỡ tốn RAM: iPhone giữ hai mô hình cùng lúc dễ thiếu bộ nhớ); trước đó chỉ tải ngầm file ở màn hình chính */
+  async prepare(){ if(!this.wanted() || this.ready || this.loading) return; if(this.need) return AIVoice.prepare.call(this);
+    this.loading=true; this.emit();
+    try{ let st=false; try{ st=!!(await this.call('stored', {v:this.ID})); }catch(e){}
+      this.stored=st; if(!st && this.idle()){ await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true; }
+      else if(!st){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 15000); } }
+    catch(e){ this.err=String(e&&e.message||e); } finally{ this.loading=false; this.emit(); } },
+  /* trò có tiếng Anh vừa mở: nạp trước để câu đầu khỏi chờ */
+  warmUp(){ if(!this.wanted()) return; this.need=true; if(!this.ready && !this.loading) this.prepare(); },
+  fail(e){ const T=Tele.error; Tele.error=(m, w)=>T.call(Tele, m, 'giọng AI tiếng Anh'); try{ AIVoice.fail.call(this, e); } finally{ Tele.error=T; } },
+  say(text, opt){
+    if(!this.ready){ this.warmUp(); return null; }   // chưa nạp xong: câu này đọc giọng máy, nạp ngầm cho các câu sau
+    const t=noEmo(String(text)), ss=splitSent(t); if(!ss.length) return null;
+    const g=speakGen; this.used++;
+    return (async()=>{ let off=0, next=this.synth(ss[0]);
+      for(let i=0;i<ss.length;i++){ let cur;
+        try{ cur=await next; }catch(e){ if(g!==speakGen) return; this.fail(e); return speakRaw(ss.slice(i).join(' '), 'en', Object.assign({}, opt, {noAI:true})); }
+        if(g!==speakGen) return;
+        next = i+1<ss.length ? this.synth(ss[i+1]) : null; if(next) next.catch(()=>{});
+        const at=t.indexOf(ss[i], off); off=at+ss[i].length; this.words(text, ss[i], Math.max(0, at), cur.pcm.length/cur.rate);
+        try{ await this.play(cur, g); }catch(e){ if(g!==speakGen) return; return speakRaw(ss.slice(i).join(' '), 'en', Object.assign({}, opt, {noAI:true})); }
+        if(g!==speakGen) return; } })();
+  },
+  words(text, s, at, dur){ const fn=speakRaw.onword; if(!fn || !dur) return; const g=speakGen, re=/\S+/g; let m;
+    while((m=re.exec(s))){ const ci=at+m.index, ms=dur*1000*(m.index/Math.max(1, s.length));
+      setTimeout(()=>{ if(g===speakGen && speakRaw.onword===fn) try{ fn({name:'word', charIndex:ci}, text); }catch(e){} }, ms); } },
+  prefetch(t){ if(this.active()) for(const s of splitSent(noEmo(String(t)))) this.synth(s).catch(()=>{}); }
+});
 /* bọc speakText (core.js): tiếng Việt + đã chọn giọng AI → đọc giọng AI; đang nạp thì chờ (tối đa 25 giây); lỗi → đọc như cũ */
 {
   const base=speakText;
@@ -113,9 +148,9 @@ const AIVoice = {
 }
 // mỗi lần mở trò / về màn hình chính là một lượt mới (main.js nạp sau file này nên bọc lúc trang đã nạp xong)
 window.addEventListener('DOMContentLoaded', ()=>{
-  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; return f.apply(this, a); }; }
+  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch','studio'].includes(a[0])) AIVoiceEn.warmUp(); return f.apply(this, a); }; }
 });
 // mở app: đã chọn giọng AI thì nạp ngay (file đã có trong máy), không đợi bé về màn hình chính
-window.addEventListener('load', ()=>setTimeout(()=>AIVoice.prepare(), 50));
+window.addEventListener('load', ()=>setTimeout(()=>{ AIVoice.prepare(); AIVoiceEn.prepare(); }, 50));
 // quay lại app (iPhone hay tắt luồng ngầm khi app bị ẩn): kiểm tra luồng giọng, chưa có thì nạp lại
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return; AIVoice.tries=0; AIVoice.ready ? AIVoice.ping() : AIVoice.prepare(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState!=='visible') return; AIVoice.tries=0; AIVoice.ready ? AIVoice.ping() : AIVoice.prepare(); AIVoiceEn.tries=0; AIVoiceEn.ready ? AIVoiceEn.ping() : AIVoiceEn.prepare(); });

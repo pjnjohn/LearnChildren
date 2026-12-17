@@ -1471,3 +1471,6 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .mw-art{height:100%;aspect-ratio:1;padding:calc(8px*var(--s));background:#c9a26b;border-radius:calc(10px*var(--s));box-shadow:0 calc(4px*var(--s)) calc(8px*var(--s)) rgba(60,40,20,.25)}
 .mw-art img{display:block;width:100%;height:100%;object-fit:cover;background:#fff;border-radius:calc(4px*var(--s))}
 @media (prefers-reduced-motion:reduce){.mw-kid{transition:none}.mw-kid span,.mw-vil span,.mw-pond .mwf{animation:none}}
+/* bản 180: 🔊 nghe câu hỏi / đáp án tiếng Anh (lớp 6+ không tự đọc) */
+.enhear{border:0;background:#eef1ff;border-radius:999px;min-width:44px;min-height:44px;font-size:22px;line-height:1;cursor:pointer;margin-right:6px;vertical-align:middle}
+.enhear:active{transform:scale(.94)}

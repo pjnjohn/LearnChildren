@@ -3433,7 +3433,7 @@ test('content-other-12: Khoa học, Lịch sử và Địa lí, Tin học & Côn
 
 test('english-ipa: câu tiếng Anh được đọc có phiên âm IPA, bấm "Nghĩa" mới hiện nghĩa tiếng Việt từng từ; trả lời đúng hiện phiên âm + nghĩa đáp án; từ biến đổi (-s, -ing, -ed, so sánh) suy đúng', async () => {
   await viewport('phone'); await boot(); pageErrors = [];
-  const r = await ev(`(()=>{ LANG='vi'; const box=document.createElement('div');
+  const r = await ev(`(()=>{ LANG='vi'; settings.enAccent='uk'; const box=document.createElement('div');   /* bản 180: IPA theo giọng – bài này kiểm IPA Anh-Anh gốc trong EN_RAW */
     enPromptHelp(box, {sayEn:'What time is it?', q:'x', a:'y'});
     const before={ipa:box.querySelector('.enipa')?.textContent, btn:!!box.querySelector('.enmean'), gloss:!!box.querySelector('.engloss')};
     box.querySelector('.enmean').click(); const after=box.querySelector('.engloss')?.textContent||'';
@@ -7977,6 +7977,46 @@ test('puzzle-wood: ghép hình gỗ – cảnh vẽ kín màn, tấm gỗ khắc
   assert(await ev(`!!document.querySelector('#stage .wboard')`), 'Nút 🐶: về ghép hình gỗ');
   await ev(`goHome(); store.set('puzMode', null); store.set('puzWood', null)`);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('english-voice: bản 180 – tiếng Anh đọc bằng giọng AI chạy trong máy (Piper, luồng riêng thứ hai), chưa nạp xong thì đọc giọng máy và nạp ngầm; Anh-Anh đọc giọng máy; IPA đổi theo giọng (car, hot); lớp 6+ có nút 🔊; tự đọc mầm non – lớp 5, bố mẹ tắt được; mục Ghi công & giấy phép', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enAccent:'us'}))` }); pageErrors = [];
+  const o = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; unlockAudio(); window.BHV_AIEN=1;
+    window.__ai=[]; AIVoiceEn.call=(op,args)=>{ if(op==='predict'){ __ai.push(args.text); return Promise.resolve({pcm:new Float32Array(2205), rate:22050}); } return Promise.resolve(true); };
+    window.__tts=[]; const sp=speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak=u=>{ __tts.push(u.text); return sp(u); };
+    o.wanted=AIVoiceEn.wanted(); o.id=AIVoiceEn.ID; o.viId=AIVoice.ID; o.sepWorker=AIVoiceEn.pend!==AIVoice.pend && AIVoiceEn.cache!==AIVoice.cache;
+    AIVoiceEn.ready=false; AIVoiceEn.need=false; AIVoiceEn.prepare=function(){ o.prep=(o.prep||0)+1; };
+    speakRaw('I see a cat.', 'en'); await w(200); stopSpeech(); o.notReady={ai:__ai.length, tts:__tts.length, need:AIVoiceEn.need, prep:o.prep||0};
+    AIVoiceEn.ready=true; __ai=[]; __tts=[]; const words=[]; speakRaw.onword=e=>words.push(e.charIndex);
+    await speakRaw('Hello! I see a cat.', 'en'); speakRaw.onword=null; o.ready={ai:__ai.slice(), tts:__tts.length, words:words.length};
+    settings.enAccent='uk'; saveSettings(); __ai=[]; __tts=[]; speakRaw('cat', 'en'); await w(200); stopSpeech(); o.uk={ai:__ai.length, tts:__tts.length};
+    o.carUk=enIPA('car'); o.hotUk=enIPA('hot'); o.bi=biName('ô tô','car');
+    settings.enAccent='us'; saveSettings(); o.carUs=enIPA('car'); o.hotUs=enIPA('hot'); o.bi2=biName('ô tô','car');
+    settings.enAI=false; o.offWanted=AIVoiceEn.wanted(); settings.enAI=true;
+    o.auto=[enAuto('mn'), enAuto(1), enAuto(5), enAuto(6), enAuto(9)]; settings.enAutoRead=false; o.autoOff=enAuto(1); settings.enAutoRead=true;
+    return o; })()`);
+  assert(o.wanted && o.id === 'en_US-kristin-medium' && o.viId !== o.id && o.sepWorker, 'giọng AI tiếng Anh riêng ' + JSON.stringify(o));
+  assert(o.notReady.ai === 0 && o.notReady.tts === 1 && o.notReady.need && o.notReady.prep >= 1, 'chưa nạp: đọc giọng máy, nạp ngầm ' + JSON.stringify(o.notReady));
+  eq(o.ready.ai.join('|'), 'Hello!|I see a cat.', 'đã nạp: mọi câu đọc giọng AI, từng câu'); eq(o.ready.tts, 0, 'không lẫn giọng máy');
+  assert(o.ready.words >= 4, 'chữ sáng theo giọng AI ' + o.ready.words);
+  assert(o.uk.ai === 0 && o.uk.tts === 1, 'Anh-Anh: giọng máy ' + JSON.stringify(o.uk)); eq(o.offWanted, false, 'bố mẹ tắt giọng AI tiếng Anh');
+  eq(o.carUs + ' ' + o.hotUs, '/kɑːr/ /hɑːt/', 'IPA Anh-Mỹ'); eq(o.carUk + ' ' + o.hotUk, '/kɑː/ /hɒt/', 'IPA Anh-Anh');
+  assert(/kɑː\/</.test(o.bi) && /kɑːr\/</.test(o.bi2), 'biName đổi IPA theo giọng ' + o.bi + ' | ' + o.bi2);
+  eq(JSON.stringify(o.auto), '[true,true,true,false,false]', 'tự đọc mầm non – lớp 5'); eq(o.autoOff, false, 'bố mẹ tắt tự đọc');
+  const src = fs.readFileSync(path.join(ROOT, 'js/aivoice-worker.js'), 'utf8');
+  assert(/en_US-kristin-medium/.test(src) && /args\.v && PATHS\[args\.v\]/.test(src), 'worker có giọng tiếng Anh và xoá đúng giọng');
+  // lớp 6: nút 🔊 cạnh câu hỏi và đáp án tiếng Anh đọc được (lớp 6+ không tự đọc)
+  const h = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.level=6; saveSettings(); goHome(); openGame('english'); await w(600);
+    const st=document.querySelector('#stage'); const box=document.createElement('div'); st.prepend(box); LANG='vi';
+    enPromptHelp(box, {sayEn:'What time is it?', q:'x', a:'y'}); enAnswerHelp && enAnswerHelp(box, {ansEn:'It is three o\\'clock.', a:'x'});
+    const bs=[...box.querySelectorAll('.enhear')]; const o={n:bs.length}; window.__said=[]; const sr=window.speakRaw; window.speakRaw=(t,l,op)=>{ __said.push(l+':'+t); return Promise.resolve(); };
+    bs.forEach(b=>b.click()); await w(100); window.speakRaw=sr; o.said=__said; return o; })()`);
+  assert(h.n === 2 && h.said.length === 2 && h.said.every(x=>/^en:/.test(x)), 'lớp 6+: chạm 🔊 nghe câu hỏi và đáp án tiếng Anh ' + JSON.stringify(h));
+  await shot('english-voice-g6');
+  const p = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); openParent(); await w(500); const c=document.querySelector('#pCredits'); return {acc:!!document.querySelector('#enAccent'), st:(document.querySelector('#enVoiceStatus')||{}).textContent||'', credits:c ? c.textContent : ''}; })()`);
+  assert(p.acc && p.st, 'trang bố mẹ có chọn giọng tiếng Anh và trạng thái giọng AI ' + JSON.stringify(p));
+  for (const k of ['Piper', 'MIT', 'Kristin', 'CMUdict', 'BSD', 'Twemoji', 'CC BY', 'CEFR-J', 'eSpeak']) assert(p.credits.includes(k), 'ghi công có ' + k);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
 test('a2hs-voice: giọng AI là mặc định khi bố mẹ chưa chọn (đã chọn giọng khác thì giữ); nút 📲 hướng dẫn đưa app ra màn hình chính theo đúng máy, iPad chờ mở từ biểu tượng mới tải giọng AI', async () => {

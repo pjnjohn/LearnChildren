@@ -356,3 +356,16 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Bản đồ rộng vẽ tay (iPad ngang) chỉ dùng khi mọi nơi đều có `x, y`. Thêm nơi mới chưa vẽ thì mọi màn tự xếp hàng, không vỡ giao diện. Muốn thêm nơi: thêm một dòng vào `MAP.places` (và cửa trong `DOORS`).
 - Nhãn nơi (`.map-chip`) không rộng hơn nơi đó, chữ dài xuống 2 dòng; màn nhỏ chữ 12px.
 - Test: `home-map-auto` (mọi cỡ màn: nhãn không chen nhau, không lòi ra ngoài, kín bề ngang; thêm 2 nơi giả vẫn vừa).
+
+## 31. Giọng tiếng Anh AI, IPA theo giọng, tự đọc (bản 180)
+- **Không thu sẵn từng câu tiếng Anh** (chủ dự án chốt 2026-12-17): nội dung mầm non → lớp 12 quá lớn. Tiếng Anh đọc bằng **giọng AI chạy trong máy**: Piper `en_US-kristin-medium` (dữ liệu LibriVox – công cộng), cùng bộ máy với giọng AI tiếng Việt (`js/aivoice-worker.js`), nhưng ở **luồng riêng thứ hai** (`AIVoiceEn` trong `js/aivoice.js`).
+  - Tải ngầm một lần (~63,5 MB mô hình; thư viện ~20 MB dùng chung với giọng Việt) chỉ khi ở màn hình chính; lưu bộ đệm `be-hoc-vui-ai`, chạy offline.
+  - Chỉ nạp mô hình vào bộ nhớ khi cần (mở trò Tiếng Anh, Thế giới tiếng Anh, Studio… hoặc câu tiếng Anh đầu tiên) – đỡ tốn RAM trên iPhone. Chưa nạp xong thì câu đó đọc giọng máy, không chờ.
+  - Hook ở `speakRaw` (core.js): mọi câu tiếng Anh đi qua đây; chữ sáng theo giọng bằng cách báo từng chữ theo tỉ lệ độ dài (giống `onboundary`).
+  - Xoá giọng AI tiếng Việt chỉ xoá mô hình tiếng Việt (worker `remove` theo `v`); không còn mô hình nào mới xoá thư viện.
+  - Bố mẹ: chọn 🇺🇸 Anh-Mỹ / 🇬🇧 Anh-Anh (`settings.enAccent`), công tắc giọng AI tiếng Anh (`settings.enAI`). Anh-Anh chưa có giọng AI → giọng máy.
+  - Đo thật (Chrome máy bàn): tải + nạp 13 giây, nạp vào bộ nhớ 3,4 giây; iPad cần đo lại.
+- **IPA theo giọng**: `js/english-ipa-us.js` (tạo bằng `node tools/ipa_us.mjs` từ CMUdict, BSD – cần `tools/cache/cmudict*`, gitignored). `enIPA` / `biName` / thẻ Studio dùng `enD()` / `enIPAor()`: Anh-Mỹ lấy `EN_IPA_US`, Anh-Anh giữ IPA trong `EN_RAW`. Thêm từ mới vào EN_RAW thì chạy lại `tools/ipa_us.mjs` (từ CMUdict không có ghi vào `tools/ipa_us_missing.txt`, thêm vào bảng FIX).
+- **Tự đọc**: `enAuto(g)` – mầm non → lớp 5 tự đọc câu hỏi và đáp án; lớp 6+ có nút 🔊 (`.enhear`) cạnh câu hỏi và đáp án. Bố mẹ tắt được (`settings.enAutoRead`).
+- **Ghi công & giấy phép**: trang bố mẹ → Thông tin → 📜; thư mục `licenses/` (README + CMUdict-LICENSE), `tools/data/cefrj/` (CEFR-J + điều khoản).
+- Test: `english-voice`.

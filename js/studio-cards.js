@@ -75,7 +75,7 @@ const StudioCards = {
     const top=el('div','sd-cbtop', `<span>${c.c.ic}</span><b>${tr(c.c.vi, c.c.en)}</b>`), off=el('button','sd-cbx','✖'); off.setAttribute('aria-label', tr('Bỏ thẻ','Remove card')); off.onclick=()=>{ sfx.tap(); this.stop(S); };
     top.appendChild(off); x.appendChild(top);
     if(c.id==='retell'){ const row=el('div','sd-csteps'); c.steps.forEach((s, i)=>row.appendChild(el('div','sd-cstep'+(i===0 ? ' on' : ''), `<span>${s.e}</span><i>${tr(s.l[0], s.l[1])}</i>`))); x.append(el('div','sd-ctitle', `${c.story.ic} ${tr(c.story.vi, c.story.en)}`), row); }
-    else if(c.id==='english'){ x.append(el('div','sd-cline', c.line[0]), el('div','sd-cipa', c.line[1]), el('div','sd-cmean', c.line[2])); }
+    else if(c.id==='english'){ x.append(el('div','sd-cline', c.line[0]), el('div','sd-cipa', (typeof enIPAor==='function' ? enIPAor(c.line[0], c.line[1]) : c.line[1])), el('div','sd-cmean', c.line[2])); }
     else if(c.id==='read'){ x.append(el('div','sd-cline', c.line)); const t=this.tries(c.key); if(t) x.appendChild(el('div','sd-cmean', tr(`Bé đã đọc ${t} lần`,`Read ${t} time${t>1?'s':''} so far`))); }
     else if(c.id==='intro'){ if(c.art){ const im=el('img','sd-cart'); im.alt=''; im.src=c.art; x.appendChild(im); }
       x.appendChild(el('div','sd-cmean', tr('Em vẽ gì? Vì sao em chọn vẽ nó? Em thích chỗ nào nhất?','What did you draw? Why? Which part do you like best?'))); }

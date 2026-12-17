@@ -104,7 +104,7 @@ const StudioVoice = {
     bar.dataset.fx='real';
     ids.forEach(id=>{ const v=VOICE_FX[id], b=el('button','sdv-b'+(id==='real' ? ' real on' : '')+(id===match ? ' match' : '')+(rec.voiceFx && rec.voiceFx.id===id && id!=='real' ? ' last' : ''),
         `<span>${v[0]}</span><small>${tr(v[1], v[2])}</small>`);
-      b.dataset.id=id; b.setAttribute('aria-label', tr(v[1], v[2])+' '+v[3]); b.title=v[3];
+      b.dataset.id=id; const ipa=(typeof enIPAor==='function' ? enIPAor(v[2], v[3]) : v[3]); b.setAttribute('aria-label', tr(v[1], v[2])+' '+ipa); b.title=ipa;
       b.onclick=()=>{ sfx.tap(); this.pick(P, id); if(opt.onPick) opt.onPick(id==='real' ? null : {id, v:VOICE_V}); };
       bar.appendChild(b); });
     // gợi ý giọng nhân vật cho Bé kể lại / Bé giới thiệu – chỉ sau khi bé đã nghe giọng thật một lần

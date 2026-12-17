@@ -223,6 +223,21 @@ function renderParent(){
     sa.append(row(tr('Giọng đọc','Voice'), selectEl(opts, (settings.voices||{})[LANG]||'', v=>{ settings.voices=Object.assign({},settings.voices,{[LANG]:v}); saveSettings(); unlockAudio(); say(tr('Bé ơi, con mèo kêu meo meo.','Hello! The cat says meow.')); renderParent(); })));
   }
   sa.append(row(tr('Giọng của máy đang dùng: ','Device voice in use: ')+`<b>${vv?vv.name:tr('⚠️ Chưa có giọng phù hợp','⚠️ No matching voice')}</b>`, test));
+  { /* 🇺🇸🇬🇧 bản 180: giọng tiếng Anh – bố mẹ chọn Anh-Mỹ / Anh-Anh (IPA đổi theo); Anh-Mỹ đọc bằng giọng AI chạy trong máy (Piper, tải ngầm một lần) */
+    const st=el('span','enpackst'); st.id='enVoiceStatus';
+    const show=s=>{ if(!s) s=AIVoiceEn.status(); st.textContent = EnAcc()==='uk' ? tr('Anh-Anh đọc bằng giọng của máy','British: device voice')
+      : settings.enAI===false ? tr('Đang dùng giọng của máy','Using the device voice')
+      : s.ready ? tr('✅ Giọng AI tiếng Anh đã sẵn sàng','✅ English AI voice ready') : s.stored ? tr('✅ Đã tải (~65 MB) – nạp khi bé vào trò tiếng Anh','✅ Downloaded (~65 MB) – loads when an English game opens')
+      : s.loading && s.pct ? tr(`⬇️ Đang tải ngầm ${s.pct}% (~65 MB, một lần)`,`⬇️ Downloading ${s.pct}% (~65 MB, once)`) : s.err ? '⚠️ '+tr('Giọng AI lỗi, đang đọc giọng máy','AI voice error, using device voice')
+      : tr('⏳ Sẽ tải ngầm khi về màn hình chính (~65 MB, một lần)','⏳ Will download on the home screen (~65 MB, once)'); };
+    const EnAcc=()=>settings.enAccent==='uk' ? 'uk' : 'us';
+    const hear=el('button','pbtn','▶ '+tr('Nghe thử','Test')); hear.onclick=()=>{ unlockAudio(); stopSpeech(); speakRaw('Hello! I see a cat. The cat is orange.', 'en'); };
+    const sel=selectEl([['us','🇺🇸 '+tr('Anh-Mỹ','American')],['uk','🇬🇧 '+tr('Anh-Anh','British')]], EnAcc(), v=>{ settings.enAccent=v; saveSettings(); AIVoiceEn.prepare(); show(); });
+    sel.id='enAccent'; const w=el('span'); w.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px'; w.append(sel, hear, st);
+    sa.append(row(tr('Giọng tiếng Anh <small>(phiên âm IPA đổi theo giọng)</small>','English accent <small>(IPA follows the accent)</small>'), w));
+    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false, on=>{ settings.enAI=on; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
+    AIVoiceEn.onchange=show; show();
+    sa.append(row(tr('Tự đọc câu hỏi tiếng Anh <small>(mầm non – lớp 5; lớp 6+ bé chạm 🔊 để nghe)</small>','Read English questions aloud <small>(preschool – grade 5; grade 6+ tap 🔊)</small>'), switchEl(settings.enAutoRead!==false, on=>{ settings.enAutoRead=on; saveSettings(); }))); }
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
   else if(LANG==='vi' && !Voices.isGood(vv)) {
     const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;
@@ -314,6 +329,15 @@ function renderParent(){
   const si=sec('ℹ️ '+tr('Thông tin','About'),'sys');
   si.append(row(tr('Phiên bản game','Game version'), el('span',null,APP_VERSION)));
   si.append(row(tr('Hình cờ (máy không có sẵn), hình Ghép hình gỗ','Flag images (fallback), wooden puzzle pictures'), el('span','credit','Twemoji © Twitter, CC BY 4.0 · Twemoji Country Flags © TalkJS, MIT')));
+  { /* bản 180: ghi công & giấy phép (file đầy đủ trong thư mục licenses/) */
+    const cr=sec('📜 '+tr('Ghi công & giấy phép','Credits & licences'),'sys'); cr.id='pCredits';
+    [['Piper TTS (Rhasspy / OHF-Voice) – '+tr('giọng AI tiếng Việt và tiếng Anh','Vietnamese and English AI voices'),'MIT'],
+     ['Kristin – '+tr('giọng AI tiếng Anh (dữ liệu LibriVox, Bryce Beattie)','English AI voice (LibriVox data, Bryce Beattie)'),tr('dữ liệu công cộng','public domain data')],
+     ['onnxruntime-web © Microsoft','MIT'],
+     ['eSpeak NG – '+tr('đổi chữ ra âm cho giọng AI','phonemizer for the AI voices'),'GPL-3.0'],
+     ['CMUdict © Carnegie Mellon University – '+tr('phiên âm IPA Anh-Mỹ','American IPA'),'BSD 2-Clause'],
+     ['Twemoji © Twitter – '+tr('hình cờ, hình ghép','flags, puzzle pictures'),'CC BY 4.0'],
+     ['CEFR-J Wordlist (Tono Laboratory, TUFS) – '+tr('danh sách từ để kiểm truyện tiếng Anh','word list for checking English stories'),tr('dùng có ghi nguồn','used with attribution')]].forEach(([a, b])=>cr.append(row(a, el('span','credit', b)))); }
   si.append(row(tr('Bé đang chơi','Current kid'), el('span',null,`${kidCur().av} ${kidCur().name||tr('Bé','Kid')}`)));
   const sr=sec('🧹 '+tr('Làm lại từ đầu','Reset'),'sys');
   const rb=el('button','pbtn','🗑️ '+tr('Xoá sao và thống kê học tập','Clear stars and progress'));
