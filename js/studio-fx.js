@@ -76,11 +76,12 @@ const StudioFx = {
   // nét mặt → bắn hạt. Há miệng: bắn liên tục khi đang há; nháy mắt / cười: bắn một chùm khi vừa bắt đầu
   trigger(it, f, prev, W, H, dt){
     const e=f.ex; if(!e || !f.pts) return; const fw=f.w*W, pe=prev || {mouth:0, blink:0, smile:0};
-    if(it.trig==='mouth' && e.mouth>0.35){ this._acc=(this._acc||0)+dt*(it.id==='fx-rainbow' ? 30 : 9)*(0.6+e.mouth);
+    const on=e.on || {mouth:e.mouth>0.35, blink:e.blink>0.55, smile:e.smile>0.6}, pon=(prev && prev.on) || {mouth:pe.mouth>0.35, blink:pe.blink>0.55, smile:pe.smile>0.6};   // bản 173: bật/tắt có khoảng đệm (StudioExpr)
+    if(it.trig==='mouth' && on.mouth){ this._acc=(this._acc||0)+dt*(it.id==='fx-rainbow' ? 30 : 9)*(0.6+e.mouth);
       while(this._acc>=1){ this._acc--; this.emit(it.id, f.pts.mouth.x*W, f.pts.mouth.y*H, fw, f); } }
-    if(it.trig==='blink' && e.blink>0.55 && pe.blink<=0.55){ [f.pts.eyeL, f.pts.eyeR].forEach(p=>{ for(let k=0;k<7;k++) this.emit(it.id, p.x*W, p.y*H, fw, f); }); }
-    if(it.trig==='smile' && e.smile>0.6 && pe.smile<=0.6){ for(let k=0;k<26;k++) this.emit(it.id, f.pts.top.x*W, f.pts.top.y*H, fw, f); }
-    if(it.trig==='smile' && e.smile>0.6){ this._acc2=(this._acc2||0)+dt*10; while(this._acc2>=1){ this._acc2--; this.emit(it.id, f.pts.top.x*W, f.pts.top.y*H, fw, f); } }
+    if(it.trig==='blink' && on.blink && !pon.blink){ [f.pts.eyeL, f.pts.eyeR].forEach(p=>{ for(let k=0;k<7;k++) this.emit(it.id, p.x*W, p.y*H, fw, f); }); }
+    if(it.trig==='smile' && on.smile && !pon.smile){ for(let k=0;k<26;k++) this.emit(it.id, f.pts.top.x*W, f.pts.top.y*H, fw, f); }
+    if(it.trig==='smile' && on.smile){ this._acc2=(this._acc2||0)+dt*10; while(this._acc2>=1){ this._acc2--; this.emit(it.id, f.pts.top.x*W, f.pts.top.y*H, fw, f); } }
   },
   // kéo tay: không đọc được nét mặt, thỉnh thoảng bắn một chùm nhẹ quanh chỗ mặt
   burst(it, pos, W, H, n){ const fw=pos.s*W*1.6; for(let k=0;k<n;k++) this.emit(it.id, pos.x*W, pos.y*H+fw*0.3, fw, null); },
@@ -147,5 +148,39 @@ const StudioHand = {
       if(S.g==='Open_Palm' && S.xs.length>3){ const xs=S.xs.map(q=>q[1]), amp=(Math.max(...xs)-Math.min(...xs))*W;   // vẫy: lòng bàn tay qua lại đủ xa
         if(amp>hs*0.5){ S.acc=(S.acc||0)+dt*14; while(S.acc>=1){ S.acc--; const p=h.pts.palm; StudioFx.add({kind:'bubble', x:p.x*W+(R()-0.5)*hs*0.6, y:p.y*H, vx:(R()-0.5)*hs*0.6, vy:-hs*(0.4+R()*0.6), g:-hs*0.1, s:hs*(0.1+R()*0.12), life:2+R()}); } } }
     });
+  }
+};
+
+/* ---------- 😮 nét mặt theo mức nền của từng bé (bản 173) ----------
+   Mặt trẻ khác mặt người lớn: có bé lúc thường đã hơi há miệng hay cười. Mỗi kênh (há miệng, nháy mắt, cười) được:
+   1) làm mượt bằng bộ lọc One Euro (đứng yên thì mượt, đổi nhanh thì bám kịp);
+   2) trừ mức nền của chính bé đó (mức nền hạ nhanh, lên rất chậm, có trần để bé cười suốt vẫn bật được);
+   3) bật/tắt có khoảng đệm (hysteresis): vượt ngưỡng trên mới bật, xuống dưới ngưỡng dưới mới tắt – không nhấp nháy.
+   Mức nền chỉ nằm trong bộ nhớ lúc đang mở Studio, KHÔNG lưu lại (QUY-TAC 5b: không lưu dữ liệu khuôn mặt). */
+function OneEuro(minCut, beta, dCut){ this.mc=minCut; this.b=beta; this.dc=dCut; this.x=null; this.dx=0; this.t=0; }
+OneEuro.prototype.f=function(x, t){
+  if(this.x==null){ this.x=x; this.t=t; return x; }
+  const dt=Math.max(1e-3, (t-this.t)/1000); this.t=t; const a=c=>1/(1+1/(2*Math.PI*c*dt));
+  const dx=(x-this.x)/dt; this.dx+= a(this.dc)*(dx-this.dx);
+  const cut=this.mc+this.b*Math.abs(this.dx); this.x+= a(cut)*(x-this.x); return this.x;
+};
+const StudioExpr = {
+  CH:{ mouth:{on:0.30, off:0.15, cap:0.30}, blink:{on:0.50, off:0.25, cap:0.40}, smile:{on:0.45, off:0.25, cap:0.45} },
+  st:[], seen:0,
+  reset(){ this.st=[]; this.seen=0; },
+  apply(faces, t){
+    if(t-this.seen>1000) this.st=[];   // mất mặt hơn 1 giây: bé khác có thể vừa vào khung – học lại mức nền
+    this.seen=t;
+    return faces.map((f, i)=>{ const raw=f.ex; if(!raw) return f;
+      const S=this.st[i] || (this.st[i]={});
+      const ex={on:{}, raw};
+      for(const k in this.CH){ const C=this.CH[k], s=S[k] || (S[k]={f:new OneEuro(1.2, 0.35, 1), b:null, on:false});
+        const x=s.f.f(+raw[k]||0, t);
+        if(s.b==null) s.b=Math.min(C.cap, x); else s.b+= (x<s.b ? 0.3 : 0.004)*(x-s.b);
+        s.b=Math.min(C.cap, Math.max(0, s.b));
+        const v=Math.max(0, Math.min(1, (x-s.b)/Math.max(0.25, 1-s.b)));
+        if(!s.on && v>C.on) s.on=true; else if(s.on && v<C.off) s.on=false;
+        ex[k]=v; ex.on[k]=s.on; }
+      return Object.assign({}, f, {ex}); });
   }
 };

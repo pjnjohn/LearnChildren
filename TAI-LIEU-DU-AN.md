@@ -305,3 +305,12 @@ Theo 5 việc ưu tiên Cao trong `reports/Camera quay clip cho bé.md`:
 - Các bài Tiếng Việt, Tiếng Anh, Chữ cái, Từ mỗi ngày, Vần, Tập tô (`LEARN_READ` trong `js/core.js`) đọc theo tốc độ riêng `settings.learnRate`, mặc định 0,7. Tốc độ này chậm hơn mức chung 0,85 của cả app.
 - Bố mẹ chọn ở trang bố mẹ → Giọng đọc: Rất chậm 0,55 / Chậm 0,7 / Vừa 0,85 / Như cả app. Chọn xong thì app đọc thử một câu.
 - Giọng thu sẵn (file) giữ tốc độ gốc. Chỉ giọng máy đổi tốc độ.
+
+## 24. Studio bền và có ích hơn (bản 173)
+
+Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho bé.md`:
+- **Camera tự mở lại:** iOS có lúc tắt tiếng hoặc ngắt camera giữa chừng. Khi đó Studio hiện màn chờ "Camera nghỉ một chút…". Nếu camera tắt tiếng, app chờ 1,5 giây xem có tự trở lại không, không thì mở lại camera, tối đa 3 lần (chờ 1, 2, rồi 4 giây). Clip đang quay thì bỏ (`camWatch`, `camLost` trong `js/studio.js`).
+- **Nét mặt theo từng bé** (`StudioExpr` trong `js/studio-fx.js`): bộ lọc One Euro làm mượt, trừ mức nền của chính bé, bật và tắt có khoảng đệm. Mức nền chỉ nằm trong bộ nhớ, không lưu.
+- **Bộ nhớ:** trước khi giữ clip, app kiểm chỗ trống, chừa 20 MB. Lần đầu lưu thì xin trình duyệt giữ bộ nhớ (`storage.persist`, đánh dấu ở `bhvPersist`).
+- **Xem lại có ích:** lời khen nỗ lực. Nếu có đoạn nhiều phép màu nhất thì video nhảy tới khoảng 1 giây trước đoạn đó.
+- **🍿 Rạp phim nhà mình** trong thư viện clip: phát lần lượt các clip của bé, kèm câu gợi chuyện cho bố mẹ (`STUDIO_CINEMA_TIPS`).

@@ -816,6 +816,71 @@ test('mini-studio-hand: bản 168 – phép tay: 👍 sao, ✌️ hoa, 🤟 tim,
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
+test('mini-studio-care: bản 173 – camera bị iOS tắt giữa chừng thì hiện màn chờ và tự mở lại (đang quay thì bỏ clip); nét mặt theo mức nền từng bé, có khoảng đệm, không nhấp nháy, không lưu; kiểm chỗ trống trước khi lưu và xin giữ bộ nhớ một lần; xem lại xong khen nỗ lực, nhảy tới đoạn hay nhất; Rạp phim nhà mình có câu gợi chuyện', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  // 7. StudioExpr (thuần)
+  const x = await ev(`(()=>{ const o={}; let t=0; const f=(m,b,s)=>[{x:.5,y:.5,w:.3,ex:{mouth:m,blink:b,smile:s}}], run=(n,m,b,s)=>{ let r; for(let i=0;i<n;i++){ t+=66; r=StudioExpr.apply(f(m,b,s), t)[0].ex; } return r; };
+    StudioExpr.reset(); o.rest=run(45, 0.25, 0.1, 0.35).on;             // bé lúc thường đã hơi há miệng, hơi cười
+    o.big=run(8, 0.8, 0.1, 0.35).on.mouth; o.smile=run(10, 0.25, 0.1, 0.9).on.smile;
+    let flips=0, last=null; for(let i=0;i<60;i++){ t+=66; const v=0.25+(i%2 ? 0.27 : 0.33); const e=StudioExpr.apply(f(v, 0.1, 0.35), t)[0].ex; if(last!==null && e.on.mouth!==last) flips++; last=e.on.mouth; } o.flips=flips;
+    run(10, 0.25, 0.1, 0.35); o.back=run(20, 0.25, 0.1, 0.35).on.mouth;
+    StudioExpr.reset(); o.adultish=run(30, 0.02, 0.05, 0.05).on; o.adultOpen=run(8, 0.5, 0.05, 0.05).on.mouth;
+    o.saved=Object.keys(localStorage).filter(k=>/expr|base|face/i.test(k)); return o; })()`);
+  assert(!x.rest.mouth && !x.rest.smile && !x.rest.blink, 'mức nền của bé không tự bật hiệu ứng ' + JSON.stringify(x));
+  assert(x.big && x.smile, 'há to / cười tươi thì bật ' + JSON.stringify(x));
+  assert(x.flips <= 2, 'dao động quanh ngưỡng không nhấp nháy: ' + x.flips);
+  eq(x.back, false, 'về mức nền thì tắt'); assert(!x.adultish.mouth && x.adultOpen, 'mặt khác (mức nền thấp) vẫn đúng ' + JSON.stringify(x));
+  eq(x.saved.length, 0, 'không lưu mức nền khuôn mặt ' + JSON.stringify(x.saved));
+  // 6. camera bị tắt tiếng / ngắt
+  await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && !!Studio.state.stream`, 8000);
+  await sleep(800);
+  const c = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}, wait=()=>!!document.querySelector('#stage .sd-wait');
+    let s=Studio.state.stream, vt=s.getVideoTracks()[0];
+    vt.dispatchEvent(new Event('mute')); await w(200); o.muteWait=wait(); vt.dispatchEvent(new Event('unmute')); await w(1700); o.unmuteGone=!wait(); o.same=Studio.state.stream===s;
+    Studio._countMs=300; Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); await w(400); o.recording=Studio.rec.state;
+    vt.stop(); vt.dispatchEvent(new Event('ended')); await w(150); o.endWait=wait(); o.recAfter=Studio.rec.state; o.noReview=!document.querySelector('#stage .sd-review');
+    for(let i=0;i<60 && (Studio.state.stream===s || !Studio.state.stream || wait());i++) await w(100);
+    o.reopened=!!Studio.state.stream && Studio.state.stream!==s && Studio.state.mode==='camera'; o.gone=!wait(); return o; })()`);
+  assert(c.muteWait && c.unmuteGone && c.same, 'tắt tiếng rồi trở lại: màn chờ hiện rồi ẩn, không mở lại camera ' + JSON.stringify(c));
+  assert(c.recording === 'rec' && c.endWait && c.recAfter === 'idle' && c.noReview, 'camera ngắt lúc đang quay: hiện màn chờ, bỏ clip ' + JSON.stringify(c));
+  assert(c.reopened && c.gone, 'camera tự mở lại ' + JSON.stringify(c));
+  await shot('studio-care-wait-check');
+  // 9. quay thật: đoạn có nhiều phép màu nhất → khen và nhảy tới đó
+  await ev(`(async()=>{ for(const r of await StudioLib.list(KID)) await StudioLib.del(r.id); })()`);
+  const p = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.__said=[]; const s0=window.say; window.say=function(x){ __said.push(String(x)); return s0.apply(this, arguments); };
+    Studio.recPress(); for(let i=0;i<60 && Studio.rec.state!=='rec';i++) await w(50); await w(1600);
+    for(let k=0;k<30;k++) StudioFx.add({kind:'dot', x:100, y:100, vx:0, vy:0, g:0, s:8, life:3, c:'#f00'}); await w(1200); Studio.recStop();
+    for(let i=0;i<100 && Studio.rec.state!=='review';i++) await w(50); await w(900);
+    const ch=document.querySelector('#stage .sd-praise'); o.praise=ch && ch.textContent; o.best=Studio.rec.best; o.said=__said.join(' | ');
+    const v=document.querySelector('#stage .sd-review video'); o.ct=v && v.currentTime; await shot0(); return o; })()`.replace('await shot0();', ''));
+  await shot('studio-care-praise');
+  assert(/^⭐/.test(p.praise || '') && /hay nhất/.test(p.praise), 'khen và báo đoạn hay nhất ' + JSON.stringify(p));
+  assert(p.best > 0.3 && p.best < 2.2, 'nhảy tới đoạn hay nhất (khoảng 1 giây trước lúc phép màu nhiều nhất) ' + p.best);
+  assert(/hay nhất/.test(p.said), 'bạn đồng hành đọc lời khen ' + p.said);
+  // 11. lưu: lần đầu xin giữ bộ nhớ, lần sau không xin nữa; hết chỗ thì báo, không lưu
+  const k = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; localStorage.removeItem('bhvPersist'); window.__per=0;
+    const S=navigator.storage; S.persist=()=>{ __per++; return Promise.resolve(true); }; S.estimate=()=>Promise.resolve({quota:5e9, usage:1e6});
+    Studio.keep(); for(let i=0;i<60 && Studio.rec.state!=='idle';i++) await w(50); await w(200); o.saved1=(await StudioLib.list(KID)).length; o.per1=__per;
+    Studio.rec={state:'review', mime:Studio.rec.mime, clip:{kind:'photo', mime:'image/jpeg', dur:0, blob:new Blob([new Uint8Array(3000)],{type:'image/jpeg'}), thumb:''}}; Studio.keep(); await w(600); o.per2=__per; o.saved2=(await StudioLib.list(KID)).length;
+    S.estimate=()=>Promise.resolve({quota:30e6, usage:25e6}); Studio.rec={state:'review', mime:Studio.rec.mime, clip:{kind:'photo', mime:'image/jpeg', dur:0, blob:new Blob([new Uint8Array(3000)],{type:'image/jpeg'}), thumb:''}};
+    Studio.keep(); await w(600); o.saved3=(await StudioLib.list(KID)).length; const n=document.querySelector('#stage .sd-note'); o.full=n && !n.hidden ? n.textContent : ''; Studio.rec={state:'idle', mime:Studio.rec.mime}; return o; })()`);
+  assert(k.saved1 === 1 && k.per1 === 1, 'lưu được, xin giữ bộ nhớ lần đầu ' + JSON.stringify(k));
+  assert(k.saved2 === 2 && k.per2 === 1, 'lần sau không xin lại ' + JSON.stringify(k));
+  assert(k.saved3 === 2 && /đầy/.test(k.full), 'hết chỗ thì báo, không lưu ' + JSON.stringify(k));
+  // 9. Rạp phim nhà mình
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; document.querySelector('#stage .sd-note').hidden=true; Studio.libOpen(); await w(500);
+    const b=document.querySelector('#stage .sd-cine'); o.btn=!!b; o.btnH=b && b.getBoundingClientRect().height; b.click(); await w(700);
+    const ov=document.querySelector('#stage .sd-cinema'); o.open=!!ov; o.cap=ov.querySelector('.sd-ccap').textContent; o.tip=ov.querySelector('.sd-ctip').textContent; o.media=!!ov.querySelector('.sd-cstage video, .sd-cstage img');
+    ov.querySelectorAll('.sd-rrow button')[2].click(); await w(500); o.cap2=ov.querySelector('.sd-ccap').textContent; o.tip2=ov.querySelector('.sd-ctip').textContent;
+    ov.querySelectorAll('.sd-rrow button')[1].click(); await w(200); o.closed=!document.querySelector('#stage .sd-cinema'); return o; })()`);
+  assert(r.btn && r.btnH >= 44 && r.open && r.media, 'thư viện có 🍿 Rạp phim nhà mình, mở phát clip ' + JSON.stringify(r));
+  assert(/Clip 1\/2/.test(r.cap) && /Clip 2\/2/.test(r.cap2), 'phát lần lượt ' + JSON.stringify([r.cap, r.cap2]));
+  assert(/^💬 /.test(r.tip) && r.tip !== r.tip2, 'có câu gợi chuyện cho bố mẹ, đổi theo clip ' + JSON.stringify([r.tip, r.tip2]));
+  assert(r.closed, 'đóng rạp');
+  await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('mini-studio-privacy: bản 172 – xoá hồ sơ bé xoá luôn clip (chạy ngầm); quay clip không cần onstop (Safari), chỉ ghép một lần; bố mẹ bật Studio/camera thấy dòng giải thích và ngày bật; cổng bố mẹ trước khi chia sẻ có lời nhắc, không thêm bước; QUY-TAC có mục Studio/camera', async () => {
   // 5. quy tắc
   const qt = fs.readFileSync(path.join(ROOT, 'QUY-TAC.md'), 'utf8');

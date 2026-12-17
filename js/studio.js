@@ -38,6 +38,7 @@ const Studio = {
       const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:960}, height:{ideal:960}}, audio:false});
       if(!this.live || gen!==this._gen || document.hidden){ s.getTracks().forEach(t=>t.stop()); return false; }
       st.stream=s; st.video.srcObject=s; st.mode='camera'; this.note('');
+      this.camWatch(s); this.camWait(false); this._camTry=0;
       try{ await st.video.play(); }catch(e){}
       return true;
     }catch(e){
@@ -48,9 +49,31 @@ const Studio = {
       return false;
     }
   },
+  /* bản 173: iOS có lúc tắt tiếng (mute) hoặc ngắt (ended) camera giữa chừng – có cuộc gọi, Siri, máy nóng…
+     Hiện màn chờ thân thiện; tắt tiếng thì chờ 1,5 giây xem có tự trở lại, không thì mở lại camera (tối đa 3 lần: 1 – 2 – 4 giây). */
+  camWatch(s){
+    const vt=s.getVideoTracks()[0]; if(!vt) return;
+    vt.onended=()=>this.camLost(s, 'ended'); vt.onmute=()=>this.camLost(s, 'mute');
+    vt.onunmute=()=>{ if(this.state.stream===s){ clearTimeout(this._camT); this.camWait(false); } };
+  },
+  camLost(s, why){
+    if(!this.live || this.state.stream!==s || document.hidden) return;
+    if(this.rec && (this.rec.state==='rec' || this.rec.state==='count')) this.recCancel();   // clip đang quay mất hình: bỏ, không lưu clip đen
+    this.camWait(true); clearTimeout(this._camT);
+    const retry=()=>{ if(!this.live || this.state.stream!==s) return;
+      const vt=s.getVideoTracks()[0]; if(why==='mute' && vt && !vt.muted && vt.readyState==='live'){ this.camWait(false); return; }
+      const n=this._camTry=(this._camTry||0)+1;
+      if(n>3){ this.camOff(); this.camWait(false); this.state.mode='backdrop'; this.note('Camera đang bận. Bé dùng phông vẽ sẵn nhé, lát nữa mở lại Studio thử xem!','The camera is busy. Use a painted backdrop for now and try again later!'); return; }
+      this.camOff(); this.camOn().then(ok=>{ if(!ok && this.live && this.state.mode!=='backdrop') this._camT=setTimeout(()=>this.camLost2(), 1000*Math.pow(2, n-1)); }); };
+    this._camT=setTimeout(retry, why==='mute' ? 1500 : 300);
+  },
+  camLost2(){ const s=this.state.stream; if(s) this.camLost(s, 'ended'); else { this.camOn(); } },
+  camWait(on){ const r=this.root; if(!r) return; let w=r.querySelector('.sd-wait');
+    if(on && !w){ w=el('div','sd-wait', `<span>📷</span><b>${tr('Camera nghỉ một chút… Bé chờ xíu nhé!','The camera is taking a little break… one moment!')}</b>`); r.appendChild(w); }
+    else if(!on && w) w.remove(); },
   camOff(){
     const st=this.state; this._gen++;
-    if(st.stream) st.stream.getTracks().forEach(t=>t.stop());
+    if(st.stream) st.stream.getTracks().forEach(t=>{ t.onended=t.onmute=t.onunmute=null; t.stop(); });
     st.stream=null; if(st.video) st.video.srcObject=null;
   },
   size(){
@@ -162,7 +185,7 @@ const Studio = {
         if(typeof StudioBg==='object'){ if(m.mask) StudioBg.setMask(m.mask); StudioBg.timing(m.segMs); }
         const now=performance.now(), el=now-F.readyAt;
         if(el>=3000 && !F.fps){ F.fps=F.count*1000/el; if(F.fps<6){ F.status='slow'; this.faceStop(); return; } }
-        if(m.faces.length){ F.seenAt=now; F.faces=this.smooth(F.faces, m.faces.map(f=>this.mapFace(f))); } } };
+        if(m.faces.length){ F.seenAt=now; F.faces=this.smooth(F.faces, m.faces.map(f=>this.mapFace(f))); if(typeof StudioExpr==='object') F.faces=StudioExpr.apply(F.faces, now); } } };
     w.postMessage({type:'init', base:new URL('vendor/mediapipe/', location.href).href});
   },
   faceStop(){ const F=this.face; if(F.worker){ try{ F.worker.terminate(); }catch(e){} } F.worker=null; F.busy=false; F.mode='drag'; F.faces=[]; },
@@ -343,7 +366,9 @@ const Studio = {
   drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },
   loop(){ if(!this.live) return; if(!document.hidden) this.draw(); else if(typeof Buddy3D==='object') Buddy3D.pauseFps();
-    const r=this.rec; if(r && r.state==='rec' && this._ctl) this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(performance.now()-r.t0)/this._maxMs).toFixed(3)); this.raf=requestAnimationFrame(()=>this.loop()); }
+    const r=this.rec; if(r && r.state==='rec' && this._ctl){ const now=performance.now(); this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(now-r.t0)/this._maxMs).toFixed(3));
+      const n=typeof StudioFx==='object' ? StudioFx.parts.length : 0; if(n>(r.peak ? r.peak.n : 0)) r.peak={n, t:(now-r.t0)/1000}; }   // bản 173: lúc phép màu nhiều nhất = đoạn hay nhất
+    this.raf=requestAnimationFrame(()=>this.loop()); }
 };
 
 /* =========================================================
@@ -352,6 +377,18 @@ const Studio = {
    Máy không quay được (không có MediaRecorder) thì nút thành 📸 chụp ảnh.
    ========================================================= */
 const STUDIO_KID_MAX = 8, STUDIO_ALL_MAX = 24;
+// câu gợi chuyện cho bố mẹ trong Rạp phim nhà mình (bản 173): hỏi về ý nghĩ và cố gắng của con, không chấm điểm clip
+const STUDIO_CINEMA_TIPS = [
+  ['Hỏi con: Đoạn nào con thích nhất? Vì sao?','Ask: Which part do you like best? Why?'],
+  ['Hỏi con: Lúc quay clip này con đang nghĩ gì?','Ask: What were you thinking about when you made this?'],
+  ['Cùng con đặt tên cho clip này nhé.','Give this clip a name together.'],
+  ['Hỏi con: Lần sau con muốn quay gì?','Ask: What would you like to film next time?'],
+  ['Khen điều con đã cố gắng, không chỉ khen kết quả.','Praise the effort, not just the result.']
+];
+/* bản 173: chỗ trống còn lại (byte) – trình duyệt không cho biết thì coi như đủ */
+function studioRoom(){ try{ if(navigator.storage && navigator.storage.estimate) return navigator.storage.estimate().then(e=>e && e.quota ? e.quota-(e.usage||0) : Infinity, ()=>Infinity); }catch(e){} return Promise.resolve(Infinity); }
+/* xin giữ bộ nhớ một lần trên máy (Safari xoá dữ liệu trang ít dùng khi máy đầy) */
+function studioPersist(){ try{ if(localStorage.getItem('bhvPersist') || !(navigator.storage && navigator.storage.persist)) return; localStorage.setItem('bhvPersist', String(Date.now())); navigator.storage.persist().catch(()=>{}); }catch(e){} }
 function studioEvict(list, kid){
   const old=a=>a.slice().sort((x,y)=>x.ts-y.ts)[0].id, mine=list.filter(r=>r.kid===kid);
   if(mine.length>=STUDIO_KID_MAX) return [old(mine)];
@@ -428,7 +465,7 @@ Object.assign(Studio, {
       const blob=new Blob(chunks, {type:(mr.mimeType||r.mime).split(';')[0]}); this.review({kind:'video', mime:blob.type, dur:r.dur, blob, thumb:r.thumb}); };
     mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); if(r.state==='saving' && mr.state==='inactive') setTimeout(finish, 60); };   // đoạn cuối sau khi dừng
     mr.onstop=finish; r.finish=finish;
-    Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false});
+    Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false, peak:null, wore:Object.keys(this.chosen).filter(g=>this.chosen[g]).length});
     this._ctl.querySelector('.sd-rec').classList.add('rec');
     mr.start(500); r.stop=setTimeout(()=>this.recStop(), this._maxMs);
   },
@@ -462,19 +499,34 @@ Object.assign(Studio, {
     const keep=el('button','sd-keep', '💾 <b>'+tr('Giữ lại','Keep')+'</b>'), redo=el('button','sd-redo', '🔁 <b>'+(clip.kind==='video' ? tr('Quay lại','Redo') : tr('Chụp lại','Retake'))+'</b>');
     keep.onclick=()=>this.keep(); redo.onclick=()=>{ sfx.tap(); this.reviewClose(); this.rec={state:'idle', mime:r.mime}; };
     const row=el('div','sd-rrow'); row.append(redo, keep); box.append(media, row); ov.appendChild(box); this.root.appendChild(ov); r.url=url; r.ov=ov;
+    this.praise(r, clip, media, box);
+  },
+  /* bản 173: xem lại xong thì khen nỗ lực (không khen "đẹp/xinh"), và nhảy tới đoạn bé làm hay nhất (tự xem mình làm mẫu) */
+  praise(r, clip, media, box){
+    const best=clip.kind==='video' && r.peak && r.peak.n>=8 ? Math.max(0, r.peak.t-1) : null;
+    const msg = best!=null ? ['Phép màu của bé nhiều quá! Mình xem lại đoạn bé làm hay nhất nhé.','So much magic! Let\'s watch your best moment again.']
+      : clip.kind==='video' && clip.dur>=12 ? ['Bé quay trọn cả clip, kiên trì quá!','You kept going for the whole clip – great effort!']
+      : r.wore>=2 ? ['Bé tự chọn đồ và quay clip luôn, giỏi quá!','You picked your own things and made a clip – well done!']
+      : clip.kind==='photo' ? ['Bé chụp xong rồi! Mình xem lại nhé.','Photo done! Let\'s take a look.'] : ['Bé quay clip xong rồi! Mình cùng xem lại nhé.','Clip done! Let\'s watch it together.'];
+    const chip=el('div','sd-praise', (best!=null ? '⭐ ' : '👏 ')+tr(msg[0], msg[1])); box.insertBefore(chip, box.firstChild); r.praise=msg[0];
+    if(best!=null){ const go=()=>{ try{ media.currentTime=best; }catch(e){} }; if(media.readyState>=1) go(); else media.addEventListener('loadedmetadata', go, {once:true}); r.best=best; }
+    if(!Grown.on()) setTimeout(()=>{ if(this.rec===r && r.state==='review') say(tr(msg[0], msg[1])); }, 500);
   },
   reviewClose(){ const r=this.rec; if(!r) return; if(r.ov) r.ov.remove(); if(r.url) URL.revokeObjectURL(r.url); r.ov=null; r.url=null; },
   keep(){
     const r=this.rec; if(!r || r.state!=='review' || r.busy) return; r.busy=true; const c=r.clip;
     const rec={id:'c'+Date.now()+'-'+Math.random().toString(36).slice(2,7), kid:KID, ts:Date.now(), kind:c.kind, mime:c.mime, dur:c.dur, blob:c.blob, thumb:c.thumb};
-    StudioLib.add(rec).then(()=>{ if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
+    // bản 173: kiểm chỗ trống trước khi lưu (chừa 20 MB cho dữ liệu học); lần đầu lưu thì xin trình duyệt giữ bộ nhớ (không bị xoá khi máy đầy)
+    studioRoom().then(room=>{ if(room < c.blob.size+20e6){ const e=new Error('quota'); e.name='QuotaExceededError'; throw e; } return StudioLib.add(rec); }).then(()=>{ studioPersist(); if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
       e=>{ r.busy=false; if(this.rec!==r) return;
         if(e && (e.name==='QuotaExceededError' || /quota/i.test(e.message||''))) this.note('Bộ nhớ của máy đã đầy. Bố mẹ xoá bớt clip trong thư viện 🎞️ rồi bé giữ lại nhé.','The device storage is full. A parent can delete clips in the 🎞️ library, then keep this one.');
         else this.note('Chưa lưu được clip. Bé thử giữ lại lần nữa nhé.','Could not save the clip. Try again.'); });
   },
   libOpen(){
     if(!this.root || (this.rec && this.rec.state!=='idle')) return; const ov=el('div','sd-libv'), head=el('div','sd-lhead', '<b>🎞️ '+tr('Clip của bé','My clips')+'</b>'), close=el('button','sd-close','✖'), grid=el('div','sd-grid');
-    close.setAttribute('aria-label', tr('Đóng','Close')); close.onclick=()=>{ sfx.tap(); ov.remove(); }; head.appendChild(close); ov.append(head, grid); this.root.appendChild(ov);
+    close.setAttribute('aria-label', tr('Đóng','Close')); close.onclick=()=>{ sfx.tap(); ov.remove(); };
+    const cine=el('button','sd-cine', '🍿 '+tr('Rạp phim nhà mình','Family cinema')); cine.onclick=()=>{ sfx.tap(); this.cinema(); };
+    head.append(cine, close); ov.append(head, grid); this.root.appendChild(ov);
     const fill=()=>StudioLib.list(KID).then(a=>{ grid.innerHTML='';
       if(!a.length){ grid.appendChild(el('div','sd-empty', tr('Chưa có clip nào. Bấm nút đỏ để quay nhé!','No clips yet. Press the red button to record!'))); return; }
       a.forEach(r=>{ const it=el('div','sd-clip'), pv=el('button','sd-pv', (r.thumb ? `<img src="${r.thumb}" alt="">` : '')+`<span>${r.kind==='video' ? '▶' : '📸'}</span>`);
@@ -486,6 +538,27 @@ Object.assign(Studio, {
         const bar=el('div','sd-cbar'); bar.append(sh, dl); it.append(pv, bar); grid.appendChild(it); });
     }).catch(()=>{ grid.innerHTML=''; grid.appendChild(el('div','sd-empty', tr('Máy này chưa lưu được clip.','This device cannot store clips.'))); });
     fill();
+  },
+  /* 🍿 bản 173: Rạp phim nhà mình – phát lần lượt các clip của bé (cũ trước, mới sau) để cả nhà cùng xem; dưới màn có câu gợi chuyện cho bố mẹ */
+  cinema(){
+    if(!this.root) return;
+    StudioLib.list(KID).then(L=>{ if(!this.root) return; L=L.slice().reverse(); if(!L.length){ this.note('Chưa có clip nào. Bé quay một clip trước nhé!','No clips yet. Record one first!'); return; }
+      const ov=el('div','sd-review sd-cinema'), box=el('div','sd-rbox'), stage=el('div','sd-cstage'), cap=el('div','sd-ccap'), tip=el('div','sd-ctip');
+      const prev=el('button','sd-redo','⏮'), next=el('button','sd-redo','⏭'), close=el('button','sd-keep','✖ <b>'+tr('Đóng','Close')+'</b>'), row=el('div','sd-rrow');
+      prev.setAttribute('aria-label', tr('Clip trước','Previous')); next.setAttribute('aria-label', tr('Clip sau','Next'));
+      row.append(prev, close, next); box.append(stage, cap, tip, row); ov.appendChild(box); this.root.appendChild(ov);
+      let i=0, url=null, tm=0, alive=true;
+      const end=()=>{ alive=false; clearTimeout(tm); if(url) URL.revokeObjectURL(url); ov.remove(); };
+      const show=k=>{ if(!alive) return; i=(k+L.length)%L.length; clearTimeout(tm); if(url){ URL.revokeObjectURL(url); url=null; } stage.innerHTML='';
+        cap.textContent=tr(`Clip ${i+1}/${L.length}`, `Clip ${i+1} of ${L.length}`)+' · '+new Date(L[i].ts).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN');
+        const P=STUDIO_CINEMA_TIPS[i % STUDIO_CINEMA_TIPS.length]; tip.textContent='💬 '+tr(P[0], P[1]);
+        StudioLib.get(L[i].id).then(r=>{ if(!alive || !r || !r.blob) return; url=URL.createObjectURL(r.blob);
+          const m=r.kind==='video' ? el('video') : el('img'); m.src=url; stage.appendChild(m); ov.dataset.at=i;
+          const later=ms=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(i<L.length-1) show(i+1); }, ms); };
+          if(r.kind==='video'){ m.playsInline=true; m.setAttribute('playsinline',''); m.controls=true; m.onended=()=>later(1200); m.onerror=()=>later(2500); m.play().catch(()=>{}); }
+          else later(4000); }).catch(()=>{}); };
+      prev.onclick=()=>{ sfx.tap(); show(i-1); }; next.onclick=()=>{ sfx.tap(); show(i+1); }; close.onclick=()=>{ sfx.tap(); end(); };
+      this._cineEnd=end; show(0); }).catch(()=>{});
   },
   libView(id){
     StudioLib.get(id).then(r=>{ if(!r || !this.root) return; const ov=el('div','sd-review'), box=el('div','sd-rbox'), url=URL.createObjectURL(r.blob), m=r.kind==='video' ? el('video') : el('img');
@@ -523,8 +596,8 @@ function startStudio(stage){
   if(typeof StudioArt==='object'){ StudioArt.reset(); Studio._artPh=null; StudioArt.load().then(()=>{ if(Studio.live && Studio._tray) Studio.renderTray(); }); }
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
-  return ()=>{ Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
-    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset(); if(typeof StudioHand==='object') StudioHand.reset();
+  return ()=>{ clearTimeout(Studio._camT); if(Studio._cineEnd){ Studio._cineEnd(); Studio._cineEnd=null; } Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
+    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset(); if(typeof StudioHand==='object') StudioHand.reset(); if(typeof StudioExpr==='object') StudioExpr.reset();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};
