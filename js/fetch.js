@@ -37,12 +37,15 @@ const FE_CLINIC = [
 const FE_NEED = 6;   // số món phải đưa trong 1 cảnh
 
 function startFetch(stage){
-  return Mini.run(stage, 'fetch', FE_SCENES, ctx=>{
+  /* bản 182: mở từ 🌍 Thế giới tiếng Anh (window.FE_FOCUS = {scene, words}) → chỉ cảnh đó, bạn nhờ đưa các món của chủ đề trước */
+  const F=window.FE_FOCUS; window.FE_FOCUS=null;
+  const list=F ? FE_SCENES.filter(x=>x.id===F.scene).map(x=>Object.assign({}, x, {focus:F.words})) : FE_SCENES;
+  const off=Mini.run(stage, 'fetch', list.length ? list : FE_SCENES, ctx=>{
     const sc=ctx.sc, pool=sc.pool(), lv=Mini.lv(), shelfN = lv>=1 ? 6 : 4;
     const by=e=>pool.find(a=>a[0]===e);
     // thứ tự các món sẽ nhờ: lưu lại để "Làm tiếp" hỏi đúng món đang dở
     let order = ctx.prog && Array.isArray(ctx.prog.order) ? ctx.prog.order.filter(by) : [];
-    if(order.length<FE_NEED) order=shuffle(pool).slice(0, FE_NEED).map(a=>a[0]);
+    if(order.length<FE_NEED) order=(sc.focus ? shuffle(pool.filter(a=>sc.focus.includes(a[3]))).concat(shuffle(pool.filter(a=>!sc.focus.includes(a[3])))) : shuffle(pool)).slice(0, FE_NEED).map(a=>a[0]);
     let k = ctx.prog && Number.isInteger(ctx.prog.step) ? Math.max(0, Math.min(ctx.prog.step, FE_NEED-1)) : 0;
     let mode = Mini.get('fetchLang', LANG==='en' ? 'en' : 'vi'); if(!['vi','en','both'].includes(mode)) mode='vi';
     let miss=0, busy=false, clue=false;
@@ -117,5 +120,7 @@ function startFetch(stage){
     later(()=>{ if(ctx.prog && k>0) say(tr('Mình làm tiếp nhé!','Let\'s keep going!')).then(()=>{ if(!busy) ask(); }); else { ask(); later(demo, 900); } }, 400);
     later(()=>{ if(!acted && !busy && root.isConnected){ ask(); demo(); } }, 8500);
   });
+  if(F && list.length) requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(stage.__open && stage.isConnected) stage.__open(list[0].id); }));
+  return off;
 }
 GAMES.fetch = {ic:'🛍️', vi:'Nghe và đưa', en:'Listen & give', bg:'#c9b48a', mascot:false, start:startFetch};   // bạn nhờ đồ đã có bong bóng lời riêng → ẩn gấu để không che kệ

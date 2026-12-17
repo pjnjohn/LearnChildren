@@ -112,6 +112,8 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   /* trò có tiếng Anh vừa mở: nạp trước để câu đầu khỏi chờ */
   warmUp(){ if(!this.wanted()) return; this.need=true; if(!this.ready && !this.loading) this.prepare(); },
   fail(e){ const T=Tele.error; Tele.error=(m, w)=>T.call(Tele, m, 'giọng AI tiếng Anh'); try{ AIVoice.fail.call(this, e); } finally{ Tele.error=T; } },
+  /* bản 182: Piper đọc từ đơn không dấu câu ("duck") bị kéo dài ~2 giây và giật thành nhiều đoạn; thêm dấu chấm thì gọn ~0,5 giây */
+  synth(text){ const t=String(text).trim(); return AIVoice.synth.call(this, /[.!?…]$/.test(t) ? t : t+'.'); },
   say(text, opt){
     if(!this.ready){ this.warmUp(); return null; }   // chưa nạp xong: câu này đọc giọng máy, nạp ngầm cho các câu sau
     const t=noEmo(String(text)), ss=splitSent(t); if(!ss.length) return null;

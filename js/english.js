@@ -224,9 +224,37 @@ const patternQ = () => { const k=rnd(4);
   if(k===2){ const it=pick(EN_TOYS.filter(x=>!/ /.test(x[1]))), n=randInt(2,5), pl=it[1]==='dice'?'dice':it[1]+'s', A=`I have ${NUMW[n]} ${pl}.`;
     return {topic:'Mẫu câu|Sentences', q:`<span class="emo" style="font-size:.7em">${it[0].repeat(n)}</span><br>How many?`, a:A, opts:[A, `I have ${NUMW[n+1]} ${pl}.`, `I have ${NUMW[n-1]} ${n-1===1?it[1]:pl}.`], sayEn:'How many?'}; }
   const [q,a,w]=pick(EN_ASK); return {topic:'Mẫu câu|Sentences', q:`🔊 <b>${q}</b>`, a, opts:[a,...w], sayEn:q}; };
-const letterQ = () => { const L=pick(LETTERS_EN), others=shuffle(LETTERS_EN.filter(x=>x!==L)).slice(0,3).map(x=>x[0]);
+/* chỉ lấy chữ mà từ ví dụ thật sự bắt đầu bằng chữ đó (bản 182: bỏ X – Fox, I – Ice cream kiểu âm không khớp) */
+const LETTERS_EN_OK = () => LETTERS_EN.filter(L=>L[2] && L[2][0].toUpperCase()===L[0] && !(L[0]==='I' && /^ice/i.test(L[2])));
+const letterQ = () => { const LL=LETTERS_EN_OK(), L=pick(LL), others=shuffle(LL.filter(x=>x!==L)).slice(0,3).map(x=>x[0]);
   return {topic:'Chữ cái|Letters', q:`<span class="emo">${L[3]}</span> <b>${L[2]}</b><br>${tr('Từ này bắt đầu bằng chữ cái nào?','Which letter does it start with?')}`, a:L[0], opts:[L[0],...others], sayEn:L[2], ansEn:L[0]}; };
-const ENG1_X = [letterQ, letterQ, listenPick(EN_CLOTHES,'Quần áo|Clothes'), listenPick(EN_SCHOOL,'Đồ dùng học tập|School things'), classQ, classQ, patternQ, patternQ, patternQ, ...ENG_MN_X];
+/* bản 182: lớp 1 theo chủ đề của 🌍 Thế giới tiếng Anh (EN_TOPICS lvl 1, js/english-world.js) – chỉ từ lõi của chủ đề đã mở theo học kỳ,
+   ưu tiên từ ít lần gặp (sổ từ EnSeen); học kỳ 1 chưa có chữ cái; ôn lại từ mầm non. Lời cô giáo thành trò làm theo (TPR). */
+const enTerm = () => { const v=settings.enTerm; if(v==1 || v==2) return +v; const m=new Date().getMonth()+1; return (m>=9 || m===1) ? 1 : 2; };
+const enSp = t => { if(settings.enAccent==='uk' || t==null) return t;   // chính tả theo giọng: Anh-Mỹ color/mom
+  return String(t).replace(/\b([Cc])olour/g, '$1olor').replace(/\b([Ff])avourite/g, '$1avorite').replace(/\b([Mm])um\b/g, '$1om').replace(/\b([Mm])ummy\b/g, '$1ommy'); };
+const eg1Topics = () => { const all=typeof EN_TOPICS!=='undefined' ? EN_TOPICS.filter(t=>t.lvl===1 && t.term<=enTerm()) : [];
+  const f=window.EN_FOCUS && all.find(t=>t.id===window.EN_FOCUS); return f ? [f] : all; };
+const eg1Word = t => { const W=t.words, n=w=>typeof EnSeen==='object' ? EnSeen.n(w[1]) : 0, wt=W.map(w=>1/(1+n(w))), sum=wt.reduce((a,b)=>a+b,0); let r=Math.random()*sum;
+  for(let i=0;i<W.length;i++){ r-=wt[i]; if(r<=0) return W[i]; } return W[W.length-1]; };
+const eg1Pic = w => w[0][0]==='#' ? `<span class="emo" style="color:${w[0]}${w[1]==='white' ? ';-webkit-text-stroke:2px #999' : ''}">●</span>` : `<span class="emo">${w[0]}</span>`;
+const eg1Name = t => `${t.vi}|${enSp(t.en)}`;
+const eg1Listen = () => { const T0=eg1Topics(); if(!T0.length) return null; const t=pick(T0), w=eg1Word(t), others=shuffle(t.words.filter(x=>x!==w)).slice(0,3);
+  const dot=x=>`<span class="emo" style="color:${x[0]}${x[1]==='white' ? ';-webkit-text-stroke:2px #999' : ''}">●</span>`;
+  if(w[0][0]==='#') return {topic:eg1Name(t), q:`🔊 <b>${w[1]}</b>`, a:dot(w), opts:[w, ...others].map(dot), sayEn:w[1], ansEn:w[1]};
+  return {topic:eg1Name(t), q:`🔊 <b>${w[1]}</b>`, a:w[0], opts:[w[0], ...others.map(x=>x[0])], sayEn:w[1]}; };
+const eg1PicWord = () => { const T0=eg1Topics(); if(!T0.length) return null; const t=pick(T0), w=eg1Word(t), others=shuffle(t.words.filter(x=>x!==w)).slice(0,3).map(x=>x[1]);
+  const ask=w[0][0]==='#' ? enSp('What colour is it?') : t.id==='g1-numbers' ? 'How many?' : 'What is this?';
+  return {topic:eg1Name(t), q:`${eg1Pic(w)}<br>${ask}`, a:w[1], opts:[w[1], ...others], sayEn:ask, ansEn:w[1]}; };
+const eg1Frame = () => { const T0=eg1Topics().filter(t=>t.frame); if(!T0.length) return null; const t=pick(T0), F=t.frame, fill=F.fill.slice(), word=pick(fill), w=t.words.find(x=>x[1]===word);
+  const S=x=>enSp(F.s.replace(/_+/, x)), others=shuffle(fill.filter(x=>x!==word)).slice(0,2).map(S);
+  return {topic:'Mẫu câu|Sentences', q:`${w ? eg1Pic(w) : ''}<br>🔊 <b>${enSp(F.q)}</b>`, a:S(word), opts:[S(word), ...others], sayEn:enSp(F.q), ansEn:S(word)}; };
+const eg1Class = () => { const L=EN_CLASS.filter(x=>!(enTerm()===1 && /write/i.test(x[0]))), it=pick(L), others=shuffle(L.filter(x=>x!==it)).slice(0,3).map(x=>tr(x[1],x[2]));
+  return {topic:'Lời cô giáo nói|Classroom English', q:`🔊 <b>${it[0]}</b><br>${tr('Bé làm theo nhé – cô bảo gì?','Do it! What did the teacher say?')}`, a:tr(it[1],it[2]), opts:[tr(it[1],it[2]),...others], sayEn:it[0], move:true}; };
+const eg1Review = () => { const M=typeof EN_TOPICS!=='undefined' ? EN_TOPICS.filter(t=>t.lvl==='mn' && t.words.filter(x=>x[0][0]!=='#').length>=4) : []; if(!M.length) return colorQ(); const t=pick(M), W=t.words.filter(x=>x[0][0]!=='#'); const w=pick(W), others=shuffle(W.filter(x=>x!==w)).slice(0,3).map(x=>x[0]);
+  return {topic:'Ôn lại|Warm-up', q:`🔊 <b>${w[1]}</b>`, a:w[0], opts:[w[0], ...others], sayEn:w[1]}; };
+const eg1Letter = () => enTerm()===2 ? letterQ() : eg1Listen();
+const ENG1_X = [eg1Frame, eg1Frame, eg1Class, eg1Review, eg1Letter];
 
 /* TIẾNG ANH LỚP 2 (CT làm quen tiếng Anh lớp 1–2): số 1–20, ngày trong tuần, cảm xúc, quần áo, phương tiện, con vật,
    hoạt động trong lớp, sân chơi; mẫu câu: I can…, Where is…? It's in/on/under…, I like…, Do you like…? */
@@ -243,7 +271,10 @@ const EN_LIKE = [['🍌','bananas'],['🍎','apples'],['🍦','ice cream'],['�
 const likeQ = () => { const [e,w]=pick(EN_LIKE), k=rnd(2);
   if(k===0){ const others=shuffle(EN_LIKE.filter(x=>x[1]!==w)).slice(0,2).map(x=>`I like ${x[1]}.`);
     return {topic:'I like…|I like…', q:`<span class="emo">${e}</span> 😋<br>What do you like?`, a:`I like ${w}.`, opts:[`I like ${w}.`,...others], sayEn:'What do you like?'}; }
-  return {topic:'Do you like…?|Do you like…?', q:`<span class="emo">${e}</span> 😋<br>🔊 <b>Do you like ${w}?</b>`, a:'Yes, I do.', opts:['Yes, I do.','Yes, it is.','I am six.'], sayEn:`Do you like ${w}?`}; };
+  /* F0 (kế hoạch lớp 2): hỏi sở thích thì không có đáp án sai – 👍 Yes, I do. và 👎 No, I don't. đều đúng, cáo đáp theo lựa chọn của bé; bỏ phương án bẫy dạng câu */
+  const Y='👍 Yes, I do.', N='👎 No, I don\'t.', o2=pick(EN_LIKE.filter(x=>x[1]!==w))[1];
+  return {topic:'Do you like…?|Do you like…?', q:`<span class="emo">${e}</span> 😋<br>🔊 <b>Do you like ${w}?</b>`, a:Y, alts:[N], opts:[Y, N], sayEn:`Do you like ${w}?`,
+    replies:{[Y]:`You like ${w}! Me too!`, [N]:`No? OK. Do you like ${o2}?`}}; };
 const EN_FEEL2 = [['😀','happy'],['😢','sad'],['😠','angry'],['😴','tired'],['😨','scared'],['🤒','ill'],['😋','hungry'],['🥶','cold'],['🥵','hot'],['😲','surprised'],['😊','fine'],['🤩','excited']];
 const feelQ = () => { const [e,w]=pick(EN_FEEL2), others=shuffle(EN_FEEL2.filter(x=>x[1]!==w)).slice(0,2).map(x=>`I'm ${x[1]}.`);
   return {topic:'How are you?|How are you?', q:`<span class="emo">${e}</span><br>How are you?`, a:`I'm ${w}.`, opts:[`I'm ${w}.`,...others], sayEn:'How are you?'}; };
@@ -1440,7 +1471,7 @@ const ENG12_LEARN = dlg4('Lifelong learning: reported orders, requests and advic
 const ENG12_X = [ENG12_LIFE, ENG12_CULT, ENG12_GREEN, ENG12_URBAN, ENG12_WORK, ENG12_AI, ENG12_MEDIA, ENG12_WILD, ENG12_CAREER, ENG12_LEARN];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
-  1:[picWord(ANIMALS,'Animals|Animals'), picWord(FRUITS,'Fruits|Fruits'), colorQ, countEn(10), listenPick(EN_PICS), ...ENG1_X],
+  1:[eg1Listen, eg1Listen, eg1PicWord, eg1PicWord, ...ENG1_X],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), ...ENG2_X],
   3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning, ...ENG4_X],
@@ -1482,10 +1513,15 @@ const ENG_TASKS = {
         groups:[{name:'animals', ic:'🐾'},{name:'fruits', ic:'🧺'}], items:[...A.map(x=>({e:x[0], g:0, say:x[3]})), ...F.map(x=>({e:x[0], g:1, say:x[3]}))],
         ask:[tr('Bé kéo con vật vào giỏ','Drag the'), en('animals'), tr(', trái cây vào giỏ',', and the'), en('fruits'), tr('nhé!','to their baskets!')]}; }
   ],
-  1: [ ePicMatch(E_PICS3, T('Animals & fruits|Animals & fruits')),
-       eSpell([['🐱','cat'],['🐶','dog'],['🐷','pig'],['🐄','cow'],['🐔','hen'],['🦊','fox'],['☀️','sun'],['🚌','bus'],['🐝','bee'],['🥚','egg']], 3, 3) ],
+  1: [ () => { const T0=eg1Topics().filter(t=>t.words.filter(w=>w[0][0]!=='#').length>=4), t=T0.length ? pick(T0) : null;   // bản 182: theo chủ đề lớp 1, ghép chữ dời sang lớp 2
+         if(!t) return ePicMatch(E_PICS3, T('Animals & fruits|Animals & fruits'))(); return ePicMatch(t.words.filter(w=>w[0][0]!=='#').map(w=>[w[0], w[1]]), T(eg1Name(t)))(); },
+       () => { const T0=eg1Topics().filter(t=>t.words.filter(w=>w[0][0]!=='#').length>=5), t=T0.length ? pick(T0) : null; if(!t) return null;
+         const all=shuffle(t.words.filter(w=>w[0][0]!=='#')).slice(0,5), Q=all[0];
+         return {fmt:'find', lang:'en', move:'walk', topic:T(eg1Name(t)), key:'find:g1:'+Q[1], rightSay:en(Q[1]),
+           scene:all.map(x=>({e:x[0], ok:x===Q, say:x[1]})), ask:[tr('Bé nghe và chạm vào','Listen and tap'), en(Q[1])]}; } ],
   2: [ () => ePicMatch(pick([EN_BODY, EN_WEATHER, EN_SCHOOL]), T('Words|Words'), 3)(),
-       eSpell([...EN_BODY, ...EN_WEATHER, ...EN_SCHOOL, ...E_PICS3], 3, 4) ],
+       eSpell([...EN_BODY, ...EN_WEATHER, ...EN_SCHOOL, ...E_PICS3], 3, 4),
+       eSpell([['🐱','cat'],['🐶','dog'],['🐷','pig'],['🐄','cow'],['🐔','hen'],['🦊','fox'],['☀️','sun'],['🚌','bus'],['🐝','bee'],['🥚','egg']], 3, 3) ],   // ghép chữ 3 chữ cái: chuyển từ lớp 1 (bản 182)
   3: [ () => eGroup(T('a / an|a / an'), tr('Bé kéo mỗi từ vào giỏ "a" hoặc giỏ "an" nhé!','Sort the words: "a" or "an"?'), [{name:'a', words:A_WORDS},{name:'an', words:AN_WORDS}]),
        () => { const t=fMatch(T('Plurals|Plurals'), tr('Bé nối mỗi từ với dạng số nhiều của nó nhé!','Match each word with its plural!'), PLURALS, 4); t.lang='en'; return t; },
        eSeq(DAYS, T('Days of the week|Days of the week'), tr('ngày trong tuần','days')) ],
@@ -1506,6 +1542,12 @@ const ENG_TASKS = {
    Mỗi dòng: từ|phiên âm|nghĩa. Dạng số nhiều, -s, -ing, -ed được suy ra từ từ gốc (xem enLookup).
    ========================================================= */
 const EN_RAW = `
+hi|haɪ|chào
+photo|ˈfəʊtəʊ|tấm ảnh
+bunny|ˈbʌni|thỏ con
+little|ˈlɪtl|nhỏ, bé
+count|kaʊnt|đếm
+line|laɪn|hàng, dòng
 these|ðiːz|những cái này
 love|lʌv|yêu
 jump|dʒʌmp|nhảy
@@ -2459,10 +2501,12 @@ function enAnswerHelp(box, q){
   const d=el('div','enans', `<b>${a}</b>${ipa?` <i>${ipa}</i>`:''}${one?` – ${gl[0][2]}`:''}${!one && gl.length?`<div class="engloss">${enGlossHtml(gl)}</div>`:''}`); d.insertBefore(enHear(a), d.firstChild); box.append(d);
 }
 function startEnglish(stage){
-  gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  const off=gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
     say: (q,g) => { if(!enAuto(g)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
-    sayRight: (q,g) => enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : '',
-    gentle: g => g==='mn' || +g<=1,   // bản 181: mầm non, lớp 1 – sai không âm báo sai, không mặt buồn
+    sayRight: (q,g) => { const r=q.replies && q.picked!=null && q.replies[q.picked]; if(r) return [{lang:'en', text:r}];   // F0: câu có nhiều đáp án hợp lệ – cáo đáp theo lựa chọn của bé
+      return enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''; },
+    gentle: g => g==='mn' || +g<=2,   // bản 181/182 (F0): mầm non – lớp 2 – sai không âm báo sai, không mặt buồn
     promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
+  return ()=>{ window.EN_FOCUS=null; if(typeof off==='function') off(); };   // bản 182: 🌍 mở cho một chủ đề lớp 1 → chỉ chủ đề đó, rời trò thì bỏ
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};

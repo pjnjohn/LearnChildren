@@ -312,7 +312,18 @@ function renderParent(){
     const rest=all.filter(([w])=>!inTopic.has(w)).slice(0, 30); if(rest.length){ const box=el('div','enseenw'); rest.forEach(([w, g])=>box.appendChild(el('span','enw', `${w} <small>${g.n} · ${g.d}${tr('ng','d')}</small>`))); se.append(el('b',null,tr('Từ khác','Other words')), box); }
     const M=store.get('enMoments', []) || []; if(M.length){ se.append(el('b',null,'🌟 '+tr('Khoảnh khắc con làm được','Moments')));
       M.slice(0, 5).forEach(m=>se.append(el('p','psmall', tr(`Con nghe và chọn đúng “${m.w}” ngay lần đầu ở 3 ngày khác nhau`, `Picked “${m.w}” right first time on 3 different days`)+` · ${new Date(m.t).toLocaleDateString(LANG==='vi' ? 'vi-VN' : 'en-GB')}`))); }
-    const wk=Math.floor(Date.now()/(7*864e5)); se.append(el('p','entip', '💡 '+tr('Gợi ý tuần này: ','This week: ')+EN_WEEK_TIPS[wk % EN_WEEK_TIPS.length])); }
+    const wk=Math.floor(Date.now()/(7*864e5)); se.append(el('p','entip', '💡 '+tr('Gợi ý tuần này: ','This week: ')+EN_WEEK_TIPS[wk % EN_WEEK_TIPS.length]));
+    /* bản 182: tiếng Anh lớp 1 – học kỳ, chữ tiếng Anh, bảng tra sách (chỉ ở đây; màn của bé không bao giờ hiện tên hay số Unit) */
+    if(lv>=1){ const ts=el('select'); ts.id='enTerm'; [['auto',tr('Tự động theo tháng','Auto (by month)')],['1',tr('Học kỳ 1 – nghe và nói','Term 1 – listen & speak')],['2',tr('Học kỳ 2 – thêm chữ cái','Term 2 – add letters')]].forEach(([v, t])=>{ const o=el('option', null, t); o.value=v; ts.appendChild(o); });
+      ts.value=String(settings.enTerm||'auto'); ts.onchange=()=>{ settings.enTerm=ts.value==='auto' ? 'auto' : +ts.value; saveSettings(); };
+      se.append(row(tr('Học kỳ tiếng Anh lớp 1','Grade 1 English term')+` <small>(${tr('đang là học kỳ','now term')} ${enTerm()})</small>`, ts));
+      se.append(row(tr('Hiện chữ tiếng Anh <small>(học kỳ 1 chữ nhỏ dưới tranh; tắt thì chỉ nghe)</small>','Show English words <small>(small in term 1; off = listen only)</small>'), switchEl(settings.enShowText!==false, on=>{ settings.enShowText=on; saveSettings(); })));
+      const G=EN_TOPICS.filter(t=>t.lvl===1 && t.ref); if(G.length){ const d=el('details','enref'); d.id='pEnRef';
+        d.appendChild(el('summary', null, '📚 '+tr('Con học bài nào ở trường thì mở chủ đề nào?','Which topic matches the school book?')));
+        const U=a=>(a||[]).map(x=>typeof x==='number' ? x : tr('phần mở đầu','intro')).join(', ');
+        G.forEach(t=>d.appendChild(el('p','psmall', `${t.ic} <b>${t.vi}</b> — Global Success 1: Unit ${U(t.ref.gs)}${t.ref.ss && t.ref.ss.length ? ` · i-Learn Smart Start 1: ${t.ref.ss.every(x=>typeof x==='number') ? 'Unit ' : ''}${U(t.ref.ss)}` : ''}`)));
+        d.appendChild(el('p','psmall', tr('App tự đặt tên chủ đề và tự viết truyện, chant – không chép sách. Thứ tự theo chủ đề gần gũi nên khác thứ tự sách.','Topic names, stories and chants are the app\'s own – nothing is copied from the books.')));
+        se.appendChild(d); } } }
 
   /* ảnh & giọng */
   const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'),'media');

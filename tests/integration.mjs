@@ -2798,14 +2798,15 @@ test('content-sci-1: Tự nhiên và Xã hội lớp 1 có đủ nơi công cộ
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('content-english-1: Tiếng Anh lớp 1 (bắt buộc theo TT 101/2026) có mẫu câu, lời trong lớp, quần áo, đồ dùng học tập, gia đình, cơ thể, đồ chơi, cảm xúc, lời chào', async () => {
+test('content-english-1: Tiếng Anh lớp 1 (bắt buộc theo TT 101/2026) theo 5 chủ đề học kỳ 1 + mẫu câu, lời cô giáo, ôn mầm non', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const per={}, bad=[], mute=[]; LANG='vi';
     for(const f of ENG[1]) for(let i=0;i<150;i++){ const q=f(0), t=T(q.topic); per[t]=per[t]||new Set(); per[t].add(plain(q.q));
       if(!q.sayEn && !q.sayVi) mute.push(plain(q.q));
       const o=[...new Set(q.opts.map(String))]; if(!o.includes(String(q.a)) || o.length<2) bad.push(plain(q.q)+' → '+q.a); }
     const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:bad.slice(0,6), mute:[...new Set(mute)].slice(0,4)}; })()`);
-  for (const t of ['Chữ cái', 'Mẫu câu', 'Lời cô giáo nói', 'Quần áo', 'Đồ dùng học tập', 'Gia đình', 'Cơ thể', 'Đồ chơi', 'Cảm xúc', 'Lời chào'])
+  // bản 182: lớp 1 theo chủ đề của Thế giới tiếng Anh (học kỳ 1 vào tháng 12) + mẫu câu, lời cô giáo (làm theo), ôn mầm non
+  for (const t of ['Chào nhau nào', 'Cặp sách của mình', 'Cầu vồng', 'Người thân trong nhà', 'Đếm cùng bé', 'Mẫu câu', 'Lời cô giáo nói', 'Ôn lại'])
     assert((r.out[t] || 0) >= 5, `Tiếng Anh 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -8025,7 +8026,7 @@ test('english-world: bản 181 – 🌍 Thế giới tiếng Anh trên bản đ�
   eq(JSON.parse(chk).errors.length, 0, 'en_check: không có từ vượt cấp ' + chk.slice(0, 300));
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn', homeStyle:'map'}))` }); pageErrors = [];
   const m = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(400); const b=document.querySelector('.map-hit[data-id="enworld"]');
-    return {place:!!document.querySelector('.mp-enworld'), hit:!!b, data:EN_TOPICS.map(t=>[t.id, t.words.length, t.story.pages.length, t.chant.lines.length, (t.story.tips||[]).length, t.words.every(w=>!!enGest(w[4]))])}; })()`);
+    return {place:!!document.querySelector('.mp-enworld'), hit:!!b, data:EN_TOPICS.filter(t=>t.lvl==='mn').map(t=>[t.id, t.words.length, t.story.pages.length, t.chant.lines.length, (t.story.tips||[]).length, t.words.every(w=>!!enGest(w[4]))])}; })()`);
   assert(m.place && m.hit, 'bản đồ có nơi Thế giới tiếng Anh');
   eq(m.data.map(x=>x[0]).join(','), 'animals,colors,body', 'ba chủ đề mầm non');
   for (const [id, nw, np, nc, nt, g] of m.data) { assert(nw >= 6 && nw <= 8 && np >= 4 && np <= 6 && nc === 4 && nt >= 1 && nt <= 2 && g, 'chủ đề ' + id + ' đủ từ, truyện, chant, câu gợi, cử chỉ ' + JSON.stringify([nw, np, nc, nt, g])); }
@@ -8114,6 +8115,85 @@ test('english-world: bản 181 – 🌍 Thế giới tiếng Anh trên bản đ�
     await shot('english-world-' + vp);
   }
   eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
+test('english-f0: F0 lớp 2 – chọn sai không âm báo sai, không mặt buồn; "Do you like…?" nhận cả 👍 Yes, I do. và 👎 No, I don\'t., cáo đáp theo lựa chọn, không còn phương án bẫy', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:2, mixPrev:false}))` }); pageErrors = [];
+  const u = await ev(`(()=>{ const o={bad:[]}; for(let i=0;i<200;i++){ const q=likeQ(); if(!/Do you like/.test(q.q)) continue; o.n=(o.n||0)+1;
+      if(q.opts.length!==2 || !q.opts.some(x=>/^👍 Yes, I do\\.$/.test(x)) || !q.opts.some(x=>/^👎 No, I don.t\\.$/.test(x)) || q.opts.some(x=>/it is|six/.test(x)) || !q.alts) o.bad.push(q.opts.join('/')); } return o; })()`);
+  assert(u.n > 0 && u.bad.length === 0, 'likeQ: hai đáp án hợp lệ, không có phương án bẫy ' + JSON.stringify(u));
+  const run = async (gen, pickRight) => ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const keep=ENG[2], keepT=ENG_TASKS[2]; ENG[2]=[${gen}]; ENG_TASKS[2]=[];
+    let oops=0, bad=0; const mo=Mascot.oops, sb=sfx.bad; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; }; const said=[]; const sr=window.speakRaw; window.speakRaw=(t,l,o)=>{ said.push(String(t)); return Promise.resolve(); };
+    openGame('english'); await w(900); const sel=document.querySelector('.stage select'); if(sel && sel.value!=='2'){ sel.value='2'; sel.dispatchEvent(new Event('change')); await w(600); }
+    const bs=[...document.querySelectorAll('.choices .choice')], pick=${pickRight} ? bs.find(b=>/No, I don/.test(b.textContent)) : bs.find(b=>b.__ok===false);
+    const o={n:bs.length, labels:bs.map(b=>b.textContent.trim()), ok:pick ? pick.__ok : null}; if(pick) pick.click(); await w(700);
+    o.right=!!document.querySelector('.choices .choice.right'); o.oops=oops; o.bad=bad; o.said=said.join(' | ');
+    Mascot.oops=mo; sfx.bad=sb; window.speakRaw=sr; ENG[2]=keep; ENG_TASKS[2]=keepT; goHome(); await w(300); return o; })()`);
+  const wr = await run('feelQ', 'false');
+  assert(wr.ok === false, 'có nút sai để thử ' + JSON.stringify(wr)); eq(wr.bad, 0, 'lớp 2 chọn sai không có âm báo sai'); eq(wr.oops, 0, 'lớp 2 chọn sai không có mặt buồn');
+  const lk = await run(`()=>{ const q=likeQ(); return /Do you like/.test(q.q) ? q : (()=>{ let x; do{ x=likeQ(); }while(!/Do you like/.test(x.q)); return x; })(); }`, 'true');
+  eq(lk.n, 2, 'hai nút 👍 / 👎 ' + JSON.stringify(lk.labels)); assert(lk.ok === true && lk.oops === 0 && lk.bad === 0, '👎 No, I don\'t. cũng đúng ' + JSON.stringify(lk));
+  assert(/No\? OK\. Do you like/.test(lk.said), 'cáo đáp theo lựa chọn 👎 ' + lk.said);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề (truyện, chant, mẫu câu, cáo nói nhầm), chỉ từ lõi + ôn, học kỳ 1 không chữ cái, không ghép chữ ở lớp 1, Studio 3 từ + 1 mẫu câu, Nghe và đưa theo chủ đề, colour/color theo giọng, tên Unit chỉ ở khu bố mẹ', async () => {
+  const { execFileSync } = await import('node:child_process');
+  let chk = ''; try { chk = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_check.mjs'), '--json'], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }
+  eq(JSON.parse(chk).errors.length, 0, 'en_check lớp 1 không lỗi ' + chk.slice(0, 300));
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:1}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const G=EN_TOPICS.filter(t=>t.lvl===1), out={};
+    out.topics=G.map(t=>[t.id, t.term, !!t.story, t.chant.lines.length, (t.patterns||[]).length, !!t.slip, t.words.every(w=>!!enGest(w[4])), !!t.ref]);
+    out.emoji=G.map(t=>t.ic).join(''); out.from=EN_TOPICS.filter(t=>t.lvl==='mn' && t.from).map(t=>t.from).join(',');
+    const core=new Set(G.flatMap(t=>t.words.map(w=>w[1]))), mnW=new Set(EN_TOPICS.filter(t=>t.lvl==='mn').flatMap(t=>t.words.map(w=>w[0]))), bad=[], topics=new Set(); let letters=0;
+    for(const f of ENG[1]) for(let i=0;i<120;i++){ const q=f(); topics.add(T(q.topic)); if(/Chữ cái|Letters/.test(T(q.topic))) letters++;
+      const w=String(q.ansEn||q.sayEn||'').toLowerCase().replace(/[.!?]/g,''); if(T(q.topic)==='Ôn lại'){ if(!mnW.has(q.a)) bad.push('ôn '+q.a); continue; }
+      if(T(q.topic)==='Lời cô giáo nói'){ if(/write/i.test(q.sayEn)) bad.push('HK1 có Write your name'); continue; }
+      const toks=w.split(/[^a-z']+/).filter(Boolean); if(T(q.topic)!=='Mẫu câu' && !core.has(w) && !toks.some(x=>core.has(x)) && !/what|how/.test(w)) bad.push(T(q.topic)+': '+w); }
+    out.letters=letters; out.bad=bad.slice(0,5); out.topicsSeen=[...topics];
+    out.spell=ENG_TASKS[1].map(f=>{ const t=f(); return t && t.fmt; }).join(','); out.spell2=ENG_TASKS[2].some(f=>{ for(let i=0;i<8;i++){ const t=f(); if(t && t.fmt==='order' && /^spell:[a-z]{3}$/.test(t.key)) return true; } return false; });
+    out.fox=LETTERS_EN_OK().every(L=>L[2][0].toUpperCase()===L[0]); settings.enTerm=2; let l2=0; for(let i=0;i<60;i++){ const q=eg1Letter(); if(/Chữ cái/.test(T(q.topic))) l2++; } out.l2=l2; settings.enTerm=1;
+    out.sent=[]; const oc=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ out.sent.push(a.text); return Promise.resolve({pcm:new Float32Array(1), rate:22050}); }; AIVoiceEn.cache.clear(); AIVoiceEn.synth('duck'); AIVoiceEn.synth('Hello!'); AIVoiceEn.call=oc; AIVoiceEn.cache.clear();
+    settings.enAccent='us'; out.us=enSp('Rainbow colours'); settings.enAccent='uk'; out.uk=enSp('Rainbow colours'); settings.enAccent='us';
+    return out; })()`);
+  eq(r.topics.map(x => x[0]).join(','), 'g1-hello,g1-school,g1-colours,g1-family,g1-numbers', 'năm chủ đề học kỳ 1');
+  for (const [id, term, st, nc, np, slip, g, ref] of r.topics) assert(term === 1 && st && nc === 4 && np >= 2 && slip && g && ref, 'chủ đề ' + id + ' đủ truyện, chant, mẫu câu, câu nói nhầm, cử chỉ');
+  eq(r.emoji, '👋🎒🌈👪🔢', 'emoji chủ đề (Unicode ≤ 12)'); eq(r.from, 'g1-animals,g1-colours', 'mầm non nối sang lớp 1');
+  eq(r.letters, 0, 'học kỳ 1 không có câu chữ cái'); assert(r.l2 > 0, 'học kỳ 2 có chữ cái'); assert(r.fox, 'không còn X – Fox');
+  eq(r.bad.length, 0, 'lớp 1 chỉ gặp từ lõi và từ ôn: ' + r.bad.join(' | '));
+  assert(!/order/.test(r.spell) && r.spell2, 'ghép chữ chuyển từ lớp 1 sang lớp 2 ' + r.spell);
+  eq(r.sent.join('|'), 'duck.|Hello!', 'giọng AI tiếng Anh: từ đơn được thêm dấu chấm (không kéo dài, không giật)');
+  eq(r.us, 'Rainbow colors', 'Anh-Mỹ: color'); eq(r.uk, 'Rainbow colours', 'Anh-Anh: colour');
+  // khu Thế giới của bé lớp 1: chủ đề lớp 1 + ôn mầm non, học kỳ 1 chữ nhỏ, không tên Unit
+  await ev(`openGame('enworld')`); await sleep(500);
+  const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={ids:[...document.querySelectorAll('.ewtopic')].map(b=>b.dataset.id), rev:document.querySelectorAll('.ewtopic.ewrev').length, quiet:document.querySelector('.ew').classList.contains('en-quiet')};
+    o.unit=/Unit|Global Success|Smart Start/i.test(document.body.innerText);
+    document.querySelector('.ewtopic[data-id="g1-numbers"]').click(); await w(300); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
+    o.listen=[...document.querySelectorAll('.ewdoor')].map(b=>b.dataset.go).join(','); document.querySelector('.ewback').click(); await w(200);
+    document.querySelector('.ewdoor[data-door="play"]').click(); await w(300); o.play=[...document.querySelectorAll('.ewdoor')].map(b=>b.dataset.go).join(',');
+    document.querySelector('.ewback').click(); await w(200); document.querySelector('.ewback').click(); await w(200);
+    document.querySelector('.ewtopic[data-id="g1-school"]').click(); await w(300); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    o.play2=[...document.querySelectorAll('.ewdoor')].map(b=>b.dataset.go).join(','); o.unit2=/Unit|Global Success/i.test(document.body.innerText);
+    document.querySelector('.ewdoor[data-go="english"]').click(); await w(700); o.focus=window.EN_FOCUS; const qs=[]; for(let i=0;i<30;i++) qs.push(T(document.querySelector('.stage').__make ? '' : '')); 
+    o.only=[...new Set(Array.from({length:40}, ()=>T(pick(ENG[1])().topic)))]; return o; })()`);
+  eq(d.ids.slice(0, 5).join(','), 'g1-hello,g1-school,g1-colours,g1-family,g1-numbers', 'chủ đề lớp 1 trước'); eq(d.rev, 3, 'ba chủ đề mầm non để ôn');
+  assert(d.quiet, 'học kỳ 1: chữ tiếng Anh nhỏ (en-quiet)'); assert(!d.unit && !d.unit2, 'màn của bé không có tên/số Unit sách');
+  eq(d.listen, 'story,chant,rhyme', 'chủ đề Đếm có đồng dao Buckle My Shoe'); assert(/fetch/.test(d.play2) && !/fetch/.test(d.play), 'Nghe và đưa chỉ ở chủ đề có cảnh');
+  eq(d.focus, 'g1-school', 'Trò Tiếng Anh mở cho đúng chủ đề'); assert(d.only.every(t => /Cặp sách|Mẫu câu|Lời cô giáo|Ôn lại/.test(t)), 'chỉ hỏi chủ đề đang mở ' + d.only.join(','));
+  await shot('english-g1-world');
+  // Nghe và đưa theo chủ đề: mở thẳng cảnh soạn cặp, bạn nhờ đồ của chủ đề
+  const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); window.FE_FOCUS={scene:'bag', words:['book','pen','pencil','bag','ruler','crayon','chair']}; openGame('fetch'); await w(900);
+    return {scene:document.querySelector('.stage').__scene || (document.querySelector('[data-m]') ? 'open' : ''), bubble:(document.querySelector('.fe-bubble')||{}).textContent||''}; })()`);
+  assert(f.scene && /pencil|ruler|book|crayon|pen|bút|thước|sách|sáp/.test(f.bubble), 'Nghe và đưa mở thẳng cảnh soạn cặp với đồ của chủ đề ' + JSON.stringify(f));
+  // Studio lớp 1: 3 từ + 1 mẫu câu của chủ đề
+  const st = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); store.set('enwTopic', 'g1-family'); openGame('enworld'); await w(400); const t=document.querySelector('.ewdoor[data-door="talk"]'); if(t) t.click(); await w(1500);
+    const c=typeof StudioCards==='object' && StudioCards.cur; return c ? {n:c.steps.length, words:c.steps.map(s=>s.w), key:c.key} : null; })()`);
+  assert(st && st.key === 'english:g1-family', 'Studio mở thẻ của chủ đề ' + JSON.stringify(st));
+  assert(st.words.filter(x => /^This is my \w+\.$/.test(x)).length === 1 && st.words.filter(x => !/ /.test(x)).length === 3, 'thẻ có 3 từ và 1 mẫu câu ' + JSON.stringify(st.words));
+  // khu bố mẹ: học kỳ, hiện chữ, bảng tra sách (chỉ ở đây)
+  const p = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); openParent(); await w(600); const s=document.getElementById('pEnSeen');
+    return {term:!!document.getElementById('enTerm'), ref:!!document.getElementById('pEnRef'), refTxt:(document.getElementById('pEnRef')||{}).textContent||''}; })()`);
+  assert(p.term && p.ref && /Global Success 1: Unit 1/.test(p.refTxt) && !/In the school playground/.test(p.refTxt), 'khu bố mẹ có học kỳ và bảng tra sách (chỉ số Unit) ' + p.refTxt.slice(0, 160));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 test('a2hs-voice: giọng AI là mặc định khi bố mẹ chưa chọn (đã chọn giọng khác thì giữ); nút 📲 hướng dẫn đưa app ra màn hình chính theo đúng máy, iPad chờ mở từ biểu tượng mới tải giọng AI', async () => {

@@ -61,7 +61,7 @@ const eng = fs.readFileSync(path.join(ROOT, 'js', 'english.js'), 'utf8');
 const raw = eng.slice(eng.indexOf('const EN_RAW = `') + 16); for (const l of raw.slice(0, raw.indexOf('`')).trim().split('\n')) { const w = l.split('|')[0]; if (w) words.add(w.trim()); }
 for (const f of ['english-world.js', 'studio-cards.js']) {
   const p = path.join(ROOT, 'js', f); if (!fs.existsSync(p)) continue;
-  let src = fs.readFileSync(p, 'utf8'); if (f === 'studio-cards.js') { const i = src.indexOf('const STUDIO_EN'); src = src.slice(i, src.indexOf('\n};', i)); }   // chỉ câu mẫu tiếng Anh, bỏ tên lớp CSS
+  let src = fs.readFileSync(p, 'utf8'); if (f === 'studio-cards.js') { const i = src.indexOf('const STUDIO_EN'); src = src.slice(i, src.indexOf('\n};', i)); } else { const i = src.indexOf('const EN_TOPICS'); src = src.slice(i, src.indexOf('const EN_MN_FUNC')); }   // english-world: chỉ kho chủ đề   // chỉ câu mẫu tiếng Anh, bỏ tên lớp CSS
   for (const m of src.matchAll(/['"`]([A-Za-z][A-Za-z ,.!?'-]{1,80})['"`]/g)) for (const t of m[1].toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || []) words.add(t);
 }
 

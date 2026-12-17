@@ -47,7 +47,7 @@ async function phonemize(text, voice){
       locateFile: u => u.endsWith('.wasm') ? phUrls.wasm : u.endsWith('.data') ? phUrls.data : u })
     .then(m => m.callMain(['-l', voice, '--input', JSON.stringify([{text}]), '--espeak_data', '/espeak-ng-data'])).catch(no); });
 }
-async function predict(text, v){
+async function predict(text, v, sc){
   const {s, cfg} = await session(v);
   step = 'đổi chữ ra âm'; const ph = await phonemize(text, cfg.espeak.voice), inf = cfg.inference;
   const M = cfg.phoneme_id_map, ids = [...M['^']];   // mã âm theo bảng của chính giọng đó: ^ + (âm, _)… + $
@@ -55,7 +55,7 @@ async function predict(text, v){
   ids.push(...M['$']);
   const feeds = { input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)])),
-    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, inf.length_scale, inf.noise_w])) };
+    scales: new ort.Tensor('float32', Float32Array.from(sc && sc.length===3 ? sc : [inf.noise_scale, inf.length_scale, inf.noise_w])) };
   if (cfg.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]));
   step = 'tạo tiếng nói'; const out = await s.run(feeds);
   return {pcm: out.output.data, rate: cfg.audio.sample_rate};
@@ -66,7 +66,7 @@ self.onmessage = async e => {
     if (op === 'stored') { const c = await caches.open(CACHE), ks = new Set((await c.keys()).map(r => r.url)); postMessage({id, ok: files(args.v).every(u => ks.has(u))}); }
     else if (op === 'download') { await download(args.v, p => postMessage({id, prog: p})); postMessage({id, ok: true}); }
     else if (op === 'warm') { await predict('a', args.v); postMessage({id, ok: true}); }
-    else if (op === 'predict') { const r = await predict(args.text, args.v); postMessage({id, ok: r}, [r.pcm.buffer]); }
+    else if (op === 'predict') { const r = await predict(args.text, args.v, args.sc); postMessage({id, ok: r}, [r.pcm.buffer]); }
     else if (op === 'remove') { sess = null;   // bản 180: xoá đúng giọng được chọn; không còn giọng nào thì xoá luôn thư viện
       const c = await caches.open(CACHE); if (args && args.v && PATHS[args.v]) for (const u of [HF + PATHS[args.v], HF + PATHS[args.v] + '.json']) await c.delete(u);
       const ks = new Set((await c.keys()).map(r => r.url)); if (!args || !args.v || !Object.keys(PATHS).some(v => ks.has(HF + PATHS[v]))) await caches.delete(CACHE);

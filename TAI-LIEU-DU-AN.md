@@ -380,3 +380,15 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Tiếng Anh mầm non, lớp 1 (`gentle` trong `startEnglish` → `quiz` của core.js): chọn sai không âm báo sai, không `Mascot.oops` – lời "Ồ, mình cũng hay nhầm…" rồi nghe lại câu hỏi. Studio: "Cùng nói nào!" ở mọi từ mới (mầm non, lớp 1), lớp 1 không giới hạn Nghe lại.
 - Thêm chủ đề: thêm mục vào `EN_TOPICS` (từ có trong EN_RAW; từ mới thì chạy `tools/ipa_us.mjs`), chạy `node tools/en_check.mjs` (CEFR-J trong `tools/data/cefrj/`), đưa chủ dự án duyệt truyện/chant. Không cần tạo file giọng.
 - Test: `english-world`.
+
+## 33. 🌍 Tiếng Anh lớp 1 – học kỳ 1 (bản 182)
+- 5 chủ đề lớp 1 trong `EN_TOPICS` (`lvl:1, term:1`): 👋 Chào nhau nào · 🎒 Cặp sách của mình · 🌈 Cầu vồng · 👪 Người thân trong nhà · 🔢 Đếm cùng bé. Tên do app đặt; **màn của bé không bao giờ hiện tên/số Unit sách** – trường `ref` ({gs:[…], ss:[…]}) chỉ hiện ở Trang bố mẹ → 🌍 Con đã quen → 📚 bảng tra.
+- Trường thêm của chủ đề lớp 1: `patterns` (≥ 2 mẫu câu), `frame` (khung câu một chỗ trống: câu hỏi `q`, câu `s` có `___`, các từ `fill`), `slip` (câu cáo nói nhầm), `recycle` (chủ đề trước để ôn), `fetch` (cảnh Nghe và đưa), `rhymes` (đồng dao đã có), `story.rep` (mẫu câu truyện lặp ≥ 3 lần). Mầm non `from` → chủ đề lớp 1 nối tiếp.
+- Học kỳ: `enTerm()` – `settings.enTerm` 'auto' | 1 | 2 (tự động: tháng 9 – tháng 1 là học kỳ 1). Học kỳ 1: không câu chữ cái, chữ tiếng Anh nhỏ (lớp `en-quiet`); bố mẹ tắt chữ hẳn (`settings.enShowText=false` → `en-hide`).
+- Trò Tiếng Anh lớp 1 (`ENG[1]`): `eg1Listen`, `eg1PicWord` (từ của chủ đề đã mở, ưu tiên từ ít gặp theo `EnSeen`), `eg1Frame` (mẫu câu), `eg1Class` (lời cô giáo, học kỳ 1 bỏ "Write your name"), `eg1Review` (ôn mầm non), `eg1Letter` (chữ cái chỉ học kỳ 2). `window.EN_FOCUS = id chủ đề` → chỉ chủ đề đó (bỏ khi rời trò). Ghép chữ 3 chữ cái chuyển sang lớp 2. `letterQ` chỉ lấy chữ khớp chữ đầu của từ (bỏ X – Fox).
+- Chính tả theo giọng: `enSp(text)` – Anh-Mỹ đổi colour→color, favourite→favorite, mum→mom (dữ liệu lưu dạng Anh-Anh).
+- Studio lớp 1: cửa 🎤 Nói đưa `EN_WORLD_TOPIC[3]` = một câu khung đã điền → thẻ có 3 từ + 1 mẫu câu.
+- Nghe và đưa: `window.FE_FOCUS = {scene, words}` → mở thẳng cảnh, bạn nhờ đồ của chủ đề trước.
+- `tools/en_check.mjs` lớp 1: được dùng từ của chủ đề ôn, từ mẫu câu, `EN_G1_FUNC` (từ chức năng A1 + tên nhân vật app); câu truyện ≤ 7 từ, một câu mỗi trang (cặp hỏi – đáp tính là một), `story.rep` lặp ≥ 3 lần.
+- Sửa kèm: (1) Thế giới tiếng Anh theo chế độ sáng/tối – màu dùng biến `--ew-*` (`:root` sáng, `[data-mode=dark]` tối), không viết cứng màu sáng; (2) giọng AI tiếng Anh: `AIVoiceEn.synth` thêm dấu chấm cho câu/từ chưa có dấu kết thúc – Piper đọc "duck" trần ra ~2 giây, giật 5 đoạn, "duck." ~0,5 giây; worker nhận thêm `sc` (noise, length, noise_w) để thử; (3) Studio: chỉ lớp 1 được nghe mẫu quá 2 lần (bản 181 nới nhầm cả mầm non).
+- Test: `english-g1`.

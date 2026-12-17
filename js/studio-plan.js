@@ -86,6 +86,7 @@ Object.assign(StudioCards, {
       cur.steps=ix.map(i=>({e:P[i]})); cur.model=it[1]; cur.key='retell:'+P.join(''); }
     else if(id==='english'){ const W0=window.EN_WORLD_TOPIC, T=W0 ? [W0] : this.enTopics(), t=W0 ? W0 : T[nx('mn:en') % T.length],   /* bản 181: mở từ 🌍 Thế giới tiếng Anh – dùng từ của chủ đề đang học */ W=t[2].slice().sort(()=>Math.random()-0.5).slice(0, 3);
       cur.steps=W.map(w=>({e:w.e, c:w.c, w:w.w}));
+      if(W0 && W0[3]) cur.steps.push({e:W0[3].e, c:W0[3].c, w:W0[3].w, pat:true});   // bản 182: lớp 1 – 3 từ + 1 mẫu câu của chủ đề
       if(big){ const ch=STUDIO_CHANT[nx('mn:chant') % STUDIO_CHANT.length]; cur.steps.push({e:ch[0], w:ch[1]+' '+ch[2], chant:[ch[1], ch[2]]}); }
       cur.key='english:'+t[0]; cur.topic=t; }
     else if(id==='read'){ const R=(typeof STORIES!=='undefined' ? STORIES : []).filter(s=>s.grp==='rhyme'), fr=this._fromRecent && this._fromRecent.id==='read' ? this._fromRecent.story : null;
@@ -145,7 +146,7 @@ Object.assign(StudioCards, {
       const dots=el('div','sdk-dots'); c.steps.forEach((_, i)=>dots.appendChild(el('i', i===c.i && (rec || c.phase==='seg') ? 'now' : i<c.i ? 'done' : ''))); x.appendChild(dots); }
     const vol=el('div','sdk-vol', '<span>👂</span><b><i></i></b>'); vol.hidden=!S.mic; x.appendChild(vol);
     if(rec && c.id!=='intro'){ const row=el('div','sd-cbtns');
-      if(c.id==='english'){ const h=el('button','sd-cbtn sdk-hear','🔊 '+tr('Nghe lại','Again')); h.disabled=levelNum()>1 && (c.hears||[])[c.i]>=2; h.onclick=()=>{ sfx.tap(); this.enModel(S, true); }; row.appendChild(h); }
+      if(c.id==='english'){ const h=el('button','sd-cbtn sdk-hear','🔊 '+tr('Nghe lại','Again')); h.disabled=levelNum()!==1 && (c.hears||[])[c.i]>=2; h.onclick=()=>{ sfx.tap(); this.enModel(S, true); }; row.appendChild(h); }
       const last=c.i>=c.steps.length-1, n=el('button','sd-cbtn sdk-next', last ? '⏹ '+tr('Xong','Done') : '➡️'); n.setAttribute('aria-label', last ? tr('Xong','Done') : tr('Tiếp','Next'));
       n.onclick=()=>{ sfx.tap(); if(last) S.recStop(); else this.step(S, c.i+1); }; row.appendChild(n); x.appendChild(row); }
     S.root.appendChild(x); if(c.phase==='demo'){ const m=x.querySelector('.sdk-mate'); if(m) m.classList.add('talk'); }
@@ -164,7 +165,7 @@ Object.assign(StudioCards, {
   /* câu mẫu tiếng Anh: tối đa 2 lần mỗi từ (lần tự đọc tính là 1) */
   enModel(S, again, free){
     const c=this.cur; if(!c || c.id!=='english') return Promise.resolve(); const s=c.steps[c.i]; c.hears=c.hears||[];
-    if(!free){ if((c.hears[c.i]||0)>=2) return Promise.resolve(); c.hears[c.i]=(c.hears[c.i]||0)+1; if(again) this.bar(S); }
+    if(!free){ if(levelNum()!==1 && (c.hears[c.i]||0)>=2) return Promise.resolve(); c.hears[c.i]=(c.hears[c.i]||0)+1; if(again) this.bar(S); }
     stopSpeech(); if(s.chant) return speakRaw(s.chant[0], 'en', {rate:this.rate()}).then(()=>speakRaw(s.chant[1], 'en', {rate:this.rate()}));
     return speakRaw(s.w, 'en', {rate:this.rate()});
   },

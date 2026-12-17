@@ -57,10 +57,10 @@ function gradeGame(stage, o){
       pickTarget: make,
       key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+(q.prev||grade)} · ${q.topic}: ${plain(q.q).slice(0,60)}`,
       options: q => shuffle([q.a, ...shuffle(q.opts.filter(x=>x!==q.a)).slice(0,3)]),
-      same: (x,q) => x===String(q.a),
+      same: (x,q) => x===String(q.a) || (Array.isArray(q.alts) && q.alts.map(String).includes(x)),   // F0: q.alts = đáp án khác cũng đúng (câu hỏi sở thích)
       renderChoice: x => isEmo(x) ? `<span class="emo ${animOf(plain(x),'a-jelly')}" style="display:inline-block">${x}</span>` : x,
       renderPrompt: (box,q) => { box.append(el('div','mtopic',(q.prev ? `<span class="prevbadge">🔁 ${tr('Ôn lớp '+q.prev,'Review grade '+q.prev)}</span> ` : '')+q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); if(o.promptExtra) try{ o.promptExtra(box,q,grade); }catch(e){} },
-      onRight: (box,q) => { if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); if(o.rightExtra) try{ o.rightExtra(box,q,grade); }catch(e){} },
+      onRight: (box,q,b) => { q.picked = b && b.__it!=null ? String(b.__it) : String(q.a); if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); if(o.rightExtra) try{ o.rightExtra(box,q,grade); }catch(e){} },
       askText: q => (o.say && o.say(q,grade)) || '',
       gentle: o.gentle ? ()=>o.gentle(grade) : null,
       rightText: q => [praise(), ...((o.sayRight && o.sayRight(q,grade)) || [])],

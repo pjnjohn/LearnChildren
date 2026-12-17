@@ -10,7 +10,7 @@
    ========================================================= */
 /* từ: [hình, từ, cụm cho câu "This is …"/"These are …", số nhiều] – hình là emoji, hoặc '#màu' cho chủ đề màu */
 const EN_TOPICS = [
-  { id:'animals', ic:'🐶', vi:'Con vật', en:'Animals', lvl:'mn', c:'#f6c98a',
+  { id:'animals', ic:'🐶', vi:'Con vật', en:'Animals', lvl:'mn', c:'#f6c98a', from:'g1-animals',
     words:[['🐱','cat','a cat',0,['🐾','Vuốt râu mèo','Cat whiskers']],['🐶','dog','a dog',0,['🐕','Vẫy đuôi','Wag your tail']],['🦆','duck','a duck',0,['🦆','Vỗ cánh','Flap your wings']],['🐟','fish','a fish',0,['🌊','Tay bơi như cá','Swim like a fish']],
            ['🐮','cow','a cow',0,['🐂','Làm sừng bò','Cow horns']],['🐷','pig','a pig',0,['🐽','Đẩy mũi heo','Push up your nose']],['🐸','frog','a frog',0,'bounce'],['🐦','bird','a bird',0,['🕊️','Tay bay như chim','Fly like a bird']]],
     story:{ id:'enw-animals', ic:'🐾', vi:'Mình thấy các con vật', en:'I See Animals', color:'#f6c98a',
@@ -28,7 +28,7 @@ const EN_TOPICS = [
       ['Dog, dog, woof, woof!','Chó ơi, gâu gâu!','stomp'],
       ['Duck, duck, quack, quack!','Vịt ơi, cạp cạp!','wave'],
       ['Frog, frog, jump, jump!','Ếch ơi, nhảy nhảy!','bounce'] ] } },
-  { id:'colors', ic:'🎨', vi:'Màu sắc', en:'Colors', lvl:'mn', c:'#c6b6f0',
+  { id:'colors', ic:'🎨', vi:'Màu sắc', en:'Colors', lvl:'mn', c:'#c6b6f0', from:'g1-colours',
     words:[['#e53935','red','red',0,['🍎','Chỉ quả táo','Point to an apple']],['#1e88e5','blue','blue',0,['🌊','Tay sóng biển','Make waves']],['#fdd835','yellow','yellow',0,['☀️','Tay mặt trời','Make a sun']],['#43a047','green','green',0,['🌳','Tay làm cây','Be a tree']],
            ['#fb8c00','orange','orange',0,['🍊','Ôm quả cam tròn','Hold a round orange']],['#f48fb1','pink','pink',0,['🌸','Tay nở hoa','Bloom like a flower']],['#8e24aa','purple','purple',0,['🍇','Hái chùm nho','Pick some grapes']]],
     story:{ id:'enw-colors', ic:'🌈', vi:'Màu của mình', en:'My Colors', color:'#c6b6f0',
@@ -63,13 +63,119 @@ const EN_TOPICS = [
       ['Clap, clap, clap your hands,','Vỗ, vỗ, vỗ tay nào,','clap'],
       ['Stamp, stamp, stamp your feet,','Dậm, dậm, dậm chân nào,','stomp'],
       ['Shake, shake, shake your hands,','Lắc, lắc, lắc tay nào,','shake'],
-      ['Pat, pat, pat your head!','Vỗ, vỗ, vỗ đầu nào!',['🙆','Vỗ đầu','Pat your head']] ] } }
+      ['Pat, pat, pat your head!','Vỗ, vỗ, vỗ đầu nào!',['🙆','Vỗ đầu','Pat your head']] ] } },
+  /* ===== LỚP 1 – HỌC KỲ 1 (bản 182): nghe và nói, chưa có chữ cái. Tên chủ đề do app đặt – màn của bé KHÔNG hiện tên/số Unit sách (ref chỉ ở khu bố mẹ).
+     frame = khung câu một chỗ trống (bé chạm hình để điền), slip = cáo nói nhầm [hình đúng, câu nhầm], recycle = chủ đề trước để ôn ===== */
+  { id:'g1-hello', ic:'👋', vi:'Chào nhau nào', en:'Hello, friends!', lvl:1, term:1, c:'#ffd59e',
+    words:[['👋','hello','Hello!',0,'wave'],['🙋','hi','Hi!',0,'raise'],['🚶','goodbye','Goodbye!',0,'wave'],['🙏','thank you','Thank you!',0,['🙏','Chắp tay','Hands together']],
+           ['👍','yes','Yes!',0,['👍','Gật đầu','Nod your head']],['🙅','no','No!',0,['🙅','Lắc đầu','Shake your head']],['👦','boy','a boy',0,['👦','Chỉ bạn trai','Point to a boy']],['👧','girl','a girl',0,['👧','Chỉ bạn gái','Point to a girl']]],
+    patterns:['Hi, I\'m Nam.','Goodbye, Mai.'], frame:{q:'Are you a boy or a girl?', s:'I\'m a ___.', fill:['boy','girl']},
+    slip:['👋','Goodbye!'], ref:{gs:[1], ss:['Getting Started']}, recycle:[],
+    story:{ id:'enw-g1-hello', rep:"Hi, I'm", ic:'🐻', vi:'Bạn mới của Gấu', en:'Bear\'s New Friends', color:'#ffd59e',
+      tips:[[1,'Hỏi con: “Con là boy hay girl?” rồi chào con: “Hi, I\'m Mẹ!”'],[5,'Bố mẹ vẫy tay lúc đi ngủ mà cố tình nói “Hello!” – để con sửa “Goodbye!”']],
+      pages:[
+        ['garden',[['🐻',50,62,1.9]],'Xin chào, mình là Gấu.','Hello, I\'m Bear.'],
+        ['garden',[['🐻',28,64,1.2],['👦',68,62,1.6]],'Chào bạn, mình là Nam.','Hi, I\'m Nam.'],
+        ['garden',[['🐻',28,64,1.2],['👧',68,62,1.6]],'Chào bạn, mình là Mai.','Hi, I\'m Mai.'],
+        ['garden',[['🐻',28,64,1.2],['🐰',68,64,1.6]],'Chào bạn, mình là Thỏ.','Hi, I\'m Bunny.'],
+        ['garden',[['👦',20,64,1.1],['👧',40,64,1.1],['🐰',60,66,1.1],['🐻',80,64,1.2]],'Cảm ơn các bạn nhé!','Thank you, friends!'],
+        ['night',[['🐻',50,62,1.6],['👋',72,40,1]],'Tạm biệt các bạn!','Goodbye, friends!']
+      ] },
+    chant:{ vi:'Chào nhau', en:'Hello song', lines:[
+      ['Hello, hello, hi, hi, hi!','Xin chào, xin chào, chào, chào, chào!','wave'],
+      ['Hello, friends, hi, hi, hi!','Chào các bạn, chào, chào, chào!','raise'],
+      ['Goodbye, goodbye, bye, bye, bye!','Tạm biệt, tạm biệt, bai, bai, bai!','wave'],
+      ['Goodbye, friends, bye, bye, bye!','Tạm biệt các bạn, bai, bai, bai!','clap'] ] } },
+  { id:'g1-school', ic:'🎒', vi:'Cặp sách của mình', en:'My school bag', lvl:1, term:1, c:'#bfe3ff',
+    words:[['📖','book','a book',0,['📖','Mở sách','Open a book']],['🖊️','pen','a pen',0,['✍️','Viết trên không','Write in the air']],['✏️','pencil','a pencil',0,['✍️','Viết trên không','Write in the air']],
+           ['🎒','bag','a bag',0,['🎒','Đeo cặp','Put on your bag']],['📏','ruler','a ruler',0,['📏','Dang tay đo dài','Show how long']],['🖍️','crayon','a crayon',0,['🖍️','Tô màu trên không','Colour in the air']],['💺','chair','a chair',0,['💺','Ngồi xuống','Sit down']]],
+    patterns:['What\'s this? It\'s a pen.','Open your book.'], frame:{q:'What\'s this?', s:'It\'s a ___.', fill:['book','pen','pencil','bag','ruler','crayon','chair']},
+    slip:['✏️','It\'s a ruler!'], ref:{gs:[1,3,4,6], ss:[2]}, recycle:['g1-hello'], fetch:'bag',
+    story:{ id:'enw-g1-school', rep:"It's a", ic:'🐰', vi:'Cặp của Thỏ đâu rồi?', en:'Where Is My Bag?', color:'#bfe3ff',
+      tips:[[2,'Hỏi con (cầm bút chì thật): “Cái này tiếng Anh gọi là gì?”'],[4,'Bố mẹ cầm bút chì mà nói “It\'s a ruler!” – để con sửa.']],
+      pages:[
+        ['home',[['🐰',50,62,1.8]],'Cặp của mình đâu rồi?','Where is my bag?'],
+        ['home',[['🐰',30,64,1.2],['📖',66,56,1.5]],'Cái gì đây? Là quyển sách.','What\'s this? It\'s a book.'],
+        ['home',[['🐰',30,64,1.2],['✏️',66,56,1.5]],'Cái gì đây? Là bút chì.','What\'s this? It\'s a pencil.'],
+        ['home',[['🐰',30,64,1.2],['📏',66,56,1.5]],'Cái gì đây? Là cái thước.','What\'s this? It\'s a ruler.'],
+        ['home',[['🐰',30,64,1.2],['🖊️',66,56,1.5]],'Cái gì đây? Là cây bút.','What\'s this? It\'s a pen.'],
+        ['home',[['🐰',34,64,1.4],['🎒',66,58,1.6]],'Nhìn kìa, cặp của mình đây rồi!','Look, it\'s my bag!']
+      ] },
+    chant:{ vi:'Cặp sách', en:'School bag chant', lines:[
+      ['Book, pen, pencil, bag,','Sách, bút, bút chì, cặp,','clap'],
+      ['Open, open, open your bag!','Mở, mở, mở cặp ra!',['🎒','Mở cặp','Open your bag']],
+      ['Ruler, pencil, pen, and book,','Thước, bút chì, bút và sách,','pat'],
+      ['Look, look, look at my book!','Nhìn, nhìn, nhìn sách của mình!',['📖','Giơ sách','Show your book']] ] } },
+  { id:'g1-colours', ic:'🌈', vi:'Cầu vồng', en:'Rainbow colours', lvl:1, term:1, c:'#e5d4ff',
+    words:[['#e53935','red','It\'s red!',0,['🍎','Chỉ quả táo','Point to an apple']],['#1e88e5','blue','It\'s blue!',0,['🌊','Tay sóng biển','Make waves']],['#fdd835','yellow','It\'s yellow!',0,['☀️','Tay mặt trời','Make a sun']],
+           ['#43a047','green','It\'s green!',0,['🌳','Tay làm cây','Be a tree']],['#f48fb1','pink','It\'s pink!',0,['🌸','Tay nở hoa','Bloom like a flower']],['#fb8c00','orange','It\'s orange!',0,['🍊','Ôm quả cam tròn','Hold a round orange']],
+           ['#263238','black','It\'s black!',0,['🌑','Nhắm mắt – tối thui','Close your eyes']],['#f5f5f5','white','It\'s white!',0,['☁️','Tay đám mây','Make a cloud']]],
+    patterns:['What colour is it? It\'s red.','I like blue.'], frame:{q:'What colour do you like?', s:'I like ___.', fill:['red','blue','yellow','green','pink','orange','black','white']},
+    slip:['#e53935','It\'s blue!'], ref:{gs:[6], ss:[3]}, recycle:['g1-hello','g1-school'],
+    story:{ id:'enw-g1-colours', rep:"Look, it's", ic:'🐟', vi:'Cá nhỏ đổi màu', en:'Little Fish', color:'#e5d4ff',
+      tips:[[1,'Hỏi con: “Trong phòng mình có gì màu red?”'],[5,'Bố mẹ chỉ quả táo đỏ mà nói “It\'s blue!” – để con sửa.']],
+      pages:[
+        ['sea',[['🐟',50,62,1.8]],'Đây là Cá Nhỏ.','This is Little Fish.'],
+        ['sea',[['🐟',42,64,1.6],['🍓',72,36,1]],'Nhìn kìa, màu đỏ!','Look, it\'s red!'],
+        ['sea',[['🐟',42,64,1.6],['🍋',72,36,1]],'Nhìn kìa, màu vàng!','Look, it\'s yellow!'],
+        ['sea',[['🐟',42,64,1.6],['🍀',72,36,1]],'Nhìn kìa, màu xanh lá!','Look, it\'s green!'],
+        ['sea',[['🐟',42,64,1.6],['💧',72,36,1]],'Nhìn kìa, màu xanh dương!','Look, it\'s blue!'],
+        ['sea',[['🐟',50,62,1.8],['💙',74,36,0.9]],'Mình thích màu xanh dương!','I like blue!']
+      ] },
+    chant:{ vi:'Cầu vồng', en:'Rainbow chant', lines:[
+      ['Red and blue and yellow, too,','Đỏ, xanh dương và cả vàng nữa,','clap'],
+      ['Green and pink, I like you!','Xanh lá và hồng, mình thích bạn!','wave'],
+      ['Orange, black, and white, I see,','Cam, đen và trắng, mình thấy,','raise'],
+      ['Colours, colours, look at me!','Màu ơi màu, nhìn mình này!','stomp'] ] } },
+  { id:'g1-family', ic:'👪', vi:'Người thân trong nhà', en:'People I love', lvl:1, term:1, c:'#ffd1dc',
+    words:[['👩','mother','my mother',0,['🤗','Ôm mẹ','Hug mum']],['👨','father','my father',0,['💪','Gồng tay khoẻ','Strong arms']],['👦','brother','my brother',0,['🤝','Bắt tay','Shake hands']],
+           ['👧','sister','my sister',0,['🤝','Bắt tay','Shake hands']],['👶','baby','my baby',0,['👶','Ru em bé','Rock a baby']],['👵','grandma','my grandma',0,['👓','Đeo kính','Put on glasses']],['👴','grandpa','my grandpa',0,['👴','Chống gậy','Walk with a stick']]],
+    patterns:['This is my mother.','Nice to meet you.'], frame:{q:'Who is this?', s:'This is my ___.', fill:['mother','father','brother','sister','baby','grandma','grandpa']},
+    slip:['👶','This is my grandpa!'], ref:{gs:[10,15], ss:[1]}, recycle:['g1-school','g1-colours'],
+    story:{ id:'enw-g1-family', rep:"This is my", ic:'🐱', vi:'Album ảnh của Mèo', en:'Cat\'s Photos', color:'#ffd1dc',
+      tips:[[1,'Hỏi con: “Mother là ai nhỉ? Con chỉ cho mẹ xem!”'],[4,'Bố mẹ chỉ em bé mà nói “This is my grandpa!” – để con sửa.']],
+      pages:[
+        ['home',[['🐱',50,62,1.8]],'Xem ảnh của mình nhé.','Look at my photos.'],
+        ['home',[['🐱',28,66,1.1],['👩',66,58,1.6]],'Đây là mẹ của mình.','This is my mother.'],
+        ['home',[['🐱',28,66,1.1],['👨',66,58,1.6]],'Đây là bố của mình.','This is my father.'],
+        ['home',[['🐱',28,66,1.1],['👧',66,58,1.6]],'Đây là chị của mình.','This is my sister.'],
+        ['home',[['👵',36,60,1.4],['👴',66,60,1.4]],'Đây là ông bà của mình.','This is my grandma and grandpa.'],
+        ['home',[['👩',18,60,1],['👨',36,60,1],['👧',54,62,0.9],['👶',70,66,0.8],['🐱',86,66,0.9]],'Mình yêu gia đình mình!','I love my family!']
+      ] },
+    chant:{ vi:'Gia đình vui', en:'Family chant', lines:[
+      ['Mother, father, sister, me,','Mẹ, bố, chị và mình,','clap'],
+      ['We are a happy family!','Cả nhà mình vui ghê!','raise'],
+      ['Grandma, grandpa, brother, too,','Bà, ông, và cả anh nữa,','wave'],
+      ['Baby, baby, I love you!','Em bé ơi, mình yêu em!',['🤗','Ôm thật chặt','Big hug']] ] } },
+  { id:'g1-numbers', ic:'🔢', vi:'Đếm cùng bé', en:'Count with me', lvl:1, term:1, c:'#c8f0d0',
+    words:[['1️⃣','one','One!',0,['☝️','Giơ một ngón','One finger']],['2️⃣','two','Two!',0,['✌️','Giơ hai ngón','Two fingers']],['3️⃣','three','Three!',0,['🖐️','Đếm ngón tay','Count your fingers']],['4️⃣','four','Four!',0,['🖐️','Đếm ngón tay','Count your fingers']],
+           ['5️⃣','five','Five!',0,['🖐️','Xoè cả bàn tay','Show five']],['6️⃣','six','Six!',0,['🖐️','Đếm ngón tay','Count your fingers']],['7️⃣','seven','Seven!',0,['🖐️','Đếm ngón tay','Count your fingers']],['8️⃣','eight','Eight!',0,['🖐️','Đếm ngón tay','Count your fingers']],
+           ['9️⃣','nine','Nine!',0,['🖐️','Đếm ngón tay','Count your fingers']],['🔟','ten','Ten!',0,['🙌','Xoè hai bàn tay','Show ten']]],
+    patterns:['How many? Three.','I\'m six.'], frame:{q:'How old are you?', s:'I\'m ___.', fill:['five','six','seven']},
+    slip:['3️⃣','Two!'], ref:{gs:[9,16], ss:[7]}, recycle:['g1-colours','g1-family'], rhymes:['en-buckle'],
+    story:{ id:'enw-g1-numbers', rep:"How many fish?", ic:'🐟', vi:'Mấy bạn cá?', en:'How Many Fish?', color:'#c8f0d0',
+      tips:[[2,'Đếm cùng con bằng tiếng Anh: “one, two, three!” – chạm từng bạn cá.'],[5,'Bố mẹ đếm thiếu một (“one, two, four…”) – để con sửa.']],
+      pages:[
+        ['sea',[['🐟',50,62,1.6]],'Có mấy bạn cá? Một!','How many fish? One!'],
+        ['sea',[['🐟',38,62,1.4],['🐟',62,62,1.4]],'Có mấy bạn cá? Hai!','How many fish? Two!'],
+        ['sea',[['🐟',28,62,1.3],['🐟',50,56,1.3],['🐟',72,64,1.3]],'Có mấy bạn cá? Ba!','How many fish? Three!'],
+        ['sea',[['🐟',20,60,1.1],['🐟',38,66,1.1],['🐟',56,58,1.1],['🐟',74,66,1.1],['🐟',88,58,1.1]],'Có mấy bạn cá? Bốn, năm!','How many fish? Four, five!'],
+        ['sea',[['🐟',14,58,0.9],['🐟',28,68,0.9],['🐟',40,56,0.9],['🐟',52,68,0.9],['🐟',64,56,0.9],['🐟',76,68,0.9],['🐟',86,56,0.9],['🐟',92,70,0.9]],'Có mấy bạn cá? Sáu, bảy, tám!','How many fish? Six, seven, eight!'],
+        ['sea',[['🐟',12,58,0.8],['🐟',22,68,0.8],['🐟',32,56,0.8],['🐟',42,68,0.8],['🐟',52,56,0.8],['🐟',62,68,0.8],['🐟',72,56,0.8],['🐟',80,68,0.8],['🐟',88,56,0.8],['🐟',94,70,0.8]],'Chín, mười, mình thấy mười bạn cá!','Nine, ten, I see ten fish!']
+      ] },
+    chant:{ vi:'Đếm và nhảy', en:'Counting chant', lines:[
+      ['One, two, three, jump with me!','Một, hai, ba, nhảy cùng mình!','bounce'],
+      ['Four, five, six, clap, clap, clap!','Bốn, năm, sáu, vỗ, vỗ, vỗ!','clap'],
+      ['Seven, eight, nine, stamp in line!','Bảy, tám, chín, dậm chân theo hàng!','stomp'],
+      ['Ten, ten, ten, let\'s count again!','Mười, mười, mười, mình đếm lại nào!','raise'] ] } }
 ];
 /* từ chức năng cơ bản mầm non được dùng thêm trong truyện/chant (tools/en_check.mjs đọc danh sách này) */
+/* lớp 1: từ chức năng A1 + tên nhân vật của app (tools/en_check.mjs) */
+const EN_G1_FUNC = ['what','where','who','how','many','old','am','i\'m','it\'s','what\'s','let\'s','we','you','are','do','like','have','can','with','in','of','for','to','now','open','close','bye','friends','family','happy','photos','little','count','again','line','nice','meet','bear','bunny','nam','mai','cat','fish','oh','up','down','sit','stand'];
 const EN_MN_FUNC = ['i','see','a','the','is','it','my','your','this','these','are','and','too','look','at','me','love','hear','eat','one','two','three','clap','stamp','shake','pat','jump','hello','yes','no'];
-const enwStory = t => Object.assign({lang:'en', grp:'enworld', glossTap:true, enTopic:t.id}, t.story, { pages:t.story.pages.map(([bg, pic, vi, en])=>({bg, pic, vi, en})) });
+const enwStory = t => Object.assign({lang:'en', grp:'enworld', glossTap:true, enTopic:t.id}, t.story, { pages:t.story.pages.map(([bg, pic, vi, en])=>({bg, pic, vi, en:enSp(en)})) });   // enSp: colour/color theo giọng
 const enwPic = (w, cls) => w[0][0]==='#' ? `<span class="${cls||'ewpic'} ewsw" style="background:${w[0]}"></span>` : `<span class="${cls||'ewpic'}">${w[0]}</span>`;
-const enwSay = w => (w[3] ? 'These are ' : 'This is ')+w[2]+'!';
+const enwSay = w => /[.!?]$/.test(w[2]) ? w[2] : (w[3] ? 'These are ' : 'This is ')+w[2]+'!';
 
 /* 📒 sổ từ đã gặp – theo từng bé (KID_KEYS), chỉ số nguyên: {n lần, d số ngày khác nhau, last ngày gặp cuối, f:[đúng ngay lần đầu, số lần hỏi], fd số ngày chọn đúng ngay, fl ngày đúng cuối}
    "Quen rồi" = khoảng 10 lần VÀ ≥ 3 ngày (mầm non) / ≥ 4 ngày (lớp 1+). Không hiện cho bé. */
@@ -120,7 +226,10 @@ function startEnWorld(stage){
   stage.innerHTML='';
   const root=el('div','ew'); stage.appendChild(root);
   let gen=0, topic=EN_TOPICS.find(t=>t.id===store.get('enwTopic', ''))||null, chantStop=null;
-  const lvOk=t=>t.lvl==='mn' || levelNum()>=+t.lvl;
+  /* bản 182: mầm non chỉ thấy chủ đề mầm non; lớp 1+ thấy chủ đề lớp 1 đã tới học kỳ (settings.enTerm), rồi chủ đề mầm non để ôn */
+  const g1=levelNum()>=1, lvOk=t=>t.lvl==='mn' || (g1 && (t.term||1)<=enTerm());
+  const quiet=g1 && enTerm()===1;   // học kỳ 1: nghe – nói là chính, chữ tiếng Anh nhỏ (en-quiet), bố mẹ tắt hẳn được
+  root.classList.toggle('en-quiet', quiet); root.classList.toggle('en-hide', settings.enShowText===false);
   const head=(txt, back)=>{ const h=el('div','ewhead'); if(back){ const b=el('button','ewback','⬅️'); b.setAttribute('aria-label', tr('Quay lại','Back')); b.onclick=()=>{ sfx.tap(); back(); }; h.appendChild(b); } h.appendChild(el('div','ewtitle', txt)); return h; };
   const pal=(vi, en, speak=true, enLine)=>{ const p=el('div','ewpal'), bub=el('div','ewbub', tr(vi, en)+(enLine ? `<b class="ewen">${enLine}</b>` : '')); p.append(el('span','ewbuddy','🦊'), bub);
     if(speak && !Grown.on()) say(enLine ? [tr(vi, en), {lang:'en', text:enLine}] : tr(vi, en)); return p; };
@@ -130,18 +239,20 @@ function startEnWorld(stage){
   function topics(){
     clear(); root.append(head('🌍 '+tr('Thế giới tiếng Anh','English world')), pal('Hello! Mình là cáo. Bé chọn một chủ đề để mình cùng khám phá nhé!','Hello! I\'m Fox. Pick a topic to explore together!', true));
     const g=el('div','ewtopics');
-    EN_TOPICS.filter(lvOk).forEach(t=>{ const b=el('button','ewtopic', `<span class="ewti">${t.ic}</span><b>${t.en}</b><small>${LANG==='vi' ? t.vi : ''}</small>`);
+    const L=EN_TOPICS.filter(lvOk), mine=L.filter(t=>g1 ? t.lvl!=='mn' : true), rev=g1 ? L.filter(t=>t.lvl==='mn') : [];
+    mine.concat(rev).forEach((t, i)=>{ if(g1 && rev.length && i===mine.length) g.appendChild(el('div','ewsep', '🔁 '+tr('Ôn lại','Warm-up')));
+      const b=el('button','ewtopic'+(g1 && t.lvl==='mn' ? ' ewrev' : ''), `<span class="ewti">${t.ic}</span><b class="ewen">${enSp(t.en)}</b><small>${LANG==='vi' ? t.vi : ''}</small>`);
       b.dataset.id=t.id; b.style.setProperty('--tc', t.c); b.onclick=()=>{ sfx.boing(); topic=t; store.set('enwTopic', t.id); doors(); }; g.appendChild(b); });
     root.appendChild(g);
   }
   /* 2. ba cửa của chủ đề */
   function doors(){
     clear(); const t=topic;
-    root.append(head(`${t.ic} ${t.en}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${t.en}! Listen, play or talk?`, true, t.en));
+    root.append(head(`${t.ic} ${enSp(t.en)}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${enSp(t.en)}! Listen, play or talk?`, true, enSp(t.en)));
     const D=[['listen','🎧','Nghe','Listen', listen],['play','🎮','Chơi','Play', play],['talk','🎤','Nói','Talk', talk]], g=el('div','ewdoors');
     D.forEach(([id, ic, vi, en, fn])=>{ const b=el('button','ewdoor ewd-'+id, `<span class="ewdi">${ic}</span><b>${tr(vi, en)}</b><small>${LANG==='vi' ? en : ''}</small>`);
       b.dataset.door=id; b.onclick=()=>{ sfx.boing(); fn(); }; g.appendChild(b); });
-    const strip=el('div','ewwords'); t.words.forEach(w=>{ const b=el('button','ewword', enwPic(w)+`<b>${w[1]}</b>`); b.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(w[1], 'en'); EnSeen.add(w[1]); }; strip.appendChild(b); });
+    const strip=el('div','ewwords'); t.words.forEach(w=>{ const b=el('button','ewword', enwPic(w)+`<b class="ewen">${w[1]}</b>`); b.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(w[1], 'en'); EnSeen.add(w[1]); }; strip.appendChild(b); });
     root.append(g, strip);
   }
   /* 🎧 Nghe: truyện hoặc chant */
@@ -151,7 +262,12 @@ function startEnWorld(stage){
     const g=el('div','ewdoors ewtwo');
     const bs=el('button','ewdoor ewd-story', `<span class="ewdi">📖</span><b>${t.story.en}</b><small>${LANG==='vi' ? t.story.vi : ''}</small>`); bs.dataset.go='story'; bs.onclick=()=>{ sfx.boing(); story(); };
     const bc=el('button','ewdoor ewd-chant', `<span class="ewdi">🎵</span><b>${t.chant.en}</b><small>${LANG==='vi' ? t.chant.vi : ''}</small>`); bc.dataset.go='chant'; bc.onclick=()=>{ sfx.boing(); chant(); };
-    g.append(bs, bc); root.appendChild(g);
+    g.append(bs, bc);
+    (t.rhymes || []).forEach(id=>{ const S=typeof STORIES!=='undefined' && STORIES.find(x=>x.id===id); if(!S) return;   // đồng dao đã có (vd. Buckle My Shoe ở chủ đề Đếm)
+      const br=el('button','ewdoor ewd-rhyme', `<span class="ewdi">${S.ic}</span><b>${S.en}</b><small>${LANG==='vi' ? S.vi : ''}</small>`); br.dataset.go='rhyme';
+      br.onclick=()=>{ sfx.boing(); clear(); const box=el('div','ewstory'); root.appendChild(box); const stop=startStories(box, {story:S, back:()=>{ chantStop=null; if(stop) stop(); listen(); }, noQuiz:true}); chantStop=stop; };
+      g.appendChild(br); g.classList.remove('ewtwo'); });
+    root.appendChild(g);
   }
   function story(){
     clear(); const box=el('div','ewstory'); root.appendChild(box);
@@ -162,7 +278,7 @@ function startEnWorld(stage){
     clear(); const t=topic, my=gen, L=t.chant.lines;
     root.append(head('🎵 '+t.chant.en, listen));
     const stagec=el('div','ewchant'), dancer=el('div','ewdancer','<span class="ewbody">🦊</span><span class="ewmove"></span>'), card=el('div','ewmcard'), beats=el('div','ewbeats','<i></i><i></i><i></i><i></i>'), lines=el('div','ewlines');
-    L.forEach(([en, vi])=>{ const d=el('div','ewline', `<b>${en}</b>${LANG==='vi' ? `<small>${vi}</small>` : ''}`); lines.appendChild(d); });
+    L.forEach(([en, vi])=>{ const d=el('div','ewline', `<b>${enSp(en)}</b>${LANG==='vi' ? `<small>${vi}</small>` : ''}`); lines.appendChild(d); });
     const play=el('button','btn ewplay','▶️ '+tr('Hát cùng nhau','Chant together'));
     stagec.append(dancer, card, beats); root.append(stagec, lines, play);
     const moveOf=k=>enGest(k) || ['👏','Vỗ tay','Clap'];
@@ -197,8 +313,12 @@ function startEnWorld(stage){
     const g=el('div','ewdoors');
     const b0=el('button','ewdoor ewd-meet', `<span class="ewdi">🌟</span><b>${tr('Gặp từ','Meet words')}</b><small>${tr('Nhìn, làm, nói cùng cáo','Look, move, say with Fox')}</small>`); b0.dataset.go='meet'; b0.onclick=()=>{ sfx.boing(); meet(); }; g.appendChild(b0);
     const b1=el('button','ewdoor ewd-oops', `<span class="ewdi">🙊</span><b>${tr('Bạn cáo nói nhầm','Silly Fox')}</b><small>${tr('Bé dạy lại bạn cáo','Teach Fox the words')}</small>`); b1.dataset.go='oops'; b1.onclick=()=>{ sfx.boing(); oops(); };
-    const b2=el('button','ewdoor ewd-eng', `<span class="ewdi">🌍</span><b>${tr('Trò Tiếng Anh','English games')}</b><small>${tr('Nghe và chọn hình','Listen and pick')}</small>`); b2.dataset.go='english'; b2.onclick=()=>{ sfx.boing(); window.EN_FOCUS=t.words.map(w=>w[1]); openGame('english'); };
-    g.append(b1, b2); root.appendChild(g);
+    const b2=el('button','ewdoor ewd-eng', `<span class="ewdi">🌍</span><b>${tr('Trò Tiếng Anh','English games')}</b><small>${tr('Nghe và chọn hình','Listen and pick')}</small>`); b2.dataset.go='english'; b2.onclick=()=>{ sfx.boing(); window.EN_FOCUS=t.id; openGame('english'); };
+    g.append(b1, b2);
+    const FS=t.fetch && typeof FE_SCENES!=='undefined' && FE_SCENES.find(x=>x.id===t.fetch);   // bản 182: Nghe và đưa chỉ với đồ của chủ đề
+    if(FS){ const b3=el('button','ewdoor ewd-fetch', `<span class="ewdi">${FS.ic}</span><b>${tr('Nghe và đưa','Listen and bring')}</b><small>${tr(FS.vi, FS.en)}</small>`); b3.dataset.go='fetch';
+      b3.onclick=()=>{ sfx.boing(); window.FE_FOCUS={scene:FS.id, words:t.words.map(w=>w[1])}; openGame('fetch'); }; g.appendChild(b3); }
+    root.appendChild(g);
   }
   /* 🌟 Vòng gặp từ năm bước (dùng chung mọi chủ đề): (1) tranh to + tiếng → (2) cử chỉ cố định, cáo làm mẫu → (3) nói cùng (thang nói: chạm → nói cùng → nói sau)
      → (4) cáo nói đúng trước rồi mới nói nhầm, bé sửa → (5) phút cuối: "Cáo quên tên con này rồi", chờ rồi cáo nói. 3 từ ít ngày gặp nhất (mầm non 2–3 từ mới). Không âm báo sai */
@@ -281,7 +401,9 @@ function startEnWorld(stage){
   /* 🎤 Nói: mở thẻ Bé nói tiếng Anh của Studio với từ của chủ đề */
   function talk(){
     const t=topic; EnSeen.add(t.words.map(w=>w[1]));
-    window.EN_WORLD_TOPIC=[t.id, t.ic, t.words.map(w=>w[0][0]==='#' ? {c:w[0], w:w[1]} : {e:w[0], w:w[1]})];
+    const cv=w=>w[0][0]==='#' ? {c:w[0], w:w[1]} : {e:w[0], w:w[1]};
+    let pat=null; if(t.frame){ const f=pick(t.frame.fill), w=t.words.find(x=>x[1]===f); pat=Object.assign(w ? cv(w) : {e:t.ic}, {w:enSp(t.frame.s.replace(/_+/, f)), pat:true}); }   // lớp 1: thêm một mẫu câu
+    window.EN_WORLD_TOPIC=[t.id, t.ic, t.words.map(cv), pat];
     openGame('studio');
   }
   if(topic && lvOk(topic)) doors(); else topics();
