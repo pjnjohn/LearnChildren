@@ -169,3 +169,16 @@ Cả 14 mục đã gộp vào bản LINT và các đợt V0 của từng lớp.
 **Lớp 12**: một nửa số câu trùng với lớp 10 trở xuống.
 
 Phiên âm giọng Anh của mầm non đến lớp 3 đều đúng.
+
+## 12. Soát nội dung tiếng Việt: 34 lỗi mới (bản VI-FIX, làm sau EN-FIX)
+
+Chính tả gần như sạch. Các lỗi thật nằm ở những chỗ sau.
+
+- **Chữ N dạy bằng "nho".** "Nho" có âm đầu là nh, không phải n, nên đổi sang "nấm".
+- **Cách bỏ dấu không thống nhất.**
+  - App phần lớn viết kiểu mới: hoà, khoẻ, thuỷ.
+  - Bài vần lớp 1 lại viết "tòa, khỏe, thủy".
+  - Tôi đã chốt theo kiểu mới cho thống nhất, vì sách giáo khoa hiện hành cũng viết như vậy.
+- **Bài nghe âm đầu của mầm non.** Giọng Bắc đọc "chuối" và "trứng" có âm đầu giống nhau, nhưng app chấm là khác.
+- **Bài xếp câu chỉ nhận một thứ tự.** "Em quét nhà giúp mẹ" và "Em giúp mẹ quét nhà" đều đúng.
+- **Phương án sai lẫn từ gần nghĩa** với đáp án, ví dụ "to" và "lớn".
