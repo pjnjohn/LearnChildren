@@ -77,7 +77,7 @@ const Studio = {
   chosen:{}, _cache:{}, _tab:'head', _tray:null,
   _src(id){ if(STUDIO_ART.includes(id)) return 'img/studio/'+id+'.webp';
     const e=typeof STUDIO_3D==='object' && STUDIO_3D[id]; return e && e.pic ? 'img/studio/3d/'+id+'.webp' : ''; },   // bạn nhảy 3D có ảnh chụp sẵn (pic:true)
-  item(id){ return STUDIO_ITEMS.find(x=>x.id===id); },
+  item(id){ return STUDIO_ITEMS.find(x=>x.id===id) || (typeof StudioArt==='object' && /^art:/.test(id) ? StudioArt.item(id) : undefined); },   // bản 165: tranh của bé (js/studio-art.js)
   placeholder(it){
     const fr=it.group==='frame', bd=it.group==='buddy', W=fr?540:256, H=fr?960:bd?384:256;
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -92,6 +92,8 @@ const Studio = {
     x.font=(bd?150:150)+'px sans-serif'; x.fillText(it.ic, W/2, bd?H*0.5:H/2+6); return c;
   },
   img(id){
+    if(/^art:/.test(id)){ const it=this.item(id); if(!it) return null; const done=()=>this.refreshThumb(id), cut=this.chosen.buddy===id ? StudioArt.img(id, done) : StudioArt.cut[id] && StudioArt.cut[id].el;
+      return cut || StudioArt.thumb(id, done) || this._artPh || (this._artPh=this.placeholder(it)); }
     const k=this._cache[id]; if(k) return k.el;
     const it=this.item(id); if(!it) return null;
     const rec=this._cache[id]={el:this.placeholder(it)}, src=this._src(id);
@@ -112,10 +114,10 @@ const Studio = {
     Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
     if(it.group==='buddy' && this.chosen.buddy===id) this.load3D(id);
   },
-  tab(g){ if(STUDIO_GROUPS.includes(g) || g==='music'){ this._tab=g; this.renderTray(); } },
+  tab(g){ if(STUDIO_GROUPS.includes(g) || g==='music' || g==='art'){ this._tab=g; this.renderTray(); } },
   buildTray(root){
     const tray=el('div','sd-tray'), tabs=el('div','sd-tabs'), row=el('div','sd-items');
-    [...STUDIO_GROUPS,'music'].forEach(g=>{ const n=g==='music' ? ['Nhạc','Music','🎵'] : STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
+    [...STUDIO_GROUPS,'art','music'].forEach(g=>{ const n=g==='music' ? ['Nhạc','Music','🎵'] : g==='art' ? ['Tranh của bé','My drawings','🎨'] : STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
     tray.append(tabs, row); root.appendChild(tray); this._tray=tray; this.renderTray();
   },
   renderTray(){
@@ -123,7 +125,12 @@ const Studio = {
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
       b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
-    STUDIO_ITEMS.filter(x=>x.group===this._tab && !this.no3D(x.id)).forEach(it=>{
+    const list=this._tab==='art' ? (typeof StudioArt==='object' ? StudioArt.items : []) : STUDIO_ITEMS.filter(x=>x.group===this._tab && !this.no3D(x.id));
+    if(this._tab==='art' && !list.length){   // bé chưa vẽ tranh nào: mời sang Phòng vẽ
+      const e=el('button','sd-artnone', `<span>🎨</span><b>${tr(StudioArt.loaded ? 'Bé vẽ một tranh ở Phòng vẽ, tranh sẽ nhảy ở đây!' : 'Đang tìm tranh của bé…', StudioArt.loaded ? 'Draw a picture in the Art Studio and it will dance here!' : 'Finding your drawings…')}</b>`);
+      if(StudioArt.loaded) e.onclick=()=>{ sfx.tap(); openGame('color'); };
+      row.appendChild(e); return; }
+    list.forEach(it=>{
       const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.className='sd-thumb'; cv.width=cv.height=112;
       b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
       if(typeof STUDIO_3D==='object' && STUDIO_3D[it.id]) b.appendChild(el('span','sd-3d','3D'));
@@ -268,7 +275,7 @@ const Studio = {
     const id=this.chosen.buddy, c=this.state.canvas; if(!id || !c) return null;
     const cr=c.getBoundingClientRect(), Wc=cr.width, Hc=cr.height; let r=Wc, b=Hc;
     if(this._tray && !this._tray.hidden){ const t=this._tray.getBoundingClientRect(); if(t.top-cr.top > Hc*0.5) b=t.top-cr.top-6; else if(t.left-cr.left > Wc*0.5) r=t.left-cr.left-6; }
-    const im=this.img(id), ar=(im.width||im.naturalWidth)/(im.height||im.naturalHeight), h=Math.min(b*0.6, (r*0.42)/ar), w=h*ar, m=Math.max(8, r*0.03);
+    const im=this.img(id); if(!im) return null; const ar=(im.width||im.naturalWidth)/(im.height||im.naturalHeight), h=Math.min(b*0.6, (r*0.42)/ar), w=h*ar, m=Math.max(8, r*0.03);
     return {x:this.buddySide==='left' ? m : r-w-m, y:b-h, w, h};
   },
   /* ---- bạn nhảy 3D (js/studio-3d.js): tải ở nền, chưa xong hay lui về 2D thì vẽ 2D như cũ ---- */
@@ -301,6 +308,9 @@ const Studio = {
       const calm=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t=this.time()*(calm ? 0.35 : 1);
       ctx.save(); ctx.translate((r.x+r.w/2)*d, (r.y+r.h)*d); STUDIO_CHARS[this.chosen.buddy].draw(ctx, r.h*d*0.97, t, this.beat*(calm ? 2 : 1)); ctx.restore(); return;
     }
+    const art=/^art:/.test(this.chosen.buddy) && StudioArt.img(this.chosen.buddy);
+    if(art){ const calm=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;   // tranh của bé: uốn như thạch theo nhịp
+      studioJelly(ctx, art, (r.x+r.w/2)*d, (r.y+r.h)*d, r.w*d, r.h*d, this.time(), this.beat, calm ? 0.3 : 1); return; }
     const p=this.buddyPose(this.time()), im=this.img(this.chosen.buddy);
     ctx.save(); ctx.translate((r.x+r.w/2)*d, (r.y+r.h)*d + p.dy*r.h*d); ctx.rotate(p.rot); ctx.scale(p.sx, p.sy);
     ctx.drawImage(im, -r.w/2*d, -r.h*d, r.w*d, r.h*d); ctx.restore();
@@ -474,10 +484,11 @@ function startStudio(stage){
   canvas.addEventListener('pointerdown', e=>Studio.onDown(e));
   root.addEventListener('pointerdown', ()=>{ const A=Studio.audio; if(A && A.ctx.state==='suspended') A.ctx.resume().catch(()=>{}); }, true);
   Studio.buddySide='left'; Studio.tune(Studio._tune);
+  if(typeof StudioArt==='object'){ StudioArt.reset(); Studio._artPh=null; StudioArt.load().then(()=>{ if(Studio.live && Studio._tray) Studio.renderTray(); }); }
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
   return ()=>{ Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
-    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null;
+    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

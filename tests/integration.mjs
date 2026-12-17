@@ -566,6 +566,63 @@ test('mini-studio-dance: bản 164 – nhạc nhảy sôi động cho 8 điệu 
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
+const SEED_ART = `(async()=>{ const c=document.createElement('canvas'); c.width=c.height=800; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,800,800);
+        x.fillStyle='#e5533d'; x.beginPath(); x.arc(400,220,110,0,7); x.fill(); x.fillStyle='#3d7be5'; x.fillRect(320,330,160,330); x.fillStyle='#2d2d3a'; x.fillRect(250,660,300,30);
+        const blob=await new Promise(r=>c.toBlob(r,'image/png')); await Art.put({id:Art.key('free-test1'), pic:'', img:blob, thumb:blob, ts:Date.now()});
+        await Art.put({id:'p9:free-other', pic:'', img:blob, thumb:blob, ts:Date.now()}); })()`;
+test('mini-studio-art: bản 165 – Tranh biết nhảy: tranh bé vẽ thành bạn nhảy, cắt nền trắng, uốn như thạch theo nhịp (chân đứng, đầu lắc), chưa có tranh thì mời sang Phòng vẽ, chỉ tranh của bé đang chơi, giảm chuyển động thì uốn nhẹ', async () => {
+  // hàm uốn (thuần): đỉnh lắc nhiều, chân gần như đứng yên; giảm chuyển động thì nhẹ hơn
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const j = await ev(`(()=>{ const c=document.createElement('canvas'); c.width=c.height=100; const im=document.createElement('canvas'); im.width=50; im.height=80;
+    const x=c.getContext('2d'), b=0.5, a=studioJelly(x, im, 50, 100, 50, 80, b/2, b, 1), z=studioJelly(x, im, 50, 100, 50, 80, 0, b, 1), calm=studioJelly(x, im, 50, 100, 50, 80, b/2, b, 0.3);   // b/2: thân lắc xa nhất
+    return {top:a[0], foot:a[a.length-1], n:a.length, diff:a.some((v,i)=>Math.abs(v-z[i])>0.5), calm:calm[0]}; })()`);
+  assert(j.n >= 20, 'chia tranh thành nhiều dải: ' + j.n);
+  assert(Math.abs(j.top) > 3 && Math.abs(j.foot) < Math.abs(j.top) * 0.1, 'đầu lắc, chân đứng yên ' + JSON.stringify(j));
+  assert(j.diff, 'mỗi lúc một dáng khác');
+  assert(Math.abs(j.calm) < Math.abs(j.top) * 0.5, 'giảm chuyển động thì uốn nhẹ ' + JSON.stringify(j));
+  // xoá tranh cũ của bé → chưa có tranh
+  await ev(`(async()=>{ for(const r of await Art.list()) await Art.del(r.id.replace(/^p\\d+:/,'')); })()`);
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true`);
+    if (vp === 'ipad') {
+      await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && StudioArt.loaded`, 8000);
+      await ev(`Studio.tab('art')`); await sleep(150);
+      eq(await ev(`!!document.querySelector('#stage .sd-artnone') && document.querySelectorAll('#stage .sd-tray .sd-item').length`), 0, 'chưa có tranh: hiện lời mời, không có ô tranh');
+      assert(await ev(`[...document.querySelectorAll('#stage .sd-tab')].some(b=>b.dataset.g==='art')`), 'có thẻ 🎨 Tranh của bé');
+      await ev(`document.querySelector('#stage .sd-artnone').click()`); await sleep(500);
+      eq(await ev(`currentGame`), 'color', 'chạm lời mời thì sang Phòng vẽ');
+      await ev(`goHome()`);
+      // tạo một tranh tự vẽ: người que tròn đỏ + thân xanh trên nền trắng, và một tranh của bé khác
+      await ev(SEED_ART);
+      await ev(STUDIO_OPEN);
+    } else { await ev(SEED_ART); await ev(STUDIO_OPEN); }
+    await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && StudioArt.loaded`, 8000);
+    const items = await ev(`StudioArt.items.map(x=>x.id)`);
+    assert(items.length === 1 && /free-test1/.test(items[0]), vp + ': chỉ tranh của bé đang chơi ' + JSON.stringify(items));
+    await ev(`Studio.tab('art')`); await sleep(200);
+    eq(await ev(`document.querySelectorAll('#stage .sd-tray .sd-item').length`), 1, vp + ': một ô tranh trong khay');
+    await ev(`document.querySelector('#stage .sd-tray .sd-item').click()`);
+    await waitFor(`StudioArt.cut[${JSON.stringify(items[0])}] && StudioArt.cut[${JSON.stringify(items[0])}].el`, 5000);
+    const cut = await ev(`(()=>{ const c=StudioArt.cut[${JSON.stringify(items[0])}].el, x=c.getContext('2d'), a=(i,j)=>x.getImageData(i,j,1,1).data[3];
+      return {w:c.width, h:c.height, corner:a(1,1), mid:a(c.width>>1, c.height>>1), side:a(2, c.height>>1)}; })()`);
+    assert(cut.w < 420 && cut.h < 512, vp + ': cắt sát tranh ' + JSON.stringify(cut));
+    eq(cut.corner, 0, vp + ': góc trong suốt (bỏ nền giấy trắng)'); eq(cut.mid, 255, vp + ': giữa tranh còn nguyên');
+    eq(await ev(`Studio.chosen.buddy`), items[0], vp + ': tranh là bạn nhảy');
+    const r = await ev(`(()=>{ const r=Studio.buddyRect(), c=Studio.state.canvas.getBoundingClientRect(); return r && {ok:r.x>=0 && r.y>=0 && r.x+r.w<=c.width+1 && r.y+r.h<=c.height+1, r}; })()`);
+    assert(r && r.ok, vp + ': tranh đứng trong khung ' + JSON.stringify(r));
+    // tranh đang nhảy: hai lúc khác nhau vẽ ra khác nhau ở phần đầu tranh
+    const px = `(()=>{ const c=Studio.state.canvas, r=Studio.buddyRect(), d=Studio.dpr(), x=c.getContext('2d'); let s=''; for(let i=0;i<8;i++) s+=x.getImageData(Math.round((r.x+r.w*(0.1+i*0.1))*d), Math.round((r.y+r.h*0.2)*d), 1, 1).data.slice(0,3).join('.')+'|'; return s; })()`;
+    await sleep(500); await shot('studio-art-' + vp);
+    const p1 = await ev(px); await sleep(Math.round(await ev(`Studio.beat`) * 1000 * 0.9)); const p2 = await ev(px);
+    assert(p1 !== p2, vp + ': tranh đang uốn theo nhạc');
+    await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+    eq(await ev(`StudioArt.items.length`), 0, vp + ': rời Studio thì bỏ ảnh đã cắt');
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+  await ev(`(async()=>{ await Art.del('free-test1'); await new Promise(r=>{ const t=Art.db.transaction('art','readwrite'); t.objectStore('art').delete('p9:free-other'); t.oncomplete=r; t.onerror=r; }); })()`);
+});
+
 test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem lại rồi giữ, thư viện riêng từng bé (8 clip/bé, 24/máy), micro mặc định tắt, chia sẻ qua cổng bố mẹ, rời trò lúc quay không lưu, bộ nhớ đầy báo rõ, máy không quay được thì chụp ảnh', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // studioEvict (thuần)
@@ -4404,8 +4461,8 @@ test('door-trim: bố cục phần 2 – rút gọn theo tuổi: mầm non ≤8 
   }
 });
 
-test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi chốn là 5 cửa, bảng tin Học tiếp, cột mốc nhiệm vụ, nhà của bé; chạm đúng nơi mở đúng cửa; nút đủ to, không đè nhau; màn hẹp kéo ngang; bố mẹ chọn lại dạng cửa', async () => {
-  for (const vp of ['ipad', 'phone', 'phoneLand']) {
+test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi chốn là 5 cửa, bảng tin Học tiếp, cột mốc nhiệm vụ, nhà của bé; chạm đúng nơi mở đúng cửa; nút đủ to, không đè nhau; bản 165: màn nào cũng thấy toàn cảnh, không phải kéo (dọc 4 hàng, ngang thấp 2 hàng); bố mẹ chọn lại dạng cửa', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
     await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map'}))` }); pageErrors = [];
     await sleep(500);
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={};
@@ -4415,7 +4472,7 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
       o.board=!!document.querySelector('#tiles .map-learn'); o.quests=document.querySelectorAll('#tiles .map-q').length;
       const imgs=[...document.querySelectorAll('#tiles .map-scene img')]; await w(600); o.imgs=imgs.length; o.broken=imgs.filter(i=>!i.complete || !i.naturalWidth).map(i=>i.src);
       const sc=document.querySelector('#tiles .map-scroll'), scene=document.querySelector('#tiles .map-scene');
-      o.sceneW=scene.offsetWidth; o.scrollW=sc.clientWidth; o.row=sc.classList.contains('map-row'); o.vScroll=sc.scrollHeight>sc.clientHeight+2; o.dim=[sc.clientHeight, sc.scrollHeight, scene.offsetHeight, scene.style.getPropertyValue('--s'), Math.round(sc.getBoundingClientRect().top)]; o.bottom=Math.round(sc.getBoundingClientRect().bottom); o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1;
+      o.sceneW=scene.offsetWidth; o.scrollW=sc.clientWidth; o.row=sc.classList.contains('map-row'); o.col=sc.classList.contains('map-col'); o.vScroll=sc.scrollHeight>sc.clientHeight+2; o.dim=[sc.clientHeight, sc.scrollHeight, scene.offsetHeight, scene.style.getPropertyValue('--s'), Math.round(sc.getBoundingClientRect().top)]; o.bottom=Math.round(sc.getBoundingClientRect().bottom); o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1;
       // nút đủ to (≥ 44 px) và các nơi không đè nhau
       const R=[...document.querySelectorAll('#tiles .map-hit, #tiles .map-learn, #tiles .map-q, #tiles .map-mode .lnm')].map(b=>{ const r=b.getBoundingClientRect(); return {id:b.dataset.id||b.className, w:r.width, h:r.height}; });
       o.small=R.filter(x=>x.w<44||x.h<44);
@@ -4440,10 +4497,10 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
     eq(r.overlap, 0, vp + ': các nơi không đè nhau');
     assert(!r.pageOver, vp + ': trang không tràn ngang (chỉ bản đồ kéo được)');
     assert(r.bottom <= r.vh + 1, vp + ': bản đồ nằm trong màn ' + JSON.stringify({b:r.bottom, vh:r.vh}));
-    if (vp === 'phone') assert(r.sceneW > r.scrollW, 'iPhone dọc: bản đồ rộng hơn màn, kéo ngang');
-    if (vp === 'ipad') assert(r.sceneW <= r.scrollW + 2, 'iPad: bản đồ vừa khung, không phải kéo');
-    if (vp === 'phoneLand') assert(r.row && !r.vScroll && r.sceneW > r.scrollW, 'iPhone ngang: một hàng kéo ngang, không phải kéo dọc ' + JSON.stringify({row:r.row, v:r.vScroll, dim:r.dim}));
-    else assert(!r.row, vp + ': bản đồ đầy đủ (không phải một hàng)');
+    assert(r.sceneW <= r.scrollW + 2 && !r.vScroll, vp + ': thấy toàn cảnh, không phải kéo ngang hay dọc ' + JSON.stringify({w:[r.sceneW, r.scrollW], v:r.vScroll, dim:r.dim}));
+    if (vp === 'phoneLand') assert(r.row && !r.col, 'iPhone ngang: 2 hàng');
+    else if (vp === 'phone' || vp === 'ipadPortrait') assert(r.col && !r.row, vp + ': màn dọc xếp 4 hàng');
+    else assert(!r.row && !r.col, vp + ': bản đồ rộng đầy đủ');
     eq(r.doorsBack, 5, vp + ': bố mẹ chọn dạng cửa thì về 5 cửa');
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
   }

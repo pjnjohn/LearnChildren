@@ -251,3 +251,8 @@ Studio có bạn nhảy 3D thật đứng cạnh bé. Cách làm nhân vật 3D 
 ## 15. Nhạc nhảy trong Studio
 
 Từ bản 164, 8 điệu trong khay 🎵 của Studio là nhạc nhảy sôi động dựng ngay trên máy (`DANCE` trong `js/music-worker.js`), không cần tải file nhạc. Mỗi bài dựng mất dưới nửa giây trên máy tính; trong lúc chờ, Studio phát đoạn nhạc ngắn cũ. Bố mẹ tắt nhạc thì Studio không dựng bài và clip quay ra không có nhạc.
+
+## 16. Tranh biết nhảy và màn chính không phải kéo (bản 165)
+
+- Trong Studio có thẻ 🎨 **Tranh của bé**: 12 tranh mới nhất bé vẽ ở Phòng vẽ. Bé chọn một tranh thì app cắt bỏ nền giấy trắng, thêm viền trắng như hình dán, rồi cho tranh uốn như thạch theo nhịp nhạc (chân đứng yên, thân lắc, đầu lúc lắc). Tranh có trong clip quay ra. Mã ở `js/studio-art.js`.
+- Màn chính dạng bản đồ luôn thấy toàn cảnh: máy dọc (iPhone, iPad dọc) xếp các nơi thành 4 hàng, iPhone ngang 2 hàng, iPad ngang giữ bản đồ rộng. Thứ tự các nơi nằm ở `MAP.COL` và `MAP.ROW` trong `js/map.js`.

@@ -58,3 +58,8 @@
 /* bạn nhảy 3D: nhãn nhỏ dịu màu ở góc ô */
 .sd-item{position:relative}
 .sd-3d{position:absolute;right:5px;bottom:5px;padding:1px 6px;border-radius:9px;background:#f1ecf8;color:#7a5aa0;font-size:11px;font-weight:800;line-height:16px;box-shadow:0 1px 3px rgba(40,20,70,.15);pointer-events:none}
+/* bản 165: Tranh biết nhảy – bé chưa có tranh */
+.sd-artnone{flex:none;max-width:340px;min-height:72px;border:0;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(40,20,70,.12);display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;color:#4b3f72;font-size:15px;text-align:left}
+.sd-artnone span{font-size:32px}
+/* 7 thẻ (thêm 🎨) vừa một hàng trên điện thoại dọc; nút vẫn ≥ 48 px */
+@media (orientation:portrait) and (max-width:520px){ .sd-tabs{gap:4px;width:100%} .sd-tab{min-width:48px;flex:1 1 0;max-width:56px;font-size:23px;padding:0} }
