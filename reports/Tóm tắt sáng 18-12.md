@@ -113,3 +113,12 @@ Kế hoạch các môn đã đủ **từ mầm non đến lớp 12**. Lớp 10�
 - **Phân số có hai phương án nhiễu bằng nhau**, và có đáp án chưa rút gọn.
 - **Còn âm báo sai ở vài trò, sao ở 3 trò.** Trò phản xạ còn đồng hồ đếm 45 giây; tôi chọn mặc định bỏ đồng hồ, anh/chị có thể chốt lại.
 - **Bộ test chung mới `content-lint`** chạy dưới 2 phút, để bắt lại các lỗi trên ở mọi bản sau.
+
+## 8. Khung AI chính thức (QĐ 2422/2026)
+
+- Từ năm học 2026–27, mỗi lớp từ 1 đến 12 có 12 tiết AI mỗi năm. Không chấm điểm.
+- App sẽ có Góc AI chạy hoàn toàn trong máy:
+  - không chatbot, không camera, không tài khoản;
+  - bé "dạy máy" bằng thẻ hình, máy đoán, sai thì bé sửa;
+  - rô-bốt luôn nói rõ "mình là máy, mình có thể sai".
+- Đợt đầu là AI-1 cho lớp 1, làm sau V1. Kế hoạch: `docs/superpowers/plans/2026-12-18-khung-ai-theo-lop.md`.
