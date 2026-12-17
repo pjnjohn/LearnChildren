@@ -16,6 +16,8 @@ Kết quả:
 | Mầm non các môn | Mầm non các môn trọng tâm | MN0–MN4 |
 | Lớp 2 → lớp 9 các môn | Lớp N các môn trọng tâm | L2-0 … L9-14 |
 | Kiểm chứng điểm còn mở | Kiểm chứng điểm còn mở | sửa kế hoạch lớp 5, 9 |
+| Lớp 10 các môn | Lớp 10 các môn trọng tâm | L10-0 (V0k) … L10-14 |
+| Lớp 11–12 các môn | Lớp 11 12 các môn trọng tâm | V0l, L11-1…8, L12-1…10 |
 
 Thứ tự phiên làm mã đã xác nhận:
 
@@ -83,6 +85,18 @@ Thứ tự phiên làm mã đã xác nhận:
 - Mở trang **🔍 Kiểm tra Studio**, thử micro và các nút.
 - Nghe thử giọng đọc với cao độ khác nhau.
 
-## 6. Tiếp theo
+## 6. Lỗi mới tìm thấy sau 03:00
 
-Kế hoạch các môn đã đủ từ mầm non đến lớp 9 (độ tuổi 3–15 ưu tiên). Phiên nghiên cứu tiếp tục với lớp 10–12. Các kế hoạch này xếp sau, không chen vào hàng đợi đang làm.
+- **`lifeskills.js:293` thiếu một dấu phẩy.** Vì vậy bộ "Nên / Không nên" có một thẻ hỏng ở mọi lớp, và mất thẻ lớp 4 "cảm ơn cô lao công". Đã báo phiên làm mã sửa ngay trong V0a.
+- **Lớp 10–12:**
+  - Toán có câu ra hai đáp án đúng (phương trình đường thẳng, Oxyz).
+  - Số 111 đang hiện cho học sinh 16–17 tuổi, trong khi 111 chỉ nhận trẻ dưới 16.
+  - Còn tên tỉnh cũ và phương án nhiễu "63 tỉnh thành".
+  - Câu mỉa mai nhắm vào học sinh.
+  - Có câu thơ còn bảo hộ không ghi tên: Hữu Thỉnh, Tố Hữu.
+
+## 7. Tiếp theo
+
+Kế hoạch các môn đã đủ **từ mầm non đến lớp 12**. Lớp 10–12 xếp cuối hàng đợi; riêng phần sửa nhỏ (V0k, V0l) làm ngay sau V0j.
+
+Chủ đề nghiên cứu kế tiếp, phiên này tự chọn: kiểm tra chéo toàn app những lỗi lặp ở nhiều lớp. Ví dụ: thiếu dấu phẩy trong mảng dữ liệu, câu có hai đáp án đúng, thơ còn bảo hộ. Mục tiêu là gom thành một bộ test chung.
