@@ -1,5 +1,11 @@
 # Tóm tắt buổi sáng 18/12/2026
 
+> **Việc cần anh/chị làm ngay:** đăng nhập lại GitHub trên máy, vì phiên đăng nhập (Git Credential Manager) đã hết hạn.
+> - Bản 188 đã commit trên máy (6305fef5) nhưng chưa push được.
+> - Bản 189 (cửa 🎤 Nói và 20 món Studio vẽ bằng code) đã qua các test liên quan.
+> - Mọi báo cáo và kế hoạch đêm qua sẽ lên main cùng lần push đó.
+> - Cách đăng nhập lại: trong phiên làm mã, chạy `! git push` rồi đăng nhập ở cửa sổ hiện ra.
+
 Đêm qua phiên nghiên cứu chạy liên tục.
 
 Kết quả:
