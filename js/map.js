@@ -17,13 +17,14 @@ const MAP = {
     {id:'mini',    file:'street.svg',     x:460,  y:540, w:560, ar:560/300},
     {id:'learn',   file:'board.svg',      x:40,   y:570, w:380, ar:320/240},
     {id:'quest',   file:'signpost.svg',   x:1050, y:560, w:250, ar:240/260},
-    {id:'corner',  file:'home.svg',       x:1330, y:560, w:250, ar:320/300}
+    {id:'corner',  file:'home.svg',       x:1330, y:560, w:250, ar:320/300},
+    {id:'world',   file:null,             x:40,   y:874, w:1520, ar:1520/116}   // bản 171: dải thế giới của bé (js/map-world.js)
   ],
   CORNER:{id:'corner', ic:'🏠', vi:'Nhà của bé', en:'My house'},
   /* bản 165: không bắt bé kéo – màn nào cũng thấy toàn cảnh. Màn không vừa bản đồ rộng thì xếp các nơi thành hàng, mỗi nơi đứng trên mặt đất.
      [id, bề rộng] theo thứ tự từ trái. ROW: màn ngang thấp (iPhone ngang) – 2 hàng × 4 nơi; COL: màn dọc (iPhone, iPad dọc) – 4 hàng × 2 nơi. */
   ROW:{gap:50, ground:30, rows:[[['learn',360],['words',330],['explore',330],['create',310]], [['play',340],['mini',480],['quest',250],['corner',270]]]},
-  COL:{gap:40, ground:30, rows:[[['learn',460],['corner',380]], [['words',450],['explore',450]], [['create',440],['play',460]], [['mini',600],['quest',280]]]}
+  COL:{gap:40, ground:30, rows:[[['learn',460],['corner',380]], [['words',450],['explore',450]], [['create',440],['play',460]], [['mini',600],['quest',280]], [['world',900,210]]]}
 };
 /* bố cục đang dùng: {W, H, places, row} – kind: false (bản đồ rộng) | 'row' | 'col' */
 function mapLayout(kind, aspect){   // aspect = cao/rộng của khung: còn dư chiều cao thì giãn khoảng giữa các hàng cho kín màn
@@ -31,10 +32,11 @@ function mapLayout(kind, aspect){   // aspect = cao/rộng của khung: còn dư
   const R=kind==='col' ? MAP.COL : MAP.ROW, P=id=>MAP.places.find(p=>p.id===id);
   const rows=R.rows.map(r=>r.filter(([id])=>P(id)));
   const W=Math.max(...rows.map(r=>r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length+1))), places=[];
-  const H0=rows.reduce((a,r)=>a+Math.max(...r.map(([id,w])=>w/P(id).ar)), 0)+R.gap*(rows.length-0.4)+R.ground;
+  const hOf=([id,w,h])=>h || w/P(id).ar;   // [id, rộng, cao?] – cao riêng cho dải thế giới trên màn dọc
+  const H0=rows.reduce((a,r)=>a+Math.max(...r.map(hOf)), 0)+R.gap*(rows.length-0.4)+R.ground;
   const vg=R.gap+(aspect && aspect*W>H0 ? Math.min(R.gap*4, (aspect*W-H0)/(rows.length+0.6)) : 0); let y=vg*0.6;
-  for(const r of rows){ const rh=Math.max(...r.map(([id,w])=>w/P(id).ar)); let x=(W-(r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length-1)))/2;
-    for(const [id, w] of r){ const h=w/P(id).ar; places.push({...P(id), x, y:y+rh-h, w}); x+=w+R.gap; }
+  for(const r of rows){ const rh=Math.max(...r.map(hOf)); let x=(W-(r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length-1)))/2;
+    for(const e of r){ const [id, w]=e, h=hOf(e); places.push({...P(id), x, y:y+rh-h, w, ar:w/h}); x+=w+R.gap; }
     y+=rh+vg; }
   return {W, H:y-vg+R.ground, places, row:kind};
 }
@@ -45,7 +47,7 @@ const MapHome = {
   // chỗ còn lại: tới đáy khung #tiles trừ phần đệm dưới (chừa chỗ cho gấu), không quá đáy màn
   room(scroll){ const r=scroll.getBoundingClientRect(), host=scroll.parentElement, hb=host.getBoundingClientRect(), pb=parseFloat(getComputedStyle(host).paddingBottom)||0;
     return {W:Math.max(1, r.width), H:Math.max(1, Math.min(innerHeight-6, hb.bottom-pb) - r.top)}; },
-  useRow(scroll){ const {W,H}=this.room(scroll); return H<380 && W>H*1.5 ? 'row' : H>W*1.1 ? 'col' : false; },   // khung thấp và rộng: 2 hàng; khung dọc: 4 hàng
+  useRow(scroll){ const {W,H}=this.room(scroll); return H<380 && W>H*1.5 ? 'row' : H>W*1.0 ? 'col' : false; },   // khung thấp và rộng: 2 hàng; khung dọc: 4 hàng (bản 171: ngưỡng 1,0 vì hàng "Bé thích" lấy bớt chiều cao)
   fit(scroll, scene, Lay){
     const {W,H}=this.room(scroll);
     let s;
@@ -57,7 +59,9 @@ const MapHome = {
   render(box, tile){
     box.classList.add('maphome');
     const scroll=el('div','map-scroll'), scene=el('div','map-scene');
-    box.appendChild(scroll);   // gắn trước để đo khung còn lại, chọn bố cục
+    const td=typeof MapWorld==='object' && MapWorld.today();   // bản 171: hàng "Bé thích" một chạm là chơi
+    if(td && innerHeight<430 && innerWidth>innerHeight*1.5){ const wr=el('div','mw-wrap'); td.classList.add('mw-col'); wr.append(td, scroll); box.appendChild(wr); }   // màn thấp (điện thoại ngang): thành cột bên trái
+    else { if(td) box.appendChild(td); box.appendChild(scroll); }   // gắn trước để đo khung còn lại, chọn bố cục
     const rm=this.room(scroll), Lay=mapLayout(this.useRow(scroll), rm.H/rm.W); scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
     const bg=el('img','map-bg'); bg.src=MAP.dir+MAP.bg; bg.alt=''; bg.draggable=false; scene.appendChild(bg);
     // chuyển động nhẹ: mây trôi, khói ống khói (chỉ transform/opacity; tắt khi máy bật giảm chuyển động)
@@ -66,13 +70,14 @@ const MapHome = {
     for(const P of Lay.places){
       const h=P.w/P.ar, spot=el('div','map-place mp-'+P.id);   // tiền tố mp- (không trùng .map-learn, .map-q…)
       spot.style.left=this.pct(P.x, Lay.W); spot.style.top=this.pct(P.y, Lay.H); spot.style.width=this.pct(P.w, Lay.W); spot.style.height=this.pct(h, Lay.H);
+      if(P.id==='world'){ if(typeof MapWorld==='object' && MapWorld.band(spot)) scene.appendChild(spot); continue; }
       const im=el('img','map-art'); im.src=MAP.dir+P.file; im.alt=''; im.draggable=false; spot.appendChild(im);
       const D=L.find(d=>d.id===P.id);
       if(D){ const ids=doorGames(D.id); if(!ids.length) continue;
         const b=el('button','map-hit'); b.dataset.id=D.id; b.setAttribute('aria-label', tr(D.vi, D.en)); spot.appendChild(b);
         const chip=el('span','map-chip', `<b>${D.ic}</b> ${tr(D.vi, D.en)}`); chip.style.setProperty('--hc', deepBg(D.c)); spot.appendChild(chip);
         const nw=ids.filter(id=>NewTag.is(id)).length; if(nw) spot.appendChild(el('span','newtag map-new', nw>1 ? tr(`🆕 ${nw} trò mới`, `🆕 ${nw} new`) : tr('🆕 Trò mới','🆕 New')));
-        b.onclick=()=>{ sfx.boing(); animateOnce(spot, 'map-pop'); openDoor(D.id); };
+        b.onclick=()=>{ sfx.boing(); animateOnce(spot, 'map-pop'); MapWorld.go(D.id, ()=>openDoor(D.id)); };   // avatar đi tới rồi mới mở
       }
       else if(P.id==='learn'){ if(!this.board(spot)) spot.classList.add('map-quiet'); }
       else if(P.id==='quest'){ if(!this.quest(spot)) spot.classList.add('map-quiet'); }
@@ -81,10 +86,11 @@ const MapHome = {
         const C=MAP.CORNER, b=el('button','map-hit'); b.dataset.id='corner'; b.setAttribute('aria-label', tr(C.vi, C.en)); spot.appendChild(b);
         const chip=el('span','map-chip', `<b>${C.ic}</b> ${tr(C.vi, C.en)}`); chip.style.setProperty('--hc', deepBg('#e07a8f')); spot.appendChild(chip);
         for(let i=0;i<3;i++){ const sm=el('span','map-smoke'); sm.style.animationDelay=(i*1.3)+'s'; spot.appendChild(sm); }
-        b.onclick=()=>{ sfx.boing(); currentDoor='corner'; renderHome(); };
+        b.onclick=()=>{ sfx.boing(); MapWorld.go('corner', ()=>{ currentDoor='corner'; renderHome(); }); };
       }
       scene.appendChild(spot);
     }
+    if(typeof MapWorld==='object') MapWorld.kid(scene, Lay);   // bé đứng cạnh nơi ghé lần trước
     scroll.appendChild(scene);
     const s=this.fit(scroll, scene, Lay);
     if(scene.offsetWidth>scroll.clientWidth+2) scroll.scrollLeft=0;   // màn hẹp: bắt đầu từ bên trái (trường học / bảng Học tiếp)

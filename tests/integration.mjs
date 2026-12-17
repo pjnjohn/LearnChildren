@@ -4710,9 +4710,9 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
       o.small=R.filter(x=>x.w<44||x.h<44);
       const P=[...document.querySelectorAll('#tiles .map-hit')].map(b=>b.getBoundingClientRect()), hit=(a,b)=>a.left<b.right-4 && b.left<a.right-4 && a.top<b.bottom-4 && b.top<a.bottom-4;
       o.overlap=0; for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++) if(hit(P[i],P[j])) o.overlap++;
-      o.opened={}; for(const id of ['words','explore','create','play','mini']){ const b=document.querySelector('#tiles .map-hit[data-id="'+id+'"]'); if(!b) continue; b.click(); await w(250);
+      o.opened={}; for(const id of ['words','explore','create','play','mini']){ const b=document.querySelector('#tiles .map-hit[data-id="'+id+'"]'); if(!b) continue; b.click(); await w(700);
         o.opened[id]=currentDoor===id && !!document.querySelector('#tiles .dgrid'); document.querySelector('#tiles .door-back').click(); await w(200); o.back=!!document.querySelector('#tiles .map-scene'); }
-      const hb=document.querySelector('#tiles .map-hit[data-id="corner"]'); if(hb){ hb.click(); await w(300); o.corner=!!document.querySelector('#tiles .corner'); document.querySelector('#tiles .door-back').click(); await w(200); }
+      const hb=document.querySelector('#tiles .map-hit[data-id="corner"]'); if(hb){ hb.click(); await w(800); o.corner=!!document.querySelector('#tiles .corner'); document.querySelector('#tiles .door-back').click(); await w(200); }
       const q=document.querySelector('#tiles .map-q'); if(q){ const id=q.dataset.id; q.click(); await w(400); o.quest=currentGame===id; goHome(); await w(300); }
       settings.homeStyle='doors'; saveSettings(); renderHome(); o.doorsBack=document.querySelectorAll('#tiles .door').length; settings.homeStyle='map'; saveSettings(); renderHome(); await w(300);
       return o; })()`);
@@ -4735,6 +4735,64 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
     else assert(!r.row && !r.col, vp + ': bản đồ rộng đầy đủ');
     eq(r.doorsBack, 5, vp + ': bố mẹ chọn dạng cửa thì về 5 cửa');
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('home-world: bản 171 – thế giới của bé: hàng "Bé thích" một chạm là chơi (🎬 🎨 🧩 ❤️ 🆕), avatar của bé đi tới nơi bé chạm rồi mới mở cửa, dải thế giới có nhà bé đã xây, cá, tranh mới nhất; chưa có gì thì mời xây làng, nuôi cá; màn nào cũng không phải kéo', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
+    // lần 1: bé mới, chưa có gì
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map'}))` }); pageErrors = []; await sleep(500);
+    const e = await ev(`({vil:!!document.querySelector('#tiles .mw-vil.empty'), pond:!!document.querySelector('#tiles .mw-pond.empty'), band:!!document.querySelector('#tiles .mw-band'), kid:!!document.querySelector('#tiles .mw-kid'),
+      cards:[...document.querySelectorAll('#tiles .mw-card')].map(b=>b.dataset.id)})`);
+    if (vp === 'phoneLand') assert(!e.band, 'iPhone ngang: không có dải thế giới (màn thấp)');
+    else assert(e.vil && e.pond, vp + ': chưa có gì thì mời xây làng, nuôi cá ' + JSON.stringify(e));
+    assert(e.kid, vp + ': bé có mặt trên bản đồ');
+    assert(!e.cards.includes('studio') && e.cards[0] === 'color' && e.cards[1] === 'puzzle', vp + ': Studio chưa bật thì không có thẻ 🎬 ' + JSON.stringify(e.cards));
+    // lần 2: bé đã xây làng, nuôi cá, vẽ tranh, hay mở một trò
+    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map', enabled:{studio:true}}));` });
+    await ev(SEED_ART);
+    await ev(`Mini.set('vl_meadow', [{i:0,lot:0},{i:1,lot:3},{i:2,lot:5}]); Mini.set('aq_reef', [{e:'🌿',x:10},{e:'🐚',x:40}]);
+      stats.open=stats.open||{}; stats.open[todayKey()]={memory:9}; saveStats(); store.set('mapAt','learn'); renderHome()`); await sleep(900);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
+      o.cards=[...document.querySelectorAll('#tiles .mw-card')].map(b=>b.dataset.id+(b.querySelector('.mwb')?b.querySelector('.mwb').textContent:''));
+      o.vil=[...document.querySelectorAll('#tiles .mw-vil span')].map(x=>x.textContent).join(''); o.fish=document.querySelectorAll('#tiles .mw-pond .mwf').length;
+      const im=document.querySelector('#tiles .mw-art img'); o.art=!!im && im.complete && im.naturalWidth>0 && !document.querySelector('#tiles .mw-art').hidden;
+      const sc=document.querySelector('#tiles .map-scroll'), scene=document.querySelector('#tiles .map-scene');
+      o.fit=scene.offsetWidth<=sc.clientWidth+2 && sc.scrollHeight<=sc.clientHeight+2; o.bottom=sc.getBoundingClientRect().bottom; o.vh=innerHeight; o.pageOver=document.documentElement.scrollWidth>innerWidth+1 || sc.getBoundingClientRect().right>innerWidth+1 || scene.getBoundingClientRect().right>innerWidth+1 || $('#tiles').scrollWidth>$('#tiles').clientWidth+1;
+      o.col=sc.classList.contains('map-col'); o.row=sc.classList.contains('map-row');
+      const all=[...document.querySelectorAll('#tiles .mw-card, #tiles .mw-band button:not([hidden]), #tiles .map-hit')].map(b=>({id:b.dataset.id, r:b.getBoundingClientRect()}));
+      o.small=all.filter(x=>x.r.width<44||x.r.height<44).map(x=>x.id+':'+Math.round(x.r.width)+'x'+Math.round(x.r.height));
+      const hit=(a,b)=>a.left<b.right-4 && b.left<a.right-4 && a.top<b.bottom-4 && b.top<a.bottom-4; o.overlap=[];
+      for(let i=0;i<all.length;i++) for(let j=i+1;j<all.length;j++) if(hit(all[i].r, all[j].r)) o.overlap.push(all[i].id+'/'+all[j].id);
+      // avatar đi tới nơi bé chạm, tới nơi mới mở cửa
+      const kid=document.querySelector('#tiles .mw-kid'), k0=kid.getBoundingClientRect();
+      const calm0=MapWorld.calm; MapWorld.calm=()=>false;   // trình duyệt test báo giảm chuyển động: giả lập máy bình thường
+      document.querySelector('#tiles .map-hit[data-id="play"]').click(); await w(150); o.early=currentDoor; await w(250);
+      const k1=kid.getBoundingClientRect(); o.moved=Math.hypot(k1.left-k0.left, k1.top-k0.top); await w(400);
+      o.door=currentDoor; o.at=store.get('mapAt'); document.querySelector('#tiles .door-back').click(); await w(300);
+      MapWorld.calm=()=>true; document.querySelector('#tiles .map-hit[data-id="words"]').click(); await w(60); o.calmDoor=currentDoor; MapWorld.calm=calm0; document.querySelector('#tiles .door-back').click(); await w(300);
+      o.kidAt=document.querySelector('#tiles .mw-kid') && Math.round(document.querySelector('#tiles .mw-kid').getBoundingClientRect().left);
+      // một chạm là chơi
+      document.querySelector('#tiles .mw-card[data-id="puzzle"]').click(); await w(500); o.game=currentGame; goHome(); await w(400);
+      const v=document.querySelector('#tiles .mw-vil'); if(v){ v.click(); await w(500); o.vgame=currentGame; goHome(); await w(400); }
+      return o; })()`);
+    await shot('home-world-' + vp);
+    eq(r.cards.slice(0, 3).join(), 'studio,color,puzzle', vp + ': 🎬 🎨 🧩 đứng đầu ' + JSON.stringify(r.cards));
+    assert(r.cards.includes('memory❤️'), vp + ': trò bé hay mở có ❤️ ' + JSON.stringify(r.cards));
+    assert(r.cards.some(c => /🆕$/.test(c)) && r.cards.length <= 5, vp + ': có một trò mới, tối đa 5 thẻ ' + JSON.stringify(r.cards));
+    if (vp !== 'phoneLand') {
+      eq(r.vil, '🏡🌳🏫', vp + ': làng hiện nhà bé đã xây');
+      assert(r.fish >= 1, vp + ': ao có cá'); assert(r.art, vp + ': tranh mới nhất của bé đóng khung');
+      eq(r.vgame, 'village', vp + ': chạm làng mở Ngôi làng của bé');
+    }
+    assert(r.fit && r.bottom <= r.vh + 1 && !r.pageOver, vp + ': thấy toàn cảnh, không phải kéo ' + JSON.stringify({fit:r.fit, b:r.bottom, vh:r.vh}));
+    if (vp === 'phone' || vp === 'ipadPortrait') assert(r.col, vp + ': màn dọc xếp 4 hàng'); else if (vp === 'phoneLand') assert(r.row, 'iPhone ngang: 2 hàng'); else assert(!r.col && !r.row, 'iPad ngang: bản đồ rộng');
+    eq(r.small.length, 0, vp + ': nút đủ to ' + JSON.stringify(r.small));
+    eq(r.overlap.length, 0, vp + ': không đè nhau ' + JSON.stringify(r.overlap));
+    assert(r.early !== 'play' && r.moved > 20 && r.door === 'play' && r.at === 'play', vp + ': avatar đi tới rồi mới mở ' + JSON.stringify({e:r.early, m:r.moved, d:r.door, at:r.at}));
+    eq(r.calmDoor, 'words', vp + ': máy giảm chuyển động thì mở ngay');
+    eq(r.game, 'puzzle', vp + ': chạm thẻ là vào thẳng trò');
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
   }
 });
 

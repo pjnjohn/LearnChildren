@@ -281,3 +281,12 @@ Studio dùng MediaPipe Face Landmarker (chạy trên máy, không gửi hình đ
 
 - 🌙 Giờ đi ngủ kể liền nhiều truyện rồi mới sang nhạc ru. Bố mẹ chọn số truyện (1–5, mặc định 3) ở Cài đặt chung (`settings.bedStories`, `bedStoryCount()` trong `js/stories.js`).
 - Bé chọn truyện đầu. Truyện sau app tự chọn: cùng nhóm, chưa kể tối đó, ưu tiên truyện bé ít nghe. Giữa hai truyện có thẻ "Truyện thứ 2/3": tự kể tiếp sau lời báo, bé chạm 🎵 thì sang nhạc ru luôn.
+
+## 21. Màn chính "thế giới của bé" (bản 171)
+
+Thiết kế: `docs/superpowers/specs/2026-12-17-the-gioi-cua-be-design.md`. Mã: `js/map-world.js` (tiền tố CSS `mw-`).
+
+- **Hàng "Bé thích"** trên bản đồ có tối đa 5 thẻ, chạm là vào thẳng trò: 🎬 Studio (khi bố mẹ bật), 🎨 Phòng vẽ, 🧩 Ghép hình, ❤️ trò bé mở nhiều nhất trong 14 ngày, 🆕 trò mới hoặc trò bé chưa mở. Trên điện thoại ngang, hàng này thành cột bên trái.
+- **Avatar của bé** (emoji trong hồ sơ) đứng cạnh nơi bé ghé lần trước (lưu ở `mapAt`). Chạm một nơi thì avatar đi tới rồi mới mở. Máy bật giảm chuyển động thì mở ngay.
+- **Dải thế giới** ở dưới cùng gồm nhà bé đã xây (Ngôi làng), cá và đồ trang trí (Bể cá), tranh mới nhất bé vẽ. Chưa có gì thì hiện "🌱 Xây làng", "💧 Nuôi cá". Điện thoại ngang không có dải này.
+- Màn dọc chọn bố cục 4 hàng khi khung cao hơn rộng (ngưỡng 1,0).
