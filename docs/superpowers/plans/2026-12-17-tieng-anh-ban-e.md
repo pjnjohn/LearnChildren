@@ -19,7 +19,12 @@ Chủ dự án sẽ phát triển nội dung tiếng Anh rất lớn. Vì vậy:
 - **Âm thanh tổng hợp chỉ giữ trong bộ nhớ:** dùng bộ đệm có giới hạn sẵn có của `AIVoiceEn` (MAXC), không ghi xuống ổ.
   - Đọc trước 1–2 câu kế tiếp trong luồng giọng khi rảnh, để nhân vật nói liền mạch.
   - Không chặn giao diện: chưa tổng hợp xong thì cảnh vẫn chạy, câu thoại chờ.
-- **Chỉ giữ một mô hình giọng tiếng Anh trên máy.** Đổi giọng Mỹ ↔ Anh thì tải mô hình mới ngầm, xong mới xoá mô hình cũ. Trong lúc tải vẫn đọc bằng mô hình cũ hoặc giọng máy.
+- **Giữ cả hai mô hình giọng tiếng Anh đã tải (chủ dự án chốt 2026-12-17).** Bé hoặc bố mẹ có thể đổi qua lại giọng Mỹ ↔ Anh bất cứ lúc nào.
+  - Chọn giọng chưa có thì tải ngầm một lần. Trong lúc tải vẫn đọc bằng giọng đang có hoặc giọng máy.
+  - Đổi sang giọng đã tải thì dùng ngay, không tải lại.
+  - Không tự xoá giọng nào. Chỉ xoá khi bố mẹ bấm nút xoá riêng của từng giọng trong khu bố mẹ.
+  - Mỗi lúc chỉ nạp vào bộ nhớ (RAM) giọng đang dùng. Giọng kia chỉ nằm trên ổ.
+  - Hai giọng khoảng 125 MB trên ổ. Trước khi tải giọng thứ hai, kiểm dung lượng còn lại (`navigator.storage.estimate`). Không đủ chỗ thì báo nhẹ cho bố mẹ và đọc bằng giọng máy, không tự xoá gì.
 - **Thêm nội dung không cần chạy công cụ tạo giọng nào.** Chỉ cần thêm dữ liệu, chạy công cụ kiểm (`en_check`), rồi đưa chủ dự án duyệt.
 
 ## Quy tắc chung
@@ -44,7 +49,7 @@ Chủ dự án sẽ phát triển nội dung tiếng Anh rất lớn. Vì vậy:
   - Nếu không rõ hoặc không phù hợp, xét `en_GB-southern_english_female` hoặc `en_GB-alba-medium` theo cùng tiêu chí. Không chọn giọng có điều khoản cấm dùng lại hay giấy phép không rõ.
   - Ghi giọng đã chọn và giấy phép vào mục Ghi công & giấy phép, và thêm file vào `licenses/`.
 - Đọc thử vài câu trẻ em (truyện, chant, cặp âm cat/cats). Chọn giọng rõ âm cuối, ấm, tốc độ vừa.
-- `settings.enAccent='uk'` thì dùng giọng này. Áp nguyên tắc "chỉ giữ một mô hình" ở trên.
+- `settings.enAccent='uk'` thì dùng giọng này. Áp nguyên tắc "giữ cả hai mô hình" ở trên.
   - Khu bố mẹ hiện dung lượng và tiến độ tải.
   - Giọng nào chưa sẵn thì đọc bằng giọng máy như bản 180.
 - Kiểm chính tả theo giọng (mum/mom, colour/color) và IPA Anh-Anh khớp với tiếng đọc.
@@ -123,7 +128,9 @@ Chủ dự án sẽ phát triển nội dung tiếng Anh rất lớn. Vì vậy:
 
 - **Giọng Anh-Anh:**
   - `enAccent='uk'` dùng mô hình Anh-Anh khi đã sẵn, giọng máy khi chưa sẵn.
-  - Đổi giọng thì chỉ còn một mô hình tiếng Anh trên máy.
+  - Tải cả hai giọng thì cả hai cùng nằm trên máy. Đổi qua lại không tải lại. Chỉ nạp vào RAM giọng đang dùng.
+  - Nút xoá riêng của từng giọng chỉ xoá đúng giọng đó.
+  - Không đủ dung lượng thì không tự xoá giọng nào.
   - Mục ghi công có giọng Anh-Anh.
 - **Không có tệp âm thanh câu chữ:**
   - Không còn yêu cầu nào tới tệp `.mp3`, `.wav`, `.ogg` hay `.m4a` cho câu chữ tiếng Anh.
