@@ -113,19 +113,27 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   warmUp(){ if(!this.wanted()) return; this.need=true; if(!this.ready && !this.loading) this.prepare(); },
   fail(e){ const T=Tele.error; Tele.error=(m, w)=>T.call(Tele, m, 'giọng AI tiếng Anh'); try{ AIVoice.fail.call(this, e); } finally{ Tele.error=T; } },
   /* bản 182: Piper đọc từ đơn không dấu câu ("duck") bị kéo dài ~2 giây và giật thành nhiều đoạn; thêm dấu chấm thì gọn ~0,5 giây */
-  synth(text){ const t=String(text).trim(); return AIVoice.synth.call(this, /[.!?…]$/.test(t) ? t : t+'.'); },
+  /* bản 183: 🌍 Thế giới tiếng Anh (và Studio mở từ đó) đọc chậm, rõ cho bé: Piper length_scale 1.3 (chậm ~30%), noise thấp hơn cho âm gọn; nghỉ ngắn giữa các câu. Bố mẹ tắt được (settings.enSlow) */
+  SLOW:[0.5, 1.3, 0.55],
+  slow(){ return settings.enSlow!==false && (currentGame==='enworld' || (currentGame==='studio' && !!window.EN_WORLD_TOPIC)); },
+  synth(text, slow){ const t0=String(text).trim(), t=/[.!?…]$/.test(t0) ? t0 : t0+'.', sl=slow==null ? this.slow() : !!slow, k=(sl ? 's|' : '')+t;
+    if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
+    const p=this.call('predict', sl ? {text:t, v:this.ID, sc:this.SLOW} : {text:t, v:this.ID}).catch(e=>{ this.cache.delete(k); throw e; });
+    this.cache.set(k, p); while(this.cache.size>this.MAXC) this.cache.delete(this.cache.keys().next().value);
+    return p; },
   say(text, opt){
     if(!this.ready){ this.warmUp(); return null; }   // chưa nạp xong: câu này đọc giọng máy, nạp ngầm cho các câu sau
     const t=noEmo(String(text)), ss=splitSent(t); if(!ss.length) return null;
     const g=speakGen; this.used++;
-    return (async()=>{ let off=0, next=this.synth(ss[0]);
+    const sl=this.slow();
+    return (async()=>{ let off=0, next=this.synth(ss[0], sl);
       for(let i=0;i<ss.length;i++){ let cur;
         try{ cur=await next; }catch(e){ if(g!==speakGen) return; this.fail(e); return speakRaw(ss.slice(i).join(' '), 'en', Object.assign({}, opt, {noAI:true})); }
         if(g!==speakGen) return;
-        next = i+1<ss.length ? this.synth(ss[i+1]) : null; if(next) next.catch(()=>{});
+        next = i+1<ss.length ? this.synth(ss[i+1], sl) : null; if(next) next.catch(()=>{});
         const at=t.indexOf(ss[i], off); off=at+ss[i].length; this.words(text, ss[i], Math.max(0, at), cur.pcm.length/cur.rate);
         try{ await this.play(cur, g); }catch(e){ if(g!==speakGen) return; return speakRaw(ss.slice(i).join(' '), 'en', Object.assign({}, opt, {noAI:true})); }
-        if(g!==speakGen) return; } })();
+        if(g!==speakGen) return; if(sl && i+1<ss.length) await new Promise(r=>setTimeout(r, 350)); } })();   // chậm: nghỉ giữa câu
   },
   words(text, s, at, dur){ const fn=speakRaw.onword; if(!fn || !dur) return; const g=speakGen, re=/\S+/g; let m;
     while((m=re.exec(s))){ const ci=at+m.index, ms=dur*1000*(m.index/Math.max(1, s.length));

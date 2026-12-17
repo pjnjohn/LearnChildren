@@ -31,6 +31,11 @@ function clockQ(){ const h=randInt(1,12), cl=String.fromCodePoint(0x1F550+h-1);
 const AN_WORDS=['apple','egg','orange','umbrella','elephant','ice cream','owl','ant','octopus'], A_WORDS=['cat','dog','banana','book','pen','kite','house','ball','car'];
 const articleQ = classify('a or an?|a or an?', w=>`___ <b>${w}</b>`, [['an',AN_WORDS],['a',A_WORDS]]);
 const PLURALS=[['box','boxes'],['bus','buses'],['baby','babies'],['child','children'],['man','men'],['woman','women'],['foot','feet'],['tooth','teeth'],['mouse','mice'],['sheep','sheep'],['cat','cats'],['watch','watches'],['knife','knives'],['leaf','leaves'],['tomato','tomatoes'],['city','cities']];
+/* bản 183: lớp 3 chỉ số nhiều có quy tắc (-s, -es, -ies) và có tranh một / nhiều; mọi phương án đều viết đúng (không nhiễu viết sai). Bất quy tắc để lớp 4 (pluralQ) */
+const PLURALS_REG = [['📦','box','boxes'],['🚌','bus','buses'],['👶','baby','babies'],['🐱','cat','cats'],['⌚','watch','watches'],['🍅','tomato','tomatoes'],['🐶','dog','dogs'],['🍎','apple','apples'],['📕','book','books'],['🦊','fox','foxes'],['🍓','strawberry','strawberries'],['🚗','car','cars'],['🎈','balloon','balloons'],['🍑','peach','peaches']];
+const pluralQ3 = () => { const [e,s,p]=pick(PLURALS_REG), n=Math.random()<0.4 ? 1 : randInt(2,4), one=(/^[aeiou]/.test(s) ? 'an ' : 'a ')+s, many=k=>`${NUMW[k]} ${p}`;
+  const a=n===1 ? one : many(n), opts=n===1 ? [one, many(2), many(3)] : [a, one, many(n===2 ? 3 : n-1)];
+  return {topic:'Plural nouns|Plural nouns', q:`<span class="emo" style="font-size:${n>2 ? '.7em' : '1em'}">${e.repeat(n)}</span><br>What can you see?`, a, opts, sayEn:'What can you see?', ansEn:`I can see ${a}.`}; };
 function pluralQ(){ const [s,p]=pick(PLURALS);
   const wrong=[s+'s', s+'es', s.replace(/y$/,'ies'), s+'ies', p+'s', s].filter(x=>x!==p);
   return {topic:'Plural nouns|Plural nouns', q:`one <b>${s}</b> → two ___`, a:p, opts:[p,...shuffle([...new Set(wrong)]).slice(0,3)], ansEn:`two ${p}`}; }
@@ -304,7 +309,9 @@ const orderQ = () => { const [e,s,vi]=pick(EN_ORDER);
   return Math.random()<0.5 ? ePick('Classroom instructions|Classroom instructions', `🔊 <b>${s}</b><br>${tr('Cô giáo bảo em làm gì?','What does the teacher want?')}`, e+' '+vi, oth3(EN_ORDER, EN_ORDER.find(x=>x[1]===s), 2, x=>x[0]+' '+x[2]), s)
     : ePick('Classroom instructions|Classroom instructions', tr(`Cô giáo muốn cả lớp <b>${vi.toLowerCase()}</b>. Cô nói gì?`,`The teacher wants the class to do this: ${e}`), s, oth3(EN_ORDER.map(x=>x[1]), s), '', e); };
 const permitQ = () => { const [q,a]=pick([['May I come in?','Yes, you can.'],['May I go out?','Yes, you can.'],['May I open the window?','Yes, you can.'],['May I ask a question?','Yes, you can.'],['May I sit down?','Yes, you can.'],['May I close the door?','Yes, you can.'],['May I stand up?','Yes, you can.'],['May I go to the toilet?','Yes, you can.'],['May I borrow your ruler?','Yes, you can.'],['May I drink some water?','Yes, you can.']]);
-  return ePick('May I…?|May I…?', `🔊 <b>${q}</b>`, a, ['Yes, it is.', "I'm eight."], q, '🙋'); };
+  /* bản 183: xin phép thì cả hai câu đáp đều hợp lệ – bé chọn, cáo đáp theo lựa chọn (mẫu likeQ F0); bỏ phương án bẫy dạng câu */
+  const Y='👍 Yes, you can.', N='🙅 Sorry, you can\'t.';
+  return {topic:'May I…?|May I…?', q:`<span class="emo">🦊</span><br>🔊 <b>${q}</b>`, a:Y, alts:[N], opts:[Y, N], sayEn:q, replies:{[Y]:'Thank you!', [N]:'OK. Maybe later!'}}; };
 const EN_SCHOOL3 = [['✏️','pencil'],['🖊️','pen'],['📏','ruler'],['🎒','school bag'],['📕','book'],['🧽','eraser'],['✂️','scissors'],['🖍️','crayon']];
 const thingQ = () => { const [e,w]=pick(EN_SCHOOL3.filter(x=>x[1]!=='scissors')), yes=Math.random()<0.5, ask=yes?w:pick(EN_SCHOOL3.filter(x=>x[1]!==w&&x[1]!=='scissors'))[1];
   return ePick('School things|School things', `🔊 <b>Is this your ${ask}?</b>`, yes?'Yes, it is.':"No, it isn't.", [yes?"No, it isn't.":'Yes, it is.', 'Yes, I do.'], `Is this your ${ask}?`, e); };
@@ -327,7 +334,10 @@ const bedroomQ = () => { const [e,w]=pick(EN_BED), n=randInt(1,3), A=n===1?`Ther
   return ePick('My bedroom|My bedroom', `<span class="emo" style="font-size:.7em">${e.repeat(n)}</span><br>${tr('Câu nào đúng?','Which is right?')}`, A, [B, n===3?`There are two ${w==='bookcase'?'bookcases':w+'s'}.`:`There are three ${w==='bookcase'?'bookcases':w+'s'}.`], ''); };
 const EN_FOOD3 = [['🍞','some bread'],['🍚','some rice'],['🥛','some milk'],['🍜','some noodles'],['🍌','a banana'],['🥚','an egg'],['🐟','some fish'],['🍎','an apple'],['🍕','some pizza'],['🥕','some carrots'],['🍰','some cake']];
 const tableQ = () => { const [e,w]=pick(EN_FOOD3);
-  return ePick('At the dining table|At the dining table', `🔊 <b>Would you like ${w}?</b>`, 'Yes, please.', ['Yes, I am.', "It's red."], `Would you like ${w}?`, e); };
+  /* bản 183: mời ăn thì "Yes, please." và "No, thank you." đều lịch sự, đều đúng – cáo đáp theo lựa chọn của bé */
+  const Y='👍 Yes, please.', N='🙏 No, thank you.', o2=pick(EN_FOOD3.filter(x=>x[1]!==w))[1];
+  return {topic:'At the dining table|At the dining table', q:`<span class="emo">${e}</span><br>🔊 <b>Would you like ${w}?</b>`, a:Y, alts:[N], opts:[Y, N], sayEn:`Would you like ${w}?`,
+    replies:{[Y]:`Here you are. Enjoy your ${w}!`, [N]:`OK! Would you like ${o2}?`}}; };
 const EN_PET = [['🐶','dog'],['🐱','cat'],['🐠','goldfish'],['🦜','parrot'],['🐰','rabbit'],['🐹','hamster']];
 const petQ = () => { const [e,w]=pick(EN_PET), n=randInt(1,3), pl=n===1?w:(w==='goldfish'?'goldfish':w+'s');
   return ePick('My pets|My pets', `<span class="emo" style="font-size:.7em">${e.repeat(n)}</span><br>🔊 <b>How many ${w==='goldfish'?'goldfish':w+'s'} do you have?</b>`, `I have ${NUMW[n]} ${pl}.`,
@@ -1473,7 +1483,7 @@ const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[eg1Listen, eg1Listen, eg1PicWord, eg1PicWord, ...ENG1_X],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), ...ENG2_X],
-  3:[articleQ, pluralQ, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
+  3:[articleQ, pluralQ3, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
   4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning, ...ENG4_X],
   5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning, ...ENG5_X],
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP, ...ENG6_X],
@@ -1523,7 +1533,7 @@ const ENG_TASKS = {
        eSpell([...EN_BODY, ...EN_WEATHER, ...EN_SCHOOL, ...E_PICS3], 3, 4),
        eSpell([['🐱','cat'],['🐶','dog'],['🐷','pig'],['🐄','cow'],['🐔','hen'],['🦊','fox'],['☀️','sun'],['🚌','bus'],['🐝','bee'],['🥚','egg']], 3, 3) ],   // ghép chữ 3 chữ cái: chuyển từ lớp 1 (bản 182)
   3: [ () => eGroup(T('a / an|a / an'), tr('Bé kéo mỗi từ vào giỏ "a" hoặc giỏ "an" nhé!','Sort the words: "a" or "an"?'), [{name:'a', words:A_WORDS},{name:'an', words:AN_WORDS}]),
-       () => { const t=fMatch(T('Plurals|Plurals'), tr('Bé nối mỗi từ với dạng số nhiều của nó nhé!','Match each word with its plural!'), PLURALS, 4); t.lang='en'; return t; },
+       () => { const t=fMatch(T('Plurals|Plurals'), tr('Bé nối mỗi từ với dạng số nhiều của nó nhé!','Match each word with its plural!'), PLURALS_REG.map(x=>[x[1], x[2]]), 4); t.lang='en'; return t; },   // lớp 3: chỉ số nhiều có quy tắc
        eSeq(DAYS, T('Days of the week|Days of the week'), tr('ngày trong tuần','days')) ],
   4: [ eSeq(MONTHS, T('Months|Months'), tr('tháng','months')),
        () => { const t=fMatch(T('Verbs|Verbs'), tr('Bé nối mỗi động từ với nghĩa tiếng Việt của nó nhé!','Match each verb with its meaning!'), VERBS.map(v=>[v[0], v[5]]), 4);
@@ -2505,7 +2515,7 @@ function startEnglish(stage){
     say: (q,g) => { if(!enAuto(g)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
     sayRight: (q,g) => { const r=q.replies && q.picked!=null && q.replies[q.picked]; if(r) return [{lang:'en', text:r}];   // F0: câu có nhiều đáp án hợp lệ – cáo đáp theo lựa chọn của bé
       return enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''; },
-    gentle: g => g==='mn' || +g<=2,   // bản 181/182 (F0): mầm non – lớp 2 – sai không âm báo sai, không mặt buồn
+    gentle: g => g==='mn' || +g<=5,   // bản 181–183: mầm non – lớp 5 – sai không âm báo sai, không mặt buồn (bạn đồng hành tự nhận nhầm, nghe lại)
     promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
   return ()=>{ window.EN_FOCUS=null; if(typeof off==='function') off(); };   // bản 182: 🌍 mở cho một chủ đề lớp 1 → chỉ chủ đề đó, rời trò thì bỏ
 }

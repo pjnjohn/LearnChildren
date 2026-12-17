@@ -238,6 +238,7 @@ function renderParent(){
     sa.append(row(tr('Giọng tiếng Anh <small>(phiên âm IPA đổi theo giọng)</small>','English accent <small>(IPA follows the accent)</small>'), w));
     sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false, on=>{ settings.enAI=on; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
     AIVoiceEn.onchange=show; show();
+    sa.append(row(tr('🌍 Thế giới tiếng Anh đọc chậm, rõ <small>(chậm hơn khoảng 30%, nghỉ giữa câu)</small>','🌍 English world: slow, clear voice <small>(about 30% slower, pauses between sentences)</small>'), switchEl(settings.enSlow!==false, on=>{ settings.enSlow=on; saveSettings(); })));
     sa.append(row(tr('Tự đọc câu hỏi tiếng Anh <small>(mầm non – lớp 5; lớp 6+ bé chạm 🔊 để nghe)</small>','Read English questions aloud <small>(preschool – grade 5; grade 6+ tap 🔊)</small>'), switchEl(settings.enAutoRead!==false, on=>{ settings.enAutoRead=on; saveSettings(); }))); }
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
   else if(LANG==='vi' && !Voices.isGood(vv)) {

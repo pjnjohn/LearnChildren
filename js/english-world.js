@@ -6,7 +6,8 @@
    🎤 Nói: thẻ Bé nói tiếng Anh của Studio với từ của chủ đề
    Không chấm điểm, không chuỗi, không phạt. Sổ từ đã gặp (EnSeen) chỉ có số đếm, chỉ bố mẹ xem.
    Nội dung truyện/chant: AI viết, kiểm bằng tools/en_check.mjs (CEFR-J), chủ dự án duyệt. Emoji ≤ Unicode 12.
-   Thêm chủ đề: thêm một mục vào EN_TOPICS (từ phải có trong EN_RAW để có IPA và nghĩa), chạy en_check rồi tools/collect_en.mjs + make_voice_en.py.
+   Thêm chủ đề: thêm một mục vào EN_TOPICS (từ phải có trong EN_RAW để có IPA và nghĩa; từ mới thì chạy tools/ipa_us.mjs), chạy tools/en_check.mjs, đưa chủ dự án duyệt.
+   Không có tệp giọng: mọi câu đọc bằng giọng AI Piper trong máy (bản 180).
    ========================================================= */
 /* từ: [hình, từ, cụm cho câu "This is …"/"These are …", số nhiều] – hình là emoji, hoặc '#màu' cho chủ đề màu */
 const EN_TOPICS = [
@@ -227,8 +228,10 @@ function startEnWorld(stage){
   const root=el('div','ew'); stage.appendChild(root);
   let gen=0, topic=EN_TOPICS.find(t=>t.id===store.get('enwTopic', ''))||null, chantStop=null;
   /* bản 182: mầm non chỉ thấy chủ đề mầm non; lớp 1+ thấy chủ đề lớp 1 đã tới học kỳ (settings.enTerm), rồi chủ đề mầm non để ôn */
-  const g1=levelNum()>=1, lvOk=t=>t.lvl==='mn' || (g1 && (t.term||1)<=enTerm());
-  const quiet=g1 && enTerm()===1;   // học kỳ 1: nghe – nói là chính, chữ tiếng Anh nhỏ (en-quiet), bố mẹ tắt hẳn được
+  /* bản 183: theo đúng lớp – chủ đề của lớp bé (lớp 1 thì theo học kỳ) đứng trước, chủ đề các lớp dưới để ôn; không hiện chủ đề lớp trên */
+  const LV=levelNum(), tl=t=>t.lvl==='mn' ? 0 : +t.lvl, own=t=>tl(t)===LV, g1=LV>=1;
+  const lvOk=t=>own(t) ? (LV!==1 || (t.term||1)<=enTerm()) : tl(t)<LV;
+  const quiet=LV===1 && enTerm()===1;   // chỉ lớp 1 học kỳ 1: nghe – nói là chính, chữ tiếng Anh nhỏ (en-quiet); bố mẹ tắt hẳn được
   root.classList.toggle('en-quiet', quiet); root.classList.toggle('en-hide', settings.enShowText===false);
   const head=(txt, back)=>{ const h=el('div','ewhead'); if(back){ const b=el('button','ewback','⬅️'); b.setAttribute('aria-label', tr('Quay lại','Back')); b.onclick=()=>{ sfx.tap(); back(); }; h.appendChild(b); } h.appendChild(el('div','ewtitle', txt)); return h; };
   const pal=(vi, en, speak=true, enLine)=>{ const p=el('div','ewpal'), bub=el('div','ewbub', tr(vi, en)+(enLine ? `<b class="ewen">${enLine}</b>` : '')); p.append(el('span','ewbuddy','🦊'), bub);
@@ -239,9 +242,9 @@ function startEnWorld(stage){
   function topics(){
     clear(); root.append(head('🌍 '+tr('Thế giới tiếng Anh','English world')), pal('Hello! Mình là cáo. Bé chọn một chủ đề để mình cùng khám phá nhé!','Hello! I\'m Fox. Pick a topic to explore together!', true));
     const g=el('div','ewtopics');
-    const L=EN_TOPICS.filter(lvOk), mine=L.filter(t=>g1 ? t.lvl!=='mn' : true), rev=g1 ? L.filter(t=>t.lvl==='mn') : [];
-    mine.concat(rev).forEach((t, i)=>{ if(g1 && rev.length && i===mine.length) g.appendChild(el('div','ewsep', '🔁 '+tr('Ôn lại','Warm-up')));
-      const b=el('button','ewtopic'+(g1 && t.lvl==='mn' ? ' ewrev' : ''), `<span class="ewti">${t.ic}</span><b class="ewen">${enSp(t.en)}</b><small>${LANG==='vi' ? t.vi : ''}</small>`);
+    const L=EN_TOPICS.filter(lvOk), mine=L.filter(own), rev=L.filter(t=>!own(t)).sort((a, b)=>tl(b)-tl(a));   // ôn: lớp gần nhất trước
+    mine.concat(rev).forEach((t, i)=>{ if(rev.length && i===mine.length) g.appendChild(el('div','ewsep', '🔁 '+tr('Ôn lại','Warm-up')));
+      const b=el('button','ewtopic'+(!own(t) ? ' ewrev' : ''), `<span class="ewti">${t.ic}</span><b class="ewen">${enSp(t.en)}</b><small>${LANG==='vi' ? t.vi : ''}</small>`);
       b.dataset.id=t.id; b.style.setProperty('--tc', t.c); b.onclick=()=>{ sfx.boing(); topic=t; store.set('enwTopic', t.id); doors(); }; g.appendChild(b); });
     root.appendChild(g);
   }

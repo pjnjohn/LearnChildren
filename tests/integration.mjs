@@ -8136,6 +8136,34 @@ test('english-f0: F0 lớp 2 – chọn sai không âm báo sai, không mặt bu
   assert(/No\? OK\. Do you like/.test(lk.said), 'cáo đáp theo lựa chọn 👎 ' + lk.said);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('english-fix183: bản 183 – sai không âm báo sai tới lớp 5; tableQ/permitQ nhận hai đáp hợp lệ, cáo đáp theo lựa chọn; pluralQ lớp 3 chỉ số nhiều có quy tắc, không phương án viết sai; Thế giới tiếng Anh theo đúng lớp, chữ nhỏ chỉ lớp 1', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:5, mixPrev:false}))` }); pageErrors = [];
+  const u = await ev(`(()=>{ const o={bad:[]}; const real=new Set(PLURALS_REG.flatMap(x=>[x[1], x[2]]));
+    for(let i=0;i<60;i++){ for(const [f, Y, N] of [[tableQ, 'Yes, please.', 'No, thank you.'], [permitQ, 'Yes, you can.', "Sorry, you can't."]]){ const q=f();
+        if(q.opts.length!==2 || !q.opts.some(x=>x.endsWith(Y)) || !q.opts.some(x=>x.endsWith(N)) || !q.alts || !q.replies || Object.keys(q.replies).length!==2 || q.opts.some(x=>/it is|I am|eight|red/.test(x))) o.bad.push(q.opts.join('/')); }
+      const p=pluralQ3(); for(const x of p.opts){ const ws=x.split(' '), noun=ws[ws.length-1]; if(!real.has(noun)) o.bad.push('viết sai: '+x); }
+      if(/child|men|feet|teeth|mice|sheep|knives|leaves/.test(p.a)) o.bad.push('bất quy tắc: '+p.a); if(!p.opts.includes(p.a)) o.bad.push('thiếu đáp án '+p.a); }
+    o.g3=ENG[3].includes(pluralQ3) && !ENG[3].includes(pluralQ); o.g4=ENG[4].includes(pluralQ); return o; })()`);
+  eq(u.bad.length, 0, 'câu lỗi: ' + u.bad.slice(0, 4).join(' | ')); assert(u.g3 && u.g4, 'lớp 3 dùng pluralQ3, lớp 4 giữ số nhiều bất quy tắc');
+  // lớp 5: chọn sai không âm báo sai, không mặt buồn; tableQ chọn "No, thank you." vẫn đúng, cáo mời món khác
+  const run = (gen, pickNo) => ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const keep=ENG[5], keepT=ENG_TASKS[5]; ENG[5]=[${gen}]; ENG_TASKS[5]=[];
+    let oops=0, bad=0; const mo=Mascot.oops, sb=sfx.bad; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; }; const said=[]; const sr=window.speakRaw; window.speakRaw=t=>{ said.push(String(t)); return Promise.resolve(); };
+    openGame('english'); await w(900); const bs=[...document.querySelectorAll('.choices .choice')], b=${pickNo} ? bs.find(x=>/No, thank you/.test(x.textContent)) : bs.find(x=>x.__ok===false);
+    const o={ok:b ? b.__ok : null}; if(b) b.click(); await w(700); o.oops=oops; o.bad=bad; o.said=said.join(' | ');
+    Mascot.oops=mo; sfx.bad=sb; window.speakRaw=sr; ENG[5]=keep; ENG_TASKS[5]=keepT; goHome(); await w(300); return o; })()`);
+  const wr = await run('feelQ', false); assert(wr.ok === false, 'có nút sai'); eq(wr.bad + wr.oops, 0, 'lớp 5 chọn sai: không âm báo sai, không mặt buồn');
+  const tb = await run('tableQ', true); assert(tb.ok === true && tb.oops === 0 && /OK! Would you like/.test(tb.said), '"No, thank you." cũng đúng, cáo mời món khác ' + tb.said);
+  // Thế giới tiếng Anh: lớp 3 – không chữ nhỏ, chủ đề lớp 1 rồi mầm non để ôn; mầm non – không thấy chủ đề lớp 1
+  for (const [lv, want] of [[3, { quiet: false, first: 'g1-hello', mn: true, g1: true }], ['mn', { quiet: false, first: 'animals', mn: true, g1: false }], [1, { quiet: true, first: 'g1-hello', mn: true, g1: true }]]) {
+    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:${JSON.stringify(lv)}, enTerm:1}))` });
+    const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic', ''); openGame('enworld'); await w(500); const ids=[...document.querySelectorAll('.ewtopic')].map(b=>b.dataset.id);
+      return {quiet:document.querySelector('.ew').classList.contains('en-quiet'), first:ids[0], mn:ids.includes('animals'), g1:ids.includes('g1-hello'), rev:document.querySelectorAll('.ewtopic.ewrev').length}; })()`);
+    eq(JSON.stringify({ quiet: d.quiet, first: d.first, mn: d.mn, g1: d.g1 }), JSON.stringify(want), 'Thế giới tiếng Anh lớp ' + lv);
+  }
+  const src = fs.readFileSync(path.join(ROOT, 'js/english-world.js'), 'utf8').split('\n').slice(0, 12).join('\n');
+  assert(!/make_voice_en|collect_en/.test(src), 'chú thích đầu english-world.js không còn công cụ giọng cũ');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề (truyện, chant, mẫu câu, cáo nói nhầm), chỉ từ lõi + ôn, học kỳ 1 không chữ cái, không ghép chữ ở lớp 1, Studio 3 từ + 1 mẫu câu, Nghe và đưa theo chủ đề, colour/color theo giọng, tên Unit chỉ ở khu bố mẹ', async () => {
   const { execFileSync } = await import('node:child_process');
   let chk = ''; try { chk = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_check.mjs'), '--json'], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }
@@ -8152,7 +8180,7 @@ test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề 
     out.letters=letters; out.bad=bad.slice(0,5); out.topicsSeen=[...topics];
     out.spell=ENG_TASKS[1].map(f=>{ const t=f(); return t && t.fmt; }).join(','); out.spell2=ENG_TASKS[2].some(f=>{ for(let i=0;i<8;i++){ const t=f(); if(t && t.fmt==='order' && /^spell:[a-z]{3}$/.test(t.key)) return true; } return false; });
     out.fox=LETTERS_EN_OK().every(L=>L[2][0].toUpperCase()===L[0]); settings.enTerm=2; let l2=0; for(let i=0;i<60;i++){ const q=eg1Letter(); if(/Chữ cái/.test(T(q.topic))) l2++; } out.l2=l2; settings.enTerm=1;
-    out.sent=[]; const oc=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ out.sent.push(a.text); return Promise.resolve({pcm:new Float32Array(1), rate:22050}); }; AIVoiceEn.cache.clear(); AIVoiceEn.synth('duck'); AIVoiceEn.synth('Hello!'); AIVoiceEn.call=oc; AIVoiceEn.cache.clear();
+    out.sent=[]; const oc=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ out.sent.push(a.text+(a.sc ? '~'+a.sc[1] : '')); return Promise.resolve({pcm:new Float32Array(1), rate:22050}); }; AIVoiceEn.cache.clear(); AIVoiceEn.synth('duck'); AIVoiceEn.synth('Hello!'); const cg=currentGame; currentGame='enworld'; AIVoiceEn.synth('cat'); settings.enSlow=false; AIVoiceEn.synth('dog'); delete settings.enSlow; currentGame=cg; AIVoiceEn.call=oc; AIVoiceEn.cache.clear();
     settings.enAccent='us'; out.us=enSp('Rainbow colours'); settings.enAccent='uk'; out.uk=enSp('Rainbow colours'); settings.enAccent='us';
     return out; })()`);
   eq(r.topics.map(x => x[0]).join(','), 'g1-hello,g1-school,g1-colours,g1-family,g1-numbers', 'năm chủ đề học kỳ 1');
@@ -8161,7 +8189,8 @@ test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề 
   eq(r.letters, 0, 'học kỳ 1 không có câu chữ cái'); assert(r.l2 > 0, 'học kỳ 2 có chữ cái'); assert(r.fox, 'không còn X – Fox');
   eq(r.bad.length, 0, 'lớp 1 chỉ gặp từ lõi và từ ôn: ' + r.bad.join(' | '));
   assert(!/order/.test(r.spell) && r.spell2, 'ghép chữ chuyển từ lớp 1 sang lớp 2 ' + r.spell);
-  eq(r.sent.join('|'), 'duck.|Hello!', 'giọng AI tiếng Anh: từ đơn được thêm dấu chấm (không kéo dài, không giật)');
+  eq(r.sent.join('|'), 'duck.|Hello!|cat.~1.3|dog.', 'Thế giới tiếng Anh đọc chậm (length 1.3), bố mẹ tắt được; ');
+  eq(r.sent.slice(0,2).join('|'), 'duck.|Hello!', 'giọng AI tiếng Anh: từ đơn được thêm dấu chấm (không kéo dài, không giật)');
   eq(r.us, 'Rainbow colors', 'Anh-Mỹ: color'); eq(r.uk, 'Rainbow colours', 'Anh-Anh: colour');
   // khu Thế giới của bé lớp 1: chủ đề lớp 1 + ôn mầm non, học kỳ 1 chữ nhỏ, không tên Unit
   await ev(`openGame('enworld')`); await sleep(500);

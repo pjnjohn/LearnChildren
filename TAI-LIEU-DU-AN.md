@@ -392,3 +392,11 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - `tools/en_check.mjs` lớp 1: được dùng từ của chủ đề ôn, từ mẫu câu, `EN_G1_FUNC` (từ chức năng A1 + tên nhân vật app); câu truyện ≤ 7 từ, một câu mỗi trang (cặp hỏi – đáp tính là một), `story.rep` lặp ≥ 3 lần.
 - Sửa kèm: (1) Thế giới tiếng Anh theo chế độ sáng/tối – màu dùng biến `--ew-*` (`:root` sáng, `[data-mode=dark]` tối), không viết cứng màu sáng; (2) giọng AI tiếng Anh: `AIVoiceEn.synth` thêm dấu chấm cho câu/từ chưa có dấu kết thúc – Piper đọc "duck" trần ra ~2 giây, giật 5 đoạn, "duck." ~0,5 giây; worker nhận thêm `sc` (noise, length, noise_w) để thử; (3) Studio: chỉ lớp 1 được nghe mẫu quá 2 lần (bản 181 nới nhầm cả mầm non).
 - Test: `english-g1`.
+
+## 34. Tiếng Anh: đọc chậm rõ, sai không phạt tới lớp 5, câu nhiều đáp đúng (bản 183)
+- 🌍 Thế giới tiếng Anh (và Studio mở từ đó) đọc chậm, rõ: `AIVoiceEn.slow()` → Piper `sc = AIVoiceEn.SLOW = [noise 0.5, length 1.3, noise_w 0.55]`, nghỉ 350 ms giữa câu; giọng máy dự phòng rate ≤ 0.7. Bố mẹ tắt: `settings.enSlow=false` (Cài đặt giọng). Đo thật: "What's this? It's a pencil." 2,31 → 3,01 giây, từ đơn ~+15%, không vỡ đoạn.
+- `gentle` (không âm báo sai, không mặt buồn) cho mầm non – lớp 5.
+- Câu hỏi nhiều đáp đúng: `q.alts` (đáp án khác cũng đúng, `same` của grade.js nhận), `q.replies` ({lựa chọn: câu cáo đáp}), `q.picked` (grade.js ghi theo nút bé chạm, `b.__it`). Dùng ở `likeQ` (F0), `tableQ`, `permitQ`.
+- `pluralQ3` (lớp 3): chỉ số nhiều có quy tắc (`PLURALS_REG`), tranh một / nhiều, mọi phương án viết đúng; `pluralQ` bất quy tắc giữ cho lớp 4.
+- Thế giới tiếng Anh theo đúng lớp: chủ đề của lớp bé trước (lớp 1 theo học kỳ), chủ đề lớp dưới để ôn (lớp gần nhất trước), không hiện lớp trên; chữ nhỏ (`en-quiet`) chỉ lớp 1 học kỳ 1.
+- Test: `english-fix183`.
