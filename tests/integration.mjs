@@ -5236,6 +5236,24 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
   }
 });
 
+test('home-map-auto: bản 179 – bố cục bản đồ tự xếp: nhãn các nơi không chen nhau ở mọi cỡ màn; thêm nơi mới (chưa vẽ trên bản đồ rộng) thì mọi màn tự xếp hàng, vẫn kín bề ngang, không phải kéo, không vỡ giao diện', async () => {
+  const probe = `(()=>{ const C=[...document.querySelectorAll('#tiles .map-chip, #tiles .map-board')].map(c=>({t:c.textContent.trim().slice(0,16), r:c.getBoundingClientRect()})); const hit=(a,b)=>a.left<b.right-1 && b.left<a.right-1 && a.top<b.bottom-1 && b.top<a.bottom-1; const ov=[];
+    for(let i=0;i<C.length;i++) for(let j=i+1;j<C.length;j++) if(hit(C[i].r,C[j].r)) ov.push(C[i].t+' / '+C[j].t);
+    const sc=document.querySelector('#tiles .map-scroll'), scene=document.querySelector('#tiles .map-scene'), out=[...document.querySelectorAll('#tiles .map-chip')].filter(c=>{ const r=c.getBoundingClientRect(), b=sc.getBoundingClientRect(); return r.left<b.left-1 || r.right>b.right+1; }).map(c=>c.textContent.trim());
+    return {ov, out, fill:+(scene.offsetWidth/sc.clientWidth).toFixed(2), fit:sc.scrollHeight<=sc.clientHeight+2 && scene.offsetWidth<=sc.clientWidth+2, n:document.querySelectorAll('#tiles .map-place').length}; })()`;
+  for (const extra of [false, true]) for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneSafari', 'phoneSE', 'phoneLand']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, homeStyle:'map', enabled:{studio:true}}))` }); await sleep(400);
+    if (extra) { await ev(`MAP.places.push({id:'xa', file:'zoo.svg', ar:400/320, rank:2.5, aw:340}, {id:'xb', file:'school.svg', ar:400/320, rank:5.5, aw:340});
+      DOORS.push({id:'xa', ic:'🌍', vi:'Thế giới tiếng Anh', en:'English world', c:'#5c6bc0', ids:[]}, {id:'xb', ic:'🔬', vi:'Khoa học vui', en:'Fun science', c:'#43a047', ids:[]}); window.doorGames=(d=>id=>['xa','xb'].includes(id) ? ['english'] : d(id))(doorGames); renderHome()`).catch(e => { throw new Error('không thêm được nơi giả: ' + e.message); }); await sleep(500); }
+    const o = await ev(probe);
+    assert(!o.ov.length, vp + (extra ? ' (thêm 2 nơi)' : '') + ': nhãn không chen nhau ' + JSON.stringify(o.ov));
+    assert(!o.out.length && o.fit, vp + (extra ? ' (thêm 2 nơi)' : '') + ': không lòi ra ngoài, không phải kéo ' + JSON.stringify(o));
+    if (vp !== 'ipad' && vp !== 'phoneLand') assert(o.fill >= 0.97, vp + (extra ? ' (thêm 2 nơi)' : '') + ': kín bề ngang ' + o.fill);
+    if (extra) { assert(o.n >= 10, vp + ': có đủ 2 nơi mới ' + o.n); await shot('home-map-auto-' + vp); }
+  }
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('home-world: bản 171 – thế giới của bé: hàng "Bé thích" một chạm là chơi (🎬 🎨 🧩 ❤️ 🆕), avatar của bé đi tới nơi bé chạm rồi mới mở cửa, dải thế giới có nhà bé đã xây, cá, tranh mới nhất; chưa có gì thì mời xây làng, nuôi cá; màn nào cũng không phải kéo', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand', 'phoneSafari', 'phoneSE']) {
     // lần 1: bé mới, chưa có gì

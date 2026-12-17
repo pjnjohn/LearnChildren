@@ -350,3 +350,9 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - `kiem-may/`: nút 🎤 Đo âm thanh – ghi 5 giây micro, thử decodeAudioData, render offline 15 giây; mỗi dòng ghi được hay lỗi.
 - Màn chính (cùng bản): màn dọc ưu tiên bố cục kín bề ngang (không hở hai bên); hàng "Bé thích" chừa chỗ trên đầu cho ❤️/NEW; bảng Học tiếp rộng hơn để 🐢🐰🦁 không lòi ra mép.
 - Test: `mini-studio-voice`.
+
+## 30. Bản đồ màn chính tự xếp (bản 179)
+- `js/map.js`: bỏ các bố cục viết tay ROW/COL/COL3. Mỗi nơi trong `MAP.places` khai báo `rank` (thứ tự khi xếp hàng), `aw` (bề rộng mong muốn), `minPx` (bề rộng tối thiểu trên màn, mặc định `MAP.MIN_PX` = 96). `mapAuto()` thử 2–5 nơi mỗi hàng (chia đều), chọn cách: nơi nào cũng đủ rộng → kín bề ngang → hình to nhất; dải thế giới luôn là hàng cuối.
+- Bản đồ rộng vẽ tay (iPad ngang) chỉ dùng khi mọi nơi đều có `x, y`. Thêm nơi mới chưa vẽ thì mọi màn tự xếp hàng, không vỡ giao diện. Muốn thêm nơi: thêm một dòng vào `MAP.places` (và cửa trong `DOORS`).
+- Nhãn nơi (`.map-chip`) không rộng hơn nơi đó, chữ dài xuống 2 dòng; màn nhỏ chữ 12px.
+- Test: `home-map-auto` (mọi cỡ màn: nhãn không chen nhau, không lòi ra ngoài, kín bề ngang; thêm 2 nơi giả vẫn vừa).

@@ -1403,6 +1403,11 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .map-hit:active + .map-chip,.map-place:active .map-art{transform:scale(.96)}
 .map-chip{position:absolute;left:50%;bottom:-3%;transform:translateX(-50%);background:var(--hc,#5c6bc0);color:#fff;font-weight:800;font-size:max(14px,calc(32px*var(--s)));line-height:1.15;padding:.28em .8em;border-radius:999px;white-space:nowrap;box-shadow:0 calc(4px*var(--s)) 0 rgba(0,0,0,.14);pointer-events:none}
 .map-chip b{font-weight:400}
+/* bản 179: nhãn không chen nhau – không rộng hơn chính nơi đó, chữ dài thì xuống 2 dòng; màn nhỏ (bản đồ co nhiều) chữ nhỏ lại và hình nằm trên chữ */
+.map-chip{max-width:calc(100% + 14px);white-space:normal;text-align:center;width:max-content}
+.map-col .map-chip,.map-row .map-chip{max-width:min(112%,calc(100% + 12px))}
+.map-col .map-chip,.map-row .map-chip{font-size:max(12px,calc(30px*var(--s)));padding:.22em .55em;display:flex;align-items:center;justify-content:center;gap:.25em;line-height:1.1}
+.map-col .map-chip b,.map-row .map-chip b{flex:none}
 .map-new{position:absolute;right:0;top:0;font-size:max(12px,calc(24px*var(--s)))}
 .map-pop{animation:map-pop .35s ease}
 @keyframes map-pop{50%{transform:scale(1.05)}}

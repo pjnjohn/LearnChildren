@@ -10,37 +10,50 @@
 const MAP = {
   W:1600, H:1000, dir:'img/map/', bg:'bg.svg',
   places:[
-    {id:'words',   file:'school.svg',     x:30,   y:150, w:320, ar:400/320},
-    {id:'explore', file:'zoo.svg',        x:380,  y:130, w:320, ar:400/320},
-    {id:'create',  file:'theater.svg',    x:730,  y:140, w:300, ar:400/320},
-    {id:'play',    file:'playground.svg', x:1060, y:150, w:330, ar:400/320},
-    {id:'mini',    file:'street.svg',     x:460,  y:540, w:560, ar:560/300},
-    {id:'learn',   file:'board.svg',      x:40,   y:570, w:380, ar:320/240},
-    {id:'quest',   file:'signpost.svg',   x:1050, y:560, w:250, ar:240/260},
-    {id:'corner',  file:'home.svg',       x:1330, y:560, w:250, ar:320/300},
+    {id:'words',   file:'school.svg',     x:30,   y:150, w:320, ar:400/320, rank:1, aw:350},
+    {id:'explore', file:'zoo.svg',        x:380,  y:130, w:320, ar:400/320, rank:2, aw:350},
+    {id:'create',  file:'theater.svg',    x:730,  y:140, w:300, ar:400/320, rank:3, aw:370},
+    {id:'play',    file:'playground.svg', x:1060, y:150, w:330, ar:400/320, rank:4, aw:390},
+    {id:'mini',    file:'street.svg',     x:460,  y:540, w:560, ar:560/300, rank:6, aw:560},
+    {id:'learn',   file:'board.svg',      x:40,   y:570, w:380, ar:320/240, rank:0, aw:460, minPx:150},
+    {id:'quest',   file:'signpost.svg',   x:1050, y:560, w:250, ar:240/260, rank:7, aw:260, minPx:130},
+    {id:'corner',  file:'home.svg',       x:1330, y:560, w:250, ar:320/300, rank:5, aw:320},
     {id:'world',   file:null,             x:40,   y:874, w:1520, ar:1520/116}   // bản 171: dải thế giới của bé (js/map-world.js)
   ],
   CORNER:{id:'corner', ic:'🏠', vi:'Nhà của bé', en:'My house'},
-  /* bản 165: không bắt bé kéo – màn nào cũng thấy toàn cảnh. Màn không vừa bản đồ rộng thì xếp các nơi thành hàng, mỗi nơi đứng trên mặt đất.
-     [id, bề rộng] theo thứ tự từ trái. ROW: màn ngang thấp (iPhone ngang) – 2 hàng × 4 nơi; COL: màn dọc (iPhone, iPad dọc) – 4 hàng × 2 nơi. */
-  ROW:{gap:50, ground:30, rows:[[['learn',360],['words',330],['explore',330],['create',310]], [['play',340],['mini',480],['quest',250],['corner',270]]]},
-  COL:{gap:40, ground:30, rows:[[['learn',460],['corner',380]], [['words',450],['explore',450]], [['create',440],['play',460]], [['mini',600],['quest',280]], [['world',900,180]]]},
-  /* bản 174: màn dọc thấp (điện thoại có thanh Safari): 3 cột – rộng hơn, đỡ hở hai bên. Chọn giữa COL và COL3 bố cục nào cho hình to hơn */
-  COL3:{gap:40, ground:30, rows:[[['learn',460],['words',350],['explore',350]], [['create',370],['play',390],['corner',320]], [['mini',560],['quest',260]], [['world',1100,170]]]}
+  /* bản 179: BỐ CỤC TỰ XẾP (dễ mở rộng). Thêm một nơi mới chỉ cần khai báo {id, file, ar, rank, aw} ở trên:
+     rank = thứ tự khi xếp hàng (nhỏ đứng trước), aw = bề rộng mong muốn khi xếp hàng, minPx = bề rộng tối thiểu trên màn (mặc định MIN_PX).
+     x, y, w chỉ dùng cho bản đồ rộng vẽ tay; nơi nào chưa có x, y thì mọi màn tự xếp hàng (không vỡ giao diện). */
+  GAP:40, GROUND:30, MIN_PX:96, BAND_H:170
 };
-/* bố cục đang dùng: {W, H, places, row} – kind: false (bản đồ rộng) | 'row' | 'col' */
-function mapLayout(kind, aspect){   // aspect = cao/rộng của khung: còn dư chiều cao thì giãn khoảng giữa các hàng cho kín màn
-  if(!kind) return {W:MAP.W, H:MAP.H, places:MAP.places, row:false};
-  const R=kind==='col' ? MAP.COL : kind==='col3' ? MAP.COL3 : MAP.ROW, P=id=>MAP.places.find(p=>p.id===id);
-  const rows=R.rows.map(r=>r.filter(([id])=>P(id)));
-  const W=Math.max(...rows.map(r=>r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length+1))), places=[];
-  const hOf=([id,w,h])=>h || w/P(id).ar;   // [id, rộng, cao?] – cao riêng cho dải thế giới trên màn dọc
-  const H0=rows.reduce((a,r)=>a+Math.max(...r.map(hOf)), 0)+R.gap*(rows.length-0.4)+R.ground;
-  const vg=R.gap+(aspect && aspect*W>H0 ? Math.min(R.gap*4, (aspect*W-H0)/(rows.length+0.6)) : 0); let y=vg*0.6;
-  for(const r of rows){ const rh=Math.max(...r.map(hOf)); let x=(W-(r.reduce((a,[,w])=>a+w, 0)+R.gap*(r.length-1)))/2;
-    for(const e of r){ const [id, w]=e, h=hOf(e); places.push({...P(id), x, y:y+rh-h, w, ar:w/h}); x+=w+R.gap; }
-    y+=rh+vg; }
-  return {W, H:y-vg+R.ground, places, row:kind==='col3' ? 'col' : kind, kind};
+/* bố cục đang dùng: {W, H, places, row}. kind false = bản đồ rộng vẽ tay; còn lại tự xếp hàng theo khung fw × fh */
+function mapLayout(kind, fw, fh){
+  if(!kind) return {W:MAP.W, H:MAP.H, places:MAP.places, row:false, kind:'wide'};
+  return mapAuto(MAP.places, fw, fh);
+}
+/* tự xếp: thử 2–5 nơi mỗi hàng (chia đều các hàng), chấm điểm từng cách:
+   1) nơi nào cũng đủ rộng trên màn (nhãn không chen nhau), 2) kín bề ngang (không hở hai bên), 3) hình to nhất.
+   Dải thế giới của bé luôn là hàng cuối, rộng hết. Còn dư chiều cao thì giãn khoảng giữa các hàng. */
+function mapAuto(all, fw, fh){
+  const G=MAP.GAP, list=all.filter(p=>p.id!=='world' && p.rank!=null).slice().sort((a, b)=>a.rank-b.rank), band=all.find(p=>p.id==='world');
+  const short=fh<380 && fw>fh*1.5, cands=[];
+  for(let n=2;n<=5;n++){
+    const k=Math.ceil(list.length/n), rows=[]; let i=0;
+    for(let r=0;r<k;r++){ const c=Math.ceil((list.length-i)/(k-r)); rows.push(list.slice(i, i+c)); i+=c; }
+    const W=Math.max(...rows.map(r=>r.reduce((a, p)=>a+p.aw, 0)+G*(r.length+1)));
+    const bh=band && !short ? MAP.BAND_H : 0, rh=rows.map(r=>Math.max(...r.map(p=>p.aw/p.ar)));
+    const H0=rh.reduce((a, b)=>a+b, 0)+(bh ? bh+G : 0)+G*(rows.length-0.4)+MAP.GROUND, sc=Math.min(fw/W, fh/H0);
+    const ok=list.every(p=>p.aw*sc>=(p.minPx || MAP.MIN_PX)), fill=sc*W/fw;
+    cands.push({n, rows, W, H0, rh, bh, sc, ok, fill});
+  }
+  const score=c=>(c.ok ? 4 : 0)+(c.fill>=0.97 ? 2 : 0)+c.sc;   // sc < 1 nên không lấn hai tiêu chí trên
+  const C=cands.sort((a, b)=>score(b)-score(a))[0], {rows, W, rh, bh}=C, nr=rows.length+(bh ? 1 : 0);
+  const vg=G+(fh/fw*W>C.H0 ? Math.min(G*4, (fh/fw*W-C.H0)/(nr+0.6)) : 0), places=[]; let y=vg*0.6;
+  rows.forEach((r, j)=>{ let x=(W-(r.reduce((a, p)=>a+p.aw, 0)+G*(r.length-1)))/2;
+    for(const p of r){ const h=p.aw/p.ar; places.push({...p, x, y:y+rh[j]-h, w:p.aw}); x+=p.aw+G; }
+    y+=rh[j]+vg; });
+  if(bh){ places.push({...band, x:G, y, w:W-2*G, ar:(W-2*G)/bh}); y+=bh+vg; }
+  return {W, H:y-vg+MAP.GROUND, places, row:short ? 'row' : 'col', kind:'auto', n:C.n};
 }
 const MapHome = {
   on(){ return settings.homeStyle==='map' || (settings.homeStyle===undefined && !window.BHV_TEST); },
@@ -49,7 +62,7 @@ const MapHome = {
   // chỗ còn lại: tới đáy khung #tiles trừ phần đệm dưới (chừa chỗ cho gấu), không quá đáy màn
   room(scroll){ const r=scroll.getBoundingClientRect(), host=scroll.parentElement, hb=host.getBoundingClientRect(), pb=parseFloat(getComputedStyle(host).paddingBottom)||0;
     return {W:Math.max(1, r.width), H:Math.max(1, Math.min(innerHeight-6, hb.bottom-pb) - r.top)}; },
-  useRow(scroll){ const {W,H}=this.room(scroll); return H<380 && W>H*1.5 ? 'row' : H>W*1.0 ? 'col' : false; },   // khung thấp và rộng: 2 hàng; khung dọc: 4 hàng (bản 171: ngưỡng 1,0 vì hàng "Bé thích" lấy bớt chiều cao)
+  useRow(scroll){ const {W,H}=this.room(scroll); return H<380 && W>H*1.5 ? 'row' : H>W*1.0 ? 'col' : !MAP.places.every(p=>p.x!=null) ? 'col' : false; },   // bản 179: có nơi chưa vẽ trên bản đồ rộng thì tự xếp hàng   // khung thấp và rộng: 2 hàng; khung dọc: 4 hàng (bản 171: ngưỡng 1,0 vì hàng "Bé thích" lấy bớt chiều cao)
   fit(scroll, scene, Lay){
     const {W,H}=this.room(scroll);
     let s;
@@ -64,9 +77,7 @@ const MapHome = {
     const td=typeof MapWorld==='object' && MapWorld.today();   // bản 171: hàng "Bé thích" một chạm là chơi
     if(td && innerHeight<430 && innerWidth>innerHeight*1.5){ const wr=el('div','mw-wrap'); td.classList.add('mw-col'); wr.append(td, scroll); box.appendChild(wr); }   // màn thấp (điện thoại ngang): thành cột bên trái
     else { if(td) box.appendChild(td); box.appendChild(scroll); }   // gắn trước để đo khung còn lại, chọn bố cục
-    const rm=this.room(scroll), kd=this.useRow(scroll), sc=L=>Math.min(rm.W/L.W, rm.H/L.H);
-    const fl=L=>sc(L)*L.W/rm.W, c2=kd==='col' && mapLayout('col', rm.H/rm.W), c3=kd==='col' && mapLayout('col3', rm.H/rm.W);   /* bản 178: màn dọc – ưu tiên bố cục kín bề ngang (không hở hai bên); cùng kín hoặc cùng hở thì lấy bố cục hình to hơn */
-    const Lay=kd!=='col' ? mapLayout(kd, rm.H/rm.W) : ((fl(c3)>=0.97)!==(fl(c2)>=0.97) ? (fl(c3)>=0.97 ? c3 : c2) : (sc(c3)>sc(c2) ? c3 : c2));   /* màn dọc: 4 hàng hay 3 cột, cái nào hình to hơn */ scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
+    const rm=this.room(scroll), kd=this.useRow(scroll), Lay=mapLayout(kd, rm.W, rm.H);   /* bản 179: tự xếp hàng cho vừa mọi khung */ scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
     const bg=el('img','map-bg'); bg.src=MAP.dir+MAP.bg; bg.alt=''; bg.draggable=false; scene.appendChild(bg);
     // chuyển động nhẹ: mây trôi, khói ống khói (chỉ transform/opacity; tắt khi máy bật giảm chuyển động)
     for(let i=0;i<3;i++){ const c=el('span','map-cloud'); c.style.top=(4+i*9)+'%'; c.style.animationDelay=(-i*23)+'s'; c.style.setProperty('--cs', (0.8+i*0.25).toFixed(2)); scene.appendChild(c); }
@@ -100,7 +111,7 @@ const MapHome = {
     if(scene.offsetWidth>scroll.clientWidth+2) scroll.scrollLeft=0;   // màn hẹp: bắt đầu từ bên trái (trường học / bảng Học tiếp)
     clearTimeout(this._rz); this._onrz && removeEventListener('resize', this._onrz);
     // xoay máy: đổi giữa bản đồ và một hàng thì vẽ lại, không thì chỉ co giãn
-    this._onrz=()=>{ clearTimeout(this._rz); this._rz=setTimeout(()=>{ if(!scroll.isConnected) return; if(this.useRow(scroll)!==Lay.row || Lay.row) renderHome(); else this.fit(scroll, scene, Lay); }, 120); };   // dạng hàng: dựng lại cho khít khung mới
+    this._onrz=()=>{ clearTimeout(this._rz); this._rz=setTimeout(()=>{ if(!scroll.isConnected) return; if(!!this.useRow(scroll)!==!!Lay.row || Lay.row) renderHome(); else this.fit(scroll, scene, Lay); }, 120); };   // dạng hàng: dựng lại cho khít khung mới
     addEventListener('resize', this._onrz);
     if(!scroll.getBoundingClientRect().width) this.whenShown(scroll);
     return s;
