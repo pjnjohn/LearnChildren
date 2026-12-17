@@ -1,0 +1,88 @@
+# Tóm tắt buổi sáng 18/12/2026
+
+Đêm qua phiên nghiên cứu chạy liên tục.
+
+Kết quả:
+- Mỗi chu kỳ có báo cáo, kế hoạch và commit, và đã gửi prompt sang phiên "Push lên main".
+- Các commit này **chưa lên main**. Phiên này không được phép push; chúng sẽ lên main cùng lần push kế tiếp của phiên làm mã. Lúc 03:13, origin/main vẫn đang ở Bản 187.
+
+## 1. Đã làm xong
+
+| Chu kỳ | Báo cáo | Kế hoạch |
+|---|---|---|
+| Thế giới môn học hấp dẫn hơn | Thế giới học thu hút bé | TG0–TG6 |
+| Studio rà soát hình + nút | Studio rà soát hình và chức năng | SV |
+| Thế giới tiếng Anh | Thế giới tiếng Anh hấp dẫn hơn | TA0–TA4 |
+| Mầm non các môn | Mầm non các môn trọng tâm | MN0–MN4 |
+| Lớp 2 → lớp 9 các môn | Lớp N các môn trọng tâm | L2-0 … L9-14 |
+| Kiểm chứng điểm còn mở | Kiểm chứng điểm còn mở | sửa kế hoạch lớp 5, 9 |
+
+Thứ tự phiên làm mã đã xác nhận:
+
+> 188 → 189 (TA0: cửa 🎤 khi tắt Studio) → SV → V0a (bỏ phạt, ẩn sao, hàm làm tròn và dấu "−" chung) → V0b … V0j (sửa nhỏ MN, lớp 1 → lớp 9) → MN1 → V1 → TG1 → …
+
+## 2. Lỗi đáng chú ý tìm được trong app
+
+**Toán chấm sai đáp án**
+- Lớp 5: tính nhẩm ×0,01 (8,910 và 9,899 sai), so sánh số, làm tròn.
+- Lớp 6 và lớp 7: làm tròn số thập phân.
+
+**Câu hỏi có lỗi**
+- Lớp 8: một nửa số câu đường phân giác tạo ra tam giác không có thật.
+- Lớp 9: phương án có "căn của số âm"; câu vị trí hai đường tròn không bao giờ ra "cắt nhau".
+- Nhiều câu có hai đáp án đúng: từ đồng nghĩa lớp 3, thành ngữ lớp 4, tứ giác lớp 8.
+
+**Bản quyền**
+- Đoạn đọc lớp 4, 5, 7 chép hoặc phỏng theo sách giáo khoa và tác giả còn bảo hộ (Tô Hoài, Thạch Lam, Đoàn Giỏi).
+- Một số câu thơ còn bảo hộ không ghi tên tác giả (Thế Lữ, Trần Đăng Khoa, Giang Nam…).
+- Tất cả đã đưa vào V0 để thay bằng câu tự viết.
+
+**Người thật**
+- Lê Văn Tám: bỏ, vì sử gia còn tranh luận.
+- Phạm Tuân còn sống: bỏ khỏi phương án nhiễu.
+- Võ Nguyên Giáp: giữ, có nhãn 👤. Anh/chị có thể bác.
+
+**Âm báo sai và ⭐**
+- Còn ở nhiều trò.
+- Lớp 6–12 thực ra vẫn có âm báo sai trong Toán, Tiếng Việt, Khoa học, dù chú thích ở `core.js` nói là không.
+
+## 3. Những gì tôi đã tự quyết thay anh/chị (ghi trong kế hoạch)
+
+- **Học kì:** bài nào sách xếp khác kì thì mở ở cả hai kì; không có ô chọn bộ sách.
+- **Cách xưng hô:** lớp 4 trở lên dùng lời trung tính, không gọi "Bé".
+- **Nội dung vượt lớp:** đưa lên lớp đúng, ví dụ tỉ lệ nghịch lên lớp 7, véc-tơ lên lớp 10.
+- **Máy tính cầm tay ảo:** làm ở lớp 5, vì đã kiểm có trong chương trình.
+- **Dậy thì (lớp 5) và sinh sản (lớp 8):** phần trung tính để trong app; phần riêng tư để trong "Thẻ cùng bố mẹ", có khoá bố mẹ, mặc định ẩn.
+- **Lớp 9:**
+  - Hai chế độ ôn "Ôn lớp 9 nhẹ nhàng" và "Ôn vào 10 dưới gốc đa": không đồng hồ, không điểm, không chữ "đề thi thử".
+  - Theo thứ tự lớp thì hai chế độ này còn lâu mới tới lượt. Nếu anh/chị muốn kịp mùa thi tháng 6/2027, hãy bảo tôi kéo L9-1 và L9-2 lên trước.
+- **Người thật thế kỉ XX:** chỉ dùng người có trong sách giáo khoa, có nhãn 👤; không dùng người còn sống; không ảnh, không số thương vong.
+- **Hướng nghiệp:** không chấm điểm, không mã Holland.
+- **Sức khoẻ tinh thần:** không chẩn đoán, không lưu câu trả lời.
+
+## 4. Cần anh/chị duyệt (nội dung bé nghe hoặc thấy)
+
+1. **Nội dung an toàn của từng lớp:**
+   - V1, L2-1, L3-1, L4-1, L4-7, L5-1, L5-4, L6-1, L7-1, L8-1, L9-3;
+   - mầm non MN3;
+   - các câu chủ đề tiếng Anh TA2.
+2. **Thẻ cùng bố mẹ:** dậy thì lớp 5, sinh sản lớp 8, ranh giới lớp 9.
+3. **Lớp 9:**
+   - "Mùa thi êm";
+   - mô phỏng "Nhà cái luôn thắng" bằng xu ảo;
+   - lịch sử 1945–1991 (bài B18);
+   - danh sách nghề.
+4. **Võ Nguyên Giáp:** giữ hay bỏ.
+5. **Giao diện các lớp trên** (từ lớp 6):
+   - hình và tên các khu "Phố chợ thị trấn", "thư viện dưới gốc đa", "Viện nghiên cứu của con";
+   - cách xưng "mình/bạn".
+6. **Nội dung còn lại:** dữ liệu chủ quyền biển đảo (đã có danh sách 34 tỉnh, Hoàng Sa thuộc Đà Nẵng, Trường Sa thuộc Khánh Hòa), kho câu đố vui, mẫu chữ hoa lớp 2.
+
+## 5. Nhờ anh/chị kiểm trên iPad
+
+- Mở trang **🔍 Kiểm tra Studio**, thử micro và các nút.
+- Nghe thử giọng đọc với cao độ khác nhau.
+
+## 6. Tiếp theo
+
+Kế hoạch các môn đã đủ từ mầm non đến lớp 9 (độ tuổi 3–15 ưu tiên). Phiên nghiên cứu tiếp tục với lớp 10–12. Các kế hoạch này xếp sau, không chen vào hàng đợi đang làm.
