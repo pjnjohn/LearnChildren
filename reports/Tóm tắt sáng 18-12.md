@@ -150,3 +150,22 @@ Cả 14 mục đã gộp vào bản LINT và các đợt V0 của từng lớp.
   - Sửa các lỗi an toàn giao thông.
 
 **Còn chờ anh/chị duyệt:** câu ghế an toàn ô tô, dòng 22 trong phiếu duyệt.
+
+## 11. Soát nội dung tiếng Anh: 81 lỗi mới (bản EN-FIX, làm sau LINT)
+
+**Tra nghĩa sai.** Hàm tra từ cắt đuôi trước khi tìm nguyên từ, nên:
+- "uses" hiện là "chúng tôi";
+- "hates" hiện là "cái mũ";
+- "notes" hiện là "không".
+
+**Phiên âm giọng Mỹ (giọng mặc định) sai** ở các từ viết giống nhau mà đọc khác:
+- "read" luôn hiện /red/;
+- "live" luôn hiện /laɪv/.
+
+**Câu sai ngữ pháp**, ví dụ "How much is the noodles?".
+
+**Mầm non thấy số nhiều sai**: "strawberrys", "peachs".
+
+**Lớp 12**: một nửa số câu trùng với lớp 10 trở xuống.
+
+Phiên âm giọng Anh của mầm non đến lớp 3 đều đúng.
