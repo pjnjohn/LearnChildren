@@ -320,3 +320,10 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - 📚 `js/studio-cards.js`: nút 📚 trong cột nút Studio. Thẻ Bé kể lại (3 tranh của truyện vừa nghe, `store lastStory`, tranh sáng theo thời gian quay), Bé nói tiếng Anh (câu theo cấp, IPA, đọc mẫu theo tốc độ học chữ), Bé đọc to (đọc 3 lần thì nút 🎧 nghe lần 1 và lần 3), Bé giới thiệu (lớp 4+, quay 30 giây). Clip giữ lại có `rec.card={id,key,n}`; số lần ở `store studioTries`.
 - Màn chính dọc: ngoài bố cục 4 hàng có thêm bố cục 3 cột (`MAP.COL3`); app chọn bố cục cho hình to hơn, nên điện thoại có thanh Safari không còn hở hai bên.
 - Test: `mini-studio-learn`, `home-world` (thêm cỡ phoneSafari, phoneSE, kiểm bản đồ rộng ≥90% bề ngang).
+
+## 26. Thẻ học mầm non và khung thẻ chung (bản 175)
+- `js/studio-plan.js` nối vào `StudioCards` (bản 174). Nút 📚 mở màn chọn 3 thẻ (tên vi + en + IPA, có giọng đọc); thẻ đầu là "Từ bài con vừa học" khi bé vừa nghe đồng dao/truyện trong 2 ngày (`store lastStory`, `lastStoryAt`). Bé chạm đủ số thẻ của buổi là vào luôn; thanh kế hoạch nằm trên thanh nhắc.
+- Cài đặt chung: `settings.studioCards` (1–3 thẻ mỗi buổi, mặc định 2), `settings.mnAge` (`small` 3–4 tuổi / `big` 5–6 tuổi), nút 🍿 Rạp phim nhà mình.
+- Thẻ mầm non: Bé kể lại (`MN_STORY`, bạn đồng hành kể mẫu, tranh sáng lần lượt, lúc quay có câu mở "Ngày xưa… / Rồi… / Cuối cùng…", 5–6 tuổi có 👤 ❗ 🎉), Bé nói tiếng Anh (3 từ có tranh từ EN_BODY / ANIMALS / EN_TOYS / EN_COLORS / EN_HELLO, 5–6 tuổi thêm chant; nghe mẫu tối đa 2 lần; xem lại có "Nghe mẫu rồi nghe con" theo mốc thời gian trong clip), Nói theo (đồng dao `grp:'rhyme'`, không chữ, tự sang dòng sau; lần sau xem hai clip cạnh nhau), Bé giới thiệu (2–3 câu hỏi, mỗi câu một đoạn quay ≤10 giây, lưu `rec.parts`, phát nối tiếp bằng `StudioCards.chain`).
+- Clip thẻ học: `rec.card = {id, key, n, date, mn, first, marks}`. `studioEvict` bỏ qua clip có `card.first` khi `STUDIO_KEEP_FIRST`. 🎙️ Chỉ ghi âm: canvas vẽ khung tranh thay cho camera (`StudioCards.drawVoice`).
+- Test: `mini-studio-cards`.

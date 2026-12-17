@@ -46,6 +46,7 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 - Hình và clip của bé **không gửi đi đâu**. Mọi lối đưa clip ra khỏi app (chia sẻ, lưu về máy) phải qua **cổng bố mẹ**, kèm lời nhắc cân nhắc trước khi đăng công khai.
 - Xoá hồ sơ bé thì xoá luôn clip của bé (`StudioLib.delKid`). Bố mẹ bật Studio hay camera thì hiện dòng giải thích và ghi ngày bật (`settings.camConsentAt`).
 - Quay clip không phụ thuộc mỗi `onstop` của MediaRecorder (Safari có lúc không gọi): ghép clip một lần khi có đoạn dữ liệu cuối hoặc sau 1,5 giây.
+- **Thẻ học (bản 175):** không điểm, không sao, không đúng/sai, không đồng hồ ép. Lời bình chỉ mô tả việc bé làm ("Lần này con kể tới tranh cuối!"). Xong thẻ cuối của buổi là màn chào kết, app không tự mở thẻ tiếp. Clip đầu tiên của mỗi loại thẻ luôn được giữ (hằng số `STUDIO_KEEP_FIRST` trong `js/studio.js`), không tính vào giới hạn 8 clip; xoá hồ sơ bé thì xoá cả clip này. Thanh âm lượng chỉ báo "đã nghe thấy con", không chấm phát âm.
 
 ## 6. Thêm một trò Đóng vai mới (danh sách kiểm)
 1. File `js/<tên>.js` dùng `Mini.run(stage, key, list, ctx=>{…})`. Gọi `save()` **ngay khi bắt đầu** mỗi bài, không chỉ lúc xong, nếu không sẽ thiếu nút "Làm tiếp". Trò cần giữ thành quả qua nhiều cảnh (làng, bể cá) thì lưu riêng bằng `Mini.set('<khóa>_'+id, …)`, vì `Mini.run` chỉ có một chỗ lưu cho mỗi trò.

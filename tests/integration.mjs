@@ -818,7 +818,7 @@ test('mini-studio-hand: bản 168 – phép tay: 👍 sao, ✌️ hoa, 🤟 tim,
 
 test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khiển (che kín mặt, nháy mắt / há miệng theo bé, không thấy mặt thì đứng ở chỗ kéo); 📚 thẻ học: kể lại 3 tranh sáng theo thời gian, nói tiếng Anh có IPA và câu mẫu đọc chậm, đọc to 3 lần thì nghe lần 1 và lần 3, giới thiệu 30 giây cho lớp 4+', async () => {
   for (const vp of ['ipad', 'phone']) {
-    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, studioCards:1}))` }); pageErrors = [];
     await ev(`window.STUDIO_NO_FACE=true; window.__gum=[]; const md=navigator.mediaDevices, g=md.getUserMedia.bind(md); md.getUserMedia=c=>{ __gum.push(JSON.stringify(c)); return g(c); };
       window.__sp=[]; speechSynthesis.speak=u=>{ __sp.push(u.lang+'|'+Math.round(u.rate*100)/100+'|'+u.text); setTimeout(()=>u.onend && u.onend(), 20); };`);
     await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && !!Studio.state.stream`, 8000); await sleep(600);
@@ -846,8 +846,8 @@ test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khi�
     // 📚 thẻ học
     const btn = await ev(`(()=>{ const b=document.querySelector('#stage .sd-cards'); const r=b.getBoundingClientRect(); return {w:r.width, h:r.height}; })()`); assert(btn.w >= 48 && btn.h >= 48, vp + ': nút 📚 đủ to');
     await ev(`document.querySelector('#stage .sd-cards').click()`); await sleep(200);
-    eq(await ev(`[...document.querySelectorAll('#stage .sd-cpick')].map(b=>b.dataset.id).join()`), 'retell,english,read', vp + ': lớp 1 có 3 thẻ (chưa có Bé giới thiệu)');
-    await ev(`__sp=[]; __gum=[]; document.querySelector('#stage .sd-cpick[data-id="english"]').click()`); await sleep(600);
+    eq(await ev(`[...document.querySelectorAll('#stage .sd-cpick[data-id]')].map(b=>b.dataset.id).sort().join()`), 'english,read,retell', vp + ': lớp 1 có 3 thẻ (chưa có Bé giới thiệu)');
+    await ev(`__sp=[]; __gum=[]; document.querySelector('#stage .sd-cpick[data-id="english"]').click()`); await sleep(1400);
     const en = await ev(`({line:document.querySelector('#stage .sd-cline').textContent, ipa:document.querySelector('#stage .sd-cipa').textContent, sp:__sp.join(' ; '), mic:__gum.some(c=>c.includes('"audio":true')), barIn:(()=>{ const b=document.querySelector('#stage .sd-cardbar').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth+1 && b.top>=0; })()})`);
     assert(/^\/.+\/$/.test(en.ipa) && en.line.length > 3, vp + ': câu tiếng Anh có IPA ' + JSON.stringify(en));
     assert(en.sp.includes('en-US|0.7|' + en.line), vp + ': đọc câu mẫu bằng giọng Anh, chậm ' + en.sp);
@@ -857,7 +857,7 @@ test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khi�
     assert(await ev(`document.querySelector('#stage .sd-cline').textContent`) !== en.line, vp + ': 🔀 đổi câu khác');
     // 📖 kể lại: 3 tranh sáng theo thời gian quay
     await ev(`store.set('lastStory', STORIES[0].id); document.querySelector('#stage .sd-cards').click()`); await sleep(150);
-    await ev(`document.querySelector('#stage .sd-cpick[data-id="retell"]').click()`); await sleep(200);
+    await ev(`document.querySelector('#stage .sd-cpick[data-id="retell"]').click()`); await sleep(1000);
     const rt = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), on=()=>[...document.querySelectorAll('#stage .sd-cstep')].findIndex(e=>e.classList.contains('on')), o={n:document.querySelectorAll('#stage .sd-cstep').length, title:document.querySelector('#stage .sd-ctitle').textContent};
       Studio._countMs=300; Studio._maxMs=1800; Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); await w(200); o.a=on(); await w(700); o.b=on(); await w(600); o.c=on();
       for(let i=0;i<80 && Studio.rec.state!=='review';i++) await w(50); o.st=Studio.rec.state; Studio.reviewClose(); Studio.rec={state:'idle', mime:Studio.rec.mime}; Studio._maxMs=15000; return o; })()`);
@@ -891,6 +891,89 @@ test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khi�
     StudioCards.start(Studio, 'intro'); Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); o.max=Studio.rec.max; Studio.recCancel(); StudioCards.stop(Studio); o.gone=!document.querySelector('#stage .sd-cardbar'); settings.level=1; return o; })()`);
   eq(it.list, 'retell,english,read,intro', 'lớp 4 có thêm Bé giới thiệu'); eq(it.max, 30000, 'Bé giới thiệu quay 30 giây'); assert(it.gone, 'bỏ thẻ thì ẩn thanh nhắc');
   await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
+test('mini-studio-cards: bản 175 – thẻ học mầm non: màn chọn 3 thẻ có giọng đọc và IPA, thẻ đầu "Từ bài con vừa học", thanh kế hoạch 2 thẻ, đi hết 4 thẻ (kể lại, tiếng Anh, nói theo, giới thiệu nhiều đoạn), chào kết không tự mở thẻ tiếp, clip đầu giữ ngoài giới hạn 8, hai lần cạnh nhau, Rạp phim bố mẹ có "Con lớn lên thế nào", chỉ ghi âm có khung tranh, xoá hồ sơ mất clip', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  await ev(`(()=>{ class FakeMR{ constructor(){ this.state='inactive'; this.mimeType='video/webm'; } start(){ this.state='recording'; this._iv=setInterval(()=>this.ondataavailable({data:new Blob([new Uint8Array(500)],{type:'video/webm'})}),150); }
+    stop(){ clearInterval(this._iv); this.state='inactive'; setTimeout(()=>{ this.ondataavailable({data:new Blob([new Uint8Array(200)],{type:'video/webm'})}); this.onstop && this.onstop(); }, 30); } static isTypeSupported(m){ return /webm/.test(m); } }
+    window.MediaRecorder=FakeMR; window.STUDIO_NO_FACE=true; window.__sp=[]; speechSynthesis.speak=u=>{ __sp.push(u.lang+'|'+Math.round(u.rate*100)/100+'|'+u.text); setTimeout(()=>u.onend && u.onend(), 20); };
+    const _sr=window.speakRaw; window.speakRaw=(t,l,o)=>{ if((l||LANG)==='vi') __sp.push('vi-VN|'+(o&&o.rate ? Math.round(o.rate*100)/100 : 'd')+'|'+t); return (l||LANG)==='vi' ? new Promise(r=>setTimeout(r,20)) : _sr(t,l,o); }; })()`);
+  await ev(`store.set('lastStory', STORIES.find(s=>s.grp==='rhyme').id); store.set('lastStoryAt', Date.now()); store.set('studioCardUse', {english:3, intro:3})`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000); await sleep(400);
+  const W = `const w=ms=>new Promise(r=>setTimeout(r,ms)), until=async(f,n)=>{ for(let i=0;i<(n||80) && !f();i++) await w(50); return f(); };`;
+  await ev(`document.querySelector('#stage .sd-cards').click()`); await sleep(300);
+  const pk = await ev(`({ids:[...document.querySelectorAll('#stage .sd-cpick[data-id]')].map(b=>b.dataset.id), slots:document.querySelectorAll('#stage .sdk-slot').length, recent:!!document.querySelector('#stage .sd-cpick[data-id] small'),
+    ipa:[...document.querySelectorAll('#stage .sd-cpick .bipa')].map(x=>x.textContent).join(' '), sp:__sp.join(' ; '), mode:!!document.querySelector('#stage .sdk-mv')})`);
+  eq(pk.ids.length, 3, 'màn chọn có 3 thẻ ' + JSON.stringify(pk)); eq(pk.ids[0], 'read', 'thẻ đầu là "Từ bài con vừa học" (đồng dao vừa nghe)'); assert(pk.recent, 'có nhãn Từ bài con vừa học');
+  eq(pk.slots, 2, 'thanh kế hoạch mặc định 2 thẻ'); assert(/\//.test(pk.ipa), 'tên thẻ có IPA ' + pk.ipa); assert(pk.mode, 'có chọn chỉ ghi âm'); assert(pk.sp.includes('Con chọn thẻ nào'), 'màn chọn có giọng đọc');
+  await shot('studio-cards-pick');
+  // chạm 2 thẻ = vào luôn (đến lúc quay: 3 lần chạm)
+  const second = pk.ids[1]; eq(second, 'retell', 'thẻ ít dùng nhất đứng sau');
+  await ev(`__sp=[]; document.querySelector('#stage .sd-cpick[data-id="read"]').click()`); await sleep(150);
+  await ev(`document.querySelector('#stage .sd-cpick[data-id="${second}"]').click()`); await sleep(1200);
+  const rd = await ev(`(async()=>{ ${W} const o={}; o.pick=!!document.querySelector('#stage .sd-cardpick'); o.bar=document.querySelector('#stage .sd-cardbar') && document.querySelector('#stage .sd-cardbar').dataset.id;
+    o.pbar=[...document.querySelectorAll('#stage .sdk-pbar i')].map(i=>i.className).join(','); o.noText=!document.querySelector('#stage .sd-cline');
+    await until(()=>StudioCards.cur && StudioCards.cur.phase==='ready'); Studio._countMs=200; __sp=[]; Studio.recPress(); await until(()=>Studio.rec.state==='rec'); await w(300);
+    o.first=__sp.slice(); o.steps=StudioCards.cur.steps.length; 
+    for(let k=0;k<6 && Studio.rec.state==='rec';k++){ const b=document.querySelector('#stage .sdk-next'); if(b) b.click(); await w(250); }
+    await until(()=>Studio.rec.state==='review'); o.chip=document.querySelector('#stage .sd-praise').textContent; o.redo=!!document.querySelector('#stage .sd-redo');
+    Studio.keep(); await until(()=>StudioCards.cur && StudioCards.cur.id!=='read', 80); await w(300); o.next=StudioCards.cur && StudioCards.cur.id; o.pbar2=[...document.querySelectorAll('#stage .sdk-pbar i')].map(i=>i.className).join(','); return o; })()`);
+  assert(!rd.pick && rd.bar === 'read', 'chọn đủ 2 thẻ là vào thẻ đầu ' + JSON.stringify(rd)); eq(rd.pbar, 'now,', 'thanh kế hoạch: thẻ đang làm sáng');
+  assert(rd.noText, 'mầm non không hiện chữ đồng dao'); assert(rd.first.some(x => x.startsWith('vi-VN|0.7|')), 'đọc mẫu từng dòng chậm ' + JSON.stringify(rd));
+  assert(rd.steps >= 2 && rd.steps <= 4, 'nói theo 2–4 câu'); assert(/câu đồng dao/.test(rd.chip), 'lời bình mô tả việc bé làm ' + rd.chip); assert(rd.redo, 'có Quay lại');
+  eq(rd.next, second, 'giữ clip xong sang thẻ thứ 2 của buổi'); eq(rd.pbar2, 'done,now', 'thẻ 1 đã xong trên thanh kế hoạch');
+  // thẻ 2 → chào kết, không tự mở thẻ tiếp
+  const fin = await ev(`(async()=>{ ${W} const o={}; await until(()=>StudioCards.cur && StudioCards.cur.phase==='ready'); o.tiles=document.querySelectorAll('#stage .sdk-tile').length; Studio.recPress(); await until(()=>Studio.rec.state==='rec'); await w(300);
+    for(let k=0;k<6 && Studio.rec.state==='rec';k++){ const b=document.querySelector('#stage .sdk-next'); if(b) b.click(); await w(250); }
+    await until(()=>Studio.rec.state==='review'); o.icons=document.querySelectorAll('#stage .sdk-ic').length; const ic=document.querySelector('#stage .sdk-ic'); if(ic) ic.click();
+    Studio.keep(); await until(()=>!!document.querySelector('#stage .sdk-fin')); o.fin=!!document.querySelector('#stage .sdk-fin'); o.offs=document.querySelector('#stage .sdk-fo') && document.querySelector('#stage .sdk-fo').textContent;
+    await w(3000); o.still=!!document.querySelector('#stage .sdk-fin'); o.cur=!!StudioCards.cur; o.plan=!!StudioCards.plan; o.rec=Studio.rec.state;
+    o.clips=(await StudioLib.list(KID)).map(r=>r.card ? r.card.id+':'+(r.card.first?'first':'')+':'+r.card.date : '-').join(' '); return o; })()`);
+  if (second === 'retell') { assert(fin.tiles >= 3 && fin.tiles <= 4, 'kể lại 3–4 tranh cho 5–6 tuổi ' + fin.tiles); eq(fin.icons, 3, 'có 👤 ❗ 🎉 cho 5–6 tuổi'); }
+  assert(fin.fin && fin.offs, 'màn chào kết có gợi ý việc ngoài màn hình ' + JSON.stringify(fin));
+  assert(fin.still && !fin.cur && !fin.plan && fin.rec === 'idle', 'không tự mở thẻ tiếp ' + JSON.stringify(fin));
+  assert(/read:first:\d{4}-\d\d-\d\d/.test(fin.clips), 'clip có nhãn thẻ, ngày và là clip đầu ' + fin.clips);
+  await shot('studio-cards-finale');
+  await ev(`document.querySelector('#stage .sdk-fin .sdk-go').click()`);
+  // 🗣️ tiếng Anh: từ có tranh, câu mẫu chậm, "Nghe mẫu rồi nghe con"
+  const en = await ev(`(async()=>{ ${W} const o={}; StudioCards.plan={ids:['english','intro'], i:0}; StudioCards.start(Studio,'english'); await until(()=>StudioCards.cur.phase==='ready'); __sp=[];
+    Studio.recPress(); await until(()=>Studio.rec.state==='rec'); await w(400); o.word=document.querySelector('#stage .sdk-word') && document.querySelector('#stage .sdk-word').textContent; o.sp=__sp.join(' ; ');
+    const h=document.querySelector('#stage .sdk-hear'); h.click(); await w(100); o.hearOff=document.querySelector('#stage .sdk-hear').disabled; o.vol=!!document.querySelector('#stage .sdk-vol');
+    for(let k=0;k<6 && Studio.rec.state==='rec';k++){ const b=document.querySelector('#stage .sdk-next'); if(b) b.click(); await w(250); }
+    await until(()=>Studio.rec.state==='review'); o.hb=document.querySelectorAll('#stage .sdk-hb').length; __sp=[]; document.querySelector('#stage .sdk-hb').click(); await w(200); o.hsp=__sp.join(' ; ');
+    Studio.keep(); await until(()=>StudioCards.cur && StudioCards.cur.id==='intro'); await w(200); return o; })()`);
+  assert(en.word && en.sp.includes('en-US|0.7|' + en.word), 'nói câu mẫu tiếng Anh chậm ' + JSON.stringify(en)); assert(en.hearOff, 'nghe mẫu tối đa 2 lần');
+  assert(en.hb >= 3, 'mỗi từ có nút Nghe mẫu rồi nghe con'); assert(/en-US/.test(en.hsp), 'chạm thì đọc mẫu trước ' + en.hsp); assert(en.vol, 'có thanh âm lượng');
+  // 🎤 giới thiệu: mỗi câu hỏi một đoạn, phát nối tiếp
+  const it = await ev(`(async()=>{ ${W} const o={}; await until(()=>StudioCards.cur.phase==='ready'); __sp=[]; Studio.recPress(); const n=StudioCards.cur.steps.length; o.n=n;
+    for(let k=0;k<n;k++){ await until(()=>Studio.rec.state==='rec', 100); o['max'+k]=Studio.rec.max; await w(400); Studio.recStop(); await until(()=>Studio.rec.state!=='rec' && Studio.rec.state!=='saving', 100); await w(100); }
+    await until(()=>Studio.rec.state==='review', 100); o.sp=__sp.join(' ; '); o.parts=+document.querySelector('#stage .sd-review video').dataset.parts;
+    Studio.keep(); await until(()=>!!document.querySelector('#stage .sdk-fin')); o.fin=!!document.querySelector('#stage .sdk-fin'); document.querySelector('#stage .sdk-fin .sdk-go').click();
+    const L=await StudioLib.list(KID), r=await StudioLib.get(L.find(x=>x.card && x.card.id==='intro').id); o.saved=r.parts && r.parts.length; return o; })()`);
+  assert(it.n >= 2 && it.parts === it.n && it.saved === it.n, 'Bé giới thiệu quay từng câu, phát nối tiếp ' + JSON.stringify(it));
+  assert(/Đây là gì|đeo gì/.test(it.sp) && /màu gì/.test(it.sp), 'bạn đồng hành hỏi bằng giọng ' + it.sp); eq(it.max0, 10000, 'mỗi đoạn tối đa 10 giây'); assert(it.fin, 'xong thì chào kết');
+  // nói theo lần 2 → hai clip cạnh nhau; clip đầu giữ ngoài giới hạn 8
+  const sb = await ev(`(async()=>{ ${W} const o={}; StudioCards.plan={ids:['read'], i:0}; StudioCards._fromRecent=StudioCards.recent(); StudioCards.start(Studio,'read'); await until(()=>StudioCards.cur.phase==='ready');
+    Studio.recPress(); await until(()=>Studio.rec.state==='rec'); await w(300); Studio.recStop(); await until(()=>Studio.rec.state==='review'); await until(()=>!!document.querySelector('#stage .sdk-side'), 40);
+    const b=document.querySelector('#stage .sdk-side'); o.side=!!b; if(b){ b.click(); await w(600); o.sbs=document.querySelectorAll('#stage .sdk-sbs video').length; }
+    Studio.keep(); await until(()=>!!document.querySelector('#stage .sdk-fin')); document.querySelector('#stage .sdk-fin .sdk-go').click();
+    for(let k=0;k<10;k++) await StudioLib.add({id:'z'+k, kid:KID, ts:Date.now()-1e7+k, kind:'video', mime:'video/webm', dur:1, blob:new Blob([new Uint8Array(10)]), thumb:''});
+    const L=await StudioLib.list(KID); o.firsts=L.filter(r=>r.card && r.card.first).map(r=>r.card.id).sort().join(); o.others=L.filter(r=>!(r.card && r.card.first)).length; return o; })()`);
+  assert(sb.side && sb.sbs === 2, 'lần sau xem hai clip cạnh nhau ' + JSON.stringify(sb));
+  eq(sb.firsts, ['english','intro','read', second].filter((v, i, a) => a.indexOf(v) === i).sort().join(), 'clip đầu mỗi loại thẻ còn nguyên'); eq(sb.others, 8, 'các clip còn lại vẫn giới hạn 8');
+  // 🎙️ chỉ ghi âm: khung tranh thay cho mặt
+  const vo = await ev(`(async()=>{ ${W} StudioCards.voice=true; StudioCards.plan={ids:['retell'], i:0}; StudioCards.start(Studio,'retell'); await w(400); const c=Studio.state.canvas, d=c.getContext('2d').getImageData(Math.round(c.width*0.5), Math.round(c.height*0.3), 1, 1).data;
+    const r=[d[0],d[1],d[2]]; StudioCards.stop(Studio); return r; })()`);
+  assert(vo[0] > 240 && vo[1] > 240 && vo[2] > 240, 'chỉ ghi âm: khung tranh trắng che camera ' + vo);
+  await ev(`goHome()`); await sleep(300);
+  // 🍿 Rạp phim nhà mình (khu bố mẹ)
+  const pc = await ev(`(async()=>{ ${W} const ov=StudioCards.parentCinema(); await until(()=>ov.querySelectorAll('.sdk-pcs').length>0); const o={secs:[...ov.querySelectorAll('.sdk-pcs')].map(x=>x.dataset.id).join(), tips:ov.querySelectorAll('.sdk-pcs[data-id="read"] .sdk-tips li').length, grow:!!ov.querySelector('.sdk-pcs[data-id="read"] .sdk-grow'), growEn:!!ov.querySelector('.sdk-pcs[data-id="english"] .sdk-grow')};
+    ov.querySelector('.sdk-pcs[data-id="read"] .sdk-grow').click(); await until(()=>!!ov.querySelector('.sdk-pcp.two')); o.two=ov.querySelectorAll('.sdk-pcp.two video').length; ov.querySelector('.sd-close').click(); return o; })()`);
+  assert(pc.secs.includes('read') && pc.secs.includes('intro'), 'Rạp phim chia theo loại thẻ ' + JSON.stringify(pc)); assert(pc.tips >= 2, 'mỗi loại thẻ có câu gợi chuyện');
+  assert(pc.grow && !pc.growEn, 'Con lớn lên thế nào chỉ hiện khi có từ 2 clip'); eq(pc.two, 2, 'clip đầu cạnh clip gần nhất');
+  const st = await ev(`(async()=>{ ${W} await StudioLib.delKid(KID); return (await StudioLib.list(KID)).length; })()`); eq(st, 0, 'xoá hồ sơ bé thì clip (cả clip đầu) cũng mất');
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
@@ -1065,7 +1148,7 @@ test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem l�
   // bộ nhớ đầy
   await ev(`document.querySelector('#stage .sd-rec').click()`); await waitFor(`Studio.rec.state==='review'`, 6000);
   await ev(`window.__add=StudioLib.add; StudioLib.add=()=>Promise.reject(new DOMException('full','QuotaExceededError'))`);
-  await ev(`document.querySelector('#stage .sd-keep').click()`); await sleep(500);
+  await ev(`document.querySelector('#stage .sd-keep').click()`); await waitFor(`/bộ nhớ/i.test(document.querySelector('#stage .sd-note').textContent)`, 3000).catch(()=>{});
   eq(await ev(`Studio.rec.state`), 'review', 'bộ nhớ đầy: vẫn ở màn xem lại');
   assert(/bộ nhớ/i.test(await ev(`document.querySelector('#stage .sd-note').textContent`)), 'bộ nhớ đầy: báo một dòng');
   await ev(`StudioLib.add=__add; document.querySelector('#stage .sd-redo').click()`); await waitFor(`Studio.rec.state==='idle'`, 3000);
