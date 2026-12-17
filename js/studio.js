@@ -20,7 +20,7 @@ function studioAnchor(item, face, W, H){
 const STUDIO_TUNES = ['bouncy','party','disco','adventure','sea','forest','snow','night'];
 const STUDIO_TUNE_NAME = {bouncy:['Vui nhộn','Bouncy','🎈'], party:['Tiệc tùng','Party','🎉'], disco:['Sàn nhảy','Disco','💃'], adventure:['Phiêu lưu','Adventure','🗺️'],
   sea:['Biển xanh','Ocean','🌊'], forest:['Khu rừng','Forest','🌳'], snow:['Tuyết rơi','Snow','❄️'], night:['Đêm sao','Starry night','🌙']};
-const STUDIO_DRAG0 = {head:{x:0.5,y:0.26,s:0.36}, ears:{x:0.5,y:0.24,s:0.42}, face:{x:0.5,y:0.42,s:0.3}};
+const STUDIO_DRAG0 = {head:{x:0.5,y:0.2,s:0.28}, ears:{x:0.5,y:0.27,s:0.32}, face:{x:0.5,y:0.44,s:0.24}};   // bản SV: cỡ vừa, xếp gọn khi không thấy mặt
 /* bản 188: lỗi trong Studio ghi vào sổ lỗi trên máy (ErrLog, telemetry.js) – không gửi đi */
 function studioErr(e, where){ try{ ErrLog.add({msg:(e && e.name ? e.name+': ' : '')+((e && e.message) || e), where}); }catch(x){} }
 const Studio = {
@@ -103,6 +103,7 @@ const Studio = {
   },
   size(){
     const st=this.state, c=st.canvas; if(!c || !this.root) return;
+    if(this._tray){ const th=this._tray.offsetHeight, wide=this._tray.offsetWidth > this.root.clientWidth*0.6; this.root.style.setProperty('--sd-tray-h', (wide && th ? th+18 : 12)+'px'); }   // khay nằm dưới thì đứng trên khay; khay dọc bên cạnh thì sát đáy   // bản SV: thanh thẻ học / nhảy đứng ngay trên khay
     const r=this.root.getBoundingClientRect(), dpr=Math.min(2, window.devicePixelRatio||1);
     st.landscape = r.width>r.height;
     const k = this.rec && this.rec.big ? 960/Math.max(r.width, r.height, 1) : dpr;   // khi quay: cạnh dài 960 px, giữ đúng tỉ lệ màn hình
@@ -133,6 +134,9 @@ const Studio = {
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
     const ch=bd && typeof STUDIO_CHARS==='object' && STUDIO_CHARS[it.id];
     if(ch){ x.translate(W/2, H-6); ch.draw(x, H-14, 0.3, 0.5); return c; }
+    const ic=typeof STUDIO_TRAY_ICON==='object' && STUDIO_TRAY_ICON[it.id];   // bản SV: ô ✨ phép màu, rô-bốt 3D chưa tải – vẽ bằng code
+    if(ic){ c.width=c.height=256; ic(c.getContext('2d'), 256); return c; }
+    this._phN=(this._phN||0)+1; this._phIds=(this._phIds||[]).concat(it.id);
     x.textAlign='center'; x.textBaseline='middle';
     if(fr){ x.lineWidth=70; x.strokeStyle=it.c; x.globalAlpha=0.85; x.strokeRect(35,35,W-70,H-70); x.globalAlpha=1; x.font='64px sans-serif';
       for(let i=0;i<10;i++){ const t=i/10, p=i<5 ? [35+t*2*(W-70), 35] : [W-35-(t-0.5)*2*(W-70), H-35]; x.fillText(it.ic, p[0], p[1]); }
@@ -396,7 +400,9 @@ const Studio = {
     ctx.save(); ctx.translate((r.x+r.w/2)*d, (r.y+r.h)*d + p.dy*r.h*d); ctx.rotate(p.rot); ctx.scale(p.sx, p.sy);
     ctx.drawImage(im, -r.w/2*d, -r.h*d, r.w*d, r.h*d); ctx.restore();
   },
-  drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
+  drawFrame(ctx, W, H){ const id=this.chosen.frame; if(!id) return;
+    if(typeof studioFrameDrawn==='function' && studioFrameDrawn(id) && !STUDIO_ART.includes(id)) ctx.drawImage(studioFrame(id, W, H), 0, 0, W, H);   // bản SV: vẽ đúng khổ, không kéo căng khi iPad nằm ngang
+    else ctx.drawImage(this.img(id), 0, 0, W, H); },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); if(typeof StudioCards==='object' && StudioCards.voiceOn()) StudioCards.drawVoice(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); if(typeof StudioDance==='object' && StudioDance.live) StudioDance.draw(st.ctx, c.width, c.height); else this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },   // bản 177: lúc nhảy, bạn nhảy thay cho bạn đồng hành
   loop(){ if(!this.live) return; try{ this.loopBody(); }catch(e){ if(!this._loopErr){ this._loopErr=1; studioErr(e, 'studio.loop'); } } this.raf=requestAnimationFrame(()=>this.loop()); },   // bản 188: lỗi khi vẽ không làm treo Studio
   loopBody(){ this.unstick(); if(!document.hidden) this.draw(); else if(typeof Buddy3D==='object') Buddy3D.pauseFps();
@@ -660,6 +666,8 @@ Object.assign(Studio, {
 
 function startStudio(stage){
   stage.innerHTML='';
+  if(!(settings.enabled && settings.enabled.studio===true)){ window.EN_WORLD_TOPIC=null;   // bản 189: bố mẹ chưa bật Studio – không mở camera, không hỏi quyền
+    stage.appendChild(el('div','sd-off', `<span>🎬</span><b>${tr('Studio đang nghỉ. Bố mẹ bật ở khu bố mẹ nhé!','Studio is resting. A parent can turn it on in the parent area.')}</b>`)); return ()=>{}; }
   const st=Studio.state;
   const root=el('div','sd'), canvas=el('canvas','sd-canvas'), video=el('video','sd-video'), note=el('div','sd-note');
   video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.autoplay=true; note.hidden=true;

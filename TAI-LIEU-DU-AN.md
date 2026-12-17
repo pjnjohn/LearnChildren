@@ -442,3 +442,16 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Khu bố mẹ: **🔍 Kiểm tra Studio** (phiên bản, CACHE, chế độ màn hình chính, isSecureContext, getUserMedia, MediaRecorder và định dạng, quyền camera/micro, xin thử `{video, audio}`, bật/tắt track, AudioContext trước/sau resume, audioSession, iOS, trạng thái Studio, 10 lỗi JS gần nhất), **🎤 Thử micro 3 giây** (so thu thẳng và thu qua Web Audio, chỉ đếm byte, không lưu), **Chế độ chẩn đoán Studio** (góc dưới hiện phần tử dưới ngón tay và nút đã chạy). Sổ lỗi `ErrLog` (telemetry.js) giữ 10 lỗi, có thêm promise bị từ chối.
 - Chưa thử trên iPad thật; khi Studio còn lỗi, nhờ bố mẹ mở 🔍 và chụp màn hình.
 - Test: `studio-controls` (iPad ngang/dọc, iPad mini, điện thoại); cập nhật `studio-fix186`, `mini-studio-rec`, `mini-studio-learn`.
+
+## 39. 🔒 Cửa 🎤 Nói tôn trọng công tắc Studio của bố mẹ (bản 189 – TA0)
+- Studio vẫn tắt sẵn (`settings.enabled.studio=false`). Khi bố mẹ chưa bật Studio hoặc đã tắt camera, cửa 🎤 Nói của Thế giới tiếng Anh **không mở camera, không hiện hộp hỏi quyền**: chạy vòng "Nói theo bạn cáo" (cáo đọc mẫu, chờ bé nói theo, cáo đọc lại; 5 từ ít gặp nhất; không ghi âm, không chấm) kèm dòng nhỏ cho bố mẹ.
+- `startStudio` tự chặn mọi lối vào khác: chưa bật thì chỉ hiện "Studio đang nghỉ", không gọi getUserMedia.
+- Nút chọn ở "Gặp từ" và "🙊 Bạn cáo nói nhầm" có tranh (bé chưa đọc được chữ). "Bạn cáo nói nhầm" dừng yên tĩnh sau 5 lượt rồi về các cửa.
+- Test: `english-studio-gate`.
+
+## 40. 🎬 Studio: 20 món đồ vẽ bằng code (bản 189 – SV)
+- Trước đây `STUDIO_ART` rỗng nên 20 món đi qua `placeholder()` → bong bóng tròn có emoji (che mặt bé, sai nghĩa). Nay `js/studio-drawn.js` vẽ cả 20 món vào `STUDIO_DRAWN`: vương miện vàng/bạc, vòng hoa, mũ tiệc, mũ phù thuỷ, nơ; tai mèo/thỏ/gấu/cáo là **hai tai rời**, sừng kỳ lân; kính tim, kính sao **tròng trong** để lộ mắt; mũi hề, râu mèo, má hồng.
+- Khung (`frame-*`) vẽ theo đúng W×H của canvas (`studioFrame`), chỉ giữ một cỡ mỗi khung, đổi hướng máy thì vẽ lại – lâu đài không còn dẹt khi iPad nằm ngang.
+- Ô ✨ phép màu và rô-bốt 3D chưa tải: biểu tượng vẽ bằng code (`STUDIO_TRAY_ICON`). Hình AI sau này (`STUDIO_ART`) vẫn tự thay chỗ.
+- Thanh thẻ học 📚 và thanh nhảy 💃 nằm ngay trên khay đồ (khay dọc bên cạnh thì sát đáy) – không che vùng trên đầu, không chồng nút quay. Người nhảy mẫu có đầu cáo vẽ bằng code. Đồ mặc định khi không thấy mặt nhỏ hơn, xếp gọn.
+- Test: `studio-no-placeholder` (kèm ảnh `tests/out/studio-drawn-all.png`), `studio-frame-landscape`, `studio-bars-no-cover`; `mini-studio-items` thử ảnh AI thắng hình vẽ.

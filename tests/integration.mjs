@@ -253,12 +253,12 @@ test('mini-studio-items: 27 món đúng danh sách hình AI, khay chọn theo nh
     await ev(`say=__oldSay`);
     // chưa có ảnh thật → canvas hình tạm; ảnh hợp lệ → <img>
     eq(await ev(`Studio.img('crown-gold') instanceof HTMLCanvasElement`), true, vp + ': hình tạm là canvas');
-    await ev(`(()=>{ const o=Studio._src.bind(Studio); window.__oldSrc=o; Studio._cache={}; Studio._src=id=>id==='tiara-silver' ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' : 'img/studio/khong-co-'+id+'.webp'; Studio.img('tiara-silver'); Studio.img('crown-gold'); })()`);
+    await ev(`(()=>{ const o=Studio._src.bind(Studio); window.__oldSrc=o; Studio._cache={}; STUDIO_ART.push('tiara-silver'); Studio._src=id=>id==='tiara-silver' ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' : 'img/studio/khong-co-'+id+'.webp'; Studio.img('tiara-silver'); Studio.img('crown-gold'); })()`);
     await sleep(600);
     eq(await ev(`Studio.img('tiara-silver') instanceof HTMLImageElement`), true, vp + ': ảnh tải được thì dùng ảnh');
     eq(await ev(`Studio.img('crown-gold') instanceof HTMLCanvasElement`), true, vp + ': ảnh lỗi thì vẫn hình tạm');
     eq(await ev(`[...document.querySelectorAll('#stage img')].filter(i=>i.complete && !i.naturalWidth).length`), 0, vp + ': không có ảnh vỡ trong trang');
-    await ev(`Studio._src=__oldSrc; Studio._cache={}`);
+    await ev(`Studio._src=__oldSrc; STUDIO_ART.splice(STUDIO_ART.indexOf('tiara-silver'), 1); Studio._cache={}`);
     await shot('studio-items-' + vp);
     await ev(`goHome()`);
     eq(pageErrors.filter(e => !/khong-co-/.test(e)).join(' | '), '', vp + ': lỗi JS');
@@ -8252,7 +8252,7 @@ test('stack-phone: bản 184 – Quầy bánh trên điện thoại dọc dùng 
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]); }
 });
 test('studio-fix186: bản 186 – Studio mở từ 🌍 chỉ có một nhạc nền (nhạc chant không phát lại), giọng mẫu tiếng Anh đọc thì nhạc Studio nhỏ lại rồi trả lại, thẻ tiếng Anh mở micro sau khi đọc mẫu, nút 🎤 không mở được thì báo nhẹ, lần đầu có gợi ý', async () => {
-  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2, bgm:true}))` }); pageErrors = [];
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2, bgm:true, enabled:{studio:true}}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; Music.start(); store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500);
     document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300); document.querySelector('.ewdoor[data-go="chant"]').click(); await w(300); document.querySelector('.ewplay').click(); await w(800);
     document.querySelector('.ewback').click(); Music.setTheme('snow'); document.querySelector('.ewback').click(); await w(50); document.querySelector('.ewdoor[data-door="talk"]').click(); await w(1200);
@@ -8318,6 +8318,79 @@ test('studio-controls: bản 188 – mọi nút Studio (⏺ 📚 💃 🎤 🎞�
   const d = await ev(`(async()=>{ openParent && openParent(); await new Promise(r=>setTimeout(r,400)); const b=[...document.querySelectorAll('button')].find(x=>/Kiểm tra Studio/.test(x.textContent)); if(!b) return {none:1}; b.click(); await new Promise(r=>setTimeout(r,2500)); const p=document.querySelector('.pdiag'); return {t:p ? p.textContent : ''}; })()`);
   assert(/Bản: /.test(d.t) && /isSecureContext/.test(d.t) && /Xin \{video, audio\}: được/.test(d.t) && /AudioContext/.test(d.t) && /Lỗi JS gần nhất/.test(d.t) && /audioSession/.test(d.t), '🔍 Kiểm tra Studio đủ mục ' + JSON.stringify(d).slice(0, 600));
   eq(pageErrors.length, 0, '🔍 lỗi JS: ' + pageErrors[0]);
+});
+test('english-studio-gate: bản 189 – bố mẹ chưa bật 🎬 Studio thì cửa 🎤 Nói không mở camera (không xin quyền), chạy vòng nói theo cáo không ghi âm; mọi lối vào Studio đều chặn; nút chọn của cáo có tranh; Bạn cáo nói nhầm 5 lượt rồi dừng', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; let gum=0; const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=c=>{ gum++; return g(c); };
+    window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
+    o.en=settings.enabled.studio; store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500);
+    document.querySelector('.ewdoor[data-door="talk"]').click(); await w(1500);
+    o.game=currentGame; o.noCam=!!document.querySelector('.ewtalk0'); o.gum1=gum;
+    openGame('studio'); await w(800); o.off=!!document.querySelector('#stage .sd-off'); o.gum2=gum; goHome(); await w(200);
+    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]') && document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    const ob=document.querySelector('.ewd-oops'); if(ob){ ob.click(); await w(300); }
+    const area=()=>document.querySelector('.ewoops'); let rounds=0, pics=0;
+    for(let i=0;i<8 && area() && !area().dataset.done;i++){ const said=area().dataset.said, word=area().dataset.word; rounds++;
+      if(said===word){ document.querySelector('.ewyes').click(); } else { document.querySelector('.ewno').click(); await w(100); const bs=[...document.querySelectorAll('.ewopt')]; pics+=bs.filter(b=>b.querySelector('.ewpic')).length; const b=bs.find(x=>x.dataset.w===word); b && b.click(); }
+      await w(1950); }
+    o.rounds=rounds; o.done=!!(area() && area().dataset.done); o.pics=pics; navigator.mediaDevices.getUserMedia=g; goHome(); await w(200); return o; })()`);
+  const J = JSON.stringify(r);
+  assert(r.en === false, 'Studio tắt mặc định ' + J);
+  assert(r.game === 'enworld' && r.noCam && r.gum1 === 0, 'cửa 🎤 Nói: không mở Studio, không xin camera, có vòng nói theo cáo ' + J);
+  assert(r.off && r.gum2 === 0, 'mở thẳng Studio khi chưa bật: chỉ báo nhẹ, không xin quyền ' + J);
+  assert(r.done && r.rounds <= 6, 'Bạn cáo nói nhầm dừng sau 5 lượt ' + J);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('studio-no-placeholder: bản SV – 20 món đồ vẽ bằng code (không còn bong bóng emoji), kính có tròng trong để lộ mắt, tai là hai tai rời; ô ✨ và rô-bốt vẽ bằng code; ảnh chụp mọi món', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && !!document.querySelector('#stage .sd-tray')`, 8000);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), S=Studio; S._phN=0; S._phIds=[]; S._cache={};
+      for(const g of ['head','ears','face','magic','frame','buddy']){ S.tab(g); await w(120); }
+      const ids=STUDIO_ITEMS.concat(STUDIO_ITEMS2).map(i=>i.id).filter(id=>!/^buddy-(princess|prince|teddy|kitten|puppy|unicorn)$/.test(id)); ids.forEach(id=>S.img(id));
+      const alpha=(id, fx, fy)=>{ const c=S.img(id), x=c.getContext('2d'); return x.getImageData(Math.floor(c.width*fx), Math.floor(c.height*fy), 1, 1).data[3]; };
+      return {ph:S._phN, phIds:[...new Set(S._phIds)], lensL:alpha('glasses-heart', 0.26, 0.5), lensS:alpha('glasses-star', 0.26, 0.55), earGap:alpha('ears-cat', 0.5, 0.5), bunnyGap:alpha('ears-bunny', 0.5, 0.6)}; })()`);
+    const J = vp + ' ' + JSON.stringify(r);
+    eq(r.ph, 0, 'không món nào còn đi qua hình tạm (bong bóng emoji) ' + J);
+    assert(r.lensL < 120 && r.lensS < 120, 'kính có tròng trong ' + J);
+    assert(r.earGap === 0 && r.bunnyGap === 0, 'tai là hai tai rời (giữa hai tai trong suốt) ' + J);
+    if (vp === 'ipad') {
+      await ev(`(()=>{ const box=document.createElement('div'); box.id='svsheet'; box.style.cssText='position:fixed;inset:0;z-index:99;background:#fdf8ff;display:flex;flex-wrap:wrap;gap:6px;padding:8px;overflow:hidden';
+        STUDIO_ITEMS.concat(STUDIO_ITEMS2).forEach(it=>{ const c=document.createElement('canvas'); c.width=c.height=120; c.style.cssText='width:120px;height:120px;background:#e9e2f4;border-radius:12px'; Studio.paintThumb(c, it.id); box.appendChild(c); }); document.body.appendChild(box); })()`);
+      await sleep(300); await shot('studio-drawn-all'); await ev(`document.getElementById('svsheet').remove()`);
+    }
+    await ev(`goHome()`); eq(pageErrors.length, 0, vp + ' lỗi JS: ' + pageErrors[0]);
+  }
+});
+test('studio-frame-landscape: bản SV – khung vẽ theo đúng khổ canvas (iPad ngang không bị kéo dẹt), đổi hướng thì vẽ lại', async () => {
+  for (const vp of ['ipad', 'ipadPortrait']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && !!document.querySelector('#stage .sd-tray')`, 8000);
+    const r = await ev(`(async()=>{ const S=Studio, c=S.state.canvas, out={};
+      for(const id of ['frame-castle','frame-flowers','frame-stars','frame-sea']){ S.chosen.frame=id; await new Promise(r=>setTimeout(r,150)); const f=studioFrame(id, c.width, c.height); out[id]=[f.width===c.width && f.height===c.height, Math.abs(f.width/f.height - c.width/c.height) < 0.01]; }
+      delete S.chosen.frame; out.W=c.width; out.H=c.height; return out; })()`);
+    for (const id of ['frame-castle', 'frame-flowers', 'frame-stars', 'frame-sea']) assert(r[id][0] && r[id][1], vp + ' ' + id + ': khung đúng khổ canvas ' + JSON.stringify(r));
+    await ev(`Studio.chosen.frame='frame-castle'`); await sleep(300); await shot('studio-frame-' + vp); await ev(`delete Studio.chosen.frame; goHome()`);
+    eq(pageErrors.length, 0, vp + ' lỗi JS: ' + pageErrors[0]);
+  }
+});
+test('studio-bars-no-cover: bản SV – khi thẻ học 📚 hay nhảy 💃 đang mở, thanh nhắc không che vùng trên đầu bé và không chồng nút quay', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && !!document.querySelector('#stage .sd-tray')`, 8000); await sleep(300);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), S=Studio, o={};
+      const head=()=>{ const c=S.state.canvas.getBoundingClientRect(); return {top:c.top, bottom:c.top+c.height*0.38}; };
+      const hit=(a,b)=>!(a.right<=b.left || a.left>=b.right || a.bottom<=b.top || a.top>=b.bottom);
+      const check=sel=>{ const b=document.querySelector(sel); if(!b) return 'none'; const r=b.getBoundingClientRect(), h=head(), rec=document.querySelector('.sd-rec').getBoundingClientRect();
+        return {head: r.top < h.bottom, rec: hit(r, rec)}; };
+      StudioCards.start(S, 'retell'); await w(500); o.card=check('.sd-cardbar'); StudioCards.stop(S); await w(100);
+      document.querySelector('.sd-dance').click(); await w(300); const go=document.querySelector('.sdd-start'); go && go.click(); await w(600); o.dance=check('.sdd-hud'); StudioDance.close(); await w(100);
+      return o; })()`);
+    const J = vp + ' ' + JSON.stringify(r);
+    assert(r.card !== 'none' && !r.card.head && !r.card.rec, 'thanh thẻ học không che đầu, không chồng nút quay ' + J);
+    assert(r.dance === 'none' || (!r.dance.head && !r.dance.rec), 'thanh nhảy không che đầu, không chồng nút quay ' + J);
+    await ev(`goHome()`); eq(pageErrors.length, 0, vp + ' lỗi JS: ' + pageErrors[0]);
+  }
 });
 test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cảnh nạp khi mở, xem trước 3 từ, phụ đề sáng theo lời, chạm chữ nghe nghĩa, điểm dừng chờ bé, không âm báo sai, xem lại), giọng AI Anh-Anh giữ cả hai giọng, không tệp âm thanh câu chữ, Một hay nhiều? đổi cặp dễ/khó', async () => {
   const fsm = await import('node:fs'); const rd = f => fsm.readFileSync(path.join(ROOT, f), 'utf8');
@@ -8467,7 +8540,7 @@ test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề 
     return {scene:document.querySelector('.stage').__scene || (document.querySelector('[data-m]') ? 'open' : ''), bubble:(document.querySelector('.fe-bubble')||{}).textContent||''}; })()`);
   assert(f.scene && /pencil|ruler|book|crayon|pen|bút|thước|sách|sáp/.test(f.bubble), 'Nghe và đưa mở thẳng cảnh soạn cặp với đồ của chủ đề ' + JSON.stringify(f));
   // Studio lớp 1: 3 từ + 1 mẫu câu của chủ đề
-  const st = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); store.set('enwTopic', 'g1-family'); openGame('enworld'); await w(400); const t=document.querySelector('.ewdoor[data-door="talk"]'); if(t) t.click(); await w(1500);
+  const st = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); settings.enabled.studio=true; store.set('enwTopic', 'g1-family'); openGame('enworld'); await w(400); const t=document.querySelector('.ewdoor[data-door="talk"]'); if(t) t.click(); await w(1500);
     const c=typeof StudioCards==='object' && StudioCards.cur; return c ? {n:c.steps.length, words:c.steps.map(s=>s.w), key:c.key} : null; })()`);
   assert(st && st.key === 'english:g1-family', 'Studio mở thẻ của chủ đề ' + JSON.stringify(st));
   assert(st.words.filter(x => /^This is my \w+\.$/.test(x)).length === 1 && st.words.filter(x => !/ /.test(x)).length === 3, 'thẻ có 3 từ và 1 mẫu câu ' + JSON.stringify(st.words));

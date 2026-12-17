@@ -210,8 +210,12 @@ const StudioDance = {
     [[-1, L], [1, R]].forEach(([k, p])=>{ const sx=k*1.05*s, sy=-0.7*s, hx=sx+p[0]*s, hy=sy+p[1]*s, mx=(sx+hx)/2+k*0.35*s, my=(sy+hy)/2+0.2*s;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, hx, hy); ctx.stroke(); ctx.fillStyle='#fff4e6'; ctx.beginPath(); ctx.arc(hx, hy, 0.42*s, 0, TAU); ctx.fill(); });
     // đầu: cáo (vẽ chữ emoji cho gần với bạn đồng hành)
-    ctx.font=Math.round(3.4*s)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText('🦊', 0, -2.9*s);
+    { const hy=-2.9*s, r=1.25*s;   // bản SV: đầu cáo vẽ bằng code (không dùng emoji)
+      ctx.fillStyle='#f2a35e'; ctx.strokeStyle='#c9773a'; ctx.lineWidth=0.12*s;
+      [[-1],[1]].forEach(([k])=>{ ctx.beginPath(); ctx.moveTo(k*0.45*r, hy-0.75*r); ctx.lineTo(k*1.05*r, hy-1.6*r); ctx.lineTo(k*1.1*r, hy-0.35*r); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+      ctx.beginPath(); ctx.ellipse(0, hy, 1.15*r, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#fff7ee'; ctx.beginPath(); ctx.moveTo(-1.05*r, hy+0.1*r); ctx.quadraticCurveTo(0, hy+0.2*r, 1.05*r, hy+0.1*r); ctx.quadraticCurveTo(0.6*r, hy+r, 0, hy+r); ctx.quadraticCurveTo(-0.6*r, hy+r, -1.05*r, hy+0.1*r); ctx.fill();
+      ctx.fillStyle='#3a2a28'; [[-0.42],[0.42]].forEach(([dx])=>{ ctx.beginPath(); ctx.arc(dx*r, hy-0.15*r, 0.13*r, 0, TAU); ctx.fill(); }); ctx.beginPath(); ctx.arc(0, hy+0.45*r, 0.15*r, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
 };

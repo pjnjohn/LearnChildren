@@ -329,6 +329,7 @@ const EN_G1_LETTERS = [
   ['a',[['🍎','apple'],['🐜','ant'],['🐊','alligator']]]];
 const EN_MN_FUNC = ['i','where','see','a','the','is','it','my','your','this','these','are','and','too','look','at','me','love','hear','eat','one','two','three','clap','stamp','shake','pat','jump','hello','yes','no'];
 const enwStory = t => Object.assign({lang:'en', grp:'enworld', glossTap:true, enTopic:t.id}, t.story, { pages:t.story.pages.map(([bg, pic, vi, en])=>({bg, pic, vi, en:enSp(en)})) });   // enSp: colour/color theo giọng
+const studioOk = () => !!(settings.enabled && settings.enabled.studio===true) && settings.studioCam!==false;   // bản 189: công tắc 🎬 Studio của bố mẹ
 const enwPic = (w, cls) => w[0][0]==='#' ? `<span class="${cls||'ewpic'} ewsw" style="background:${w[0]}"></span>` : `<span class="${cls||'ewpic'}">${w[0]}</span>`;
 const enwSay = w => /[.!?]$/.test(w[2]) ? w[2] : (w[3] ? 'These are ' : 'This is ')+w[2]+'!';
 
@@ -600,7 +601,7 @@ function startEnWorld(stage){
       await fox('Ơ, con gì đây nhỉ…','Hmm, what is this…', enwSay(other).replace('!','?')); if(!ok()) return;
       await new Promise(done=>{ const row=el('div','ewyn'), no=el('button','btn ewno','🙅 '+tr('Không phải!','No!')); row.appendChild(no); area.appendChild(row);
         no.onclick=()=>{ sfx.tap(); row.remove(); const opts=el('div','ewopts'); let tries=0;
-          [w, other].sort(()=>Math.random()-0.5).forEach(c=>{ const b=el('button','ewopt', `<b>${c[1]}</b>`); b.dataset.w=c[1];
+          [w, other].sort(()=>Math.random()-0.5).forEach(c=>{ const b=el('button','ewopt', `${enwPic(c)}<b>${c[1]}</b>`); b.dataset.w=c[1];
             b.onclick=()=>{ if(opts.dataset.done) return; tries++;
               if(c===w){ opts.dataset.done='1'; sfx.good(); burstAt(b, 10); area.dataset.thanks='1'; EnSeen.ask(w[1], tries===1); EnSeen.add(w[1]); fox('Cảm ơn bạn đã dạy mình!','Thank you for teaching me!', enwSay(w)).then(done); }
               else { b.classList.add('dim'); b.disabled=true; speakRaw(c[1], 'en'); fox('Hmm, chưa phải. Thử cái kia nhé!','Hmm, try the other one!'); } }; opts.appendChild(b); });
@@ -609,7 +610,7 @@ function startEnWorld(stage){
       const r=W[0], r2=pick(t.words.filter(x=>x!==r)); pic(r); area.querySelector('.ewbigw').textContent='?'; area.dataset.recall='1';
       await fox('Ơ, mình quên tên con này rồi… Bé nhớ không?','Oh, I forgot this one… Do you remember?'); if(!ok()) return;
       const opts=el('div','ewopts'); let tapped=false, tries=0; area.appendChild(opts);
-      [r, r2].sort(()=>Math.random()-0.5).forEach(c=>{ const b=el('button','ewopt', `<b>${c[1]}</b>`); b.dataset.w=c[1];
+      [r, r2].sort(()=>Math.random()-0.5).forEach(c=>{ const b=el('button','ewopt', `${enwPic(c)}<b>${c[1]}</b>`); b.dataset.w=c[1];
         b.onclick=()=>{ if(tapped) return; tries++; if(c===r){ tapped=true; sfx.good(); EnSeen.ask(r[1], tries===1); } else { b.classList.add('dim'); b.disabled=true; } }; opts.appendChild(b); });
       await wait(2600); if(!ok()) return; area.querySelector('.ewbigw').textContent=r[1];
       await fox(tapped ? 'Đúng rồi, bé nhớ giỏi ghê!' : 'À nhớ rồi!', tapped ? 'Yes! Great memory!' : 'Oh, I remember!', enwSay(r)); EnSeen.add(r[1]); if(!ok()) return;
@@ -622,9 +623,11 @@ function startEnWorld(stage){
     clear(); const t=topic, my=gen;
     root.append(head('🙊 '+tr('Bạn cáo nói nhầm','Silly Fox'), play));
     const area=el('div','ewoops'); root.appendChild(area);
-    let last=null;
+    let last=null, n=0;
     const pickWord=()=>EnSeen.order(t.words.filter(w=>w!==last))[0];   // ưu tiên từ gặp ít ngày
     const round=()=>{ if(my!==gen) return;
+      if(++n>5){ area.innerHTML=''; area.dataset.done='1'; area.appendChild(el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span>${tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')}</span>`));   // bản 189: 5 lượt rồi dừng yên tĩnh
+        say(tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')).then(()=>setTimeout(()=>{ if(my===gen) play(); }, 1500)); return; }
       const w=pickWord(); last=w; EnSeen.add(w[1]);
       const silly=Math.random()<0.7, other=pick(t.words.filter(x=>x!==w)), said=silly ? other : w;
       area.innerHTML=''; area.dataset.word=w[1]; area.dataset.said=said[1];
@@ -642,7 +645,7 @@ function startEnWorld(stage){
         if(!silly){ foxSays('Ơ, lần này mình nói đúng mà!','Oh, this time I was right!', enwSay(w)).then(next); return; }
         row.remove(); const opts=el('div','ewopts'), choices=[w, said, pick(t.words.filter(x=>x!==w && x!==said))].filter(Boolean).sort(()=>Math.random()-0.5);
         let tries=0;
-        choices.forEach(c=>{ const b=el('button','ewopt', `<b>${c[1]}</b>`); b.dataset.w=c[1];
+        choices.forEach(c=>{ const b=el('button','ewopt', `${enwPic(c)}<b>${c[1]}</b>`); b.dataset.w=c[1];
           b.onclick=()=>{ if(opts.dataset.done) return; tries++;
             if(c===w){ opts.dataset.done='1'; EnSeen.ask(w[1], tries===1); sfx.good(); burstAt(b, 12); b.classList.add('right'); area.dataset.thanks='1'; EnSeen.add(w[1]);
               foxSays('Cảm ơn bạn đã dạy mình! Đây là…','Thank you for teaching me! It\'s…', enwSay(w)).then(next); }
@@ -657,8 +660,29 @@ function startEnWorld(stage){
     const t=topic; EnSeen.add(t.words.map(w=>w[1]));
     const cv=w=>w[0][0]==='#' ? {c:w[0], w:w[1]} : {e:w[0], w:w[1]};
     let pat=null; if(t.frame){ const f=pick(t.frame.fill), w=t.words.find(x=>x[1]===f); pat=Object.assign(w ? cv(w) : {e:t.ic}, {w:enSp(t.frame.s.replace(/_+/, f)), pat:true}); }   // lớp 1: thêm một mẫu câu
+    if(!studioOk()) return talkNoCam();   // bản 189: bố mẹ chưa cho phép Studio / camera → không mở camera, không hỏi quyền
     window.EN_WORLD_TOPIC=[t.id, t.ic, t.words.map(cv), pat];
     openGame('studio');
+  }
+  /* bản 189: 🎤 Nói không camera – cáo nói mẫu, chờ bé nói theo, cáo nói lại. Không ghi âm, không chấm. 5 từ rồi dừng yên tĩnh */
+  function talkNoCam(){
+    clear(); const t=topic, my=gen, ok=()=>my===gen;
+    root.append(head('🎤 '+tr('Nói theo bạn cáo','Say it with Fox'), play));
+    const area=el('div','ewoops ewtalk0'); root.appendChild(area);
+    area.appendChild(el('p','ewsoon', tr('Bố mẹ bật 🎬 Studio ở khu bố mẹ để bé quay clip nói tiếng Anh.','A parent can turn on 🎬 Studio in the parent area to record speaking clips.')));
+    const W=EnSeen.order(t.words.slice()).slice(0, 5), wait=ms=>new Promise(r=>setTimeout(r, ms));
+    (async()=>{
+      for(let i=0;i<W.length;i++){ if(!ok()) return; const w=W[i];
+        area.querySelectorAll('.ewbig,.ewbub').forEach(x=>x.remove());
+        const bub=el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span><b class="ewen">${enwSay(w)}</b></span>`), pic=el('div','ewbig', enwPic(w, 'ewbigpic'));
+        area.prepend(bub, pic); area.dataset.word=w[1];
+        await speakRaw(enwSay(w), 'en'); if(!ok()) return;
+        bub.innerHTML=`<span class="ewbuddy">🦊</span><span>${tr('Bé nói theo nhé!','Your turn!')}</span>`; await say(tr('Bé nói theo nhé!','Your turn!')); if(!ok()) return;
+        await wait(2600); if(!ok()) return;
+        bub.innerHTML=`<span class="ewbuddy">🦊</span><span><b class="ewen">${enwSay(w)}</b></span>`; await speakRaw(enwSay(w), 'en'); EnSeen.add(w[1]); if(!ok()) return; await wait(700); }
+      if(!ok()) return; area.dataset.done='1'; if(typeof markToday==='function') markToday('enworld');
+      await say(tr('Bé nói hay lắm! Mình nghỉ chút nhé.','Lovely speaking! Let\'s take a little break.')); await wait(1500); if(ok()) play();
+    })();
   }
   if(topic && lvOk(topic)) doors(); else topics();
   return ()=>{ gen++; if(chantStop) chantStop(); stopSpeech(); };

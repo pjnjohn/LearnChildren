@@ -2,7 +2,7 @@
 /* =========================================================
    🎬 STUDIO – danh sách đồ gắn và bạn nhảy (26 món, khớp docs/studio-hinh-AI.md).
    Hình thật: img/studio/<id>.webp (chủ dự án tạo bằng AI, xử lý bằng tools/studio-assets.mjs).
-   Chưa có hình thì js/studio.js vẽ hình tạm từ ic + c.
+   Chưa có hình thì dùng hình vẽ bằng code (js/studio-fx.js, js/studio-drawn.js – bản SV); hình AI có sau này sẽ tự thay chỗ.
    w  = bề rộng món / bề rộng mặt;  dy = dịch dọc theo bề rộng mặt, tính từ giữa hai mắt (âm = lên trên).
    ========================================================= */
 // id của các món đã có hình thật trong img/studio/ (tools/studio-assets.mjs tự ghi lại dòng này)
