@@ -270,3 +270,9 @@ Studio dùng MediaPipe Face Landmarker (chạy trên máy, không gửi hình đ
 - Thẻ 🖼️ có 5 phông vẽ bằng code: lâu đài, đáy biển, vũ trụ, vườn hoa, xứ tuyết, có hạt chuyển động nhẹ. Mã ở `js/studio-bg.js`.
 - App tách bé khỏi nền bằng MediaPipe Selfie Segmenter (`vendor/mediapipe/selfie_segmenter.tflite`, 250 KB, chạy trong Worker của Studio, không gửi hình đi), rồi ghép bé lên phông. Trên máy tính mất khoảng 28 ms mỗi khung.
 - Lúc chờ mặt nạ đầu tiên, hoặc máy quá chậm (trung bình trên 80 ms mỗi khung), bé đứng trong khung tròn giữa phông. Không có camera thì phông đã chọn thay cho phông vẽ sẵn cũ.
+
+## 19. Phép tay trong Studio (bản 168)
+
+- Thẻ mới ✨ **Phép màu** gồm phép màu theo nét mặt và ✋ **phép tay**. 🎨 Tranh của bé chuyển vào thẻ 👸 Bạn nhảy (khay vẫn 7 thẻ, vừa một hàng điện thoại).
+- Phép tay: 👍 ra sao vàng, ✌️ ra hoa, 🤟 ra tim, ☝️ vệt lấp lánh theo đầu ngón, ✋ vẫy tay ra bong bóng, ✊ rồi ✋ ra pháo hoa. Cử chỉ phải giữ qua 2 lần đọc mới tính.
+- Mô hình MediaPipe Gesture Recognizer (`vendor/mediapipe/gesture_recognizer.task`, 8,4 MB) chạy trong Worker của Studio, cách một khung đọc một lần, chỉ nạp khi bé chọn ✋. Mã ở `StudioHand` trong `js/studio-fx.js`.

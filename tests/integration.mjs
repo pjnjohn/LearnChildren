@@ -588,8 +588,8 @@ test('mini-studio-art: bản 165 – Tranh biết nhảy: tranh bé vẽ thành 
     if (vp === 'ipad') {
       await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && StudioArt.loaded`, 8000);
       await ev(`Studio.tab('art')`); await sleep(150);
-      eq(await ev(`!!document.querySelector('#stage .sd-artnone') && document.querySelectorAll('#stage .sd-tray .sd-item').length`), 0, 'chưa có tranh: hiện lời mời, không có ô tranh');
-      assert(await ev(`[...document.querySelectorAll('#stage .sd-tab')].some(b=>b.dataset.g==='art')`), 'có thẻ 🎨 Tranh của bé');
+      eq(await ev(`!!document.querySelector('#stage .sd-artnone') && document.querySelectorAll('#stage .sd-tray .sd-item[data-id^="art:"]').length`), 0, 'chưa có tranh: hiện lời mời, không có ô tranh');
+      eq(await ev(`Studio._tab`), 'buddy', 'bản 168: tranh của bé nằm trong thẻ 👸 Bạn nhảy');
       await ev(`document.querySelector('#stage .sd-artnone').click()`); await sleep(500);
       eq(await ev(`currentGame`), 'color', 'chạm lời mời thì sang Phòng vẽ');
       await ev(`goHome()`);
@@ -601,8 +601,8 @@ test('mini-studio-art: bản 165 – Tranh biết nhảy: tranh bé vẽ thành 
     const items = await ev(`StudioArt.items.map(x=>x.id)`);
     assert(items.length === 1 && /free-test1/.test(items[0]), vp + ': chỉ tranh của bé đang chơi ' + JSON.stringify(items));
     await ev(`Studio.tab('art')`); await sleep(200);
-    eq(await ev(`document.querySelectorAll('#stage .sd-tray .sd-item').length`), 1, vp + ': một ô tranh trong khay');
-    await ev(`document.querySelector('#stage .sd-tray .sd-item').click()`);
+    eq(await ev(`document.querySelectorAll('#stage .sd-tray .sd-item[data-id^="art:"]').length`), 1, vp + ': một ô tranh trong khay');
+    await ev(`document.querySelector('#stage .sd-tray .sd-item[data-id^="art:"]').click()`);
     await waitFor(`StudioArt.cut[${JSON.stringify(items[0])}] && StudioArt.cut[${JSON.stringify(items[0])}].el`, 5000);
     const cut = await ev(`(()=>{ const c=StudioArt.cut[${JSON.stringify(items[0])}].el, x=c.getContext('2d'), a=(i,j)=>x.getImageData(i,j,1,1).data[3];
       return {w:c.width, h:c.height, corner:a(1,1), mid:a(c.width>>1, c.height>>1), side:a(2, c.height>>1)}; })()`);
@@ -652,9 +652,11 @@ test('mini-studio-ai: bản 166 – camera AI: đọc mũi/môi/gò má, quay đ
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
     await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
-    await ev(`Studio.tab('face')`); await sleep(150);
-    const tray = await ev(`[...document.querySelectorAll('#stage .sd-tray .sd-item')].map(b=>b.dataset.id)`);
-    assert(['nose-pig','nose-puppy','mustache','fx-hearts','fx-rainbow','fx-sparkle','fx-confetti'].every(id => tray.includes(id)), vp + ': thẻ 😎 có đồ mới và phép màu ' + JSON.stringify(tray));
+    const ids = `[...document.querySelectorAll('#stage .sd-tray .sd-item')].map(b=>b.dataset.id)`;
+    await ev(`Studio.tab('face')`); await sleep(150); const tray = await ev(ids);
+    assert(['nose-pig','nose-puppy','mustache'].every(id => tray.includes(id)), vp + ': thẻ 😎 có mũi heo, mũi cún, ria mép ' + JSON.stringify(tray));
+    await ev(`Studio.tab('magic')`); await sleep(150); const mg = await ev(ids);
+    assert(['fx-hearts','fx-rainbow','fx-sparkle','fx-confetti','hand-magic'].every(id => mg.includes(id)), vp + ': thẻ ✨ có phép màu và phép tay ' + JSON.stringify(mg));
     // mặt giả ở giữa canvas, cập nhật liên tục như Worker
     await ev(`window.__fx={mouth:0, blink:0, smile:0}; window.__face=setInterval(()=>{ const F=Studio.face; F.mode='track'; F.seenAt=performance.now();
       F.faces=[{x:0.5,y:0.4,w:0.36,rot:0,yaw:0,ex:Object.assign({},__fx),pts:{nose:{x:0.5,y:0.47},lipTop:{x:0.5,y:0.52},mouth:{x:0.5,y:0.55},cheekL:{x:0.4,y:0.5},cheekR:{x:0.6,y:0.5},chin:{x:0.5,y:0.62},top:{x:0.5,y:0.25},eyeL:{x:0.44,y:0.4},eyeR:{x:0.56,y:0.4}}}]; }, 30)`);
@@ -750,6 +752,67 @@ test('mini-studio-bg: bản 167 – thay phông nền: 5 phông vẽ bằng code
   await ev(`settings.studioCam=false; saveSettings(); Mini.set('sd_pick', {bg:'bg-space'})`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='backdrop'`, 8000); await sleep(300);
   const sp = await ev(px(0.3, 0.3)); assert(sp[2] > sp[1] && sp[0] < 140, 'không camera: phông vũ trụ ' + sp);
   await ev(`goHome(); settings.studioCam=true; saveSettings(); Mini.set('sd_pick', {})`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
+test('mini-studio-hand: bản 168 – phép tay: 👍 sao, ✌️ hoa, 🤟 tim, ☝️ vệt lấp lánh, ✋ vẫy ra bong bóng, ✊→✋ pháo hoa; cử chỉ phải giữ 2 lần đọc; tay biến mất thì thôi; thẻ ✨ Phép màu, khay 7 thẻ vừa điện thoại; Worker nạp mô hình cử chỉ', async () => {
+  const st = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.statSync(p).size : -1; };
+  const m = st('vendor/mediapipe/gesture_recognizer.task'); assert(m > 1000000 && m < 12000000, 'có mô hình cử chỉ ≤ 12 MB: ' + m);
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && !!Studio.state.stream`, 8000);
+    // khay: 7 thẻ, vừa một hàng
+    const tabs = await ev(`(()=>{ const t=[...document.querySelectorAll('#stage .sd-tab')], r=document.querySelector('#stage .sd-tray').getBoundingClientRect(); return {g:t.map(b=>b.dataset.g), inside:t.every(b=>{ const q=b.getBoundingClientRect(); return q.left>=r.left-1 && q.right<=r.right+1 && q.width>=44; })}; })()`);
+    eq(tabs.g.join(), 'head,ears,face,magic,frame,buddy,music', vp + ': 7 thẻ'); assert(tabs.inside, vp + ': thẻ nằm gọn trong khay, đủ to');
+    await ev(`Studio.tab('magic')`); await sleep(150);
+    assert(await ev(`!!document.querySelector('#stage .sd-item[data-id="hand-magic"]')`), vp + ': thẻ ✨ có ✋ phép tay');
+    await ev(`document.querySelector('#stage .sd-item[data-id="hand-magic"]').click()`); await sleep(200);
+    eq(await ev(`Studio.chosen.hand`), 'hand-magic', vp + ': chọn phép tay');
+    assert(await ev(`!document.querySelector('#stage .sd-note').hidden`), vp + ': máy không nhận ra tay thì báo cho bé');
+    // cử chỉ giả (toạ độ canvas 0–1)
+    const H = `window.__h=(g,px,s)=>({g, s:s==null?0.9:s, pts:{wrist:{x:px,y:0.72}, thumb:{x:px-0.06,y:0.5}, index:{x:px,y:0.4}, middle:{x:px+0.03,y:0.39}, palm:{x:px,y:0.56}}}); window.__set=a=>StudioHand.set(a, Studio.state.canvas.width, Studio.state.canvas.height);`;
+    await ev(H);
+    const kinds = `(k=>StudioFx.parts.filter(p=>p.kind===k).length)`;
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}, K=${kinds};
+      StudioFx.parts=[]; __set([__h('Thumb_Up',0.5)]); __set([__h('None',0.5)]); o.flicker=K('star');
+      StudioFx.parts=[]; __set([__h('Thumb_Up',0.5,0.3)]); __set([__h('Thumb_Up',0.5,0.3)]); o.low=K('star');
+      StudioFx.parts=[]; __set([__h('Thumb_Up',0.5)]); __set([__h('Thumb_Up',0.5)]); o.thumb=K('star');
+      StudioFx.parts=[]; __set([__h('Victory',0.5)]); __set([__h('Victory',0.5)]); o.victory=K('flower');
+      StudioFx.parts=[]; __set([__h('ILoveYou',0.5)]); __set([__h('ILoveYou',0.5)]); o.love=K('heart');
+      StudioFx.parts=[]; __set([__h('Closed_Fist',0.5)]); __set([__h('Closed_Fist',0.5)]); __set([__h('Open_Palm',0.5)]); __set([__h('Open_Palm',0.5)]); o.fire=K('dot');
+      StudioFx.parts=[]; let i=0; const iv=setInterval(()=>__set([__h('Pointing_Up',0.4+0.01*(i++))]), 60); await w(700); clearInterval(iv); o.trail=K('star');
+      StudioFx.parts=[]; i=0; const iv2=setInterval(()=>__set([__h('Open_Palm',(i++)%2 ? 0.3 : 0.7)]), 60); await w(900); clearInterval(iv2); o.wave=K('bubble');
+      i=0; const iv3=setInterval(()=>__set([__h('Open_Palm',0.5)]), 60); await w(1000); StudioFx.parts=[]; await w(600); clearInterval(iv3); o.still=K('bubble');   // vừa vẫy xong còn ra bong bóng < 0,9 giây
+      __set([__h('Pointing_Up',0.5)]); __set([__h('Pointing_Up',0.5)]); await w(700); StudioFx.parts=[]; await w(300); o.stale=StudioFx.parts.length;
+      return o; })()`);
+    eq(r.flicker, 0, vp + ': cử chỉ thoáng qua một lần thì chưa tính');
+    eq(r.low, 0, vp + ': không chắc (độ chắc 0,3) thì không tính');
+    assert(r.thumb >= 10, vp + ': 👍 ra sao vàng ' + JSON.stringify(r));
+    assert(r.victory >= 14, vp + ': ✌️ ra hoa ' + JSON.stringify(r));
+    assert(r.love >= 10, vp + ': 🤟 ra tim ' + JSON.stringify(r));
+    assert(r.fire >= 30, vp + ': ✊ rồi ✋ ra pháo hoa ' + JSON.stringify(r));
+    assert(r.trail >= 8, vp + ': ☝️ vệt lấp lánh theo đầu ngón ' + JSON.stringify(r));
+    assert(r.wave >= 5 && r.still === 0, vp + ': vẫy tay ra bong bóng, giơ yên thì không ' + JSON.stringify(r));
+    eq(r.stale, 0, vp + ': tay biến mất quá 0,5 giây thì thôi');
+    await ev(`StudioFx.parts=[]; let i=0; window.__iv=setInterval(()=>__set([__h('Open_Palm',(i++)%2 ? 0.35 : 0.65), __h('Thumb_Up',0.25)]), 60)`); await sleep(800);
+    await shot('studio-hand-' + vp); await ev(`clearInterval(__iv)`);
+    await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+    eq(await ev(`StudioHand.hands.length`), 0, vp + ': rời Studio thì dọn');
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+  // Worker nạp mô hình cử chỉ thật (camera giả không có tay: chỉ cần nạp được, không lỗi, không chậm)
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  await waitFor(`Studio.face.status==='ready' || Studio.face.status==='error'`, 30000).catch(() => {});
+  await ev(`Studio.pick('hand-magic')`);
+  const ok = await waitFor(`StudioHand.status==='ready' || StudioHand.off`, 60000).then(() => true, () => false);
+  const hs = await ev(`({st:StudioHand.status, off:StudioHand.off, err:StudioHand.err, face:Studio.face.status, fps:Studio.face.fps})`);
+  assert(ok && hs.st === 'ready' && !hs.off, 'Worker nạp mô hình cử chỉ ' + JSON.stringify(hs));
+  if (process.env.STUDIO_DEBUG) console.log('HAND ' + JSON.stringify(hs));
+  await sleep(1500);
+  const gap = await ev(`new Promise(r=>{ const t=[]; const f=x=>{ t.push(x); if(t.length<40) requestAnimationFrame(f); else r((t[t.length-1]-t[0])/(t.length-1)); }; requestAnimationFrame(f); })`);
+  assert(gap < 40, 'khung hình trung bình khi chạy cả mặt và tay ' + gap.toFixed(1) + ' ms');
+  await ev(`goHome()`);
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 

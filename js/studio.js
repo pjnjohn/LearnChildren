@@ -114,14 +114,16 @@ const Studio = {
     return !!(e && !e.pic && !(typeof STUDIO_CHARS==='object' && STUDIO_CHARS[id]) && !(typeof Buddy3D==='object' && Buddy3D.supported())); },
   pick(id){
     const it=this.item(id); if(!it || this.no3D(id)) return;
-    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(this.drag0(it.group)) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(biSay(it.vi, it.en)); }
+    if(this.chosen[it.group]===id) delete this.chosen[it.group]; else { if(this.drag0(it.group)) this._active=it.group; this.chosen[it.group]=id; if(this.rec==null || this.rec.state!=='rec') say(it.hint ? tr(it.hint[0], it.hint[1]) : biSay(it.vi, it.en));
+      if(it.group==='hand' && this.face.mode!=='track' && this.face.status!=='loading') this.note('Máy này chưa nhận ra tay. Bé thử phép màu khác nhé!','This device cannot see hands yet. Try another magic!'); }
     Mini.set('sd_pick', this.chosen); sfx.tap(); this.renderTray();
     if(it.group==='buddy' && this.chosen.buddy===id) this.load3D(id);
   },
-  tab(g){ if(STUDIO_GROUPS.includes(g) || g==='music' || g==='art'){ this._tab=g; this.renderTray(); } },
+  tab(g){ if(g==='art') g='buddy'; if(STUDIO_GROUPS.includes(g) || g==='music' || g==='magic'){ this._tab=g; this.renderTray(); } },
   buildTray(root){
     const tray=el('div','sd-tray'), tabs=el('div','sd-tabs'), row=el('div','sd-items');
-    [...STUDIO_GROUPS,'art','music'].forEach(g=>{ const n=g==='music' ? ['Nhạc','Music','🎵'] : g==='art' ? ['Tranh của bé','My drawings','🎨'] : STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
+    // bản 168: thẻ ✨ Phép màu (nét mặt + phép tay); 🎨 tranh của bé nằm trong thẻ 👸 Bạn nhảy – 7 thẻ vừa một hàng điện thoại
+    ['head','ears','face','magic','frame','buddy','music'].forEach(g=>{ const n=g==='music' ? ['Nhạc','Music','🎵'] : g==='magic' ? ['Phép màu','Magic','✨'] : STUDIO_GROUP_NAME[g], b=el('button','sd-tab', n[2]); b.dataset.g=g; b.setAttribute('aria-label', tr(n[0],n[1])); b.onclick=()=>{ sfx.tap(); this.tab(g); }; tabs.appendChild(b); });
     tray.append(tabs, row); root.appendChild(tray); this._tray=tray; this.renderTray();
   },
   renderTray(){
@@ -129,16 +131,17 @@ const Studio = {
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
       b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
-    const list=this._tab==='art' ? (typeof StudioArt==='object' ? StudioArt.items : []) : STUDIO_ITEMS.concat(typeof STUDIO_ITEMS2==='object' ? STUDIO_ITEMS2 : [], typeof STUDIO_BG_ITEMS==='object' ? STUDIO_BG_ITEMS : []).filter(x=>(x.tab||x.group)===this._tab && !this.no3D(x.id)).sort((a,b)=>(b.group==='bg')-(a.group==='bg'));   // phông nền lên đầu thẻ 🖼️
-    if(this._tab==='art' && !list.length){   // bé chưa vẽ tranh nào: mời sang Phòng vẽ
-      const e=el('button','sd-artnone', `<span>🎨</span><b>${tr(StudioArt.loaded ? 'Bé vẽ một tranh ở Phòng vẽ, tranh sẽ nhảy ở đây!' : 'Đang tìm tranh của bé…', StudioArt.loaded ? 'Draw a picture in the Art Studio and it will dance here!' : 'Finding your drawings…')}</b>`);
-      if(StudioArt.loaded) e.onclick=()=>{ sfx.tap(); openGame('color'); };
-      row.appendChild(e); return; }
+    let list=STUDIO_ITEMS.concat(typeof STUDIO_ITEMS2==='object' ? STUDIO_ITEMS2 : [], typeof STUDIO_BG_ITEMS==='object' ? STUDIO_BG_ITEMS : []).filter(x=>(x.tab||x.group)===this._tab && !this.no3D(x.id)).sort((a,b)=>(b.group==='bg')-(a.group==='bg'));   // phông nền lên đầu thẻ 🖼️
+    const artTab=this._tab==='buddy' && typeof StudioArt==='object';
+    if(artTab) list=list.concat(StudioArt.items);   // 🎨 tranh của bé (js/studio-art.js) đứng sau các bạn nhảy
     list.forEach(it=>{
       const b=el('button','sd-item'+(this.chosen[it.group]===it.id?' on':'')), cv=document.createElement('canvas'); cv.className='sd-thumb'; cv.width=cv.height=112;
       b.dataset.id=it.id; b.setAttribute('aria-label', tr(it.vi, it.en)); b.title=it.vi+' · '+it.en; b.appendChild(cv); this.paintThumb(cv, it.id);
       if(typeof STUDIO_3D==='object' && STUDIO_3D[it.id]) b.appendChild(el('span','sd-3d','3D'));
       b.onclick=()=>this.pick(it.id); row.appendChild(b); });
+    if(artTab && StudioArt.loaded && !StudioArt.items.length){   // bé chưa vẽ tranh nào: mời sang Phòng vẽ
+      const e=el('button','sd-artnone', `<span>🎨</span><b>${tr('Bé vẽ một tranh ở Phòng vẽ, tranh sẽ nhảy ở đây!','Draw a picture in the Art Studio and it will dance here!')}</b>`);
+      e.onclick=()=>{ sfx.tap(); openGame('color'); }; row.appendChild(e); }
   },
   /* ---- nhận diện khuôn mặt (Worker) ---- */
   face:{mode:'drag', status:'off', fps:0, faces:[], worker:null, busy:false, last:0, seenAt:0, readyAt:0, count:0},
@@ -152,7 +155,10 @@ const Studio = {
       if(m.type==='ready'){ F.status='ready'; F.mode='track'; F.readyAt=performance.now(); F.count=0; }
       else if(m.type==='error'){ F.status='error'; F.err=m.msg; this.faceStop(); }
       else if(m.type==='seg-error'){ if(typeof StudioBg==='object'){ StudioBg.off='error'; StudioBg.err=m.msg; } }
+      else if(m.type==='hand-ready'){ if(typeof StudioHand==='object') StudioHand.status='ready'; if(!F.fps){ F.readyAt=performance.now(); F.count=0; } }   // nạp mô hình tay làm Worker khựng: đo tốc độ lại từ đầu
+      else if(m.type==='hand-error'){ if(typeof StudioHand==='object'){ StudioHand.off='error'; StudioHand.err=m.msg; } }
       else if(m.type==='faces'){ F.busy=false; F.count++;
+        if(m.hands && typeof StudioHand==='object'){ const c=this.state.canvas; if(c) StudioHand.set(m.hands.map(h=>({g:h.g, s:h.s, pts:this.mapPts(h.pts)})), c.width, c.height); }
         if(typeof StudioBg==='object'){ if(m.mask) StudioBg.setMask(m.mask); StudioBg.timing(m.segMs); }
         const now=performance.now(), el=now-F.readyAt;
         if(el>=3000 && !F.fps){ F.fps=F.count*1000/el; if(F.fps<6){ F.status='slow'; this.faceStop(); return; } }
@@ -165,7 +171,8 @@ const Studio = {
     if(F.status!=='ready' || F.busy || !F.worker || this.state.mode!=='camera' || !v || v.readyState<2 || now-F.last<66) return;
     F.busy=true; F.last=now;
     const seg=!!this.chosen.bg && typeof StudioBg==='object' && !StudioBg.off;   // bản 167: có phông thì tách nền luôn
-    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now, seg}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
+    const hand=!!this.chosen.hand && typeof StudioHand==='object' && !StudioHand.off;   // bản 168: phép tay
+    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now, seg, hand}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
   },
   // toạ độ khung camera (đã lật) → toạ độ chuẩn hoá trên canvas (camera phủ kín, cắt giữa)
   mapFace(f){
@@ -180,6 +187,7 @@ const Studio = {
     if(f.yaw!=null) r.yaw=o.yaw!=null ? m(o.yaw,f.yaw) : f.yaw; if(f.pitch!=null) r.pitch=f.pitch;
     if(f.pts){ r.pts={}; for(const n in f.pts){ const a=o.pts && o.pts[n], b=f.pts[n]; r.pts[n]=a ? {x:m(a.x,b.x), y:m(a.y,b.y)} : b; } }
     return r; }); },
+  mapPts(pts){ const o={}; for(const n in pts) o[n]=this.mapFace({x:pts[n].x, y:pts[n].y, w:0, rot:0}); return o; },   // điểm tay → toạ độ canvas
   drag0(g){ return STUDIO_DRAG0[g] || (typeof STUDIO_DRAG0_2==='object' && STUDIO_DRAG0_2[g]) || null; },
   /* ---- vẽ đồ ---- */
   dragPos:{}, _active:'head',
@@ -196,6 +204,7 @@ const Studio = {
       if(track) F.faces.forEach(f=>{ (typeof studioAnchors==='function' ? studioAnchors(it, f, W, H) : [studioAnchor(it, f, W, H)]).forEach(a=>this.drawItem(ctx, id, a.x, a.y, a.s, a.rot, a.sx)); });
       else { const p=this.pos(g); this.drawItem(ctx, id, p.x*W, p.y*H, p.s*W, 0); } });
     // ✨ phép màu theo nét mặt + lưỡi cún (js/studio-fx.js)
+    if(this.chosen.hand && typeof StudioHand==='object') StudioHand.step(W, H);
     if(typeof StudioFx==='object') StudioFx.step(ctx, W, H, this.chosen.fx, track ? F.faces : [], track ? null : STUDIO_DRAG0.face, track && this.chosen.nose==='nose-puppy');
     if(!track && F.mode==='drag' && this.chosen[this._active] && this.drag0(this._active) && !(this.rec && this.rec.state==='rec')){
       const h=this.handleRect(this._active), d=this.dpr(); if(h){ ctx.save(); ctx.fillStyle='#ffffffee'; ctx.strokeStyle='#c79bd8'; ctx.lineWidth=4*d;
@@ -504,7 +513,7 @@ function startStudio(stage){
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
   return ()=>{ Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
-    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset();
+    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset(); if(typeof StudioHand==='object') StudioHand.reset();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

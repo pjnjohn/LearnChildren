@@ -4,7 +4,7 @@
    - Đồ bám đúng chỗ trên mặt (at: 'nose' | 'lipTop' | 'mouth' | ['cheekL','cheekR'] …, dùng pts từ js/studio-face-calc.js),
      xoay theo đầu (yaw: quay trái/phải thì đồ hẹp lại như thật).
    - Đồ mới vẽ bằng code (sắc nét, không cần hình AI): mũi heo, mũi cún (há miệng thì thè lưỡi), ria mép.
-   - ✨ Phép màu theo nét mặt (nhóm 'fx', nằm trong thẻ 😎): há miệng ra tim / cầu vồng, nháy mắt ra lấp lánh, cười tươi ra pháo giấy.
+   - ✨ Phép màu theo nét mặt (nhóm 'fx', thẻ ✨ từ bản 168): há miệng ra tim / cầu vồng, nháy mắt ra lấp lánh, cười tươi ra pháo giấy.
      Hạt vẽ lên canvas nên có trong clip. Tối đa FX_MAX hạt. Không nhận diện được mặt (kéo tay) thì thỉnh thoảng tự bắn nhẹ.
    Mọi thứ chạy trên máy, không gửi hình đi đâu.
    ========================================================= */
@@ -12,10 +12,12 @@ const STUDIO_ITEMS2 = [
   {id:'nose-pig',    group:'nose', tab:'face', at:'nose',   w:0.36, dy:0.02,  vi:'mũi heo',   en:'pig nose',   ipa:'/pɪɡ noʊz/',     ic:'🐷', c:'#f7a8b8'},
   {id:'nose-puppy',  group:'nose', tab:'face', at:'nose',   w:0.32, dy:0,     vi:'mũi cún',   en:'puppy nose', ipa:'/ˈpʌpi noʊz/',   ic:'🐶', c:'#3a2c2c', tongue:true},
   {id:'mustache',    group:'nose', tab:'face', at:'lipTop', w:0.6,  dy:-0.04, vi:'ria mép',   en:'mustache',   ipa:'/ˈmʌstæʃ/',      ic:'👨', c:'#5a3b2a'},
-  {id:'fx-hearts',   group:'fx', tab:'face', trig:'mouth', vi:'há miệng ra trái tim', en:'open your mouth for hearts',  ipa:'/hɑːrts/',    ic:'💖', c:'#ffd3e2'},
-  {id:'fx-rainbow',  group:'fx', tab:'face', trig:'mouth', vi:'há miệng ra cầu vồng', en:'open your mouth for a rainbow', ipa:'/ˈreɪnboʊ/', ic:'🌈', c:'#d8ecff'},
-  {id:'fx-sparkle',  group:'fx', tab:'face', trig:'blink', vi:'nháy mắt ra lấp lánh', en:'blink for sparkles',          ipa:'/ˈspɑːrkəlz/', ic:'🌟', c:'#fff3c4'},
-  {id:'fx-confetti', group:'fx', tab:'face', trig:'smile', vi:'cười tươi ra pháo giấy', en:'smile for confetti',       ipa:'/kənˈfeti/',  ic:'🎊', c:'#e6dcff'}
+  {id:'fx-hearts',   group:'fx', tab:'magic', trig:'mouth', vi:'há miệng ra trái tim', en:'open your mouth for hearts',  ipa:'/hɑːrts/',    ic:'💖', c:'#ffd3e2'},
+  {id:'fx-rainbow',  group:'fx', tab:'magic', trig:'mouth', vi:'há miệng ra cầu vồng', en:'open your mouth for a rainbow', ipa:'/ˈreɪnboʊ/', ic:'🌈', c:'#d8ecff'},
+  {id:'fx-sparkle',  group:'fx', tab:'magic', trig:'blink', vi:'nháy mắt ra lấp lánh', en:'blink for sparkles',          ipa:'/ˈspɑːrkəlz/', ic:'🌟', c:'#fff3c4'},
+  {id:'fx-confetti', group:'fx', tab:'magic', trig:'smile', vi:'cười tươi ra pháo giấy', en:'smile for confetti',       ipa:'/kənˈfeti/',  ic:'🎊', c:'#e6dcff'},
+  {id:'hand-magic',  group:'hand', tab:'magic', vi:'phép tay', en:'hand magic', ipa:'/hænd ˈmædʒɪk/', ic:'✋', c:'#ffe3c9',
+    hint:['Bé giơ ngón cái, giơ hai ngón chữ V, hay vẫy tay thử xem!','Try a thumbs up, a peace sign, or wave your hand!']}
 ];
 const STUDIO_DRAG0_2 = {nose:{x:0.5, y:0.5, s:0.14}};
 
@@ -95,6 +97,8 @@ const StudioFx = {
     if(p.kind==='heart'){ ctx.beginPath(); ctx.moveTo(0, s*0.35); ctx.bezierCurveTo(-s*1.1, -s*0.35, -s*0.5, -s*1.15, 0, -s*0.5); ctx.bezierCurveTo(s*0.5, -s*1.15, s*1.1, -s*0.35, 0, s*0.35); ctx.fill(); }
     else if(p.kind==='dot'){ ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI*2); ctx.fill(); }
     else if(p.kind==='star'){ ctx.beginPath(); for(let i=0;i<8;i++){ const r=i%2 ? s*0.3 : s, an=i*Math.PI/4; ctx.lineTo(Math.cos(an)*r, Math.sin(an)*r); } ctx.closePath(); ctx.fill(); }
+    else if(p.kind==='bubble'){ ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=Math.max(1.5, s*0.12); ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI*2); ctx.stroke(); ctx.fillStyle='rgba(200,235,255,.25)'; ctx.fill(); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-s*0.35, -s*0.35, s*0.22, 0, Math.PI*2); ctx.fill(); }
+    else if(p.kind==='flower'){ for(let i=0;i<5;i++){ const an=i*Math.PI*2/5; ctx.beginPath(); ctx.arc(Math.cos(an)*s*0.55, Math.sin(an)*s*0.55, s*0.45, 0, Math.PI*2); ctx.fill(); } ctx.fillStyle='#ffd84d'; ctx.beginPath(); ctx.arc(0, 0, s*0.38, 0, Math.PI*2); ctx.fill(); }
     else { ctx.fillRect(-s, -s*0.45, s*2, s*0.9); }
     ctx.restore();
   },
@@ -105,5 +109,43 @@ const StudioFx = {
     ctx.fillStyle='#ff7d9c'; ctx.strokeStyle='#e0577b'; ctx.lineWidth=Math.max(1.5, fw*0.012);
     ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w, L*0.6); ctx.quadraticCurveTo(-w, L, 0, L); ctx.quadraticCurveTo(w, L, w, L*0.6); ctx.lineTo(w, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, L*0.15); ctx.lineTo(0, L*0.7); ctx.stroke(); ctx.restore();
+  }
+};
+
+/* ---------- ✋ phép tay (bản 168): cử chỉ từ MediaPipe Gesture Recognizer → hạt bay ----------
+   👍 ngón cái: sao vàng · ✌️ chữ V: hoa · 🤟 yêu thương: trái tim · ☝️ chỉ tay: vệt lấp lánh theo đầu ngón
+   ✋ vẫy tay: bong bóng · ✊ rồi ✋ (nắm rồi xòe trong 1,2 giây): pháo hoa.
+   Cử chỉ phải giữ 2 lần đọc liền mới tính (khỏi nhấp nháy). Tay không thấy quá 0,5 giây thì thôi. */
+const StudioHand = {
+  hands:[], at:0, status:'off', off:null, err:'', st:[],
+  reset(){ this.hands=[]; this.at=0; this.status='off'; this.off=null; this.err=''; this.st=[]; },
+  // hands: [{g, s, pts:{wrist, thumb, index, middle, palm}}] đã lên toạ độ canvas 0–1
+  set(hands, W, H){
+    const now=performance.now(); this.hands=hands; this.at=now;
+    hands.forEach((h, i)=>{ const S=this.st[i] || (this.st[i]={g:'None', cand:'None', n:0, fistAt:0, xs:[]}), g=h.s>=0.5 ? h.g : 'None';
+      if(g===S.cand) S.n++; else { S.cand=g; S.n=1; }
+      if(S.n===2 && g!==S.g){ const old=S.g; S.g=g; this.start(g, old, h, S, W, H, now); }
+      S.xs.push([now, h.pts.palm.x]); while(S.xs.length && now-S.xs[0][0]>900) S.xs.shift(); });
+  },
+  size(h, W, H){ const a=h.pts.wrist, b=h.pts.middle; return Math.max(20, Math.min(Math.min(W, H)*0.14, Math.hypot((a.x-b.x)*W, (a.y-b.y)*H))); },   // tay sát camera: hạt không quá to
+  // cử chỉ vừa bắt đầu: bắn một chùm
+  start(g, old, h, S, W, H, now){
+    const hs=this.size(h, W, H), P=k=>({x:h.pts[k].x*W, y:h.pts[k].y*H}), R=Math.random, add=p=>StudioFx.add(p);
+    if(g==='Closed_Fist'){ S.fistAt=now; return; }
+    if(g==='Thumb_Up'){ const p=P('thumb'); for(let k=0;k<14;k++){ const an=k*Math.PI*2/14; add({kind:'star', x:p.x, y:p.y, vx:Math.cos(an)*hs*1.4, vy:Math.sin(an)*hs*1.4-hs*0.3, g:hs*0.8, s:hs*(0.1+R()*0.06), life:1.1, c:['#ffd84d','#fff3a6','#ffb800'][k%3], spin:(R()-0.5)*6}); } }
+    else if(g==='Victory'){ ['index','middle'].forEach(k=>{ const p=P(k); for(let j=0;j<9;j++) add({kind:'flower', x:p.x, y:p.y, vx:(R()-0.5)*hs*2, vy:-hs*(0.6+R()*1.2), g:hs*1.6, s:hs*(0.1+R()*0.06), life:1.6, c:['#ff8fb1','#c9a4ff','#ffffff','#ff9f6b'][j%4], spin:(R()-0.5)*4}); }); }
+    else if(g==='ILoveYou'){ const p=P('palm'); for(let k=0;k<12;k++) add({kind:'heart', x:p.x, y:p.y, vx:(R()-0.5)*hs*1.6, vy:-hs*(0.6+R()*0.9), g:-hs*0.2, s:hs*(0.12+R()*0.08), life:1.7, c:['#ff5c8a','#ff8fb1','#ff3d6e'][k%3], spin:(R()-0.5)*1.5}); }
+    else if(g==='Open_Palm' && old==='Closed_Fist' && now-S.fistAt<1200){ const p=P('palm'); for(let k=0;k<32;k++){ const an=k*Math.PI*2/32, v=hs*(2+R()*0.8);   // pháo hoa
+      add({kind:'dot', x:p.x, y:p.y, vx:Math.cos(an)*v, vy:Math.sin(an)*v, g:hs*0.9, s:hs*0.07, life:1.2, c:['#ff5a5a','#ffa64d','#ffe14d','#5fd068','#4da6ff','#9b6bff'][k%6]}); } }
+  },
+  // mỗi khung: cử chỉ giữ liền (chỉ tay → vệt lấp lánh, vẫy tay → bong bóng)
+  step(W, H){
+    const now=performance.now(), dt=this._last ? Math.min(0.05, (now-this._last)/1000) : 0.016; this._last=now;
+    if(!this.hands.length || now-this.at>500) return; const R=Math.random;
+    this.hands.forEach((h, i)=>{ const S=this.st[i]; if(!S) return; const hs=this.size(h, W, H);
+      if(S.g==='Pointing_Up'){ const p=h.pts.index; for(let k=0;k<2;k++) StudioFx.add({kind:'star', x:p.x*W+(R()-0.5)*hs*0.2, y:p.y*H+(R()-0.5)*hs*0.2, vx:(R()-0.5)*hs*0.4, vy:hs*0.2, g:hs*0.3, s:hs*(0.05+R()*0.05), life:0.6, c:['#fff3a6','#ffffff','#bfe8ff','#ffd3f0'][R()*4|0], spin:4}); }
+      if(S.g==='Open_Palm' && S.xs.length>3){ const xs=S.xs.map(q=>q[1]), amp=(Math.max(...xs)-Math.min(...xs))*W;   // vẫy: lòng bàn tay qua lại đủ xa
+        if(amp>hs*0.5){ S.acc=(S.acc||0)+dt*14; while(S.acc>=1){ S.acc--; const p=h.pts.palm; StudioFx.add({kind:'bubble', x:p.x*W+(R()-0.5)*hs*0.6, y:p.y*H, vx:(R()-0.5)*hs*0.6, vy:-hs*(0.4+R()*0.6), g:-hs*0.1, s:hs*(0.1+R()*0.12), life:2+R()}); } } }
+    });
   }
 };

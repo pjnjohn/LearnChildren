@@ -5,14 +5,18 @@
    Bản 166: đọc thêm mũi, môi, gò má, hướng quay đầu và nét mặt (há miệng, nháy mắt, cười) – js/studio-face-calc.js.
    Bản 167: frame có seg:true → tách người khỏi nền (selfie_segmenter.tflite, nạp lần đầu cần), trả thêm
      mask:{w, h, buf: Uint8 0–255} (≤ 192 px, theo khung CHƯA lật) và segMs. Nạp lỗi → {type:'seg-error'}.
+   Bản 168: frame có hand:true → nhận cử chỉ tay (gesture_recognizer.task, nạp lần đầu cần, chạy cách một khung), trả thêm
+     hands:[{g: tên cử chỉ, s: độ chắc, pts:{wrist, thumb, index, middle, palm}}] (0–1, ĐÃ lật gương). Nạp xong {type:'hand-ready'}, lỗi {type:'hand-error'}.
    Toạ độ chuẩn hoá 0–1 theo khung camera ĐÃ LẬT GƯƠNG: x,y = giữa hai mắt, w = bề rộng mặt, rot = góc nghiêng đường nối hai mắt. */
-let lm = null, files = null, Seg = null, seg = null, segLoading = false;
+let lm = null, files = null, Seg = null, seg = null, segLoading = false, Ges = null, ges = null, gesLoading = false, gesN = 0;
+// MediaPipe xoá ModuleFactory sau tác vụ đầu (nhận diện mặt); module wasm đã nạp nên import lại không gắn nữa → gắn lại tay trước mỗi tác vụ mới
+const factory = () => import(files.wasmLoaderPath).then(mf => { if (!self.ModuleFactory && mf && mf.default) self.ModuleFactory = mf.default; });
 // mô hình tách nền chỉ làm việc ở 256 px: thu nhỏ khung trước (nhanh hơn nhiều trên iPad). Không có OffscreenCanvas thì dùng nguyên khung
-let oc = null;
-function small(bmp) {
-  if (typeof OffscreenCanvas === 'undefined') return bmp;
-  try { const w = 256, h = Math.max(1, Math.round(bmp.height * 256 / bmp.width));
-    if (!oc || oc.width !== w || oc.height !== h) oc = new OffscreenCanvas(w, h);
+const ocs = {};
+function small(bmp, W) {
+  W = W || 256; if (typeof OffscreenCanvas === 'undefined' || bmp.width <= W) return bmp;
+  try { const w = W, h = Math.max(1, Math.round(bmp.height * W / bmp.width)); let oc = ocs[W];
+    if (!oc || oc.width !== w || oc.height !== h) oc = ocs[W] = new OffscreenCanvas(w, h);
     const x = oc.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, w, h); return x.getImageData(0, 0, w, h); }
   catch (e) { return bmp; }
 }
@@ -23,7 +27,7 @@ self.onmessage = async e => {
   const m = e.data || {};
   if (m.type === 'init') {
     try {
-      const { FilesetResolver, FaceLandmarker, ImageSegmenter } = await import(m.base + 'vision_bundle.mjs'); Seg = ImageSegmenter; self.__base = m.base;
+      const { FilesetResolver, FaceLandmarker, ImageSegmenter, GestureRecognizer } = await import(m.base + 'vision_bundle.mjs'); Seg = ImageSegmenter; Ges = GestureRecognizer; self.__base = m.base;
       await import('./studio-face-calc.js');   // gắn self.studioFaceCalc
       files = await FilesetResolver.forVisionTasks(m.base + 'wasm', true);
       lm = await FaceLandmarker.createFromOptions(files, {
@@ -50,8 +54,7 @@ self.onmessage = async e => {
     if (m.seg && bmp) {
       if (!seg && !segLoading && Seg && files) {   // nạp mô hình tách nền lần đầu (khung này chưa tách)
         segLoading = true;
-        // MediaPipe xoá ModuleFactory sau tác vụ đầu (nhận diện mặt); module wasm đã nạp nên import lại không gắn nữa → gắn lại tay
-        import(files.wasmLoaderPath).then(mf => { if (!self.ModuleFactory && mf && mf.default) self.ModuleFactory = mf.default; }).then(() =>
+        factory().then(() =>
         Seg.createFromOptions(files, { baseOptions: { modelAssetPath: self.__base + 'selfie_segmenter.tflite', delegate: 'CPU' }, runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false })
           ).then(s => { seg = s; }, err => { self.postMessage({ type: 'seg-error', msg: String((err && err.message) || err) }); }).finally(() => { segLoading = false; });
       } else if (seg) {
@@ -68,7 +71,21 @@ self.onmessage = async e => {
         } catch (err) { /* khung lỗi: bỏ qua */ }
       }
     }
+    let hands;
+    if (m.hand && bmp) {
+      if (!ges && !gesLoading && Ges && files) {
+        gesLoading = true;
+        factory().then(() => Ges.createFromOptions(files, { baseOptions: { modelAssetPath: self.__base + 'gesture_recognizer.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2 }))
+          .then(g => { ges = g; self.postMessage({ type: 'hand-ready' }); }, err => { self.postMessage({ type: 'hand-error', msg: String((err && err.message) || err) }); }).finally(() => { gesLoading = false; });
+      } else if (ges && (gesN++ % 2 === 0)) {   // cách một khung: đủ nhanh cho cử chỉ, đỡ nặng máy
+        try {
+          const r3 = ges.recognizeForVideo(small(bmp, 384), m.t), L = r3.landmarks || [], G = r3.gestures || [];
+          hands = L.slice(0, 2).map((pts, k) => { const P = i => ({ x: 1 - pts[i].x, y: pts[i].y }), top = G[k] && G[k][0];
+            return { g: top ? top.categoryName : 'None', s: top ? top.score : 0, pts: { wrist: P(0), thumb: P(4), index: P(8), middle: P(12), palm: P(9) } }; });
+        } catch (err) { /* khung lỗi: bỏ qua */ }
+      }
+    }
     try { bmp && bmp.close(); } catch (e2) {}
-    self.postMessage({ type: 'faces', t: m.t, faces, mask, segMs }, mask ? [mask.buf] : []);
+    self.postMessage({ type: 'faces', t: m.t, faces, mask, segMs, hands }, mask ? [mask.buf] : []);
   }
 };
