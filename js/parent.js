@@ -173,6 +173,45 @@ function renderParent(){
     sy.appendChild(info); camConsentInfo(info); }
   { const info=el('p','phint micconsent'); info.id='micConsent'; const txt=()=>{ const t=tr('Tiếng của bé chỉ nằm trong máy này. Giọng vui khi xem lại chỉ là hiệu ứng cho vui – giọng vui không làm giọng bé ẩn danh.','Your child\'s voice stays on this device. Fun voices on playback are just for fun – they do not make your child\'s voice anonymous.'), at=settings.micConsentAt;
       info.textContent=at && settings.studioMic!==false ? t+' '+tr('Đã bật ngày ','Turned on ')+new Date(at).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN')+'.' : t; };   // bản 178
+    /* bản 188: 🔍 Kiểm tra Studio – bố mẹ bấm, chụp màn hình gửi lại. Chạy trong cú bấm (xin quyền, AudioContext), không gửi gì ra ngoài */
+    { const out=el('pre','pdiag'); out.hidden=true; const b=el('button','pbtn','🔍 '+tr('Kiểm tra Studio','Check Studio'));
+      b.onclick=()=>{ out.hidden=false; out.textContent=''; const L=t=>{ out.textContent+=t+'\n'; };
+        const AC=window.AudioContext || window.webkitAudioContext; let ac=null, acS='';
+        try{ if(AC){ ac=new AC(); acS=ac.state; } }catch(e){ acS='lỗi '+e.name; }
+        const gp=(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? navigator.mediaDevices.getUserMedia({video:true, audio:true}) : Promise.reject(new Error('không có getUserMedia'));
+        (async()=>{
+          L('Bản: '+APP_VERSION); try{ L('CACHE: '+(await caches.keys()).filter(k=>/be-hoc-vui/.test(k)).join(', ')); }catch(e){ L('CACHE: ?'); }
+          L('Màn hình chính (standalone): '+(navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'có' : 'không'));
+          L('isSecureContext: '+window.isSecureContext+' · getUserMedia: '+!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)+' · MediaRecorder: '+!!window.MediaRecorder);
+          L('recMime: '+(typeof Studio==='object' ? Studio.recMime() || '(không – chỉ chụp ảnh)' : '?')+' · mp4: '+(window.MediaRecorder && MediaRecorder.isTypeSupported ? MediaRecorder.isTypeSupported('video/mp4') : '?')+' · webm: '+(window.MediaRecorder && MediaRecorder.isTypeSupported ? MediaRecorder.isTypeSupported('video/webm') : '?'));
+          for(const n of ['camera','microphone']){ try{ const p=await navigator.permissions.query({name:n}); L('Quyền '+n+': '+p.state); }catch(e){ L('Quyền '+n+': (máy không cho xem)'); } }
+          L('Cài đặt: camera '+(settings.studioCam!==false ? 'bật' : 'tắt')+' · micro '+(settings.studioMic!==false ? 'bật' : 'tắt'));
+          const ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.'); L('iOS: '+(ios || '(không phải iOS)')+' · audioSession: '+(navigator.audioSession ? navigator.audioSession.type : '(không có)'));
+          L('Âm thanh app: '+(typeof actx!=='undefined' && actx ? actx.state : 'chưa tạo')+' · âm thanh Studio: '+(typeof Studio==='object' && Studio.audio ? Studio.audio.ctx.state : 'chưa tạo'));
+          if(typeof Studio==='object') L('Studio: '+(Studio.live ? 'đang mở' : 'đóng')+' · clip: '+(Studio.rec ? Studio.rec.state : '-')+' · nhảy: '+(typeof StudioDance==='object' && StudioDance.live ? 'đang mở' : 'không')+' · micro: '+((Studio.state.stream ? Studio.state.stream.getAudioTracks() : []).map(t=>t.readyState+(t.enabled ? ' bật' : ' tắt')+(t.muted ? ' câm' : '')).join(', ') || 'không có track'));
+          try{ const s=await gp; const a=s.getAudioTracks(), v=s.getVideoTracks(); L('Xin {video, audio}: được – '+v.length+' hình, '+a.length+' tiếng'+(a[0] ? ' ('+a[0].label+')' : ''));
+            if(a[0]){ a[0].enabled=false; const x=a[0].enabled; a[0].enabled=true; L('Bật/tắt micro: '+(!x && a[0].enabled ? 'được' : 'không')); } s.getTracks().forEach(t=>t.stop()); }
+          catch(e){ L('Xin {video, audio}: LỖI '+((e && e.name) || '')+' '+((e && e.message) || '')); }
+          if(ac){ try{ await ac.resume(); }catch(e){} L('AudioContext: '+acS+' → '+ac.state); try{ ac.close(); }catch(e){} } else L('AudioContext: '+(acS || 'không có'));
+          const E=ErrLog.all(); L('Lỗi JS gần nhất ('+E.length+'):'); E.slice().reverse().forEach(x=>L('  '+new Date(x.at).toLocaleTimeString('vi-VN')+' '+(x.where||'')+' – '+x.msg));
+          L(tr('Xong. Bố mẹ chụp màn hình phần này gửi lại nhé.','Done. Take a screenshot of this.')); })().catch(e=>L('Lỗi: '+e));
+      };
+      /* Thử micro 3 giây: so hai đường thu – thẳng vào MediaRecorder (như KidRec) và qua Web Audio (như Studio). Chỉ đo số byte, không lưu, không phát */
+      const t3=el('button','pbtn','🎤 '+tr('Thử micro 3 giây','Test mic 3 s'));
+      t3.onclick=()=>{ out.hidden=false; const L=t=>{ out.textContent+=t+'\n'; }; const AC=window.AudioContext || window.webkitAudioContext; const ac=AC ? new AC() : null; if(ac) ac.resume().catch(()=>{});
+        try{ if(navigator.audioSession) navigator.audioSession.type='play-and-record'; }catch(e){}
+        const rec3=st=>new Promise(res=>{ try{ const mr=new MediaRecorder(st), ch=[]; mr.ondataavailable=e=>{ if(e.data && e.data.size) ch.push(e.data); }; mr.onstop=()=>res(ch.reduce((a,b)=>a+b.size, 0)+' byte'); mr.start(500); setTimeout(()=>{ try{ mr.stop(); }catch(e){ res('lỗi dừng'); } }, 3000); setTimeout(()=>res('không kết thúc'), 5000); }catch(e){ res('LỖI '+e.name); } });
+        L('— Thử micro 3 giây: bố mẹ nói vài câu…');
+        navigator.mediaDevices.getUserMedia({audio:true}).then(async s=>{
+          let wa='không có Web Audio'; const p1=rec3(s);
+          if(ac && ac.createMediaStreamDestination){ const d=ac.createMediaStreamDestination(); ac.createMediaStreamSource(s).connect(d); wa=await rec3(d.stream); }
+          L('Thu thẳng: '+(await p1)+' · qua Web Audio ('+(ac ? ac.state : '-')+'): '+wa); s.getTracks().forEach(t=>t.stop()); if(ac) ac.close().catch(()=>{});
+          try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){} })
+        .catch(e=>L('Xin micro: LỖI '+e.name));
+      };
+      sy.append(row(tr('🎤 Thử micro 3 giây <small>(so thu thẳng và thu qua Web Audio)</small>','Test mic 3 s'), t3));
+      sy.append(row(tr('🔍 Kiểm tra camera, micro, âm thanh của Studio <small>(chụp màn hình gửi lại khi Studio có lỗi)</small>','🔍 Check Studio camera, mic and sound'), b)); sy.appendChild(out);
+      sy.append(row(tr('Chế độ chẩn đoán Studio <small>(hiện chữ nhỏ ở góc khi chạm)</small>','Studio diagnostic mode'), switchEl(!!settings.studioDiag, on=>{ settings.studioDiag=on; saveSettings(); }))); }
     sy.append(row(tr('🎤 Cho bé dùng micro trong 🎬 Studio','🎤 Let the child use the microphone in 🎬 Studio'), switchEl(settings.studioMic!==false, on=>{ settings.studioMic=on; if(on) settings.micConsentAt=Date.now(); saveSettings(); txt(); })));
     sy.appendChild(info); txt();
     sy.append(row(tr('🎭 Giọng đóng vai khi xem lại clip <small>(bé tự chọn, mặc định giọng thật; tắt khi bé đang tập phát âm hay trị liệu ngôn ngữ)</small>','🎭 Character voices on clip playback <small>(child chooses, real voice by default; turn off during speech practice or therapy)</small>'), switchEl(settings.studioVoiceFx!==false, on=>{ settings.studioVoiceFx=on; saveSettings(); }))); }

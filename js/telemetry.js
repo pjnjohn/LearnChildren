@@ -136,7 +136,7 @@ window.addEventListener('unhandledrejection', e=>{
    tối đa 5 lỗi gần nhất, mỗi lỗi ≤ 300 ký tự, tự xoá sau 3 ngày (bản gửi đi nằm trong hàng đợi Tele, gửi xong xoá ngay) */
 const ErrLog = {
   KEY:'errLog',
-  MAX:5, DAYS:3,
+  MAX:10, DAYS:3,   // bản 188: giữ 10 lỗi gần nhất cho 🔍 Kiểm tra Studio
   all(){ let L=[]; try{ L=JSON.parse(localStorage.getItem(this.KEY))||[]; }catch(e){}
     const keep=L.filter(x=>Date.now()-x.at < this.DAYS*86400e3);
     if(keep.length!==L.length){ try{ keep.length ? localStorage.setItem(this.KEY, JSON.stringify(keep)) : localStorage.removeItem(this.KEY); }catch(e){} }

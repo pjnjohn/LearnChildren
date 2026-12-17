@@ -21,10 +21,27 @@ const STUDIO_TUNES = ['bouncy','party','disco','adventure','sea','forest','snow'
 const STUDIO_TUNE_NAME = {bouncy:['Vui nhộn','Bouncy','🎈'], party:['Tiệc tùng','Party','🎉'], disco:['Sàn nhảy','Disco','💃'], adventure:['Phiêu lưu','Adventure','🗺️'],
   sea:['Biển xanh','Ocean','🌊'], forest:['Khu rừng','Forest','🌳'], snow:['Tuyết rơi','Snow','❄️'], night:['Đêm sao','Starry night','🌙']};
 const STUDIO_DRAG0 = {head:{x:0.5,y:0.26,s:0.36}, ears:{x:0.5,y:0.24,s:0.42}, face:{x:0.5,y:0.42,s:0.3}};
+/* bản 188: lỗi trong Studio ghi vào sổ lỗi trên máy (ErrLog, telemetry.js) – không gửi đi */
+function studioErr(e, where){ try{ ErrLog.add({msg:(e && e.name ? e.name+': ' : '')+((e && e.message) || e), where}); }catch(x){} }
 const Studio = {
   state:{mode:'camera', video:null, stream:null, canvas:null, ctx:null, landscape:false, backdrop:'castle'},
   root:null, live:false, raf:0, _gen:0,
   camAllowed(){ return settings.studioCam!==false && window.isSecureContext && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); },
+  sess(t){ try{ if(navigator.audioSession) navigator.audioSession.type=t; }catch(e){} },
+  /* bản 188 (A): nút không bao giờ thoát im lặng vì clip kẹt ở 'count' / 'saving' – quá giờ thì tự gỡ */
+  unstick(){ const r=this.rec; if(!r) return; const now=performance.now();
+    if((r.state==='count' && now-(r.cs||now)>5000) || (r.state==='saving' && now-(r.ss||now)>6000)){ studioErr('kẹt '+r.state, 'studio.rec'); this.recCancel(); } },
+  micAllowed(){ return settings.studioMic!==false && !!this.recMime(); },
+  /* bản 188 (S3): đánh thức âm thanh ngay trong cú chạm – context đã đóng thì tạo mới, micro nối lại */
+  wake(){ try{ let A=this.audio; if(A && A.ctx.state==='closed'){ this.audio=null; this._micSrc=null; A=null; }
+      if(!A){ A=this.audioOn(); if(A && this._micWant) this.micAttach(); }
+      if(A && A.ctx.state!=='running') A.ctx.resume().catch(e=>studioErr(e, 'studio.resume')); }catch(e){ studioErr(e, 'studio.wake'); } },
+  /* bản 188 (S4): mọi nút – đánh thức âm thanh, chạy việc chính trong try/catch; một nút lỗi không kéo các nút khác */
+  safe(fn, name){ const self=this; if(!fn || fn.__safe) return fn; const h=function(ev){ self.wake(); self.diag('▶ '+name);
+      try{ const r=fn.call(this, ev); if(r && typeof r.catch==='function') r.catch(e=>{ studioErr(e, 'studio.'+name); self.note('Có chút trục trặc, bé bấm lại nhé!','Something went wrong, tap again!'); }); return r; }
+      catch(e){ studioErr(e, 'studio.'+name); self.note('Có chút trục trặc, bé bấm lại nhé!','Something went wrong, tap again!'); } }; h.__safe=true; return h; },
+  /* bản 188: chế độ chẩn đoán (bố mẹ bật) – in phần tử trên cùng tại điểm chạm và nút nào đã chạy */
+  diag(t){ if(!settings.studioDiag || !this.root) return; let d=this.root.querySelector('.sd-diag'); if(!d){ d=el('div','sd-diag'); this.root.appendChild(d); } d.textContent=t+' · '+(d.textContent||'').slice(0, 90); },
   note(vi, en){ const n=this.root && this.root.querySelector('.sd-note'); if(!n) return; n.textContent=vi ? tr(vi,en) : ''; n.hidden=!vi; const pal=this.root.querySelector('.sd-pal'); if(pal && vi) pal.hidden=true; },   // có dòng báo thì ẩn bóng nói của cáo cho khỏi đè
   async camOn(){
     const st=this.state, gen=++this._gen;
@@ -35,9 +52,16 @@ const Studio = {
       return false;
     }
     try{
-      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:960}, height:{ideal:960}}, audio:false});
+      /* bản 188: xin camera và micro trong MỘT lần (PWA iOS hay hỏng khi xin micro riêng sau camera). Track tiếng tắt cho tới khi bé bật 🎤.
+         Micro bị từ chối / không có: xin lại chỉ camera để camera vẫn chạy, nhớ lý do để nút 🎤 báo nhẹ. */
+      const V={facingMode:'user', width:{ideal:960}, height:{ideal:960}}, wantA=this.micAllowed();
+      let s=null;
+      if(wantA){ this.sess('play-and-record'); try{ s=await navigator.mediaDevices.getUserMedia({video:V, audio:{echoCancellation:true, noiseSuppression:true}}); this._micErr=''; }catch(e){ if(gen!==this._gen) return false; this._micErr=(e && e.name) || 'Error'; studioErr(e, 'studio.cam+mic'); } }
+      if(!s){ this.sess('playback'); s=await navigator.mediaDevices.getUserMedia({video:V, audio:false}); }
       if(!this.live || gen!==this._gen || document.hidden){ s.getTracks().forEach(t=>t.stop()); return false; }
       st.stream=s; st.video.srcObject=s; st.mode='camera'; this.note('');
+      s.getAudioTracks().forEach(t=>{ t.enabled=!!this._micWant; }); this._micSrc=null; if(this._micWant) this.micAttach();
+      this.wake();
       this.camWatch(s); this.camWait(false); this._camTry=0;
       try{ await st.video.play(); }catch(e){}
       return true;
@@ -58,6 +82,7 @@ const Studio = {
   },
   camLost(s, why){
     if(!this.live || this.state.stream!==s || document.hidden) return;
+    if(why==='mute' && Date.now()-(this._micAt||0)<3000) return;   // bản 188: iOS có lúc tắt hình chốc lát khi micro vừa bật
     if(this.rec && (this.rec.state==='rec' || this.rec.state==='count')) this.recCancel();   // clip đang quay mất hình: bỏ, không lưu clip đen
     this.camWait(true); clearTimeout(this._camT);
     const retry=()=>{ if(!this.live || this.state.stream!==s) return;
@@ -153,7 +178,7 @@ const Studio = {
     const tray=this._tray; if(!tray) return; const row=tray.querySelector('.sd-items'); row.innerHTML='';
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
-      b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
+      b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); this.safeAll(tray); return; }
     let list=STUDIO_ITEMS.concat(typeof STUDIO_ITEMS2==='object' ? STUDIO_ITEMS2 : [], typeof STUDIO_BG_ITEMS==='object' ? STUDIO_BG_ITEMS : []).filter(x=>(x.tab||x.group)===this._tab && !this.no3D(x.id)).sort((a,b)=>(b.group==='bg')-(a.group==='bg'));   // phông nền lên đầu thẻ 🖼️
     const artTab=this._tab==='buddy' && typeof StudioArt==='object';
     if(artTab) list=list.concat(StudioArt.items);   // 🎨 tranh của bé (js/studio-art.js) đứng sau các bạn nhảy
@@ -165,7 +190,9 @@ const Studio = {
     if(artTab && StudioArt.loaded && !StudioArt.items.length){   // bé chưa vẽ tranh nào: mời sang Phòng vẽ
       const e=el('button','sd-artnone', `<span>🎨</span><b>${tr('Bé vẽ một tranh ở Phòng vẽ, tranh sẽ nhảy ở đây!','Draw a picture in the Art Studio and it will dance here!')}</b>`);
       e.onclick=()=>{ sfx.tap(); openGame('color'); }; row.appendChild(e); }
+    this.safeAll(tray);
   },
+  safeAll(box){ if(box) box.querySelectorAll('button').forEach(b=>{ if(b.onclick && !b.onclick.__safe) b.onclick=this.safe(b.onclick, b.className.split(' ')[0]); }); },
   /* ---- nhận diện khuôn mặt (Worker) ---- */
   face:{mode:'drag', status:'off', fps:0, faces:[], worker:null, busy:false, last:0, seenAt:0, readyAt:0, count:0},
   faceStart(){
@@ -289,6 +316,7 @@ const Studio = {
     if(this.audio) return this.audio; const AC=window.AudioContext || window.webkitAudioContext; if(!AC) return null;
     const ctx=new AC(), gain=ctx.createGain(), dest=ctx.createMediaStreamDestination ? ctx.createMediaStreamDestination() : null;
     gain.connect(ctx.destination); if(dest) gain.connect(dest);
+    ctx.onstatechange=()=>{ if(this.diag) this.diag('🔊 '+ctx.state); };   // bản 188: 'interrupted' sẽ được đánh thức ở cú chạm kế tiếp (wake)
     return (this.audio={ctx, gain, dest, src:null, t0:0});
   },
   audioOff(){ const A=this.audio; this.audio=null; this._playing=null; this.danceStop(); if(!A) return; try{ A.src && A.src.stop(); }catch(e){} try{ A.ctx.close(); }catch(e){} },
@@ -370,13 +398,13 @@ const Studio = {
   },
   drawFrame(ctx, W, H){ const id=this.chosen.frame; if(id) ctx.drawImage(this.img(id), 0, 0, W, H); },
   draw(){ const st=this.state, c=st.canvas; if(!c) return; this.facePump(); this.drawBase(st.ctx, c.width, c.height); if(typeof StudioCards==='object' && StudioCards.voiceOn()) StudioCards.drawVoice(st.ctx, c.width, c.height); this.drawFrame(st.ctx, c.width, c.height); if(typeof StudioDance==='object' && StudioDance.live) StudioDance.draw(st.ctx, c.width, c.height); else this.drawBuddy(st.ctx); this.drawItems(st.ctx, c.width, c.height); },   // bản 177: lúc nhảy, bạn nhảy thay cho bạn đồng hành
-  loop(){ if(!this.live) return; if(!document.hidden) this.draw(); else if(typeof Buddy3D==='object') Buddy3D.pauseFps();
+  loop(){ if(!this.live) return; try{ this.loopBody(); }catch(e){ if(!this._loopErr){ this._loopErr=1; studioErr(e, 'studio.loop'); } } this.raf=requestAnimationFrame(()=>this.loop()); },   // bản 188: lỗi khi vẽ không làm treo Studio
+  loopBody(){ this.unstick(); if(!document.hidden) this.draw(); else if(typeof Buddy3D==='object') Buddy3D.pauseFps();
     const r=this.rec; if(r && r.state==='rec' && this._ctl){ const now=performance.now(); this._ctl.querySelector('.sd-rec').style.setProperty('--p', Math.min(1,(now-r.t0)/(r.max||this._maxMs)).toFixed(3));
       const n=typeof StudioFx==='object' ? StudioFx.parts.length : 0; if(n>(r.peak ? r.peak.n : 0)) r.peak={n, t:(now-r.t0)/1000};
       if(typeof StudioCards==='object') StudioCards.tick(this, (now-r.t0)/(r.max||this._maxMs)); }   // bản 173: lúc phép màu nhiều nhất = đoạn hay nhất
     if(typeof StudioCards==='object' && StudioCards.frame) StudioCards.frame(this, performance.now());
-    if(typeof StudioDance==='object') StudioDance.tick(this, performance.now());   // bản 177: 💃 Nhảy cùng bạn   // bản 175: thẻ học (thanh âm lượng, bước quay)
-    this.raf=requestAnimationFrame(()=>this.loop()); }
+    if(typeof StudioDance==='object') StudioDance.tick(this, performance.now()); }   // bản 177: 💃 Nhảy cùng bạn   // bản 175: thẻ học (thanh âm lượng, bước quay)
 };
 
 /* =========================================================
@@ -443,37 +471,55 @@ Object.assign(Studio, {
     const count=el('div','sd-count'); count.hidden=true;
     const cards=el('button','sd-cards','📚'); cards.setAttribute('aria-label', tr('Thẻ học','Learning cards')); cards.onclick=()=>{ sfx.tap(); if(typeof StudioCards==='object') StudioCards.pick(this); };   // bản 174
     const dance=el('button','sd-dance','💃'); dance.setAttribute('aria-label', tr('Nhảy cùng bạn','Dance with me')); dance.onclick=()=>{ sfx.tap(); if(typeof StudioDance==='object'){ if(typeof StudioCards==='object' && StudioCards.cur) StudioCards.stop(this); StudioDance.open(this); } };   // bản 177
+    [[rec,'rec'],[cards,'cards'],[dance,'dance'],[mic,'mic'],[lib,'lib']].forEach(([b, n])=>{ b.onclick=this.safe(b.onclick, n); });   // bản 188
     ctl.append(rec, cards, dance, mic, lib); root.append(ctl, count); this._ctl=ctl; this.rec={state:'idle', mime:this.recMime()};
   },
+  /* bản 188 (S2): micro là track tiếng của stream camera (xin một lần khi mở camera). 🎤 chỉ bật / tắt track.enabled – không xin quyền lần nữa.
+     Chưa có track tiếng: mở lại camera kèm micro trong chính cú bấm (vẫn một lần xin {video, audio}). Mọi nhánh lỗi đều báo nhẹ. */
+  micTrack(){ const s=this.state.stream; return s ? s.getAudioTracks()[0] || null : null; },
+  micAttach(){ const t=this.micTrack(), A=this.audio || this.audioOn(); if(!t || !A || !A.dest) return false;
+    if(!this._micSrc){ try{ this._micSrc=A.ctx.createMediaStreamSource(new MediaStream([t])); this._micSrc.connect(A.dest); }catch(e){ studioErr(e, 'studio.micAttach'); this._micSrc=null; return false; } }   // chỉ vào clip, không ra loa (tránh hú)
+    t.enabled=true; this.mic=this.state.stream; this._micAt=Date.now(); this.sess('play-and-record');
+    t.onended=()=>{ if(this.micTrack()===t){ this.micOff(true); this.note('Micro vừa tắt. Bé bấm 🎤 để bật lại nhé!','The microphone stopped. Tap 🎤 to turn it on again!'); } }; this._ctl && this._ctl.querySelector('.sd-mic').classList.add('on'); return true; },
+  micHelp(){ this.note('Chưa mở được micro. Clip vẫn có nhạc nhé! Bố mẹ: Cài đặt → Quyền riêng tư → Micro (hoặc Cài đặt → Safari → Micro) → Cho phép; nếu vẫn chưa được, xoá biểu tượng app rồi thêm lại vào màn hình chính.',
+      'Could not open the microphone. The clip still has music! Parents: Settings → Privacy → Microphone (or Settings → Safari → Microphone) → Allow; if it still fails, remove the app icon and add it to the Home Screen again.'); },
   async micOn(user){
-    /* bản 186: không im lặng nữa – không mở được thì báo nhẹ; lần đầu bé bấm thì nói nút dùng để làm gì */
     if(this.mic) return;
     if(!this.camAllowed() || settings.studioMic===false){ if(user) this.note('Bố mẹ chưa bật micro cho Studio.','Microphone is off in the parent area.'); return; }
     const A=this.audioOn(); if(!A || !A.dest || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(user) this.note('Máy này chưa thu được tiếng vào clip. Clip vẫn có nhạc nhé!','This device cannot record sound into clips. The clip still has music!'); return; }
-    if(user && !store.get('studioMicHint', false)){ store.set('studioMicHint', true); this.note('🎤 Micro bật: clip sẽ có tiếng con nói. Bấm lần nữa để tắt.','🎤 Mic on: your clip will have your voice. Tap again to turn it off.'); }
-    try{ const s=await navigator.mediaDevices.getUserMedia({audio:true});
-      if(!this.live){ s.getTracks().forEach(t=>t.stop()); return; }
-      this.mic=s; this._micSrc=A.ctx.createMediaStreamSource(s); this._micSrc.connect(A.dest);   // chỉ vào clip, không ra loa (tránh hú)
-      this._ctl && this._ctl.querySelector('.sd-mic').classList.add('on');
-    }catch(e){ this.note('Chưa mở được micro. Clip vẫn có nhạc nhé!','Could not open the microphone. The clip still has music!'); }
+    const hint=()=>{ if(user && !store.get('studioMicHint', false)){ store.set('studioMicHint', true); this.note('🎤 Micro bật: clip sẽ có tiếng con nói. Bấm lần nữa để tắt.','🎤 Mic on: your clip will have your voice. Tap again to turn it off.'); } };
+    this._micWant=true;
+    if(this.micAttach()){ hint(); return; }
+    // chưa có track tiếng: mở lại camera kèm micro một lần
+    if(this._micErr==='NotAllowedError'){ this._micWant=false; this.micHelp(); return; }   // đã bị từ chối: không mở lại camera (tránh nháy hình), chỉ hướng dẫn bố mẹ
+    try{ const ok=await this.camReopen(); if(ok && this.micAttach()){ hint(); return; } }catch(e){ studioErr(e, 'studio.micOn'); }
+    this._micWant=false; this.micHelp();
   },
-  micOff(){ if(this._micSrc){ try{ this._micSrc.disconnect(); }catch(e){} } this._micSrc=null; if(this.mic) this.mic.getTracks().forEach(t=>t.stop()); this.mic=null;
+  async camReopen(){ if(this.rec && (this.rec.state==='rec' || this.rec.state==='count')) return false; this.camOff(); return this.camOn(); },
+  micOff(stop){ const t=this.micTrack(); if(t) t.enabled=false; this._micWant=false; this.mic=null; if(stop) this.sess('playback');
+    if(stop){ if(this._micSrc){ try{ this._micSrc.disconnect(); }catch(e){} } this._micSrc=null; }
     this._ctl && this._ctl.querySelector('.sd-mic').classList.remove('on'); },
   recPress(){
-    const r=this.rec; if(!r) return; sfx.tap();
+    this.unstick(); const r=this.rec; if(!r) return; sfx.tap();
     if(r.state==='rec') return this.recStop();
     if(r.state!=='idle') return;
     if(!r.mime) return this.snap();
     StudioLib.list(KID).then(a=>{ if(a.length>=STUDIO_KID_MAX && this.rec===r && r.state!=='idle') this.note('Bé đã có 8 clip – clip cũ nhất sẽ được thay khi giữ clip mới.','You have 8 clips – the oldest one will be replaced when you keep a new one.'); }).catch(()=>{});
-    r.state='count'; const cnt=this.root.querySelector('.sd-count'), step=this._countMs/3; let n=3;
+    r.state='count'; r.cs=performance.now(); const cnt=this.root.querySelector('.sd-count'), step=this._countMs/3; let n=3;
     const tick=()=>{ if(this.rec!==r || r.state!=='count') return; if(n===0){ cnt.hidden=true; return this.recBegin(); } cnt.hidden=false; cnt.textContent=n; animateOnce(cnt,'mg-pop'); sfx.pop(); n--; r.timer=setTimeout(tick, step); };
     tick();
   },
-  recBegin(){
+  /* bản 188 (A): recBegin bọc try – iPad ném lỗi ở captureStream / addTrack / start() thì về 'idle', chụp ảnh thay và báo nhẹ (không kẹt 'count') */
+  recBegin(){ const r=this.rec; try{ return this.recBegin0(); }catch(e){ studioErr(e, 'studio.recBegin'); if(!r || this.rec!==r) return;
+      try{ if(r.stream) r.stream.getTracks().forEach(t=>t.stop()); }catch(x){} clearTimeout(r.stop); r.big=false; this.size(); if(this._ctl) this._ctl.querySelector('.sd-rec').classList.remove('rec');
+      this.rec={state:'idle', mime:''}; this.note('Máy chưa quay clip được – bé chụp ảnh nhé!','This device could not record a clip – take a photo instead!'); try{ this.snap(); }catch(x){ this.rec={state:'idle', mime:''}; } } },
+  recBegin0(){
     const r=this.rec, st=this.state; if(!this.live || !r || r.state!=='count') return;
     r.big=true; this.size();   // quay ở cỡ vừa đủ (cạnh dài 960) cho nhẹ máy
     const stream=st.canvas.captureStream(30), A=this.audio;
-    if(A && A.dest) A.dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t.clone()));
+    r.stream=stream;
+    if(A && A.dest && A.ctx.state==='running') A.dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t.clone()));
+    else { const mt=this.micTrack(); if(mt && mt.enabled) stream.addTrack(mt.clone()); else if(!this._noSoundNote){ this._noSoundNote=1; this.note('Clip lần này chưa có tiếng – hình vẫn quay bình thường nhé!','This clip has no sound this time – the video still records!'); } }   // bản 188 (C, S3): âm thanh chưa chạy thì đưa thẳng micro vào clip (vẫn không ra loa)
     let mr; try{ mr=new MediaRecorder(stream, {mimeType:r.mime, videoBitsPerSecond:1500000}); }catch(e){ try{ mr=new MediaRecorder(stream); }catch(e2){ stream.getTracks().forEach(t=>t.stop()); r.big=false; this.size(); r.state='idle'; r.mime=''; return this.snap(); } }
     /* ghép clip một lần duy nhất: khi onstop đến, khi có đoạn dữ liệu cuối sau lúc dừng, hoặc sau 1,5 giây kể từ lúc dừng.
        Safari có lúc không gọi onstop (WebKit 232981) – không chờ mỗi onstop nữa. */
@@ -487,9 +533,10 @@ Object.assign(Studio, {
     mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); if(r.state==='saving' && mr.state==='inactive') setTimeout(finish, 60); };   // đoạn cuối sau khi dừng
     mr.onstop=finish; r.finish=finish;
     const max=typeof StudioCards==='object' && StudioCards.cur ? StudioCards.maxMs(this) : this._maxMs;   // thời lượng theo thẻ (quay thường 15 giây)
+    mr.start(500);   // bản 188: start() chạy được rồi mới coi là đang quay
     Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false, peak:null, max, wore:Object.keys(this.chosen).filter(g=>this.chosen[g]).length});
     this._ctl.querySelector('.sd-rec').classList.add('rec');
-    r.mask=this.chosen.mask || null; mr.start(500); if(typeof StudioVoice==='object') StudioVoice.recStart(this, r);   // bản 178: rãnh tiếng riêng (micro | nhạc), bắt đầu cùng lúc với clip
+    r.mask=this.chosen.mask || null; if(typeof StudioVoice==='object') StudioVoice.recStart(this, r);   // bản 178: rãnh tiếng riêng (micro | nhạc), bắt đầu cùng lúc với clip
     r.stop=setTimeout(()=>this.recStop(), max);
     if(typeof StudioCards==='object' && StudioCards.cur && StudioCards.onRec) StudioCards.onRec(this, r);   // bản 175: thẻ học bắt đầu bước 1
   },
@@ -497,7 +544,7 @@ Object.assign(Studio, {
     t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.7); },
   recStop(){
     const r=this.rec; if(!r || r.state!=='rec') return; clearTimeout(r.stop);
-    r.dur=Math.round((performance.now()-r.t0)/100)/10; r.thumb=this.thumb(); r.state='saving';
+    r.dur=Math.round((performance.now()-r.t0)/100)/10; r.thumb=this.thumb(); r.state='saving'; r.ss=performance.now();
     this._ctl.querySelector('.sd-rec').classList.remove('rec'); this._ctl.querySelector('.sd-rec').style.removeProperty('--p');
     r.big=false; this.size(); try{ r.mr.stop(); }catch(e){} if(typeof StudioVoice==='object') StudioVoice.recStop(r);
     r.fin=setTimeout(()=>{ if(r.finish) r.finish(); }, 1500);   // onstop không đến: tự ghép
@@ -554,7 +601,7 @@ Object.assign(Studio, {
         else this.note('Chưa lưu được clip. Bé thử giữ lại lần nữa nhé.','Could not save the clip. Try again.'); });
   },
   libOpen(){
-    if(!this.root || (this.rec && this.rec.state!=='idle')) return; const ov=el('div','sd-libv'), head=el('div','sd-lhead', '<b>🎞️ '+tr('Clip của bé','My clips')+'</b>'), close=el('button','sd-close','✖'), grid=el('div','sd-grid');
+    this.unstick(); if(!this.root || (this.rec && this.rec.state!=='idle')) return; const ov=el('div','sd-libv'), head=el('div','sd-lhead', '<b>🎞️ '+tr('Clip của bé','My clips')+'</b>'), close=el('button','sd-close','✖'), grid=el('div','sd-grid');
     close.setAttribute('aria-label', tr('Đóng','Close')); close.onclick=()=>{ sfx.tap(); ov.remove(); };
     const cine=el('button','sd-cine', '🍿 '+tr('Rạp phim nhà mình','Family cinema')); cine.onclick=()=>{ sfx.tap(); this.cinema(); };
     head.append(cine, close); ov.append(head, grid); this.root.appendChild(ov);
@@ -620,7 +667,7 @@ function startStudio(stage){
   root.append(canvas, video, pal, note); stage.appendChild(root);
   Object.assign(st, {canvas, ctx:canvas.getContext('2d'), video, mode:'camera', stream:null});
   clearTimeout(Music._sw); Music.paused=true; try{ Music.el && Music.el.pause(); }catch(e){}   // bản 186: chỉ một nhạc nền – nhạc chant của 🌍 (đổi giai điệu trễ 350 ms) không được phát lại trong Studio
-  Studio.root=root; Studio.live=true; Studio.rec=null; Studio.mic=null; Studio.loadPick(); Studio.buildTray(root); Studio.buildCtl(root);
+  Studio.root=root; Studio.live=true; Studio.rec=null; Studio.mic=null; Studio._micWant=false; Studio._micSrc=null; Studio._loopErr=0; Studio.loadPick(); Studio.buildTray(root); Studio.buildCtl(root);
   const buddy=(vi,en)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(!Grown.on()) say(tr(vi,en)); };
   if(!store.get('studioIntro', false)){ store.set('studioIntro', true); buddy('Mình cùng quay clip nhé! Chọn đồ đội lên đầu rồi bấm nút quay.','Let\'s make a clip! Pick something to wear, then press record.'); }
   else pal.hidden=true;
@@ -628,14 +675,15 @@ function startStudio(stage){
   const onResize=()=>Studio.size(), onVis=()=>{ if(document.hidden){ if(typeof Buddy3D==='object') Buddy3D.pauseFps(); if(Studio.rec && (Studio.rec.state==='rec' || Studio.rec.state==='count')) Studio.recCancel(); Studio.camOff(); } else if(Studio.live) Studio.camOn(); };
   window.addEventListener('resize', onResize); document.addEventListener('visibilitychange', onVis);
   canvas.addEventListener('pointerdown', e=>Studio.onDown(e));
-  root.addEventListener('pointerdown', ()=>{ const A=Studio.audio; if(A && A.ctx.state==='suspended') A.ctx.resume().catch(()=>{}); }, true);
+  root.addEventListener('pointerdown', e=>{ Studio.wake(); if(settings.studioDiag){ const t=document.elementFromPoint(e.clientX, e.clientY); Studio.diag('👆 '+(t ? t.tagName.toLowerCase()+(t.className && typeof t.className==='string' ? '.'+t.className.split(' ')[0] : '') : '?')); } }, true);   // bản 188: không preventDefault ở đây
+  Studio._mo=typeof MutationObserver==='function' ? new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1 && n!==Studio._tray && !n.classList.contains('sd-diag')) Studio.safeAll(n); }))) : null; if(Studio._mo) Studio._mo.observe(root, {childList:true});   // bản 188: nút của thẻ học, dance, thư viện… cũng được bọc
   Studio.buddySide='left'; Studio.tune(Studio._tune);
   if(typeof StudioArt==='object'){ StudioArt.reset(); Studio._artPh=null; StudioArt.load().then(()=>{ if(Studio.live && Studio._tray) Studio.renderTray(); }); }
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
   if(window.EN_WORLD_TOPIC && typeof StudioCards==='object') setTimeout(()=>{ if(Studio.live && Studio.root) StudioCards.start(Studio, 'english'); }, 300);   // bản 181: cửa 🎤 Nói của Thế giới tiếng Anh mở thẳng thẻ Bé nói tiếng Anh
-  return ()=>{ window.EN_WORLD_TOPIC=null; clearTimeout(Studio._camT); if(typeof StudioDance==='object') StudioDance.close(); if(typeof StudioCards==='object') StudioCards.stop(Studio); if(Studio._cineEnd){ Studio._cineEnd(); Studio._cineEnd=null; } Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
+  return ()=>{ window.EN_WORLD_TOPIC=null; clearTimeout(Studio._camT); if(typeof StudioDance==='object') StudioDance.close(); if(typeof StudioCards==='object') StudioCards.stop(Studio); if(Studio._cineEnd){ Studio._cineEnd(); Studio._cineEnd=null; } Studio.recCancel(); Studio.micOff(true); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
     if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset(); if(typeof StudioHand==='object') StudioHand.reset(); if(typeof StudioExpr==='object') StudioExpr.reset();
-    window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
+    window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); if(Studio._mo){ Studio._mo.disconnect(); Studio._mo=null; } Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

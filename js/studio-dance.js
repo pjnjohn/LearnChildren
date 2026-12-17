@@ -33,7 +33,7 @@ const StudioDance = {
   moveHtml(id){ const m=DANCE_MOVES[id]; return `${m[1]} · <i>${m[2]}</i> <span class="bipa">${(typeof enIPAor==='function' ? enIPAor(m[2], m[3]) : m[3])}</span>`; },
   /* ---------- mở: màn nhắc an toàn ---------- */
   open(S){
-    if(this.live || !S.root || (S.rec && S.rec.state!=='idle')) return;
+    if(S.unstick) S.unstick(); if(this.live || !S.root || (S.rec && S.rec.state!=='idle')) return;
     this.S=S; this.live=true; this.phase='safe'; this.sit=!!store.get('danceSit', false);
     this.fxN=0; this.freezeOk=0; this.cues=[]; this.lost=0; this.seg=null; this.ph=0; this.energy=0; this.cam=false;
     S.faceStop();   // tắt nhận diện mặt, cử chỉ tay, tách nền (cùng một Worker) cho máy nhẹ

@@ -38,7 +38,9 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-17 · 187';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+/* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
+window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
+const APP_VERSION = '2026-12-17 · 188';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -93,7 +95,7 @@ let actx = null, noiseBuffer = null;
 let silentEl=null;
 const SILENT_MP3='data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAxAAAAAAAAAAAAAAD/4zjAAAAAAAAAAAAASW5mbwAAAA8AAAAJAAADYABVVVVVVVVVVVVVVWpqampqampqampqgICAgICAgICAgICVlZWVlZWVlZWVlaqqqqqqqqqqqqqqwMDAwMDAwMDAwMDV1dXV1dXV1dXV1erq6urq6urq6urq//////////////8AAAAATGF2YzYzLjEuAAAAAAAAAAAAAAAAJAJgAAAAAAAAA2BQ32evAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4xjEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEOwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEdgAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjEsQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/4xjExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
 function mediaSession(){
-  try{ if(navigator.audioSession){ navigator.audioSession.type='playback'; return; } }catch(e){}
+  try{ if(navigator.audioSession){ navigator.audioSession.type=(typeof Studio==='object' && Studio.live && Studio.micTrack && Studio.micTrack()) ? 'play-and-record' : 'playback'; return; } }catch(e){}   // bản 188: Studio đang giữ micro thì không đặt lại 'playback' (iOS sẽ cắt micro)
   if(!silentEl && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document){
     silentEl=new Audio(SILENT_MP3); silentEl.loop=true; silentEl.setAttribute('playsinline','');
   }

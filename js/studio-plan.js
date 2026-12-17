@@ -45,7 +45,7 @@ Object.assign(StudioCards, {
 
   /* ---------- màn chọn thẻ ---------- */
   pick(S){
-    if(!S.root || (S.rec && S.rec.state!=='idle') || S.root.querySelector('.sd-cardpick')) return;
+    if(S.unstick) S.unstick(); if(!S.root || (S.rec && S.rec.state!=='idle') || S.root.querySelector('.sd-cardpick')) return;
     const N=this.planSize(), of=this.offer(), chosen=[];
     let voice=!!store.get('studioVoiceOnly', false);
     const ov=el('div','sd-libv sd-cardpick'), head=el('div','sd-lhead', '<b>📚 '+tr('Thẻ học','Learning cards')+'</b>'), close=el('button','sd-close','✖'), grid=el('div','sd-cgrid');

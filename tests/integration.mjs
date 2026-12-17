@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILTER = process.argv[2] || '';
+const FROM = process.env.BHV_FROM || ''; let fromHit = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- máy chủ tĩnh ---------- */
@@ -65,7 +66,7 @@ await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'
 // bản 106: app mặc định giọng AI (tải ~80 MB) – bài test giữ giọng của máy; bài nào cần giọng AI thì tự đặt voicePack:'ai'
 let BHV_INIT = (await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.BHV_TEST=1' })).result.identifier;
 
-const VIEWPORTS = { ipadPro: [1366, 1024], desktop: [1920, 1080], ipad: [1024, 768], ipadPortrait: [768, 1024], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667], phoneSafari: [390, 664] };   // phoneSafari: iPhone dọc trừ thanh địa chỉ và thanh công cụ của Safari
+const VIEWPORTS = { ipadPro: [1366, 1024], desktop: [1920, 1080], ipad: [1024, 768], ipadPortrait: [768, 1024], ipadMini: [744, 1133], phone: [390, 844], phoneLand: [844, 390], phoneSE: [375, 667], phoneSafari: [390, 664] };   // phoneSafari: iPhone dọc trừ thanh địa chỉ và thanh công cụ của Safari
 async function viewport(name) { const [w, h] = VIEWPORTS[name]; await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sleep(250); }
 /* mở app sạch (xoá dữ liệu nếu cần) và bấm nút ▶ bắt đầu */
 async function boot({ clear = true, setup = '', demo = false } = {}) {
@@ -848,7 +849,7 @@ test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khi�
     await ev(`document.querySelector('#stage .sd-cards').click()`); await sleep(200);
     eq(await ev(`[...document.querySelectorAll('#stage .sd-cpick[data-id]')].map(b=>b.dataset.id).sort().join()`), 'english,read,retell', vp + ': lớp 1 có 3 thẻ (chưa có Bé giới thiệu)');
     await ev(`__sp=[]; __gum=[]; document.querySelector('#stage .sd-cpick[data-id="english"]').click()`); await sleep(1400);
-    const en = await ev(`({line:document.querySelector('#stage .sd-cline').textContent, ipa:document.querySelector('#stage .sd-cipa').textContent, sp:__sp.join(' ; '), mic:__gum.some(c=>c.includes('"audio":true')), barIn:(()=>{ const b=document.querySelector('#stage .sd-cardbar').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth+1 && b.top>=0; })()})`);
+    const en = await ev(`({line:document.querySelector('#stage .sd-cline').textContent, ipa:document.querySelector('#stage .sd-cipa').textContent, sp:__sp.join(' ; '), mic:!!(Studio.micTrack() && Studio.micTrack().enabled), barIn:(()=>{ const b=document.querySelector('#stage .sd-cardbar').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth+1 && b.top>=0; })()})`);
     assert(/^\/.+\/$/.test(en.ipa) && en.line.length > 3, vp + ': câu tiếng Anh có IPA ' + JSON.stringify(en));
     assert(en.sp.includes('en-US|0.7|' + en.line), vp + ': đọc câu mẫu bằng giọng Anh, chậm ' + en.sp);
     assert(en.mic, vp + ': thẻ nói thì bật micro'); assert(en.barIn, vp + ': thanh nhắc nằm trong màn');
@@ -1343,9 +1344,10 @@ test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem l�
   await ev(`StudioLib.add=__add; document.querySelector('#stage .sd-redo').click()`); await waitFor(`Studio.rec.state==='idle'`, 3000);
   // micro
   await ev(`document.querySelector('#stage .sd-mic').click()`); await sleep(800);
-  eq(await ev(`__gum.filter(c=>c.includes('"audio":true')).length`), 1, 'bật micro: xin micro một lần');
+  eq(await ev(`__gum.filter(c=>c.includes('"audio":true')).length`), 0, 'bật micro: không xin micro riêng (bản 188: micro đi cùng camera, xin một lần)');
+  assert(await ev(`!!(Studio.micTrack() && Studio.micTrack().enabled) && document.querySelector('#stage .sd-mic').classList.contains('on')`), 'bật micro: track tiếng bật');
   await ev(`document.querySelector('#stage .sd-mic').click()`); await sleep(200);
-  eq(await ev(`Studio.mic ? Studio.mic.getTracks().filter(t=>t.readyState==='live').length : 0`), 0, 'tắt micro: dừng micro');
+  assert(await ev(`!Studio.mic && Studio.micTrack() && Studio.micTrack().enabled===false`), 'tắt micro: track tiếng tắt (không thu)');
   // bé đã 8 clip: báo trước
   await ev(`(async()=>{ const b=new Blob(['x'],{type:'video/webm'}); for(let i=0;i<7;i++) await StudioLib.add({id:'f'+i, kid:KID, ts:i, kind:'video', mime:'video/webm', dur:1, blob:b, thumb:''}); })()`);
   await ev(`Studio._countMs=3000; document.querySelector('#stage .sd-rec').click()`); await sleep(200);
@@ -3479,7 +3481,7 @@ test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + b�
   // giới hạn bộ nhớ: ≤ 5 lỗi, chỉ 3 ngày gần nhất; hàng đợi gửi xong là xoá, quá 3 ngày thì bỏ
   const lim = await ev(`(async()=>{ const old=Date.now()-4*86400e3;
     localStorage.setItem('errLog', JSON.stringify([...Array(4)].map((_,i)=>({at:old+i, v:'x', msg:'cũ '+i}))));
-    for(let i=0;i<8;i++) ErrLog.add({msg:'mới '+i+' '+'x'.repeat(500), where:'y'.repeat(500)});
+    for(let i=0;i<12;i++) ErrLog.add({msg:'mới '+i+' '+'x'.repeat(500), where:'y'.repeat(500)});
     const L=ErrLog.all(), raw=localStorage.getItem('errLog').length;
     localStorage.setItem('errLog', JSON.stringify([{at:old, v:'x', msg:'quá hạn'}])); const gone=ErrLog.all().length===0 && localStorage.getItem('errLog')===null;
     TELEMETRY.test=true; const os=Tele.send; let sent=0; Tele.send=()=>{ sent++; return Promise.resolve(); };
@@ -3488,8 +3490,8 @@ test('crashlog: lần trước app văng giữa chừng thì ghi nhật ký + b�
     await new Promise(r=>setTimeout(r,300)); await Tele.flush();
     const q=localStorage.getItem('teleQueue'); Tele.send=os; TELEMETRY.test=false;
     return {n:L.length, old:L.some(x=>/cũ/.test(x.msg)), maxLen:Math.max(...L.map(x=>x.msg.length+x.where.length)), raw, gone, q, sent}; })()`);
-  eq(lim.n, 5, 'Nhật ký chỉ giữ 5 lỗi'); assert(!lim.old, 'Lỗi quá 3 ngày phải bị xoá');
-  assert(lim.maxLen <= 300 && lim.raw < 3000, 'Mỗi lỗi ≤ 300 ký tự, cả nhật ký nhỏ: ' + lim.maxLen + ' / ' + lim.raw);
+  eq(lim.n, 10, 'Nhật ký chỉ giữ 10 lỗi (bản 188: trang 🔍 Kiểm tra Studio)'); assert(!lim.old, 'Lỗi quá 3 ngày phải bị xoá');
+  assert(lim.maxLen <= 300 && lim.raw < 5000, 'Mỗi lỗi ≤ 300 ký tự, cả nhật ký nhỏ: ' + lim.maxLen + ' / ' + lim.raw);
   assert(lim.gone, 'Hết lỗi trong 3 ngày thì xoá hẳn nhật ký');
   eq(lim.q, null, 'Gửi xong phải xoá hàng đợi'); assert(lim.sent >= 1 && lim.sent <= 30, 'Số lượt gửi: ' + lim.sent);
   pageErrors = pageErrors.filter(e => !/boom-test/.test(e));
@@ -6423,7 +6425,7 @@ const FILL_EXCEPT = {
   "jar": {"ipad": "hũ vật lý tỉ lệ cố định (bi rơi, va chạm thật): hũ không giãn được", "phone": "hũ vật lý tỉ lệ cố định (bi rơi, va chạm thật): hũ không giãn được", "phoneLand": "hũ vật lý tỉ lệ cố định (bi rơi, va chạm thật): hũ không giãn được"},
   "viet": {"ipad": "trò học: bố cục đổi theo từng câu (đo 62–89%) – làm đồng bộ khung câu hỏi ở Phần 2", "phone": "trò học: bố cục đổi theo từng câu (đo 62–89%) – làm đồng bộ khung câu hỏi ở Phần 2", "phoneLand": "trò học: bố cục đổi theo từng câu (đo 62–89%) – làm đồng bộ khung câu hỏi ở Phần 2"},
   "science": {"ipad": "trò học: bố cục đổi theo từng câu (đo 62–93%) – làm đồng bộ khung câu hỏi ở Phần 2", "phone": "trò học: bố cục đổi theo từng câu (đo 62–93%) – làm đồng bộ khung câu hỏi ở Phần 2", "phoneLand": "trò học: bố cục đổi theo từng câu (đo 62–93%) – làm đồng bộ khung câu hỏi ở Phần 2"},
-  "stack": {"phone": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)", "phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
+  "stack": {"phoneLand": "cảnh vẽ khung 4:3 (đồ đặt theo toạ độ cảnh): giãn sẽ méo hình – iPad đã kín nhờ khay đồ sang cạnh; iPhone cần cảnh vẽ riêng (Phần 3)"},
   "tiles": {"ipad": "phòng 1 hàng ô (đổi theo từng câu/phòng: 46–96%): ô vuông nên dải ô dẹt; cần tranh trang trí phòng – để Phần 3", "phone": "phòng 1 hàng ô (đổi theo từng câu/phòng: 46–96%): ô vuông nên dải ô dẹt; cần tranh trang trí phòng – để Phần 3", "phoneLand": "phòng 1 hàng ô (đổi theo từng câu/phòng: 46–96%): ô vuông nên dải ô dẹt; cần tranh trang trí phòng – để Phần 3"},
 };
 const FILL_OF = `(()=>{ const vw=innerWidth, vh=innerHeight; const top=document.querySelector('#game > .bar'); const tb=top?top.getBoundingClientRect().bottom:0;
@@ -8260,13 +8262,62 @@ test('studio-fix186: bản 186 – Studio mở từ 🌍 chỉ có một nhạc 
     const done=P.enModel(S, false, true); await w(50); o.duck=A.gain.gain.value; o.micBefore=mic; resolve(); await done; await w(20); o.back=A.gain.gain.value; o.micAfter=mic;
     window.speakRaw=sp; S.micOn=mo; P.cur=pc;
     store.set('studioMicHint', false); const cam=S.camAllowed; S.camAllowed=()=>false; let notes=[]; const no=S.note; S.note=(v)=>notes.push(v); await S.micOn(true); o.noteOff=notes[0]||'';
-    S.camAllowed=()=>true; const md=navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('x')); notes=[]; await S.micOn(true); o.hint=notes.join(' | ');
-    navigator.mediaDevices.getUserMedia=md; S.camAllowed=cam; S.note=no; goHome(); await w(200); return o; })()`);
+    S.camAllowed=()=>true; const md=navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('x')); const mt=S.micTrack; S.micTrack=()=>null; notes=[]; await S.micOn(true); o.hint=notes.join(' | ');
+    S.micTrack=mt; navigator.mediaDevices.getUserMedia=md; S.camAllowed=cam; S.note=no; goHome(); await w(200); return o; })()`);
   assert(r.app && r.paused, 'mở Studio từ 🌍: nhạc nền app tắt hẳn ' + JSON.stringify(r));
   assert(r.duck <= 0.3 && r.back >= 0.8, 'giọng mẫu đọc thì nhạc Studio nhỏ lại rồi trả lại ' + JSON.stringify(r));
   assert(r.micBefore === 0 && r.micAfter === 1, 'micro mở sau khi đọc mẫu ' + JSON.stringify(r));
-  assert(/chưa bật micro/.test(r.noteOff) && /Micro bật/.test(r.hint) && /Chưa mở được micro/.test(r.hint), 'nút 🎤 báo nhẹ, lần đầu có gợi ý ' + JSON.stringify(r));
+  assert(/chưa bật micro/.test(r.noteOff) && !/Micro bật/.test(r.hint) && /Chưa mở được micro/.test(r.hint), 'nút 🎤 báo nhẹ; gợi ý "Micro bật" chỉ hiện khi đã bật được (bản 188) ' + JSON.stringify(r));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('studio-controls: bản 188 – mọi nút Studio (⏺ 📚 💃 🎤 🎞️, khay) nằm trên cùng và chạy trên iPad ngang/dọc, iPad mini, điện thoại; vẫn chạy sau thẻ học, nhảy, thư viện; 🎤 chỉ bật/tắt track (không xin quyền lần nữa); micro bị từ chối thì camera vẫn chạy và báo nhẹ; âm thanh ngủ/bị ngắt thì nút đánh thức; recBegin lỗi thì về idle; micro mở thì phiên âm thanh là play-and-record; có 🔍 Kiểm tra Studio', async () => {
+  const TOP = `(()=>{ const bad=[]; ['.sd-rec','.sd-cards','.sd-dance','.sd-mic','.sd-lib','.sd-tab'].forEach(s=>{ const b=document.querySelector(s); if(!b || b.hidden) return; const r=b.getBoundingClientRect(), t=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); if(!t || !(t===b || b.contains(t))) bad.push(s+'→'+(t ? t.className : 'null')); }); return bad; })()`;
+  for (const vp of ['ipad', 'ipadPortrait', 'ipadMini', 'phone']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({bgm:true}))` }); pageErrors = [];
+    await ev(`navigator.audioSession={type:'playback'}; window.__gum=0; const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=c=>{ window.__gum++; return g(c); }`);
+    await ev(STUDIO_OPEN);
+    await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && Studio.state.video && Studio.state.video.readyState>=2`, 8000);
+    await sleep(400);
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}, S=Studio, q=s=>document.querySelector(s), top=()=>${TOP};
+      o.top0=top(); o.gum0=window.__gum; const at=S.micTrack(); o.trk0=at ? at.enabled : 'none';
+      q('.sd-mic').click(); await w(150); o.micOn=[S.micTrack() && S.micTrack().enabled, q('.sd-mic').classList.contains('on'), window.__gum-o.gum0, navigator.audioSession.type];
+      q('.sd-mic').click(); await w(50); o.micOff=[S.micTrack() && S.micTrack().enabled, q('.sd-mic').classList.contains('on'), navigator.audioSession.type];
+      q('.sd-cards').click(); await w(200); o.cards=!!q('.sd-cardpick'); const cl=q('.sd-cardpick .sd-close'); cl && cl.click(); await w(100); o.top1=top();
+      q('.sd-dance').click(); await w(200); o.dance=!!q('.sdd-safe'); StudioDance.close(); await w(100); o.top2=top();
+      q('.sd-lib').click(); await w(300); o.lib=!!q('.sd-libv'); const lc=q('.sd-libv .sd-close'); lc && lc.click(); await w(100); o.top3=top();
+      q('.sd-tab').click(); await w(50);
+      // âm thanh ngủ / bị ngắt: bấm nút là gọi resume ngay trong cú bấm
+      const A=S.audio, rs=A.ctx.resume.bind(A.ctx); let n=0; A.ctx.resume=()=>{ n++; return rs(); };
+      await A.ctx.suspend(); q('.sd-lib').click(); o.resumeSusp=n; await w(200); const lc2=q('.sd-libv .sd-close'); lc2 && lc2.click();
+      Object.defineProperty(A.ctx, 'state', {configurable:true, get:()=>'interrupted'}); n=0; q('.sd-tab').click(); o.resumeInt=n; delete A.ctx.state; A.ctx.resume=rs;
+      // recBegin ném lỗi: về idle, nút vẫn chạy
+      const cs=HTMLCanvasElement.prototype.captureStream; HTMLCanvasElement.prototype.captureStream=()=>{ throw new Error('captureStream hỏng'); };
+      S._countMs=30; q('.sd-rec').click(); await w(400); HTMLCanvasElement.prototype.captureStream=cs; o.recState=S.rec.state;
+      await w(900); o.recState2=S.rec.state; const rv=q('.sd-review .sd-redo'); rv && rv.click(); await w(100); S.rec={state:'idle', mime:S.recMime()};
+      q('.sd-cards').click(); await w(200); o.cardsAfter=!!q('.sd-cardpick'); const cl2=q('.sd-cardpick .sd-close'); cl2 && cl2.click(); await w(50);
+      // kẹt 'count' quá 5 giây: bấm nút là gỡ kẹt
+      S.rec={state:'count', mime:S.recMime(), cs:performance.now()-6000}; q('.sd-cards').click(); await w(200); o.unstuck=S.rec.state==='idle' && !!q('.sd-cardpick'); const cl3=q('.sd-cardpick .sd-close'); cl3 && cl3.click();
+      // micro bị từ chối: camera vẫn chạy, nút 🎤 báo nhẹ, không xin riêng micro
+      const g=navigator.mediaDevices.getUserMedia; const asks=[]; navigator.mediaDevices.getUserMedia=c=>{ asks.push(c.audio ? 'av' : 'v'); return c.audio ? Promise.reject(Object.assign(new Error('no'), {name:'NotAllowedError'})) : g(c); };
+      S.camOff(); o.camOk=await S.camOn(); o.mode=S.state.mode; o.noAudio=!S.micTrack(); q('.sd-mic').click(); await w(150); o.note=q('.sd-note').textContent; o.asks=asks.join(','); navigator.mediaDevices.getUserMedia=g;
+      o.err=ErrLog.all().map(x=>x.where+' '+x.msg).filter(x=>!/cam\\+mic|recBegin|kẹt/.test(x)); goHome(); await w(200); return o; })()`);
+    const J = vp + ' ' + JSON.stringify(r);
+    eq(r.top0.length + r.top1.length + r.top2.length + r.top3.length, 0, 'nút nằm trên cùng (không lớp nào che) ' + J);
+    assert(r.trk0 === false, 'mở camera: đã có track micro nhưng đang tắt ' + J);
+    assert(r.micOn[0] === true && r.micOn[1] && r.micOn[2] === 0 && r.micOn[3] === 'play-and-record', '🎤 bật track, viền đỏ, không xin quyền lần nữa, phiên play-and-record ' + J);
+    assert(r.micOff[0] === false && !r.micOff[1], '🎤 lần nữa: tắt track, giữ track ' + J);
+    assert(r.cards && r.dance && r.lib, '📚 💃 🎞️ mở được ' + J);
+    assert(r.resumeSusp >= 1 && r.resumeInt >= 1, 'âm thanh ngủ / bị ngắt: nút gọi resume trong cú bấm ' + J);
+    assert(r.recState !== 'count' && r.recState2 !== 'count' && r.cardsAfter, 'recBegin lỗi: không kẹt, nút vẫn chạy ' + J);
+    assert(r.unstuck, 'kẹt đếm ngược: bấm nút là gỡ ' + J);
+    assert(r.camOk && r.mode === 'camera' && r.noAudio && /Chưa mở được micro/.test(r.note) && /Micro/.test(r.note) && !/^v/.test(r.asks) && !/,av,av/.test(r.asks), 'micro bị từ chối: camera vẫn chạy, báo nhẹ, không xin riêng micro ' + J);
+    eq(r.err.length, 0, 'không có lỗi nút ' + J);
+    eq(pageErrors.length, 0, vp + ' lỗi JS: ' + pageErrors[0]);
+  }
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const d = await ev(`(async()=>{ openParent && openParent(); await new Promise(r=>setTimeout(r,400)); const b=[...document.querySelectorAll('button')].find(x=>/Kiểm tra Studio/.test(x.textContent)); if(!b) return {none:1}; b.click(); await new Promise(r=>setTimeout(r,2500)); const p=document.querySelector('.pdiag'); return {t:p ? p.textContent : ''}; })()`);
+  assert(/Bản: /.test(d.t) && /isSecureContext/.test(d.t) && /Xin \{video, audio\}: được/.test(d.t) && /AudioContext/.test(d.t) && /Lỗi JS gần nhất/.test(d.t) && /audioSession/.test(d.t), '🔍 Kiểm tra Studio đủ mục ' + JSON.stringify(d).slice(0, 600));
+  eq(pageErrors.length, 0, '🔍 lỗi JS: ' + pageErrors[0]);
 });
 test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cảnh nạp khi mở, xem trước 3 từ, phụ đề sáng theo lời, chạm chữ nghe nghĩa, điểm dừng chờ bé, không âm báo sai, xem lại), giọng AI Anh-Anh giữ cả hai giọng, không tệp âm thanh câu chữ, Một hay nhiều? đổi cặp dễ/khó', async () => {
   const fsm = await import('node:fs'); const rd = f => fsm.readFileSync(path.join(ROOT, f), 'utf8');
@@ -8743,6 +8794,7 @@ if (process.env.LIST_TESTS) { console.log('TESTS=' + JSON.stringify(tests.map(t 
 const ONLY = process.env.SHARD_IDS ? new Set(process.env.SHARD_IDS.split(',').map(Number)) : null;
 for (const [ti, t] of tests.entries()) {
   if (ONLY && !ONLY.has(ti)) continue;
+  if (FROM && !fromHit) { if (t.name.startsWith(FROM)) fromHit = true; else continue; }   // BHV_FROM=<tên test>: chạy tiếp từ bài đó (bộ test bị ngắt giữa chừng)
   if (FILTER && !t.name.includes(FILTER)) continue;
   const s = Date.now();
   try { pageErrors = []; await t.fn(); pass++; console.log(`✅ ${t.name}  (${((Date.now() - s) / 1000).toFixed(1)}s)`); }

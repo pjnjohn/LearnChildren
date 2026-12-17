@@ -37,7 +37,7 @@ const StudioCards = {
   reset(){ this.cur=null; },
   /* nút 📚 → bảng chọn thẻ */
   pick(S){
-    if(!S.root || (S.rec && S.rec.state!=='idle')) return;
+    if(S.unstick) S.unstick(); if(!S.root || (S.rec && S.rec.state!=='idle')) return;
     const ov=el('div','sd-libv sd-cardpick'), head=el('div','sd-lhead', '<b>📚 '+tr('Thẻ học','Learning cards')+'</b>'), close=el('button','sd-close','✖'), grid=el('div','sd-cgrid');
     close.setAttribute('aria-label', tr('Đóng','Close')); close.onclick=()=>{ sfx.tap(); ov.remove(); }; head.appendChild(close);
     this.list().forEach(c=>{ const b=el('button','sd-cpick'+(this.cur && this.cur.id===c.id ? ' on' : ''), `<span>${c.ic}</span><b>${tr(c.vi, c.en)}</b><small>${tr(c.d[0], c.d[1])}</small>`);

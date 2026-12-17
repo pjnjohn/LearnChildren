@@ -182,3 +182,6 @@
 @keyframes sdv-glow{50%{box-shadow:0 0 0 6px rgba(255,105,180,.35)}}
 @media (prefers-reduced-motion:reduce){ .sdv-b.match span{animation:none} }
 [data-mode=dark] .sdv-b{background:#2f2a48;color:#eee8ff}[data-mode=dark] .sdv-b span{background:#3a3458}
+/* bản 188: chế độ chẩn đoán Studio (bố mẹ bật) */
+.sd-diag{position:absolute;left:8px;bottom:8px;z-index:20;max-width:60%;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:12px/1.3 monospace;pointer-events:none}
+.pdiag{white-space:pre-wrap;font:12px/1.45 monospace;background:var(--card,#fff);border-radius:12px;padding:10px;max-height:60vh;overflow:auto}
