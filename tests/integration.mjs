@@ -8164,6 +8164,15 @@ test('english-fix183: bản 183 – sai không âm báo sai tới lớp 5; table
   assert(!/make_voice_en|collect_en/.test(src), 'chú thích đầu english-world.js không còn công cụ giọng cũ');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('stack-phone: bản 184 – Quầy bánh trên điện thoại dọc dùng khung dọc, đĩa bánh và phiếu to (không còn cảnh ngang nhỏ giữa màn hình)', async () => {
+  for (const [vp, tall] of [['phone', true], ['phoneLand', false], ['ipad', false]]) { await viewport(vp); await boot(); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openGame('stack'); await w(700); document.querySelector('.mg-card').click(); await w(900);
+      const b=document.querySelector('.sk-board'), p=document.querySelector('.sk-plate'), R=b.getBoundingClientRect(), H=innerHeight;
+      return {tall:b.classList.contains('tall'), frac:R.height/H, lw:parseFloat(getComputedStyle(p).getPropertyValue('--lw')) || p.getBoundingClientRect().width}; })()`);
+    eq(r.tall, tall, vp + ': khung dọc chỉ khi máy dọc');
+    if (tall) assert(r.frac > 0.55 && r.lw >= 180, 'điện thoại dọc: cảnh cao > 55% màn hình, bánh rộng ≥ 180px ' + JSON.stringify(r));
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]); }
+});
 test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề (truyện, chant, mẫu câu, cáo nói nhầm), chỉ từ lõi + ôn, học kỳ 1 không chữ cái, không ghép chữ ở lớp 1, Studio 3 từ + 1 mẫu câu, Nghe và đưa theo chủ đề, colour/color theo giọng, tên Unit chỉ ở khu bố mẹ', async () => {
   const { execFileSync } = await import('node:child_process');
   let chk = ''; try { chk = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_check.mjs'), '--json'], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }

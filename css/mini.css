@@ -2029,3 +2029,15 @@
 .ng-title small{color:#56637f}.fg-title small{color:#566b4b}.qs-title small{color:#4f6c64}.ct-title small{color:#575c84}
 .wd-title small,.wd-tab small{color:#655b84}
 .fl-name .bipa{color:#53707e}.gb-nt .bipa{color:#5f5277}.ng-nt .bipa{color:#56637f}
+/* bản 184: Quầy bánh trên điện thoại dọc – khung dọc 3:4: phiếu góc trên trái, khách góc trên phải, đĩa bánh to ở giữa; nút nguyên liệu to hơn */
+.sk-board.tall{background:linear-gradient(#fdeee0 0 74%, #e9c9a3 74% 100%)}
+.sk-board.tall .sk-wall{inset:0 0 26% 0}
+.sk-board.tall .sk-counter{top:74%;height:4%}
+.sk-board.tall .sk-card{left:4%;top:4%;width:36%;height:42%;--lw:calc(var(--u)*28)}
+.sk-board.tall .sk-ctitle{font-size:calc(var(--u)*6)}
+.sk-board.tall .sk-cover{inset:calc(var(--u)*9) calc(var(--u)*2) calc(var(--u)*2);font-size:calc(var(--u)*12)}
+.sk-board.tall .sk-plate{left:10%;width:80%;top:34%;height:43%;--lw:calc(var(--u)*58)}
+.sk-board.tall .sk-plate::after{width:calc(var(--u)*72);height:calc(var(--u)*7)}
+.sk-board.tall .sk-guest{right:6%;top:8%;font-size:calc(var(--u)*32)}
+.sk-board.tall .sk-count{font-size:calc(var(--u)*5)}
+@media (max-width:520px),(max-height:520px){ .sk-pick{--lw:clamp(78px,13vmin,104px);height:clamp(70px,12vmin,96px)} .sk-pick .sk-l{transform:scale(1.3)} }

@@ -68,7 +68,8 @@ const Mini = {
       root.style.gridTemplateRows = on ? (before.length ? `repeat(${before.length}, auto) ` : '')+'minmax(0,1fr)' : '';
       wrap.style.gridRow = on ? String(before.length+1) : ''; if(after[0]) after[0].style.gridRow = on ? `1 / span ${before.length+1}` : ''; };
     const f=()=>{ side(); const r=wrap.getBoundingClientRect(); if(!r.width || !r.height) return;
-      const w=Math.max(120, Math.min(r.width, r.height*ratio)), h=w/ratio;
+      const rt=typeof ratio==='function' ? ratio(r) : ratio; if(typeof ratio==='function') board.classList.toggle('tall', rt<1);   // bản 184: cảnh có bố cục dọc riêng (máy dọc) – lớp .tall
+      const w=Math.max(120, Math.min(r.width, r.height*rt)), h=w/rt;
       board.style.width=w+'px'; board.style.height=h+'px'; board.style.setProperty('--u', (w/100)+'px'); };
     // đo lại mỗi khi vùng chứa đổi cỡ (hàng nút, khay đồ được thêm sau, xoay máy…)
     f(); requestAnimationFrame(f);

@@ -39,7 +39,7 @@ function startStack(stage){
     const sh=ctx.sc, lv=Mini.lv(), N=3;
     const root=el('div','mg sk'), wrap=el('div','mg-wrap'), board=el('div','mg-board sk-board'), tray=el('div','mg-tray sk-tray');
     root.append(Mini.head(ctx, `${sh.ic} ${tr(sh.vi, sh.en)}`), wrap, tray); wrap.appendChild(board); stage.appendChild(root);
-    ctx.off.push(Mini.fit(wrap, board));
+    ctx.off.push(Mini.fit(wrap, board, r=>r.height>r.width*1.1 ? 3/4 : 4/3));   // bản 184: điện thoại dọc dùng khung dọc – bánh, phiếu to hơn
     board.append(el('div','sk-wall'), el('div','sk-counter'));
     const card=el('div','sk-card'), cardIn=el('div','sk-cstack'), cover=el('button','sk-cover','❓'), plate=el('div','sk-plate'), pile=el('div','sk-pile'), guest=el('div','sk-guest'), count=el('div','sk-count');
     card.append(el('div','sk-ctitle','📝'), cardIn, cover); plate.appendChild(pile); board.append(card, plate, guest, count);
