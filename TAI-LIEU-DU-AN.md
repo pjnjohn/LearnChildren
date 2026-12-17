@@ -422,3 +422,14 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Định dạng cảnh:** `{id, topic, keys:[3], cast, bg, props, beats:[{who, say, act, vi, together} | {who, ask, tap, yes, vi}], tips}`. `en_check` kiểm từ vượt cấp, câu ≤ 7 từ (mầm non ≤ 5), đủ 3 từ khoá, act/bg có trong bộ máy, 5–8 câu thoại, 2–4 điểm dừng, mẫu câu lặp ≥ 3 lần, mỗi cảnh ≤ 5 KB.
 - **Một hay nhiều?:** cặp từ của mọi chủ đề đã tới có `minimal` (thêm ở Cặp sách, Hộp đồ chơi, Món ngon). Bắt đầu cặp -s /s/; đúng liền 3 lượt thì thêm cặp /z/; chọn khác 2 lần thì về cặp dễ. Đúng thì nghe "cat… cats!" (từ nhiều đọc chậm). Chỉ mở từ lớp 1 học kỳ 2.
 - Test: `english-scenes`. Chưa làm: hoạt cảnh trong Giờ đi ngủ; thẻ nói "cats" so giọng mẫu; đo giọng Mỹ/Anh đọc rõ -s/-z trên máy thật.
+
+## 37. Sửa dữ liệu tiếng Anh lớp 4–12 (bản 187 – J0, N0, L0, P0, R0)
+
+- **Chỉ phương án có thật:** bỏ goed, winned, teached, hoter, expensiver, fastly, gooder, foots, her's, "using to", "needn't to", "am not I"… Hàm `comparative`/`superlative`/`vOpts` chỉ sinh dạng có thật. `tools/en_check.mjs` quét bộ câu lớp 6–12 và báo lỗi nếu còn.
+- **Câu hỏi về bản thân** (Do you…?, Have you ever…?, What kind of… do you like?): nhận mọi đáp hợp lệ, cáo đáp theo lựa chọn (`dlg4` phần tử thứ 5 `{alts, replies, all, re}`).
+- **Tên chủ đề lớp 6–12** là tên chủ đề của app (Tuần đầu cấp hai, Những cuộc đời truyền cảm hứng…). Tên Unit sách chỉ ở `EN_REF_GS` cho khu bố mẹ; điểm ngữ pháp chuyển sang `q.why`, hiện khi chọn chưa khớp.
+- **Người thật:** bỏ tên người đương thời / thương hiệu (My Tam, Tom Hanks, VTV1…). Người thật đã mất từ lâu (Graham Bell, Edison, Marie Curie) có `{real:'năm–năm'}` và nhãn "👤 Người thật · Real person".
+- **Không áp lực:** mọi lớp chọn sai không âm báo sai, không mặt buồn. Lớp 6–12: dòng nhẹ "Chưa khớp – xem gợi ý nhé." kèm 💡 điểm ngữ pháp, không gọi "bé". Màn rương bỏ "Bé đúng ngay X trên Y câu", thay "Xong Y câu – nghỉ tay rồi chơi tiếp nhé!". Bỏ câu "pass/fail the exam".
+- **Phần Mở rộng** (`ENG_EXTRA`): cấu trúc ngoài sách của lớp (used to lớp 7–8, câu bị động/điều kiện/câu hỏi đuôi lớp 9, đồng nghĩa/trái nghĩa/đảo ngữ lớp 10–12) chỉ trộn khi bố mẹ bật "➕ Mở rộng" (`settings.enExtra`, mặc định tắt).
+- Lớp 4–5 chưa có chủ đề 🌍 riêng: dòng nhẹ "🌱 Chủ đề lớp N đang được làm". Sổ từ `EnSeen` tăng lên 2500 từ, trần 150 KB.
+- Test: `english-j0`, `english-n0`, `english-l0`.

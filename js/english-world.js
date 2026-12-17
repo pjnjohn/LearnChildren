@@ -335,10 +335,13 @@ const enwSay = w => /[.!?]$/.test(w[2]) ? w[2] : (w[3] ? 'These are ' : 'This is
 /* 📒 sổ từ đã gặp – theo từng bé (KID_KEYS), chỉ số nguyên: {n lần, d số ngày khác nhau, last ngày gặp cuối, f:[đúng ngay lần đầu, số lần hỏi], fd số ngày chọn đúng ngay, fl ngày đúng cuối}
    "Quen rồi" = khoảng 10 lần VÀ ≥ 3 ngày (mầm non) / ≥ 4 ngày (lớp 1+). Không hiện cho bé. */
 const EnSeen = {
-  KNOWN:10, MAX:600,
+  KNOWN:10, MAX:2500, KB:150,   // bản 187: tới lớp 12 cần ~2500 từ; trần 150 KB
   day(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); },
   all(){ const o=store.get('enSeen', {}); return o && typeof o==='object' ? o : {}; },
-  save(o){ const ks=Object.keys(o); if(ks.length>this.MAX) ks.sort((a, b)=>String(o[a].last).localeCompare(String(o[b].last))).slice(0, ks.length-this.MAX).forEach(k=>delete o[k]); store.set('enSeen', o); },
+  save(o){ let ks=Object.keys(o); const old=()=>ks.sort((a, b)=>String(o[a].last).localeCompare(String(o[b].last)));
+    if(ks.length>this.MAX) old().slice(0, ks.length-this.MAX).forEach(k=>delete o[k]);
+    try{ ks=Object.keys(o); while(ks.length>50 && JSON.stringify(o).length>this.KB*1024){ old().slice(0, Math.ceil(ks.length/10)).forEach(k=>delete o[k]); ks=Object.keys(o); } store.set('enSeen', o); }catch(e){}   // đầy bộ nhớ: bỏ qua, không chặn trò
+  },
   rec(o, w){ w=String(w||'').toLowerCase(); if(!w) return null; let r=o[w]; if(typeof r==='number') r={n:r, d:1, last:''}; if(!r) r={n:0, d:0, last:''}; o[w]=r; return r; },
   add(ws){ const o=this.all(), t=this.day(); [].concat(ws).forEach(w=>{ const r=this.rec(o, w); if(!r) return; r.n++; if(r.last!==t){ r.d++; r.last=t; } }); this.save(o); },
   /* bé được hỏi từ này (nghe rồi chọn): ok = đúng ngay lần đầu */
@@ -408,6 +411,7 @@ function startEnWorld(stage){
     const L=EN_TOPICS.filter(lvOk), rev=L.filter(t=>!own(t)).sort((a, b)=>tl(b)-tl(a));   // ôn: lớp gần nhất trước
     const bk=settings.enBook, atSchool=t=>!!(bk && bk.u && t.ref && (t.ref[bk.b]||[]).indexOf(+bk.u)>=0);   // bản 185: bố mẹ chọn Unit đang học ở trường → chủ đề đó lên đầu, không khoá chủ đề khác
     const mine=L.filter(own).sort((a, b)=>atSchool(b)-atSchool(a));
+    if(LV>=2 && !mine.length) g.appendChild(el('div','ewsep ewsoon', '🌱 '+tr(`Chủ đề lớp ${LV} đang được làm – mình ôn cùng cáo nhé`,`Grade ${LV} topics are coming – let's review with Fox`)));   // bản 187 (J0/N0)
     mine.concat(rev).forEach((t, i)=>{ if(rev.length && i===mine.length) g.appendChild(el('div','ewsep', '🔁 '+tr('Ôn lại','Warm-up')));
       const b=el('button','ewtopic'+(!own(t) ? ' ewrev' : ''), `<span class="ewti">${t.ic}</span><b class="ewen">${enSp(t.en)}</b><small>${LANG==='vi' ? t.vi : ''}</small>`);
       if(atSchool(t)) b.appendChild(el('span','ewschool','🏫'));

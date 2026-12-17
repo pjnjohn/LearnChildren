@@ -93,6 +93,26 @@ for (const t of EN_TOPICS) { const sc = SC[t.id], tag = { topic: t.id, kind: 'sc
     if (toks.length > (mn ? 5 : 7)) out.push({ ...tag, text: sent, issue: `câu dài ${toks.length} từ (${mn ? 'mầm non ≤ 5' : 'lớp 1 ≤ 7'})` });
     for (const w of toks) { if (allow(w) || (w.includes("'") && w.split("'").every(x => allow(x) || x === 's' || x === 'm'))) continue;
       const c = cefrOf(w); out.push({ ...tag, text: sent, word: w, issue: c === 'A1' ? 'từ A1 ngoài từ chủ đề' : 'vượt cấp', level: c || 'không có trong CEFR-J', warn: c === 'A1' }); } } }
+// bản 187 (L0/P0/R0): quét bộ câu lớp 6–12 trong js/english.js – không dạng không có thật, không câu áp lực thi cử,
+// không tên người thật còn sống / đương thời; người thật đã mất từ lâu phải có real:'năm sinh–năm mất' (nhãn 👤 Người thật)
+{ const ej = fs.readFileSync(path.join(ROOT, 'js/english.js'), 'utf8').split(/\r?\n/);
+  const BAD = /\b(goed|winned|teached|hoter|expensiver|peacefuler|crowdeder|simplier|carefullier|quicklier|fastly|gooder|foots|coler|collor|coluor|mays|her's|your's|more earlier|more narrow|most tall|most smart|is may|may to|is collect|they does|I does|needn't to|mustn't to|using to|was use to|am not I|isn't I|must you to|to not being|cut off of|cut down in|convenience's)\b/i;
+  const EXAM = /\b(fail|pass) the exam\b/i;
+  const LIVING = /\b(My Tam|Tom Hanks|Trinh Cong Son|VTV1|Animal Planet|Chu Van An)\b/;
+  const REAL = /\b(Graham Bell|Edison|Einstein|Newton|Marie Curie|Darwin|Galileo|Beethoven|Mozart|Shakespeare|Nguyen Du|Florence Nightingale|Wright brothers)\b/;
+  let on = false;
+  ej.forEach((ln, i) => {
+    if (/^const ENG(6|7|8|9|10|11|12)_[A-Z]+ = dlg4/.test(ln) || /^const (USEDTO|REPORTED|TAGS|INVERSION|MODALS|WISH|COND|PASSIVE|TENSES) = bank/.test(ln)) on = true;
+    if (!on) return; if (/\]\]\s*(,\s*'[^']*')?\);\s*$/.test(ln)) on = false;
+    const tag = { topic: 'english.js:' + (i + 1), kind: 'bank' };
+    const strs = ln.replace(/\\'/g, '’').match(/'[^']*'|"[^"]*"/g) || [];
+    for (const q of strs) { const t = q.slice(1, -1).replace(/’/g, "'"); if (BAD.test(t)) out.push({ ...tag, text: t, issue: 'dạng không có thật: ' + t.match(BAD)[0] }); }
+    if (EXAM.test(ln)) out.push({ ...tag, text: ln.trim().slice(0, 80), issue: 'câu áp lực thi cử' });
+    if (LIVING.test(ln)) out.push({ ...tag, text: ln.trim().slice(0, 80), issue: 'tên người thật / thương hiệu: ' + ln.match(LIVING)[0] });
+    if (REAL.test(ln) && !/real:'\d{4}–\d{4}'/.test(ln)) out.push({ ...tag, text: ln.trim().slice(0, 80), issue: 'người thật thiếu real:\'năm sinh–năm mất\'' });
+    if (/real:/.test(ln) && !REAL.test(ln)) out.push({ ...tag, text: ln.trim().slice(0, 80), issue: 'real: gắn cho nhân vật không có trong danh sách người thật đã kiểm' });
+  });
+}
 const errors = out.filter(x => !x.warn);
 if (process.argv.includes('--json')) console.log(JSON.stringify({ errors, warnings: out.filter(x => x.warn) }));
 else {

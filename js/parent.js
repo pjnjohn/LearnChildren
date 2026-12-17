@@ -245,8 +245,9 @@ function renderParent(){
     sa.append(row(tr('Giọng AI tiếng Anh trên máy','English AI voices on this device'), vl)); listV();
     AIVoiceEn.onchange=s=>{ show(s); if(s && s.stored && !vl.querySelector('[data-v="'+AIVoiceEn.ID+'"]')) listV(); }; show();
     sa.append(row(tr('🎬 Hoạt cảnh: hiện thêm phụ đề tiếng Việt <small>(mặc định tắt – phụ đề tiếng Anh giúp bé học từ tốt hơn)</small>','🎬 Scenes: add Vietnamese subtitles <small>(off by default)</small>'), switchEl(!!settings.enSubVi, on=>{ settings.enSubVi=on; saveSettings(); })));
+    sa.append(row(tr('➕ Tiếng Anh lớp 7–12: thêm phần Mở rộng <small>(cấu trúc ngoài sách của lớp, mặc định tắt)</small>','➕ English grades 7–12: add the Extension lane <small>(off-book structures, off by default)</small>'), switchEl(settings.enExtra===true, on=>{ settings.enExtra=on; saveSettings(); })));   // bản 187
     sa.append(row(tr('🌍 Thế giới tiếng Anh đọc chậm, rõ <small>(chậm hơn khoảng 30%, nghỉ giữa câu)</small>','🌍 English world: slow, clear voice <small>(about 30% slower, pauses between sentences)</small>'), switchEl(settings.enSlow!==false, on=>{ settings.enSlow=on; saveSettings(); })));
-    sa.append(row(tr('Tự đọc câu hỏi tiếng Anh <small>(mầm non – lớp 5; lớp 6+ bé chạm 🔊 để nghe)</small>','Read English questions aloud <small>(preschool – grade 5; grade 6+ tap 🔊)</small>'), switchEl(settings.enAutoRead!==false, on=>{ settings.enAutoRead=on; saveSettings(); }))); }
+    sa.append(row(tr('Tự đọc câu hỏi tiếng Anh <small>(mầm non – lớp 5; lớp 6+ tự chạm 🔊 để nghe)</small>','Read English questions aloud <small>(preschool – grade 5; grade 6+ tap 🔊)</small>'), switchEl(settings.enAutoRead!==false, on=>{ settings.enAutoRead=on; saveSettings(); }))); }
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
   else if(LANG==='vi' && !Voices.isGood(vv)) {
     const h=el('button','pbtn','✨ '+tr('Cài giọng hay hơn','Better voice')); h.onclick=showVoiceHelp;

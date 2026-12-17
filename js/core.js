@@ -38,7 +38,7 @@ function saveSettings(){ store.set('settings', settings);
   if(p && (p.level!==settings.level || p.callName!==settings.callName)){ p.level=settings.level; p.callName=settings.callName; store.set('profiles', L); } }
 /* ---------- ngôn ngữ: 'vi' hoặc 'en' ---------- */
 let LANG = settings.lang==='en' ? 'en' : 'vi';
-const APP_VERSION = '2026-12-17 · 186';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-17 · 187';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -786,7 +786,7 @@ function quiz(area, o){
   area.append(trail, prompt, choices, rep);
   function endRound(){
     // sao có thông tin: nói rõ bé làm được gì, không chỉ "hết lượt rồi"
-    const info = first>=RL ? tr(`Bé đúng ngay cả ${RL} câu!`, `All ${RL} right first time!`) : tr(`Bé đúng ngay ${first} trên ${RL} câu!`, `${first} of ${RL} right first time!`);
+    const info = tr(`Xong ${RL} câu – nghỉ tay rồi chơi tiếp nhé!`, `${RL} done – take a breath, then play on!`);   // bản 187: bỏ câu đếm đúng (không áp lực điểm)
     Reward.showChest(area, {info, again(){ done=0; first=0; mysAt=pickMys(); drawTrail(); round(); }, home: goHome});
   }
   /* kiểu câu trong lượt: 'choice' (4 nút) hoặc các hàm sinh bài o.tasks[i] (js/formats.js) */
@@ -872,8 +872,10 @@ function quiz(area, o){
     function onWrong(b, text){
       if(b){ b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 600); }
       // bản 181: tiếng Anh cho bé nhỏ (o.gentle): không âm báo sai, không mặt buồn – bạn đồng hành tự nhận nhầm, cho nghe lại câu hỏi rồi thử lại
-      const soft=!!(o.gentle && o.gentle());
-      if(soft){ sfx.tap(); text=[tr('Ồ, mình cũng hay nhầm hai cái này! Mình nghe lại nhé.','Oh, I mix those up too! Let\'s listen again.')].concat(askText() || []); }
+      const soft=o.gentle ? o.gentle() : false;   // true | 'teen' | false
+      if(soft==='teen'){ sfx.tap(); const why=target && target.why; text=tr('Chưa khớp – xem gợi ý nhé.','Not quite – check the hint.')+(why ? ' 💡 '+why : '');
+        let wh=prompt.querySelector('.whyhint'); if(!wh){ wh=el('div','whyhint'); prompt.appendChild(wh); } wh.textContent=text; }   // bản 187: lớp 6–12 – không âm báo sai, không gọi "bé", có gợi ý ngữ pháp
+      else if(soft){ sfx.tap(); text=[tr('Ồ, mình cũng hay nhầm hai cái này! Mình nghe lại nhé.','Oh, I mix those up too! Let\'s listen again.')].concat(askText() || []); }
       else { sfx.bad(); Mascot.oops(); }
       // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
       if(++miss===2) lvl=Math.max(0, lvl-2);

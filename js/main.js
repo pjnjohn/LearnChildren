@@ -294,7 +294,7 @@ function pickLevel(){
     b.onclick=()=>{ settings.level=l; saveSettings(); p.remove(); sfx.good(); renderHome(); if(!$('#parent').hidden) renderParent(); say(l==='mn'?tr('Mầm non','Preschool'):tr('Lớp '+l,'Grade '+l)); };
     g.appendChild(b);
   });
-  c.append(el('div','word','🎓 '+tr('Bé học lớp mấy?','Which grade?')), g);
+  c.append(el('div','word','🎓 '+(+settings.level>=6 ? tr('Bạn học lớp mấy?','Which grade?') : tr('Bé học lớp mấy?','Which grade?'))), g);   // bản 187: lớp 6+ không gọi "bé"
   p.appendChild(c); p.onclick=e=>{ if(e.target===p) p.remove(); }; document.body.appendChild(p);
 }
 $('#pback').onclick=closeParent;

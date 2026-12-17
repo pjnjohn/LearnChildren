@@ -1599,3 +1599,5 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .escn-end{display:flex;gap:14px;justify-content:center}.escn-end .btn{font-size:22px;padding:12px 26px}
 .en10sc{margin:4px 0 0}
 @media (orientation:portrait){.escn-stage{aspect-ratio:1/1;max-height:46vh}}
+/* bản 187: lớp 6–12 chọn chưa khớp – dòng gợi ý nhẹ dưới câu hỏi (không đỏ, không mặt buồn) */
+.whyhint{margin-top:8px;font-size:.62em;font-weight:600;color:var(--ink-soft,#4c5070);background:rgba(120,140,220,.12);border-radius:12px;padding:6px 12px;display:inline-block}

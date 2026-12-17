@@ -3215,8 +3215,7 @@ test('content-other-4: Khoa học, Lịch sử và Địa lí, Tin học & Công
     'Thực vật và động vật cần gì để sống', 'Phòng bệnh do ăn uống, thực phẩm an toàn', 'Phòng tránh đuối nước', 'Địa phương em, bản đồ', 'Trung du và miền núi Bắc Bộ', 'Đồng bằng Bắc Bộ, Thăng Long – Hà Nội',
     'Duyên hải miền Trung, Cố đô Huế, Hội An', 'Tây Nguyên', 'Nam Bộ, Thành phố Hồ Chí Minh', 'Tin học: máy tính, Internet và sáng tạo', 'Công nghệ: hoa, cây cảnh, lắp ghép và đồ chơi dân gian'])
     assert((r.sci[t] || 0) >= 4, `Khoa học / Lịch sử – Địa lí / Tin học – Công nghệ 4 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ['Countries and nationalities', 'Daily routine and time', 'School subjects and timetable', 'Birthdays, months and ordinal numbers', "Abilities: can / can't", 'My school', 'Describing people',
-    'Jobs and workplaces', 'Food, drinks and prices', 'Yesterday: the past', 'Weather and seasons', 'Plans: be going to', 'Asking the way'])
+  for (const t of ["Present simple", "Telling the time", "Months", "Plural nouns", "Prepositions", "Vocabulary: verbs", "Countries", "Daily routine and time", "School subjects and timetable", "Birthdays, months and ordinal numbers", "Abilities: can / can't", "My school", "Describing people", "Jobs and workplaces", "Food, drinks and prices", "Yesterday: the past", "Weather and seasons", "Asking the way"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 5, `Tiếng Anh 4 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ['Đọc hiểu', 'Danh từ chung, danh từ riêng', 'Chủ ngữ, vị ngữ', 'Từ chỉ thời gian: đã, đang, sẽ', 'Dấu gạch ngang, dấu ngoặc kép, dấu ngoặc đơn', 'Viết tên cơ quan, tổ chức',
     'Mở rộng vốn từ theo chủ điểm', 'Câu chủ đề, cấu tạo bài văn, tra từ điển'])
@@ -3244,8 +3243,7 @@ test('content-other-5: Khoa học, Lịch sử và Địa lí, Tin học & Công
     'Những quốc gia đầu tiên, đấu tranh giành độc lập', 'Thời Lý, Trần, Lê, Nguyễn', 'Việt Nam từ năm 1945 đến nay', 'Láng giềng, châu lục, đại dương, văn minh thế giới',
     'Tin học: tìm kiếm, tổ chức thông tin và lập trình', 'Công nghệ: sáng chế, thiết kế và mô hình'])
     assert((r.sci[t] || 0) >= 7, `Khoa học / Lịch sử – Địa lí / Tin học – Công nghệ 5 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ['All about me', 'Daily routines: how often', 'Future jobs', 'Past trips and holidays', 'Health and advice: should', 'Accidents and warnings', 'Festivals and special days',
-    'Weather forecast: will', 'Transport and directions', 'Comparing places', 'Books and stories', 'Lessons and learning English'])
+  for (const t of ["Present continuous", "Past simple", "Prepositions", "Present simple", "Vocabulary: verbs", "All about me", "Daily routines: how often", "Future jobs", "Past trips and holidays", "Health and advice: should", "Festivals and special days", "Weather forecast: will", "Transport and directions", "Books and stories", "Lessons and learning English", "Countries and nationalities", "Plans: be going to", "Accidents and warnings"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 6, `Tiếng Anh 5 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ['Đọc hiểu', 'Nghĩa gốc, nghĩa chuyển', 'Cặp kết từ nối các vế câu ghép', 'Điệp từ, điệp ngữ', 'Viết hoa thể hiện sự tôn trọng đặc biệt', 'Mở rộng vốn từ theo chủ điểm',
     'Viết: tả cảnh, tả người, nêu ý kiến, chương trình hoạt động'])
@@ -3271,7 +3269,7 @@ test('content-other-6: Khoa học, Lịch sử và Địa lí, Tin học & Công
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Mở đầu khoa học tự nhiên, an toàn phòng thực hành", "Các phép đo: chiều dài, khối lượng, thời gian, nhiệt độ", "Oxygen và không khí", "Vật liệu, nhiên liệu, nguyên liệu, lương thực – thực phẩm", "Chất tinh khiết, hỗn hợp, tách chất", "Từ tế bào đến cơ thể", "Đa dạng thế giới sống", "Lực trong đời sống", "Năng lượng và sự chuyển hoá", "Trái Đất và bầu trời", "Lịch sử: thời gian và xã hội nguyên thuỷ", "Xã hội cổ đại", "Văn Lang – Âu Lạc và các vương quốc cổ", "Thời Bắc thuộc và đấu tranh giành độc lập", "Địa lí: bản đồ, kinh tuyến, vĩ tuyến", "Trái Đất: chuyển động, cấu tạo, địa hình", "Khí hậu, nước, đất và sinh vật", "Tin học: thông tin, mạng máy tính, thuật toán", "Công nghệ: nhà ở, thực phẩm, trang phục, đồ dùng điện", "Giáo dục công dân: công dân và quyền trẻ em"])
     assert((r.sci[t] || 0) >= 8, `KHTN / Lịch sử – Địa lí / Tin học / Công nghệ / GDCD 6 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["Cities of the world: possessives", "Houses in the future: will / might", "My friends: appearance and personality", "My house: there is / there are", "My neighbourhood: comparing", "My new school", "Natural wonders: must / mustn't", "Our greener world: if", "Robots: can / could", "Sports and games: past simple", "Television: question words and linking words", "Tet holiday: should, some / any"])
+  for (const t of ["Tuần đầu cấp hai", "Góc riêng của mình", "Hội bạn thân", "Quanh khu mình ở", "Những nơi hoang dã", "Tết nhà mình", "Xem gì tối nay", "Ra sân nào", "Thành phố khắp nơi", "Nhà năm 2050", "Sống xanh", "Phòng thí nghiệm rô-bốt", "Comparatives", "Superlatives"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 7, `Tiếng Anh 6 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại", "Từ đơn và từ phức", "Cụm danh từ, cụm động từ, cụm tính từ", "Ẩn dụ và hoán dụ", "Từ mượn và nghĩa của từ", "Trạng ngữ", "Dấu câu: dấu chấm phẩy, dấu ngoặc kép", "Viết: kể lại trải nghiệm, tả cảnh sinh hoạt, trình bày ý kiến"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 6 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -3296,7 +3294,7 @@ test('content-other-7: Khoa học, Lịch sử và Địa lí, Tin học & Công
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Phương pháp và kĩ năng học tập khoa học tự nhiên", "Nguyên tử", "Nguyên tố hoá học và bảng tuần hoàn", "Phân tử, liên kết hoá học, hoá trị", "Tốc độ chuyển động", "Âm thanh", "Ánh sáng", "Từ: nam châm, từ trường", "Trao đổi chất và chuyển hoá năng lượng ở sinh vật", "Cảm ứng, sinh trưởng và sinh sản ở sinh vật", "Tây Âu thời trung đại", "Trung Quốc, Ấn Độ, Đông Nam Á thời trung đại", "Việt Nam thời Ngô, Đinh, Tiền Lê, Lý", "Việt Nam thời Trần, Hồ, khởi nghĩa Lam Sơn, Lê sơ", "Địa lí: châu Âu và châu Á", "Địa lí: châu Phi và châu Mỹ", "Địa lí: châu Đại Dương và châu Nam Cực", "Tin học: thiết bị, mạng xã hội, bảng tính, thuật toán", "Công nghệ: trồng trọt, lâm nghiệp, chăn nuôi, thuỷ sản", "Giáo dục công dân: di sản văn hoá, kĩ năng sống, pháp luật"])
     assert((r.sci[t] || 0) >= 8, `KHTN / Lịch sử – Địa lí / Tin học / Công nghệ / GDCD 7 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["A visit to a school: prepositions", "Community service: past simple", "Energy sources: present continuous", "English-speaking countries: articles", "Festivals around the world: Yes / No questions", "Films: although, however", "Food and drink: quantities", "Healthy living", "Hobbies: like + V-ing", "Music and arts: comparisons", "Traffic: it for distance, should", "Travelling in the future: will, possessive pronouns"])
+  for (const t of ["Đam mê riêng", "Khoẻ từ thói quen", "Chung tay", "Sân khấu và giai điệu", "Hôm nay ăn gì", "Ghé trường bạn", "Đường phố an toàn", "Mê phim", "Lễ hội bốn phương", "Năng lượng quanh ta", "Đi lại tương lai", "Những nơi nói tiếng Anh"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 7, `Tiếng Anh 7 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại", "Phó từ và số từ", "Mở rộng thành phần câu bằng cụm từ", "Nói quá, nói giảm nói tránh", "Liên kết, mạch lạc và nghĩa của từ", "Viết: tóm tắt, phân tích nhân vật, nghị luận, thuyết minh"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 7 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -3321,7 +3319,7 @@ test('content-other-8: Khoa học, Lịch sử và Địa lí, Tin học & Công
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Phản ứng hoá học", "Mol, dung dịch, tốc độ phản ứng", "Acid, base, oxide, muối", "Khối lượng riêng, áp suất, lực đẩy Archimedes", "Đòn bẩy, moment lực", "Điện", "Nhiệt", "Cơ thể người: vận động, tiêu hoá, tuần hoàn, hô hấp", "Cơ thể người: bài tiết, thần kinh, nội tiết, da", "Sinh vật và môi trường", "Cách mạng tư sản và cách mạng công nghiệp", "Thế giới cuối thế kỉ XIX – đầu thế kỉ XX", "Việt Nam từ thế kỉ XVI đến thế kỉ XVIII", "Việt Nam từ thế kỉ XIX đến đầu thế kỉ XX", "Châu Á thế kỉ XIX: Nhật Bản, Trung Quốc, Ấn Độ, Đông Nam Á", "Địa lí Việt Nam: vị trí, lãnh thổ, địa hình, khoáng sản", "Địa lí Việt Nam: khí hậu, sông ngòi", "Địa lí Việt Nam: đất, sinh vật, biển đảo", "Tin học: thông tin số, bảng tính, lập trình", "Công nghệ: vẽ kĩ thuật, cơ khí, kĩ thuật điện", "Giáo dục công dân: lao động, lẽ phải, phòng ngừa nguy hiểm"])
     assert((r.sci[t] || 0) >= 8, `KHTN / Lịch sử – Địa lí / Tin học / Công nghệ / GDCD 8 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["Communication in the future: prepositions, possessives", "Environmental protection: time clauses", "Ethnic groups of Viet Nam: questions, nouns", "Leisure time: verbs of liking", "Life in the countryside: comparative adverbs", "Life on other planets: reported questions", "Lifestyles: will, first conditional", "Natural disasters: past continuous", "Our customs and traditions: articles", "Science and technology: reported speech", "Shopping: adverbs of frequency, timetables", "Teenagers: simple and compound sentences"])
+  for (const t of ["Giờ rảnh của mình", "Mấy ngày về quê", "Tuổi mười ba", "Năm mươi tư sắc màu", "Nếp nhà mình", "Mỗi nơi một nếp sống", "Giữ xanh khu phố", "Đi chợ, đi siêu thị", "Khi thiên tai đến", "Liên lạc mai sau", "Phòng thí nghiệm nhỏ", "Ngoài Trái Đất", "Synonyms"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 8, `Tiếng Anh 8 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại lớp 8", "Từ tượng hình, từ tượng thanh", "Kiểu đoạn văn", "Thành phần biệt lập", "Đảo ngữ, câu hỏi tu từ", "Nghĩa tường minh, hàm ẩn; biệt ngữ, từ ngữ địa phương", "Câu khẳng định, câu phủ định", "Viết: kể chuyến đi, phân tích tác phẩm, nghị luận, thuyết minh, kiến nghị"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 8 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -3346,7 +3344,7 @@ test('content-other-9: Khoa học, Lịch sử và Địa lí, Tin học & Công
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Năng lượng cơ học: động năng, thế năng, công, công suất", "Ánh sáng: khúc xạ, lăng kính, thấu kính", "Điện: điện trở, định luật Ohm, năng lượng điện", "Điện từ và năng lượng với cuộc sống", "Kim loại và phi kim", "Hợp chất hữu cơ, hydrocarbon, nhiên liệu", "Ethylic alcohol, acetic acid, lipid, carbohydrate, protein, polymer", "Di truyền học: Mendel, gene, nhiễm sắc thể", "Đột biến, công nghệ di truyền, tiến hoá", "Thế giới từ 1918 đến 1945", "Việt Nam từ 1918 đến 1945", "Việt Nam từ 1945 đến 1954", "Việt Nam từ 1954 đến 1975", "Việt Nam từ 1975 đến nay", "Thế giới từ 1945 đến nay", "Địa lí Việt Nam: dân cư và các ngành kinh tế", "Địa lí Việt Nam: các vùng kinh tế và biển đảo", "Tin học: mô phỏng, bảng tính nâng cao, giải quyết vấn đề", "Công nghệ và định hướng nghề nghiệp", "Giáo dục công dân: lí tưởng sống, khoan dung, pháp luật"])
     assert((r.sci[t] || 0) >= 8, `KHTN / Lịch sử – Địa lí / Tin học / Công nghệ / GDCD 9 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["Career choices: although, so … that, because", "City life: double comparatives", "Electronic devices: suggest / advise / recommend", "Healthy living for teens: modals in conditionals", "Local community: question word + to-infinitive", "Natural wonders: reported Yes / No questions", "Our experiences: present perfect", "Planet Earth: non-defining relative clauses", "Remembering the past: past continuous, wish", "Tourism: relative pronouns", "Vietnamese lifestyle then and now: to-infinitive, V-ing", "World Englishes: defining relative clauses"])
+  for (const t of ["Relative pronouns", "Reported speech", "Phố phường quanh mình", "Nhịp sống thành phố", "Khoẻ ở tuổi mười bốn", "Ngày xưa bà kể", "Những lần đầu tiên", "Xưa và nay", "Kỳ quan đất trời", "Xách ba lô lên", "Tiếng Anh khắp nơi", "Ngôi nhà Trái Đất", "Thiết bị trong tay", "Mai mình làm gì?"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 8, `Tiếng Anh 9 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại lớp 9", "Cách dẫn trực tiếp, cách dẫn gián tiếp", "Câu đơn, câu ghép", "Câu rút gọn, câu đặc biệt", "Chơi chữ, điệp thanh, điệp vần, điển tích, điển cố", "Nghĩa mới của từ, từ mượn, chữ Nôm, chữ Quốc ngữ", "Viết: nghị luận xã hội, phân tích tác phẩm, thuyết minh, quảng cáo"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 9 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -3371,7 +3369,7 @@ test('content-other-10: Khoa học, Lịch sử và Địa lí, Tin học & Côn
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Vật lí: động học", "Vật lí: động lực học", "Vật lí: năng lượng, động lượng, chuyển động tròn, biến dạng", "Hoá học: nguyên tử và bảng tuần hoàn", "Hoá học: liên kết hoá học", "Hoá học: oxi hoá – khử, năng lượng, tốc độ phản ứng, halogen", "Sinh học: thành phần hoá học và cấu trúc tế bào", "Sinh học: chuyển hoá năng lượng, phân bào, vi sinh vật, virus", "Lịch sử: sử học và các nền văn minh thế giới", "Lịch sử: văn minh Đông Nam Á và Việt Nam thời cổ", "Lịch sử: văn minh Đại Việt và cộng đồng các dân tộc Việt Nam", "Địa lí: Trái Đất và thạch quyển", "Địa lí: khí quyển, thuỷ quyển, sinh quyển", "Địa lí: dân cư, kinh tế, phát triển bền vững", "Giáo dục kinh tế và pháp luật: kinh tế", "Giáo dục kinh tế và pháp luật: pháp luật và Hiến pháp", "Tin học: máy tính, mạng và xã hội tri thức", "Tin học: lập trình Python", "Công nghệ: thiết kế, kĩ thuật và trồng trọt"])
     assert((r.sci[t] || 0) >= 8, `Lí / Hoá / Sinh / Sử / Địa / KTPL / Tin học / Công nghệ 10 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["Ecotourism: conditional sentences types 1 and 2", "Family life: present simple and continuous", "For a better community: past simple and past continuous", "Gender equality: passive voice with modals", "Humans and the environment: will, be going to, passive", "Inventions: present perfect, gerunds and to-infinitives", "Music: compound sentences, to-infinitive and bare infinitive", "New ways to learn: relative clauses", "Protecting the environment: reported speech", "Viet Nam and international organisations: comparisons"])
+  for (const t of ["Việc nhà chia đôi", "Dấu chân xanh", "Giai điệu quanh ta", "Góp sức cho khu mình", "Ý tưởng đổi đời", "Ai cũng như nhau", "Việt Nam trên bàn tròn thế giới", "Học kiểu mới", "Giữ rừng giữ biển", "Du lịch nhẹ chân", "Phrasal verbs", "Linking words"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 8, `Tiếng Anh 10 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại lớp 10", "Lỗi dùng từ và trật tự từ", "Chêm xen, liệt kê", "Trích dẫn, cước chú, phương tiện phi ngôn ngữ", "Nguyễn Trãi và văn học trung đại", "Viết, nói và nghe lớp 10"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 10 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -3396,7 +3394,7 @@ test('content-other-11: Khoa học, Lịch sử và Địa lí, Tin học & Côn
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Vật lí: dao động", "Vật lí: sóng", "Vật lí: điện trường, dòng điện, mạch điện", "Hoá học: cân bằng hoá học, nitrogen và sulfur", "Hoá học: đại cương hữu cơ và hydrocarbon", "Hoá học: dẫn xuất halogen, alcohol, phenol, carbonyl, carboxylic acid", "Sinh học: trao đổi chất và chuyển hoá năng lượng ở sinh vật", "Sinh học: cảm ứng, sinh trưởng – phát triển, sinh sản", "Lịch sử: cách mạng tư sản, chủ nghĩa tư bản, chủ nghĩa xã hội", "Lịch sử: Đông Nam Á giành độc lập và chiến tranh bảo vệ Tổ quốc của Việt Nam", "Lịch sử: các cuộc cải cách lớn và Biển Đông", "Địa lí: toàn cầu hoá và các nhóm nước", "Địa lí: Liên minh châu Âu, Đông Nam Á, Tây Nam Á", "Địa lí: Hoa Kỳ, Liên bang Nga, Nhật Bản, Trung Quốc, Ô-xtrây-li-a, Nam Phi", "Giáo dục kinh tế và pháp luật: kinh tế thị trường, lao động, kinh doanh", "Giáo dục kinh tế và pháp luật: quyền bình đẳng và quyền tự do cơ bản", "Tin học: hệ điều hành, phần mềm, mạng và đạo đức số", "Tin học: cơ sở dữ liệu và thuật toán", "Công nghệ: cơ khí và chăn nuôi"])
     assert((r.sci[t] || 0) >= 8, `Lí / Hoá / Sinh / Sử / Địa / KTPL / Tin học / Công nghệ 11 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["A long and healthy life: past simple and present perfect", "ASEAN and Viet Nam: gerunds", "Becoming independent: cleft sentences", "Cities of the future: stative and linking verbs", "Education options for school-leavers: perfect gerunds and participles", "Global warming: participle clauses", "Preserving our heritage: to-infinitive clauses", "Social issues: linking words", "The ecosystem: compound nouns", "The generation gap: must, have to, should"])
+  for (const t of ["Sống khoẻ sống lâu", "Ông bà, bố mẹ và mình", "Thành phố mai sau", "Láng giềng Đông Nam Á", "Trái đất nóng lên", "Giữ hồn di sản", "Sau lớp 12 đi đâu", "Tự lập", "Chuyện xã hội", "Mạng lưới sự sống", "Phrasal verbs"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 8, `Tiếng Anh 11 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại lớp 11", "Ngôn ngữ nói và ngôn ngữ viết", "Lỗi về thành phần câu", "Lặp cấu trúc và phép đối", "Nguyễn Du và các tác giả lớp 11", "Viết, nói và nghe lớp 11"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 11 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -3421,7 +3419,7 @@ test('content-other-12: Khoa học, Lịch sử và Địa lí, Tin học & Côn
     return {sci:c(sci), eng:c(eng), vie:c(vie), bad:[...new Set(bad)].slice(0,8), d4:d4.length, d4good:d4.filter(d=>d[1]).length, d3:d3.length, dnew:d4.filter(d=>NEW.test(d[0])).length}; })()`);
   for (const t of ["Vật lí: vật lí nhiệt và khí lí tưởng", "Vật lí: từ trường, cảm ứng điện từ, dòng điện xoay chiều", "Vật lí: hạt nhân và phóng xạ", "Hoá học: ester, lipid, carbohydrate", "Hoá học: hợp chất chứa nitrogen và polymer", "Hoá học: pin điện, điện phân, kim loại", "Sinh học: di truyền học", "Sinh học: tiến hoá", "Sinh học: sinh thái học và môi trường", "Lịch sử: thế giới sau năm 1945 và ASEAN", "Lịch sử: Cách mạng tháng Tám và hai cuộc kháng chiến (1945–1975)", "Lịch sử: Đổi mới, đối ngoại và Chủ tịch Hồ Chí Minh", "Địa lí Việt Nam: tự nhiên", "Địa lí Việt Nam: dân cư và các ngành kinh tế", "Địa lí Việt Nam: các vùng kinh tế và biển đảo", "Giáo dục kinh tế và pháp luật: tăng trưởng, hội nhập, bảo hiểm, kinh doanh", "Giáo dục kinh tế và pháp luật: quyền, nghĩa vụ công dân và luật quốc tế", "Tin học: trí tuệ nhân tạo và mạng máy tính", "Tin học: tạo trang web với HTML và CSS", "Công nghệ: điện – điện tử, lâm nghiệp – thuỷ sản"])
     assert((r.sci[t] || 0) >= 8, `Lí / Hoá / Sinh / Sử / Địa / KTPL / Tin học / Công nghệ 12 thiếu/ít "${t}": ${r.sci[t] || 0}`);
-  for (const t of ["A multicultural world: articles", "Artificial intelligence: active and passive causatives", "Career paths: three-word phrasal verbs", "Green living: verbs with prepositions and relative clauses", "Life stories: past simple and past continuous", "Lifelong learning: reported orders, requests and advice", "Mass media: adverbial clauses of manner and result", "The world of work: simple, compound and complex sentences", "Urbanisation: present perfect and double comparatives", "Wildlife conservation: adverbial clauses of condition and comparison"])
+  for (const t of ["Những cuộc đời truyền cảm hứng", "Thế giới nhiều màu", "Sống xanh mỗi ngày", "Phố lớn lên", "Thế giới việc làm", "Trí tuệ nhân tạo và mình", "Tin tức và bảng tin", "Giữ muông thú", "Con đường nghề", "Học mãi", "Passive voice"])   // bản 187: tên chủ đề mới (J0/N0/L0/P0/R0)
     assert((r.eng[t] || 0) >= 8, `Tiếng Anh 12 thiếu/ít "${t}": ${r.eng[t] || 0}`);
   for (const t of ["Đọc hiểu", "Đặc điểm thể loại và phong cách lớp 12", "Ngôn ngữ trang trọng, thân mật và giữ gìn tiếng Việt", "Lỗi logic và câu mơ hồ", "Nói mỉa và nghịch ngữ", "Hồ Chí Minh và văn học lớp 12", "Viết, nói và nghe lớp 12"])
     assert((r.vie[t] || 0) >= 6, `Ngữ văn 12 thiếu/ít "${t}": ${r.vie[t] || 0}`);
@@ -7316,7 +7314,7 @@ test('answer-audit: không câu nào có lựa chọn sai mà thực ra bằng �
 });
 
 /* ===================== SAO CÓ THÔNG TIN + VÙNG CHẠM (bản 65) ===================== */
-test('round-info: hết lượt, màn rương nói rõ bé đúng ngay mấy câu (không chỉ "hết lượt rồi")', async () => {
+test('round-info: hết lượt, màn rương nói đã xong mấy câu – bản 187 không đếm câu đúng (không áp lực điểm)', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   await ev(`openGame('compare')`); await waitFor(`document.querySelectorAll('#stage .choice').length>=2`, 6000);
   for (let i = 0; i < 5; i++) {
@@ -7327,7 +7325,7 @@ test('round-info: hết lượt, màn rương nói rõ bé đúng ngay mấy câ
   }
   await waitFor(`!!document.querySelector('#stage .chestwrap')`, 8000);
   const info = await ev(`(document.querySelector('#stage .chestinfo')||{}).textContent||''`);
-  assert(/4/.test(info) && /5/.test(info), 'Màn rương ghi "đúng ngay 4 trên 5 câu", nhận: ' + info);
+  assert(/5/.test(info) && !/4|trên|đúng/.test(info), 'Màn rương ghi "Xong 5 câu", không đếm câu đúng, nhận: ' + info);
   const fit = await ev(`(()=>{ const b=document.querySelector('#stage .chestbox').getBoundingClientRect(); return b.top>=0 && b.bottom<=innerHeight; })()`);
   assert(fit, 'Màn rương vẫn vừa màn hình');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -8000,7 +7998,7 @@ test('english-voice: bản 180 – tiếng Anh đọc bằng giọng AI chạy t
   assert(o.notReady.ai === 0 && o.notReady.tts === 1 && o.notReady.need && o.notReady.prep >= 1, 'chưa nạp: đọc giọng máy, nạp ngầm ' + JSON.stringify(o.notReady));
   eq(o.ready.ai.join('|'), 'Hello!|I see a cat.', 'đã nạp: mọi câu đọc giọng AI, từng câu'); eq(o.ready.tts, 0, 'không lẫn giọng máy');
   assert(o.ready.words >= 4, 'chữ sáng theo giọng AI ' + o.ready.words);
-  assert(o.uk.ai === 0 && o.uk.tts === 1, 'Anh-Anh: giọng máy ' + JSON.stringify(o.uk)); eq(o.offWanted, false, 'bố mẹ tắt giọng AI tiếng Anh');
+  assert(o.uk.ai === 1 && o.uk.tts === 0, 'Anh-Anh: giọng AI en_GB (bản 186) ' + JSON.stringify(o.uk)); eq(o.offWanted, false, 'bố mẹ tắt giọng AI tiếng Anh');
   eq(o.carUs + ' ' + o.hotUs, '/kɑːr/ /hɑːt/', 'IPA Anh-Mỹ'); eq(o.carUk + ' ' + o.hotUk, '/kɑː/ /hɒt/', 'IPA Anh-Anh');
   assert(/kɑː\/</.test(o.bi) && /kɑːr\/</.test(o.bi2), 'biName đổi IPA theo giọng ' + o.bi + ' | ' + o.bi2);
   eq(JSON.stringify(o.auto), '[true,true,true,false,false]', 'tự đọc mầm non – lớp 5'); eq(o.autoOff, false, 'bố mẹ tắt tự đọc');
@@ -8100,9 +8098,9 @@ test('english-world: bản 181 – 🌍 Thế giới tiếng Anh trên bản đ�
   assert(bd.music === 'music' && bd.bed && bd.bed.id === 'colors' && bd.bed.days.length === 1 && bd.again === 'colors', 'rồi mới nhạc ru, ghi một tối, tối sau vẫn truyện đó ' + JSON.stringify(bd));
   // tiếng Anh mầm non: chọn sai không âm báo sai, không mặt buồn
   await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn', homeStyle:'map'}))` });
-  const gw = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let oops=0, bad=0; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; }; openGame('english'); await w(800);
+  const gw = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let oops=0, bad=0; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; }; let b=null; for(let k=0;k<8 && !b;k++){ openGame('english'); await w(800);   // câu đầu có thể là dạng ghép tranh (không nút sai) – mở lại
     const st=document.querySelector('#start .btn, #start button'); if(st) st.click(); await w(600);
-    let b=null; for(let i=0;i<30 && !b;i++){ b=[...document.querySelectorAll('#stage button')].find(x=>x.__ok===false); if(!b) await w(200); }
+    for(let i=0;i<10 && !b;i++){ b=[...document.querySelectorAll('#stage button')].find(x=>x.__ok===false); if(!b) await w(200); } }
     if(b) b.click(); await w(200); return {clicked:!!b, oops, bad}; })()`);
   assert(gw.clicked && gw.oops === 0 && gw.bad === 0, 'tiếng Anh mầm non: sai không âm báo sai, không mặt buồn ' + JSON.stringify(gw));
   // vừa khung
@@ -8136,6 +8134,84 @@ test('english-f0: F0 lớp 2 – chọn sai không âm báo sai, không mặt bu
   assert(/No\? OK\. Do you like/.test(lk.said), 'cáo đáp theo lựa chọn 👎 ' + lk.said);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('english-j0: bản 187 – lớp 4 không còn phương án viết sai dạng, câu về bản thân nhận cả hai đáp và cáo đáp theo lựa chọn, số nhiều chạm tranh, động từ của lớp 4, không much/many, quốc tịch và going to chuyển lên lớp 5', async () => {
+  await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:4}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const BAD=/\\bI cans\\b|can to \\w|There is twenty|\\bI plays\\b|\\bI were\\b|\\bHe were\\b|\\bI be in\\b|\\bI going to\\b|going play|next of\\b|next the\\b|is get up|is go |are go |in (Mon|Tues|Wednes|Thurs|Fri)days|at (Mon|Tues|Wednes|Thurs|Fri)days|more tall|most tall|mouses|childs|knifes|sheeps|between the bakery\\.|among the|I am badminton|We are football|Yes, I am\\.\\s*$/;
+    const o={bad:[], self:[], reply:[], nat:0, going:0, verbs:new Set(), plural:0, mm:0}; const V4=new Set(['go','eat','drink','swim','play','watch','visit','dance','sing','read','write','have','do','make','study','wash','run','fly']);
+    for(const f of ENG[4]) for(let i=0;i<500;i++){ const q=f(); if(!q || !q.opts) continue; const all=q.opts.map(x=>plain(String(x))).join(' | ');
+      if(BAD.test(all) && !/Would you like/.test(q.sayEn||'')) o.bad.push(plain(q.q).slice(0,60)+' → '+all);
+      if(/nationality|going to/i.test(q.sayEn||'')) /nationality/i.test(q.sayEn) ? o.nat++ : o.going++;
+      if(/^(Is there|Are there|Were you|Did you|Can you|Would you like some)/.test(q.sayEn||'') && /your|you/.test(q.sayEn)){ if(!(q.alts && q.alts.length)) o.self.push(q.sayEn); else [q.a, ...q.alts].forEach(v=>{ if(!q.replies || !q.replies[v]) o.reply.push(q.sayEn+' :: '+v); }); }
+      if(/Plural/.test(q.topic) && /s{2,}\\b|mouses|childs/.test(all)) o.plural++;
+      if(/Vocabulary: verbs|Present simple/.test(q.topic)){ const m=plain(q.q).match(/\\((\\w+)\\)|^(\\w+) nghĩa/); if(m) o.verbs.add(m[1]||m[2]); } }
+    (ENG_TASKS[4]||[]).forEach(f=>{ const t=f(); if(t && /much/i.test(String(t.topic))) o.mm++; }); (ENG_TASKS[5]||[]).forEach(f=>{ const t=f(); if(t && /much/i.test(String(t.topic))) o.mm++; });
+    o.outV=[...o.verbs].filter(v=>!V4.has(v)); o.verbs=o.verbs.size; o.bad=o.bad.slice(0,4); o.self=[...new Set(o.self)].slice(0,4); o.reply=[...new Set(o.reply)].slice(0,4); return o; })()`);
+  eq(r.bad.length, 0, 'phương án viết sai dạng: ' + r.bad.join(' || '));
+  eq(r.self.length, 0, 'câu về bản thân phải nhận cả hai đáp: ' + r.self.join(' | ')); eq(r.reply.length, 0, 'cáo đáp theo từng lựa chọn: ' + r.reply.join(' | '));
+  assert(r.nat === 0 && r.going === 0, 'lớp 4 không còn quốc tịch / going to ' + JSON.stringify(r)); eq(r.mm, 0, 'không có trò much/many ở lớp 4–5');
+  eq(r.outV.length, 0, 'động từ ngoài chủ đề lớp 4: ' + r.outV); eq(r.plural, 0, 'số nhiều luôn viết đúng');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('english-n0: bản 187 – lớp 5 không còn phương án viết sai dạng (goed, seed, I lives, by foot…), câu về bản thân / ý kiến nhận mọi đáp hợp lệ và cáo đáp theo lựa chọn, không so sánh, không much/many, có quốc tịch và going to, xếp câu soạn sẵn', async () => {
+  await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:5}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const BAD=/goed|\\bseed\\b|eated|buyed|haved|taked|singed|\\bI lives\\b|I am live|three floor|in the third floor|We'll gave|It will in|It is be|by foot|in foot|on bike\\b|on train|with train|at train|take can|take by|I like read\\b|it's interest\\.|four lesson\\b|four time a|I has\\b|usually am|beautifuler|more big|\\bI goes\\b|We gives|It take |ago\\.|I'm read |I reading|I likes|best rabbit|asks the crow sing|Yes, I do\\. It is|Yes, I was\\. It did|very far ago|stadium yesterday/;
+    const o={bad:[], reply:[], nat:0, going:0, fn:'', ord:[]};
+    for(const f of ENG[5]) for(let i=0;i<500;i++){ const q=f(); if(!q || !q.opts) continue; const all=q.opts.map(x=>plain(String(x))).join(' | ');
+      if(BAD.test(all)) o.bad.push(plain(q.q).slice(0,60)+' → '+all);
+      if(/nationality/i.test(q.sayEn||'') || /He is \\w+\\. He is from/.test(plain(q.q))) o.nat++; if(/going to/i.test(q.sayEn||'')) o.going++;
+      if(q.alts && q.alts.length) [q.a, ...q.alts].forEach(v=>{ if(!q.opts.includes(v)) o.reply.push('thiếu '+v); if(!q.replies || !q.replies[v]) o.reply.push((q.sayEn||'')+' :: '+v); }); }
+    const self=['Did you enjoy the trip?','Will you join the Sports Day?','What kind of stories do you like?','What do you think of the story?','Which character do you like best?','Why do you learn English?'];
+    const seen={}; for(const f of ENG[5]) for(let i=0;i<500;i++){ const q=f(); if(q && self.includes(q.sayEn)) seen[q.sayEn]=(q.alts||[]).length; }
+    o.selfMissing=self.filter(x=>!seen[x]);
+    o.fn=[comparative, muchMany, cmpQ5].filter(f=>ENG[5].includes(f)).length;
+    for(let i=0;i<20;i++){ const t=ENG_TASKS[5][2](); o.ord.push(t.items.join(' ')); }
+    o.bad=o.bad.slice(0,4); o.reply=[...new Set(o.reply)].slice(0,4); o.ordOk=o.ord.every(x=>/(always|usually|often|sometimes|never)/.test(x)); return o; })()`);
+  eq(r.bad.length, 0, 'phương án viết sai dạng: ' + r.bad.join(' || '));
+  eq(r.reply.length, 0, 'mọi đáp hợp lệ có lời cáo: ' + r.reply.join(' | ')); eq(r.selfMissing.length, 0, 'câu về bản thân / ý kiến nhận mọi đáp: ' + r.selfMissing);
+  eq(r.fn, 0, 'ENG[5] không có comparative, muchMany, cmpQ5'); assert(r.nat > 0 && r.going > 0, 'lớp 5 có quốc tịch và going to ' + JSON.stringify({ nat: r.nat, going: r.going }));
+  assert(r.ordOk, 'xếp câu soạn sẵn có trạng từ tần suất');
+  // Thế giới tiếng Anh: lớp 5 chưa có chủ đề riêng → dòng nhẹ "đang được làm"
+  const w = await ev(`(async()=>{ openGame('enworld'); await new Promise(r=>setTimeout(r,400)); const t=(document.querySelector('.ewsoon')||{}).textContent||''; goHome(); return t; })()`);
+  assert(/lớp 5 đang được làm/.test(w), 'dòng nhẹ chủ đề lớp 5 sắp có: ' + w);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('english-l0: bản 187 – lớp 6–12 (L0/P0/R0) chỉ phương án có thật, câu về bản thân nhận mọi đáp hợp lệ có lời cáo, tên chủ đề của app (không tên Unit sách), không tên người thật đương thời, người thật có nhãn năm, phần Mở rộng mặc định tắt, sai không âm báo sai và không gọi "bé", màn rương không đếm câu đúng', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:8, mixPrev:false}))` }); pageErrors = [];
+  const r = await ev(`(()=>{ LANG='vi'; const BAD=/\\b(goed|winned|teached|hoter|expensiver|peacefuler|crowdeder|simplier|carefullier|quicklier|fastly|gooder|foots|coler|mays|her's|your's|more earlier|more narrow|most tall|most smart|is may|may to|is collect|they does|I does|needn't to|mustn't to|using to|was use to|am not I|isn't I|must you to|to not being|cut off of|convenience's|eated|buyed|gos|teachs)\\b/i;
+    const o={bad:[], dup:[], reply:[], unit:[], living:[], real:0, realLbl:0, selfNoAlt:[]};
+    settings.enExtra=true;
+    for(let g=6; g<=12; g++) for(const f of ENG[g]) for(let i=0;i<120;i++){ const q=f(); if(!q || !q.opts) continue; const ps=q.opts.map(x=>plain(String(x))), all=ps.join(' | ');
+      if(BAD.test(all)) o.bad.push(g+': '+plain(q.q).slice(0,50)+' → '+all);
+      if(new Set(ps).size!==ps.length) o.dup.push(g+': '+all);
+      if(/: /.test(String(q.topic||'')) && /\\|/.test(String(q.topic||''))===false && /(present|past|simple|passive|clause|conditional|comparative|infinitive|gerund|modal|article|relative|reported|possessive)/i.test(q.topic)) o.unit.push(g+': '+q.topic);
+      if(/My Tam|Tom Hanks|Trinh Cong Son|VTV1|Animal Planet|Chu Van An/.test(plain(q.q)+all)) o.living.push(plain(q.q).slice(0,60));
+      if(q.real){ o.real++; if(/Người thật · Real person \\(\\d{4}–\\d{4}\\)/.test(q.q)) o.realLbl++; }
+      if(/^(Do|Did|Will|Can|Could|Is|Have) (you|your)\\b.*\\?$/.test(q.sayEn||'') && /^(Yes|No)\\b/.test(q.a) && !(q.alts && q.alts.length)) o.selfNoAlt.push(g+': '+q.sayEn);
+      if(q.alts && q.alts.length) [q.a, ...q.alts].forEach(v=>{ if(!q.opts.includes(v) || !q.replies || !q.replies[v]) o.reply.push(g+': '+(q.sayEn||'')+' :: '+v); }); }
+    o.extraOn=[ENG[7].includes(USEDTO), ENG[9].includes(TAGS), ENG[12].includes(INVERSION)];
+    settings.enExtra=false; o.extraOff=[ENG[7].includes(USEDTO), ENG[8].includes(USEDTO), ENG[9].includes(TAGS), ENG[10].includes(SYN), ENG[12].includes(INVERSION)];
+    o.ref=!!(EN_REF_GS && EN_REF_GS[6] && EN_REF_GS[6].length===12);
+    o.topics=ENG6_SCHOOL().topic+' / '+ENG12_LIFE().topic;
+    ['bad','dup','reply','unit','living','selfNoAlt'].forEach(k=>o[k]=[...new Set(o[k])].slice(0,4)); return o; })()`);
+  eq(r.bad.length, 0, 'phương án không có thật: ' + r.bad.join(' || '));
+  eq(r.dup.length, 0, 'phương án trùng: ' + r.dup.join(' || '));
+  eq(r.reply.length, 0, 'mọi đáp hợp lệ có lời cáo: ' + r.reply.join(' | '));
+  eq(r.selfNoAlt.length, 0, 'câu Yes/No về bản thân phải nhận cả hai đáp: ' + r.selfNoAlt.join(' | '));
+  eq(r.unit.length, 0, 'tên chủ đề còn tên Unit / ngữ pháp: ' + r.unit.join(' | '));
+  eq(r.living.length, 0, 'tên người thật đương thời: ' + r.living.join(' | '));
+  assert(r.real >= 1 && r.real === r.realLbl, 'người thật có nhãn 👤 và năm sinh – năm mất ' + JSON.stringify({ real: r.real, lbl: r.realLbl }));
+  eq(r.extraOn.join(), 'true,true,true', 'bật Mở rộng: có USEDTO / TAGS / INVERSION'); eq(r.extraOff.join(), 'false,false,false,false,false', 'Mở rộng mặc định tắt');
+  assert(r.ref && /Tuần đầu cấp hai/.test(r.topics) && /Những cuộc đời truyền cảm hứng/.test(r.topics), 'tên chủ đề app; tên Unit chỉ ở EN_REF_GS ' + r.topics);
+  // lớp 8: chọn sai → không âm báo sai, không mặt buồn, nhắc nhẹ, không gọi "bé"
+  const gw = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let oops=0, bad=0, said=[]; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; };
+    let b=null; for(let k=0;k<8 && !b;k++){ openGame('english'); await w(800); const st=document.querySelector('#start .btn, #start button'); if(st) st.click(); await w(600);
+      for(let i=0;i<10 && !b;i++){ b=[...document.querySelectorAll('#stage button')].find(x=>x.__ok===false); if(!b) await w(200); } }
+    if(b) b.click(); await w(300); const txt=document.body.textContent; return {clicked:!!b, oops, bad, soft:/Chưa khớp – xem gợi ý nhé/.test(txt), be:/Chưa khớp[^.]*\\bbé\\b/.test(txt), p:((document.querySelector('#stage .whyhint')||{}).textContent||'')}; })()`);
+  assert(gw.clicked && gw.oops === 0 && gw.bad === 0 && gw.soft && !gw.be, 'lớp 8 chọn sai: nhắc nhẹ, không âm báo sai ' + JSON.stringify(gw));
+  const core = await ev(`fetch('js/core.js').then(r=>r.text())`);
+  assert(!/Bé đúng ngay/.test(core), 'màn rương không còn câu "Bé đúng ngay X trên Y câu"');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('english-fix183: bản 183 – sai không âm báo sai tới lớp 5; tableQ/permitQ nhận hai đáp hợp lệ, cáo đáp theo lựa chọn; pluralQ lớp 3 chỉ số nhiều có quy tắc, không phương án viết sai; Thế giới tiếng Anh theo đúng lớp, chữ nhỏ chỉ lớp 1', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:5, mixPrev:false}))` }); pageErrors = [];
   const u = await ev(`(()=>{ const o={bad:[]}; const real=new Set(PLURALS_REG.flatMap(x=>[x[1], x[2]]));
@@ -8143,8 +8219,8 @@ test('english-fix183: bản 183 – sai không âm báo sai tới lớp 5; table
         if(q.opts.length!==2 || !q.opts.some(x=>x.endsWith(Y)) || !q.opts.some(x=>x.endsWith(N)) || !q.alts || !q.replies || Object.keys(q.replies).length!==2 || q.opts.some(x=>/it is|I am|eight|red/.test(x))) o.bad.push(q.opts.join('/')); }
       const p=pluralQ3(); for(const x of p.opts){ const ws=x.split(' '), noun=ws[ws.length-1]; if(!real.has(noun)) o.bad.push('viết sai: '+x); }
       if(/child|men|feet|teeth|mice|sheep|knives|leaves/.test(p.a)) o.bad.push('bất quy tắc: '+p.a); if(!p.opts.includes(p.a)) o.bad.push('thiếu đáp án '+p.a); }
-    o.g3=ENG[3].includes(pluralQ3) && !ENG[3].includes(pluralQ); o.g4=ENG[4].includes(pluralQ); return o; })()`);
-  eq(u.bad.length, 0, 'câu lỗi: ' + u.bad.slice(0, 4).join(' | ')); assert(u.g3 && u.g4, 'lớp 3 dùng pluralQ3, lớp 4 giữ số nhiều bất quy tắc');
+    o.g3=ENG[3].includes(pluralQ3) && !ENG[3].includes(pluralQ); o.g4=ENG[4].includes(pluralQ3) && !ENG[4].includes(pluralQ); return o; })()`);
+  eq(u.bad.length, 0, 'câu lỗi: ' + u.bad.slice(0, 4).join(' | ')); assert(u.g3 && u.g4, 'lớp 3–4 dùng pluralQ3 (J0: không phương án viết sai)');
   // lớp 5: chọn sai không âm báo sai, không mặt buồn; tableQ chọn "No, thank you." vẫn đúng, cáo mời món khác
   const run = (gen, pickNo) => ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const keep=ENG[5], keepT=ENG_TASKS[5]; ENG[5]=[${gen}]; ENG_TASKS[5]=[];
     let oops=0, bad=0; const mo=Mascot.oops, sb=sfx.bad; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; }; const said=[]; const sr=window.speakRaw; window.speakRaw=t=>{ said.push(String(t)); return Promise.resolve(); };

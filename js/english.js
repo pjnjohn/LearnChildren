@@ -54,7 +54,20 @@ const VERBS = [['go','goes','going','went','gone','đi'],['eat','eats','eating',
   ['know','knows','knowing','knew','known','biết'],['think','thinks','thinking','thought','thought','nghĩ'],['sleep','sleeps','sleeping','slept','slept','ngủ'],['sit','sits','sitting','sat','sat','ngồi'],
   ['win','wins','winning','won','won','thắng'],['leave','leaves','leaving','left','left','rời đi'],['run','runs','running','ran','run','chạy'],['read','reads','reading','read','read','đọc']];
 const REGULAR = v => v[3].endsWith('ed');
-const vOpts = (v, ans) => [ans, ...shuffle([...new Set([v[0],v[1],v[2],v[3],v[4],v[0]+'ed',v[0]+'s'])].filter(x=>x!==ans))].slice(0,4);   // bỏ đáp án trùng (reads/reads)
+/* bản 187 (J0/N0): lớp 4–5 chỉ dùng động từ của chủ đề; phương án chỉ là dạng có thật (không going/gone ở hiện tại đơn, không vOpts) */
+const V4 = ['go','eat','drink','swim','play','watch','visit','dance','sing','read','write','have','do','make','study','wash','run','fly'].map(w=>VERBS.find(v=>v[0]===w));
+const V5 = ['go','eat','drink','see','write','swim','come','take','give','buy','make','do','have','fly','sing','speak','teach','play','watch','study','visit','wash','dance','read','run'].map(w=>VERBS.find(v=>v[0]===w));
+const VERBS5 = V5;
+function presentSimple4(){ const v=pick(V4), third=Math.random()<0.5, s=pick(third?S3:SP);
+  return {topic:'Present simple|Present simple', q:`${s} ___ (${v[0]}) every day.`, a:third?v[1]:v[0], opts:[v[0], v[1]]}; }
+function verbMeaning4(){ const v=pick(V4); return {topic:'Vocabulary: verbs|Vocabulary: verbs', q:T(`<b>${v[0]}</b> nghĩa là gì?|What does <b>${v[0]}</b> mean in Vietnamese?`), a:v[5], opts:[v[5],...shuffle([...new Set(V4.filter(x=>x[5]!==v[5]).map(x=>x[5]))]).slice(0,3)]}; }
+function verbMeaning5(){ const v=pick(V5); return {topic:'Vocabulary: verbs|Vocabulary: verbs', q:T(`<b>${v[0]}</b> nghĩa là gì?|What does <b>${v[0]}</b> mean in Vietnamese?`), a:v[5], opts:[v[5],...shuffle([...new Set(V5.filter(x=>x[5]!==v[5]).map(x=>x[5]))]).slice(0,3)]}; }
+function pastSimple5(){ const v=pick(V5), when=pick(['Yesterday','Last week','Last summer']), s=pick(['I','Tom','she','we','they']);
+  return {topic:'Past simple|Past simple', q:`📅 ${when}, ${s} ___ (${v[0]}).`, a:v[3], opts:[...new Set([v[3], v[0], v[1]])], ex:`${v[0]} → ${v[3]}`}; }
+function presentCont5(){ const v=pick(V5), [s,be]=pick([['Look! The baby','is'],['Listen! They','are'],['Now my sister','is'],['At the moment we','are']]);
+  return {topic:'Present continuous|Present continuous', q:`👀 ${s} ___ (${v[0]}).`, a:`${be} ${v[2]}`, opts:[`${be} ${v[2]}`, v[1], v[3]].filter((x, i, A)=>A.indexOf(x)===i)}; }
+const ORDER5 = [['👧📖','She','usually','reads','books','after','school.'],['👦⚽','He','often','plays','football','with','friends.'],['👩🍳','My','mum','always','cooks','dinner.'],['🧒🏊','I','sometimes','go','swimming','on','Sundays.'],['👴📺','My','grandpa','never','watches','TV','late.'],['👧🦷','She','always','brushes','her','teeth.']];
+const vOpts = (v, ans) => [ans, ...shuffle([...new Set([v[0],v[1],v[2],v[3],v[4]])].filter(x=>x!==ans))].slice(0,4);   // bản 187: chỉ dạng có thật (không goed, eated, gos)   // bỏ đáp án trùng (reads/reads)
 const S3=['He','She','My mom','Tom','The dog'], SP=['I','You','We','They','My friends'];
 function presentSimple(){ const v=pick(VERBS.filter(x=>x[0]!=='have'||1)), third=Math.random()<0.5, s=pick(third?S3:SP);
   const a=third?v[1]:v[0]; return {topic:'Present simple|Present simple', q:`${s} ___ (${v[0]}) every day.`, a, opts:[...new Set([v[0],v[1],v[2],v[3],v[4]])].slice(0,4)}; }   // read/read: bỏ đáp án trùng
@@ -70,9 +83,9 @@ function irregular(col){ return () => { const v=pick(VERBS.filter(x=>!REGULAR(x)
 function verbMeaning(){ const v=pick(VERBS); return {topic:'Vocabulary: verbs|Vocabulary: verbs', q:T(`<b>${v[0]}</b> nghĩa là gì?|What does <b>${v[0]}</b> mean in Vietnamese?`), a:v[5], opts:[v[5],...shuffle([...new Set(VERBS.filter(x=>x[5]!==v[5]).map(x=>x[5]))]).slice(0,3)]}; }
 const ADJ=[['tall','taller','tallest'],['big','bigger','biggest'],['happy','happier','happiest'],['good','better','best'],['bad','worse','worst'],['beautiful','more beautiful','most beautiful'],
   ['interesting','more interesting','most interesting'],['fast','faster','fastest'],['hot','hotter','hottest'],['far','farther','farthest'],['expensive','more expensive','most expensive'],['easy','easier','easiest'],['small','smaller','smallest']];
-function comparative(){ const a=pick(ADJ), wrong=[a[0]+'er', 'more '+a[0], a[2], a[0]].filter(x=>x!==a[1]);
+function comparative(){ const a=pick(ADJ), wrong=[a[0], a[2], 'the '+a[2]];   // bản 187: chỉ dạng có thật
   return {topic:'Comparatives|Comparatives', q:`This one is ___ than that one. (${a[0]})`, a:a[1], opts:[a[1],...[...new Set(wrong)].slice(0,3)], ex:`${a[0]} → ${a[1]} → ${a[2]}`}; }
-function superlative(){ const a=pick(ADJ), wrong=[a[1], 'most '+a[0], a[0]+'est', a[0]].filter(x=>x!==a[2]);
+function superlative(){ const a=pick(ADJ), wrong=[a[0], a[1], 'the '+a[1]];   // bản 187: chỉ dạng có thật
   return {topic:'Superlatives|Superlatives', q:`It is the ___ one in the class. (${a[0]})`, a:a[2], opts:[a[2],...[...new Set(wrong)].slice(0,3)], ex:`${a[0]} → ${a[1]} → ${a[2]}`}; }
 const muchMany = classify('How much / How many?|How much / How many?', w=>`How ___ <b>${w}</b> are there / is there?`, [['many',['apples','books','students','eggs','chairs','pencils']],['much',['milk','water','rice','money','sugar','bread']]]);
 const PREP = bank('Prepositions|Prepositions', [
@@ -90,7 +103,7 @@ const COND = bank('Conditional sentences|Conditional sentences', [
   ['If it rains, we ___ at home.','will stay',['stayed','would stay','stay']],['If I ___ a bird, I would fly.','were',['am','will be','had been']],
   ['If she had studied, she ___ the exam.','would have passed',['will pass','would pass','passed']],['If you heat ice, it ___.','melts',['melted','would melt','had melted']],
   ['I would buy a car if I ___ enough money.','had',['have','will have','had had']],['If they ___ earlier, they wouldn\'t have missed the bus.','had left',['left','leave','would leave']]]);
-const WISH = bank('Wish sentences|Wish sentences', [['I wish I ___ taller.','were',['am','will be','be']],['She wishes she ___ speak French.','could',['can','will','is']],['I wish it ___ raining now.','would stop',['stops','had stopped','will stop']],
+const WISH = bank('Wish sentences|Wish sentences', [['I wish I ___ taller.','were',['am','will be','be']],['She wishes she ___ speak French.','could',['can','will','is']],
   ['I wish I ___ a bike. (I don\'t have one.)','had',['have','will have','having']],['He wishes he ___ more free time.','had',['has','have','will have']],
   ['We wish we ___ near the beach.','lived',['live','lives','will live']],['I wish I ___ the answer. (I don\'t know it.)','knew',['know','known','will know']],
   ['If only I ___ fly!','could',['can','will','am']],['She wishes she ___ so busy every day.','weren\'t',['isn\'t','won\'t','not be']]]);
@@ -111,10 +124,10 @@ const GERUND = bank('Gerund or to-infinitive|Gerund or to-infinitive', [
   ['She enjoys ___ books.','reading',['to read','read','reads']],['I want ___ a doctor.','to become',['becoming','become','became']],
   ['They decided ___ a new house.','to buy',['buying','buy','bought']],['He finished ___ his homework.','doing',['to do','do','did']],
   ['We are looking forward to ___ you.','seeing',['see','to see','saw']],['My father gave up ___ last year.','smoking',['to smoke','smoke','smoked']]]);
-const USEDTO = bank('Used to|Used to', [['I ___ play football when I was a child.','used to',['use to','am used to','using to']],['There ___ be a cinema here.','used to',['uses to','is used to','use']],
+const USEDTO = bank('Used to|Used to', [['I ___ play football when I was a child.','used to',['use to','am used to','am using']],['There ___ be a cinema here.','used to',['uses to','is used to','use']],
   ['My grandfather ___ ride a buffalo to the field.','used to',['use to','uses to','is used to']],['___ you use to walk to school?','Did',['Do','Were','Are']],
-  ['She didn\'t ___ like vegetables, but now she does.','use to',['used to','using to','uses to']],['People ___ write letters before mobile phones.','used to',['use to','are used to','using']],
-  ['When I was small, I ___ sleep with a teddy bear.','used to',['use to','am used to','was use to']],['We ___ live in Hue, but now we live in Da Nang.','used to',['use to','uses to','are used to']]]);
+  ['She didn\'t ___ like vegetables, but now she does.','use to',['used to','using','uses']],['People ___ write letters before mobile phones.','used to',['use to','are used to','using']],
+  ['When I was small, I ___ sleep with a teddy bear.','used to',['use to','am used to','was using']],['We ___ live in Hue, but now we live in Da Nang.','used to',['use to','uses to','are used to']]]);
 
 /* =========================================================
    THÊM CÂU TIẾNG ANH LỚP 9–12 (mỗi lớp 6–12 ≥ 120 câu khác nhau, xem test content-english)
@@ -128,7 +141,7 @@ const REPORTED = bank('Reported speech|Reported speech', [
   ['"Do you like music?" he asked. → He asked me ___ I liked music.','if',['that','what','do']],
   ['"Where do you live?" she asked. → She asked me where I ___.','lived',['live','do live','did live']],
   ['"Close the door," the teacher said. → The teacher told us ___ the door.','to close',['close','closing','closed']],
-  ['"Don\'t be late," Mum said. → Mum told me ___ late.','not to be',['don\'t be','not be','to not being']],
+  ['"Don\'t be late," Mum said. → Mum told me ___ late.','not to be',['don\'t be','not be','not being']],
   ['"I saw him yesterday," she said. → She said she had seen him ___.','the day before',['yesterday','tomorrow','today']]]);
 const TENSES = bank('Verb tenses|Verb tenses', [
   ['By the time we arrived, the film ___. (start)','had started',['started','has started','starts']],
@@ -168,9 +181,9 @@ const TAGS = bank('Question tags|Question tags', [
   ['You can swim, ___?','can\'t you',['can you','don\'t you','won\'t you']],['He didn\'t come, ___?','did he',['didn\'t he','does he','was he']],
   ['Let\'s go, ___?','shall we',['will we','don\'t we','do we']],['We have finished, ___?','haven\'t we',['have we','didn\'t we','don\'t we']],
   ['It won\'t rain, ___?','will it',['won\'t it','does it','is it']],['Your mum likes flowers, ___?','doesn\'t she',['does she','isn\'t she','didn\'t she']],
-  ['I am late, ___?','aren\'t I',['am not I','isn\'t I','don\'t I']],['Nobody called, ___?','did they',['didn\'t they','did he','does it']]]);
+  ['I am late, ___?','aren\'t I',['am I','do I','don\'t I']],['Nobody called, ___?','did they',['didn\'t they','did he','does it']]]);
 const MODALS = bank('Modal verbs|Modal verbs', [
-  ['You ___ wear a helmet when riding a motorbike. (it is the law)','must',['may','might','could']],['You ___ eat so many sweets. It\'s bad for you.','shouldn\'t',['mustn\'t to','can','needn\'t to']],
+  ['You ___ wear a helmet when riding a motorbike. (it is the law)','must',['may','might','could']],['You ___ eat so many sweets. It\'s bad for you.','shouldn\'t',['must','can','have to']],
   ['___ I open the window? It\'s hot.','May',['Must','Should','Need']],['She ___ be at home; her car is outside.','must',['can\'t','mustn\'t','shouldn\'t']],
   ['He ___ be in London; I saw him here an hour ago.','can\'t',['must','should','may']],['You ___ bring food; there will be plenty.','needn\'t',['mustn\'t','can\'t','shouldn\'t']],
   ['When I was five, I ___ ride a bike.','could',['can','must','should']],['You ___ smoke in the hospital.','mustn\'t',['needn\'t','don\'t have to','may']]]);
@@ -178,7 +191,7 @@ const INVERSION = bank('Inversion|Inversion', [
   ['Hardly ___ I arrived when it started to rain.','had',['have','did','was']],['Not only ___ he sing, but he also dances.','does',['is','has','do']],
   ['Never ___ I seen such a beautiful view.','have',['did','had','was']],['No sooner ___ she left than the phone rang.','had',['did','has','was']],
   ['Only then ___ I understand the problem.','did',['had','have','do']],['Rarely ___ he go out at night.','does',['is','has','do']],
-  ['So tired ___ that he fell asleep at once.','was he',['he was','did he','he did']],['Under no circumstances ___ you open this door.','should',['you should','must you to','do']]]);
+  ['So tired ___ that he fell asleep at once.','was he',['he was','did he','he did']],['Under no circumstances ___ you open this door.','should',['you should','you must','do']]]);
 
 /* TIẾNG ANH MẦM NON (làm quen): nghe từ → chạm hình. Chủ đề gần gũi: gia đình, cơ thể, đồ chơi, đồ ăn,
    cảm xúc, hình khối, số 1–10, lời chào. Bé chưa biết đọc nên câu hỏi được đọc to, đáp án là hình. */
@@ -358,10 +371,17 @@ const bodyQ3 = () => { const [e,w]=pick([['👃','nose'],['👀','eyes'],['👂'
   return ePick('My body|My body', `${tr('Cô giáo nói:','The teacher says:')} 🔊 <b>Touch your ${w}!</b><br>${tr('Em chạm vào đâu?','What do you touch?')}`, e, oth3(['👃','👀','👂','✋','🦶','👄','🦷'], e, 3), `Touch your ${w}!`); };
 const ENG3_X = [hello3Q, hello3Q, hobbyQ, hobbyQ, orderQ, orderQ, permitQ, thingQ, breakQ, jobQ, jobQ, familyQ, roomQ, bedroomQ, tableQ, petQ, doingQ, doingQ, zooQ, zooQ, bodyQ3];
 
-/* TIẾNG ANH LỚP 4 (CT 2018): quê quán – quốc tịch, giờ giấc và việc hằng ngày, thứ – môn học, sinh nhật (ngày tháng, số thứ tự), khả năng (can),
-   trường em ở đâu, tả người, nghề và nơi làm việc, gọi món – hỏi giá, hôm qua (quá khứ), thời tiết – mùa, dự định (going to), hỏi đường. */
-const dlg4 = (topic, items) => () => { const [q,a,wr,emo]=pick(items); return ePick(topic, `🔊 <b>${q}</b>`, a, shuffle(wr).slice(0,3), q, emo||''); };
+/* TIẾNG ANH LỚP 4 (CT 2018, bản 187 – J0): quê ở đâu (Where are you from?), giờ giấc và việc hằng ngày, thứ – môn học, sinh nhật (ngày tháng, số thứ tự), khả năng (can),
+   trường em, tả người, nghề và nơi làm việc, gọi món – hỏi giá, hôm qua (quá khứ), thời tiết – mùa, hỏi đường. Quốc tịch và "going to" chuyển sang lớp 5.
+   Không có phương án viết sai dạng: nhiễu là câu đúng ngữ pháp nhưng khác nghĩa (khác nơi, giờ, người, việc); câu về bản thân nhận mọi đáp hợp lệ. */
+/* bản 187 (J0/N0): phần tử thứ năm {alts, replies, all, re} – câu về bản thân / ý kiến nhận mọi đáp hợp lệ, cáo đáp theo lựa chọn của bé (như tableQ bản 183) */
+const dlg4 = (topic, items, why) => () => { const [q,a,wr,emo,x]=pick(items);   // why: điểm ngữ pháp (bản 187 – hiện khi sai / khi đúng, không ở nhãn)
+  if(!x){ const o=ePick(topic, `🔊 <b>${q}</b>`, a, shuffle(wr).slice(0,3), q, emo||''); if(why) o.why=why; return o; }
+  const alts=x.all ? wr.slice(0, 3) : (x.alts||[]), rest=shuffle(wr.filter(w=>!alts.includes(w))).slice(0, Math.max(0, 3-alts.length));
+  const o=ePick(topic, `🔊 <b>${q}</b>`, a, [...alts, ...rest], q, emo||''); o.alts=alts; o.replies={};
+  [a, ...alts].forEach(v=>{ const r=typeof x.re==='function' ? x.re(v) : (x.replies||{})[v] || x.re; if(r) o.replies[v]=r; }); if(why || x.why) o.why=x.why || why; if(x.real){ o.real=true; o.q=`<small class="enreal">👤 Người thật · Real person (${x.real})</small><br>`+o.q; } return o; };   // người thật đã mất từ lâu: có nhãn và năm sinh – năm mất
 const EN_NAT = [['🇻🇳','Viet Nam','Vietnamese'],['🇯🇵','Japan','Japanese'],['🇬🇧','Britain','British'],['🇺🇸','America','American'],['🇦🇺','Australia','Australian'],['🇹🇭','Thailand','Thai'],['🇲🇾','Malaysia','Malaysian'],['🇸🇬','Singapore','Singaporean']];
+const fromQ4 = () => { const [e,c]=pick(EN_NAT); return ePick('Countries|Countries', '🔊 <b>Where are you from?</b>', `I'm from ${c}.`, oth3(EN_NAT.map(x=>x[1]), c, 3, v=>`I'm from ${v}.`), 'Where are you from?', e); };
 const fromQ = () => { const [e,c,n]=pick(EN_NAT), k=rnd(3);
   if(k===0) return ePick('Countries and nationalities|Countries and nationalities', '🔊 <b>Where are you from?</b>', `I'm from ${c}.`, oth3(EN_NAT.map(x=>x[1]), c, 3, v=>`I'm from ${v}.`), 'Where are you from?', e);
   if(k===1) return ePick('Countries and nationalities|Countries and nationalities', `🔊 <b>She's from ${c}. What nationality is she?</b>`, `She's ${n}.`, oth3(EN_NAT.map(x=>x[2]), n, 3, v=>`She's ${v}.`), `She's from ${c}. What nationality is she?`, e);
@@ -369,14 +389,15 @@ const fromQ = () => { const [e,c,n]=pick(EN_NAT), k=rnd(3);
 const EN_ROUTINE = [['get up','gets up','6:00','six o\'clock'],['have breakfast','has breakfast','6:30','six thirty'],['go to school','goes to school','7:00','seven o\'clock'],['have lunch','has lunch','11:30','eleven thirty'],['go home','goes home','4:45','four forty-five'],['have dinner','has dinner','7:15','seven fifteen'],['do homework','does homework','8:00','eight o\'clock'],['go to bed','goes to bed','9:30','nine thirty']];
 const routineQ = () => { const [v,v3,t,w]=pick(EN_ROUTINE), k=rnd(3), tp='Daily routine and time|Daily routine and time';
   if(k===0) return ePick(tp, `🕒 <b>${t}</b><br>🔊 <b>What time do you ${v}?</b>`, `I ${v} at ${w}.`, oth3(EN_ROUTINE.map(x=>x[3]), w, 3, x=>`I ${v} at ${x}.`), `What time do you ${v}?`);
-  if(k===1) return ePick(tp, `${tr('Điền từ','Fill in')}: <b>My brother ___ at ${w}.</b>`, v3, [v, 'is '+v, 'are '+v], `My brother ${v3} at ${w}.`);
+  if(k===1) return ePick(tp, `🕒 <b>${t}</b><br>🔊 <b>What time does your brother ${v}?</b>`, `He ${v3} at ${w}.`, oth3(EN_ROUTINE.map(x=>x[3]), w, 3, x=>`He ${v3} at ${x}.`), `What time does your brother ${v}?`);
   return ePick(tp, `🔊 <b>What time is it?</b><br>🕒 <b>${t}</b>`, `It's ${w}.`, oth3(EN_ROUTINE.map(x=>x[3]), w, 3, x=>`It's ${x}.`), 'What time is it?'); };
 const EN_SUBJ = [['🔢','Maths'],['🎨','Art'],['🎵','Music'],['🔬','Science'],['💻','IT'],['🏃','PE'],['📖','Vietnamese'],['🔤','English']];
 const DAYS4 = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
 const subjQ4 = () => { const [e,s]=pick(EN_SUBJ), d=pick(DAYS4), k=rnd(3), tp='School subjects and timetable|School subjects and timetable';
   if(k===0) return ePick(tp, `🔊 <b>What subjects do you have today?</b>`, `I have ${s}.`, oth3(EN_SUBJ.map(x=>x[1]), s, 3, v=>`I have ${v}.`), 'What subjects do you have today?', e);
-  if(k===1) return ePick(tp, `🔊 <b>When do you have ${s}?</b>`, `I have it on ${d}s.`, [`I have it in ${d}s.`, `I have it at ${d}s.`, `I like it.`], `When do you have ${s}?`, e);
-  return ePick(tp, `🔊 <b>What's your favourite subject?</b>`, `It's ${s}.`, oth3(EN_SUBJ.map(x=>x[1]), s, 2, v=>`It's ${v}.`).concat(["I'm fine."]), "What's your favourite subject?", e); };
+  if(k===1) return ePick(tp, `📅 <b>${d}</b><br>🔊 <b>When do you have ${s}?</b>`, `I have it on ${d}s.`, oth3(DAYS4, d, 3, x=>`I have it on ${x}s.`), `When do you have ${s}?`, e);
+  const O=[s, ...oth3(EN_SUBJ.map(x=>x[1]), s, 2)].map(v=>`It's ${v}.`);   // môn yêu thích: đáp nào cũng đúng, cáo đáp theo
+  return {topic:tp, q:`<span class="emo">${e}</span><br>🔊 <b>What's your favourite subject?</b>`, a:O[0], alts:O.slice(1), opts:O, sayEn:"What's your favourite subject?", replies:Object.fromEntries(O.map(v=>[v, `${v.slice(5, -1)}? Great! Fox likes ${v.slice(5, -1)}, too.`]))}; };
 const EN_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const EN_ORD = ['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
 const birthdayQ = () => { const m=rnd(12), d=rnd(12), k=rnd(3), tp='Birthdays, months and ordinal numbers|Birthdays, months and ordinal numbers';
@@ -385,22 +406,23 @@ const birthdayQ = () => { const m=rnd(12), d=rnd(12), k=rnd(3), tp='Birthdays, m
   return ePick(tp, tr(`Tháng thứ <b>${m+1}</b> trong năm là:`,`Month number <b>${m+1}</b> is:`), EN_MONTHS[m], oth3(EN_MONTHS, EN_MONTHS[m], 3), EN_MONTHS[m]); };
 const EN_CAN_4 = [['🏊','swim'],['🚲','ride a bike'],['🎹','play the piano'],['🎸','play the guitar'],['🍳','cook'],['💃','dance'],['🎨','draw'],['🏸','play badminton'],['⚽','play football'],['🎤','sing']];
 const canQ_4 = () => { const [e,v]=pick(EN_CAN_4), yes=Math.random()<0.5, k=rnd(2), tp='Abilities: can / can\'t|Abilities: can / can\'t';
-  if(k===0) return ePick(tp, `🔊 <b>Can you ${v}?</b> ${yes?'👍':'👎'}`, yes?'Yes, I can.':"No, I can't.", yes?["No, I can't.",'Yes, I am.','Yes, I do.']:['Yes, I can.',"No, I'm not.","No, I don't."], `Can you ${v}?`, e);
-  return ePick(tp, `🔊 <b>What can you do?</b>`, `I can ${v}.`, [`I cans ${v}.`, `I can to ${v}.`, `I am ${v}.`], 'What can you do?', e); };
+  if(k===0){ const Y='Yes, I can.', N="No, I can't.";   // về bản thân: cả hai đáp đều đúng
+    return {topic:tp, q:`<span class="emo">${e}</span><br>🔊 <b>Can you ${v}?</b>`, a:Y, alts:[N], opts:[Y, N], sayEn:`Can you ${v}?`, replies:{[Y]:`Great! I can ${v}, too!`, [N]:`That's OK! You can learn.`}}; }
+  return ePick(tp, `🔊 <b>What can Mai do?</b>`, `She can ${v}.`, oth3(EN_CAN_4.map(x=>x[1]), v, 3, x=>`She can ${x}.`), 'What can Mai do?', e); };
 const ENG4_SCHOOL = dlg4('My school|My school', [
   ["Where's your school?", "It's in Nguyen Trai Street.", ["It's big.", "It's on Monday.", "I'm in Class 4A."], '🏫'],
   ['What class are you in?', "I'm in Class 4B.", ["I'm from Viet Nam.", "It's in the village.", "I'm nine years old."], '🏫'],
-  ['How many classrooms are there at your school?', 'There are twenty.', ['There is twenty.', 'It is twenty.', 'They are twenty.'], '🏫'],
-  ['Is there a library at your school?', 'Yes, there is.', ['Yes, it is.', 'Yes, they are.', 'Yes, I do.'], '📚'],
-  ['Are there two playgrounds at your school?', "No, there aren't.", ["No, there isn't.", "No, it isn't.", "No, I don't."], '🏃'],
+  ['How many classrooms are there at Nam\'s school?', 'There are twenty.', ['There are two.', 'There are twelve.', 'There is a library.'], '🏫 20'],
+  ['Is there a library at your school?', 'Yes, there is.', ["No, there isn't."], '📚', {alts:["No, there isn't."], replies:{'Yes, there is.':'Great! I love the library.', "No, there isn't.":'Oh! You can read books in class.'}}],
+  ['Are there two playgrounds at your school?', "No, there aren't.", ['Yes, there are.'], '🏃', {alts:['Yes, there are.'], replies:{"No, there aren't.":'One playground is fun, too!', 'Yes, there are.':'Wow, two playgrounds!'}}],
   ['Where is the computer room?', "It's on the second floor.", ["It's at seven o'clock.", "It's on Friday.", "It's Maths."], '💻'],
-  ['What do you do at break time?', 'I play badminton.', ['I plays badminton.', 'I am badminton.', 'I playing badminton.'], '🏸'],
-  ['What do you do on Sports Day?', 'We play football.', ['We plays football.', "It's in May.", 'We are football.'], '⚽']]);
+  ['What does Nam do at break time?', 'He plays badminton.', ['He plays football.', 'He reads books.', 'He sings songs.'], '🏸'],
+  ['What do they do on Sports Day?', 'They play football.', ['They play chess.', 'They sing songs.', "It's in May."], '⚽']]);
 const EN_LOOK = [['👧','has long hair'],['👦','has short hair'],['🧒','has round eyes'],['👴','is old'],['👶','is young'],['🙆','is tall'],['💪','is strong'],['😊','is friendly']];
 const lookQ = () => { const [e,p]=pick(EN_LOOK), k=rnd(2), tp='Describing people|Describing people';
-  if(k===0) return ePick(tp, `🔊 <b>What does your friend look like?</b> ${tr('(Điền từ)','(Fill in)')}<br><b>She ___ ${p.replace(/^(has|is) /,'')}.</b>`, p.split(' ')[0], p.startsWith('has')?['have','is','are']:['has','are','have'], 'What does she look like?', e);
-  const adj=pick([['tall','taller'],['short','shorter'],['old','older'],['young','younger'],['strong','stronger'],['big','bigger'],['small','smaller']]);
-  return ePick(tp, `${tr('Điền từ','Fill in')}: <b>My brother is ___ than me.</b> (${adj[0]})`, adj[1], [adj[0], 'more '+adj[0], 'most '+adj[0]], `My brother is ${adj[1]} than me.`); };
+  if(k===0) return ePick(tp, `🔊 <b>What does she look like?</b>`, `She ${p}.`, oth3(EN_LOOK.map(x=>x[1]), p, 3, x=>`She ${x}.`), 'What does she look like?', e);
+  const A=[['tall','taller'],['short','shorter'],['old','older'],['young','younger'],['strong','stronger'],['big','bigger'],['small','smaller']], adj=pick(A);
+  return ePick(tp, `${tr('Điền từ','Fill in')}: <b>My brother is ___ than me.</b> (${adj[0]})`, adj[1], oth3(A.map(x=>x[1]), adj[1], 3), `My brother is ${adj[1]} than me.`); };
 const EN_JOBS4 = [['👩‍🏫','teacher','school'],['👨‍⚕️','doctor','hospital'],['👩‍🌾','farmer','field'],['👷','worker','factory'],['👮','police officer','police station'],['👩‍🍳','cook','restaurant'],['👨‍💼','office worker','office'],['👩‍⚕️','nurse','hospital']];
 const jobQ4 = () => { const [e,j,w]=pick(EN_JOBS4), k=rnd(2), an=/^[aeiou]/.test(j)?'an':'a', tp='Jobs and workplaces|Jobs and workplaces';
   if(k===0) return ePick(tp, '🔊 <b>What does your mother do?</b>', `She's ${an} ${j}.`, oth3(EN_JOBS4.map(x=>x[1]), j, 3, v=>`She's ${/^[aeiou]/.test(v)?'an':'a'} ${v}.`), 'What does your mother do?', e);
@@ -408,76 +430,78 @@ const jobQ4 = () => { const [e,j,w]=pick(EN_JOBS4), k=rnd(2), an=/^[aeiou]/.test
   return ePick(tp, `🔊 <b>Where does ${an} ${j} work?</b>`, wp(w), oth3([...new Set(EN_JOBS4.map(x=>x[2]))], w, 3, wp), `Where does ${an} ${j} work?`, e); };
 const EN_FOOD4 = [['🍜','noodles'],['🍚','rice'],['🍞','bread'],['🍗','chicken'],['🐟','fish'],['🥗','salad'],['🥛','milk'],['🍹','orange juice'],['💧','water'],['🍋','lemonade']];
 const foodQ4 = () => { const [e,f]=pick(EN_FOOD4), drink=['milk','orange juice','water','lemonade'].includes(f), k=rnd(3), tp='Food, drinks and prices|Food, drinks and prices';
-  if(k===0) return ePick(tp, `🔊 <b>What would you like to ${drink?'drink':'eat'}?</b>`, `I'd like some ${f}, please.`, oth3(EN_FOOD4.filter(x=>['milk','orange juice','water','lemonade'].includes(x[1])!==drink).map(x=>x[1]), f, 2, v=>`I'd like some ${v}, please.`).concat(['Yes, I do.']), `What would you like to ${drink?'drink':'eat'}?`, e);
+  if(k===0){ const O=[f, ...oth3(EN_FOOD4.filter(x=>['milk','orange juice','water','lemonade'].includes(x[1])===drink).map(x=>x[1]), f, 2)].map(v=>`I'd like some ${v}, please.`);   // đáp nào cũng đúng
+    return {topic:tp, q:`<span class="emo">${e}</span><br>🔊 <b>What would you like to ${drink?'drink':'eat'}?</b>`, a:O[0], alts:O.slice(1), opts:O, sayEn:`What would you like to ${drink?'drink':'eat'}?`, replies:Object.fromEntries(O.map(v=>[v, `Here you are. Enjoy your ${v.slice(14, -9)}!`]))}; }
   if(k===1){ const p=pick([5,10,15,20,25,30,50]); const W={5:'five',10:'ten',15:'fifteen',20:'twenty',25:'twenty-five',30:'thirty',50:'fifty'};
     return ePick(tp, `🏷️ <b>${p} 000 ${tr('đồng','dong')}</b><br>🔊 <b>How much is the ${f}?</b>`, `It's ${W[p]} thousand dong.`, oth3(Object.values(W), W[p], 3, v=>`It's ${v} thousand dong.`), `How much is the ${f}?`, e); }
-  return ePick(tp, `🔊 <b>Would you like some ${f}?</b> 👍`, 'Yes, please.', ['Yes, I am.', "No, I can't.", "It's ten thousand dong."], `Would you like some ${f}?`, e); };
+  const Y='Yes, please.', N='No, thank you.';
+  return {topic:tp, q:`<span class="emo">${e}</span><br>🔊 <b>Would you like some ${f}?</b>`, a:Y, alts:[N], opts:[Y, N], sayEn:`Would you like some ${f}?`, replies:{[Y]:`Here you are. Enjoy your ${f}!`, [N]:'OK! Maybe later.'}}; };
 const ENG4_PAST = dlg4('Yesterday: the past|Yesterday: the past', [
-  ['Where were you yesterday?', 'I was at the zoo.', ['I am at the zoo.', 'I were at the zoo.', 'I go to the zoo.'], '🦁'],
-  ['Where were you last weekend?', 'I was in the countryside.', ['I am in the countryside.', 'I be in the countryside.', 'I were in the countryside.'], '🌾'],
-  ['Were you at home last night?', 'Yes, I was.', ['Yes, I am.', 'Yes, I were.', 'Yes, I did.'], '🏠'],
-  ['What did you do yesterday?', 'I watched a film.', ['I watch a film.', 'I watching a film.', 'I am watch a film.'], '🎬'],
-  ['What did you do at the beach?', 'I played with my friends.', ['I play with my friends.', 'I plays with my friends.', 'I was play with my friends.'], '🏖️'],
-  ['Did you visit your grandparents?', 'Yes, I did.', ['Yes, I do.', 'Yes, I was.', 'Yes, I am.'], '👵'],
-  ['Did you go to school last Sunday?', "No, I didn't.", ["No, I don't.", "No, I wasn't.", "No, I'm not."], '🏫'],
-  ['What did she do last night?', 'She cooked dinner.', ['She cook dinner.', 'She cooks dinner.', 'She is cook dinner.'], '🍲'],
-  ['Where was your dad yesterday morning?', 'He was at work.', ['He were at work.', 'He is at work.', 'He be at work.'], '💼']]);
+  ['Where was Mai yesterday?', 'She was at the zoo.', ['She was at the beach.', 'She was at home.', 'She was at school.'], '🦁'],
+  ['Where was Nam last weekend?', 'He was in the countryside.', ['He was at the zoo.', 'He was at the cinema.', 'He was at school.'], '🌾'],
+  ['Were you at home last night?', 'Yes, I was.', ["No, I wasn't."], '🏠', {alts:["No, I wasn't."], replies:{'Yes, I was.':'Me too! I was at home.', "No, I wasn't.":'Oh! Where were you?'}}],
+  ['What did Mai do yesterday?', 'She watched a film.', ['She played football.', 'She cooked dinner.', 'She visited her grandma.'], '🎬'],
+  ['What did they do at the beach?', 'They played in the sand.', ['They watched a film.', 'They cooked dinner.', 'They did their homework.'], '🏖️'],
+  ['Did you visit your grandparents?', 'Yes, I did.', ["No, I didn't."], '👵', {alts:["No, I didn't."], replies:{'Yes, I did.':'How nice!', "No, I didn't.":'Maybe next weekend!'}}],
+  ['Did you go to school last Sunday?', "No, I didn't.", ['Yes, I did.'], '🏫', {alts:['Yes, I did.'], replies:{"No, I didn't.":'Sunday is a day off!', 'Yes, I did.':'Oh, on Sunday? Wow!'}}],
+  ['What did she do last night?', 'She cooked dinner.', ['She watched TV.', 'She played chess.', 'She read a book.'], '🍲'],
+  ["Where was Nam's dad yesterday morning?", 'He was at work.', ['He was at the zoo.', 'He was at the beach.', 'He was at the cinema.'], '💼']]);
 const EN_SEASON = [['🌸','spring','warm'],['☀️','summer','hot'],['🍂','autumn','cool'],['❄️','winter','cold']];
 const seasonQ = () => { const [e,s,w]=pick(EN_SEASON), k=rnd(3), tp='Weather and seasons|Weather and seasons';
   if(k===0) return ePick(tp, `🔊 <b>What's the weather like in ${s}?</b>`, `It's ${w}.`, oth3(EN_SEASON.map(x=>x[2]), w, 3, v=>`It's ${v}.`), `What's the weather like in ${s}?`, e);
-  if(k===1) return ePick(tp, `🔊 <b>What's your favourite season?</b>`, `It's ${s}.`, [`It's ${w}.`, "It's Monday.", "It's Science."], "What's your favourite season?", e);
+  if(k===1){ const O=shuffle(EN_SEASON.map(x=>`It's ${x[1]}.`)); return {topic:tp, q:`<span class="emo">🌸☀️🍂❄️</span><br>🔊 <b>What's your favourite season?</b>`, a:O[0], alts:O.slice(1), opts:O, sayEn:"What's your favourite season?", replies:Object.fromEntries(O.map(v=>[v, `I like ${v.slice(5, -1)}, too!`]))}; }
   const [we,ww]=pick([['☀️','sunny'],['🌧️','rainy'],['☁️','cloudy'],['💨','windy'],['⛈️','stormy']]);
   return ePick(tp, `🔊 <b>What was the weather like yesterday?</b>`, `It was ${ww}.`, oth3(['sunny','rainy','cloudy','windy','stormy'], ww, 3, v=>`It was ${v}.`), 'What was the weather like yesterday?', we); };
-const ENG4_PLAN = dlg4('Plans: be going to|Plans: be going to', [
-  ['What are you going to do this summer?', "I'm going to visit Ha Long Bay.", ['I going to visit Ha Long Bay.', "I'm go to visit Ha Long Bay.", 'I visited Ha Long Bay.'], '⛵'],
-  ['Where are you going this weekend?', "I'm going to the bookshop.", ["I'm go to the bookshop.", 'I was at the bookshop.', 'I goes to the bookshop.'], '📚'],
-  ['What is he going to do tomorrow?', "He's going to play football.", ["He's going play football.", 'He going to play football.', 'He played football.'], '⚽'],
-  ['Are you going to swim in the sea?', 'Yes, I am.', ['Yes, I do.', 'Yes, I was.', 'Yes, I can.'], '🏊'],
-  ['What are they going to do on Sunday?', "They're going to have a picnic.", ["They're going have a picnic.", 'They is going to have a picnic.', 'They had a picnic.'], '🧺'],
-  ['Why do you want to go to the zoo?', 'Because I want to see the monkeys.', ['Because I want see the monkeys.', 'Yes, I do.', 'At the weekend.'], '🐒'],
+/* bản 187: dự định (be going to) chuyển sang lớp 5 (N0) – nhiễu đúng ngữ pháp, khác nghĩa */
+const ENG5_PLAN = dlg4('Plans: be going to|Plans: be going to', [
+  ['What is Mai going to do this summer?', "She's going to visit Ha Long Bay.", ["She's going to visit the zoo.", "She's going to read books.", "She's going to cook dinner."], '⛵'],
+  ['Where is Nam going this weekend?', "He's going to the bookshop.", ["He's going to the zoo.", "He's going to the park.", "He's going to the cinema."], '📚'],
+  ['What is he going to do tomorrow?', "He's going to play football.", ["He's going to play chess.", "He's going to cook dinner.", "He's going to swim."], '⚽'],
+  ['Are you going to swim in the sea?', 'Yes, I am.', ["No, I'm not."], '🏊', {alts:["No, I'm not."], replies:{'Yes, I am.':'Have fun in the sea!', "No, I'm not.":'OK! Maybe you can play on the beach.'}}],
+  ['What are they going to do on Sunday?', "They're going to have a picnic.", ["They're going to watch a film.", "They're going to do homework.", "They're going to play football."], '🧺'],
+  ['Why does Mai want to go to the zoo?', 'Because she wants to see the monkeys.', ['Because she wants to buy some bread.', 'Because she wants to swim.', 'At the weekend.'], '🐒'],
   ['Why do you want to go to the bakery?', 'Because I want to buy some bread.', ['Because I want to buy some books.', 'Because I want to see a film.', 'Because I want to swim.'], '🍞']]);
 const ENG4_WAY = dlg4('Asking the way|Asking the way', [
   ['Excuse me. Where is the post office?', "Go straight. It's on your left.", ["It's ten thousand dong.", "It's on Monday.", "I'm fine, thank you."], '📮'],
   ['How can I get to the bookshop?', 'Turn right at the traffic lights.', ['Turn on the lights.', "It's a bookshop.", 'I get up at six.'], '🚦'],
-  ['Where is the supermarket?', "It's next to the cinema.", ["It's next the cinema.", "It's next of the cinema.", "It's at five o'clock."], '🛒'],
-  ['Is the bakery near here?', "Yes, it is. It's opposite the school.", ['Yes, I am.', 'Yes, they are.', "Yes, it's ten o'clock."], '🥖'],
-  ['Where is the pharmacy?', "It's between the bakery and the park.", ["It's between the bakery.", "It's on the bakery and the park.", "It's among the bakery."], '💊'],
+  ['Where is the supermarket?', "It's next to the cinema.", ["It's opposite the school.", "It's between the bakery and the park.", "It's at five o'clock."], '🎬🛒'],
+  ['Is the bakery near here?', "Yes, it is. It's opposite the school.", ["It's ten thousand dong.", "It's a big bakery.", 'I like bread.'], '🥖'],
+  ['Where is the pharmacy?', "It's between the bakery and the park.", ["It's next to the school.", "It's opposite the cinema.", "It's on your left."], '🥖💊🌳'],
   [tr('Biển báo ⬅️ nghĩa là gì?','What does the sign ⬅️ mean?'), 'Turn left.', ['Turn right.', 'Go straight.', 'Stop.'], '⬅️'],
   [tr('Biển báo ➡️ nghĩa là gì?','What does the sign ➡️ mean?'), 'Turn right.', ['Turn left.', 'Go straight.', 'Stop.'], '➡️']]);
-const ENG4_X = [fromQ, fromQ, routineQ, routineQ, subjQ4, subjQ4, birthdayQ, birthdayQ, canQ_4, canQ_4, ENG4_SCHOOL, lookQ, jobQ4, jobQ4, foodQ4, foodQ4, ENG4_PAST, ENG4_PAST, seasonQ, seasonQ, ENG4_PLAN, ENG4_WAY];
+const ENG4_X = [fromQ4, fromQ4, routineQ, routineQ, subjQ4, subjQ4, birthdayQ, birthdayQ, canQ_4, canQ_4, ENG4_SCHOOL, lookQ, jobQ4, jobQ4, foodQ4, foodQ4, ENG4_PAST, ENG4_PAST, seasonQ, seasonQ, ENG4_WAY];
 
-/* TIẾNG ANH LỚP 5 (CT 2018): địa chỉ – quê quán, việc hằng ngày và mức độ thường xuyên, nghề mơ ước, chuyến đi đã qua (quá khứ), sức khoẻ và lời khuyên (should),
-   phòng tránh tai nạn (Don't…), lễ hội, dự báo thời tiết (will), phương tiện – hỏi đường, so sánh nơi chốn, sách và truyện, thời khoá biểu – số lần. */
+/* TIẾNG ANH LỚP 5 (CT 2018, bản 187 – N0; cụm chủ đề Global Success 5): bản thân – nơi ở, việc hằng ngày và mức độ thường xuyên, nghề mơ ước, chuyến đi đã qua,
+   sức khoẻ và lời khuyên (should), lễ hội, dự báo thời tiết (will), phương tiện – hỏi đường, sách và truyện, bài học – học tiếng Anh, quốc tịch, dự định (going to).
+   Không có phương án viết sai dạng; câu về bản thân / ý kiến nhận mọi đáp hợp lệ, cáo đáp theo lựa chọn. Phòng tránh tai nạn để ở ENG5_EXTRA (ôn thêm). */
 const ENG5_ME = dlg4('All about me|All about me', [
   ["What's your address?", "It's 25 Tran Phu Street.", ["It's in Class 5A.", "I'm eleven years old.", "It's a big house."], '🏠'],
-  ['Where do you live?', 'I live in a small village.', ['I live on a small village.', 'I lives in a small village.', 'I am live in a small village.'], '🏡'],
-  ["What's your village like?", "It's quiet and peaceful.", ['I like it.', "It's in the north.", 'Yes, it is.'], '🌾'],
-  ["What's your hometown like?", "It's big and busy.", ["It's on Monday.", 'Yes, I do.', 'I like big.'], '🏙️'],
-  ['Who do you live with?', 'I live with my parents.', ['I live in a flat.', 'I live at my parents.', 'I lives with my parents.'], '👨‍👩‍👧'],
+  ['Where does Lan live?', 'She lives in a small village.', ['She lives in a big city.', 'She lives by the sea.', "She's eleven years old."], '🌾🏡'],
+  ["What's Lan's village like?", "It's quiet and peaceful.", ["It's big and busy.", "It's noisy and crowded.", 'Yes, it is.'], '🌾🌳'],
+  ["What's Nam's hometown like?", "It's big and busy.", ["It's quiet and peaceful.", "It's small and quiet.", 'Yes, I do.'], '🏙️🚗'],
+  ['Who does Lan live with?', 'She lives with her parents.', ['She lives with her grandparents.', 'She lives with her aunt.', 'She lives in a flat.'], '👨‍👩‍👧'],
   ["Can you tell me about yourself?", "I'm in Grade 5 and I like reading.", ["Yes, I can swim.", "It's my school.", "She's my friend."], '🙋'],
-  ['Which floor is your flat on?', "It's on the third floor.", ["It's in the third floor.", "It's at three floor.", "It's the three floor."], '🏢']]);
+  ["Which floor is Mai's flat on?", "It's on the third floor.", ["It's on the fifth floor.", "It's on the first floor.", "It's next to the park."], '🏢 3']]);
 const EN_FREQ = [['always','⚫⚫⚫⚫'],['usually','⚫⚫⚫⚪'],['often','⚫⚫⚪⚪'],['sometimes','⚫⚪⚪⚪'],['never','⚪⚪⚪⚪']];
 const EN_ACT5 = ['do morning exercise','brush my teeth','read books','go fishing','surf the Internet','watch TV','play chess','go to the library','help my parents','go swimming'];
 const freqQ = () => { const [w,e]=pick(EN_FREQ), k=rnd(3), a=pick(k===1||w==='never' ? ['go fishing','go swimming','go to the library','play chess'] : EN_ACT5), tp='Daily routines: how often|Daily routines: how often';
   if(k===0) return ePick(tp, `${e}<br>${tr('Điền từ','Fill in')}: <b>I ___ ${a}.</b>`, w, oth3(EN_FREQ.map(x=>x[0]), w, 3), `I ${w} ${a}.`);
   if(k===1){ const [n,t]=pick([['once','1'],['twice','2'],['three times','3'],['four times','4']]); return ePick(tp, `🔊 <b>How often do you ${a.replace('my','your')}?</b> (${t} / ${tr('tuần','week')})`, `${n[0].toUpperCase()+n.slice(1)} a week.`, oth3(['Once','Twice','Three times','Four times'], n[0].toUpperCase()+n.slice(1), 3, v=>`${v} a week.`), `How often do you ${a.replace('my','your')}?`); }
-  return ePick(tp, `🔊 <b>What do you do in the afternoon?</b>`, `I ${w==='never'?'usually':w} ${a}.`, [`I ${a} ${w==='never'?'usually':w} do.`, `I am ${a}.`, `I ${w==='never'?'usually':w} am ${a}.`], 'What do you do in the afternoon?'); };
+  return ePick(tp, `${e}<br>🔊 <b>How often does Nam ${a.replace('my','his')}?</b>`, `He ${w} ${N3(a)}.`, oth3(EN_FREQ.map(x=>x[0]), w, 2, x=>`He ${x} ${N3(a)}.`), `How often does Nam ${a.replace('my','his')}?`); };   // ba câu đúng, dải chấm làm gợi ý
+const N3 = a => a.replace(/^(\w+)/, v=>({do:'does', go:'goes', brush:'brushes', watch:'watches', surf:'surfs'})[v] || v+'s').replace('my', 'his');
 const EN_DREAM = [['👩‍✈️','pilot','fly planes'],['👨‍🚒','firefighter','put out fires'],['👩‍🏫','teacher','teach children'],['👨‍⚕️','doctor','help sick people'],['👩‍🎨','artist','draw pictures'],['✍️','writer','write stories for children'],['👩‍🚀','astronaut','travel in space'],['👷','architect','design buildings'],['👩‍🌾','farmer','grow vegetables']];
 const dreamQ = () => { const [e,j,w]=pick(EN_DREAM), an=/^[aeiou]/.test(j)?'an':'a', k=rnd(2), tp='Future jobs|Future jobs';
   if(k===0) return ePick(tp, '🔊 <b>What would you like to be in the future?</b>', `I'd like to be ${an} ${j}.`, oth3(EN_DREAM.map(x=>x[1]), j, 3, v=>`I'd like to be ${/^[aeiou]/.test(v)?'an':'a'} ${v}.`), 'What would you like to be in the future?', e);
   return ePick(tp, `🔊 <b>Why would you like to be ${an} ${j}?</b>`, `Because I'd like to ${w}.`, oth3(EN_DREAM.map(x=>x[2]), w, 3, v=>`Because I'd like to ${v}.`), `Why would you like to be ${an} ${j}?`, e); };
 const ENG5_TRIP = dlg4('Past trips and holidays|Past trips and holidays', [
-  ['Where did you go on holiday?', 'I went to Phu Quoc Island.', ['I go to Phu Quoc Island.', 'I goed to Phu Quoc Island.', 'I was go to Phu Quoc Island.'], '🏝️'],
-  ['How did you get there?', 'I went by plane.', ['I went on plane.', 'I go by plane.', 'I went with plane.'], '✈️'],
-  ['What did you do at the party?', 'We sang and danced.', ['We sing and dance.', 'We singed and danced.', 'We are singing and dancing.'], '🎉'],
-  ['Did you enjoy the trip?', 'Yes, I did. It was great.', ['Yes, I do. It is great.', 'Yes, I was. It did great.', 'Yes, I am.'], '😊'],
-  ['What did you see at the zoo?', 'I saw two tigers.', ['I see two tigers.', 'I seed two tigers.', 'I was see two tigers.'], '🐯'],
-  ['Where were you last summer?', 'I was at the seaside.', ['I were at the seaside.', 'I am at the seaside.', 'I did at the seaside.'], '🏖️'],
-  ['What did you eat at the festival?', 'We ate a lot of nice food.', ['We eat a lot of nice food.', 'We eated a lot of nice food.', 'We are eat a lot of nice food.'], '🍱'],
-  ['What did you buy at the bookshop?', 'I bought a comic book.', ['I buy a comic book.', 'I buyed a comic book.', 'I was buy a comic book.'], '📚'],
-  [tr('Quá khứ của <b>go</b> là:','The past form of <b>go</b> is:'), 'went', ['goed', 'gone', 'goes'], ''],
-  [tr('Quá khứ của <b>have</b> là:','The past form of <b>have</b> is:'), 'had', ['haved', 'has', 'having'], ''],
-  [tr('Quá khứ của <b>take</b> là:','The past form of <b>take</b> is:'), 'took', ['taked', 'taken', 'takes'], '']]);
+  ['Where did Mai go on holiday?', 'She went to Phu Quoc Island.', ['She went to Ha Noi.', 'She went to the zoo.', 'She went to the mountains.'], '🏝️'],
+  ['How did she get there?', 'She went by plane.', ['She went by bus.', 'She went by train.', 'She went by boat.'], '✈️'],
+  ['What did they do at the party?', 'They sang and danced.', ['They swam in the sea.', 'They did their homework.', 'They read books.'], '🎉'],
+  ['Did you enjoy the trip?', 'Yes, I did. It was great.', ["No, I didn't. It was boring."], '😊', {alts:["No, I didn't. It was boring."], replies:{'Yes, I did. It was great.':"I'm happy you liked it!", "No, I didn't. It was boring.":'Oh no! Next time will be better.'}}],
+  ['What did Nam see at the zoo?', 'He saw two tigers.', ['He saw two monkeys.', 'He saw an elephant.', 'He saw some birds.'], '🐯🐯'],
+  ['Where was Lan last summer?', 'She was at the seaside.', ['She was in the mountains.', 'She was at home.', 'She was in Ha Noi.'], '🏖️'],
+  ['What did they eat at the festival?', 'They ate a lot of nice food.', ['They bought some flowers.', 'They watched a film.', 'They played chess.'], '🍱'],
+  ['What did Nam buy at the bookshop?', 'He bought a comic book.', ['He bought some bread.', 'He bought a kite.', 'He bought a T-shirt.'], '📚']]);
 const EN_SICK = [['🤕','a headache','take a rest'],['🦷','a toothache','go to the dentist'],['🤒','a fever','stay in bed'],['🤧','a cold','keep warm'],['😫','a stomach ache','go to the doctor'],['😷','a sore throat','drink warm water']];
 const sickQ = () => { const [e,s,adv]=pick(EN_SICK), k=rnd(3), tp='Health and advice: should|Health and advice: should';
   if(k===0) return ePick(tp, "🔊 <b>What's the matter with you?</b>", `I have ${s}.`, oth3(EN_SICK.map(x=>x[1]), s, 3, v=>`I have ${v}.`), "What's the matter with you?", e);
@@ -497,22 +521,22 @@ const ENG5_FEST = dlg4('Festivals and special days|Festivals and special days', 
   ["When is Children's Day?", "It's on the first of June.", ["It's on the twentieth of November.", "It's on the eighth of March.", "It's at Tet."], '🎈'],
   ['What do you do at Tet?', 'We visit our grandparents and get lucky money.', ['We carry lanterns and eat mooncakes.', 'We go to school.', 'We give flowers to teachers.'], '🧧'],
   ['What do children do at the Mid-Autumn Festival?', 'They carry lanterns and eat mooncakes.', ['They get lucky money.', 'They make banh chung.', 'They give flowers to teachers.'], '🏮'],
-  ['What will you do on Teachers\' Day?', "We'll give flowers to our teachers.", ["We give flowers to our teachers yesterday.", "We'll gave flowers to our teachers.", "We gives flowers."], '💐'],
+  ["What will the pupils do on Teachers' Day?", "They'll give flowers to their teachers.", ["They'll carry lanterns.", "They'll get lucky money.", "They'll make banh chung."], '💐'],
   ['What food do Vietnamese people make for Tet?', 'Banh chung.', ['Mooncakes.', 'Pizza.', 'Hamburgers.'], '🎋'],
-  ['Will you join the Sports Day?', 'Yes, I will.', ['Yes, I do.', 'Yes, I did.', 'Yes, I am.'], '🏅'],
-  ['Where will the school festival be?', 'It will be in the school yard.', ['It was in the school yard.', 'It will in the school yard.', 'It is be in the school yard.'], '🏫']]);
+  ['Will you join the Sports Day?', 'Yes, I will.', ["No, I won't."], '🏅', {alts:["No, I won't."], replies:{'Yes, I will.':'Great! Good luck!', "No, I won't.":'OK! You can cheer for your friends.'}}],
+  ['Where will the school festival be?', 'It will be in the school yard.', ['It will be in the library.', 'It will be at the park.', 'It will be at the zoo.'], '🏫🌳']]);
 const fcastQ = () => { const [e,w]=pick([['☀️','hot and sunny'],['🌧️','cold and rainy'],['☁️','cool and cloudy'],['💨','warm and windy'],['⛈️','stormy'],['🌫️','foggy'],['❄️','cold and snowy']]), tp='Weather forecast: will|Weather forecast: will', k=rnd(2);
   const all=['hot and sunny','cold and rainy','cool and cloudy','warm and windy','stormy','foggy','cold and snowy'];
   if(k===0) return ePick(tp, '🔊 <b>What will the weather be like tomorrow?</b>', `It will be ${w}.`, oth3(all, w, 3, v=>`It will be ${v}.`), 'What will the weather be like tomorrow?', e);
   return ePick(tp, `${tr('Điền từ','Fill in')}: <b>It ___ be ${w} tomorrow.</b>`, 'will', ['was', 'is', 'did'], `It will be ${w} tomorrow.`, e); };
 const ENG5_WAY = dlg4('Transport and directions|Transport and directions', [
-  ['How can I get to the museum?', 'You can take a bus.', ['You can take by bus.', 'You can go on bus.', 'You take can a bus.'], '🚌'],
-  ['How do you go to school?', 'I go to school on foot.', ['I go to school by foot.', 'I go to school on bike.', 'I go to school in foot.'], '🚶'],
-  ['How did you get to Ha Noi?', 'By train.', ['On train.', 'With train.', 'At train.'], '🚆'],
-  ['How far is it from here to the zoo?', "It's about two kilometres.", ["It's about two hours ago.", "It's twenty thousand dong.", "It's very big."], '🦁'],
-  ['How long does it take to get there by bus?', 'It takes about twenty minutes.', ['It takes about two kilometres.', 'It is twenty minutes ago.', 'It take twenty minutes.'], '⏱️'],
+  ['How can I get to the museum?', 'You can take a bus.', ['You can take a taxi.', 'You can go on foot.', 'You can take a train.'], '🚌'],
+  ['How does Nam go to school?', 'He goes to school on foot.', ['He goes to school by bike.', 'He goes to school by bus.', 'He goes to school by car.'], '🚶'],
+  ['How did you get to Ha Noi?', 'By train.', ['By plane.', 'By bus.', 'By car.'], '🚆'],
+  ['How far is it from here to the zoo?', "It's about two kilometres.", ["It's twenty thousand dong.", "It's very big.", "It's on Monday."], '🦁 2 km'],
+  ['How long does it take to get there by bus?', 'It takes about twenty minutes.', ['It takes about two hours.', 'It takes about five minutes.', "It's about two kilometres."], '⏱️ 20'],
   ['Where is the bus stop?', "It's at the end of the street.", ["It's at eight o'clock.", "It's by bus.", "It's two kilometres long."], '🚏'],
-  ['Excuse me, where is the stadium?', "Go along the street. It's on the corner.", ["It's very far ago.", 'I go by taxi.', "It's a big stadium yesterday."], '🏟️']]);
+  ['Excuse me, where is the stadium?', "Go along the street. It's on the corner.", ['I go by taxi.', "It's eight o'clock.", "It's a big stadium."], '🏟️']]);
 const EN_CMP5 = [['big','bigger','biggest'],['small','smaller','smallest'],['noisy','noisier','noisiest'],['quiet','quieter','quietest'],['busy','busier','busiest'],['beautiful','more beautiful','most beautiful'],['expensive','more expensive','most expensive'],['exciting','more exciting','most exciting'],['large','larger','largest'],['peaceful','more peaceful','most peaceful']];
 const cmpQ5 = () => { const [a,c,s]=pick(EN_CMP5), k=rnd(3), tp='Comparing places|Comparing places';
   const [p1,p2]=pick([['my town','your town'],['the city','the village'],['this street','that street'],['our town','their town']]);
@@ -520,38 +544,40 @@ const cmpQ5 = () => { const [a,c,s]=pick(EN_CMP5), k=rnd(3), tp='Comparing place
   if(k===1) return ePick(tp, `🔊 <b>Which one is ${c}, ${p1} or ${p2}?</b>`, `I think ${p1} is.`, [`I think ${p1} are.`, 'Yes, it is.', `It's ${a}.`], `Which one is ${c}, ${p1} or ${p2}?`);
   return ePick(tp, `${tr('Điền từ','Fill in')}: <b>It is the ___ city in my country.</b> (${a})`, s, uniq([a, c, /^most /.test(s)?a+'est':'most '+a]).filter(x=>x!==s).slice(0,3), `It is the ${s} city in my country.`); };
 const ENG5_BOOK = dlg4('Books and stories|Books and stories', [
-  ['What are you reading?', "I'm reading a fairy tale.", ['I read a fairy tale yesterday.', "I'm read a fairy tale.", 'I reading a fairy tale.'], '📖'],
+  ['What is Mai reading?', "She's reading a fairy tale.", ["She's reading a comic book.", "She's reading a science book.", "She's writing a letter."], '🧚📖'],
   ["What's the main character like?", "He's brave and clever.", ['He likes books.', "He's reading.", 'He is a book.'], '🦸'],
-  ['What kind of stories do you like?', 'I like fairy tales.', ['I like read.', 'I am fairy tales.', 'I likes fairy tales.'], '🧚'],
-  ['What happened in the story?', 'First, the fox asked the crow to sing.', ['First, the fox asks the crow sing.', 'First, the fox is ask the crow.', 'First, the fox asking the crow.'], '🦊'],
+  ['What kind of stories do you like?', 'I like fairy tales.', ['I like comic books.', 'I like adventure stories.', 'I like animal stories.'], '🧚', {all:true, re:v=>`Oh, you like ${v.slice(7, -1)}! Me too.`}],
+  ['What happened first in the story?', 'First, the fox asked the crow to sing.', ['First, the crow asked the fox to sing.', 'First, the fox ate the cheese.', 'First, the crow flew away.'], '🦊🐦🧀'],
   ['Who is the main character in the story?', "It's a kind girl called Tam.", ["It's a story.", "It's about two hours.", 'I like it very much.'], '👧'],
-  ['What do you think of the story?', "I think it's interesting.", ["I think it's interest.", 'I think so.', "I'm thinking it."], '💭'],
-  ['Which character do you like best?', 'I like the clever rabbit best.', ['I like best rabbit clever.', 'I best like rabbit.', 'I like the rabbit clever best.'], '🐰'],
+  ['What do you think of the story?', "I think it's interesting.", ["I think it's funny.", "I think it's exciting.", "I think it's boring."], '💭', {all:true, re:'Thank you for telling me!'}],
+  ['Which character do you like best?', 'I like the clever rabbit best.', ['I like the kind girl best.', 'I like the brave boy best.', 'I like the little bird best.'], '🐰', {all:true, re:'Good choice!'}],
   [tr('Sắp xếp đúng thứ tự kể chuyện:','Put the story words in order:'), 'First → Then → Next → In the end', ['In the end → First → Then → Next', 'Then → First → In the end → Next', 'Next → In the end → First → Then'], '']]);
 const ENG5_SCHOOL = dlg4('Lessons and learning English|Lessons and learning English', [
-  ['How many lessons do you have today?', 'I have four.', ['I have four lesson.', 'There is four.', 'I has four.'], '📚'],
-  ['How often do you have English?', 'I have it four times a week.', ['I have it four time a week.', 'I have it in four weeks.', 'I have four it a week.'], '🔤'],
-  ['How do you practise speaking English?', 'I speak English with my friends every day.', ['I speaking English with my friends.', 'I write new words.', 'I am speak English.'], '🗣️'],
-  ['How do you learn vocabulary?', 'I write new words in my notebook.', ['I writes new words.', 'I listen to music only.', 'I am write new words.'], '📝'],
-  ['Why do you learn English?', 'Because I want to talk with foreign friends.', ['Because I want talk with foreign friends.', 'Yes, I do.', 'I learn it at school.'], '🌍'],
+  ['How many lessons do you have today?', 'I have four.', ['I have five.', 'I have three.', 'I have six.'], '📚', {all:true, re:'OK! Have a good day at school.'}],
+  ['How often do you have English?', 'I have it four times a week.', ['I have it twice a week.', 'I have it three times a week.', 'I have it every day.'], '🔤', {all:true, re:'Great! English is fun.'}],
+  ['How do you practise speaking English?', 'I speak English with my friends.', ['I talk to my family in English.', 'I sing English songs.', 'I talk to my teacher in English.'], '🗣️', {all:true, re:'Good idea!'}],
+  ['How do you learn vocabulary?', 'I write new words in my notebook.', ['I read English stories.', 'I play word games.', 'I draw pictures of new words.'], '📝', {all:true, re:'That helps a lot!'}],
+  ['Why do you learn English?', 'Because I want to talk with foreign friends.', ['Because I like English songs.', 'Because I want to read English books.', 'Because I want to travel.'], '🌍', {all:true, re:'What a good reason!'}],
   ['How do you practise listening?', 'I watch English cartoons on TV.', ['I write emails to my friends.', 'I read short stories.', 'I speak to my friends.'], '🎧'],
   ['How do you practise reading?', 'I read English comic books.', ['I sing English songs.', 'I write emails.', 'I watch cartoons.'], '📖']]);
-const ENG5_X = [ENG5_ME, ENG5_ME, freqQ, freqQ, dreamQ, dreamQ, ENG5_TRIP, ENG5_TRIP, sickQ, sickQ, ENG5_SAFE, ENG5_FEST, ENG5_FEST, fcastQ, ENG5_WAY, ENG5_WAY, cmpQ5, cmpQ5, ENG5_BOOK, ENG5_BOOK, ENG5_SCHOOL];
+const ENG5_EXTRA = [ENG5_SAFE];   // ôn thêm, không gắn Unit
+const fromQ5 = () => { for(;;){ const q=fromQ(); if(!/Where are you from/.test(q.sayEn)) return q; } };   // quốc tịch (lớp 5)
+const ENG5_X = [ENG5_ME, ENG5_ME, freqQ, freqQ, dreamQ, dreamQ, ENG5_TRIP, ENG5_TRIP, sickQ, sickQ, ENG5_FEST, ENG5_FEST, fcastQ, ENG5_WAY, ENG5_WAY, ENG5_BOOK, ENG5_BOOK, ENG5_SCHOOL, fromQ5, ENG5_PLAN, ENG5_PLAN, ...ENG5_EXTRA];
 
 /* TIẾNG ANH LỚP 6 (CT 2018): trường mới, ngôi nhà (there is / there are, giới từ), bạn bè (ngoại hình – tính cách, hiện tại tiếp diễn chỉ kế hoạch), khu phố (so sánh hơn),
    kì quan thiên nhiên (must / mustn't), Tết (should, some / any), truyền hình (từ để hỏi, từ nối), thể thao (quá khứ đơn, câu mệnh lệnh), thành phố trên thế giới (sở hữu),
    ngôi nhà tương lai (will / might), thế giới xanh (mạo từ, câu điều kiện loại 1), rô-bốt (can / could, so sánh nhất). */
-const ENG6_SCHOOL = dlg4('My new school|My new school', [
+const ENG6_SCHOOL = dlg4('Tuần đầu cấp hai|First weeks at secondary', [
   ['What subjects do you have on Monday?', 'I have maths, English and science.', ['I have a new calculator.', "It's on Monday.", 'I go to school by bike.'], '📚'],
   ['Mai ___ her homework after school every day.', 'does', ['do', 'is doing', 'doing'], '✏️'],
   ['We ___ football in the playground at break time.', 'play', ['plays', 'do', 'have'], '⚽'],
   ['Students at my school ___ a uniform every day.', 'wear', ['wears', 'study', 'have got'], '👕'],
   ['What do you usually do at break time?', 'I chat with my friends.', ["I'm chatting with my friends now.", 'I chatted yesterday.', "It's ten o'clock."], '🗣️'],
   ['My brother ___ judo on Saturday mornings.', 'does', ['plays', 'has', 'studies'], '🥋'],
-  ['Does your school have a library?', 'Yes, it does.', ['Yes, it is.', 'Yes, it has.', 'Yes, I do.'], '🏫'],
+  ['Does your school have a library?', 'Yes, it does.', ["No, it doesn't."], '🏫', {alts:["No, it doesn't."], replies:{'Yes, it does.':'Great place to read!', "No, it doesn't.":'You can borrow books from a city library.'}}],
   ['They ___ lunch in the school canteen.', 'have', ['play', 'do', 'study'], '🍱'],
   ['How do you get to school?', 'I walk to school.', ['I go to school at seven.', "I'm in class 6A.", 'I like my school.'], '🚶']]);
-const ENG6_HOUSE = dlg4('My house: there is / there are|My house: there is / there are', [
+const ENG6_HOUSE = dlg4('Góc riêng của mình|My space', [
   ['There ___ a sofa and two armchairs in the living room.', 'is', ['are', 'have', 'be'], '🛋️'],
   ['There ___ three bedrooms in my house.', 'are', ['is', 'has', 'be'], '🏠'],
   ['Where is the cat?', "It's under the table.", ["It's a black cat.", 'There are two cats.', "They're on the sofa."], '🐱'],
@@ -560,8 +586,8 @@ const ENG6_HOUSE = dlg4('My house: there is / there are|My house: there is / the
   ['___ there any pictures in your bedroom?', 'Are', ['Is', 'Do', 'Have'], '🖼️'],
   ['Is there a fridge in the kitchen?', 'Yes, there is.', ['Yes, there are.', 'Yes, it has.', 'Yes, they are.'], '🍳'],
   ['My grandparents live in a ___ house in the mountains.', 'stilt', ['fridge', 'cupboard', 'pillow'], '🏡'],
-  ["There ___ any chairs in the hall.", "aren't", ["isn't", "don't", "haven't"], '🚪']]);
-const ENG6_FRIEND = dlg4('My friends: appearance and personality|My friends: appearance and personality', [
+  ["There ___ any chairs in the hall.", "aren't", ["isn't", "don't", "haven't"], '🚪']], 'there is / there are');
+const ENG6_FRIEND = dlg4('Hội bạn thân|My crew', [
   ['What does your best friend look like?', 'She is tall and has long black hair.', ['She likes music.', 'She is kind and friendly.', 'She is twelve.'], '👧'],
   ["What's he like?", "He's kind and hard-working.", ['He likes football.', "He's twelve years old.", 'He has short hair.'], '🧑'],
   ['Lan always helps her classmates. She is very ___.', 'kind', ['shy', 'lazy', 'noisy'], '🤝'],
@@ -570,18 +596,18 @@ const ENG6_FRIEND = dlg4('My friends: appearance and personality|My friends: app
   ['What are you doing this Saturday?', "I'm visiting my grandparents.", ['I visit my grandparents every week.', 'I visited them last week.', "It's Saturday."], '📅'],
   ['She ___ to the cinema with her friends tonight.', 'is going', ['go', 'goes', 'going'], '🎬'],
   ['Mai tells great jokes. She is really ___.', 'funny', ['serious', 'careful', 'shy'], '😄'],
-  ['He always does his homework before dinner. He is ___.', 'hard-working', ['lazy', 'funny', 'shy'], '📖']]);
-const ENG6_NEIGH = dlg4('My neighbourhood: comparing|My neighbourhood: comparing', [
+  ['He always does his homework before dinner. He is ___.', 'hard-working', ['lazy', 'funny', 'shy'], '📖']], 'appearance and personality');
+const ENG6_NEIGH = dlg4('Quanh khu mình ở|Around the block', [
   ['A city is ___ than a village.', 'noisier', ['noisy', 'more noisy', 'noisiest'], '🏙️'],
-  ['This street is ___ than that one.', 'narrower', ['narrow', 'more narrow', 'narrowest'], '🛣️'],
-  ['Houses in the city are ___ than houses in the countryside.', 'more expensive', ['expensiver', 'expensive', 'most expensive'], '💰'],
-  ['Living in the countryside is ___ than living in the city.', 'more peaceful', ['peacefuler', 'peaceful', 'most peaceful'], '🌾'],
+  ['This street is ___ than that one.', 'narrower', ['narrow', 'narrowest', 'the narrowest'], '🛣️'],
+  ['Houses in the city are ___ than houses in the countryside.', 'more expensive', ['expensive', 'most expensive', 'the most expensive'], '💰'],
+  ['Living in the countryside is ___ than living in the city.', 'more peaceful', ['peaceful', 'most peaceful', 'the most peaceful'], '🌾'],
   ['Excuse me, where is the nearest post office?', 'Go straight and turn left at the traffic lights.', ["It's nine o'clock.", 'I like the post office.', 'Yes, I can.'], '📮'],
-  ['Is your neighbourhood better than mine?', 'Yes, it is.', ['Yes, it does.', 'Yes, I do.', 'Yes, they are.'], '🏘️'],
-  ['The weather today is ___ than yesterday.', 'hotter', ['hoter', 'more hot', 'hottest'], '☀️'],
-  ['The square in my town is ___ than the park.', 'more crowded', ['crowdeder', 'crowded', 'most crowded'], '👥'],
-  ['Go ___ the bridge and you will see the temple.', 'across', ['between', 'under', 'in'], '🌉']]);
-const ENG6_WONDER = dlg4("Natural wonders: must / mustn't|Natural wonders: must / mustn't", [
+  ['Is your neighbourhood quiet?', 'Yes, it is.', ["No, it isn't."], '🏘️', {alts:["No, it isn't."], replies:{'Yes, it is.':'A quiet place is nice!', "No, it isn't.":'Busy places are fun, too!'}}],
+  ['The weather today is ___ than yesterday.', 'hotter', ['hot', 'hottest', 'the hottest'], '☀️'],
+  ['The square in my town is ___ than the park.', 'more crowded', ['crowded', 'most crowded', 'the most crowded'], '👥'],
+  ['Go ___ the bridge and you will see the temple.', 'across', ['between', 'under', 'in'], '🌉']], 'comparing');
+const ENG6_WONDER = dlg4('Những nơi hoang dã|Wild places', [
   ['You ___ be quiet in the pagoda.', 'must', ["mustn't", 'can', 'are'], '⛩️'],
   ['You ___ drop litter in the forest.', "mustn't", ['must', 'should', 'have to'], '🌳'],
   ['You ___ take a compass when you go into the forest.', 'must', ["mustn't", "can't", "don't"], '🧭'],
@@ -590,8 +616,8 @@ const ENG6_WONDER = dlg4("Natural wonders: must / mustn't|Natural wonders: must 
   ['How ___ water do we need for the trip?', 'much', ['many', 'any', 'a'], '💧'],
   ['How ___ islands are there in Ha Long Bay?', 'many', ['much', 'any', 'some'], '⛵'],
   ['It is very cold on the mountain, so you ___ bring a warm coat.', 'must', ["mustn't", "can't", "don't"], '🧥'],
-  ['What must we bring to the desert?', 'We must bring a lot of water.', ["We mustn't bring water.", 'We bring a boat.', 'Yes, we must.'], '🏜️']]);
-const ENG6_TET = dlg4('Tet holiday: should, some / any|Tet holiday: should, some / any', [
+  ['What must we bring to the desert?', 'We must bring a lot of water.', ["We mustn't bring water.", 'We bring a boat.', 'Yes, we must.'], '🏜️']], 'must / mustn\'t');
+const ENG6_TET = dlg4('Tết nhà mình|New Year at home', [
   ['Children ___ help their parents clean the house before Tet.', 'should', ["shouldn't", "mustn't", "can't"], '🧹'],
   ['You ___ break things at Tet.', "shouldn't", ['should', 'must', 'can'], '🏺'],
   ['Are there ___ peach flowers in your house at Tet?', 'any', ['some', 'a', 'much'], '🌸'],
@@ -600,50 +626,50 @@ const ENG6_TET = dlg4('Tet holiday: should, some / any|Tet holiday: should, some
   ['What do children get at Tet?', 'They get lucky money.', ['They get homework.', 'They get up late.', 'They got a cold.'], '🧧'],
   ['At Tet, people often ___ their relatives.', 'visit', ['break', 'fight', 'forget'], '👨‍👩‍👧'],
   ['Should we fight at Tet?', "No, we shouldn't.", ['Yes, we should.', "No, we don't.", "No, we aren't."], '🕊️'],
-  ['People watch ___ at midnight on New Year\'s Eve.', 'fireworks', ['homework', 'furniture', 'rubbish'], '🎆']]);
-const ENG6_TV = dlg4('Television: question words and linking words|Television: question words and linking words', [
-  ['___ is your favourite TV programme? – Animal Planet.', 'What', ['Where', 'When', 'Who'], '📺'],
+  ['People watch ___ at midnight on New Year\'s Eve.', 'fireworks', ['homework', 'furniture', 'rubbish'], '🎆']], 'should, some / any');
+const ENG6_TV = dlg4('Xem gì tối nay|What\'s on?', [
+  ['___ is your favourite TV programme? – Wild Friends.', 'What', ['Where', 'When', 'Who'], '📺'],
   ['___ do you watch TV? – In the evening.', 'When', ['What', 'Who', 'How many'], '🌙'],
-  ['___ is the weatherman on VTV1? – Mr Hung.', 'Who', ['What', 'When', 'Where'], '🌦️'],
+  ['___ is the weatherman on Channel 5? – Mr Tuan.', 'Who', ['What', 'When', 'Where'], '🌦️'],
   ['___ hours a day do you watch TV? – About one hour.', 'How many', ['How much', 'How often', 'How long ago'], '⏰'],
   ['___ do you like cartoons? – Because they are funny.', 'Why', ['What', 'Where', 'When'], '😂'],
   ['I like cartoons, ___ my sister likes game shows.', 'but', ['so', 'because', 'or'], '🎮'],
   ['I was tired, ___ I went to bed early.', 'so', ['but', 'because', 'or'], '😴'],
   ['She watches the news ___ she wants to know what is happening.', 'because', ['so', 'but', 'or'], '📰'],
   ['A person who watches television is a ___.', 'viewer', ['newsreader', 'director', 'weatherman'], '👀'],
-  ['___ is the studio? – In Ha Noi.', 'Where', ['Who', 'When', 'Why'], '🎥']]);
-const ENG6_SPORT = dlg4('Sports and games: past simple|Sports and games: past simple', [
+  ['___ is the studio? – In Ha Noi.', 'Where', ['Who', 'When', 'Why'], '🎥']], 'question words and linking words');
+const ENG6_SPORT = dlg4('Ra sân nào|Game on', [
   ['We ___ badminton in the park yesterday.', 'played', ['play', 'plays', 'are playing'], '🏸'],
-  ['She ___ to the gym last Sunday.', 'went', ['goes', 'go', 'goed'], '🏋️'],
-  ['Did you watch the football match last night?', 'Yes, I did.', ['Yes, I do.', 'Yes, I was.', 'Yes, I watched.'], '⚽'],
-  ['Our team ___ the match two days ago.', 'won', ['win', 'wins', 'winned'], '🏆'],
+  ['She ___ to the gym last Sunday.', 'went', ['goes', 'go', 'going'], '🏋️'],
+  ['Did you watch the football match last night?', 'Yes, I did.', ["No, I didn't."], '⚽', {alts:["No, I didn't."], replies:{'Yes, I did.':'It was exciting, right?', "No, I didn't.":'You can watch the highlights.'}}],
+  ['Our team ___ the match two days ago.', 'won', ['win', 'wins', 'is winning'], '🏆'],
   ['He ___ swim when he was five.', "couldn't", ["can't", "doesn't", "isn't"], '🏊'],
   ["___ talk in the library.", "Don't", ["Doesn't", 'Not', "Aren't"], '🤫'],
   ['___ up, please. It is time for morning exercise.', 'Stand', ['Stands', 'Standing', 'Stood'], '🤸'],
   ['How often do you do karate?', 'Twice a week.', ['Two days ago.', 'For two hours.', 'At the gym.'], '🥋'],
   ['Which sport needs a racket?', 'tennis', ['swimming', 'running', 'boxing'], '🎾'],
-  ['They ___ at home last night. They were at the stadium.', "weren't", ["wasn't", "didn't", "aren't"], '🏟️']]);
-const ENG6_CITY = dlg4('Cities of the world: possessives|Cities of the world: possessives', [
+  ['They ___ at home last night. They were at the stadium.', "weren't", ["wasn't", "didn't", "aren't"], '🏟️']], 'past simple');
+const ENG6_CITY = dlg4('Thành phố khắp nơi|City hopping', [
   ['This is my book. It is ___.', 'mine', ['my', 'me', 'I'], '📕'],
-  ['That is her bike. It is ___.', 'hers', ['her', 'she', "her's"], '🚲'],
+  ['That is her bike. It is ___.', 'hers', ['her', 'she', 'herself'], '🚲'],
   ['These are our seats. They are ___.', 'ours', ['our', 'us', 'we'], '💺'],
   ['Is this ___ umbrella?', 'your', ['yours', 'you', "you're"], '☂️'],
   ['___ city is very old and beautiful.', 'Their', ['Theirs', 'They', 'Them'], '🏰'],
   ['Which city is the capital of the United Kingdom?', 'London', ['Sydney', 'New York', 'Bangkok'], '💂'],
   ['The Eiffel Tower is a famous ___ in Paris.', 'landmark', ['continent', 'postcard', 'weather'], '🗼'],
   ["What's the weather like in Sydney in December?", "It's hot and sunny.", ["It's in Australia.", "It's a big city.", 'I like it.'], '🌞'],
-  ["This camera is not mine. It's ___.", 'his', ['he', 'him', "he's"], '📷']]);
-const ENG6_FUTURE = dlg4('Houses in the future: will / might|Houses in the future: will / might', [
+  ["This camera is not mine. It's ___.", 'his', ['he', 'him', "he's"], '📷']], 'possessives');
+const ENG6_FUTURE = dlg4('Nhà năm 2050|Home 2050', [
   ['In the future, robots ___ do the housework for us.', 'will', ['are', 'did', 'does'], '🤖'],
   ["My future house ___ have a garden. It will be on the ocean.", "won't", ['will', "isn't", "doesn't"], '🌊'],
-  ['Will your house be in space?', "No, it won't.", ["No, it isn't.", "No, it doesn't.", "No, I'm not."], '🚀'],
+  ['Will your house be in space?', "No, it won't.", ['Yes, it will.'], '🚀', {alts:['Yes, it will.'], replies:{"No, it won't.":'Maybe by the sea, then!', 'Yes, it will.':'Wow! A house among the stars!'}}],
   ["I'm not sure. We ___ live on the Moon one day.", 'might', ['will be', 'are', 'did'], '🌙'],
   ['My house will have a smart TV to ___ me send and receive emails.', 'help', ['helps', 'helping', 'helped'], '📺'],
   ['Where will your future house be?', 'It will be by the sea.', ['It is by the sea.', 'It was by the sea.', 'Yes, it will.'], '🏖️'],
   ['It ___ rain tomorrow, so take an umbrella just in case.', 'might', ['is', 'does', 'was'], '🌧️'],
   ['A ___ uses energy from the sun.', 'solar panel', ['dishwasher', 'washing machine', 'fridge'], '🔆'],
-  ['What will a robot do in your house?', 'It will clean the floors and cook meals.', ['It cleaned the floors.', 'It cleans every day.', 'Yes, it will.'], '🧽']]);
-const ENG6_GREEN = dlg4('Our greener world: if|Our greener world: if', [
+  ['What will a robot do in your house?', 'It will clean the floors and cook meals.', ['It cleaned the floors.', 'It cleans every day.', 'Yes, it will.'], '🧽']], 'will / might');
+const ENG6_GREEN = dlg4('Sống xanh|Go green', [
   ['If we plant more trees, the air ___ cleaner.', 'will be', ['is being', 'was', 'be'], '🌳'],
   ['If you ___ the tap, you will save water.', 'turn off', ['will turn off', 'turned off', 'turning off'], '🚰'],
   ['If people travel by bike, there ___ less air pollution.', 'will be', ['is', 'was', 'were'], '🚲'],
@@ -652,33 +678,35 @@ const ENG6_GREEN = dlg4('Our greener world: if|Our greener world: if', [
   ['I have ___ apple and ___ banana in my bag.', 'an / a', ['a / an', 'a / a', 'the / an'], '🍎'],
   ['What will happen if we cut down the forests?', 'Many animals will lose their homes.', ['Many animals lose their homes yesterday.', 'There are more animals.', 'Yes, we will.'], '🌲'],
   ['We should use ___ bags instead of plastic bags.', 'reusable', ['dirty', 'noisy', 'dangerous'], '🛍️'],
-  ["If it ___ tomorrow, we won't go on the picnic.", 'rains', ['will rain', 'rained', 'raining'], '🌧️']]);
-const ENG6_ROBOT = dlg4('Robots: can / could|Robots: can / could', [
+  ["If it ___ tomorrow, we won't go on the picnic.", 'rains', ['will rain', 'rained', 'raining'], '🌧️']], 'if');
+const ENG6_ROBOT = dlg4('Phòng thí nghiệm rô-bốt|Robot lab', [
   ['My robot ___ cook, but it can\'t sing.', 'can', ["can't", 'could not', 'is'], '🤖'],
   ["When I was three, I ___ read or write.", "couldn't", ["can't", "don't", "am not"], '👶'],
-  ['Could you ride a bike when you were six?', 'Yes, I could.', ['Yes, I can.', 'Yes, I did.', 'Yes, I do.'], '🚲'],
+  ['Could you ride a bike when you were six?', 'Yes, I could.', ["No, I couldn't."], '🚲', {alts:["No, I couldn't."], replies:{'Yes, I could.':'Well done!', "No, I couldn't.":'Lots of people learn later.'}}],
   ['Home robots can ___ the housework.', 'do', ['does', 'doing', 'did'], '🧹'],
-  ['This is ___ robot in the show.', 'the smartest', ['smarter', 'the smarter', 'most smart'], '🏅'],
-  ['Robot A is the ___ of the three robots.', 'tallest', ['taller', 'tall', 'most tall'], '📏'],
+  ['This is ___ robot in the show.', 'the smartest', ['smarter', 'the smarter', 'smart'], '🏅'],
+  ['Robot A is the ___ of the three robots.', 'tallest', ['taller', 'tall', 'the taller'], '📏'],
   ['What can a doctor robot do?', 'It can help sick people.', ['It can build houses.', 'It could guard the house.', 'Yes, it can.'], '🏥'],
   ['Robots can work in factories and ___ heavy things.', 'lift', ['lifts', 'lifting', 'lifted'], '🏭'],
-  ['Can robots understand our feelings now?', "No, they can't.", ["No, they don't.", "No, they aren't.", "No, they couldn't yesterday."], '💭']]);
+  ['Can robots understand our feelings now?', "No, they can't.", ["No, they don't.", "No, they aren't.", "No, they couldn't yesterday."], '💭']], 'can / could');
+/* bản 187 (L0/P0/R0): tên Unit sách chỉ ở khu bố mẹ (theo thứ tự Unit) – học sinh thấy tên chủ đề của app */
+const EN_REF_GS = {6:['ENG6_SCHOOL','ENG6_HOUSE','ENG6_FRIEND','ENG6_NEIGH','ENG6_WONDER','ENG6_TET','ENG6_TV','ENG6_SPORT','ENG6_CITY','ENG6_FUTURE','ENG6_GREEN','ENG6_ROBOT'], 7:['ENG7_HOBBY','ENG7_HEALTH','ENG7_COMMUNITY','ENG7_ARTS','ENG7_FOOD','ENG7_SCHOOL','ENG7_TRAFFIC','ENG7_FILM','ENG7_FEST','ENG7_ENERGY','ENG7_TRAVEL','ENG7_COUNTRY'], 8:['ENG8_LEISURE','ENG8_COUNTRY','ENG8_TEEN','ENG8_ETHNIC','ENG8_CUSTOM','ENG8_LIFE','ENG8_ENVIRON','ENG8_SHOP','ENG8_DISASTER','ENG8_COMM','ENG8_SCITECH','ENG8_PLANET']};
 const ENG6_X = [ENG6_SCHOOL, ENG6_SCHOOL, ENG6_HOUSE, ENG6_HOUSE, ENG6_FRIEND, ENG6_FRIEND, ENG6_NEIGH, ENG6_NEIGH, ENG6_WONDER, ENG6_WONDER, ENG6_TET, ENG6_TET,
   ENG6_TV, ENG6_TV, ENG6_SPORT, ENG6_SPORT, ENG6_CITY, ENG6_CITY, ENG6_FUTURE, ENG6_FUTURE, ENG6_GREEN, ENG6_GREEN, ENG6_ROBOT, ENG6_ROBOT];
 /* TIẾNG ANH LỚP 7 (CT 2018): sở thích (like + V-ing), sống khoẻ, hoạt động cộng đồng (quá khứ đơn), âm nhạc và nghệ thuật (so sánh: like, different from, as … as),
    đồ ăn thức uống (some, a lot of, how much / how many), thăm một ngôi trường (giới từ chỉ thời gian – nơi chốn), giao thông (it chỉ khoảng cách, should),
    phim ảnh (although, however), lễ hội (câu hỏi Yes / No), nguồn năng lượng (hiện tại tiếp diễn), đi lại trong tương lai (will, đại từ sở hữu), các nước nói tiếng Anh (mạo từ). */
-const ENG7_HOBBY = dlg4('Hobbies: like + V-ing|Hobbies: like + V-ing', [
+const ENG7_HOBBY = dlg4('Đam mê riêng|My thing', [
   ['My sister enjoys ___ model houses.', 'making', ['make', 'makes', 'made'], '🏠'],
   ['He loves ___ horses at the weekend.', 'riding', ['ride', 'rides', 'rode'], '🐎'],
   ['I ___ gardening because I love plants.', 'like', ['likes', 'am liking', 'liking'], '🌱'],
-  ['My dad ___ coins from different countries.', 'collects', ['collect', 'collecting', 'is collect'], '💰'],
-  ['Do you like collecting stamps?', 'Yes, I do.', ['Yes, I am.', 'Yes, I like.', 'Yes, I does.'], '📮'],
+  ['My dad ___ coins from different countries.', 'collects', ['collect', 'collecting', 'is collecting'], '💰'],
+  ['Do you like collecting stamps?', 'Yes, I do.', ["No, I don't."], '📮', {alts:["No, I don't."], replies:{'Yes, I do.':'Cool! Stamps tell stories.', "No, I don't.":'OK! Everyone has a different hobby.'}}],
   ['She hates ___ up early on Sundays.', 'getting', ['get', 'gets', 'got'], '⏰'],
   ['What is your hobby?', 'My hobby is building dollhouses.', ['I am building a dollhouse now.', 'My hobby builds dollhouses.', 'Yes, it is.'], '🧸'],
   ['The sun ___ in the east.', 'rises', ['rise', 'is rising', 'rose'], '🌅'],
-  ['Making models ___ you to be patient.', 'helps', ['help', 'helping', 'are helping'], '✂️']]);
-const ENG7_HEALTH = dlg4('Healthy living|Healthy living', [
+  ['Making models ___ you to be patient.', 'helps', ['help', 'helping', 'are helping'], '✂️']], 'like + V-ing');
+const ENG7_HEALTH = dlg4('Khoẻ từ thói quen|Feel good', [
   ['Eating too much fast food is not good ___ your health.', 'for', ['to', 'with', 'at'], '🍔'],
   ['You should wash your face regularly to avoid ___.', 'acne', ['sunshine', 'vitamins', 'exercise'], '🧼'],
   ['Wear a hat and use suncream to avoid ___.', 'sunburn', ['toothache', 'homework', 'fitness'], '☀️'],
@@ -688,47 +716,47 @@ const ENG7_HEALTH = dlg4('Healthy living|Healthy living', [
   ['What should I do to stay healthy?', 'You should eat more fruit and vegetables.', ['You should eat more sweets.', 'You should stay up late.', 'You should watch more TV.'], '🥗'],
   ['Vitamin A is good for your ___.', 'eyes', ['shoes', 'hair colour', 'voice'], '🥕'],
   ['He has chapped lips. He should use ___.', 'lip balm', ['eye drops', 'a hat', 'a plaster'], '💋']]);
-const ENG7_COMMUNITY = dlg4('Community service: past simple|Community service: past simple', [
+const ENG7_COMMUNITY = dlg4('Chung tay|Lend a hand', [
   ['Last summer, we ___ books to children in the mountains.', 'donated', ['donate', 'donates', 'are donating'], '📚'],
   ['Our club ___ up the beach last Sunday.', 'cleaned', ['clean', 'cleans', 'is cleaning'], '🏖️'],
   ['They ___ 200 trees in the schoolyard last year.', 'planted', ['plant', 'plants', 'planting'], '🌳'],
-  ['Did you help old people last month?', 'Yes, I did.', ['Yes, I do.', 'Yes, I was.', 'Yes, I helped.'], '👵'],
+  ['Did you help old people last month?', 'Yes, I did.', ["No, I didn't."], '👵', {alts:["No, I didn't."], replies:{'Yes, I did.':'That was kind of you!', "No, I didn't.":'Maybe you can help next month.'}}],
   ['We ___ litter around our school yesterday.', 'picked up', ['pick up', 'picks up', 'picking up'], '🗑️'],
-  ['She ___ English to small children two years ago.', 'taught', ['teached', 'teaches', 'teach'], '👩‍🏫'],
+  ['She ___ English to small children two years ago.', 'taught', ['teaching', 'teaches', 'teach'], '👩‍🏫'],
   ['What did your class do for the community?', 'We collected old clothes for poor children.', ['We collect old clothes every day.', 'We are collecting old clothes.', 'Yes, we did.'], '👕'],
   ['Volunteers give their time to help others ___ being paid.', 'without', ['with', 'for', 'by'], '🤝'],
-  ['They ___ not go to the nursing home last week.', 'did', ['do', 'were', 'does'], '🏥']]);
-const ENG7_ARTS = dlg4('Music and arts: comparisons|Music and arts: comparisons', [
+  ['They ___ not go to the nursing home last week.', 'did', ['do', 'were', 'does'], '🏥']], 'past simple');
+const ENG7_ARTS = dlg4('Sân khấu và giai điệu|Stage & sound', [
   ['This painting is ___ beautiful as that one.', 'as', ['like', 'than', 'from'], '🖼️'],
   ['Rock music is very different ___ folk music.', 'from', ['as', 'like', 'than'], '🎸'],
   ['Her voice sounds ___ an angel\'s.', 'like', ['as', 'from', 'than'], '🎤'],
   ['The film is not as interesting ___ the book.', 'as', ['like', 'than', 'from'], '🎬'],
   ['Water puppetry is a traditional art form of ___.', 'Viet Nam', ['Japan', 'France', 'Brazil'], '🎎'],
   ['A person who writes music is a ___.', 'composer', ['painter', 'photographer', 'puppet'], '🎼'],
-  ['Who is your favourite singer?', 'I like My Tam best.', ['I like pop music.', 'I can sing well.', 'Yes, I do.'], '🎵'],
+  ['Who is Linh\'s favourite singer?', 'She likes Mai Anh best.', ['She likes pop music.', 'She can sing well.', 'Yes, she does.'], '🎤👩'],
   ['My taste in music is the same ___ yours.', 'as', ['like', 'from', 'than'], '🎧'],
-  ['An art ___ is a place where people show paintings.', 'gallery', ['stadium', 'canteen', 'factory'], '🎨']]);
-const ENG7_FOOD = dlg4('Food and drink: quantities|Food and drink: quantities', [
+  ['An art ___ is a place where people show paintings.', 'gallery', ['stadium', 'canteen', 'factory'], '🎨']], 'comparisons');
+const ENG7_FOOD = dlg4('Hôm nay ăn gì|What\'s cooking?', [
   ['How ___ milk do you need for the pancakes?', 'much', ['many', 'lot', 'any'], '🥛'],
   ['How ___ eggs are there in the fridge?', 'many', ['much', 'lot of', 'any'], '🥚'],
   ['There is ___ butter in the fridge.', 'some', ['a', 'many', 'any of'], '🍞'],
   ['We don\'t have ___ onions left.', 'any', ['some', 'much', 'a'], '🛒'],
   ['Vietnamese people eat ___ rice.', 'a lot of', ['a lot', 'many', 'any'], '🍚'],
   ['How much is a bowl of pho?', 'It\'s 40,000 dong.', ['It\'s beef noodle soup.', 'I\'d like two bowls.', 'Yes, it is.'], '🍜'],
-  ['What would you like to drink?', 'I\'d like some orange juice, please.', ['I like oranges.', 'I\'d like a bowl of noodles.', 'Yes, please.'], '🍹'],
+  ['What would Nam like to drink?', 'He\'d like some orange juice, please.', ['He likes oranges.', 'He\'d like a bowl of noodles.', 'Yes, please.'], '🍹👦'],
   ['Pho is a kind of noodle ___.', 'soup', ['juice', 'cake', 'salad dressing'], '🥢'],
-  ['Could I have a ___ of mineral water, please?', 'bottle', ['bowl', 'slice', 'bar'], '💧']]);
-const ENG7_SCHOOL = dlg4('A visit to a school: prepositions|A visit to a school: prepositions', [
+  ['Could I have a ___ of mineral water, please?', 'bottle', ['bowl', 'slice', 'bar'], '💧']], 'quantities');
+const ENG7_SCHOOL = dlg4('Ghé trường bạn|School swap', [
   ['Our school year starts ___ September.', 'in', ['on', 'at', 'to'], '🍂'],
   ['The meeting is ___ Monday morning.', 'on', ['in', 'at', 'for'], '📅'],
   ['Classes begin ___ seven o\'clock.', 'at', ['in', 'on', 'of'], '🕖'],
   ['The Temple of Literature is ___ Ha Noi.', 'in', ['on', 'at', 'to'], '🏯'],
-  ['Chu Van An lower secondary school is ___ 10 Thuy Khue Street.', 'at', ['in', 'on', 'for'], '🏫'],
+  ['Sunflower lower secondary school is ___ 25 Lake Street.', 'at', ['in', 'on', 'for'], '🏫'],
   ['Students do experiments in the science ___.', 'laboratory', ['playground', 'canteen', 'car park'], '🔬'],
-  ['Is your school a public school?', 'Yes, it is.', ['Yes, it does.', 'Yes, I am.', 'Yes, they are.'], '🎓'],
+  ['Is your school a public school?', 'Yes, it is.', ["No, it isn't."], '🎓', {alts:["No, it isn't."], replies:{'Yes, it is.':'OK, thanks!', "No, it isn't.":'OK, a private school then.'}}],
   ['Students have to pass an ___ exam to get into a gifted school.', 'entrance', ['exit', 'easy', 'evening'], '📝'],
-  ['We have a school trip ___ the weekend.', 'at', ['in', 'of', 'to'], '🚌']]);
-const ENG7_TRAFFIC = dlg4('Traffic: it for distance, should|Traffic: it for distance, should', [
+  ['We have a school trip ___ the weekend.', 'at', ['in', 'of', 'to'], '🚌']], 'prepositions');
+const ENG7_TRAFFIC = dlg4('Đường phố an toàn|Street smart', [
   ['How far is it from your house to school?', 'It\'s about two kilometres.', ['It\'s about two hours.', 'It\'s by bike.', 'It\'s on Le Loi Street.'], '📏'],
   ['___ is about 300 metres from my house to the bus stop.', 'It', ['There', 'This', 'That'], '🚏'],
   ['You ___ wear a helmet when you ride a motorbike.', 'should', ['shouldn\'t', 'mustn\'t', 'can\'t'], '⛑️'],
@@ -737,8 +765,8 @@ const ENG7_TRAFFIC = dlg4('Traffic: it for distance, should|Traffic: it for dist
   ['A place where people wait for a bus is a bus ___.', 'stop', ['lane', 'light', 'jam'], '🚌'],
   ['There is always a traffic ___ here at rush hour.', 'jam', ['sign', 'rule', 'light'], '🚗'],
   ['This sign means you ___ park here.', 'can\'t', ['should', 'must', 'have to'], '🅿️'],
-  ['Passengers must fasten their ___ in a car.', 'seat belts', ['helmets', 'tickets', 'pavements'], '💺']]);
-const ENG7_FILM = dlg4('Films: although, however|Films: although, however', [
+  ['Passengers must fasten their ___ in a car.', 'seat belts', ['helmets', 'tickets', 'pavements'], '💺']], 'it for distance, should');
+const ENG7_FILM = dlg4('Mê phim|Movie night', [
   ['___ the film was long, I enjoyed it.', 'Although', ['However', 'Because', 'So'], '🎬'],
   ['The film was boring. ___, we watched it to the end.', 'However', ['Although', 'Because', 'So'], '😴'],
   ['___ he was tired, he finished his homework.', 'Though', ['However', 'But', 'So'], '📖'],
@@ -747,18 +775,18 @@ const ENG7_FILM = dlg4('Films: although, however|Films: although, however', [
   ['What kind of film is it?', 'It\'s a science fiction film.', ['It\'s at eight o\'clock.', 'It stars a famous actor.', 'It\'s at the cinema.'], '👽'],
   ['The film was so ___ that I couldn\'t sleep that night.', 'frightening', ['frightened', 'boring', 'funny'], '👻'],
   ['I was ___ by the ending of the film.', 'surprised', ['surprising', 'surprise', 'surprises'], '😲'],
-  ['Who stars in the film?', 'It stars Tom Hanks.', ['It\'s a comedy.', 'It\'s about a dog.', 'It\'s very moving.'], '⭐']]);
-const ENG7_FEST = dlg4('Festivals around the world: Yes / No questions|Festivals around the world: Yes / No questions', [
+  ['Who stars in the film?', 'It stars Ben Carter.', ['It\'s a comedy.', 'It\'s about a dog.', 'It\'s very moving.'], '⭐']], 'although, however');
+const ENG7_FEST = dlg4('Lễ hội bốn phương|Festival hop', [
   ['___ people in Brazil celebrate Carnival?', 'Do', ['Does', 'Are', 'Is'], '🎭'],
   ['___ the Mid-Autumn Festival in September or October?', 'Is', ['Does', 'Do', 'Are'], '🥮'],
   ['___ she go to the Tulip Festival last year?', 'Did', ['Does', 'Was', 'Is'], '🌷'],
-  ['Can you make a pumpkin lantern?', 'Yes, I can.', ['Yes, I do.', 'Yes, I am.', 'Yes, I did.'], '🎃'],
-  ['Will you join the festival next week?', 'No, I won\'t.', ['No, I don\'t.', 'No, I\'m not.', 'No, I didn\'t.'], '🎉'],
+  ['Can you make a pumpkin lantern?', 'Yes, I can.', ["No, I can't."], '🎃', {alts:["No, I can't."], replies:{'Yes, I can.':'Great! Show me one day.', "No, I can't.":'It is easy to learn.'}}],
+  ['Will you join the festival next week?', 'No, I won\'t.', ['Yes, I will.'], '🎉', {alts:['Yes, I will.'], replies:{'No, I won\'t.':'Maybe next year!', 'Yes, I will.':'See you there!'}}],
   ['At Thanksgiving, families in the USA often eat ___.', 'turkey', ['banh chung', 'sushi', 'mooncakes'], '🦃'],
   ['People watch a fireworks ___ on New Year\'s Eve.', 'display', ['costume', 'feast', 'candle'], '🎆'],
   ['___ they wearing costumes in the parade now?', 'Are', ['Do', 'Did', 'Does'], '👗'],
-  ['At Easter, children look for chocolate ___.', 'eggs', ['turkeys', 'lanterns', 'tulips'], '🥚']]);
-const ENG7_ENERGY = dlg4('Energy sources: present continuous|Energy sources: present continuous', [
+  ['At Easter, children look for chocolate ___.', 'eggs', ['turkeys', 'lanterns', 'tulips'], '🥚']], 'Yes / No questions');
+const ENG7_ENERGY = dlg4('Năng lượng quanh ta|Power up', [
   ['Look! They ___ solar panels on the roof.', 'are putting', ['put', 'puts', 'putting'], '🔆'],
   ['We ___ a project on energy sources at the moment.', 'are doing', ['do', 'does', 'did'], '📊'],
   ['She ___ the lights now to save electricity.', 'is turning off', ['turns off', 'turn off', 'turned off'], '💡'],
@@ -767,8 +795,8 @@ const ENG7_ENERGY = dlg4('Energy sources: present continuous|Energy sources: pre
   ['Solar energy comes from the ___.', 'sun', ['wind', 'water', 'coal'], '☀️'],
   ['Hydro energy comes from ___.', 'water', ['wind', 'the sun', 'oil'], '💧'],
   ['What are you doing?', 'I\'m learning about wind energy.', ['I learn about wind energy every day.', 'I learned about it.', 'Yes, I am.'], '📘'],
-  ['We should ___ energy by turning off the fan when we leave.', 'save', ['waste', 'burn', 'lose'], '🔌']]);
-const ENG7_TRAVEL = dlg4('Travelling in the future: will, possessive pronouns|Travelling in the future: will, possessive pronouns', [
+  ['We should ___ energy by turning off the fan when we leave.', 'save', ['waste', 'burn', 'lose'], '🔌']], 'present continuous');
+const ENG7_TRAVEL = dlg4('Đi lại tương lai|Future rides', [
   ['In the future, people ___ travel in driverless cars.', 'will', ['are', 'did', 'does'], '🚗'],
   ['We ___ use petrol cars in 2060. We will use solar cars.', 'won\'t', ['will', 'aren\'t', 'didn\'t'], '⛽'],
   ['Will flying cars be popular?', 'Yes, they will.', ['Yes, they do.', 'Yes, they are.', 'Yes, it will be.'], '🚁'],
@@ -777,8 +805,8 @@ const ENG7_TRAVEL = dlg4('Travelling in the future: will, possessive pronouns|Tr
   ['A ___ train is very fast and comfortable.', 'bullet', ['slow', 'paper', 'wooden'], '🚄'],
   ['How will students go to school in the future?', 'They will go by solar-powered bus.', ['They go by bus.', 'They went by bus.', 'Yes, they will.'], '🚌'],
   ['Her skateboard is black. ___ is blue.', 'Mine', ['My', 'Me', 'I'], '🛹'],
-  ['Electric cars are ___ because they don\'t pollute the air.', 'eco-friendly', ['noisy', 'dangerous', 'expensive to pollute'], '🌿']]);
-const ENG7_COUNTRY = dlg4('English-speaking countries: articles|English-speaking countries: articles', [
+  ['Electric cars are ___ because they don\'t pollute the air.', 'eco-friendly', ['noisy', 'dangerous', 'expensive to pollute'], '🌿']], 'will, possessive pronouns');
+const ENG7_COUNTRY = dlg4('Những nơi nói tiếng Anh|English around the world', [
   ['___ USA is a big country.', 'The', ['A', 'An', 'Some'], '🗽'],
   ['Canberra is ___ capital of Australia.', 'the', ['a', 'an', 'some'], '🦘'],
   ['New Zealand is ___ island country.', 'an', ['a', 'the same', 'some'], '🥝'],
@@ -787,47 +815,47 @@ const ENG7_COUNTRY = dlg4('English-speaking countries: articles|English-speaking
   ['Which country is an English-speaking country?', 'Australia', ['Japan', 'Brazil', 'France'], '🌏'],
   ['What is the capital of the United Kingdom?', 'London', ['Sydney', 'Ottawa', 'Washington D.C.'], '💂'],
   ['The kilt is the traditional clothing of men in ___.', 'Scotland', ['Canada', 'Australia', 'the USA'], '🏴'],
-  ['The maple leaf is the symbol of ___.', 'Canada', ['New Zealand', 'England', 'the USA'], '🍁']]);
+  ['The maple leaf is the symbol of ___.', 'Canada', ['New Zealand', 'England', 'the USA'], '🍁']], 'articles');
 const ENG7_X = [ENG7_HOBBY, ENG7_HOBBY, ENG7_HEALTH, ENG7_HEALTH, ENG7_COMMUNITY, ENG7_COMMUNITY, ENG7_ARTS, ENG7_ARTS, ENG7_FOOD, ENG7_FOOD, ENG7_SCHOOL, ENG7_SCHOOL,
   ENG7_TRAFFIC, ENG7_TRAFFIC, ENG7_FILM, ENG7_FILM, ENG7_FEST, ENG7_FEST, ENG7_ENERGY, ENG7_ENERGY, ENG7_TRAVEL, ENG7_TRAVEL, ENG7_COUNTRY, ENG7_COUNTRY];
 /* TIẾNG ANH LỚP 8 (CT 2018): thời gian rảnh (động từ chỉ sự yêu thích + V-ing / to V), cuộc sống ở nông thôn (so sánh hơn của trạng từ), thanh thiếu niên (câu đơn, câu ghép),
    các dân tộc Việt Nam (câu hỏi, danh từ đếm được – không đếm được), phong tục và truyền thống (mạo từ), lối sống (tương lai đơn, câu điều kiện loại 1),
    bảo vệ môi trường (mệnh đề trạng ngữ chỉ thời gian), mua sắm (trạng từ tần suất, hiện tại đơn chỉ tương lai), thiên tai (quá khứ tiếp diễn),
    giao tiếp trong tương lai (giới từ, đại từ sở hữu), khoa học và công nghệ (câu tường thuật), sự sống trên hành tinh khác (câu hỏi tường thuật). */
-const ENG8_LEISURE = dlg4('Leisure time: verbs of liking|Leisure time: verbs of liking', [
+const ENG8_LEISURE = dlg4('Giờ rảnh của mình|My free time', [
   ['My brother is fond of ___ puzzles.', 'doing', ['do', 'does', 'did'], '🧩'],
   ['She is keen ___ knitting scarves.', 'on', ['in', 'at', 'of'], '🧶'],
   ['I\'m not interested ___ computer games.', 'in', ['on', 'at', 'with'], '🎮'],
   ['Mai is crazy ___ pop music.', 'about', ['on', 'in', 'at'], '🎧'],
   ['They detest ___ up early at the weekend.', 'getting', ['get', 'gets', 'got'], '⏰'],
-  ['He prefers ___ books to watching TV.', 'reading', ['read', 'reads', 'to reading'], '📚'],
+  ['He prefers ___ books to watching TV.', 'reading', ['read', 'reads', 'to read'], '📚'],
   ['What do you do in your leisure time?', 'I usually go cycling with my friends.', ['I am a student.', 'I went cycling yesterday.', 'Yes, I do.'], '🚴'],
   ['My dad enjoys ___ DIY at weekends.', 'doing', ['do', 'to doing', 'does'], '🔨'],
   ['We love ___ out with our friends.', 'hanging', ['hang', 'hangs', 'hung'], '👫'],
-  ['Do you fancy ___ to the cinema tonight?', 'going', ['go', 'goes', 'went'], '🎬']]);
-const ENG8_COUNTRY = dlg4('Life in the countryside: comparative adverbs|Life in the countryside: comparative adverbs', [
-  ['A horse can run ___ than a buffalo.', 'faster', ['more fast', 'fastest', 'fastly'], '🐎'],
-  ['People in the countryside live ___ than people in the city.', 'more simply', ['simplier', 'more simple', 'most simply'], '🏡'],
-  ['Mai speaks English ___ than her brother.', 'better', ['more well', 'gooder', 'best'], '🗣️'],
-  ['Farmers get up ___ than office workers.', 'earlier', ['more early', 'earliest', 'more earlier'], '🌅'],
-  ['The combine harvester works ___ than people do.', 'more quickly', ['quicklier', 'most quickly', 'more quick'], '🚜'],
-  ['My grandfather drives ___ than my father.', 'more carefully', ['carefullier', 'more careful', 'most careful'], '🚗'],
+  ['Do you fancy ___ to the cinema tonight?', 'going', ['go', 'goes', 'went'], '🎬']], 'verbs of liking');
+const ENG8_COUNTRY = dlg4('Mấy ngày về quê|Village days', [
+  ['A horse can run ___ than a buffalo.', 'faster', ['fast', 'fastest', 'quickly'], '🐎'],
+  ['People in the countryside live ___ than people in the city.', 'more simply', ['simpler', 'simply', 'most simply'], '🏡'],
+  ['Mai speaks English ___ than her brother.', 'better', ['well', 'more', 'best'], '🗣️'],
+  ['Farmers get up ___ than office workers.', 'earlier', ['early', 'earliest', 'the earliest'], '🌅'],
+  ['The combine harvester works ___ than people do.', 'more quickly', ['quickly', 'most quickly', 'quick'], '🚜'],
+  ['My grandfather drives ___ than my father.', 'more carefully', ['carefully', 'more careful', 'most careful'], '🚗'],
   ['What do farmers do at harvest time?', 'They harvest the rice and dry it.', ['They go to the supermarket.', 'They are harvesting now.', 'Yes, they do.'], '🌾'],
   ['The children helped their parents ___ the buffaloes.', 'herd', ['fly', 'catch', 'read'], '🐃'],
   ['The air in the village is ___ than in the city.', 'fresher', ['more fresh', 'freshest', 'freshly'], '🍃'],
-  ['It rained ___ this year than last year.', 'more heavily', ['heavier', 'more heavy', 'most heavy'], '🌧️']]);
-const ENG8_TEEN = dlg4('Teenagers: simple and compound sentences|Teenagers: simple and compound sentences', [
+  ['It rained ___ this year than last year.', 'more heavily', ['heavier', 'more heavy', 'most heavy'], '🌧️']], 'comparative adverbs');
+const ENG8_TEEN = dlg4('Tuổi mười ba|Being thirteen', [
   ['I wanted to join the club, ___ I was too busy.', 'but', ['so', 'or', 'because'], '🙋'],
   ['She felt stressed, ___ she talked to her teacher.', 'so', ['but', 'or', 'although'], '😟'],
   ['You can post a photo, ___ you can send a message.', 'or', ['so', 'but', 'because'], '📱'],
   ['He likes chess, ___ he joined the chess club.', 'so', ['but', 'or', 'however'], '♟️'],
   ['Mai is shy; ___, she has a lot of friends.', 'however', ['therefore', 'otherwise', 'so'], '😊'],
-  ['Study harder; ___, you may fail the exam.', 'otherwise', ['however', 'therefore', 'and'], '📝'],
+  ['Bring a raincoat; ___, you will get wet.', 'otherwise', ['however', 'therefore', 'and'], '📝'],
   ['Tom was ill; ___, he stayed at home.', 'therefore', ['however', 'otherwise', 'but'], '🤒'],
   ['What should you do when someone bullies you online?', 'Tell a trusted adult.', ['Bully them back.', 'Keep it secret.', 'Share your password.'], '🛡️'],
   ['Teens sometimes feel ___ from their parents and friends.', 'pressure', ['pressing', 'pressed', 'press'], '😥'],
-  ['Which is a simple sentence?', 'Minh plays the guitar well.', ['Minh plays the guitar, and Lan sings.', 'Minh plays the guitar, but he can\'t sing.', 'Minh sings, so we listen.'], '🎸']]);
-const ENG8_ETHNIC = dlg4('Ethnic groups of Viet Nam: questions, nouns|Ethnic groups of Viet Nam: questions, nouns', [
+  ['Which is a simple sentence?', 'Minh plays the guitar well.', ['Minh plays the guitar, and Lan sings.', 'Minh plays the guitar, but he can\'t sing.', 'Minh sings, so we listen.'], '🎸']], 'simple and compound sentences');
+const ENG8_ETHNIC = dlg4('Năm mươi tư sắc màu|Many peoples, one land', [
   ['___ ethnic groups are there in Viet Nam? — Fifty-four.', 'How many', ['How much', 'How often', 'How far'], '🇻🇳'],
   ['___ do the Tay people live? — Mostly in the northern mountains.', 'Where', ['When', 'Who', 'What'], '⛰️'],
   ['___ is a stilt house made of? — Wood and bamboo.', 'What', ['Where', 'Who', 'When'], '🏠'],
@@ -835,10 +863,10 @@ const ENG8_ETHNIC = dlg4('Ethnic groups of Viet Nam: questions, nouns|Ethnic gro
   ['How ___ rice do they grow on the terraced fields?', 'much', ['many', 'few', 'a few'], '🌾'],
   ['How ___ festivals do the Hmong have every year?', 'many', ['much', 'little', 'a little'], '🎉'],
   ['Which noun is uncountable?', 'information', ['costume', 'village', 'festival'], '📖'],
-  ['Do the Thai people live in stilt houses?', 'Yes, they do.', ['Yes, they are.', 'Yes, they live.', 'Yes, they does.'], '🏡'],
+  ['Do the Thai people live in stilt houses?', 'Yes, they do.', ['Yes, they are.', 'Yes, they have.', 'Yes, they did.'], '🏡'],
   ['A ___ house is the largest house in a Bahnar village.', 'communal', ['common', 'community', 'commune'], '🏘️'],
-  ['Women in the village ___ beautiful cloth by hand.', 'weave', ['cook', 'plant', 'drive'], '🧵']]);
-const ENG8_CUSTOM = dlg4('Our customs and traditions: articles|Our customs and traditions: articles', [
+  ['Women in the village ___ beautiful cloth by hand.', 'weave', ['cook', 'plant', 'drive'], '🧵']], 'questions, nouns');
+const ENG8_CUSTOM = dlg4('Nếp nhà mình|Family customs', [
   ['We have ___ tradition of visiting our grandparents at Tet.', 'a', ['an', '(no article)', 'these'], '👵'],
   ['It is ___ old custom in my family.', 'an', ['a', '(no article)', 'these'], '🏮'],
   ['___ Moon looks bright and round at the Mid-Autumn Festival.', 'The', ['A', 'An', 'Some'], '🌕'],
@@ -848,19 +876,19 @@ const ENG8_CUSTOM = dlg4('Our customs and traditions: articles|Our customs and t
   ['What do Vietnamese people often do before Tet?', 'They clean and decorate their houses.', ['They break things for luck.', 'They sweep the floor on the first day.', 'They go to school.'], '🧹'],
   ['In Viet Nam, you should use ___ hands to pass things to older people.', 'both', ['none', 'either', 'neither'], '🤲'],
   ['We should ___ the customs of the places we visit.', 'respect', ['break', 'forget', 'laugh at'], '🌏'],
-  ['___ Kinh are the largest ethnic group in Viet Nam.', 'The', ['A', 'An', 'Much'], '🇻🇳']]);
-const ENG8_LIFE = dlg4('Lifestyles: will, first conditional|Lifestyles: will, first conditional', [
+  ['___ Kinh are the largest ethnic group in Viet Nam.', 'The', ['A', 'An', 'Much'], '🇻🇳']], 'articles');
+const ENG8_LIFE = dlg4('Mỗi nơi một nếp sống|Ways of living', [
   ['If it ___ tomorrow, we will stay at home.', 'rains', ['will rain', 'rained', 'rain'], '🌧️'],
   ['If you eat more vegetables, you ___ healthier.', 'will feel', ['feel', 'felt', 'feeling'], '🥦'],
   ['Unless you hurry, you ___ the bus.', 'will miss', ['miss', 'missed', 'won\'t miss'], '🚌'],
   ['I think people ___ more online lessons in the future.', 'will have', ['have', 'had', 'having'], '💻'],
-  ['If she ___ hard, she will pass the exam.', 'studies', ['will study', 'studied', 'study'], '📖'],
+  ['If she ___ hard, she will finish the project on time.', 'studies', ['will study', 'studied', 'study'], '📖'],
   ['We ___ late if we don\'t leave now.', 'will be', ['are', 'were', 'be'], '⏰'],
   ['In some countries people greet each other by ___.', 'bowing', ['bow', 'bows', 'bowed'], '🙇'],
-  ['Will you come to my party on Sunday?', 'Yes, I will.', ['Yes, I do.', 'Yes, I am.', 'Yes, I come.'], '🎂'],
+  ['Will you come to my party on Sunday?', 'Yes, I will.', ['Sorry, I can\'t.', 'Yes, I do.', 'Yes, I am.'], '🎂', {alts:['Sorry, I can\'t.'], replies:{'Yes, I will.':'Great! See you on Sunday.', 'Sorry, I can\'t.':'That\'s OK. Maybe next time!'}}],
   ['If you don\'t sleep enough, you ___ tired.', 'will be', ['are being', 'were', 'be'], '😴'],
-  ['Many people in the city have a busy ___.', 'lifestyle', ['lifetime', 'lifeboat', 'lifeguard'], '🏙️']]);
-const ENG8_ENVIRON = dlg4('Environmental protection: time clauses|Environmental protection: time clauses', [
+  ['Many people in the city have a busy ___.', 'lifestyle', ['lifetime', 'lifeboat', 'lifeguard'], '🏙️']], 'will, first conditional');
+const ENG8_ENVIRON = dlg4('Giữ xanh khu phố|Keep it green', [
   ['Turn off the lights ___ you leave the room.', 'before', ['until', 'while', 'so'], '💡'],
   ['I will call you ___ I arrive.', 'as soon as', ['until', 'while', 'so that'], '📞'],
   ['We waited ___ the rain stopped.', 'until', ['as soon as', 'while', 'before that'], '☔'],
@@ -870,8 +898,8 @@ const ENG8_ENVIRON = dlg4('Environmental protection: time clauses|Environmental 
   ['We should ___ single-use plastic bags.', 'avoid', ['enjoy', 'collect more', 'throw away more'], '🛍️'],
   ['Many ___ species need our protection.', 'endangered', ['dangerous', 'danger', 'endanger'], '🐼'],
   ['What can we do to save energy?', 'Turn off devices when we don\'t use them.', ['Leave the TV on all night.', 'Open the fridge all day.', 'Use more plastic.'], '🔌'],
-  ['When I ___ home, I will water the plants.', 'get', ['will get', 'got', 'getting'], '🌱']]);
-const ENG8_SHOP = dlg4('Shopping: adverbs of frequency, timetables|Shopping: adverbs of frequency, timetables', [
+  ['When I ___ home, I will water the plants.', 'get', ['will get', 'got', 'getting'], '🌱']], 'time clauses');
+const ENG8_SHOP = dlg4('Đi chợ, đi siêu thị|Out shopping', [
   ['My mother ___ goes to the open-air market in the morning.', 'usually', ['usual', 'is usually', 'use'], '🧺'],
   ['The supermarket ___ at 8 a.m. every day.', 'opens', ['open', 'is opening', 'opened'], '🏪'],
   ['The sale ___ next Friday.', 'starts', ['start', 'started', 'starting'], '🏷️'],
@@ -879,10 +907,10 @@ const ENG8_SHOP = dlg4('Shopping: adverbs of frequency, timetables|Shopping: adv
   ['She ___ buys things online because she likes touching them first.', 'never', ['always', 'ever', 'every day'], '📦'],
   ['You can ___ at an open-air market to get a lower price.', 'bargain', ['borrow', 'bake', 'break'], '💬'],
   ['How much is this T-shirt?', 'It\'s 120,000 dong.', ['It\'s blue.', 'It\'s size M.', 'It\'s mine.'], '👕'],
-  ['A ___ store is small and usually open all day and night.', 'convenience', ['convenient', 'convenience\'s', 'conveniently'], '🏬'],
+  ['A ___ store is small and usually open all day and night.', 'convenience', ['convenient', 'conveniently', 'inconvenient'], '🏬'],
   ['The bus to the shopping centre ___ at 9.15.', 'leaves', ['leave', 'leaving', 'is leave'], '🚌'],
-  ['Shopaholics are people who are ___ to shopping.', 'addicted', ['afraid', 'allergic', 'angry'], '🛍️']]);
-const ENG8_DISASTER = dlg4('Natural disasters: past continuous|Natural disasters: past continuous', [
+  ['Shopaholics are people who are ___ to shopping.', 'addicted', ['afraid', 'allergic', 'angry'], '🛍️']], 'adverbs of frequency, timetables');
+const ENG8_DISASTER = dlg4('Khi thiên tai đến|When nature gets wild', [
   ['We ___ dinner when the earthquake happened.', 'were having', ['had', 'are having', 'have'], '🍽️'],
   ['What were you doing at 8 p.m. yesterday?', 'I was watching the news.', ['I watch the news.', 'I am watching the news.', 'I will watch the news.'], '📺'],
   ['While she ___, the storm hit the village.', 'was sleeping', ['sleeps', 'is sleeping', 'slept'], '🌀'],
@@ -892,30 +920,30 @@ const ENG8_DISASTER = dlg4('Natural disasters: past continuous|Natural disasters
   ['The flood ___ many houses and roads.', 'destroyed', ['built', 'painted', 'visited'], '🌊'],
   ['What should you do during an earthquake?', 'Hide under a strong table.', ['Run to the window.', 'Use the lift.', 'Stand next to tall shelves.'], '🏚️'],
   ['Rescue workers ___ for victims all night.', 'were searching', ['are searching', 'search', 'searches'], '🚑'],
-  ['Was it raining when you left home?', 'Yes, it was.', ['Yes, it did.', 'Yes, it is.', 'Yes, it were.'], '🌧️']]);
-const ENG8_COMM = dlg4('Communication in the future: prepositions, possessives|Communication in the future: prepositions, possessives', [
+  ['Was it raining when Nam left home?', 'Yes, it was.', ['Yes, it did.', 'Yes, it is.', 'Yes, it does.'], '🌧️']], 'past continuous');
+const ENG8_COMM = dlg4('Liên lạc mai sau|Talking tomorrow', [
   ['We will have a video call ___ 8 p.m.', 'at', ['in', 'on', 'for'], '🎥'],
   ['The meeting is ___ Monday morning.', 'on', ['in', 'at', 'by'], '📅'],
   ['People will use holograms to communicate ___ 2050.', 'in', ['on', 'at', 'to'], '🔮'],
-  ['This tablet is not mine. It is ___.', 'hers', ['her', 'she', 'her\'s'], '📱'],
-  ['Is this phone ___? — Yes, it is.', 'yours', ['your', 'you', 'your\'s'], '☎️'],
+  ['This tablet is not mine. It is ___.', 'hers', ['her', 'she', 'herself'], '📱'],
+  ['Is this phone ___? — Yes, it is.', 'yours', ['your', 'you', 'yourself'], '☎️'],
   ['Our classroom is big, but ___ is bigger.', 'theirs', ['their', 'them', 'they'], '🏫'],
   ['She sent me a text ___ of calling me.', 'instead', ['because', 'in front', 'out'], '💬'],
   ['An emoji is a small ___ that shows a feeling.', 'picture', ['letter', 'sound', 'call'], '😀'],
   ['What will people use to talk across languages in the future?', 'Translation machines.', ['Carrier pigeons.', 'Smoke signals.', 'Paper letters only.'], '🌐'],
-  ['The webcam is ___ top of the computer screen.', 'on', ['in', 'at', 'under'], '💻']]);
-const ENG8_SCITECH = dlg4('Science and technology: reported speech|Science and technology: reported speech', [
+  ['The webcam is ___ top of the computer screen.', 'on', ['in', 'at', 'under'], '💻']], 'prepositions, possessives');
+const ENG8_SCITECH = dlg4('Phòng thí nghiệm nhỏ|Little lab', [
   ['"I am tired." → He said that he ___ tired.', 'was', ['is', 'am', 'were'], '😪'],
   ['"We will build a robot." → They said they ___ build a robot.', 'would', ['will', 'can', 'are'], '🤖'],
   ['"I like science." → Lan said she ___ science.', 'liked', ['like', 'likes', 'is liking'], '🔬'],
   ['"I can fix it." → Tom said he ___ fix it.', 'could', ['can', 'will', 'may'], '🔧'],
   ['"I\'m working here today." → She said she was working ___ that day.', 'there', ['here', 'this', 'now'], '🏢'],
   ['"We are doing an experiment now." → They said they were doing an experiment ___.', 'then', ['now', 'today', 'tomorrow'], '⚗️'],
-  ['Thomas Edison ___ the light bulb.', 'invented', ['discovered', 'explored', 'found out'], '💡'],
-  ['Marie Curie ___ radium.', 'discovered', ['invented', 'made up', 'built'], '🧪'],
+  ['Thomas Edison ___ the light bulb.', 'invented', ['discovered', 'explored', 'found out'], '💡', {real:'1847–1931'}],
+  ['Marie Curie ___ radium.', 'discovered', ['invented', 'made up', 'built'], '🧪', {real:'1867–1934'}],
   ['Face ___ lets you unlock a phone with your face.', 'recognition', ['recognise', 'recognised', 'recognising'], '🙂'],
-  ['"I will come tomorrow." → He said he would come ___.', 'the next day', ['tomorrow', 'yesterday', 'the day before'], '📆']]);
-const ENG8_PLANET = dlg4('Life on other planets: reported questions|Life on other planets: reported questions', [
+  ['"I will come tomorrow." → He said he would come ___.', 'the next day', ['tomorrow', 'yesterday', 'the day before'], '📆']], 'reported speech');
+const ENG8_PLANET = dlg4('Ngoài Trái Đất|Beyond Earth', [
   ['"Where do you live?" → He asked me where I ___.', 'lived', ['live', 'do live', 'did I live'], '🏠'],
   ['"Is Mars hot?" → She asked ___ Mars was hot.', 'if', ['that', 'what', 'did'], '🔴'],
   ['"What are you doing?" → He asked me what I ___ doing.', 'was', ['am', 'is', 'are'], '👩‍🚀'],
@@ -925,14 +953,14 @@ const ENG8_PLANET = dlg4('Life on other planets: reported questions|Life on othe
   ['Mars is also called the ___ Planet.', 'Red', ['Blue', 'Green', 'White'], '🚀'],
   ['A creature from another planet is called an ___.', 'alien', ['astronaut', 'animal', 'author'], '👽'],
   ['"Do you believe in UFOs?" → He asked me whether I ___ in UFOs.', 'believed', ['believe', 'do believe', 'am believing'], '🛸'],
-  ['"When will the spaceship land?" → They asked when the spaceship ___ land.', 'would', ['will', 'does', 'is'], '🌍']]);
+  ['"When will the spaceship land?" → They asked when the spaceship ___ land.', 'would', ['will', 'does', 'is'], '🌍']], 'reported questions');
 const ENG8_X = [ENG8_LEISURE, ENG8_LEISURE, ENG8_COUNTRY, ENG8_COUNTRY, ENG8_TEEN, ENG8_TEEN, ENG8_ETHNIC, ENG8_ETHNIC, ENG8_CUSTOM, ENG8_CUSTOM, ENG8_LIFE, ENG8_LIFE,
   ENG8_ENVIRON, ENG8_ENVIRON, ENG8_SHOP, ENG8_SHOP, ENG8_DISASTER, ENG8_DISASTER, ENG8_COMM, ENG8_COMM, ENG8_SCITECH, ENG8_SCITECH, ENG8_PLANET, ENG8_PLANET];
 /* TIẾNG ANH LỚP 9 (CT 2018): cộng đồng địa phương (từ để hỏi + to V, cụm động từ), cuộc sống thành thị (so sánh kép), sống khoẻ tuổi thiếu niên (động từ khuyết thiếu trong câu điều kiện loại 1),
    nhớ về quá khứ (quá khứ tiếp diễn, wish + quá khứ đơn), trải nghiệm (hiện tại hoàn thành), lối sống Việt xưa và nay (to V / V-ing), kì quan thiên nhiên (câu hỏi Yes / No tường thuật),
    du lịch (đại từ quan hệ), các biến thể tiếng Anh (mệnh đề quan hệ xác định), hành tinh Trái Đất (mệnh đề quan hệ không xác định), thiết bị điện tử (suggest / advise / recommend),
    lựa chọn nghề nghiệp (mệnh đề chỉ sự nhượng bộ, kết quả, lí do). */
-const ENG9_COMMUNITY = dlg4('Local community: question word + to-infinitive|Local community: question word + to-infinitive', [
+const ENG9_COMMUNITY = dlg4('Phố phường quanh mình|Around my neighbourhood', [
   ['I don\'t know ___ to get to the craft village.', 'how', ['what', 'who', 'which'], '🗺️'],
   ['Can you tell me ___ to buy tickets? — At the front gate.', 'where', ['what', 'who', 'why'], '🎫'],
   ['She wondered ___ to wear to the festival.', 'what', ['how', 'where', 'who'], '👗'],
@@ -943,8 +971,8 @@ const ENG9_COMMUNITY = dlg4('Local community: question word + to-infinitive|Loca
   ['Bat Trang is famous for its ___.', 'pottery', ['poetry', 'poverty', 'property'], '⚱️'],
   ['An ___ is a skilled person who makes things by hand.', 'artisan', ['artist', 'actor', 'athlete'], '👩‍🎨'],
   ['Who collects the rubbish in your neighbourhood?', 'The garbage collectors.', ['The firefighters.', 'The police officers.', 'The delivery people.'], '🚛'],
-  ['He asked me who ___ for help.', 'to ask', ['ask', 'asking', 'asked'], '🙋']]);
-const ENG9_CITY = dlg4('City life: double comparatives|City life: double comparatives', [
+  ['He asked me who ___ for help.', 'to ask', ['ask', 'asking', 'asked'], '🙋']], 'question word + to-infinitive');
+const ENG9_CITY = dlg4('Nhịp sống thành phố|City rhythms', [
   ['The ___ the city is, the more crowded it becomes.', 'bigger', ['big', 'biggest', 'more big'], '🏙️'],
   ['The more cars there are, the ___ the air gets.', 'dirtier', ['dirty', 'dirtiest', 'more dirty'], '🚗'],
   ['The ___ you study, the better your results will be.', 'harder', ['hard', 'hardest', 'more hard'], '📚'],
@@ -952,23 +980,23 @@ const ENG9_CITY = dlg4('City life: double comparatives|City life: double compara
   ['The older he gets, the ___ he becomes.', 'wiser', ['wise', 'wisest', 'more wise'], '👴'],
   ['Traffic ___ is a big problem during rush hour.', 'congestion', ['condition', 'connection', 'collection'], '🚦'],
   ['The sky train is a fast and ___ means of transport.', 'convenient', ['convenience', 'conveniently', 'inconvenience'], '🚈'],
-  ['We need to ___ noise pollution in the city centre.', 'cut down on', ['cut down in', 'cut up', 'cut off of'], '🔇'],
-  ['What do you like about city life?', 'There are lots of things to do.', ['It is in the north.', 'Yes, I like.', 'It likes me.'], '🎡'],
+  ['We need to ___ noise pollution in the city centre.', 'cut down on', ['cut off', 'cut up', 'cut out'], '🔇'],
+  ['What do you like about city life?', 'There are lots of things to do.', ['It is in the north.', 'Yes, I do.', 'It likes me.'], '🎡'],
   ['A city with tall buildings and busy streets is called a concrete ___.', 'jungle', ['garden', 'river', 'desert'], '🏢'],
-  ['The ___ you leave, the sooner you will arrive.', 'earlier', ['early', 'earliest', 'more early'], '⏰']]);
-const ENG9_HEALTH = dlg4('Healthy living for teens: modals in conditionals|Healthy living for teens: modals in conditionals', [
+  ['The ___ you leave, the sooner you will arrive.', 'earlier', ['early', 'earliest', 'more early'], '⏰']], 'double comparatives');
+const ENG9_HEALTH = dlg4('Khoẻ ở tuổi mười bốn|Feeling good at 14', [
   ['If you want to stay healthy, you ___ exercise regularly.', 'should', ['shouldn\'t', 'mustn\'t', 'can\'t'], '🏃'],
-  ['If you have a headache, you ___ take a rest.', 'can', ['can\'t', 'mustn\'t', 'needn\'t to'], '🤕'],
+  ['If you have a headache, you ___ take a rest.', 'can', ['can\'t', 'mustn\'t', 'needn\'t'], '🤕'],
   ['If you feel stressed, you ___ talk to someone you trust.', 'should', ['mustn\'t', 'shouldn\'t', 'can\'t'], '💬'],
-  ['If you want to pass the exam, you ___ work harder.', 'must', ['mustn\'t', 'can\'t', 'may not'], '📝'],
-  ['If she finishes early, she ___ join us at the gym.', 'may', ['may to', 'mays', 'is may'], '🏋️'],
+  ['If you want to run a marathon, you ___ train regularly.', 'must', ['mustn\'t', 'can\'t', 'may not'], '📝'],
+  ['If she finishes early, she ___ join us at the gym.', 'may', ['must', 'can\'t', 'needn\'t'], '🏋️'],
   ['You should make a ___ to manage your time.', 'schedule', ['scholar', 'school', 'scheme of'], '📅'],
   ['Good ___ health is as important as physical health.', 'mental', ['metal', 'medal', 'mention'], '🧠'],
   ['How can teens reduce stress?', 'By sleeping enough and doing exercise.', ['By staying up late.', 'By skipping breakfast.', 'By playing games all night.'], '😌'],
   ['Try to ___ distractions when you study.', 'minimise', ['maximise', 'memorise', 'modernise'], '📵'],
   ['If you don\'t wear a helmet, you ___ get hurt.', 'might', ['mustn\'t', 'shouldn\'t', 'needn\'t'], '⛑️'],
-  ['A balanced ___ includes vegetables, fruit, protein and grains.', 'diet', ['date', 'debt', 'dust'], '🥗']]);
-const ENG9_PAST = dlg4('Remembering the past: past continuous, wish|Remembering the past: past continuous, wish', [
+  ['A balanced ___ includes vegetables, fruit, protein and grains.', 'diet', ['date', 'debt', 'dust'], '🥗']], 'modals in conditionals');
+const ENG9_PAST = dlg4('Ngày xưa bà kể|Grandma remembers', [
   ['I wish I ___ a time machine.', 'had', ['have', 'has', 'am having'], '⏳'],
   ['She wishes she ___ visit the old capital.', 'could', ['can', 'will', 'may'], '🏯'],
   ['I wish it ___ raining now.', 'weren\'t', ['isn\'t', 'won\'t be', 'doesn\'t'], '🌧️'],
@@ -979,8 +1007,8 @@ const ENG9_PAST = dlg4('Remembering the past: past continuous, wish|Remembering 
   ['We should ___ our cultural heritage.', 'preserve', ['prevent', 'pretend', 'prefer'], '🏛️'],
   ['People have ___ this tradition for hundreds of years.', 'kept', ['keep', 'keeping', 'keeps'], '🎎'],
   ['What were you doing when I called?', 'I was doing my homework.', ['I do my homework.', 'I have done my homework.', 'I am doing my homework.'], '📞'],
-  ['The old ___ shows how people lived in the past.', 'monument', ['moment', 'movement', 'mountain'], '🗿']]);
-const ENG9_EXP = dlg4('Our experiences: present perfect|Our experiences: present perfect', [
+  ['The old ___ shows how people lived in the past.', 'monument', ['moment', 'movement', 'mountain'], '🗿']], 'past continuous, wish');
+const ENG9_EXP = dlg4('Những lần đầu tiên|First times', [
   ['Have you ever ___ a horse?', 'ridden', ['ride', 'rode', 'riding'], '🐎'],
   ['I ___ never ___ snow in my life.', 'have / seen', ['have / saw', 'has / seen', 'did / seen'], '❄️'],
   ['She has ___ finished her project.', 'just', ['yet', 'ever', 'ago'], '✅'],
@@ -988,11 +1016,11 @@ const ENG9_EXP = dlg4('Our experiences: present perfect|Our experiences: present
   ['He has lived here ___ 2015.', 'since', ['for', 'in', 'from'], '🏠'],
   ['They have known each other ___ ten years.', 'for', ['since', 'in', 'ago'], '🤝'],
   ['This is the first time I ___ on a plane.', 'have flown', ['fly', 'flew', 'am flying'], '✈️'],
-  ['Have you ever tried scuba diving?', 'No, I haven\'t.', ['No, I didn\'t.', 'No, I don\'t.', 'No, I am not.'], '🏊'],
+  ['Have you ever tried scuba diving?', 'No, I haven\'t.', ['Yes, I have.', 'No, I didn\'t.', 'No, I don\'t.'], '🏊', {alts:['Yes, I have.'], replies:{'No, I haven\'t.':'Maybe one day!', 'Yes, I have.':'Wow! What did you see?'}}],
   ['The trip was an ___ experience. I will never forget it.', 'unforgettable', ['unforgettably', 'forget', 'forgetful'], '🏕️'],
   ['I ___ to Hue twice.', 'have been', ['have gone to', 'was being', 'am'], '🚆'],
-  ['How long have you learnt English?', 'For five years.', ['Since five years.', 'Five years ago.', 'In five years.'], '🗣️']]);
-const ENG9_THENNOW = dlg4('Vietnamese lifestyle then and now: to-infinitive, V-ing|Vietnamese lifestyle then and now: to-infinitive, V-ing', [
+  ['How long have you learnt English?', 'For five years.', ['Since five years.', 'Five years ago.', 'In five years.'], '🗣️']], 'present perfect');
+const ENG9_THENNOW = dlg4('Xưa và nay|Then and now', [
   ['My parents decided ___ a new house.', 'to build', ['building', 'build', 'built'], '🏡'],
   ['She promised ___ me with my homework.', 'to help', ['helping', 'help', 'helped'], '🤝'],
   ['Children in the past enjoyed ___ kites in the fields.', 'flying', ['to fly', 'fly', 'flew'], '🎏'],
@@ -1001,10 +1029,10 @@ const ENG9_THENNOW = dlg4('Vietnamese lifestyle then and now: to-infinitive, V-i
   ['I don\'t mind ___ in an extended family.', 'living', ['to live', 'live', 'lived'], '👨‍👩‍👧‍👦'],
   ['They want ___ more about life in the past.', 'to learn', ['learning', 'learn', 'learnt'], '📖'],
   ['A family with grandparents, parents and children living together is an ___ family.', 'extended', ['expanded', 'excited', 'expected'], '🏠'],
-  ['In the past, many people travelled on ___.', 'foot', ['feet', 'foots', 'the feet'], '🚶'],
+  ['In the past, many people travelled on ___.', 'foot', ['feet', 'a foot', 'the feet'], '🚶'],
   ['How has life changed?', 'People have more freedom of choice now.', ['Yes, it has.', 'It changes tomorrow.', 'Life is change.'], '🔄'],
-  ['Young people today have more ___ to study abroad.', 'opportunities', ['opposites', 'operations', 'opinions'], '🎓']]);
-const ENG9_WONDER = dlg4('Natural wonders: reported Yes / No questions|Natural wonders: reported Yes / No questions', [
+  ['Young people today have more ___ to study abroad.', 'opportunities', ['opposites', 'operations', 'opinions'], '🎓']], 'to-infinitive, V-ing');
+const ENG9_WONDER = dlg4('Kỳ quan đất trời|Wonders of nature', [
   ['"Is Ha Long Bay a World Heritage Site?" → He asked ___ Ha Long Bay was a World Heritage Site.', 'if', ['that', 'what', 'did'], '⛵'],
   ['"Do you like exploring caves?" → She asked me whether I ___ exploring caves.', 'liked', ['like', 'do like', 'am liking'], '🦇'],
   ['"Can we swim here?" → They asked if they ___ swim there.', 'could', ['can', 'will', 'may'], '🏊'],
@@ -1015,8 +1043,8 @@ const ENG9_WONDER = dlg4('Natural wonders: reported Yes / No questions|Natural w
   ['We must protect natural wonders for future ___.', 'generations', ['generators', 'generals', 'generous'], '🌏'],
   ['Son Doong is the largest ___ in the world.', 'cave', ['lake', 'desert', 'island'], '🕳️'],
   ['The scenery there is absolutely ___.', 'breathtaking', ['breathing', 'breathless', 'breath'], '😍'],
-  ['"Are you tired?" → The guide asked us if we ___ tired.', 'were', ['are', 'is', 'be'], '🥾']]);
-const ENG9_TOURISM = dlg4('Tourism: relative pronouns|Tourism: relative pronouns', [
+  ['"Are you tired?" → The guide asked us if we ___ tired.', 'were', ['are', 'is', 'be'], '🥾']], 'reported Yes / No questions');
+const ENG9_TOURISM = dlg4('Xách ba lô lên|On the road', [
   ['The guide ___ showed us around was very friendly.', 'who', ['which', 'whose', 'where'], '👨‍🏫'],
   ['The hotel ___ we stayed at was near the beach.', 'which', ['who', 'whose', 'whom'], '🏨'],
   ['The girl ___ father is a pilot wants to travel the world.', 'whose', ['who', 'which', 'that'], '👩‍✈️'],
@@ -1027,8 +1055,8 @@ const ENG9_TOURISM = dlg4('Tourism: relative pronouns|Tourism: relative pronouns
   ['___ tourism helps protect the environment and local culture.', 'Sustainable', ['Suspicious', 'Sudden', 'Suitable for'], '♻️'],
   ['Would you like a single or a return ticket?', 'A return ticket, please.', ['Yes, I would.', 'I like it.', 'At ten o\'clock.'], '🎟️'],
   ['The food ___ we ate in Hoi An was delicious.', 'that', ['who', 'whose', 'whom'], '🍜'],
-  ['Tourism brings many ___ to local people.', 'benefits', ['beneficial', 'benefit from', 'beneficially'], '💰']]);
-const ENG9_ENGLISHES = dlg4('World Englishes: defining relative clauses|World Englishes: defining relative clauses', [
+  ['Tourism brings many ___ to local people.', 'benefits', ['beneficial', 'benefit from', 'beneficially'], '💰']], 'relative pronouns');
+const ENG9_ENGLISHES = dlg4('Tiếng Anh khắp nơi|Englishes everywhere', [
   ['English is the language ___ is spoken in many countries.', 'which', ['who', 'whose', 'whom'], '🌐'],
   ['People ___ speak two languages are called bilingual.', 'who', ['which', 'whose', 'whom'], '🗣️'],
   ['The dictionary ___ I bought yesterday is very useful.', 'that', ['who', 'whose', 'what'], '📕'],
@@ -1039,8 +1067,8 @@ const ENG9_ENGLISHES = dlg4('World Englishes: defining relative clauses|World En
   ['My first ___ is Vietnamese.', 'language', ['luggage', 'landscape', 'lecture'], '🇻🇳'],
   ['How can you improve your English?', 'By practising it every day.', ['By never speaking it.', 'In five years.', 'Yes, I can.'], '🎧'],
   ['A person who can ___ English fluently has more job opportunities.', 'speak', ['say', 'tell', 'talk to'], '💼'],
-  ['"Colour" is British spelling; the American spelling is "___".', 'color', ['coler', 'collor', 'coluor'], '🎨']]);
-const ENG9_EARTH = dlg4('Planet Earth: non-defining relative clauses|Planet Earth: non-defining relative clauses', [
+  ['Americans write "center"; British people write "___".', 'centre', ['middle', 'central', 'centred'], '🎨']], 'defining relative clauses');
+const ENG9_EARTH = dlg4('Ngôi nhà Trái Đất|Our home planet', [
   ['The Earth, ___ is the third planet from the Sun, has one moon.', 'which', ['that', 'who', 'whose'], '🌍'],
   ['My uncle, ___ is a biologist, studies sea animals.', 'who', ['which', 'that', 'whose'], '🔬'],
   ['Viet Nam, ___ coastline is over 3,000 km long, has many beautiful beaches.', 'whose', ['who', 'which', 'that'], '🏖️'],
@@ -1051,20 +1079,20 @@ const ENG9_EARTH = dlg4('Planet Earth: non-defining relative clauses|Planet Eart
   ['The ___ is the natural home of a plant or an animal.', 'habitat', ['habit', 'harbour', 'hobby'], '🐾'],
   ['Flora and ___ means plants and animals.', 'fauna', ['fountain', 'farmer', 'fiber'], '🦋'],
   ['What can we do to protect the Earth?', 'Plant more trees and reduce waste.', ['Cut down more forests.', 'Use more plastic bags.', 'Waste water.'], '🌱'],
-  ['Climate ___ is a serious threat to our planet.', 'change', ['chance', 'charge', 'chain'], '🌡️']]);
-const ENG9_DEVICE = dlg4('Electronic devices: suggest / advise / recommend|Electronic devices: suggest / advise / recommend', [
-  ['I suggest ___ a tablet for online lessons.', 'buying', ['to buy', 'buy to', 'bought'], '📱'],
+  ['Climate ___ is a serious threat to our planet.', 'change', ['chance', 'charge', 'chain'], '🌡️']], 'non-defining relative clauses');
+const ENG9_DEVICE = dlg4('Thiết bị trong tay|Gadgets in hand', [
+  ['I suggest ___ a tablet for online lessons.', 'buying', ['to buy', 'buy', 'bought'], '📱'],
   ['The teacher advised us ___ our screen time.', 'to limit', ['limiting', 'limit', 'limited'], '⏱️'],
-  ['She recommended ___ the files in the cloud.', 'saving', ['to save', 'save to', 'saved'], '☁️'],
+  ['She recommended ___ the files in the cloud.', 'saving', ['to save', 'save', 'saved'], '☁️'],
   ['He suggested that we ___ a new printer.', 'should buy', ['buying', 'to buy', 'bought'], '🖨️'],
   ['My dad advised me not ___ my password with anyone.', 'to share', ['sharing', 'share', 'shared'], '🔑'],
   ['A ___ is a small computer that you can carry easily.', 'laptop', ['lamp', 'label', 'ladder'], '💻'],
-  ['An e-reader is a device for ___ digital books.', 'reading', ['read', 'reads', 'to reading'], '📖'],
+  ['An e-reader is a device for ___ digital books.', 'reading', ['read', 'reads', 'to read'], '📖'],
   ['This smartwatch can ___ your heart rate.', 'track', ['truck', 'trick', 'trade'], '⌚'],
   ['A 3D ___ can make solid objects from a digital file.', 'printer', ['painter', 'pointer', 'planter'], '🖨️'],
   ['What do you use your smartphone for?', 'For learning and keeping in touch with friends.', ['Yes, I do.', 'It is black.', 'In my pocket.'], '🤳'],
-  ['The battery is low. You should ___ your phone.', 'charge', ['change', 'chase', 'cheer'], '🔋']]);
-const ENG9_CAREER = dlg4('Career choices: although, so … that, because|Career choices: although, so … that, because', [
+  ['The battery is low. You should ___ your phone.', 'charge', ['change', 'chase', 'cheer'], '🔋']], 'suggest / advise / recommend');
+const ENG9_CAREER = dlg4('Mai mình làm gì?|What\'s next for me?', [
   ['___ the job is hard, she loves it.', 'Although', ['Because', 'So', 'Despite'], '👩‍⚕️'],
   ['He was ___ tired that he fell asleep at his desk.', 'so', ['such', 'too', 'very'], '😴'],
   ['It was ___ an interesting job that many people applied for it.', 'such', ['so', 'too', 'very'], '📄'],
@@ -1075,13 +1103,13 @@ const ENG9_CAREER = dlg4('Career choices: although, so … that, because|Career 
   ['A person who designs buildings is an ___.', 'architect', ['accountant', 'astronaut', 'actor'], '📐'],
   ['What would you like to be in the future?', 'I\'d like to be a software engineer.', ['I like software.', 'Yes, I would.', 'I am fifteen.'], '👩‍💻'],
   ['She earns a good ___ as a designer.', 'salary', ['celery', 'salad', 'sailor'], '💵'],
-  ['You should choose a job that suits your ___ and interests.', 'abilities', ['able', 'ably', 'enable'], '🎯']]);
+  ['You should choose a job that suits your ___ and interests.', 'abilities', ['able', 'ably', 'enable'], '🎯']], 'although, so … that, because');
 const ENG9_X = [ENG9_COMMUNITY, ENG9_COMMUNITY, ENG9_CITY, ENG9_CITY, ENG9_HEALTH, ENG9_HEALTH, ENG9_PAST, ENG9_PAST, ENG9_EXP, ENG9_EXP, ENG9_THENNOW, ENG9_THENNOW,
   ENG9_WONDER, ENG9_WONDER, ENG9_TOURISM, ENG9_TOURISM, ENG9_ENGLISHES, ENG9_ENGLISHES, ENG9_EARTH, ENG9_EARTH, ENG9_DEVICE, ENG9_DEVICE, ENG9_CAREER, ENG9_CAREER];
 /* TIẾNG ANH LỚP 10 (CT 2018): cuộc sống gia đình (hiện tại đơn – hiện tại tiếp diễn), con người và môi trường (will – be going to, bị động), âm nhạc (câu ghép, to V – V nguyên thể),
    vì một cộng đồng tốt đẹp hơn (quá khứ đơn – quá khứ tiếp diễn), phát minh (hiện tại hoàn thành, V-ing – to V), bình đẳng giới (bị động với động từ khuyết thiếu),
    Việt Nam và các tổ chức quốc tế (so sánh hơn – so sánh nhất), cách học mới (mệnh đề quan hệ), bảo vệ môi trường (câu tường thuật), du lịch sinh thái (câu điều kiện loại 1 và 2). */
-const ENG10_FAMILY = dlg4('Family life: present simple and continuous|Family life: present simple and continuous', [
+const ENG10_FAMILY = dlg4('Việc nhà chia đôi|Sharing the load', [
   ['My mother usually ___ the cooking, but today my father is cooking.', 'does', ['is doing', 'do', 'did'], '🍳'],
   ['Look! Dad ___ the dishes.', 'is washing', ['washes', 'wash', 'washed'], '🍽️'],
   ['She ___ the laundry twice a week.', 'does', ['is doing', 'do', 'doing'], '🧺'],
@@ -1093,8 +1121,8 @@ const ENG10_FAMILY = dlg4('Family life: present simple and continuous|Family lif
   ['My brother ___ out the rubbish every evening.', 'takes', ['is taking', 'take', 'taking'], '🗑️'],
   ['Who does the heavy lifting in your family?', 'My father does.', ['My father is.', 'Yes, he does.', 'He is heavy.'], '💪'],
   ['Family ___ such as having dinner together help build strong bonds.', 'routines', ['roads', 'robots', 'rulers'], '🍲'],
-  ['Why ___ you ___ at me like that? — Because you have ink on your face.', 'are / looking', ['do / look', 'did / looking', 'is / looking'], '😄']]);
-const ENG10_HUMANENV = dlg4('Humans and the environment: will, be going to, passive|Humans and the environment: will, be going to, passive', [
+  ['Why ___ you ___ at me like that? — Because you have ink on your face.', 'are / looking', ['do / look', 'did / looking', 'is / looking'], '😄']], 'present simple and continuous');
+const ENG10_HUMANENV = dlg4('Dấu chân xanh|Our green footprint', [
   ['Look at those dark clouds! It ___ rain.', 'is going to', ['will', 'shall', 'is'], '🌧️'],
   ['The phone is ringing. — I ___ answer it.', 'will', ['am going to', 'am', 'going to'], '📞'],
   ['We have bought the paint. We ___ paint the classroom this weekend.', 'are going to', ['will to', 'going', 'shall be'], '🎨'],
@@ -1106,8 +1134,8 @@ const ENG10_HUMANENV = dlg4('Humans and the environment: will, be going to, pass
   ['Electric ___ should be turned off when they are not in use.', 'appliances', ['applications', 'appearances', 'applicants'], '🔌'],
   ['Many people are aware ___ environmental issues.', 'of', ['on', 'in', 'at'], '🌍'],
   ['What are you going to do to live green?', 'I\'m going to cycle to school.', ['I will green.', 'Yes, I am.', 'I go green yesterday.'], '🚲'],
-  ['Plastic bottles can ___ into new products.', 'be recycled', ['recycle', 'be recycling', 'recycled by'], '🧴']]);
-const ENG10_MUSIC = dlg4('Music: compound sentences, to-infinitive and bare infinitive|Music: compound sentences, to-infinitive and bare infinitive', [
+  ['Plastic bottles can ___ into new products.', 'be recycled', ['recycle', 'be recycling', 'recycled by'], '🧴']], 'will, be going to, passive');
+const ENG10_MUSIC = dlg4('Giai điệu quanh ta|Sound check', [
   ['She has a beautiful voice, ___ she can\'t play any instruments.', 'but', ['so', 'or', 'for'], '🎤'],
   ['He practised every day, ___ he won the singing contest.', 'so', ['but', 'or', 'yet'], '🏆'],
   ['You can sing a song, ___ you can play the guitar.', 'or', ['so', 'but', 'for'], '🎸'],
@@ -1118,9 +1146,9 @@ const ENG10_MUSIC = dlg4('Music: compound sentences, to-infinitive and bare infi
   ['The ___ clapped loudly after the performance.', 'audience', ['author', 'performer', 'composer'], '👏'],
   ['A person who writes music is a ___.', 'composer', ['conductor', 'customer', 'commuter'], '🎼'],
   ['I saw him ___ on stage last night.', 'perform', ['to perform', 'performed', 'performs'], '🎭'],
-  ['What kind of music do you like?', 'I like pop music.', ['I like playing.', 'Yes, I do.', 'It is a guitar.'], '🎧'],
-  ['Trinh Cong Son was a talented ___; he wrote hundreds of songs.', 'songwriter', ['songbird', 'singing', 'sing'], '✍️']]);
-const ENG10_COMMUNITY = dlg4('For a better community: past simple and past continuous|For a better community: past simple and past continuous', [
+  ['What kind of music do you like?', 'I like pop music.', ['I like classical music.', 'I like folk music.', 'I like rock music.'], '🎧', {all:true, re:'Good taste!'}],
+  ['Uncle Hoa in our story was a talented ___; he wrote hundreds of songs.', 'songwriter', ['songbird', 'singing', 'sing'], '✍️']], 'compound sentences, to-infinitive and bare infinitive');
+const ENG10_COMMUNITY = dlg4('Góp sức cho khu mình|Pitch in', [
   ['While we ___ rubbish on the beach, it started to rain.', 'were collecting', ['collected', 'collect', 'are collecting'], '🏖️'],
   ['I ___ books for the children when the teacher arrived.', 'was sorting', ['sorted', 'sort', 'am sorting'], '📚'],
   ['When I ___ the advertisement, I decided to apply.', 'saw', ['was seeing', 'see', 'seen'], '📰'],
@@ -1132,21 +1160,21 @@ const ENG10_COMMUNITY = dlg4('For a better community: past simple and past conti
   ['The project helps children in ___ areas.', 'remote', ['remove', 'remind', 'remark'], '🏔️'],
   ['What were you doing at 9 a.m. last Sunday?', 'I was helping at the community centre.', ['I help at the centre.', 'I am helping.', 'I helped tomorrow.'], '🤝'],
   ['Community ___ helps you gain life skills.', 'service', ['serve', 'serving', 'served'], '👫'],
-  ['I\'m writing to ___ for the volunteer position.', 'apply', ['reply', 'supply', 'imply'], '✉️']]);
-const ENG10_INVENT = dlg4('Inventions: present perfect, gerunds and to-infinitives|Inventions: present perfect, gerunds and to-infinitives', [
+  ['I\'m writing to ___ for the volunteer position.', 'apply', ['reply', 'supply', 'imply'], '✉️']], 'past simple and past continuous');
+const ENG10_INVENT = dlg4('Ý tưởng đổi đời|Bright ideas', [
   ['Scientists ___ many useful devices since 2000.', 'have invented', ['invented', 'invent', 'are inventing'], '🔬'],
   ['The Internet ___ the way we communicate.', 'has changed', ['have changed', 'changing', 'is change'], '🌐'],
   ['___ a smartphone is easy for most teenagers.', 'Using', ['Use', 'Used', 'To using'], '📱'],
   ['AI is used ___ diseases.', 'to diagnose', ['diagnosing', 'diagnose', 'diagnosed'], '🏥'],
   ['Laptops are useful for ___ online.', 'learning', ['learn', 'to learn', 'learnt'], '💻'],
   ['It allows us ___ with people around the world.', 'to communicate', ['communicating', 'communicate', 'communicated'], '💬'],
-  ['Have you ever used a 3D printer?', 'No, I haven\'t.', ['No, I didn\'t.', 'No, I don\'t.', 'No, I am not.'], '🖨️'],
+  ['Have you ever used a 3D printer?', 'No, I haven\'t.', ['Yes, I have.', 'No, I didn\'t.', 'No, I don\'t.'], '🖨️', {alts:['Yes, I have.'], replies:{'No, I haven\'t.':'Maybe at a science club!', 'Yes, I have.':'Cool! What did you print?'}}],
   ['The ___ of the telephone changed the world.', 'invention', ['inventor', 'invent', 'inventive'], '☎️'],
-  ['Alexander Graham Bell was the ___ of the telephone.', 'inventor', ['invention', 'invent', 'investor'], '👨‍🔬'],
+  ['Alexander Graham Bell was the ___ of the telephone.', 'inventor', ['invention', 'invent', 'investor'], '👨‍🔬', {real:'1847–1922'}],
   ['Computer ___ includes the monitor, keyboard and mouse.', 'hardware', ['software', 'housework', 'homework'], '🖥️'],
-  ['An e-reader is a device used for ___ e-books.', 'reading', ['read', 'reads', 'to reading'], '📖'],
-  ['Artificial ___ can help robots learn.', 'intelligence', ['intelligent', 'intelligently', 'intellect of'], '🤖']]);
-const ENG10_GENDER = dlg4('Gender equality: passive voice with modals|Gender equality: passive voice with modals', [
+  ['An e-reader is a device used for ___ e-books.', 'reading', ['read', 'reads', 'to read'], '📖'],
+  ['Artificial ___ can help robots learn.', 'intelligence', ['intelligent', 'intelligently', 'intellect of'], '🤖']], 'present perfect, gerunds and to-infinitives');
+const ENG10_GENDER = dlg4('Ai cũng như nhau|Fair for all', [
   ['Girls should ___ the same opportunities as boys.', 'be given', ['give', 'be giving', 'given'], '⚖️'],
   ['All children must ___ to school.', 'be sent', ['send', 'be sending', 'sent'], '🏫'],
   ['This job can ___ by both men and women.', 'be done', ['do', 'be doing', 'did'], '👷'],
@@ -1158,11 +1186,11 @@ const ENG10_GENDER = dlg4('Gender equality: passive voice with modals|Gender equ
   ['Child ___ should be stopped everywhere.', 'marriage', ['manage', 'message', 'massage'], '🚫'],
   ['Both boys and girls should be ___ to choose the jobs they like.', 'encouraged', ['encourage', 'encouraging', 'courage'], '🎯'],
   ['Can this problem be solved?', 'Yes, it can.', ['Yes, it does.', 'Yes, it is.', 'Yes, it be.'], '💡'],
-  ['Women shouldn\'t ___ at work because of their gender.', 'be treated unfairly', ['treat unfairly', 'be treating unfairly', 'unfairly treat'], '🙅‍♀️']]);
-const ENG10_ORG = dlg4('Viet Nam and international organisations: comparisons|Viet Nam and international organisations: comparisons', [
+  ['Women shouldn\'t ___ at work because of their gender.', 'be treated unfairly', ['treat unfairly', 'be treating unfairly', 'unfairly treat'], '🙅‍♀️']], 'passive voice with modals');
+const ENG10_ORG = dlg4('Việt Nam trên bàn tròn thế giới|Viet Nam at the table', [
   ['Viet Nam is becoming ___ to foreign tourists than before.', 'more attractive', ['attractiver', 'most attractive', 'attractive than'], '🇻🇳'],
   ['The UN is one of the ___ organisations in the world.', 'largest', ['larger', 'most large', 'large'], '🌐'],
-  ['Our economy is growing ___ than it did ten years ago.', 'faster', ['more fast', 'fastest', 'fastly'], '📈'],
+  ['Our economy is growing ___ than it did ten years ago.', 'faster', ['fast', 'fastest', 'quickly'], '📈'],
   ['This is the ___ project our school has ever joined.', 'most important', ['more important', 'importantest', 'important'], '🏅'],
   ['UNICEF aims to protect ___.', 'children', ['the weather', 'banks', 'animals only'], '👧'],
   ['WTO stands for the World ___ Organization.', 'Trade', ['Travel', 'Train', 'Trust'], '🚢'],
@@ -1171,8 +1199,8 @@ const ENG10_ORG = dlg4('Viet Nam and international organisations: comparisons|Vi
   ['UNDP helps countries ___ poverty.', 'reduce', ['increase', 'produce', 'introduce'], '📉'],
   ['Foreign ___ has created many jobs in Viet Nam.', 'investment', ['invention', 'invitation', 'instruction'], '🏭'],
   ['Which organisation does Viet Nam belong to?', 'The United Nations.', ['The United States.', 'Yes, it does.', 'In 1977.'], '🕊️'],
-  ['Life in Viet Nam is much ___ than it was in the past.', 'better', ['gooder', 'more good', 'best'], '🌟']]);
-const ENG10_LEARN = dlg4('New ways to learn: relative clauses|New ways to learn: relative clauses', [
+  ['Life in Viet Nam is much ___ than it was in the past.', 'better', ['good', 'well', 'best'], '🌟']], 'comparisons');
+const ENG10_LEARN = dlg4('Học kiểu mới|Learn your way', [
   ['Blended learning is a method ___ combines online and classroom learning.', 'which', ['who', 'whose', 'whom'], '💻'],
   ['The teacher ___ teaches us online is very helpful.', 'who', ['which', 'whose', 'where'], '👩‍🏫'],
   ['The student ___ project won the prize is my friend.', 'whose', ['who', 'which', 'that'], '🏆'],
@@ -1184,8 +1212,8 @@ const ENG10_LEARN = dlg4('New ways to learn: relative clauses|New ways to learn:
   ['Students can ___ learning materials to the class website.', 'upload', ['unload', 'upset', 'upgrade to'], '⬆️'],
   ['What are the benefits of online learning?', 'You can learn anytime and anywhere.', ['Yes, it is.', 'It is a computer.', 'I learn yesterday.'], '🌐'],
   ['Good students take ___ in group discussions.', 'part', ['place', 'care', 'turns to'], '🗣️'],
-  ['We need a fast Internet ___ to join the class.', 'connection', ['collection', 'correction', 'condition'], '📶']]);
-const ENG10_PROTECT = dlg4('Protecting the environment: reported speech|Protecting the environment: reported speech', [
+  ['We need a fast Internet ___ to join the class.', 'connection', ['collection', 'correction', 'condition'], '📶']], 'relative clauses');
+const ENG10_PROTECT = dlg4('Giữ rừng giữ biển|Guard the wild', [
   ['"We are planting trees." → They said they ___ trees.', 'were planting', ['are planting', 'plant', 'have planted'], '🌱'],
   ['"I will join the clean-up." → She said she ___ join the clean-up.', 'would', ['will', 'can', 'is'], '🧹'],
   ['"Global warming is a serious problem." → He said that global warming ___ a serious problem.', 'was', ['is', 'be', 'has'], '🌡️'],
@@ -1197,8 +1225,8 @@ const ENG10_PROTECT = dlg4('Protecting the environment: reported speech|Protecti
   ['___ is the variety of plants and animals in an area.', 'Biodiversity', ['Biography', 'Biology class', 'Bicycle'], '🦋'],
   ['Smoke from factories causes air ___.', 'pollution', ['solution', 'population', 'position'], '🏭'],
   ['An ___ is all the living things in an area and their environment.', 'ecosystem', ['economy', 'echo', 'eclipse'], '🌿'],
-  ['"We must save water." → The teacher said we ___ save water.', 'had to', ['must to', 'have', 'having to'], '💧']]);
-const ENG10_ECOTOUR = dlg4('Ecotourism: conditional sentences types 1 and 2|Ecotourism: conditional sentences types 1 and 2', [
+  ['"We must save water." → The teacher said we ___ save water.', 'had to', ['must to', 'have', 'having to'], '💧']], 'reported speech');
+const ENG10_ECOTOUR = dlg4('Du lịch nhẹ chân|Travel light', [
   ['If we protect the forest, more tourists ___ here.', 'will come', ['would come', 'came', 'come'], '🌲'],
   ['If I ___ you, I would join the eco-tour.', 'were', ['am', 'will be', 'be'], '🚣'],
   ['If people ___ litter on the beach, the sea would be cleaner.', 'didn\'t throw', ['don\'t throw', 'won\'t throw', 'not throw'], '🏝️'],
@@ -1210,13 +1238,13 @@ const ENG10_ECOTOUR = dlg4('Ecotourism: conditional sentences types 1 and 2|Ecot
   ['We should leave no ___ when we visit natural places.', 'litter', ['letter', 'ladder', 'latter'], '🚮'],
   ['A ___ tour lets you watch animals in their natural habitat.', 'wildlife', ['wild', 'wildly', 'wilder'], '🐘'],
   ['If you travel by bike, you ___ the environment.', 'will help', ['would help', 'helped', 'helping'], '🚴'],
-  ['Mass tourism can ___ natural habitats.', 'damage', ['manage', 'bandage', 'package'], '⚠️']]);
+  ['Mass tourism can ___ natural habitats.', 'damage', ['manage', 'bandage', 'package'], '⚠️']], 'conditional sentences types 1 and 2');
 const ENG10_X = [ENG10_FAMILY, ENG10_FAMILY, ENG10_HUMANENV, ENG10_HUMANENV, ENG10_MUSIC, ENG10_MUSIC, ENG10_COMMUNITY, ENG10_COMMUNITY, ENG10_INVENT, ENG10_INVENT,
   ENG10_GENDER, ENG10_GENDER, ENG10_ORG, ENG10_ORG, ENG10_LEARN, ENG10_LEARN, ENG10_PROTECT, ENG10_PROTECT, ENG10_ECOTOUR, ENG10_ECOTOUR];
 /* TIẾNG ANH LỚP 11 (CT 2018): sống lâu sống khoẻ (quá khứ đơn – hiện tại hoàn thành), khoảng cách thế hệ (must, have to, should), thành phố tương lai (động từ trạng thái, động từ nối),
    ASEAN và Việt Nam (danh động từ), nóng lên toàn cầu (mệnh đề phân từ), giữ gìn di sản (mệnh đề to-infinitive), lựa chọn sau khi ra trường (danh động từ và phân từ hoàn thành),
    trở nên tự lập (câu chẻ), vấn đề xã hội (từ nối), hệ sinh thái (danh từ ghép). */
-const ENG11_HEALTH = dlg4('A long and healthy life: past simple and present perfect|A long and healthy life: past simple and present perfect', [
+const ENG11_HEALTH = dlg4('Sống khoẻ sống lâu|Live well, live long', [
   ['My grandfather ___ smoking ten years ago.', 'gave up', ['has given up', 'gives up', 'giving up'], '🚭'],
   ['I ___ regular exercise since I was twelve.', 'have done', ['did', 'do', 'am doing'], '🏃'],
   ['She ___ any fast food for three months.', 'hasn\'t eaten', ['didn\'t eat', 'doesn\'t eat', 'isn\'t eating'], '🍔'],
@@ -1227,9 +1255,9 @@ const ENG11_HEALTH = dlg4('A long and healthy life: past simple and present perf
   ['Antibiotics are used to treat infections caused by ___.', 'bacteria', ['batteries', 'bakeries', 'barriers'], '💊'],
   ['How long have you practised yoga?', 'For two years.', ['Two years ago.', 'In two years.', 'Since two years.'], '🧘'],
   ['You should ___ down on sugar.', 'cut', ['put', 'sit', 'turn'], '🍬'],
-  ['Have you ever tried meditation?', 'Yes, I have.', ['Yes, I did.', 'Yes, I do.', 'Yes, I am.'], '😌'],
-  ['Getting enough sleep is good for your ___ health.', 'mental', ['metal', 'medal', 'meal'], '😴']]);
-const ENG11_GENGAP = dlg4('The generation gap: must, have to, should|The generation gap: must, have to, should', [
+  ['Have you ever tried meditation?', 'Yes, I have.', ['No, I haven\'t.', 'Yes, I did.', 'Yes, I do.'], '😌', {alts:['No, I haven\'t.'], replies:{'Yes, I have.':'Nice! It helps you relax.', 'No, I haven\'t.':'You could try five quiet minutes.'}}],
+  ['Getting enough sleep is good for your ___ health.', 'mental', ['metal', 'medal', 'meal'], '😴']], 'past simple and present perfect');
+const ENG11_GENGAP = dlg4('Ông bà, bố mẹ và mình|Across generations', [
   ['You ___ respect your parents\' opinions. It\'s a good thing to do.', 'should', ['mustn\'t', 'don\'t have to', 'shouldn\'t'], '👨‍👩‍👧'],
   ['Students ___ wear uniforms at my school. It\'s a rule.', 'have to', ['shouldn\'t', 'don\'t have to', 'mustn\'t'], '👔'],
   ['You ___ use your phone during the exam. It\'s forbidden.', 'mustn\'t', ['don\'t have to', 'should', 'have to'], '📵'],
@@ -1241,8 +1269,8 @@ const ENG11_GENGAP = dlg4('The generation gap: must, have to, should|The generat
   ['Teenagers want to be ___ and make their own decisions.', 'independent', ['dependent', 'independence', 'depend'], '🦋'],
   ['My grandparents hold ___ views about marriage.', 'traditional', ['tradition', 'traditionally', 'trade'], '👵'],
   ['What should I do when I disagree with my parents?', 'You should talk to them calmly.', ['You must shout.', 'You don\'t have to talk.', 'Yes, you should.'], '💬'],
-  ['Parents shouldn\'t ___ their ideas on their children.', 'impose', ['oppose', 'compose', 'suppose'], '🙅']]);
-const ENG11_CITY = dlg4('Cities of the future: stative and linking verbs|Cities of the future: stative and linking verbs', [
+  ['Parents shouldn\'t ___ their ideas on their children.', 'impose', ['oppose', 'compose', 'suppose'], '🙅']], 'must, have to, should');
+const ENG11_CITY = dlg4('Thành phố mai sau|Tomorrow\'s city', [
   ['I ___ smart cities will be common in 2050.', 'think', ['am thinking', 'thinking', 'am think'], '🏙️'],
   ['This idea ___ interesting.', 'sounds', ['is sounding', 'sound', 'sounding'], '💡'],
   ['The air in the city centre ___ fresh today.', 'smells', ['is smelling', 'smell', 'smelling'], '🌬️'],
@@ -1254,8 +1282,8 @@ const ENG11_CITY = dlg4('Cities of the future: stative and linking verbs|Cities 
   ['Roof gardens make buildings more ___.', 'sustainable', ['suitable', 'sustain', 'suspicious'], '🌿'],
   ['AI ___ can help control traffic.', 'technology', ['technician', 'technical', 'technique of'], '🚦'],
   ['What will future cities be like?', 'They will be greener and smarter.', ['They like green.', 'Yes, they will.', 'They are liking it.'], '🌆'],
-  ['Public transport reduces traffic ___.', 'congestion', ['connection', 'collection', 'conclusion'], '🚌']]);
-const ENG11_ASEAN = dlg4('ASEAN and Viet Nam: gerunds|ASEAN and Viet Nam: gerunds', [
+  ['Public transport reduces traffic ___.', 'congestion', ['connection', 'collection', 'conclusion'], '🚌']], 'stative and linking verbs');
+const ENG11_ASEAN = dlg4('Láng giềng Đông Nam Á|Neighbours in the region', [
   ['___ part in ASEAN youth programmes is a great experience.', 'Taking', ['Take', 'Took', 'Taken'], '🌏'],
   ['She is interested in ___ about other cultures.', 'learning', ['learn', 'to learning', 'learnt'], '📚'],
   ['They enjoy ___ with students from other countries.', 'working', ['work', 'to work', 'worked'], '🤝'],
@@ -1268,8 +1296,8 @@ const ENG11_ASEAN = dlg4('ASEAN and Viet Nam: gerunds|ASEAN and Viet Nam: gerund
   ['Where is the ASEAN Secretariat?', 'In Jakarta.', ['In 1967.', 'Yes, it is.', 'By plane.'], '🏢'],
   ['How many member states does ASEAN have?', 'Eleven.', ['Ten.', 'In 1967.', 'In Jakarta.'], '🌏'],
   ['The ASEAN ___ was signed to create a legal framework for the bloc.', 'Charter', ['Chapter', 'Character', 'Chart'], '📜'],
-  ['We look forward to ___ you at the forum.', 'seeing', ['see', 'saw', 'seen'], '👋']]);
-const ENG11_WARMING = dlg4('Global warming: participle clauses|Global warming: participle clauses', [
+  ['We look forward to ___ you at the forum.', 'seeing', ['see', 'saw', 'seen'], '👋']], 'gerunds');
+const ENG11_WARMING = dlg4('Trái đất nóng lên|Heating up', [
   ['___ fossil fuels, factories release a lot of CO₂.', 'Burning', ['Burnt', 'Burn', 'To burning'], '🏭'],
   ['___ by rising sea levels, many islands may disappear.', 'Threatened', ['Threatening', 'Threaten', 'To threaten'], '🏝️'],
   ['___ that the Earth is getting warmer, scientists called for action.', 'Knowing', ['Known', 'Know', 'Knew'], '🌡️'],
@@ -1281,8 +1309,8 @@ const ENG11_WARMING = dlg4('Global warming: participle clauses|Global warming: p
   ['Solar and wind power are ___ energy sources.', 'renewable', ['removable', 'reliable to', 'remarkable'], '☀️'],
   ['Farm animals such as cows release ___ into the atmosphere.', 'methane', ['oxygen', 'nitrogen', 'helium'], '🐄'],
   ['What are the consequences of global warming?', 'More extreme weather and rising sea levels.', ['Yes, it is warming.', 'It is a gas.', 'Since 2015.'], '🌊'],
-  ['Cutting down forests ___ to climate change.', 'contributes', ['distributes', 'attributes', 'contrasts'], '🌲']]);
-const ENG11_HERITAGE = dlg4('Preserving our heritage: to-infinitive clauses|Preserving our heritage: to-infinitive clauses', [
+  ['Cutting down forests ___ to climate change.', 'contributes', ['distributes', 'attributes', 'contrasts'], '🌲']], 'participle clauses');
+const ENG11_HERITAGE = dlg4('Giữ hồn di sản|Keep the past alive', [
   ['Trang An was the first site in Viet Nam ___ as a mixed World Heritage Site.', 'to be recognised', ['recognising', 'recognise', 'to recognising'], '🏞️'],
   ['Many tourists come to Hoi An ___ its ancient houses.', 'to see', ['see', 'seeing', 'saw'], '🏮'],
   ['He was the last person ___ the museum.', 'to leave', ['leaving of', 'leave', 'left'], '🏛️'],
@@ -1294,8 +1322,8 @@ const ENG11_HERITAGE = dlg4('Preserving our heritage: to-infinitive clauses|Pres
   ['We should promote folk ___ to young people.', 'singing', ['sinking', 'signing', 'swinging'], '🎤'],
   ['Visitors must not ___ the ancient walls.', 'damage', ['manage', 'bandage', 'package'], '🚫'],
   ['How can we protect our heritage?', 'By raising people\'s awareness.', ['Yes, we can.', 'It is in Hue.', 'Since 1993.'], '💭'],
-  ['Crowdfunding is a good idea ___ money for heritage projects.', 'to raise', ['raising of', 'raise', 'raised'], '💰']]);
-const ENG11_EDU = dlg4('Education options for school-leavers: perfect gerunds and participles|Education options for school-leavers: perfect gerunds and participles', [
+  ['Crowdfunding is a good idea ___ money for heritage projects.', 'to raise', ['raising of', 'raise', 'raised'], '💰']], 'to-infinitive clauses');
+const ENG11_EDU = dlg4('Sau lớp 12 đi đâu|What comes next?', [
   ['___ secondary school, he went to a vocational college.', 'Having finished', ['Have finished', 'Finished of', 'To finishing'], '🎓'],
   ['She is proud of ___ a scholarship.', 'having won', ['have won', 'won', 'to win'], '🏅'],
   ['___ the entrance exam, she was admitted to university.', 'Having passed', ['Have passed', 'Pass', 'To passing'], '📝'],
@@ -1306,9 +1334,9 @@ const ENG11_EDU = dlg4('Education options for school-leavers: perfect gerunds an
   ['An ___ lets you learn a trade while working.', 'apprenticeship', ['appointment', 'appearance', 'application form'], '🛠️'],
   ['Higher ___ includes colleges and universities.', 'education', ['educate', 'educational', 'educated'], '🏫'],
   ['School-___ have many options after graduation.', 'leavers', ['lovers', 'livers', 'levers'], '🚪'],
-  ['What are you going to do after leaving school?', 'I\'m going to study at a vocational school.', ['I left school.', 'Yes, I am.', 'It is a school.'], '🧭'],
-  ['Academic ___ are needed to enter university.', 'qualifications', ['quantities', 'quarrels', 'questions only'], '📚']]);
-const ENG11_INDEP = dlg4('Becoming independent: cleft sentences|Becoming independent: cleft sentences', [
+  ['What are you going to do after leaving school?', 'I\'m going to study at a vocational school.', ['I\'m going to go to university.', 'I\'m going to get a job.', 'I haven\'t decided yet.'], '🧭', {all:true, re:'Every path is a good path if it fits you.'}],
+  ['Academic ___ are needed to enter university.', 'qualifications', ['quantities', 'quarrels', 'questions only'], '📚']], 'perfect gerunds and participles');
+const ENG11_INDEP = dlg4('Tự lập|On my own', [
   ['It was my mother ___ taught me how to manage money.', 'that', ['which', 'whom', 'what'], '💵'],
   ['It is time-management skills ___ teenagers need most.', 'that', ['who', 'what', 'where'], '⏰'],
   ['It was in 2020 ___ she started living on her own.', 'that', ['which', 'when it', 'what'], '🏡'],
@@ -1320,8 +1348,8 @@ const ENG11_INDEP = dlg4('Becoming independent: cleft sentences|Becoming indepen
   ['Making a to-do list helps you get ___.', 'organised', ['organise', 'organisation', 'organ'], '📝'],
   ['He is ___; he always keeps his promises.', 'reliable', ['unreliable', 'rely', 'reliably'], '🤝'],
   ['How can I become more independent?', 'You should learn basic life skills.', ['Yes, you can.', 'It is independent.', 'I am independent.'], '🧭'],
-  ['Self-___ learners decide what and how to study.', 'motivated', ['motivate', 'motivation', 'motive'], '🚀']]);
-const ENG11_SOCIAL = dlg4('Social issues: linking words|Social issues: linking words', [
+  ['Self-___ learners decide what and how to study.', 'motivated', ['motivate', 'motivation', 'motive'], '🚀']], 'cleft sentences');
+const ENG11_SOCIAL = dlg4('Chuyện xã hội|Talking points', [
   ['___ he was bullied, he didn\'t tell anyone.', 'Although', ['Because', 'So', 'Therefore'], '😞'],
   ['Many students feel stressed ___ peer pressure.', 'because of', ['because', 'although', 'so'], '😣'],
   ['Cyberbullying is serious; ___, schools must take action.', 'therefore', ['although', 'because', 'but also'], '💻'],
@@ -1333,8 +1361,8 @@ const ENG11_SOCIAL = dlg4('Social issues: linking words|Social issues: linking w
   ['A social ___ campaign helps people understand an issue.', 'awareness', ['aware', 'award', 'away'], '📢'],
   ['Body ___ means criticising someone\'s appearance.', 'shaming', ['shaping', 'sharing', 'shaking'], '🙈'],
   ['What should you do if you are bullied?', 'Tell a teacher or a parent.', ['Bully others.', 'Keep it secret for ever.', 'Yes, I should.'], '🆘'],
-  ['Crime, poverty and overpopulation are social ___.', 'issues', ['tissues', 'missions', 'insects'], '🌍']]);
-const ENG11_ECO = dlg4('The ecosystem: compound nouns|The ecosystem: compound nouns', [
+  ['Crime, poverty and overpopulation are social ___.', 'issues', ['tissues', 'missions', 'insects'], '🌍']], 'linking words');
+const ENG11_ECO = dlg4('Mạng lưới sự sống|Web of life', [
   ['Cuc Phuong is the oldest ___ park in Viet Nam.', 'national', ['nation', 'nationality', 'native'], '🏞️'],
   ['A ___ chain shows what eats what in nature.', 'food', ['fool', 'foot', 'flood'], '🔗'],
   ['Tropical ___ are home to many species.', 'rainforests', ['raincoats', 'rainbows', 'raindrops'], '🌴'],
@@ -1346,13 +1374,13 @@ const ENG11_ECO = dlg4('The ecosystem: compound nouns|The ecosystem: compound no
   ['Flora and ___ means the plants and animals of a region.', 'fauna', ['farmer', 'fashion', 'future'], '🌺'],
   ['Cutting down trees causes soil ___.', 'erosion', ['emotion', 'election', 'edition'], '⛰️'],
   ['Why are ecosystems important?', 'They keep nature in balance.', ['Yes, they are.', 'In the forest.', 'They are importing.'], '⚖️'],
-  ['Living ___ such as plants, animals and bacteria interact in an ecosystem.', 'organisms', ['organisers', 'organs only', 'orchards'], '🧫']]);
+  ['Living ___ such as plants, animals and bacteria interact in an ecosystem.', 'organisms', ['organisers', 'organs only', 'orchards'], '🧫']], 'compound nouns');
 const ENG11_X = [ENG11_HEALTH, ENG11_HEALTH, ENG11_GENGAP, ENG11_GENGAP, ENG11_CITY, ENG11_CITY, ENG11_ASEAN, ENG11_ASEAN, ENG11_WARMING, ENG11_WARMING,
   ENG11_HERITAGE, ENG11_HERITAGE, ENG11_EDU, ENG11_EDU, ENG11_INDEP, ENG11_INDEP, ENG11_SOCIAL, ENG11_SOCIAL, ENG11_ECO, ENG11_ECO];
 /* TIẾNG ANH LỚP 12 (CT 2018): câu chuyện cuộc đời (quá khứ đơn – quá khứ tiếp diễn), thế giới đa văn hoá (mạo từ), sống xanh (động từ đi với giới từ, mệnh đề quan hệ chỉ cả câu),
    đô thị hoá (hiện tại hoàn thành, so sánh kép), thế giới việc làm (câu đơn – ghép – phức), trí tuệ nhân tạo (thể sai khiến), truyền thông đại chúng (mệnh đề chỉ cách thức, kết quả),
    bảo tồn động vật hoang dã (mệnh đề điều kiện, so sánh), con đường nghề nghiệp (cụm động từ ba thành phần), học tập suốt đời (câu tường thuật). */
-const ENG12_LIFE = dlg4('Life stories: past simple and past continuous|Life stories: past simple and past continuous', [
+const ENG12_LIFE = dlg4('Những cuộc đời truyền cảm hứng|Lives that inspire', [
   ['While she ___ in the hospital, she wrote a diary every night.', 'was working', ['works', 'has worked', 'is working'], '🏥'],
   ['He ___ the army when he was only eighteen.', 'joined', ['was joining', 'has joined', 'joins'], '🎖️'],
   ['When the war ___ out, he was studying medicine.', 'broke', ['was breaking', 'breaks', 'has broken'], '📖'],
@@ -1364,8 +1392,8 @@ const ENG12_LIFE = dlg4('Life stories: past simple and past continuous|Life stor
   ['Despite many difficulties, he never ___ up.', 'gave', ['took', 'made', 'put'], '💪'],
   ['He passed ___ peacefully at the age of ninety.', 'away', ['off', 'out', 'over'], '🕊️'],
   ['What were you doing at 8 p.m. yesterday?', 'I was revising for the test.', ['I revise for the test.', 'I have revised.', 'I will revise.'], '🕗'],
-  ['She grew ___ in a small village by the sea.', 'up', ['on', 'in', 'at'], '🌊']]);
-const ENG12_CULT = dlg4('A multicultural world: articles|A multicultural world: articles', [
+  ['She grew ___ in a small village by the sea.', 'up', ['on', 'in', 'at'], '🌊']], 'past simple and past continuous');
+const ENG12_CULT = dlg4('Thế giới nhiều màu|Many cultures, one world', [
   ['Tet is ___ most important festival in Viet Nam.', 'the', ['a', 'an', '(no article)'], '🎆'],
   ['She is ___ university student from Japan.', 'a', ['an', 'the', '(no article)'], '🎓'],
   ['It takes ___ hour to get to the cultural centre.', 'an', ['a', 'the', '(no article)'], '⏰'],
@@ -1377,8 +1405,8 @@ const ENG12_CULT = dlg4('A multicultural world: articles|A multicultural world: 
   ['It is a ___ in Viet Nam to visit relatives at Tet.', 'custom', ['costume', 'cushion', 'curtain'], '🏮'],
   ['People around the world are becoming more connected thanks to ___.', 'globalisation', ['pollution', 'isolation', 'vacation'], '🌐'],
   ['We should keep our cultural ___ while learning from others.', 'identity', ['identify', 'identical', 'idea'], '🎎'],
-  ['He can play ___ guitar very well.', 'the', ['a', 'an', '(no article)'], '🎸']]);
-const ENG12_GREEN = dlg4('Green living: verbs with prepositions and relative clauses|Green living: verbs with prepositions and relative clauses', [
+  ['He can play ___ guitar very well.', 'the', ['a', 'an', '(no article)'], '🎸']], 'articles');
+const ENG12_GREEN = dlg4('Sống xanh mỗi ngày|Green every day', [
   ['Our future depends ___ how we treat the planet.', 'on', ['in', 'at', 'for'], '🌍'],
   ['We should get rid ___ single-use plastic.', 'of', ['off', 'from', 'out'], '🥤'],
   ['Many families have switched ___ solar energy.', 'to', ['on', 'with', 'by'], '☀️'],
@@ -1390,8 +1418,8 @@ const ENG12_GREEN = dlg4('Green living: verbs with prepositions and relative cla
   ['Food leftovers can be turned into ___ for the garden.', 'compost', ['compose', 'compare', 'company'], '🌱'],
   ['Bring a ___ bag instead of using plastic ones.', 'reusable', ['useless', 'unused', 'misused'], '🛍️'],
   ['The government is trying to raise people\'s ___ of green living.', 'awareness', ['aware', 'unaware', 'awarely'], '📢'],
-  ['We ran out ___ clean water during the drought.', 'of', ['off', 'from', 'with'], '💧']]);
-const ENG12_URBAN = dlg4('Urbanisation: present perfect and double comparatives|Urbanisation: present perfect and double comparatives', [
+  ['We ran out ___ clean water during the drought.', 'of', ['off', 'from', 'with'], '💧']], 'verbs with prepositions and relative clauses');
+const ENG12_URBAN = dlg4('Phố lớn lên|Growing cities', [
   ['The city ___ a lot since 2010.', 'has changed', ['changed', 'changes', 'is changing'], '🏙️'],
   ['It is the first time I ___ such a tall building.', 'have seen', ['see', 'saw', 'am seeing'], '🏢'],
   ['The ___ the city grows, the more crowded it becomes.', 'bigger', ['big', 'biggest', 'more big'], '📈'],
@@ -1403,8 +1431,8 @@ const ENG12_URBAN = dlg4('Urbanisation: present perfect and double comparatives|
   ['The city needs better ___, such as roads, bridges and hospitals.', 'infrastructure', ['instruction', 'information', 'invitation'], '🌉'],
   ['The cost of ___ in big cities is very high.', 'living', ['life', 'live', 'lively'], '💰'],
   ['Urbanisation has led to a shortage of affordable ___.', 'housing', ['household', 'housework', 'housewife'], '🏘️'],
-  ['How long has your family lived here?', 'Since 2015.', ['In 2015.', 'For 2015.', 'Until 2015.'], '📅']]);
-const ENG12_WORK = dlg4('The world of work: simple, compound and complex sentences|The world of work: simple, compound and complex sentences', [
+  ['How long has your family lived here?', 'Since 2015.', ['In 2015.', 'For 2015.', 'Until 2015.'], '📅']], 'present perfect and double comparatives');
+const ENG12_WORK = dlg4('Thế giới việc làm|Work life', [
   ['She applied for the job, ___ she didn\'t get it.', 'but', ['so', 'because', 'or'], '📄'],
   ['He was offered the job ___ he had good communication skills.', 'because', ['but', 'so', 'although'], '🤝'],
   ['___ the salary was low, she accepted the job.', 'Although', ['Because', 'So', 'But'], '💵'],
@@ -1416,8 +1444,8 @@ const ENG12_WORK = dlg4('The world of work: simple, compound and complex sentenc
   ['Nurses often have to work night ___.', 'shifts', ['shafts', 'shelves', 'sheets'], '🌙'],
   ['He gets a ___ of two million dong for good performance.', 'bonus', ['bone', 'bond', 'bottom'], '🎁'],
   ['The job is ___; you will learn a lot from it.', 'rewarding', ['rewarded', 'reward', 'rewards'], '🌟'],
-  ['When can you start working?', 'I can start next Monday.', ['I started yesterday.', 'Yes, I can.', 'For two years.'], '🗓️']]);
-const ENG12_AI = dlg4('Artificial intelligence: active and passive causatives|Artificial intelligence: active and passive causatives', [
+  ['When can you start working?', 'I can start next Monday.', ['I started yesterday.', 'Yes, I can.', 'For two years.'], '🗓️']], 'simple, compound and complex sentences');
+const ENG12_AI = dlg4('Trí tuệ nhân tạo và mình|AI and me', [
   ['I had the technician ___ my laptop.', 'repair', ['repaired', 'to repair', 'repairing'], '💻'],
   ['She got her brother ___ the app for her.', 'to install', ['install', 'installed', 'installing'], '📲'],
   ['We had the robot ___ last week.', 'programmed', ['program', 'to program', 'programming'], '🤖'],
@@ -1429,8 +1457,8 @@ const ENG12_AI = dlg4('Artificial intelligence: active and passive causatives|Ar
   ['Robots can ___ humans in dangerous jobs.', 'replace', ['replay', 'repeat', 'reply'], '🏭'],
   ['Facial ___ is used to unlock many smartphones.', 'recognition', ['reception', 'recreation', 'reaction'], '🔓'],
   ['AI is capable ___ learning from experience.', 'of', ['to', 'for', 'with'], '🧠'],
-  ['We should ___ our personal data when using AI tools.', 'protect', ['project', 'produce', 'promote'], '🔐']]);
-const ENG12_MEDIA = dlg4('Mass media: adverbial clauses of manner and result|Mass media: adverbial clauses of manner and result', [
+  ['We should ___ our personal data when using AI tools.', 'protect', ['project', 'produce', 'promote'], '🔐']], 'active and passive causatives');
+const ENG12_MEDIA = dlg4('Tin tức và bảng tin|News and feeds', [
   ['The news spread ___ quickly that everyone knew it within an hour.', 'so', ['such', 'too', 'very'], '📰'],
   ['It was ___ an interesting programme that I watched it twice.', 'such', ['so', 'too', 'very'], '📺'],
   ['He talks ___ he knew everything about the story.', 'as if', ['so that', 'such as', 'even'], '🗣️'],
@@ -1442,8 +1470,8 @@ const ENG12_MEDIA = dlg4('Mass media: adverbial clauses of manner and result|Mas
   ['Fake ___ spreads quickly on social media.', 'news', ['new', 'newly', 'newer'], '⚠️'],
   ['Millions of ___ watched the live match last night.', 'viewers', ['views', 'viewing', 'viewed'], '👀'],
   ['The channel ___ the concert live to the whole country.', 'broadcast', ['broadened', 'breakfasted', 'bordered'], '📡'],
-  ['The Internet lets us access information ___ and anywhere.', 'anytime', ['sometime', 'no time', 'overtime'], '🌐']]);
-const ENG12_WILD = dlg4('Wildlife conservation: adverbial clauses of condition and comparison|Wildlife conservation: adverbial clauses of condition and comparison', [
+  ['The Internet lets us access information ___ and anywhere.', 'anytime', ['sometime', 'no time', 'overtime'], '🌐']], 'adverbial clauses of manner and result');
+const ENG12_WILD = dlg4('Giữ muông thú|Wild and safe', [
   ['___ we protect their habitats, many species will die out.', 'Unless', ['If', 'When', 'Because'], '🐼'],
   ['If people stop buying ivory, fewer elephants ___ killed.', 'will be', ['are being', 'were', 'would have been'], '🐘'],
   ['Tigers are not ___ common as they used to be.', 'as', ['so much', 'than', 'more'], '🐯'],
@@ -1455,8 +1483,8 @@ const ENG12_WILD = dlg4('Wildlife conservation: adverbial clauses of condition a
   ['Illegal ___ of wild animals must be stopped.', 'hunting', ['haunting', 'heating', 'hurting'], '🚫'],
   ['The centre rescues animals and ___ them back into the wild.', 'releases', ['relaxes', 'relates', 'reduces'], '🦜'],
   ['Wildlife ___ helps to keep nature in balance.', 'conservation', ['conversation', 'construction', 'competition'], '⚖️'],
-  ['The monkeys here are as playful ___ children.', 'as', ['than', 'like as', 'so'], '🐒']]);
-const ENG12_CAREER = dlg4('Career paths: three-word phrasal verbs|Career paths: three-word phrasal verbs', [
+  ['The monkeys here are as playful ___ children.', 'as', ['than', 'like as', 'so'], '🐒']], 'adverbial clauses of condition and comparison');
+const ENG12_CAREER = dlg4('Con đường nghề|Career map', [
   ['I can\'t put up ___ the noise in this office.', 'with', ['on', 'for', 'at'], '🙉'],
   ['She came up ___ a brilliant idea for the project.', 'with', ['to', 'on', 'for'], '💡'],
   ['It is hard to keep up ___ changes in technology.', 'with', ['on', 'at', 'for'], '🏃'],
@@ -1468,36 +1496,39 @@ const ENG12_CAREER = dlg4('Career paths: three-word phrasal verbs|Career paths: 
   ['Children often look up ___ their parents as role models.', 'to', ['at', 'for', 'on'], '👨‍👩‍👧'],
   ['After leaving school, he did an ___ to become an electrician.', 'apprenticeship', ['appointment', 'application', 'appearance'], '🔧'],
   ['A ___ school trains students for a particular job.', 'vocational', ['vacation', 'vocal', 'various'], '🏫'],
-  ['What do you want to be in the future?', 'I\'d like to be an engineer.', ['I was an engineer.', 'Yes, I do.', 'In the future.'], '👷']]);
-const ENG12_LEARN = dlg4('Lifelong learning: reported orders, requests and advice|Lifelong learning: reported orders, requests and advice', [
+  ['What do you want to be in the future?', 'I\'d like to be an engineer.', ['I\'d like to be a nurse.', 'I\'d like to be a designer.', 'I\'m not sure yet.'], '👷', {all:true, re:'That sounds great!'}]], 'three-word phrasal verbs');
+const ENG12_LEARN = dlg4('Học mãi|Never stop learning', [
   ['"Read more books," the teacher said. → The teacher told us ___ more books.', 'to read', ['read', 'reading', 'reads'], '📚'],
   ['"Don\'t give up," she said. → She encouraged me ___ up.', 'not to give', ['to not giving', 'don\'t give', 'not giving'], '💪'],
   ['"You should take an online course." → He advised me ___ an online course.', 'to take', ['take', 'taking', 'took'], '💻'],
   ['"Could you lend me your notes?" → She asked me ___ her my notes.', 'to lend', ['lend', 'lending', 'lent'], '📝'],
   ['"I\'ll help you with your essay." → He offered ___ me with my essay.', 'to help', ['help', 'helping', 'helped'], '🙋'],
-  ['"Don\'t be late," she said. → She warned us ___ late.', 'not to be', ['to not being', 'don\'t be', 'not being'], '⏰'],
+  ['"Don\'t be late," she said. → She warned us ___ late.', 'not to be', ['to be', 'don\'t be', 'not being'], '⏰'],
   ['"Let\'s join the evening class." → She suggested ___ the evening class.', 'joining', ['to join', 'join', 'joined'], '🌆'],
   ['Lifelong learning means learning ___ your life.', 'throughout', ['though', 'through to', 'thorough'], '♾️'],
   ['Online courses are ___; you can study at any time.', 'flexible', ['flexibly', 'flexibility', 'inflexible'], '🕒'],
   ['Learning new skills keeps you ___ and confident.', 'motivated', ['motivate', 'motivation', 'motive'], '🌟'],
   ['He is over sixty, but he is still eager ___ new things.', 'to learn', ['learn', 'learning', 'learned'], '👴'],
-  ['It is never too late ___ learning.', 'to start', ['start', 'starting', 'started'], '🚀']]);
+  ['It is never too late ___ learning.', 'to start', ['start', 'starting', 'started'], '🚀']], 'reported orders, requests and advice');
 const ENG12_X = [ENG12_LIFE, ENG12_CULT, ENG12_GREEN, ENG12_URBAN, ENG12_WORK, ENG12_AI, ENG12_MEDIA, ENG12_WILD, ENG12_CAREER, ENG12_LEARN];
 const ENG = {
   mn:[listenPick(ANIMALS), listenPick(FRUITS), listenPick(VEHICLES), colorQ, countEn(5), ...ENG_MN_X],
   1:[eg1Listen, eg1Listen, eg1PicWord, eg1PicWord, ...ENG1_X],
   2:[picWord(EN_BODY.map(x=>[x[0],x[1]]),'My body|My body'), picWord(EN_WEATHER.map(x=>[x[0],x[1]]),'Weather|Weather'), picWord(EN_SCHOOL.map(x=>[x[0],x[1]]),'School things|School things'), picWord(EN_PICS), ...ENG2_X],
   3:[articleQ, pluralQ3, BE_Q, dayAfter, picWord(EN_PICS), numWord, ...ENG3_X],
-  4:[presentSimple, clockQ, monthAfter, pluralQ, PREP, verbMeaning, ...ENG4_X],
-  5:[presentCont, pastSimple, comparative, PREP, presentSimple, verbMeaning, ...ENG5_X],
+  4:[presentSimple4, clockQ, monthAfter, pluralQ3, PREP, verbMeaning4, ...ENG4_X],   // bản 187: số nhiều chạm tranh (luôn viết đúng), động từ của lớp 4
+  5:[presentCont5, pastSimple5, PREP, presentSimple4, verbMeaning5, ...ENG5_X],   // bản 187: bỏ so sánh; phương án chỉ là từ thật
   6:[presentSimple, presentCont, muchMany, comparative, superlative, PREP, ...ENG6_X],
-  7:[pastSimple, irregular(3), comparative, superlative, muchMany, USEDTO, ...ENG7_X],
-  8:[presentPerfect, GERUND, irregular(4), USEDTO, pastSimple, SYN, ...ENG8_X],
-  9:[PASSIVE, COND, WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, TENSES, MODALS, TAGS, ...ENG9_X],
-  10:[WORDFORM, PASSIVE, COND, RELATIVE, SYN, ANT, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, ...ENG10_X],
-  11:[WORDFORM, GERUND, COND, irregular(4), SYN, ANT, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, TAGS, MODALS, ...ENG11_X],
-  12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, ANT, SYN, REPORTED, PHRASAL, ADJPREP, CONNECT, INVERSION, MODALS, ...ENG12_X]
+  7:[pastSimple, irregular(3), comparative, superlative, muchMany, ...ENG7_X],
+  8:[GERUND, irregular(4), pastSimple, SYN, ...ENG8_X],
+  9:[WISH, RELATIVE, presentPerfect, irregular(4), REPORTED, ...ENG9_X],
+  10:[WORDFORM, PASSIVE, COND, RELATIVE, REPORTED, TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, ...ENG10_X],
+  11:[WORDFORM, GERUND, COND, irregular(4), TENSES, PHRASAL, MAKEDO, ADJPREP, CONNECT, MODALS, ...ENG11_X],
+  12:[WORDFORM, PASSIVE, COND, RELATIVE, GERUND, REPORTED, PHRASAL, ADJPREP, CONNECT, MODALS, ...ENG12_X]
 };
+/* bản 187 (L0/P0/R0): phần Mở rộng – cấu trúc ngoài sách của lớp đó, chỉ trộn vào khi bố mẹ bật settings.enExtra (mặc định tắt) */
+const ENG_EXTRA = {7:[USEDTO], 8:[USEDTO, presentPerfect], 9:[PASSIVE, COND, TENSES, TAGS, MODALS], 10:[SYN, ANT], 11:[SYN, ANT, TAGS], 12:[SYN, ANT, INVERSION]};
+Object.keys(ENG_EXTRA).forEach(g=>{ const core=ENG[g]; Object.defineProperty(ENG, g, {enumerable:true, configurable:true, get(){ return settings.enExtra===true ? core.concat(ENG_EXTRA[g]) : core; }}); });
 /* =========================================================
    KIỂU CÂU MỚI CHO TIẾNG ANH mn–5 (js/formats.js). Bài có lang:'en' → chạm thẻ đọc giọng tiếng Anh.
    ========================================================= */
@@ -1540,15 +1571,14 @@ const ENG_TASKS = {
        () => { const t=fMatch(T('Plurals|Plurals'), tr('Bé nối mỗi từ với dạng số nhiều của nó nhé!','Match each word with its plural!'), PLURALS_REG.map(x=>[x[1], x[2]]), 4); t.lang='en'; return t; },   // lớp 3: chỉ số nhiều có quy tắc
        eSeq(DAYS, T('Days of the week|Days of the week'), tr('ngày trong tuần','days')) ],
   4: [ eSeq(MONTHS, T('Months|Months'), tr('tháng','months')),
-       () => { const t=fMatch(T('Verbs|Verbs'), tr('Bé nối mỗi động từ với nghĩa tiếng Việt của nó nhé!','Match each verb with its meaning!'), VERBS.map(v=>[v[0], v[5]]), 4);
+       () => { const t=fMatch(T('Verbs|Verbs'), tr('Bé nối mỗi động từ với nghĩa tiếng Việt của nó nhé!','Match each verb with its meaning!'), V4.map(v=>[v[0], v[5]]), 4);
          t.lang='en'; t.names={}; t.pairs.forEach(([a,b])=>{ t.names[a]=a; t.names[b]={lang:'vi', text:b}; }); return t; },
-       () => eGroup(T('much / many|much / many'), tr('Bé kéo mỗi từ vào giỏ "much" hoặc "many" nhé!','Sort the words: much or many?'),
-         [{name:'many', words:['apples','books','students','eggs','chairs','pencils']},{name:'much', words:['milk','water','rice','money','sugar','bread']}]) ],
-  5: [ () => { const t=fMatch(T('Past simple|Past simple'), tr('Bé nối mỗi động từ với dạng quá khứ của nó nhé!','Match each verb with its past form!'), VERBS.filter(v=>v[0]!==v[3]).map(v=>[v[0], v[3]]), 4); t.lang='en'; return t; },
+       ],   // bản 187: much/many để lớp 6–7
+  5: [ () => { const t=fMatch(T('Past simple|Past simple'), tr('Bé nối mỗi động từ với dạng quá khứ của nó nhé!','Match each verb with its past form!'), VERBS5.filter(v=>v[0]!==v[3]).map(v=>[v[0], v[3]]), 4); t.lang='en'; return t; },
        () => eGroup(T('Regular / irregular|Regular / irregular'), tr('Bé kéo mỗi động từ vào giỏ có quy tắc hoặc bất quy tắc nhé!','Sort the verbs: regular or irregular?'),
-         [{name:tr('Có quy tắc','Regular'), vi:LANG==='vi', words:VERBS.filter(REGULAR).map(v=>v[0])},{name:tr('Bất quy tắc','Irregular'), vi:LANG==='vi', words:VERBS.filter(v=>!REGULAR(v)).map(v=>v[0])}]),
-       () => { const v=pick(VERBS), third=Math.random()<0.5, s=pick(third?S3:SP), items=[s, third?v[1]:v[0], 'every', 'day.'];
-         return {fmt:'order', lang:'en', topic:T('Present simple|Present simple'), key:'sent:'+items.join(' '), items, rightSay:en(items.join(' ')),
+         [{name:tr('Có quy tắc','Regular'), vi:LANG==='vi', words:VERBS5.filter(REGULAR).map(v=>v[0])},{name:tr('Bất quy tắc','Irregular'), vi:LANG==='vi', words:VERBS5.filter(v=>!REGULAR(v)).map(v=>v[0])}]),
+       () => { const [pic, ...items]=pick(ORDER5);   // bản 187: câu soạn sẵn có tranh và trạng từ tần suất (không ghép ngẫu nhiên)
+         return {fmt:'order', lang:'en', topic:T('Present simple|Present simple'), key:'sent:'+items.join(' '), items, rightSay:en(items.join(' ')), pic,
            ask:tr('Bé chạm các từ theo đúng thứ tự để thành câu nhé!','Tap the words in order to make a sentence!')}; } ]
 };
 /* =========================================================
@@ -2522,7 +2552,7 @@ function startEnglish(stage){
     say: (q,g) => { if(!enAuto(g)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
     sayRight: (q,g) => { const r=q.replies && q.picked!=null && q.replies[q.picked]; if(r) return [{lang:'en', text:r}];   // F0: câu có nhiều đáp án hợp lệ – cáo đáp theo lựa chọn của bé
       return enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''; },
-    gentle: g => g==='mn' || +g<=5,   // bản 181–183: mầm non – lớp 5 – sai không âm báo sai, không mặt buồn (bạn đồng hành tự nhận nhầm, nghe lại)
+    gentle: g => (g==='mn' || +g<=5) ? true : 'teen',   // bản 181–188: mọi lớp sai không âm báo sai, không mặt buồn; mầm non – lớp 5 bạn đồng hành tự nhận nhầm, lớp 6–12 nhắc nhẹ kèm gợi ý
     promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
   return ()=>{ window.EN_FOCUS=null; if(typeof off==='function') off(); };   // bản 182: 🌍 mở cho một chủ đề lớp 1 → chỉ chủ đề đó, rời trò thì bỏ
 }
