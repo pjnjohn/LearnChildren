@@ -1,0 +1,288 @@
+# Phụ lục: toàn bộ 282 yêu cầu cần đạt QĐ 2422/QĐ-BGDĐT (trích tự động từ PDF chính thức moet.gov.vn)
+
+Nguồn: https://moet.gov.vn/upload/2007219/20260818/2422_QD_BGDDT_PL_kem_theo_QD_-_Khung_ND_GD_AI_tu_____2026-2027.signed_1d10d.pdf
+
+Lưu ý: trích bằng pdftotext; một số dòng lẫn mảnh chữ của cột 'Chủ đề/Nội dung' bên cạnh (ví dụ 'AI thể hiện cảm xúc do con'). Mã có 'MR' là nội dung mở rộng (không bắt buộc). Mỗi dòng cắt tối đa 600 ký tự.
+
+- 1.A1.1. Nêu được ví dụ về một số cảm xúc quen thuộc của con người (vui, buồn, giận dữ, sợ hãi, ngạc nhiên,…) qua các tình huống gần gũi trong cuộc sống và bước đầu nhận ra rằng con người có cảm xúc còn AI thì không.
+- 1.A1.2. Nêu được rằng AI có thể mô phỏng hoặc nhận diện cảm xúc của con người, chứ không trải nghiệm cảm xúc như con người. AI thể hiện cảm
+- 1.A1.3. Nêu được rằng việc AI thể hiện cảm xúc (ví xúc do con dụ: cười, buồn, ngạc nhiên, tức giận trên màn hình người lập trình hoặc qua giọng nói) là do con người lập trình hoặc thiết kế trước.
+- 1.A1.4. Nêu được một số ví dụ minh họa (như robot cười khi người dùng kể chuyện vui, hoặc trợ lí ảo nói “Tôi rất vui được giúp bạn”), và giải thích được rằng những biểu hiện này chỉ là phản ứng được lập trình sẵn. A2. AI vì sự tiến bộ của con người Ý nghĩa cảm xúc mà AI thể hiện
+- 1.A2.1. Nêu được các cách mà AI thể hiện cảm xúc qua hình ảnh, giọng nói hoặc hành vi (ví dụ: biểu tượng khuôn mặt vui, giọng nói thân thiện, hoặc lời chào dễ thương).
+- 1.A2.MR1. Nêu được rằng những biểu hiện này giúp AI giao tiếp tự nhiên hơn với con người, khiến người dùng cảm thấy thoải mái, gần gũi và dễ hợp tác hơn. Nhận diện AI trong cuộc sống
+- 1.A2.2. Nhận biết và kể tên được một số sản phẩm hoặc thiết bị có sử dụng trí tuệ nhân tạo (ví dụ: loa thông minh, điện thoại có trợ lí ảo, robot hút bụi, xe tự lái, camera nhận diện khuôn mặt, ứng dụng dịch ngôn ngữ…).
+- 1.A2.3. Mô tả được công dụng chính của từng sản phẩm và cách AI giúp sản phẩm hoạt động thông minh hơn (ví dụ: loa thông minh hiểu lệnh bằng giọng nói; robot hút bụi tự tìm đường và tránh chướng ngại vật). B. Đạo đức AI B1. Các khía Việc làm tốt và
+- 1.B1.1. Nêu được một số hành vi sử dụng AI có thể cạnh đạo đức việc làm xấu gây hại cho người khác. của AI B3. Nguyên tắc đạo đức và trách nhiệm xã hội Máy thông minh làm việc tốt
+- 1.B3.1. Nhận biết được rằng không được phép sử dụng AI với mục đích làm hại người khác.
+- 1.B3.2. Nêu được ví dụ về việc con người sử dụng AI đúng cách, vì mục đích tốt đẹp. C. Các kĩ thuật và ứng dụng AI C1. Đặc điểm chính của AI Nhận biết AI và
+- 1.C1.1. Nhận biết được AI trong một số ví dụ cụ thể ứng dụng AI và đơn giản về AI.
+- 1.C1.2. Nhận diện được một số công cụ AI quen thuộc và phổ biến trên điện thoại hoặc máy tính bảng (ví dụ: trợ lí ảo, nhận diện khuôn mặt, …). Chức năng và
+- 1.C1.3. Nhận biết được các thiết bị thông minh có công cụ AI các bộ phận giống với bộ phận của con người (ví dụ: camera là “mắt” và micro là “tai” của các thiết bị đó).
+- 1.C1.4. Nhận biết được AI có khả năng hiểu các mệnh lệnh đơn giản của con người, trò chuyện theo kịch bản định sẵn.
+- 1.C1.MR1. Nhận biết được AI có khả năng xử lí hình ảnh nhận được để nhận diện các đồ vật.
+- 1.C1.MR2. Nhận biết được AI có khả năng xử lí âm thanh để phân biệt các loại âm thanh khác nhau. D. Thiết kế hệ thống AI
+- 1.D1.1. Nêu được ví dụ về một tình huống mà AI và hình thành học từ ví dụ “học” từ hình ảnh hoặc thông tin do con người cung giải pháp cấp (ví dụ: AI học nhận biết con mèo, quả táo…).
+- 1.D1.MR1. Biết được rằng để AI trả lời đúng cần có nhiều ví dụ đúng và khác nhau để AI học. D2. Cấu trúc và tương tác, cải tiến hệ thống Nhiều loại máy thông minh
+- 1.D2.1. Nhận biết được rằng có loại máy thông minh chỉ làm được một việc (như nhận biết hình ảnh), có loại có thể làm nhiều việc khác nhau (như lắng nghe - trả lời, thực hiện theo lệnh…).
+- 1.D2.2. Xếp được một số máy thông minh vào hai nhóm: nhóm chỉ làm được một việc và nhóm làm được nhiều việc khác nhau.
+- 2.A1.1. Trình bày được một số tình huống trong cuộc sống mà AI có thể hỗ trợ con người hiệu quả, chẳng hạn như: sử dụng AI để dịch ngôn ngữ, tìm kiếm thông tin nhanh, phát hiện lỗi chính tả, hoặc điều khiển thiết bị thông minh trong nhà, …
+- 2.A1.2. Trình bày được một số tình huống trong cuộc sống mà không nên hoặc cần thận trọng khi sử dụng AI, ví dụ: khi AI có thể làm lộ thông tin cá nhân (như khuôn mặt, địa chỉ, dữ liệu giọng nói); khi AI thay thế hoàn toàn con người, dẫn đến sự thiếu trách nhiệm. AI làm việc, con người kiểm soát
+- 2.A1.3. Nêu được ví dụ cụ thể về tình huống cần con người giám sát AI (ví dụ: người lái xe vẫn cần quan sát khi xe tự lái hoạt động; bác sĩ cần kiểm tra lại kết quả do AI gợi ý).
+- 2.A1.4. Nêu được ví dụ cụ thể về thái độ đúng đắn khi sử dụng AI: biết tin tưởng vào công nghệ ở mức hợp lý, nhưng vẫn có trách nhiệm và sự kiểm soát của con người. AI trong gia
+- 2.A2.1. Nêu được một số thiết bị hoặc ứng dụng đình trong gia đình có sử dụng AI, chẳng hạn như loa thông minh, robot hút bụi, máy điều hoà tự động điều Chủ đề A2. AI vì sự tiến bộ của con người Nội dung Yêu cầu cần đạt chỉnh nhiệt độ, camera nhận diện người trong nhà, hoặc tivi thông minh gợi ý chương trình yêu thích.
+- 2.A2.MR1. Thực hành sử dụng một số thiết bị hoặc ứng dụng có sử dụng AI với sự giám sát, hỗ trợ của giáo viên.
+- 2.A2.MR2. Nêu được rằng không được sử dụng thiết bị hoặc ứng dụng có sử dụng AI mà không có sự giám sát của người lớn. AI hỗ mọi người trợ
+- 2.A2.2. Nhận biết và kể tên được các thành viên trong gia đình mà AI có thể hỗ trợ.
+- 2.A2.MR3. Nêu được rằng mục tiêu của AI trong bối cảnh gia đình là giúp ích cho cuộc sống của các thành viên tiện nghi hơn, an toàn hơn và có nhiều thời gian cho nhau hơn. A3. Công dân trong kỉ nguyên AI Con người dạy AI qua tương tác
+- 2.A3.1. Nhận biết được rằng mỗi lần con người nói chuyện, đặt câu hỏi, tìm kiếm, hoặc đưa ra lựa chọn với các hệ thống AI (như trợ lí ảo, chatbot, ứng dụng gợi ý video hoặc nhạc) thì AI có thể ghi nhận dữ liệu để học hỏi cách con người suy nghĩ và phản hồi.
+- 2.A3.MR1. Nêu được rằng con người có vai trò quan trọng trong việc “dạy” AI thông qua cách tương tác: khi con người đưa ra phản hồi đúng, lịch sự, và có trách nhiệm, AI có thể học được các mẫu thông tin tích cực; ngược lại, nếu dữ liệu sai lệch hoặc thiếu chính xác, AI có thể học sai. B. Đạo đức AI B1. Các khía cạnh đạo đức của AI Sự đối xử không
+- 2.B1.1. Nhận biết được rằng AI đôi khi có thể thiên công bằng kiến, tức là đối xử không công bằng với một số nhóm người.
+- 2.B1.MR1. Nêu được ví dụ về các tình huống thể hiện sự thiên kiến của AI.
+- 2.B1.MR2. Giải thích được rằng nếu dữ liệu chưa đa dạng hoặc chưa công bằng thì AI có thể học theo cách thiên vị. B3. Nguyên tắc đạo đức và trách nhiệm xã hội Của bạn và của tớ
+- 2.B3.1. Kể được tên một số thứ là của riêng em và một số thứ là của người khác.
+- 2.B3.2. Nêu được ví dụ về quyền sở hữu đối với sản phẩm do con người hoặc AI tạo ra.
+- 2.B3.MR1. Phân biệt được thứ của mình với thứ của người khác trong một vài tình huống đơn giản.
+- 2.B3.MR2. Nêu được rằng muốn dùng thứ của người khác thì phải hỏi và được người đó đồng ý. C. Các kĩ thuật và ứng dụng AI C1. Đặc điểm chính của AI Cách AI học và
+- 2.C1.1. Giải thích được “dữ liệu” là những ví dụ học liệu của AI (hình ảnh, âm thanh) mà con người dùng để dạy cho AI.
+- 2.C1.MR1. So sánh được ở mức độ cơ bản giữa cách học của con người và AI. C3. Công nghệ AI Sơ lược cách AI
+- 2.C3.1. Nhận biết được rằng AI có thể phân loại. phân loại đồ vật
+- 2.C3.2. Nêu được rằng AI có thể phân loại sai.
+- 2.C3.MR1. Quan sát được thao tác phân loại đồ vật do giáo viên thực hiện trên thiết bị điện tử hoặc mô phỏng; từ kết quả quan sát đó, so sánh được cách AI phân loại với cách con người phân loại. D. Thiết kế hệ thống AI D1. Nhận diện Máy thông minh
+- 2.D1.1. Nêu được một số vấn đề đơn giản, gần gũi và hình thành giúp giải quyết trong đời sống có thể áp dụng AI để giải quyết. giải pháp vấn đề quanh em Ý tưởng máy
+- 2.D1.2. Nêu được một số ý tưởng máy thông minh. thông minh
+- 2.D1.MR1. Nêu một số ví dụ phù hợp để “dạy” AI trong một tình huống cụ thể. D2. Cấu trúc và tương tác, cải tiến hệ thống Vai trò của dữ
+- 2.D2.1. Giải thích được ở mức độ cơ bản về vai trò liệu của dữ liệu trong việc “dạy” AI trong một tình huống cụ thể.
+- 2.D2.2. Giải thích được ở mức độ cơ bản rằng cần cung cấp cho AI dữ liệu chính xác, rõ ràng để AI đưa ra kết quả đúng.
+- 2.D2.MR1. Thực hành thu thập một số dữ liệu để “dạy” AI trong một tình huống cụ thể.
+- 3.A1.1. Nhận biết được một số tình huống sử dụng trong học tập AI hỗ trợ học sinh trong quá trình học tập.
+- 3.A1.2. Nêu được cách sử dụng trợ lí học tập thông minh, ứng dụng học ngôn ngữ để hỗ trợ quá trình học tập.
+- 3.A1.MR1. Thực hành sử dụng trợ lí học tập thông minh, ứng dụng học ngôn ngữ. Không phụ thuộc hoàn toàn vào AI
+- 3.A1.3. Phân biệt được giữa việc sử dụng AI như công cụ hỗ trợ (đúng đắn, chủ động, có kiểm soát) và việc để AI làm thay toàn bộ (thụ động, thiếu tự lập).
+- 3.A1.MR2. Nêu được hậu quả của việc phụ thuộc quá mức vào AI, như: giảm khả năng tư duy độc lập và sáng tạo; mất dần kĩ năng giải quyết vấn đề; ảnh hưởng đến sự tự tin và bản lĩnh cá nhân. Suy nghĩ kĩ trước khi dùng AI
+- 3.A1.4. Nêu được một số tình huống có thể gây rủi ro hoặc hậu quả không mong muốn khi sử dụng AI.
+- 3.A1.5. Tự đặt và trả lời được một số câu hỏi trước khi quyết định sử dụng AI trong một tình huống cụ thể, ví dụ: Việc này có cần dùng AI không? Nếu AI đưa ra kết quả sai thì điều gì có thể xảy ra? …
+- 3.A1.MR3. Giải thích được rằng việc suy nghĩ và kiểm tra trước khi dùng AI giúp con người phòng tránh rủi ro, bảo vệ an toàn và quyền riêng tư, đồng thời đảm bảo AI được sử dụng vì mục đích tốt. A2. AI vì sự tiến bộ của con người AI trong trường học
+- 3.A2.1. Nhận biết được một số ứng dụng hoặc thiết bị có sử dụng AI trong trường học, chẳng hạn như: robot hoặc bảng thông minh, ứng dụng chấm bài hoặc nhận dạng chữ viết.
+- 3.A2.2. Nêu được mục đích của việc sử dụng AI trong trường học là hỗ trợ giáo viên và học sinh học tập hiệu quả hơn, giúp: cá nhân hoá việc học theo năng lực từng học sinh; tăng hứng thú học tập thông qua các hoạt động tương tác.
+- 3.A2.MR1. Mô tả được trường học mong muốn trong tương lai – nơi có sự xuất hiện của một số ứng dụng, thiết bị AI.
+- 3.A2.MR2. Đề xuất được một số nguyên tắc khi sử dụng AI trong học tập.
+- 3.A2.3. Nêu được các đối tượng trong trường học người mà AI có thể hỗ trợ, bao gồm: học sinh, giáo viên, …
+- 3.A2.MR3. Nêu được mục tiêu của AI trong bối cảnh trường học là hỗ trợ tất cả các thành viên của nhà trường, giúp việc dạy và học trở nên dễ dàng, hiệu quả và công bằng hơn. A3. Công dân trong kỉ nguyên AI Kiểm tra và phản biện kết quả của AI
+- 3.A3.1. Nêu được một số ví dụ cụ thể về việc AI có thể sai, như: ứng dụng dịch sai nghĩa từ hoặc câu; AI nhận diện nhầm hình ảnh hoặc khuôn mặt; chatbot đưa ra thông tin không đúng sự thật.
+- 3.A3.2. Trình bày được rằng khi sử dụng AI, học sinh cần kiểm tra lại kết quả, so sánh với nhiều nguồn thông tin khác nhau và trao đổi với giáo viên hoặc người lớn để xác minh. B. Đạo đức AI B2. Sử dụng AI an toàn và có trách nhiệm Phân biệt thật và
+- 3.B2.1. Nhận biết và nêu được ví dụ về việc thông giả tin hoặc sản phẩm do AI tạo ra có thể không đúng với sự thật. B3. Nguyên tắc đạo đức và trách nhiệm xã hội Cùng máy thông minh làm việc tốt
+- 3.B3.1. Nhận biết được rằng không nên tạo ra hoặc sử dụng AI cho các mục đích xấu như lừa đảo, bắt nạt hay gây hại cho người khác.
+- 3.B3.MR1. Nêu được rằng con người cần cung cấp dữ liệu đúng và đa dạng để AI hoạt động chính xác, công bằng. C. Các kĩ thuật và ứng dụng AI C4. Dữ liệu trong AI Dữ liệu học máy
+- 3.C4.1. Trình bày được khái niệm dữ liệu thông qua một số ví dụ.
+- 3.C4.MR1. Xác định được đặc trưng của một số bộ dữ liệu đơn giản. C5. Kĩ thuật và thuật toán AI Kĩ thuật AI dựa
+- 3.C5.1. Mô tả được cấu trúc nếu … thì … trong việc trên luật giải quyết tình huống hoặc phân loại.
+- 3.C5.MR1. Nêu được một số công cụ AI đơn giản sử dụng cấu trúc “nếu … thì …”. Kĩ thuật học máy
+- 3.C5.2. Nêu được đặc điểm chính của học máy là học trên dữ liệu.
+- 3.C5.3. Nêu được một số tình huống có thể áp dụng học máy (ví dụ: phân loại rau củ trong nông trại thông minh, dự báo mưa lũ, …).
+- 3.C5.4. Nhận biết được bài toán học máy phân loại và bài toán học máy dự đoán thông qua tình huống cụ thể.
+- 3.C5.MR2. Minh họa được bài toán học máy phân loại và bài toán học máy dự đoán bằng các công cụ mã nguồn mở hoặc miễn phí như Teachable Machine, ML for Kids tích hợp trong Scratch, hoặc một số công cụ phù hợp khác. D. Thiết kế hệ thống AI D1. Nhận diện Quá trình huấn
+- 3.D1.1. Trình bày được quá trình đơn giản để huấn và hình thành luyện máy thông luyện AI gồm các bước: thu thập ví dụ và cho AI giải pháp minh học từ các ví dụ đó. D2. Cấu trúc và tương tác, cải tiến hệ thống Dữ liệu tốt cho
+- 3.D2.1. Nêu được rằng dữ liệu dùng để dạy AI có máy thông minh thể bị thiếu, nhầm lẫn hoặc không đúng sự thật.
+- 3.D2.2. Nêu được một số yêu cầu cơ bản đối với dữ liệu dùng để huấn luyện AI.
+- 3.D2.MR1. Thực hành kiểm tra một bộ thẻ dữ liệu mẫu và loại bỏ được các thẻ gán nhãn nhầm, thẻ không đúng sự thật. Máy thông minh
+- 3.D2.3. Trình bày được rằng nếu dữ liệu sai hoặc có thể học sai không tốt thì AI sẽ không hiệu quả, thậm chí hoạt động sai.
+- 4.A1.1. Trình bày được một số lĩnh vực hoặc công việc cụ thể mà trí tuệ nhân tạo (AI) có thể hỗ trợ con người, chẳng hạn như nông nghiệp, y tế, giao thông, … AI hỗ trợ, con người suy nghĩ
+- 4.A1.2. Nhận biết được rằng trí tuệ nhân tạo (AI) được tạo ra để hỗ trợ con người học tập và làm việc hiệu quả hơn nhưng không thể thay thế tư duy, cảm xúc và sự sáng tạo của con người.
+- 4.A1.MR1. Nêu được ví dụ cụ thể về việc AI hỗ trợ trong học tập và giải thích được vì sao người học vẫn cần tự suy nghĩ, kiểm tra và hiểu bài thay vì chỉ chép kết quả do AI đưa ra. A2. AI vì sự tiến bộ của con người AI vì cuộc sống tốt đẹp hơn
+- 4.A2.1. Nêu được rằng AI được con người tạo ra để hỗ trợ các hoạt động trong đời sống xã hội, giúp giải quyết vấn đề, tiết kiệm thời gian và nâng cao chất lượng cuộc sống. AI trong xã hội
+- 4.A2.2. Trình bày được các đối tượng trong xã hội AI có thể hỗ trợ, bao gồm: người lao động, người yếu thế, … A3. Công dân trong kỉ nguyên AI Con người
+- 4.A3.1. Trình bày được rằng việc quyết định có sử quyết định khi dụng AI hay không phụ thuộc vào mục đích, nhu cầu dùng AI và sự an toàn của con người.
+- 4.A3.MR1. Thực hành đưa quyết định có sử dụng AI hay không trong một số tình huống cụ thể: Nếu AI mang lại lợi ích, giúp tiết kiệm thời gian, tăng hiệu quả hoặc đảm bảo an toàn, con người có thể lựa chọn sử dụng. Nếu AI gây rủi ro, xâm phạm quyền riêng tư, hoặc ảnh hưởng đến giá trị đạo đức, con người có quyền từ chối hoặc dừng sử dụng. B. Đạo đức AI B2. Sử dụng AI an toàn và có trách nhiệm Bảo vệ thông tin
+- 4.B2.1. Nêu được một số loại thông tin cá nhân cần cá nhân được giữ bí mật và không nên chia sẻ cho AI.
+- 4.B2.2. Nêu được một số hậu quả khi thông tin cá nhân bị lộ hoặc bị lợi dụng.
+- 4.B2.MR1. Thực hành xử lí theo hướng dẫn một tình huống giả định đơn giản về việc bị lộ thông tin cá nhân khi dùng AI. C. Các kĩ thuật và ứng dụng AI C2. Ứng dụng AI trong học tập và cuộc sống Một số ứng dụng AI quen thuộc
+- 4.C2.1. Nêu được các ứng dụng của AI trong học tập và đời sống, đặc biệt là các ứng dụng gần gũi với bối cảnh Việt Nam.
+- 4.C2.MR1. Thực hành trải nghiệm một số ứng dụng AI trong học tập và đời sống.
+- 4.C5.MR1. Thực hiện lại được theo từng bước các thao tác cơ bản với công cụ trải nghiệm AI trực quan dựa trên học máy có giám sát như Teachable Machine, ML for Kids tích hợp trong Scratch, hoặc một số công cụ phù hợp khác theo hướng dẫn mẫu của giáo viên: (1) mở công cụ và đặt tên cho các nhóm cần phân loại; (2) đưa vào mỗi nhóm một số hình ảnh mẫu; (3) bấm lệnh cho máy học từ các mẫu đó; (4) đưa một hình ảnh mới vào và quan sát kết quả máy đưa ra.
+- 4.C5.MR2. Lặp lại được đầy đủ bốn bước trên với một nhóm dữ liệu tự chọn khác và mô tả được thao tác ở mỗi bước đã làm. D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Từ vấn đề đến ý tưởng AI
+- 4.D1.1. Nêu được một số ý tưởng ban đầu về cách AI có thể học hoặc giúp giải quyết vấn đề, ưu tiên các vấn đề gần gũi với bối cảnh Việt Nam, ví dụ: AI học từ ảnh các loại rác để phân loại rác tái chế.
+- 4.D1.MR1. Trình bày được cách sử dụng AI để giải quyết vấn đề trong tình huống đơn giản, ưu tiên các vấn đề gần gũi với bối cảnh Việt Nam, ví dụ: AI học từ giọng nói và chữ viết của đồng bào dân tộc thiểu số để dịch sang tiếng phổ thông, giúp học sinh vùng cao học tập thuận lợi hơn. D2. Cấu trúc và tương tác, cải tiến hệ thống Liên tục cải tiến
+- 4.D2.1. Trình bày được rằng con người cần liên tục AI đánh giá và nâng cấp sản phẩm để hệ thống AI cho ra kết quả tốt hơn.
+- 5.A1.1. Trình bày được rằng AI có thể thực hiện một số công việc thay con người, đặc biệt là những việc lặp đi lặp lại, nguy hiểm hoặc đòi hỏi tính chính xác cao, như: robot lắp ráp sản phẩm trong nhà máy; AI kiểm tra lỗi trong sản xuất; xe tự lái chở hàng hoá.
+- 5.A1.2. Nêu được ví dụ cụ thể về trách nhiệm của người tạo và sử dụng AI, ví dụ: nếu AI chẩn đoán
+- 5.A1.MR1. Trình bày được con người chịu trách nhiệm cuối cùng về mọi quyết định hoặc kết quả do AI tạo ra. A2. AI vì sự tiến bộ của con người AI không thay thế con người
+- 5.A2.1. Giải thích được rằng mục đích chính của AI là hỗ trợ con người, chứ không thay thế vai trò, tư duy, cảm xúc và trách nhiệm của con người trong xã hội.
+- 5.A2.MR1. Trình bày được rằng dù AI làm được nhiều việc, nhưng chỉ con người mới có khả năng suy nghĩ sáng tạo, hiểu cảm xúc và đưa ra quyết định đạo đức – vì vậy, con người phải luôn kiểm soát, định hướng và chịu trách nhiệm về cách AI được sử dụng. AI phục vụ lợi ích chung
+- 5.A2.2. Trình bày được rằng AI được con người tạo ra nhằm phục vụ lợi ích chung của xã hội, giúp cải thiện chất lượng cuộc sống, giải quyết các vấn đề phức tạp và hỗ trợ con người trong nhiều lĩnh vực khác nhau.
+- 5.A2.3. Nêu được ví dụ cụ thể về việc AI mang lại lợi ích cho cộng đồng: y tế, giáo dục, môi trường. A3. Công dân trong kỉ nguyên AI Con người trong kỉ nguyên AI
+- 5.A3.1. Trình bày được rằng AI đang ngày càng trở nên phổ biến trong cuộc sống, vì vậy mọi người – dù là trẻ em, người lớn hay người cao tuổi – đều cần hiểu và biết cách sử dụng AI để phục vụ cuộc sống, học tập và công việc một cách an toàn, hiệu quả.
+- 5.A3.2. Trình bày được rằng việc sử dụng AI phải phù hợp với nhu cầu, khả năng và mục đích của từng người, tránh lạm dụng hoặc sử dụng không an toàn (ví dụ: chia sẻ thông tin cá nhân, tin tưởng tuyệt đối vào AI).
+- 5.A3.MR1. Trình bày được ý tưởng về một số tình huống trong tương lai mà AI hỗ trợ trẻ em, người lớn hoặc người cao tuổi. B. Đạo đức AI B1. Các khía Hệ thống AI
+- 5.B1.1. Nêu được một số ví dụ về sự công bằng hoặc cạnh đạo đức công bằng không công bằng trong một số tình huống đơn giản, của AI trong đời sống và khi AI phục vụ con người.
+- 5.B1.2. Giải thích được rằng AI cần phục vụ con người một cách công bằng, không phân biệt giới tính, vùng miền, điều kiện kinh tế hay hoàn cảnh khác nhau. B2. Sử dụng AI an toàn và có trách nhiệm Giúp AI công
+- 5.B2.1. Nêu được một số cách giúp AI hoạt động bằng công bằng hơn, chẳng hạn như sử dụng dữ liệu đa dạng, tránh định kiến hoặc kiểm tra lại kết quả do AI tạo ra.
+- 5.B2.MR1. Đề xuất được một số quy tắc khi thu thập dữ liệu để có được bộ dữ liệu đa dạng. B3. Nguyên tắc đạo đức và trách nhiệm xã hội Cần hiểu cách AI suy nghĩ
+- 5.B3.1. Giải thích được vì sao con người cần hiểu cách AI đưa ra quyết định, nhằm đảm bảo tính minh bạch và độ tin cậy khi sử dụng AI. C. Các kĩ thuật và ứng dụng AI C5. Kĩ thuật và thuật toán AI Thuật toán AI
+- 5.C5.1. Nêu được cách sử dụng cấu trúc nếu … thì dựa trên luật … trong lập trình AI đơn giản.
+- 5.C5.MR1. Thực hành sử dụng cấu trúc nếu … thì … trong lập trình AI đơn giản. Làm quen với một số công cụ ứng dụng học máy trực quan
+- 5.C5.2. Thực hiện được các thao tác cơ bản với công cụ trải nghiệm AI trực quan dựa trên học máy có giám sát như Teachable Machine, ML for Kids tích hợp trong Scratch, hoặc một số công cụ phù hợp khác.
+- 5.C5.MR2. Huấn luyện được một mô hình phân loại đơn giản trên công cụ trải nghiệm AI trực quan, ví dụ: phân loại lá cây khoẻ – lá cây bị sâu bệnh.
+- 5.C5.MR3. Kiểm tra được kết quả do mô hình đưa ra, chỉ ra được những trường hợp mô hình phân loại sai. D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Quy trình huấn luyện AI
+- 5.D1.1. Mô tả được ở mức độ đơn giản về các bước cơ bản trong quá trình huấn luyện mô hình AI: xác định vấn đề, thu thập dữ liệu, dạy máy học, kiểm tra và đánh giá kết quả.
+- 5.D1.MR1. Thực hành thu thập dữ liệu nhằm huấn luyện mô hình AI giải quyết một vấn đề đơn giản. D2. Cấu trúc và tương tác, cải tiến hệ thống Cải tiến hệ thống
+- 5.D2.1. Giải thích được bằng ví dụ rằng hệ thống AI AI bằng dữ liệu có thể được cải tiến và hoạt động tốt hơn khi dữ liệu được bổ sung và cập nhật thường xuyên.
+- 5.D2.MR1. Thực hành cải tiến hệ thống AI bằng cách bổ sung dữ liệu.
+- 6.A1.1. Giải thích được AI là sản phẩm do con người tạo ra, lập trình và điều khiển để thực hiện những nhiệm vụ cụ thể; AI không tự sinh ra và không hoạt động độc lập với con người. Nêu được ví dụ về một số công cụ AI quen thuộc trong đời sống hằng ngày và chỉ ra được vai trò của con người trong việc tạo ra chúng. AI hoạt động theo lập trình
+- 6.A1.2. Trình bày được vai trò của AI chỉ là công cụ hỗ trợ hoạt động của con người; con người đưa ra quyết định cuối cùng và chịu trách nhiệm khi sử dụng AI.
+- 6.A1.3. Thực hiện được việc kiểm tra lại một kết quả do AI đưa ra (đối chiếu với sách giáo khoa, nguồn tin cậy khác hoặc hỏi thầy cô) trước khi sử dụng, thể hiện thói quen “con người quyết định cuối cùng”. A3. Công dân trong kỉ nguyên AI Con người ra quyết định với AI
+- 6.A3.1. Nêu được ví dụ về tình huống con người ra quyết định với sự hỗ trợ của AI (ví dụ: trong y tế, AI gợi ý chẩn đoán, bác sĩ xem xét và quyết định phương án điều trị; trong giao thông, AI đề xuất lộ trình nhanh hơn, người lái xe cân nhắc trước khi lựa chọn). Thực hành ra quyết định trong một tình huống giả định có gợi ý của AI (nêu lại gợi ý của AI, cân nhắc và đưa ra lựa chọn của bản thân kèm lí do). Học hỏi và phát triển với AI
+- 6.A3.2. Trình bày được lợi ích của AI trong việc hỗ trợ con người học hỏi, rèn luyện kĩ năng và mở rộng hiểu biết khi được sử dụng đúng cách, có mục đích rõ ràng. Sử dụng được một công cụ AI phù hợp lứa tuổi (trực tiếp hoặc theo hướng dẫn của giáo viên) để
+- 6.A3.3. Giải thích được dữ liệu cá nhân (hình ảnh, giọng nói, họ tên, địa chỉ, thông tin học tập, thói quen sử dụng mạng,...) là tài sản của mỗi người; chỉ chủ sở hữu mới có quyền quyết định việc chia sẻ hoặc cho phép sử dụng dữ liệu đó.
+- 6.A3.4. Trình bày được khái niệm quyền riêng tư ở mức đơn giản; nêu được tác hại khi dữ liệu cá nhân bị sử dụng sai mục đích và ý nghĩa của việc bảo vệ quyền riêng tư đối với sự an toàn, danh dự và tự do của con người trong môi trường số. Nhận biết được một số cách ứng phó ban đầu khi có nguy cơ mất an toàn dữ liệu cá nhân (ví dụ: dừng chia sẻ; báo cho cha mẹ, thầy cô; báo cáo trên nền tảng). B. Đạo đức AI B1. Các khía cạnh đạo đức của AI Mặt tốt và mặt xấu
+- 6.B1.1. Chỉ ra được mặt tích cực và hạn chế của một số tính năng AI cụ thể (ví dụ: tính năng thu thập dữ liệu người dùng giúp AI đưa ra gợi ý chính xác hơn nhưng có thể ảnh hưởng đến quyền riêng tư). B2. Sử dụng AI an toàn và có trách nhiệm An toàn khi sử dụng AI
+- 6.B2.1. Đặt được một số câu hỏi đơn giản để kiểm tra tính an toàn và minh bạch của ứng dụng AI (ví dụ: “Công cụ này có an toàn không?”, “Công cụ này có thu thập thông tin cá nhân không?”, “Có thể tắt tính năng này không?”) và áp dụng các câu hỏi đó để nhận xét đơn giản về mức độ an toàn, phù hợp của một số công cụ AI. C. Các kĩ thuật và ứng dụng AI C1. Đặc điểm chính của AI Các thành phần cơ bản trong kiến trúc AI và cách hoạt động cơ bản của AI
+- 6.C1.1. Giải thích được hai thành phần chính để huấn luyện (“dạy”) AI là dữ liệu (ví dụ: văn bản, hình ảnh) và thuật toán (phương pháp học từ dữ liệu). Mô tả được các bước hoạt động chính của một công cụ AI qua ví dụ đơn giản (ví dụ: trợ lí ảo nhận câu hỏi bằng giọng nói → chuyển giọng nói thành văn bản → xử lí để hiểu yêu cầu → tìm và đưa ra câu trả lời).
+- 6.C1.MR1. Chỉ ra được mối liên hệ giữa quá trình huấn luyện và hoạt động của một công cụ AI qua ví dụ đơn giản (ví dụ: trợ lí ảo trả lời được câu hỏi nhờ đã được huấn luyện từ dữ liệu; dữ liệu huấn luyện càng phong phú, câu trả lời càng chính xác).
+- 6.C1.MR2. Thực hiện được thử nghiệm đơn giản với một công cụ AI và nhận xét được các bước hoạt động của công cụ đó (ví dụ: đặt cùng một câu hỏi cho trợ lí ảo theo các cách nói khác nhau và quan sát kết quả). Tác động tích
+- 6.C1.2. Nêu được ví dụ về tác động tích cực và tác cực và tiêu cực động tiêu cực của AI đối với cuộc sống của bản thân, của AI gia đình.
+- 6.C1.MR3. Phân tích được ở mức đơn giản tác động của một công cụ AI cụ thể đối với bản thân và gia đình, trong đó chỉ ra cả mặt tích cực và mặt tiêu cực (ví dụ: tính năng gợi ý video giúp tìm được nội dung phù hợp nhưng dễ lôi cuốn người xem, gây mất nhiều thời gian). C2. Ứng dụng AI trong học tập và cuộc sống Làm quen với ứng dụng AI
+- 6.C2.1. Phân biệt được công cụ, tính năng có ứng dụng AI và không ứng dụng AI qua các ví dụ gần gũi trong cuộc sống (ví dụ: trợ lí ảo có ứng dụng AI; máy tính bỏ túi không ứng dụng AI).
+- 6.C2.2. Kể được tên và mô tả được chức năng chính của một số công cụ AI thông dụng (như trợ lí ảo; ứng dụng bản đồ; công cụ dịch thuật;…).
+- 6.C2.MR1. Nêu được ví dụ về ứng dụng AI trong cuộc sống, ưu tiên các vấn đề gắn với thực tiễn ở Việt Nam (ví dụ: AI trong nông nghiệp, giáo dục, dự báo lũ, dịch ngôn ngữ các dân tộc,...). C3. Công nghệ AI Một số công nghệ AI quen thuộc và đơn giản
+- 6.C3.1. Kể được tên một số công nghệ AI quen thuộc trong đời sống (ví dụ: nhận dạng hình ảnh, chuyển đổi giữa văn bản và giọng nói,...).
+- 6.C3.MR1. Trình bày được một số tính năng AI tích hợp trong các ứng dụng thường gặp (ví dụ: gợi ý đề xuất nội dung trên mạng xã hội, quảng cáo cá nhân hoá,...) và nêu được ảnh hưởng của các tính năng đó đến việc sử dụng và ra quyết định của người dùng. D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Lựa chọn sử dụng AI phù hợp
+- 6.D1.1. Nêu được một số tình huống quen thuộc nên hoặc không nên sử dụng AI (ví dụ: nên dùng AI để luyện phát âm ngoại ngữ, tìm đường đi; không nên nhờ AI viết hộ bài văn, làm hộ bài tập vì làm giảm cơ hội tự rèn luyện, làm giảm khả năng tự suy nghĩ
+- 6.D1.MR1. Trình bày được ý kiến cá nhân về việc nên hay không nên sử dụng AI trong một số tình huống thực tế; giải thích được lí do lựa chọn dựa trên lợi ích và tác hại của việc sử dụng AI trong tình huống đó. D2. Cấu trúc và tương tác, cải tiến hệ thống Giới hạn của AI so với con người
+- 6.D2.1. Trình bày được một số giới hạn của hệ thống AI so với con người qua các tình huống, công việc mà con người thực hiện phù hợp hơn (chẳng hạn như các công việc cần sự thấu hiểu cảm xúc, sáng tạo, ra quyết định trong tình huống phức tạp).
+- 6.D2.MR1. Giải thích được vì sao AI gặp giới hạn trong một số công việc so với con người (ví dụ: AI học từ dữ liệu có sẵn nên khó xử lí tốt các tình huống mới, chưa từng có trong dữ liệu; AI không có cảm xúc thật nên khó thấu hiểu con người).
+- 6.D2.MR2. Đề xuất được cách kết hợp giữa con người và AI trong một công việc cụ thể để phát huy thế mạnh của mỗi bên (ví dụ: AI gợi ý ý tưởng, con người lựa chọn và hoàn thiện).
+- 7.A1.1. Giải thích được lí do con người cần giữ quyền ra quyết định khi sử dụng AI (ví dụ như bảo đảm công bằng: con người có thể xem xét hoàn cảnh và cảm xúc mà AI không hiểu được; bảo đảm an toàn: con người có thể ngăn chặn các hành động sai lệch hoặc nguy hiểm do AI gây ra; bảo vệ quyền lợi con người: không để AI xâm phạm quyền riêng tư, tự do hoặc phẩm giá cá nhân). Xác thực kết quả
+- 7.A1.2. Nêu được ví dụ hậu quả có thể xảy ra khi không có sự xác thực của con người về độ chính xác của kết quả do AI đưa ra trong một số trường hợp thực tế.
+- 7.A1.MR1. Thực hiện được việc kiểm chứng một thông tin do AI cung cấp bằng ít nhất một nguồn
+- 7.A2.1. Phân tích được các tác hại có thể xảy ra nếu quyết định con người cho phép AI đưa ra quyết định cuối cùng trong một số tình huống thực tế. Ngăn chặn công cụ AI có hại
+- 7.A2.2. Nêu được các hậu quả có thể xảy ra nếu không có các quy định pháp lý nhằm ngăn chặn việc thiết kế và sản xuất các công cụ AI có hại trong một số tình huống thực tế. A3. Công dân trong kỉ nguyên AI Quyền tự chủ của con người và AI
+- 7.A3.1. Nêu được ví dụ về tình huống AI được phép tự động thực hiện một số thao tác thay con người (ví dụ: tự động kiểm tra và sửa lỗi chính tả khi soạn thảo văn bản) và tình huống con người cần trực tiếp quyết định.
+- 7.A3.MR1. Trình bày được ví dụ về xung đột giữa quyền tự chủ của con người và mức độ tự chủ của AI.
+- 7.A3.MR2. Nêu được yêu cầu đánh giá mức độ tự chủ của AI dựa trên nhu cầu và yếu tố bối cảnh cụ thể. Bảo vệ quyền tự
+- 7.A3.2. Giải thích được sự cần thiết phải bảo vệ chủ của con quyền tự chủ của con người khi sử dụng AI để đưa người ra các quyết định quan trọng. B. Đạo đức AI B2. Sử dụng AI an toàn và có trách nhiệm Đánh giá và hành động vì môi trường AI an toàn, có đạo đức
+- 7.B2.1. Nêu được một số tiêu chí đơn giản (dựa trên các nguyên tắc đạo đức) để đánh giá mức độ phù hợp, an toàn của một ứng dụng AI.
+- 7.B2.2. Nêu được ví dụ về các hành động cụ thể góp phần xây dựng môi trường AI có đạo đức (ví dụ: báo cáo lỗi, không sử dụng ứng dụng độc hại, yêu cầu sự minh bạch). B3. Nguyên tắc đạo đức và trách nhiệm xã hội Trách nhiệm khi sử dụng AI
+- 7.B3.1. Thể hiện được thái độ và cam kết cá nhân trong việc sử dụng AI có trách nhiệm thông qua một số hình thức đơn giản (ví dụ: bài viết ngắn, hùng biện hoặc sản phẩm học tập cụ thể). Thể hiện được việc khai báo trung thực khi có sử dụng AI trong sản phẩm học tập. C. Các kĩ thuật và ứng dụng AI
+- 7.C4.1. Trình bày được các vấn đề đạo đức có thể nảy sinh từ dữ liệu huấn luyện AI (ví dụ: dữ liệu thiếu đa dạng dẫn đến phân biệt đối xử, dữ liệu riêng tư bị xâm phạm).
+- 7.C4.MR1. Phân tích được tầm quan trọng của việc sử dụng bộ dữ liệu “sạch” và “công bằng” trong việc tạo ra các công cụ AI có đạo đức. C5. Kĩ thuật và thuật toán AI Tìm hiểu một số cách học của AI
+- 7.C5.1. Mô tả được các bước chính trong quá trình huấn luyện AI qua một ví dụ cụ thể (như thu thập và gán nhãn dữ liệu ảnh chó, mèo; cho máy học từ dữ liệu; kiểm tra khả năng phân biệt trên ảnh mới; điều chỉnh nếu kết quả chưa tốt).
+- 7.C5.2. Nêu được ví dụ về một số cách học khác nhau của AI ở mức độ đơn giản (ví dụ: học từ dữ liệu đã được con người phân loại, gán nhãn sẵn; tự tìm ra quy luật từ dữ liệu; học qua thử nghiệm và rút kinh nghiệm từ kết quả).
+- 7.C5.MR1. Phân biệt được ba phương pháp học máy cơ bản (học có giám sát, học không giám sát, học tăng cường); nêu được một số ứng dụng AI sử dụng các phương pháp học máy đó. D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Ý tưởng dự án AI từ thực tiễn
+- 7.D1.1. Nêu được ví dụ về một vấn đề trong trường học hoặc cộng đồng có thể được giải quyết hoặc cải thiện bằng AI; mô tả được phạm vi của vấn đề đó (ví dụ: trong trường học có thể xây dựng chatbot giải đáp thắc mắc thường gặp về nội quy, lịch học cho học sinh; trong cộng đồng có thể dùng AI nhận dạng hình ảnh hỗ trợ phân loại rác tái chế).
+- 7.D1.MR1. Phân tích được tính khả thi của một ý tưởng dự án AI bằng cách trả lời các câu hỏi (ví dụ: dữ liệu có dễ thu thập không, có rủi ro đạo đức hay không, mức độ phức tạp và chi phí có phù hợp hay không). D2. Cấu trúc và tương tác, cải tiến hệ thống Dự án tạo sản
+- 7.D2.1. Lập được kế hoạch cho một dự án sáng tạo phẩm từ AI có sử dụng AI theo nhóm nhỏ.
+- 7.D2.MR1. Thực hành tạo được sản phẩm đơn giản theo kế hoạch đã xây dựng.
+- 8.A1.1. Nêu được một số lĩnh vực mà AI không nên thay thế con người (ví dụ: trong giáo dục, giáo viên hiểu tâm lí học sinh, biết khích lệ, hướng dẫn và dạy đạo đức; trong y tế, bác sĩ không chỉ chữa bệnh mà còn động viên, lắng nghe bệnh nhân; trong nghệ thuật, nghệ sĩ thể hiện cảm xúc và trải nghiệm riêng mà AI không có được;...). Rủi ro khi lạm dụng AI
+- 8.A1.2. Nêu được những rủi ro của việc lạm dụng các công cụ AI tạo sinh, liên hệ với nguy cơ suy giảm tư duy phản biện, kĩ năng sáng tạo, sử dụng thông tin sai lệch; từ đó nêu được sự cần thiết của việc kiểm chứng nguồn thông tin khi sử dụng AI tạo sinh trong học tập. A2. AI vì sự tiến bộ của con người Nguy cơ bị hệ thống AI theo dõi, thao túng
+- 8.A2.1. Giải thích được việc một số hệ thống, dịch vụ sử dụng AI có thể thu thập, phân tích và sử dụng dữ liệu cá nhân của người dùng (vị trí, thói quen, hình ảnh, giọng nói, sở thích,...) để kiểm soát hành vi, gây ảnh hưởng hoặc thao túng quyết định của con người.
+- 8.A2.2. Nhận biết được hiện tượng sử dụng AI để kiểm soát người dùng (ví dụ: việc sử dụng AI không minh bạch hoặc sai mục đích, khiến người dùng bị theo dõi mà không biết; bị đề xuất thông tin, quảng cáo hoặc nội dung một chiều; bị thao túng suy nghĩ hoặc hành động; bị mất quyền kiểm soát dữ liệu cá nhân). A3. Công dân trong kỉ nguyên AI Người dùng và
+- 8.A3.1. Phân biệt được vai trò của người dùng và người tạo AI người phát triển khi tương tác với AI.
+- 8.A3.MR1. Giải thích được việc người dùng cũng góp phần tác động đến công cụ AI trong quá trình sử dụng (ví dụ: dữ liệu và phản hồi của người dùng được thu thập để tiếp tục huấn luyện, cải thiện hệ thống; nội dung người dùng tương tác nhiều sẽ được AI ưu tiên đề xuất). Trách pháp lý nhiệm
+- 8.A3.2. Nêu được ví dụ về các bên (người sáng tạo, nhà cung cấp, người sử dụng) phải chịu trách nhiệm pháp lý đối với hậu quả do công cụ AI gây ra trong một số tình huống cụ thể (ví dụ: người dùng AI tạo
+- 8.A3.3. Nêu được những việc thể hiện trách nhiệm giải trình khi sử dụng AI trong học tập và tạo sản phẩm (ví dụ: cho biết sản phẩm có sử dụng AI và sử dụng ở phần nào; nói rõ công cụ AI đã dùng khi được hỏi; chịu trách nhiệm kiểm tra tính chính xác của nội dung do AI tạo ra trước khi sử dụng).
+- 8.A3.MR2. Nêu được những việc thể hiện trách nhiệm giải trình khi tạo ra hoặc thiết kế AI (ví dụ: cho biết sản phẩm sử dụng dữ liệu gì, giải thích cách sản phẩm hoạt động, nhận trách nhiệm về kết quả sản phẩm tạo ra). B. Đạo đức AI B1. Các khía Rủi ro với AI cạnh đạo đức của AI
+- 8.B1.1. Nhận diện và phân loại được một số rủi ro phổ biến khi sử dụng AI: rủi ro về dữ liệu và quyền riêng tư; rủi ro do thuật toán thiên vị hoặc đưa ra kết luận sai; rủi ro bị lừa đảo bằng nội dung giả mạo do AI tạo ra (hình ảnh, giọng nói, tin nhắn giả). B2. Sử dụng AI an toàn và có trách nhiệm Phòng tránh rủi ro dữ liệu
+- 8.B2.1. Trình bày được một số việc làm, cách thức đơn giản để bảo vệ dữ liệu cá nhân, tôn trọng bản quyền và phòng tránh, giảm thiểu rủi ro khi sử dụng, phát triển AI trong các dự án học tập. B3. Nguyên tắc đạo đức và trách nhiệm xã hội Trách nhiệm phát triển AI
+- 8.B3.1. Nêu được các vấn đề đạo đức cần lưu ý khi phát triển AI (ví dụ: bảo mật thông tin, không cung cấp thông tin sai lệch, không xúc phạm người khác). C. Các kĩ thuật và ứng dụng AI C1. Đặc điểm chính của AI Cách hiện chức bản. AI thực một số năng cơ
+- 8.C1.1. Mô tả được ở mức đơn giản cách AI thực hiện một số chức năng cơ bản như “đọc”, “nghe”, “nhìn” (ví dụ: để “nghe”, AI thu âm thanh, chuyển giọng nói thành văn bản rồi phân tích để hiểu nội dung; để “nhìn”, AI phân tích các đặc điểm trong hình ảnh và so sánh với dữ liệu đã học).
+- 8.C1.MR1. Phân tích được một số công nghệ, kĩ thuật đảm nhiệm các chức năng “đọc”, “nghe”,
+- 8.C5.1. Nêu được cách AI nhận diện cảm xúc dựa vào các đặc điểm (ví dụ: nét mặt; từ khoá trong văn bản và lời nói; ngữ điệu của lời nói; cử chỉ như gật đầu, lắc đầu,...).
+- 8.C5.MR1. Nhận xét được ở mức đơn giản về độ tin cậy và giới hạn của việc AI nhận diện cảm xúc (ví dụ: cùng một nét mặt có thể biểu thị những cảm xúc khác nhau tùy theo bối cảnh). D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Kế hoạch dự án AI
+- 8.D1.1. Xác định được một số vấn đề thực tế có thể giải quyết bằng AI.
+- 8.D1.MR1. Lập được kế hoạch sơ bộ cho dự án AI để giải quyết vấn đề đã xác định. D2. Cấu trúc và tương tác, cải tiến hệ thống Dự án AI đơn
+- 8.D2.1. Trình bày được ví dụ về một kịch bản hội giản của em thoại cho một tình huống cụ thể có ứng dụng AI (ví dụ: chatbot, trợ lí ảo).
+- 8.D2.MR1. Mô tả được một số đặc điểm cơ bản của một trải nghiệm người dùng (UX) tốt khi tương tác với AI.
+- 8.D2.MR2. Lập kế hoạch và triển khai được hoạt động làm việc nhóm để phát triển một sản phẩm AI đơn giản (ví dụ: chatbot, mô hình nhận dạng) bằng các công cụ có sẵn.
+- 9.A1.1. Trình bày được ý kiến cá nhân về một thách hội trong kỉ thức mà xã hội đang đối mặt trong kỉ nguyên AI (ví nguyên AI dụ: hi sinh sự an toàn của người dùng để ưu tiên đổi mới và phát triển AI). AI tác động đến
+- 9.A2.1. Nêu được dẫn chứng để giải thích vì sao AI xã hội có tác động lớn đến xã hội.
+- 9.A2.2. Giải thích được các vấn đề “thiên vị”, “thành kiến” mà AI có thể gây ra đối với xã hội. A3. Công dân trong kỉ nguyên AI Định hướng học tập trong kỉ nguyên AI
+- 9.A3.1. Trình bày được những năng lực con người cần rèn luyện trong thế giới có AI, như biết học cách học (rèn luyện khả năng tự học, học suốt đời), phát triển tư duy phản biện (biết phân tích, đánh giá thông tin do AI cung cấp), giữ vững tính sáng tạo và cảm xúc con người (làm những việc AI không thể làm); nâng cao kĩ năng hợp tác và giao tiếp (làm việc hiệu quả với con người và AI).
+- 9.A3.2. Xác định được mục tiêu học tập cá nhân trong thế giới có AI (ví dụ: học cách sử dụng AI để tìm kiếm và tóm tắt thông tin; sử dụng AI để rèn luyện kĩ năng viết, đọc, vẽ, tư duy logic; luyện tập giao tiếp hoặc học ngôn ngữ mới với công cụ AI; tự đặt mục tiêu phát triển kĩ năng mềm mà AI không thay thế được). AI giúp thể hiện
+- 9.A3.3. Nêu được ví dụ cách sử dụng AI như một bản thân công cụ giúp thể hiện bản thân và theo đuổi đam mê. Nghề nghiệp tương lai
+- 9.A3.4. Trình bày được ví dụ một số thay đổi mà AI có thể mang lại cho các ngành nghề trong tương lai, từ đó nêu được một số kĩ năng gắn với các ngành nghề cụ thể cần trang bị để làm việc hiệu quả cùng AI. B. Đạo đức AI B2. Sử dụng AI an toàn và có trách nhiệm Trách nhiệm khi sử dụng AI
+- 9.B2.1. Trình bày được vai trò của người dùng trong việc kiểm soát và chịu trách nhiệm đối với kết quả cuối cùng do AI tạo ra. Khai báo được việc sử dụng AI trong sản phẩm học tập của bản thân.
+- 9.B2.2. Nêu được vai trò của cá nhân và cộng đồng trong việc giám sát, phản hồi và đề xuất giải pháp để sử dụng AI một cách an toàn, công bằng, hợp lí.
+- 9.B2.3. Phân tích được một số dấu hiệu của nội dung giả mạo do AI tạo ra; kiểm chứng được thông tin bằng các nguồn phù hợp và đề xuất được cách ứng phó khi phát hiện nội dung có dấu hiệu giả mạo hoặc lừa đảo.
+- 9.B3.1. Giải thích được tầm quan trọng của việc huấn luyện AI theo hướng không phân biệt đối xử và tôn trọng sự đa dạng.
+- 9.B3.2. Nêu được một số cách thu thập dữ liệu bảo đảm công bằng, không bỏ sót hay thiên vị các nhóm đối tượng khác nhau. C. Các kĩ thuật và ứng dụng AI C2. Ứng dụng AI trong học tập và cuộc sống Thực hành vận dụng AI giải quyết vấn đề, tạo ra sản phẩm đơn giản
+- 9.C2.1. Đề xuất được ý tưởng mới, sáng tạo để giải quyết một vấn đề bằng AI.
+- 9.C2.MR1. Vận dụng được kiến thức đã học để tạo ra một công cụ AI đơn giản (ví dụ: chatbot, mô hình nhận dạng hình ảnh) dựa trên các công cụ hoặc nền tảng có sẵn; ưu tiên nền tảng mở, miễn phí, dễ sử dụng, phù hợp độ tuổi và được rà soát về an toàn. C4. Dữ liệu trong AI Cách cải thiện dữ liệu, nâng cao chất lượng của sản phẩm AI.
+- 9.C4.1. Trình bày được một số cách cải thiện bộ dữ liệu để nâng cao chất lượng của sản phẩm AI (ví dụ: bổ sung dữ liệu còn thiếu, loại bỏ dữ liệu trùng lặp, sửa dữ liệu sai hoặc gán nhãn lại cho đúng).
+- 9.C4.MR1. Chỉ ra được những điểm cần cải thiện trong bộ dữ liệu cụ thể ảnh hưởng đến chất lượng của sản phẩm AI.
+- 9.C4.MR2. Thực hiện được việc cải thiện bộ dữ liệu (thêm, xoá, sửa dữ liệu) để nâng cao chất lượng của sản phẩm AI. D. Thiết kế hệ thống AI D1. Nhận diện Con người dẫn
+- 9.D1.1. Trình bày được vai trò của con người là và hình thành dắt AI người đồng sáng tạo và dẫn dắt trong việc thiết kế, giải pháp vận hành và phát triển các hệ thống, công cụ AI.
+- 9.D1.MR1. Phân tích được vai trò đồng sáng tạo và dẫn dắt của con người qua một hệ thống hoặc công cụ AI cụ thể (ví dụ: con người xác định mục tiêu, lựa chọn dữ liệu, đánh giá và điều chỉnh kết quả của hệ thống). D2. Cấu trúc và tương tác, cải tiến hệ thống Đánh giá và cải tiến sản phẩm AI
+- 9.D2.1. Nêu được một số cách kiểm tra đơn giản để đánh giá sản phẩm AI (ví dụ: với mô hình nhận dạng, thử với dữ liệu mới chưa dùng khi huấn luyện, đếm số lần cho kết quả đúng và sai; với chatbot, đặt nhiều câu hỏi khác nhau, kiểm tra tính chính xác và phù hợp của câu trả lời).
+- 9.D2.MR1. Thiết kế và thực hiện được một số kiểm tra đơn giản để đánh giá sản phẩm AI.
+- 9.D2.MR2. Phân tích được kết quả kiểm tra và chủ động thử nghiệm một số cách cải tiến đơn giản, phù hợp nhằm nâng cao chất lượng sản phẩm.
+- 10.A1.1. Thực hành xác định được vai trò của con hệ thống AI người trong sử dụng, vận hành, tùy chỉnh một hệ thống AI cụ thể. Con người cần kiểm soát AI
+- 10.A1.2. Giải thích được tại sao việc con người kiểm soát AI là quan trọng, thông qua việc liên hệ đến các giá trị như an toàn, công bằng và quyền lợi con người. A2. AI vì sự tiến bộ của con người Rủi ro đối với con người và dự án AI
+- 10.A2.1. Nêu được một số rủi ro đối với con người, xã hội mà một sản phẩm AI có thể đem lại.
+- 10.A2.MR1. Nêu được một số biện pháp hạn chế các rủi ro đối với con người, xã hội mà một sản phẩm AI có thể đem lại thông qua một dự án sáng tạo AI. A3. Công dân trong kỉ nguyên AI Luật pháp với AI
+- 10.A3.1. Kể tên được một vài quy định hoặc luật lệ (ở mức độ khái niệm, ví dụ: Luật An ninh mạng, Luật Dữ liệu, Luật Bảo vệ dữ liệu cá nhân) có chức năng bảo vệ người dùng trong không gian số. B. Đạo đức AI B2. Sử dụng AI an toàn và có trách nhiệm Tuân thủ quy
+- 10.B2.1. Nêu được ví dụ về hành vi sử dụng AI hoặc định và pháp luật sự cố liên quan đến AI vi phạm quy định của nhà khi sử dụng AI trường hoặc các văn bản pháp luật liên quan đến sử dụng công nghệ thông tin.
+- 10.B2.MR1. Nhận biết được một số dấu hiệu của nội dung do AI tạo sinh tạo ra; kiểm tra và nhận xét được mức độ minh bạch của việc khai báo sử dụng AI trong một sản phẩm.
+- 10.B3.1. Trình bày được ví dụ minh họa một số vấn đề đạo đức có thể phát sinh trong quá trình thiết kế và vận hành AI (như thiên vị dữ liệu, vi phạm quyền riêng tư hoặc thiếu minh bạch). C. Các kĩ thuật và ứng dụng AI C2. Ứng dụng AI trong học tập và cuộc sống Liên hệ các ứng dụng AI và vấn đề trong thực tế
+- 10.C2.1. Xác định được các vấn đề thực tế có thể ứng dụng AI để thực hiện. Ưu tiên các vấn đề gần gũi, cần thiết trong bối cảnh Việt Nam, chẳng hạn: sản xuất nông nghiệp, các vấn đề liên quan đến các cộng đồng thiểu số, …
+- 10.C2.2. Liệt kê được tên các ứng dụng AI theo các tính năng của hệ thống.
+- 10.C2.MR1. Xác định được các yêu cầu cần có đối với việc ứng dụng AI thực hiện nhiệm vụ cụ thể. Một số ứng dụng
+- 10.C2.3. Nêu được ví dụ một số trường hợp sử dụng AI trong học tập AI hỗ trợ quá trình học tập.
+- 10.C2.MR2. Sử dụng được một số ứng dụng AI trong học tập. C3. Công nghệ AI Cách đặt prompt
+- 10.C3.1. Mô tả được các yêu cầu để đưa ra prompt phù hợp với mục phù hợp với mục tiêu cụ thể. tiêu cụ thể
+- 10.C3.2. Thực hành đặt prompt giải quyết một số vấn đề gần gũi trong cuộc sống, học tập một cách hiệu quả. Một số công
+- 10.C3.3. Phân biệt được AI tạo sinh với các hệ thống nghệ trong AI AI phân loại, dự đoán qua ví dụ cụ thể.
+- 10.C3.MR1. Trình bày được ví dụ mô tả một số công nghệ để thiết kế và tạo AI. C4. Dữ liệu trong AI Các dạng dữ liệu huấn luyện và ảnh hưởng đến chất lượng AI
+- 10.C4.1. Phân tích được sự ảnh hưởng của chất lượng dữ liệu đến chất lượng AI.
+- 10.C4.MR1. Phân tích được các dạng dữ liệu (hình ảnh, âm thanh, từ ngữ, …) được sử dụng để huấn luyện AI. D. Thiết kế hệ thống AI D1. Nhận diện Ý tưởng hệ
+- 10.D1.1. Nêu được ví dụ cụ thể, xác định nhiệm vụ và hình thành thống AI hoặc mục tiêu cụ thể mà một hệ thống AI cần thực giải pháp
+- 10.D2.1. Mô tả được các thành phần cơ bản của hệ thống AI (dữ liệu, mô hình, thuật toán, đầu ra, phản hồi) phù hợp với nhiệm vụ cụ thể.
+- 10.D2.2. Nêu được ví dụ về một số vấn đề phát sinh trong quá trình vận hành hoặc tối ưu hoá AI và trình bày được ý nghĩa của việc khắc phục các vấn đề đó.
+- 11.A1.1. Xây dựng được quy trình sử dụng một sản dụng AI an toàn phẩm AI cụ thể một cách thích hợp. AI để nâng cao năng lực
+- 11.A1.2. Phân tích được các trường hợp thực tế để thấy được tầm quan trọng của việc sử dụng AI để nâng cao năng lực của con người mà vẫn đảm bảo sự kiểm soát của con người. A2. AI vì sự tiến bộ của con người Bền vững công bằng và
+- 11.A2.1. Nêu được ví dụ về một số ứng dụng AI có tác động tích cực và mang lại lợi ích xã hội lâu dài, chẳng hạn như: AI trong nông nghiệp, AI trong y tế, …
+- 11.A2.2. Phân tích được các yếu tố thể hiện tính bền vững và công bằng của hệ thống AI đó, ví dụ: bền vững - sử dụng năng lượng hiệu quả, góp phần bảo vệ môi trường, duy trì lâu dài mà không gây hại đến con người hay thiên nhiên; công bằng - đảm bảo mọi người đều được hưởng lợi từ công nghệ, không phân biệt giới tính, địa vị, vùng miền hay điều kiện kinh tế. A3. Công dân trong kỉ nguyên AI Quyền của người
+- 11.A3.1. Trình bày được các quyền cơ bản của và dự án AI người dùng dữ liệu (quyền được biết, quyền được đồng ý, quyền yêu cầu xoá dữ liệu…).
+- 11.A3.MR1. Phân tích được mức độ đảm bảo các quyền cơ bản của người dùng đối với một số sản phẩm AI thông qua một dự án sáng tạo AI. B. Đạo đức AI
+- 11.B2.1. Nhận biết và phân loại được các rủi ro hoặc sự cố liên quan đến việc sử dụng AI có thể dẫn đến vi phạm quy định của nhà trường hoặc các văn bản pháp luật liên quan. B3. Nguyên tắc đạo đức và trách nhiệm xã hội Đạo đức trong thiết kế AI
+- 11.B3.MR1. Xác định và sơ đồ hoá được các vấn đề đạo đức có thể phát sinh trong từng bước thiết kế và vận hành AI. C. Các kĩ thuật và ứng dụng AI C2. Ứng dụng AI trong học tập và cuộc sống Một số ứng dụng AI trong học tập
+- 11.C2.1. Trình bày được cách AI hỗ trợ quá trình học tập và thiết kế các công cụ hỗ trợ.
+- 11.C2.2. Đề xuất được các tính năng AI hỗ trợ hoạt động học tập.
+- 11.C2.MR1. Sử dụng được công cụ AI để tạo và biên tập nội dung học liệu phục vụ học tập và đánh giá sản phẩm học tập. C3. Công nghệ AI Cách đặt prompt
+- 11.C3.1. Xác định được một số kĩ thuật prompt nâng phù hợp với mục cao từ các yêu cầu cụ thể như: ràng buộc định dạng tiêu cụ thể đầu ra, chia nhỏ nhiệm vụ.
+- 11.C3.MR1. Vận dụng được một số kĩ thuật prompt nâng cao như: ràng buộc định dạng đầu ra, chia nhỏ nhiệm vụ. Khám phá cách thức vận hành một số hệ thống AI
+- 11.C3.2. Mô tả được một số công nghệ AI cơ bản như: chatbot, xử lí ngôn ngữ tự nhiên, thị giác máy tính, cảm biến.
+- 11.C3.MR2. Phân tích được cách các công nghệ đó vận hành trong hệ thống AI. Một số phương pháp, nhiệm vụ tùy chỉnh hệ thống AI
+- 11.C3.MR3. Xác định được một số phương pháp để tùy chỉnh hệ thống AI như: bổ sung và điều chỉnh dữ liệu, điều chỉnh các tham số được phép, cung cấp hướng dẫn hệ thống, sử dụng kĩ thuật sinh nội dung tăng cường bằng truy xuất (RAG), …
+- 11.C3.MR4. Trình bày được ở mức khái niệm cách hoạt động của kĩ thuật sinh nội dung tăng cường bằng truy xuất (RAG) và vì sao nó giúp giảm sai lệch thông tin.
+- 11.C5.1. Nêu được một số ứng dụng mạng nơ-ron nhân tạo.
+- 11.C5.MR1. Trình bày được kiến thức cơ bản về mạng nơ-ron nhân tạo. Kiến thức cơ bản về các thuật toán phân cụm và phân lớp
+- 11.C5.2. Nêu được một số ứng dụng thuật toán phân cụm, phân lớp.
+- 11.C5.MR2. Trình bày được kiến thức cơ bản về các thuật toán phân cụm, phân lớp và một số ý tưởng thực hiện. D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Thiết kế hệ thống AI
+- 11.D1.1. Trình bày được cách thức thiết kế và vận hành tổng thể của một hệ thống AI, thể hiện được mối quan hệ giữa mục tiêu, dữ liệu và các thành phần trong hệ thống. D2. Cấu trúc và tương tác, cải tiến hệ thống Vận hành và tối ưu hoá hệ thống AI
+- 11.D2.1. Trình bày được cách thức vận hành của công nghệ trong hệ thống AI, thể hiện được mối liên hệ giữa các thành phần của hệ thống trong việc thực hiện một nhiệm vụ cụ thể.
+- 11.D2.MR1. Trình bày được các cách thức giải quyết vấn đề phát sinh của hệ thống AI nhằm tối ưu hoá hiệu quả hoạt động của hệ thống.
+- 12.A1.1. Phân tích được một hệ thống AI nhằm đảm bảo con người có quyền kiểm soát và chịu trách nhiệm đối với tất cả các bước quan trọng trong vòng đời AI.
+- 12.A1.MR1. Thực hiện được việc phân tích quyền kiểm soát và trách nhiệm của con người trong vòng đời AI thông qua một dự án sáng tạo AI. Con người trong
+- 12.A1.2. Phân tích được vai trò của con người và AI hệ thống AI trong các bước chính của quá trình ra quyết định.
+- 12.A1.3. Kiểm tra được việc thực hiện trách nhiệm giải trình của con người đối với các quyết định, đối
+- 12.A2.1. Trình bày được một số nguyên tắc đạo đức cơ bản trong thiết kế, phát triển sản phẩm AI, gồm có: an toàn – không gây nguy hiểm cho con người và môi trường; công bằng – tránh thiên vị, phân biệt đối xử trong dữ liệu và kết quả; minh bạch – công khai cách hoạt động, không che giấu thông tin; tôn trọng quyền riêng tư – không sử dụng, chia sẻ dữ liệu cá nhân trái phép; trách nhiệm – kiểm tra, đánh giá và chịu trách nhiệm về sản phẩm tạo ra; lợi ích xã hội – phục vụ con người, cộng đồng và phát triển bền vững.
+- 12.A2.MR1. Vận dụng được các nguyên tắc để soạn thảo được bộ nguyên tắc cá nhân cho một dự án thiết kế, phát triển sản phẩm AI cụ thể; đối chiếu các quyết định thiết kế (mục tiêu, dữ liệu, tính năng, kiểm thử) với bộ nguyên tắc đó và điều chỉnh khi phát hiện nguy cơ vi phạm. A3. Công dân trong kỉ nguyên AI Trách nhiệm công dân trong xã hội có AI
+- 12.A3.1. Phân tích được nội hàm của “trách nhiệm công dân trong xã hội AI”: sử dụng AI một cách an toàn, trung thực và có đạo đức; tôn trọng quyền riêng tư và dữ liệu của người khác; không sử dụng AI để lan truyền thông tin sai lệch, gian lận hay gây hại; đóng góp vào việc xây dựng môi trường số tích cực, công bằng và nhân văn. B. Đạo đức AI B1. Các khía Vấn đề đạo đức
+- 12.B1.MR1. Phân tích được nguyên nhân dẫn đến cạnh đạo đức của AI các vấn đề đạo đức hoặc sai lệch trong quá trình hoạt của AI động của hệ thống AI. B2. Sử dụng AI an toàn và có trách nhiệm Mức độ rủi ro với
+- 12.B2.1. Xác định được mức độ rủi ro khi sử dụng AI AI có thể dẫn đến vi phạm quy định của nhà trường hoặc các quy định pháp luật liên quan. B3. Nguyên tắc đạo đức và trách nhiệm xã hội Trách nhiệm trong hệ sinh thái AI
+- 12.B3.1. Trình bày được quyền và trách nhiệm của người phát triển, người sử dụng AI, cũng như vai trò của cá nhân trong việc góp ý, đề xuất xây dựng chính sách và quy định liên quan đến AI. C. Các kĩ thuật và ứng dụng AI
+- 12.C2.1. Lựa chọn được ý tưởng thiết kế một số công cụ AI để thực hiện các công việc khác nhau.
+- 12.C2.MR1. Tùy chỉnh được các yêu cầu hệ thống AI để hỗ trợ các hoạt động học tập và hoạt động xã hội. C3. Công nghệ AI Một số công cụ thiết kế và phát triển hệ thống AI
+- 12.C3.1. Nêu được một số công cụ mã nguồn mở hoặc miễn phí dùng để thiết kế, huấn luyện và phát triển hệ thống AI, như: Teachable Machine, ML5.js, TensorFlow.js, MIT App Inventor hoặc công cụ phù hợp khác.
+- 12.C3.MR1. Sử dụng được một số công cụ mã nguồn mở hoặc miễn phí dùng để thiết kế, huấn luyện và phát triển hệ thống AI. Tùy chỉnh và tối
+- 12.C3.2. Nêu được ví dụ về cách thức đánh giá hiệu ưu hệ thống AI quả của hệ thống AI.
+- 12.C3.MR2. Đánh giá được khả năng tối ưu hệ thống AI thông qua cập nhật công nghệ, kĩ thuật mới.
+- 12.C3.MR3. Trình bày được một số khái niệm cơ bản của hệ thống ứng dụng học máy như: hàm mục tiêu, tối ưu hoá hệ thống, mô hình quá khớp dữ liệu (overfitting). C4. Dữ liệu trong AI Thu thập, cải thiện dữ liệu và các công cụ, nền tảng phát triển hệ thống AI
+- 12.C4.MR1. Thu thập và tổ chức được dữ liệu đáp ứng yêu cầu của việc phát triển hệ thống AI.
+- 12.C4.MR2. Phân tích và xác định được các nền tảng hoặc bộ công cụ phát triển AI, cải thiện các bộ dữ liệu đáp ứng quá trình thiết kế, phát triển AI. D. Thiết kế hệ thống AI D1. Nhận diện và hình thành giải pháp Giải pháp thống AI hệ
+- 12.D1.1. Nhận biết được một số phương án thiết kế và vận hành hệ thống AI phù hợp để đạt hiệu quả cao trong một số nhiệm vụ cụ thể.
+- 12.D1.MR1. Phân tích được một số phương án thiết kế và vận hành hệ thống AI phù hợp để đạt hiệu quả cao trong một số nhiệm vụ cụ thể. D2. Cấu trúc và tương tác, cải tiến hệ thống Phát triển hệ
+- 12.D2.1. Nhận biết được các vai trò khác nhau trong thống AI quá trình phát triển một sản phẩm AI (như người đề xuất ý tưởng, lập trình, huấn luyện, kiểm thử) và
+- 12.D2.MR1. Phân tích được nguyên nhân của các vấn đề phát sinh trong hệ thống AI và lựa chọn được cách giải quyết phù hợp để hệ thống hoạt động ổn định và hiệu quả hơn.
+- 12.D2.MR2. Trình bày được khả năng và cấu trúc cơ bản của một hệ thống tác nhân AI (AI agent).
+- 12.D2.MR3. Xây dựng và kiểm thử được hệ thống tác nhân AI đơn giản phục vụ một nhiệm vụ học tập hoặc cộng đồng.
