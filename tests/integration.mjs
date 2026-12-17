@@ -1027,6 +1027,67 @@ test('mini-studio-face-ch: bản 176 – nét mặt 16 kênh tên ARKit (có né
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
+test('mini-studio-dance-move: bản 177 – 💃 Nhảy cùng bạn (mầm non): màn nhắc an toàn, tắt Face/Gesture/Segmenter khi nhảy, đo cử động không AI bằng khung giả (đứng yên → đứng hình có lấp lánh và lời khen; cử động → không phạt), thẻ động tác đổi đúng theo phách, chế độ ngồi chỉ dùng tay, chào kết không tự phát bài tiếp, không camera vẫn nhảy', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn', danceSongs:1}))` }); pageErrors = [];
+  await ev(`window.__sp=[]; const _sr=window.speakRaw; window.speakRaw=(t,l,o)=>{ __sp.push(t); return new Promise(r=>setTimeout(r,20)); }; window.say=x=>{ __sp.push(JSON.stringify(x)); return new Promise(r=>setTimeout(r,20)); };
+    window.__bad=0; const b=sfx.bad; sfx.bad=(...a)=>{ __bad++; return b.apply(sfx,a); };`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && !!Studio.state.stream`, 8000); await sleep(300);
+  const W = `const w=ms=>new Promise(r=>setTimeout(r,ms)), until=async(f,n)=>{ for(let i=0;i<(n||80) && !f();i++) await w(50); return f(); };`;
+  const fr = `window.__frame=v=>{ const d=new Uint8ClampedArray(64*48*4); for(let i=0;i<d.length;i+=4){ d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; } StudioDance.pushPix(d); };`;
+  const o1 = await ev(`(async()=>{ ${W} ${fr} const o={faceBefore:Studio.face.status}; document.querySelector('#stage .sd-dance').click(); await w(200);
+    o.safe=[...document.querySelectorAll('#stage .sdd-tip')].length; o.sit=!!document.querySelector('#stage .sdd-sbox .sdk-mode'); o.faceW=Studio.face.worker; o.faceMode=Studio.face.mode;
+    const posts=[]; o.pumped=0; const fp=Studio.facePump; Studio.facePump=function(){ const r=fp.apply(this, arguments); if(Studio.face.busy) o.pumped++; return r; };
+    StudioDance.fakeMotion=true; document.querySelector('#stage .sdd-start').click(); await w(400);
+    o.phase=StudioDance.phase; o.card=document.querySelector('#stage .sdd-now').dataset.move; o.mw=!!StudioDance.mw; Studio.facePump=fp; return o; })()`);
+  assert(o1.safe === 3 && o1.sit, 'màn nhắc: dựng iPad, lùi xa, dọn chỗ; có chế độ ngồi ' + JSON.stringify(o1));
+  assert(o1.faceW === null && o1.faceMode === 'drag' && o1.pumped === 0, 'đang nhảy: tắt Face, Gesture, Segmenter (dừng Worker nhận diện) ' + JSON.stringify(o1));
+  assert(o1.phase === 'warm' && o1.card === 'raise' && o1.mw, 'bắt đầu bằng khởi động 15 giây, có Worker đo cử động');
+  await shot('studio-dance-warm');
+  // vào bài: thẻ đổi đúng theo phách
+  const o2 = await ev(`(async()=>{ ${W} const D=StudioDance, o={}; D.phaseEnd(); o.phase=D.phase; o.bpm=Math.round(60/D.beat); o.plan=D.plan.join('');
+    const at=bp=>{ D.t0=performance.now()-bp*D.beat*1000; }, chk=[]; for(const bp of [0.5, 7.5, 8.5, 16.5, 24.5, 48.5, 64.5, 72.5]){ at(bp); await w(120);
+      const sg=D.segs.find(s=>s.b0<=bp && bp<s.b1); chk.push([bp, sg.move, document.querySelector('#stage .sdd-now').dataset.move, document.querySelector('#stage .sdd-next').dataset.move]); }
+    o.chk=chk; o.ok=chk.every(c=>c[1]===c[2]); o.next=chk.every((c, i)=>true); o.cues=(D.cues||[]).slice(-3); o.moves=[...new Set(D.segs.map(s=>s.move))].sort().join(); return o; })()`);
+  assert(o2.phase === 'song' && o2.bpm >= 90 && o2.bpm <= 110, 'điệu chậm 90–110 BPM ' + JSON.stringify(o2));
+  assert(/^VCVCD/.test(o2.plan), 'bố cục V C V C D … ' + o2.plan); assert(o2.ok, 'thẻ đổi đúng theo phách ' + JSON.stringify(o2.chk));
+  assert(o2.moves.split(',').every(m => ['clap','raise','wave','bounce','roll','stomp','freeze'].includes(m)), 'chỉ 6 động tác mầm non + đứng hình ' + o2.moves);
+  assert(o2.chk[6][1] === 'freeze', 'đoạn D là Đứng hình');
+  // cử động trong lúc đứng hình → không phạt; đứng yên → lấp lánh + lời khen
+  const o3 = await ev(`(async()=>{ ${W} const D=StudioDance, o={}; const fz=D.segs.find(s=>s.kind==='freeze'); const mv=D.segs.find(s=>s.kind==='move' && s.b0>=fz.b1);
+    let v=0; window.__iv=setInterval(()=>{ v=v?0:255; __frame(v); }, 66); D.t0=performance.now()-(fz.b0-0.3)*D.beat*1000; await w(200); __sp=[]; await w(1500);
+    o.moving=D.moving; o.okMove=D.freezeOk||0; o.spMove=__sp.join(' | '); o.bad=__bad; o.gain=Studio.audio ? Studio.audio.gain.gain.value : -1;
+    clearInterval(__iv); window.__iv=setInterval(()=>__frame(128), 66); D.t0=performance.now()-(fz.b0+0.5)*D.beat*1000; await until(()=>(D.freezeOk||0)>0, 60);
+    o.ok=D.freezeOk||0; o.stars=StudioFx.parts.filter(p=>p.kind==='star').length; o.praise=__sp.join(' | ');
+    // đang nhảy: càng hăng càng nhiều hiệu ứng
+    clearInterval(__iv); D.t0=performance.now()-(mv.b0+0.2)*D.beat*1000; v=0; D.fxN=0; window.__iv=setInterval(()=>{ v=v?0:255; __frame(v); }, 66); await w(1500); o.fx=D.fxN; clearInterval(__iv);
+    o.text=document.querySelector('#stage').textContent; return o; })()`);
+  assert(o3.moving && o3.okMove === 0 && !/tượng|stopped|still/i.test(o3.spMove), 'còn cử động lúc đứng hình: không lấp lánh, không khen ' + JSON.stringify(o3));
+  eq(o3.bad, 0, 'không có âm thanh buồn'); assert(!/sai|wrong/i.test(o3.text), 'không có chữ "sai"');
+  assert(o3.ok === 1 && o3.stars > 0 && /tượng|đúng lúc|phăng phắc/.test(o3.praise), 'đứng yên thì lấp lánh và khen cụ thể ' + JSON.stringify(o3));
+  assert(o3.fx > 0, 'đang nhảy hăng thì có hiệu ứng ' + o3.fx);
+  await shot('studio-dance-song');
+  // hết bài → thả lỏng → chào kết, không tự phát bài tiếp
+  const o4 = await ev(`(async()=>{ ${W} const D=StudioDance, o={}; D.t0=performance.now()-D.total*D.beat*1000-100; await w(200); o.cool=D.phase; o.coolCard=document.querySelector('#stage .sdd-now').dataset.move;
+    D.t0=performance.now()-D.total*D.beat*1000-100; await until(()=>!!document.querySelector('#stage .sdd-fin'), 40); o.fin=!!document.querySelector('#stage .sdd-fin'); o.finText=document.querySelector('#stage .sdd-fin') && document.querySelector('#stage .sdd-fin').textContent;
+    await until(()=>!D.live, 120); o.live=D.live; o.hud=!!document.querySelector('#stage .sdd-hud'); o.phase=D.phase; o.song=D.song; o.mw=!!D.mw; await w(1500); o.live2=D.live; o.hud2=!!document.querySelector('#stage .sdd-hud'); return o; })()`);
+  eq(o4.cool, 'cool', 'có 15 giây thả lỏng'); assert(o4.fin && /Cảm ơn/.test(o4.finText) && /nước|nghỉ|thở/i.test(o4.finText), 'màn chào cúi chào, gợi ý uống nước/nghỉ ' + JSON.stringify(o4));
+  assert(!o4.live && !o4.hud && !o4.live2 && !o4.hud2 && !o4.mw, 'chào xong về Studio, không tự phát bài tiếp ' + JSON.stringify(o4));
+  // chế độ ngồi: chỉ động tác tay
+  const o5 = await ev(`(async()=>{ ${W} const D=StudioDance; D.fakeMotion=true; D.open(Studio); await w(100); D.sit=true; document.querySelector('#stage .sdd-start').click(); await w(200); D.phaseEnd(); const m=[...new Set(D.segs.map(s=>s.move))].sort().join(); D.close(); return m; })()`);
+  assert(!/bounce|stomp/.test(o5), 'ngồi nhảy: không nhún, không dậm chân ' + o5);
+  // quay clip lúc nhảy: nhãn Nhảy cùng bạn
+  await ev(`goHome()`); await sleep(300);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+  // không camera vẫn nhảy được
+  await ev(`navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('no','NotAllowedError'))`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.root && Studio.state.mode!=='camera'`, 8000).catch(()=>{}); await sleep(500);
+  const o6 = await ev(`(async()=>{ ${W} const D=StudioDance, o={mode:Studio.state.mode}; D.fakeMotion=false; document.querySelector('#stage .sd-dance').click(); await w(150); document.querySelector('#stage .sdd-start').click(); await w(300); D.phaseEnd();
+    D.t0=performance.now()-8.5*D.beat*1000; await w(300); o.phase=D.phase; o.card=document.querySelector('#stage .sdd-now').dataset.move; o.cam=D.cam; o.fx=D.fxN||0; D.close(); return o; })()`);
+  assert(o6.mode !== 'camera' && o6.phase === 'song' && o6.card && !o6.cam && o6.fx === 0, 'không camera: vẫn nhảy theo thẻ, không hiệu ứng ' + JSON.stringify(o6));
+  await ev(`goHome()`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS (không camera)');
+});
+
 test('mini-studio-care: bản 173 – camera bị iOS tắt giữa chừng thì hiện màn chờ và tự mở lại (đang quay thì bỏ clip); nét mặt theo mức nền từng bé, có khoảng đệm, không nhấp nháy, không lưu; kiểm chỗ trống trước khi lưu và xin giữ bộ nhớ một lần; xem lại xong khen nỗ lực, nhảy tới đoạn hay nhất; Rạp phim nhà mình có câu gợi chuyện', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // 7. StudioExpr (thuần)

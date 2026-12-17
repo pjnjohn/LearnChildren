@@ -272,6 +272,12 @@ Object.assign(StudioCards, {
     box.append(head, body); ov.appendChild(box); document.body.appendChild(ov);
     const fill=()=>StudioLib.list(KID).then(L=>{ body.innerHTML=''; const C=L.filter(r=>r.card);
       body.appendChild(el('p','sdk-pcn', tr('Thẻ học giúp bé kể, nói, đọc theo và giới thiệu. Cùng con xem lại và trò chuyện – không chấm điểm clip.','Learning cards help your child retell, speak, read along and show things. Watch together and chat – no grading.')));
+      const DZ=L.filter(r=>r.dance);   // bản 177: clip 💃 Nhảy cùng bạn
+      if(DZ.length){ const sec=el('div','sdk-pcs'); sec.dataset.id='dance'; sec.appendChild(el('h3','', '💃 '+tr('Nhảy cùng bạn','Dance with me')));
+        sec.appendChild(el('p','sdk-pcn', tr('Nhảy giúp bé vận động, tập thăng bằng, phối hợp và tập dừng đúng lúc.','Dancing helps your child move, balance, coordinate and practise stopping on cue.')));
+        const tips=el('ul','sdk-tips'); [['Cùng nhảy với con một bài nhé.','Dance one song together.'],['Chơi "Đứng hình!" với con khi nghe nhạc ở nhà.','Play "Freeze!" with music at home.']].forEach(t=>tips.appendChild(el('li','', tr(t[0], t[1])))); sec.appendChild(tips);
+        const list=el('div','sdk-pcl'); DZ.forEach(r=>{ const it=el('div','sdk-pci'), pv=el('button','sdk-pcv', `<img src="${r.thumb||''}" alt=""><span>▶</span>`); pv.onclick=()=>{ sfx.tap(); this.pcPlay(ov, [r.id]); };
+          it.append(pv, el('small','', new Date(r.ts).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN'))); list.appendChild(it); }); sec.appendChild(list); body.appendChild(sec); }
       if(!C.length){ body.appendChild(el('p','sdk-pcn', tr('Chưa có clip thẻ học nào. Trong 🎬 Studio, bé chạm 📚 để chọn thẻ.','No learning-card clips yet. In 🎬 Studio, tap 📚 to pick a card.'))); return; }
       ['retell','english','read','intro'].forEach(id=>{ const A=C.filter(r=>r.card.id===id).sort((a, b)=>a.ts-b.ts); if(!A.length) return; const n=this.name(id);
         const sec=el('div','sdk-pcs'); sec.dataset.id=id; sec.appendChild(el('h3','', `${n[3]} ${tr(n[0], n[1])}`));

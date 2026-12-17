@@ -333,3 +333,10 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Worker bật `outputFacialTransformationMatrixes`; yaw/pitch lấy từ cột 3 của ma trận (`pose:'mat'`). Máy chậm (dưới 12 khung/giây, `F.fps`) gửi `mat:false` → worker tắt ma trận, góc ước lượng từ điểm như cũ (`pose:'pts'`).
 - `StudioExpr` chạy mọi kênh qua mức nền từng bé, One Euro và khoảng đệm bật/tắt (không lưu). `StudioExpr.mirror(ex)` đổi chéo Left/Right để vẽ nhân vật soi gương; mặt nạ dùng cách này: từng mắt nhắm riêng, con ngươi nhìn theo, lông mày nhướn, mỗi khoé miệng cười riêng, chu môi.
 - Test: `mini-studio-face-ch`.
+
+## 28. 💃 Nhảy cùng bạn – bản đầu mầm non (bản 177)
+- `js/studio-dance.js` (`StudioDance`): nút 💃 trong cột nút Studio. Màn nhắc an toàn (dựng iPad, lùi xa, dọn chỗ; chọn đứng hoặc ngồi) → 15 giây khởi động → 1–3 bài (`settings.danceSongs`, mặc định 2; điệu DANCE chậm snow/sea/forest/night 90–108 BPM, bố cục V C V C D …) → nghỉ 6 giây giữa bài → 15 giây thả lỏng → màn chào (tự về Studio sau 2,5 giây, không phát bài tiếp).
+- Động tác mầm non (`DANCE_MOVES`, vi + en + IPA): vỗ tay, giơ tay, vẫy tay, nhún, xoay tay, dậm chân; ngồi thì thay nhún/dậm bằng lắc tay, vỗ đùi. Mỗi động tác 2 phách, câu 16 phách; V = 2 động tác × 8 phách, C = động tác đặc trưng, D = 8 phách Đứng hình (nhạc tạm dừng) rồi nhảy tiếp. Thẻ lớn/thẻ nhỏ, lời nhắc 2 phách trước.
+- Đo cử động không AI: `js/studio-move-worker.js` thu khung xuống 64×48 xám, so khung trước, lưới 3×2. Luồng chính làm mượt bằng One Euro, mức nền từng bé, hai trạng thái có khoảng đệm. Đứng hình mà bé đứng yên ≥0,8 giây thì lấp lánh + lời khen; còn cử động thì không có gì. Đang nhảy càng hăng càng nhiều hiệu ứng. Mất dấu bé 8 giây thì mời nhẹ "Con ở đâu rồi?". Khi nhảy, Worker nhận diện mặt (mặt, tay, tách nền) dừng hẳn; rời chế độ nhảy thì bật lại.
+- Bạn nhảy vẽ bằng code (đầu 🦊) bên trái khung, vào cả clip. Clip quay lúc nhảy có `rec.dance=true` (nhãn 💃). Rạp phim nhà mình có mục Nhảy cùng bạn và câu gợi chuyện.
+- Test: `mini-studio-dance-move` (khung giả: đứng yên, cử động, đổi thẻ theo phách, chào kết, không camera, Face tắt).

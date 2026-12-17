@@ -20,7 +20,7 @@ function openDoor(id){
 }
 /* 🆕 bản 126: cho bé và bố mẹ biết có trò mới – nhãn "Mới" trên trò và trên cửa chứa trò mới.
    Bé mở trò thì nhãn tắt; nhãn tự hết sau 8 bản cập nhật. Thêm trò mới thì ghi số bản vào NEW_GAMES. */
-const NEW_GAMES = {train:120, float:121, band:122, tiles:123, village:124, aquarium:125, magic:127, robot:128, lantern:129, pipes:130, shadow:132, numline:133, nonogram:135, fence:136, creek:137, circuit:138, wordday:139, jar:140, studio:175};
+const NEW_GAMES = {train:120, float:121, band:122, tiles:123, village:124, aquarium:125, magic:127, robot:128, lantern:129, pipes:130, shadow:132, numline:133, nonogram:135, fence:136, creek:137, circuit:138, wordday:139, jar:140, studio:177};
 const NewTag = {
   ver(){ return +String(APP_VERSION).split('·').pop().trim() || 0; },
   seen(){ return store.get('newSeen', []) || []; },
