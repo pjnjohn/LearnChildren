@@ -157,3 +157,22 @@ Bản 191 (V0b, MN0) đang chạy test, nên **các mục MN0 và V0b dưới đ
   - `science.js:555`, `:1260`: thêm ngoại lệ bác sĩ khám khi có bố mẹ bên cạnh. Câu chữ để chủ dự án duyệt.
   - `science.js:1349`: điện thoại. Ghi "Bell được cấp bằng sáng chế đầu tiên", hoặc bỏ câu.
 - **Súc miệng sau khi đánh răng** (`lifeskills.js:15`, `clean.js:16`, `science.js:598`): giữ nguyên đến khi chủ dự án chọn. Hai lựa chọn là theo NHS (nhổ bọt, không súc) hoặc theo cách dạy quen ở Việt Nam.
+
+## Phụ lục: soát sự thật THCS lớp 6–9 (2026-12-18)
+
+Ghi chép: `research_notes/Soát sự thật THCS/notes.md`. Có 10 mục mới, không mục nào nguy hiểm. Mỗi mục đi theo đợt V0 của lớp.
+
+- **V0g (lớp 6):** `science.js:1550` đổi thành bốn hoạt động xử lí thông tin: thu nhận, lưu trữ, xử lí, truyền.
+- **V0h (lớp 7):**
+  - `science.js:1625`: NaCl là hợp chất ion, không gọi là "phân tử".
+  - `science.js:1748`: Xa-ha-ra là "hoang mạc nóng lớn nhất".
+- **V0i (lớp 8):**
+  - `science.js:1925`: Oát **cải tiến** máy hơi nước.
+  - `circuit.js:38`, `:7`: nói rõ mỗi đèn nhận 1/3 hiệu điện thế và sáng yếu hơn nhiều. Không viết "được một phần ba độ sáng".
+  - `viet.js:748` (DOC8): ghi "theo NOAA". Số dòng `viet.js` trong các kế hoạch có thể lệch +1.
+- **V0j (lớp 9):**
+  - `science.js:2218`: phương án nhiễu "On-đrin" là Buzz Aldrin, người còn sống. Thay cùng lúc với Phạm Tuân, dùng Ga-ga-rin, Cô-lôm-bô, Ma-gien-lăng.
+  - `science.js:2239`: sau ngày 1/7/2025, Tây Nguyên không còn là "vùng duy nhất không giáp biển". Hỏi về cao nguyên thay vì giáp biển.
+  - `science.js:2230`: Hoà Bình mở rộng nay 2.400 MW, bằng Sơn La. Bỏ chữ "lớn nhất".
+  - `science.js:2123`: thêm ý người dưới 18 tuổi bị cấm uống rượu bia (Luật 44/2019 Điều 5).
+- **Test LINT, kiểm tra 9 (người còn sống):** thêm Buzz Aldrin, "On-đrin" vào danh sách.
