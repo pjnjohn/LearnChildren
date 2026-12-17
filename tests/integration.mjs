@@ -3524,6 +3524,41 @@ test('stories: đủ truyện, mở truyện đọc được, mỗi truyện có
   assert(await ev(`!!document.querySelector('.stext, .sscene')`), 'Không mở được trang truyện');
 });
 
+test('bedtime-chain: bản 170 – Giờ đi ngủ kể nối nhiều truyện (bố mẹ chọn 1–5, mặc định 3) rồi mới sang nhạc ru; thẻ giữa hai truyện tự kể tiếp, bé chạm 🎵 thì nghe nhạc ru luôn; truyện sau khác truyện trước', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    eq(await ev(`bedStoryCount()`), 3, vp + ': mặc định 3 truyện');
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
+      settings.bedStories=2; saveSettings();
+      const end=async()=>{ for(let i=0;i<60 && !document.querySelector('.bednext') && currentGame==='bedtime' && document.querySelector('.sbar'); i++){ document.querySelectorAll('.sbar .pbtn')[2].click(); await w(80); } await w(700); };
+      openGame('bedtime'); await w(700); o.title=document.querySelector('.stories .word').textContent;
+      const first=document.querySelector('.scard .sn').textContent; document.querySelector('.scard').click(); await w(500);
+      await end(); const bn=document.querySelector('.bednext'); o.between=!!bn; o.bt=bn && bn.querySelector('.bnt').textContent; o.next=bn && bn.querySelector('.bnn').textContent; o.first=first;
+      const btns=bn ? [...bn.querySelectorAll('.btn')].map(b=>Math.round(b.getBoundingClientRect().height)) : []; o.btnH=btns;
+      const t0=Date.now(); while(document.querySelector('.bednext') && Date.now()-t0<15000) await w(200); o.autoMs=Date.now()-t0; o.auto=!!document.querySelector('.sbar') && !document.querySelector('.bednext');   // tự kể tiếp sau lời báo
+      await end(); o.game2=currentGame; o.noSecond=!document.querySelector('.bednext');
+      const t1=Date.now(); while(currentGame==='bedtime' && Date.now()-t1<15000) await w(200); o.music=currentGame;
+      // bé chạm 🎵 ở thẻ giữa hai truyện
+      settings.bedStories=3; saveSettings(); openGame('bedtime'); await w(700); document.querySelector('.scard').click(); await w(500); await end();
+      const m=document.querySelector('.bednext .bnmus'); o.hasMus=!!m; if(m) m.click(); await w(800); o.musicNow=currentGame;
+      return o; })()`);
+    assert(/2 truyện/.test(r.title), vp + ': tiêu đề báo số truyện ' + r.title);
+    assert(r.between && /2\/2/.test(r.bt), vp + ': hết truyện 1 hiện thẻ truyện thứ 2/2 ' + JSON.stringify(r));
+    assert(r.next && r.next !== r.first, vp + ': truyện sau khác truyện trước ' + JSON.stringify([r.first, r.next]));
+    assert(r.btnH.length === 2 && r.btnH.every(h => h >= 52), vp + ': hai nút đủ to ' + r.btnH);
+    assert(r.auto, vp + ': không chạm gì thì tự kể truyện tiếp ' + r.autoMs);
+    assert(r.noSecond, vp + ': hết truyện cuối không hiện thẻ nữa');
+    eq(r.music, 'music', vp + ': hết 2 truyện thì sang nhạc ru');
+    assert(r.hasMus, vp + ': thẻ có nút nghe nhạc ru luôn'); eq(r.musicNow, 'music', vp + ': chạm 🎵 thì sang nhạc ru ngay');
+    await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); openGame('bedtime'); await w(700); document.querySelector('.scard').click(); await w(500);
+      for(let i=0;i<60 && !document.querySelector('.bednext') && document.querySelector('.sbar'); i++){ document.querySelectorAll('.sbar .pbtn')[2].click(); await w(80); } })()`); await sleep(600);
+    await shot('bedtime-next-' + vp);
+    await ev(`goHome()`); eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+  await ev(`$('#home').hidden=true; $('#parent').hidden=false; renderParent()`); await sleep(400);
+  assert(await ev(`[...document.querySelectorAll('#parent .prow, #parent label, #parent div')].some(x=>/kể mấy truyện/.test(x.textContent))`), 'trang bố mẹ có ô chọn số truyện');
+});
+
 test('ui: màn rương — nút đủ to, chạm nhiều lần chỉ 1 sticker', async () => {
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot();

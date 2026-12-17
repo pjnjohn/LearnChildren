@@ -31,6 +31,8 @@ function startStories(stage, opt={}){
   stage.innerHTML='';
   const bed=!!opt.bedtime;
   let sgrp=store.get('storyGrp','vn'), cur=null, pg=0, auto=bed||store.get('storyAuto', true), gen=0;
+  // bản 170: giờ đi ngủ kể nối nhiều truyện (bố mẹ chọn số truyện, mặc định 3) rồi mới sang nhạc ru
+  const bedN=bedStoryCount(), bedRead=[];
   const root=el('div','stories'+(bed?' bedtime':'')); stage.appendChild(root);
 
   function shelf(){
@@ -51,7 +53,8 @@ function startStories(stage, opt={}){
     if(bed){
       const rnd=el('button','gbtn bedrnd','🎲 '+tr('Chọn giúp bé','Pick one for me'));
       rnd.onclick=()=>{ sfx.boing(); open(pick(STORIES.filter(s=>(s.grp||'world')===sgrp))); };
-      root.append(el('div','word','🌙 '+tr('Chọn một truyện trước khi ngủ','Pick a bedtime story')), tabs, rnd, grid);
+      const left=Math.max(1, bedN-bedRead.length);
+      root.append(el('div','word','🌙 '+(bedRead.length ? tr(`Bé chọn truyện tiếp nhé (còn ${left} truyện)`,`Pick the next story (${left} left)`) : bedN>1 ? tr(`Chọn truyện đầu tiên – mình kể ${bedN} truyện rồi nghe nhạc ru`,`Pick the first story – ${bedN} stories, then a lullaby`) : tr('Chọn một truyện trước khi ngủ','Pick a bedtime story'))), tabs, rnd, grid);
     } else root.append(el('div','word','📖 '+tr('Chọn truyện','Pick a story')), tabs, grid);
   }
 
@@ -95,6 +98,7 @@ function startStories(stage, opt={}){
   function fit(){ if(scene) scene.style.setProperty('--sh', scene.clientHeight+'px'); }
   window.addEventListener('resize', fit);
   function next(){
+    if(!cur) return;   // vừa hết truyện (đang chúc ngủ ngon / sang truyện tiếp) mà bé bấm ➡️
     if(pg<cur.pages.length-1){
       if(typeof StoryAsk!=='undefined'){
         if(StoryAsk.open) StoryAsk.close();                                   // đang hỏi mà bấm ➡️: bỏ qua, sang trang
@@ -110,8 +114,9 @@ function startStories(stage, opt={}){
     if(typeof addStar==='function') addStar();
     if(typeof markToday==='function') markToday('stories');
     const s=cur;
-    if(bed){ // giờ đi ngủ: hết truyện → chúc ngủ ngon → nhạc ru có hẹn giờ
-      cur=null;
+    if(bed){ // giờ đi ngủ: hết truyện → còn lượt thì kể truyện tiếp, hết lượt thì chúc ngủ ngon → nhạc ru có hẹn giờ
+      cur=null; bedRead.push(s.id);
+      if(bedRead.length<bedN){ const nx=bedNext(s); if(nx) return bedBetween(nx); }
       afterSay(tr('Hết truyện rồi. Giờ mình nghe nhạc ru và ngủ ngon nhé!','The end. Now let\'s listen to a lullaby and go to sleep!'), ()=>{ window.__bedtimeMusic=true; openGame('music'); });
       return;
     }
@@ -120,6 +125,23 @@ function startStories(stage, opt={}){
     endPop(s);
   }
   /* câu hỏi sau truyện: chọn hình */
+  // truyện kể tiếp: cùng nhóm, chưa kể tối nay, ưu tiên truyện bé ít nghe; hết thì lấy nhóm khác
+  function bedNext(s){
+    const done=storyDone(), fresh=x=>x.id!==s.id && !bedRead.includes(x.id), same=STORIES.filter(x=>fresh(x) && (x.grp||'world')===(s.grp||'world'));
+    const pool=same.length ? same : STORIES.filter(fresh); if(!pool.length) return null;
+    const least=Math.min(...pool.map(x=>done[x.id]||0)); return pick(pool.filter(x=>(done[x.id]||0)===least));
+  }
+  // giữa hai truyện: thẻ nhỏ báo truyện tiếp, tự kể tiếp sau lời báo; bé chạm 🎵 thì nghe nhạc ru luôn
+  function bedBetween(nx){
+    const my=++gen; root.innerHTML='';
+    const c=el('div','bednext'), n=bedRead.length+1;
+    c.append(el('div','bnic', nx.ic), el('div','bnt', tr(`Truyện thứ ${n}/${bedN}`,`Story ${n} of ${bedN}`)), el('div','bnn', tr(nx.vi, nx.en)));
+    const go=el('button','btn bngo', '▶️ '+tr('Nghe tiếp','Keep going')), music=el('button','btn bnmus', '🎵 '+tr('Nghe nhạc ru luôn','Lullaby now'));
+    let left=false; const toMusic=()=>{ left=true; gen++; window.__bedtimeMusic=true; openGame('music'); }, next=()=>{ if(left || gen!==my || !root.isConnected) return; left=true; open(nx); };
+    go.onclick=()=>{ sfx.tap(); next(); }; music.onclick=()=>{ sfx.tap(); stopSpeech(); toMusic(); };
+    const row=el('div','bnrow'); row.append(go, music); c.appendChild(row); root.appendChild(c);
+    afterSay(tr(`Mình nghe tiếp truyện ${nx.vi} nhé.`,`Next story: ${nx.en}.`), ()=>setTimeout(next, 1500));
+  }
   function storyQuiz(s, qs, i, ok){
     if(i>=qs.length){ if(typeof Talk!=='undefined') Talk.story=s; return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
     const q=qs[i];
@@ -213,5 +235,7 @@ function startStories(stage, opt={}){
   shelf();
   return ()=>{ gen++; stopSpeech(); wordsOff(); KidRec.stop(); if(typeof StoryAsk!=='undefined') StoryAsk.reset(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
+// số truyện kể nối trước nhạc ru (bố mẹ chọn ở Cài đặt chung, mặc định 3)
+function bedStoryCount(){ const n=+settings.bedStories; return n>=1 && n<=5 ? n : 3; }
 GAMES.bedtime = {ic:'🌙', vi:'Giờ đi ngủ', en:'Bedtime', bg:'#3949ab', start:s=>startStories(s,{bedtime:true}), mascot:false, bgm:false};
 GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

@@ -276,3 +276,8 @@ Studio dùng MediaPipe Face Landmarker (chạy trên máy, không gửi hình đ
 - Thẻ mới ✨ **Phép màu** gồm phép màu theo nét mặt và ✋ **phép tay**. 🎨 Tranh của bé chuyển vào thẻ 👸 Bạn nhảy (khay vẫn 7 thẻ, vừa một hàng điện thoại).
 - Phép tay: 👍 ra sao vàng, ✌️ ra hoa, 🤟 ra tim, ☝️ vệt lấp lánh theo đầu ngón, ✋ vẫy tay ra bong bóng, ✊ rồi ✋ ra pháo hoa. Cử chỉ phải giữ qua 2 lần đọc mới tính.
 - Mô hình MediaPipe Gesture Recognizer (`vendor/mediapipe/gesture_recognizer.task`, 8,4 MB) chạy trong Worker của Studio, cách một khung đọc một lần, chỉ nạp khi bé chọn ✋. Mã ở `StudioHand` trong `js/studio-fx.js`.
+
+## 20. Giờ đi ngủ kể nối nhiều truyện (bản 170)
+
+- 🌙 Giờ đi ngủ kể liền nhiều truyện rồi mới sang nhạc ru. Bố mẹ chọn số truyện (1–5, mặc định 3) ở Cài đặt chung (`settings.bedStories`, `bedStoryCount()` trong `js/stories.js`).
+- Bé chọn truyện đầu. Truyện sau app tự chọn: cùng nhóm, chưa kể tối đó, ưu tiên truyện bé ít nghe. Giữa hai truyện có thẻ "Truyện thứ 2/3": tự kể tiếp sau lời báo, bé chạm 🎵 thì sang nhạc ru luôn.

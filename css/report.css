@@ -27,6 +27,17 @@
 .stories.bedtime .sscene{filter:brightness(.8)}
 .stories.bedtime .stext{background:#283070;color:#fff8e1}
 .bedrnd{align-self:center}
+/* bản 170: thẻ giữa hai truyện giờ đi ngủ */
+.bednext{margin:auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:28px 22px;max-width:min(92%,520px);border-radius:28px;background:rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bednext .bnic{font-size:clamp(64px,14vmin,110px);line-height:1;animation:bn-float 3.4s ease-in-out infinite}
+.bednext .bnt{color:#c5cae9;font-weight:800;font-size:clamp(16px,2.6vmin,20px)}
+.bednext .bnn{color:#fff8c4;font-weight:900;font-size:clamp(22px,4.2vmin,34px)}
+.bednext .bnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:6px}
+.bednext .btn{min-height:56px;padding:0 22px;border-radius:999px;font-weight:900}
+.bednext .bngo{background:#ffd54f;color:#3a2a00}
+.bednext .bnmus{background:#3d4596;color:#e8eaf6}
+@keyframes bn-float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.bednext .bnic{animation:none}}
 /* ===== trang bố mẹ dạng tab ===== */
 .pscroll.ptabbed{display:flex;gap:16px;overflow:hidden;padding-bottom:0}
 .pnav{display:flex;flex-direction:column;gap:6px;flex:none;width:clamp(170px,22vw,230px);overflow-y:auto;padding:4px 2px 20px}
