@@ -86,7 +86,7 @@ function startGarden(stage){
       if(picked>=total){ busy=true; later(()=>{ busy=false; nextStep(); }, 900); }
     }
     function hintStep(){
-      miss++; sfx.bad(); const s=GD_STEPS[step];
+      miss++; sfx.tap(); const s=GD_STEPS[step];
       say(tr(`Mình đang ${s.vi.toLowerCase()} mà. `, `We're on: ${s.en.toLowerCase()}. `) + tr(s.ask[0], s.ask[1]));
       if(miss>=2){ const t = s.k==='sun' ? sun : s.k==='pick' ? board.querySelector('.gd-fruit:not(.gone)') : plots.find(p=>st[p.i]===plotStep[s.k][0]); if(t) Hand.tap(t, {ms:2500}); }
     }
@@ -102,7 +102,7 @@ function startGarden(stage){
       shuffle(opts).forEach(v=>{
         const b=el('button','gd-opt', String(v)); row.appendChild(b);
         b.onclick=()=>{ if(v===total){ b.classList.add('right'); q.classList.add('ok'); basket.classList.remove('hidecount'); ctx.done(line); }
-          else { animateOnce(b, 'mg-no'); sfx.bad(); say(tr('Bé đếm lại số quả trong giỏ nhé!','Count again!')); basket.classList.remove('hidecount'); } }; });
+          else { animateOnce(b, 'mg-no'); sfx.tap(); say(tr('Bé đếm lại số quả trong giỏ nhé!','Count again!')); basket.classList.remove('hidecount'); } }; });
     }
     markSteps();
     if(step>=GD_STEPS.length) finish(); else later(()=>say(ctx.prog ? tr('Mình làm tiếp nhé!','Let\'s keep going!') : tr(`Mình cùng trồng ${cr.vi.toLowerCase()} nhé! `, `Let's grow ${cr.en.toLowerCase()}! `)+tr(GD_STEPS[step].ask[0], GD_STEPS[step].ask[1])), 400);

@@ -157,7 +157,7 @@ function startMagic(stage){
       let e=2; while(opts.length<3){ const v = typeof want==='number' ? want+e : want+' '.repeat(e); if(!opts.includes(v)) opts.push(v); e++; }
       (shape ? opts.sort((a,b)=>T.opts.indexOf(a)-T.opts.indexOf(b)) : shuffle(opts)).forEach(v=>{ const b=el('button','mh-opt', fmt(v)); b.dataset.v=v; row.appendChild(b);
         b.onclick=()=>{ if(busy) return; if(String(v)===String(want)){ b.classList.add('right'); Hand.clear(); sfx.good && sfx.good(); (after||right)(b); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); buddy(...hintText());
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); buddy(...hintText());
           if(miss>=2){ const ok=[...row.querySelectorAll('.mh-opt')].find(o=>o.dataset.v===String(want)); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } }; });
     }
     function hintText(){

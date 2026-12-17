@@ -75,7 +75,7 @@ function startStack(stage){
           later(()=>{ k++; if(k>=N){ ctx.done(tr('Bé đã bán hết bánh cho các bạn rồi!','You served every customer!')); } else newGuest(true); }, 2400); }
         return;
       }
-      miss++; sfx.bad(); animateOnce(b, 'mg-no'); Mascot.oops && Mascot.oops();
+      miss++; sfx.tap(); animateOnce(b, 'mg-no');
       if(miss===1) say(tr(`Đó là ${skName(id)}. Bé xem lại phiếu nhé!`, `That's the ${skName(id)}. Check the order!`));
       else { say(tr(`Lớp tiếp theo là ${skName(want)}.`, `Next is the ${skName(want)}.`)); showCard(2500); }
       if(miss>=3){ const ok=btns.find(x=>x.dataset.id===want); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2500}); }

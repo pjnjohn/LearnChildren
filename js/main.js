@@ -285,7 +285,7 @@ function toggleMusic(){ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(
 $('#bgmBtn').onclick=toggleMusic;
 $('#parentBtn').onclick=()=>{ sfx.tap(); parentGate(()=>openParent()); };   // bản 156: hỏi phép cộng rồi vào thẳng trang bố mẹ (bỏ bảng trung gian)
 $('#a2hsBtn').onclick=()=>A2HS.help(); A2HS.sync();
-$('#levelBtn').onclick=()=>pickLevel();
+$('#levelBtn').onclick=()=>{ sfx.tap(); parentGate(()=>pickLevel()); };   // V0a: đổi lớp là việc của bố mẹ
 function pickLevel(){
   sfx.tap();
   const p=el('div','pop'), c=el('div','card'), g=el('div','lvgrid');
@@ -294,7 +294,7 @@ function pickLevel(){
     b.onclick=()=>{ settings.level=l; saveSettings(); p.remove(); sfx.good(); renderHome(); if(!$('#parent').hidden) renderParent(); say(l==='mn'?tr('Mầm non','Preschool'):tr('Lớp '+l,'Grade '+l)); };
     g.appendChild(b);
   });
-  c.append(el('div','word','🎓 '+(+settings.level>=6 ? tr('Bạn học lớp mấy?','Which grade?') : tr('Bé học lớp mấy?','Which grade?'))), g);   // bản 187: lớp 6+ không gọi "bé"
+  c.append(el('div','word','🎓 '+(+settings.level>=4 ? tr('Bạn học lớp mấy?','Which grade?') : tr('Bé học lớp mấy?','Which grade?'))), g);   // bản 187: lớp 6+ không gọi "bé"
   p.appendChild(c); p.onclick=e=>{ if(e.target===p) p.remove(); }; document.body.appendChild(p);
 }
 $('#pback').onclick=closeParent;

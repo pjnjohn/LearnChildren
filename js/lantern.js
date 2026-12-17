@@ -170,7 +170,7 @@ function startLantern(stage){
       if(w===need){ b.classList.add('used'); built.push(w); Hand.clear(); miss=0; sfx.pop && sfx.pop(); drawBuilt();
         if(built.length===T.words.length){ sfx.good && sfx.good(); say(T.s); msg.textContent=T.s+'.'; right(); }
         return; }
-      miss++; sfx.bad(); animateOnce(b,'mg-no');
+      miss++; sfx.tap(); animateOnce(b,'mg-no');
       buddy(built.length ? `Sau "${built[built.length-1]}" là từ nào nhỉ? Bé đọc lại câu xem.` : 'Chữ đầu câu viết hoa đấy!', built.length ? `What comes after "${built[built.length-1]}"?` : 'The first word has a capital letter!');
       if(miss>=2){ const ok=[...area.querySelectorAll('.ln-w:not(.used)')].find(o=>o.dataset.v===need); if(ok){ ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } }
     }
@@ -179,7 +179,7 @@ function startLantern(stage){
       opts.forEach(v=>{ const b=el('button','ln-opt', fmt(v)); b.dataset.v=v; r.appendChild(b);
         b.onclick=()=>{ if(busy) return;
           if(v===want){ b.classList.add('right'); Hand.clear(); sfx.good && sfx.good(); right(); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); buddy(...hintText());
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); buddy(...hintText());
           if(miss>=2){ const ok=[...r.querySelectorAll('.ln-opt')].find(o=>o.dataset.v===want); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } }; });
     }
     function hintText(){

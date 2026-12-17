@@ -3690,7 +3690,7 @@ test('contrast: chữ rõ, nền không chói – cả chế độ sáng và t�
       await ev(`MATH[2]=MATH.__o; MATH_TASKS[2]=MATH_TASKS.__o; delete MATH.__o; delete MATH_TASKS.__o; goHome()`); }
     await ev(`openParent()`); for (let i = 0; i < 7; i++) { await ev(`document.querySelectorAll('.pnavb')[${i}].click()`); await check('parent-tab' + i); }
     await ev(`showVoiceHelp()`); await check('voicehelp'); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); closeParent()`);
-    for (const [nm, js] of [['editkid', 'editKid(kidCur())'], ['kidpicker', 'openKidPicker()'], ['gate', 'parentGate(()=>{})'], ['level', "$('#levelBtn').click()"]]) {
+    for (const [nm, js] of [['editkid', 'editKid(kidCur())'], ['kidpicker', 'openKidPicker()'], ['gate', 'parentGate(()=>{})'], ['level', 'pickLevel()']]) {
       await ev(js); await check(nm); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`); }
   }
   const uniq=[...new Set(fails.map(f=>f.replace(/^(\w+)\/[^:]+(:[^:]+)?: /,'$1: ')))];
@@ -3719,7 +3719,7 @@ test('popup-ui: popup nào cũng có nút ✕ nhìn thấy được, nút bấm 
   await ev(`editKid(null)`); await look('Thêm bé');
   await ev(`openKidPicker()`); await look('Ai đang chơi');
   await ev(`parentGate(()=>{})`); await look('Khoá bố mẹ');
-  await ev(`$('#levelBtn').click()`); await look('Chọn lớp');
+  await ev(`pickLevel()`); await look('Chọn lớp');
   await ev(`popup('<div class="word">Thử</div>')`); await look('popup chung');
   await ev(`openParent()`);
   for (let i = 0; i < 7; i++) { await ev(`document.querySelectorAll('.pnavb')[${i}].click()`); await sleep(250);
@@ -8391,6 +8391,60 @@ test('studio-bars-no-cover: bản SV – khi thẻ học 📚 hay nhảy 💃 đ
     assert(r.dance === 'none' || (!r.dance.head && !r.dance.rec), 'thanh nhảy không che đầu, không chồng nút quay ' + J);
     await ev(`goHome()`); eq(pageErrors.length, 0, vp + ' lỗi JS: ' + pageErrors[0]);
   }
+});
+test('math-round-v0a: bản V0a – 10.000 câu mỗi dạng: làm tròn (lớp 5, 6, 7) tính trên số nguyên, nhân chia nhẩm lớp 5 viết đủ chữ số, so sánh 3,7 với 3,70, dấu trừ thật, mọi câu đúng một đáp án', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(()=>{ const bad=[], N=10000, V=s=>Number(String(s).replace('−','-').replace(',','.'));
+    // kiểm làm tròn bằng số nguyên: "Làm tròn 72,835 đến hàng phần trăm" → 72,84
+    const exact=(q, f)=>{ const m=q.match(/(\\d+(?:[,.]\\d+)?)/); const k=Number(m[1].replace(',','').replace('.','')), dp=(m[1].split(/[,.]/)[1]||'').length, K=k*10**(3-dp), d=1000/f, rr=Math.floor((K+d/2)/d)*d; return rr/1000; };
+    const fOf=q=>/phần trăm|hundredth|two decimal/.test(q) ? 100 : /phần mười|tenth|one decimal/.test(q) ? 10 : 1;
+    for(const [name, fn] of [['g5Round', g5Round], ['g6Dec', g6Dec], ['g7Real', g7Real]]){ let n=0;
+      for(let i=0; i<N*4 && n<N; i++){ const g=fn(); if(!g || !/Làm tròn|Round/.test(g.q)) continue; n++;
+        const want=exact(g.q, fOf(g.q)); if(Math.abs(V(g.a)-want)>1e-9) bad.push(name+': '+g.q+' → '+g.a+' (đúng '+want+')');
+        if(g.opts.filter(o=>Math.abs(V(o)-want)<1e-9).length!==1) bad.push(name+' nhiều/không đáp án: '+g.q+' '+g.opts.join('|'));
+        if(new Set(g.opts).size!==g.opts.length || g.opts.length<3) bad.push(name+' phương án: '+g.opts.join('|')); }
+      if(n<N/10) bad.push(name+': quá ít câu làm tròn '+n); }
+    for(let i=0;i<N;i++){ const g=g5Mental(); if(!g) continue; const m=g.q.match(/^([\\d,.]+) ([×:]) ([\\d,.]+)/); const a=V(m[1]), b=V(m[3]);
+      const k=Math.round(a*100), num=m[2]==='×' ? b : 1/b, e=Math.round(Math.log10(num)), want=e>=2 ? k*10**(e-2) : k/10**(2-e);
+      if(Math.abs(V(g.a)-want)>1e-12*Math.max(1,want)) bad.push('g5Mental: '+g.q+' → '+g.a);
+      if(g.opts.filter(o=>Math.abs(V(o)-want)<1e-12*Math.max(1,want)).length!==1 || g.opts.length<3) bad.push('g5Mental phương án: '+g.q+' '+g.opts.join('|')); }
+    for(let i=0;i<N;i++){ const g=g5Cmp(); if(!g || !/☐/.test(g.q)) continue; const [x,y]=g.q.split(' ☐ ').map(V); const s=x>y?'>':x<y?'<':'='; if(g.a!==s) bad.push('g5Cmp: '+g.q+' → '+g.a); }
+    for(let i=0;i<N;i++){ const g=g6Dec(); if(g && /-/.test(g.q+g.opts.join())) { bad.push('gạch nối thay dấu trừ: '+g.q+' '+g.opts.join('|')); break; } }
+    return bad.slice(0,8); })()`);
+  eq(r.join('\n'), '', 'câu chấm sai');
+  eq(pageErrors.length, 0, 'lỗi JS: ' + pageErrors[0]);
+});
+test('v0a-gentle: bản V0a – mọi môn chọn sai không âm báo sai, không mặt buồn (mầm non – lớp 3 bạn đồng hành nhận nhầm, lớp 4+ gợi ý nhẹ không gọi "bé"); sao đếm ngầm không hiện; 🎓 qua khoá bố mẹ; trò Đóng vai không sfx.bad; mảng Nên/Không nên đủ 6–7 ô', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  for (const [game, g] of [['math', 1], ['viet', 2], ['science', 5], ['math', 9], ['viet', 12]]) {
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.level=${JSON.stringify(g)}; saveSettings(); goHome(); window.__bad=0; window.__oops=0;
+      const b=sfx.bad, o=Mascot.oops; sfx.bad=(...a)=>{ __bad++; }; Mascot.oops=()=>{ __oops++; };
+      openGame('${game}'); await w(700); const btns=[...document.querySelectorAll('#stage .choice')]; const q=document.querySelector('#stage .mq');
+      let wrong=null; for(const x of btns){ if(!x.classList.contains('right')){ wrong=x; } }
+      // tìm phương án sai: thử từng nút, nút đầu tiên không làm qua câu
+      const before=q && q.textContent; let clicked=false;
+      for(const x of btns){ x.click(); await w(250); if(__bad||__oops||document.querySelector('#stage .whyhint')||(document.querySelector('#stage .mq')||{}).textContent===before){ clicked=true; break; } }
+      const wh=document.querySelector('#stage .whyhint'); sfx.bad=b; Mascot.oops=o;
+      return {bad:__bad, oops:__oops, why:wh ? wh.textContent : '', n:btns.length}; })()`);
+    eq(r.bad + r.oops, 0, game + ' lớp ' + g + ': không âm báo sai / mặt buồn ' + JSON.stringify(r));
+    if (g >= 4) assert(!/\bbé\b/i.test(r.why), game + ' lớp ' + g + ': lớp 4+ không gọi "bé" ' + JSON.stringify(r));
+    await ev(`goHome()`);
+  }
+  eq(await ev(`getComputedStyle(document.querySelector('.starbox')||document.body).display==='none' || !document.querySelector('.starbox')`), true, 'bộ đếm sao ẩn');
+  const s0 = await ev(`stars`); await ev(`addStar()`); eq(await ev(`stars`), s0 + 1, 'sao vẫn đếm ngầm');
+  await ev(`$('#levelBtn').click()`); await sleep(200);
+  assert(await ev(`!!document.querySelector('.pop .gate') && !document.querySelector('.pop .lvgrid')`), '🎓 mở khoá bố mẹ trước');
+  await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`);
+  const roles = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => [f, fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')]).filter(([, s]) => /cửa Đóng vai|Đóng vai\)/.test(s.slice(0, 3000)));
+  assert(roles.length >= 15, 'tìm thấy các trò Đóng vai: ' + roles.length);
+  eq(roles.filter(([, s]) => /sfx\.bad\(|Mascot\.oops\(/.test(s)).map(([f]) => f).join(), '', 'trò Đóng vai còn âm báo sai / mặt buồn');
+  // mảng Nên / Không nên: mỗi thẻ là mảng 6 ô (mọi lớp) hoặc 7 ô (ô cuối là lớp) (thiếu dấu phẩy sẽ biến hai thẻ thành một chuỗi)
+  const ls = fs.readFileSync(path.join(ROOT, 'js/lifeskills.js'), 'utf8'), i0 = ls.indexOf('const DOS = ['), i1 = ls.indexOf('\n  ];', i0);
+  const DOS = Function('tr', 'T', 'return ' + ls.slice(i0 + 12, i1 + 4))(x => x, x => x);
+  assert(DOS.length > 40, 'DOS có ' + DOS.length + ' thẻ');
+  eq(DOS.filter(x => !Array.isArray(x) || (x.length !== 6 && x.length !== 7) || x.slice(2, 6).some(t => typeof t !== 'string') || (x.length === 7 && typeof x[6] !== 'number')).map(x => JSON.stringify(x).slice(0, 60)).join(' | '), '', 'thẻ Nên/Không nên hỏng');
+  assert(DOS.some(x => /lao công/.test(x[2])), 'còn thẻ "cảm ơn cô lao công"');
+  eq(pageErrors.length, 0, 'lỗi JS: ' + pageErrors[0]);
 });
 test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cảnh nạp khi mở, xem trước 3 từ, phụ đề sáng theo lời, chạm chữ nghe nghĩa, điểm dừng chờ bé, không âm báo sai, xem lại), giọng AI Anh-Anh giữ cả hai giọng, không tệp âm thanh câu chữ, Một hay nhiều? đổi cặp dễ/khó', async () => {
   const fsm = await import('node:fs'); const rd = f => fsm.readFileSync(path.join(ROOT, f), 'utf8');

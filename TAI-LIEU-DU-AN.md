@@ -455,3 +455,12 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Ô ✨ phép màu và rô-bốt 3D chưa tải: biểu tượng vẽ bằng code (`STUDIO_TRAY_ICON`). Hình AI sau này (`STUDIO_ART`) vẫn tự thay chỗ.
 - Thanh thẻ học 📚 và thanh nhảy 💃 nằm ngay trên khay đồ (khay dọc bên cạnh thì sát đáy) – không che vùng trên đầu, không chồng nút quay. Người nhảy mẫu có đầu cáo vẽ bằng code. Đồ mặc định khi không thấy mặt nhỏ hơn, xếp gọn.
 - Test: `studio-no-placeholder` (kèm ảnh `tests/out/studio-drawn-all.png`), `studio-frame-landscape`, `studio-bars-no-cover`; `mini-studio-items` thử ảnh AI thắng hình vẽ.
+
+## 41. 🌱 V0a – bỏ phạt và bỏ sao hiện ra trên toàn app (bản 190)
+- **Sai không phạt ở mọi môn, mọi lớp** (`gradeGame` mặc định `gentle`): mầm non – lớp 3 → bạn đồng hành tự nhận nhầm, cho nghe lại câu; lớp 4 trở lên (`g>=4`, phủ tới lớp 12) → `'teen'`: hiện `.whyhint` khi câu có `why` (hoặc môn có `hint`), không có thì "Chưa khớp – đọc lại câu hỏi rồi thử lần nữa nhé". Không `sfx.bad`, không `Mascot.oops`. Môn có thể truyền `hint:(q, grade)=>…` để gợi ý cách nghĩ theo loại câu (dùng từ V0b).
+- **19 trò Đóng vai**: bỏ `sfx.bad()` và `Mascot.oops()` (giữ cú rung nhẹ của thẻ).
+- **⭐ phương án B**: `addStar()` chỉ đếm ngầm (giữ cho sao lưu, hồ sơ bé), không `showStars`, không cổ vũ; `.starbox` ẩn.
+- **🎓 chọn lớp qua khoá bố mẹ** (`parentGate`); lớp 4+ không gọi "bé" (cả lời nhắc sai).
+- **Toán lớp 5–7**: hàm chung `decK(x, f, how)` làm tròn trên số nguyên (72,835 → 72,84; trước đây 72,83 vì 7283,4999…); `decP(k, p)` viết số chính xác; `dec()` dùng dấu trừ thật "−". Sửa `g5Round`, `g6Dec`, `g7Real` (làm tròn), `g5Mental` (12,34 : 100 = 0,1234, trước đây làm tròn còn 0,123), `g5Cmp` (3,0 ☐ 3,00 từng in thành "3 ☐ 30").
+- **Kỹ năng sống**: thêm dấu phẩy thiếu ở thẻ "Biết điểm mạnh…" (hai thẻ từng bị JS đọc thành một chuỗi, mất thẻ lớp 4 "cảm ơn cô lao công").
+- Test: `math-round-v0a` (10.000 câu mỗi dạng, so với cách tính số nguyên), `v0a-gentle`.

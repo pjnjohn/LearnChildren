@@ -81,7 +81,7 @@ function startRace(stage){
       shuffle(opts).forEach(v=>{ const b=el('button','rc-opt', v===L ? '🏁' : String(v)); b.dataset.v=v; row.appendChild(b);
         b.onclick=()=>{ if(busy) return;
           if(v===want){ b.classList.add('right'); sfx.good && sfx.good(); Hand.clear(); drive(); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); cells[v] && animateOnce(cells[v],'mg-no');
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); cells[v] && animateOnce(cells[v],'mg-no');
           say(tr(`Bé đếm tiếp từ ô ${pos||'xuất phát'} thêm ${total()} ô nhé!`, `Count on ${total()} from ${pos||'start'}!`));
           if(miss>=2){ const ok=row.querySelector(`.rc-opt[data-v="${want}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2200}); for(let i=pos+1;i<=want;i++) later(()=>cells[i] && cells[i].classList.add('blink'), (i-pos)*180); } }; });
     }

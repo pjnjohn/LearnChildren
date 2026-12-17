@@ -78,7 +78,7 @@ function startClinic(stage){
       if(busy) return; const [e,vi,en]=CL_PARTS[id], c=cs(); Hand.clear();
       label.innerHTML=biName(vi, en);
       if(phase!=='part'){ say(biSay(vi, en)); return; }
-      if(id!==c[0]){ miss++; sfx.bad(); animateOnce(b,'mg-no');
+      if(id!==c[0]){ miss++; sfx.tap(); animateOnce(b,'mg-no');
         say(LANG==='en' ? [`That's the ${en}. Listen again!`] : [`Đây là ${vi}`, {lang:'en', text:en}, EN && miss>=1 ? `Bạn ấy nói: ${CL_PARTS[c[0]][1]} đau.` : 'Bé nghe lại nhé!']);
         if(EN && miss===1) bubble.textContent = `${c[4]} (${CL_PARTS[c[0]][1]})`;
         if(miss>=2){ partBtn[c[0]].classList.add('fe-hint'); Hand.tap(partBtn[c[0]], {ms:2200}); } return; }
@@ -91,7 +91,7 @@ function startClinic(stage){
     }
     function tapTool(t, tb){
       if(busy || phase!=='tool') return; const c=cs(), [te,tvi,ten]=CL_TOOLS[t]; Hand.clear();
-      if(t!==c[1]){ miss++; sfx.bad(); animateOnce(tb,'mg-no'); say(LANG==='en' ? [`Hmm, ${ten} won't help the ${CL_PARTS[c[0]][2]}.`] : [`${tvi} chưa giúp được ${CL_PARTS[c[0]][1]} đâu. Bé thử cái khác nhé!`]);
+      if(t!==c[1]){ miss++; sfx.tap(); animateOnce(tb,'mg-no'); say(LANG==='en' ? [`Hmm, ${ten} won't help the ${CL_PARTS[c[0]][2]}.`] : [`${tvi} chưa giúp được ${CL_PARTS[c[0]][1]} đâu. Bé thử cái khác nhé!`]);
         if(miss>=2){ const ok=tray.querySelector(`.vet-tool[data-t="${c[1]}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2200}); } return; }
       busy=true; tb.classList.add('ok'); const fly=el('div','vet-fly', te); mid.appendChild(fly); sfx.pop();
       later(()=>{ fly.remove(); mood.textContent='😊'; burstAt(face, 10); sfx.win && sfx.win(); bubble.textContent=tr('Cảm ơn bác sĩ!','Thank you, doctor!');

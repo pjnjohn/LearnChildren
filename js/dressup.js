@@ -110,7 +110,7 @@ function startDressup(stage){
           },
           onBad(){
             if(busy) return;
-            miss++; sfx.bad(); animateOnce(board, 'mg-no');
+            miss++; sfx.tap(); animateOnce(board, 'mg-no');
             const w=by(order[k]), r=line(`Đây là ${a.vi}. Tớ cần ${w.vi} cơ!`, `This is the ${a.en}. I need the ${w.en}!`);
             bubble.textContent=r.text;
             Mini.ladder({miss, it, items:[...tray.querySelectorAll('.mg-item')], isOk:x=>x.e===order[k], target:board, sayWrong:r.say, sayAgain:()=>request().say});

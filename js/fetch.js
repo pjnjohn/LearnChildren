@@ -99,7 +99,7 @@ function startFetch(stage){
           },
           onBad(){
             if(busy) return;
-            miss++; sfx.bad(); Mascot.oops && Mascot.oops(); animateOnce(box, 'mg-no');
+            miss++; sfx.tap(); animateOnce(box, 'mg-no');
             const w=by(order[k]), r=line(`Đây là ${a[1]}. Tớ cần ${clue ? 'món khác' : w[1]} cơ!`, `This is the ${a[3]}. I need ${clue ? 'something else' : 'the '+w[3]}!`);
             bubble.textContent=r.text;
             Mini.ladder({miss, it, items:[...tray.querySelectorAll('.mg-item')], isOk:x=>x.e===order[k], target:box, sayWrong:r.say, sayAgain:()=>request().say});

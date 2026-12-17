@@ -88,7 +88,7 @@ function startTreasure(stage){
       if(busy) return;
       if(leg>=route.legs.length){ animateOnce(xMark, 'mg-pop'); say(tr('Bé chạm vào dấu nhân để đào nhé!','Tap the cross to dig!')); return; }
       const [want]=route.legs[leg];
-      if(d!==want){ miss++; sfx.bad(); animateOnce(b, 'mg-no'); say(LANG==='en' ? [`Go ${trDir(want,true)}!`] : [`Mình cần đi ${trDir(want)} cơ.`, {lang:'en', text:trDir(want,true)}]);
+      if(d!==want){ miss++; sfx.tap(); animateOnce(b, 'mg-no'); say(LANG==='en' ? [`Go ${trDir(want,true)}!`] : [`Mình cần đi ${trDir(want)} cơ.`, {lang:'en', text:trDir(want,true)}]);
         if(miss>=2){ btns[want].classList.add('fe-hint'); Hand.tap(btns[want], {ms:2200}); } showCard(2500); return; }
       miss=0; Hand.clear(); px+=TR_DIRS[d][0]; py+=TR_DIRS[d][1]; trail(px,py); place(me, px, py); sfx.pop(); inLeg++;
       say(num(inLeg) || String(inLeg));

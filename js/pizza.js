@@ -80,7 +80,7 @@ function startPizza(stage){
     function addServe(){ tools.innerHTML=''; const s=el('button','pi-serve', `✅ ${tr('Giao bánh','Serve')}`); s.onclick=serve; tools.appendChild(s); }
     function chooseCut(n, b){
       if(busy) return; Hand.clear();
-      if(n!==O.b){ miss++; sfx.bad(); animateOnce(b,'mg-no'); say(LANG==='en' ? [`${O.a} out of ${O.b} means cut into ${O.b} equal pieces.`] : [`${O.a} phần ${O.b} là cắt bánh thành ${O.b} phần bằng nhau.`]);
+      if(n!==O.b){ miss++; sfx.tap(); animateOnce(b,'mg-no'); say(LANG==='en' ? [`${O.a} out of ${O.b} means cut into ${O.b} equal pieces.`] : [`${O.a} phần ${O.b} là cắt bánh thành ${O.b} phần bằng nhau.`]);
         if(miss>=2){ const ok=tools.querySelector(`.pi-cut[data-n="${O.b}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2200}); } return; }
       miss=0; sfx.pop(); cut=n; drawPie(); animateOnce(pie,'mg-pop'); addServe();
       say(LANG==='en' ? [`${n} equal pieces! Now pick ${O.a}.`] : [`Bánh có ${n} phần bằng nhau rồi! Bé chạm chọn ${O.a} miếng nhé.`]);
@@ -89,7 +89,7 @@ function startPizza(stage){
       if(sel.has(i)) sel.delete(i); else sel.add(i); sfx.tap(); drawPie(); msg.innerHTML = cut ? `${fracHTML(sel.size, cut)}` : ''; });
     function serve(){
       if(busy) return; Hand.clear(); const n=sel.size;
-      if(n!==O.want){ miss++; sfx.bad(); animateOnce(pie,'mg-no');
+      if(n!==O.want){ miss++; sfx.tap(); animateOnce(pie,'mg-no');
         const why = O.m==='equiv' ? tr(`${O.a}/${O.b} cái bánh bằng ${O.want}/${cut}: bé chọn ${O.want} miếng.`, `${O.a}/${O.b} equals ${O.want}/${cut}.`)
           : O.m==='pct' ? tr(`${O.txt} của ${cut} miếng là ${O.want} miếng.`, `${O.txt} of ${cut} is ${O.want}.`) : tr(`Khách cần ${O.a} miếng.`, `${O.a} pieces, please.`);
         say(miss>=2 ? why : tr(n>O.want ? 'Nhiều quá rồi! Bé đếm lại nhé.' : 'Chưa đủ đâu! Bé đếm lại nhé.', n>O.want ? 'Too much!' : 'Not enough!'));
@@ -104,7 +104,7 @@ function startPizza(stage){
       p.el.querySelector('.pi-on').appendChild(bit); say(rcNumPi(p.n));
       if(gone.size===cut){ const ns=plates.map(p=>p.n);
         if(ns.every(v=>v===ns[0])){ if(lv===0) done(); else askEach(); }
-        else { miss++; sfx.bad(); const lo=plates.reduce((a,b)=>b.n<a.n?b:a), hi=plates.reduce((a,b)=>b.n>a.n?b:a); animateOnce(lo.el,'mg-no');
+        else { miss++; sfx.tap(); const lo=plates.reduce((a,b)=>b.n<a.n?b:a), hi=plates.reduce((a,b)=>b.n>a.n?b:a); animateOnce(lo.el,'mg-no');
           say(LANG==='en' ? ['Not fair! Some friends have more. Tap a slice on a plate to take it back.'] : ['Chưa đều rồi! Có bạn nhiều, có bạn ít.', 'Bé chạm miếng bánh trong đĩa để lấy lại nhé.']);
           if(miss>=2){ const b=hi.el.querySelector('.pi-bit'); if(b){ b.classList.add('fe-hint'); Hand.tap(b, {ms:2200}); } } } }
     }
@@ -116,7 +116,7 @@ function startPizza(stage){
       const opts=[O.each]; for(const v of shuffle([O.each+1, O.each-1, O.each+2])) if(v>=1 && opts.length<3 && !opts.includes(v)) opts.push(v);
       shuffle(opts).forEach(v=>{ const b=el('button','pi-opt', String(v)); b.dataset.v=v; row.appendChild(b);
         b.onclick=()=>{ if(v===O.each){ b.classList.add('right'); msg.textContent=`${cut} : ${O.friends} = ${O.each}`; busy=false; done(); }
-          else { sfx.bad(); animateOnce(b,'mg-no'); say(tr('Bé đếm số miếng trong một đĩa nhé!','Count the slices on one plate!')); } }; });
+          else { sfx.tap(); animateOnce(b,'mg-no'); say(tr('Bé đếm số miếng trong một đĩa nhé!','Count the slices on one plate!')); } }; });
     }
     function done(){
       busy=true; sfx.win && sfx.win(); burstAt(pie, 14);

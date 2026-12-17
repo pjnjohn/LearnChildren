@@ -85,7 +85,7 @@ function startRescue(stage){
       if(p.at==='shore') { say(tr('Bạn ấy an toàn rồi!','Safe and sound!')); return; }
       if(p.at==='boat'){ p.at='rock'; sfx.tap(); render(); save(); say(tr(`Bạn ấy xuống rồi. Thuyền đang chở ${load()}.`, `Off you go. The boat has ${load()}.`)); return; }
       const c=cap(), l=load();
-      if(l+p.w>c){ miss++; sfx.bad(); animateOnce(boatEl,'rs-tilt'); animateOnce(nodes[i],'mg-no');
+      if(l+p.w>c){ miss++; sfx.tap(); animateOnce(boatEl,'rs-tilt'); animateOnce(nodes[i],'mg-no');
         say(LANG==='en' ? [`Too heavy! ${l} and ${p.w} is more than ${c}.`] : [`Nặng quá! ${l} thêm ${p.w} là nhiều hơn ${c} rồi.`, {lang:'en', text:'Too heavy!'}]);
         if(miss>=2) later(hint, 600); return; }
       p.at='boat'; sfx.pop(); render(); save();

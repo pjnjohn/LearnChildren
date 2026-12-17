@@ -131,7 +131,7 @@ function startBalance(stage){
       shuffle(opts).forEach(v=>{ const b=el('button','bal-opt', fmt(v)); b.dataset.v=v; row.appendChild(b);
         b.dataset.ok = v===want ? '1' : '';
         b.onclick=()=>{ if(busy || box.dataset.done) return; if(v===want){ box.dataset.done='1'; b.classList.add('right'); if(onRight){ sfx.good && sfx.good(); onRight(); return; } msg.textContent = T.m==='eq' ? `x = ${T.x}` : `${item()[1]} = ${fmt(want)}`; next(); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); say(ALG.includes(T.m) ? tr('Bé nhìn lại cân nhé: chia đều số khối cho các hộp.','Look at the scale: share the blocks among the boxes.') : T.m==='eq' && T.a>1 ? tr(`Chia đều ${sum(R)} cho ${T.a} hộp nhé!`, `Share ${sum(R)} among ${T.a} boxes!`) : tr('Bé cộng các quả cân trên đĩa phải nhé!','Add up the weights on the right!'));
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); say(ALG.includes(T.m) ? tr('Bé nhìn lại cân nhé: chia đều số khối cho các hộp.','Look at the scale: share the blocks among the boxes.') : T.m==='eq' && T.a>1 ? tr(`Chia đều ${sum(R)} cho ${T.a} hộp nhé!`, `Share ${sum(R)} among ${T.a} boxes!`) : tr('Bé cộng các quả cân trên đĩa phải nhé!','Add up the weights on the right!'));
           if(miss>=2){ const ok=row.querySelector(`.bal-opt[data-v="${want}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } }; });
     }
     /* ---------- tầng đại số (bản 134) ---------- */
@@ -203,7 +203,7 @@ function startBalance(stage){
       const opts=[want]; for(const w of wrongs) if(opts.length<3 && !opts.includes(w)) opts.push(w);
       shuffle(opts).forEach(v=>{ const b=el('button','bal-opt bal-sopt', v); b.dataset.v=v; if(v===want) b.dataset.ok='1'; row.appendChild(b);
         b.onclick=()=>{ if(busy || box.dataset.done) return; if(v===want){ box.dataset.done='1'; b.classList.add('right'); sfx.good && sfx.good(); onRight(); return; }
-          m2++; sfx.bad(); animateOnce(b,'mg-no'); say(tr('Bé đếm lại hộp x và khối còn trên cân nhé!','Count the x boxes and blocks left on the scale!'));
+          m2++; sfx.tap(); animateOnce(b,'mg-no'); say(tr('Bé đếm lại hộp x và khối còn trên cân nhé!','Count the x boxes and blocks left on the scale!'));
           if(m2>=2){ const ok=row.querySelector('[data-ok="1"]'); ok.classList.add('fe-hint'); Hand.tap(ok,{ms:2000}); } }; });
     }
     function next(){

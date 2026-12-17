@@ -108,7 +108,7 @@ function startAquarium(stage){
       let e=2; while(opts.length<3){ const v = typeof want==='number' ? want+e : `${e}:${e+1}`; if(!opts.includes(v)) opts.push(v); e++; }
       shuffle(opts).forEach(v=>{ const b=el('button','aq-opt', fmt(v)); b.dataset.v=v; row.appendChild(b);
         b.onclick=()=>{ if(busy) return; if(String(v)===String(want)){ b.classList.add('right'); Hand.clear(); sfx.good && sfx.good(); (after||right)(); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); buddy(...hintText());
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); buddy(...hintText());
           if(miss>=2){ const ok=row.querySelector(`.aq-opt[data-v="${want}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } }; });
     }
     function hintText(){

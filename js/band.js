@@ -113,7 +113,7 @@ function startBand(stage){
     function judgeCount(){
       if(busy) return;
       if(taps===T.n){ msg.textContent=tr(`${T.n} tiếng! Giống hệt!`, `${T.n} beats! Just the same!`); say(LANG==='en' ? [`${T.n}! Just the same!`] : [`${num(T.n)||T.n} tiếng, giống hệt ${who()}!`]); next(); return; }
-      miss++; sfx.bad(); const had=taps; taps=0;
+      miss++; sfx.tap(); const had=taps; taps=0;
       say(LANG==='en' ? [`${st.who[2]} played ${T.n}, you played ${had}. Listen again!`] : [`${who()} gõ ${num(T.n)||T.n} tiếng, bé gõ ${num(had)||had} tiếng. Nghe lại nhé!`]);
       later(()=>{ dots.innerHTML=''; if(miss>=2) for(let i=0;i<T.n;i++) dots.appendChild(el('span','bn-dot ghost')); playTask(); }, 2600);
     }
@@ -128,7 +128,7 @@ function startBand(stage){
       if(busy) return; const want=T.seq.join();
       if(c===want){ b.classList.add('right'); Hand.clear(); msg.textContent=T.seq.map(k=>k==='q'?'ta':k==='ee'?'ti-ti':(LANG==='en'?'rest':'nghỉ')).join(' · ');
         say(msg.textContent); playTask(); next(); return; }
-      miss++; sfx.bad(); animateOnce(b,'mg-no'); say(tr('Bé nghe lại nhé: ta là một tiếng dài, ti-ti là hai tiếng nhanh.','Listen again: ta is one beat, ti-ti is two quick sounds.')); later(()=>playTask(), 2200);
+      miss++; sfx.tap(); animateOnce(b,'mg-no'); say(tr('Bé nghe lại nhé: ta là một tiếng dài, ti-ti là hai tiếng nhanh.','Listen again: ta is one beat, ti-ti is two quick sounds.')); later(()=>playTask(), 2200);
       if(miss>=2){ const ok=area.querySelector(`.bn-cardopt[data-v="${want}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); }
     }
     // --- lớp 3+: điền nốt cho đủ ô nhịp
@@ -152,7 +152,7 @@ function startBand(stage){
         const parts=T.seq.map(k=>T.m==='frac' ? bnFrac(BN_NOTE[k].d) : bnBeats(BN_NOTE[k].d));
         msg.textContent = parts.join(' + ')+' = '+(T.m==='frac' ? T.sig : bnBeats(T.total));
         say(LANG==='en' ? [`A ${BN_NOTE[o].en}! The bar is full.`] : [`${BN_NOTE[o].vi[0].toUpperCase()+BN_NOTE[o].vi.slice(1)}! Ô nhịp đủ rồi.`]); playTask(); next(); return; }
-      miss++; sfx.bad(); animateOnce(b,'mg-no');
+      miss++; sfx.tap(); animateOnce(b,'mg-no');
       const rest=wd, txt = T.m==='frac' ? tr(`Còn thiếu ${bnFrac(rest)} thôi. ${d>wd?'Nốt này dài quá':'Nốt này ngắn quá'}!`, `Only ${bnFrac(rest)} is missing. That note is too ${d>wd?'long':'short'}!`)
         : tr(`${d>wd?'Dài quá':'Ngắn quá'}! Chỗ trống còn ${bnBeats(rest)} phách.`, `Too ${d>wd?'long':'short'}! The gap needs ${bnBeats(rest)} beat${rest===2?'':'s'}.`);
       say(txt);

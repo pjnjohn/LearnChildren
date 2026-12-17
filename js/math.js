@@ -8,7 +8,11 @@ function mathAnswerSay(a){ return ({'>':tr('dấu lớn hơn','greater than'), '
 const gcd=(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; };
 const lcm=(a,b)=>a/gcd(a,b)*b;
 const fr=(n,d)=>{ if(d<0){ n=-n; d=-d; } const g=gcd(n,d)||1; n/=g; d/=g; return d===1 ? String(n) : `${n}/${d}`; };
-const dec=x=>{ const s=String(Math.round(x*1000)/1000); return LANG==='vi' ? s.replace('.',',') : s; };
+const dec=x=>{ const s=String(Math.round(x*1000)/1000).replace('-','−'); return LANG==='vi' ? s.replace('.',',') : s; };   // V0a: dấu trừ thật "−", không dùng gạch nối
+// V0a: làm tròn trên số nguyên (72,835 → 72,84; không lệch vì số thực 7283,4999…). f = 1, 10, 100; x có tối đa 3 chữ số thập phân
+const decK = (x, f, how) => { const k=Math.round(x*1000), d=1000/f; return Math[how||'round'](k/d)*d/1000; };
+// V0a: viết số k/10^p chính xác (không qua số thực), bỏ số 0 thừa
+const decP = (k, p) => { const neg=k<0; let s=String(Math.abs(k)); while(s.length<=p) s='0'+s; let t=p ? s.slice(0,-p)+'.'+s.slice(-p) : s; if(p) t=t.replace(/0+$/,'').replace(/\.$/,''); t=(neg?'−':'')+t; return LANG==='vi' ? t.replace('.',',') : t; };
 const sgn=n=>n<0?`(${n})`:String(n);
 /* tạo phương án nhiễu quanh đáp án số */
 function numOpts(a, spread=3, fmt=String, allowNeg=false){
@@ -746,7 +750,7 @@ const g4Frac = () => { const tp=top4('Phân số','Fractions'), k=rnd(5);
     return G4(tp, `${FR(a,d1)} ☐ ${FR(b,d2)}`, {a:s, opts:['>','<','=']}, {ex:T2(`Quy đồng: ${FR(a,d1)} = ${FR(L,d2)}`,`Common denominator: ${FR(a,d1)} = ${FR(L,d2)}`)}); }
   const d=randInt(3,9), n=randInt(1,d-1); return G4(tp, T2(`Phân số ${FR(d+n,d)} so với 1 thì:`,`Compared with 1, ${FR(d+n,d)} is:`), opt(T2('lớn hơn 1','greater than 1'), [T2('bé hơn 1','less than 1'), T2('bằng 1','equal to 1')])); };
 /* giá trị của một phân số / số viết bằng chữ ("8/8" → 1): lựa chọn sai không được bằng giá trị với đáp án */
-const frVal = x => { const t=plain(String(x)).replace(/\s/g,''), m=t.match(/^(-?\d+)\/(\d+)$/); return m && +m[2] ? +m[1]/+m[2] : parseFloat(t.replace(',','.')); };
+const frVal = x => { const t=plain(String(x)).replace(/\s/g,'').replace(/−/g,'-'), m=t.match(/^(-?\d+)\/(\d+)$/); return m && +m[2] ? +m[1]/+m[2] : parseFloat(t.replace(',','.')); };
 const frOther = ans => x => Math.abs(frVal(x)-frVal(ans))>1e-9;
 const g4FracOp = () => { const tp=top4('Cộng, trừ, nhân, chia phân số','Operations with fractions'), k=rnd(5);
   if(k===0){ const d1=randInt(2,6), m=randInt(2,3), d2=d1*m, a=randInt(1,d1-1), b=randInt(1,d2-1); const ans=fr(a*m+b, d2);
@@ -836,12 +840,13 @@ const g5DecFrac = () => { const tp=T2('Phân số thập phân, hỗn số','Dec
 const g5Cmp = () => { const tp=T2('So sánh, sắp xếp số thập phân','Comparing decimals'), k=rnd(3);
   if(k===0){ const a=randInt(100,9999)/100, b=Math.random()<0.5 ? r3(a+pick([0.1,-0.1,0.01,-0.01,0.09,-0.9])) : randInt(100,9999)/100; if(b<0) return null; const s=a>b?'>':a<b?'<':'=';
     return G4(tp, `${dec(a)} ☐ ${dec(b)}`, {a:s, opts:['>','<','=']}); }
-  if(k===1){ const a=randInt(1,99)/10; return G4(tp, `${dec(a)} ☐ ${dec(a)}0`, {a:'=', opts:['>','<','=']}, {ex:T2('Thêm chữ số 0 vào bên phải phần thập phân thì số không đổi.','Adding a 0 at the end of the decimal part does not change the number.')}); }
+  if(k===1){ let a; do{ a=randInt(1,99); }while(a%10===0); a/=10; return G4(tp, `${dec(a)} ☐ ${dec(a)}0`, {a:'=', opts:['>','<','=']}, {ex:T2('Thêm chữ số 0 vào bên phải phần thập phân thì số không đổi.','Adding a 0 at the end of the decimal part does not change the number.')}); }
   const base=randInt(1,9), ns=uniq([base+randInt(1,9)/10, base+randInt(1,99)/100, base+randInt(1,9)/100, base+randInt(11,99)/100].map(r3)), big=Math.random()<0.5;
   if(ns.length<4) return null; const ans=big?Math.max(...ns):Math.min(...ns);
   return G4(tp, T2(`Số ${big?'lớn':'bé'} nhất trong các số sau là:`,`Which is the ${big?'largest':'smallest'}?`), {a:dec(ans), opts:ns.map(dec)}); };
 const g5Round = () => { const n=randInt(1000,99999)/1000, tp=T2('Làm tròn số thập phân','Rounding decimals'), [f,vi,en]=pick([[1,'số tự nhiên gần nhất','the nearest whole number'],[10,'hàng phần mười','one decimal place'],[100,'hàng phần trăm','two decimal places']]);
-  const r=Math.round(n*f)/f; return G4(tp, T2(`Làm tròn ${dec(n)} đến ${vi}:`,`Round ${dec(n)} to ${en}:`), dOpt(r, [Math.floor(n*f)/f, Math.ceil(n*f)/f, r+1/f, r-1/f, Math.round(n*f*10)/(f*10)])); };
+  if(Math.round(n*1000)%(1000/f)===0) return null;   // V0a: số đã tròn sẵn thì không hỏi
+  const r=decK(n,f), lo=decK(n,f,'floor'), hi=decK(n,f,'ceil'); return G4(tp, T2(`Làm tròn ${dec(n)} đến ${vi}:`,`Round ${dec(n)} to ${en}:`), dOpt(r, [r===lo?hi:lo, r+1/f, r-1/f, f<100 ? decK(n,f*10) : r+2/f])); };
 const g5AddSub = () => { const a=randInt(100,9999)/100, b=randInt(10,999)/10, add=Math.random()<0.5, x=add?a:r3(a+b), res=add?a+b:a, tp=T2('Cộng, trừ số thập phân','Adding and subtracting decimals');
   return G4(tp, `${dec(x)} ${add?'+':'−'} ${dec(b)} = ?`, dOpt(res, [res+1, res-1, res+0.1, res-0.1, res+10, add?a+b/10:a*10])); };
 const g5Mul = () => { const tp=T2('Nhân số thập phân','Multiplying decimals'), k=rnd(2);
@@ -852,7 +857,10 @@ const g5Div = () => { const tp=T2('Chia số thập phân','Dividing decimals'),
   if(k===1){ const [a,b]=pick([[3,4],[1,4],[7,2],[9,5],[13,4],[7,8],[21,5],[11,2],[27,4],[3,8],[17,5]]); return G4(tp, T2(`${a} : ${b} = ? (viết thành số thập phân)`,`${a} : ${b} = ? (as a decimal)`), dOpt(a/b, [a/b*10, a/b+1, b/a, a/b+0.1, a/b/10, Math.floor(a/b)+0.5])); }
   const b=randInt(2,9)/10, q=randInt(2,60); return G4(tp, `${dec(r3(q*b))} : ${dec(b)} = ?`, dOpt(q, [q/10, q*10, q+1, q-1])); };
 const g5Mental = () => { const a=randInt(101,9999)/100, [f,s]=pick([[10,'× 10'],[100,'× 100'],[1000,'× 1000'],[0.1,'× 0,1'],[0.01,'× 0,01'],[0.1,': 10'],[0.01,': 100'],[10,': 0,1'],[100,': 0,01']]);
-  const ss=LANG==='vi'?s:s.replace(',','.'), res=a*f; return G4(T2('Nhân, chia nhẩm với 10; 100; 0,1; 0,01','Mental ×/÷ by 10, 100, 0.1, 0.01'), `${dec(a)} ${ss} = ?`, dOpt(res, [res*10, res/10, res*100, res/100])); };
+  // V0a: tính trên số nguyên (a = k/100) – không làm tròn mất chữ số (12,34 : 100 = 0,1234), đáp án viết chính xác
+  const ss=LANG==='vi'?s:s.replace(',','.'), k=Math.round(a*100), e=Math.round(Math.log10(f)), P=e2=>e2>=2 ? decP(k*10**(e2-2),0) : decP(k,2-e2);
+  const ans=P(e), ws=uniq([P(e+1), P(e-1), P(e+2), P(e-2)]).filter(x=>x!==ans).slice(0,3);
+  return G4(T2('Nhân, chia nhẩm với 10; 100; 0,1; 0,01','Mental ×/÷ by 10, 100, 0.1, 0.01'), `${dec(a)} ${ss} = ?`, opt(ans, ws)); };
 const g5Ratio = () => { const tp=T2('Tỉ số, tỉ số phần trăm','Ratios and percentages'), k=rnd(4);
   if(k===0){ const b=pick([20,25,40,50]), a=randInt(1,b-1), boys=a, all=b; return G4(tp, T2(`Lớp có ${all} học sinh, trong đó ${boys} bạn nữ. Tỉ số phần trăm của số bạn nữ và số học sinh cả lớp là:`,`A class of ${all} has ${boys} girls. What percentage of the class are girls?`), opt(dec(r3(a*100/b))+'%', [dec(r3(a*100/b/10))+'%', `${a}%`, `${b-a}%`, dec(r3((b-a)*100/b))+'%'])); }
   if(k===1){ const a=randInt(2,9), b=randInt(2,9); if(a===b) return null; return G4(tp, T2(`Có ${a} quả cam và ${b} quả táo. Tỉ số của số cam và số táo là:`,`There are ${a} oranges and ${b} apples. The ratio of oranges to apples is:`), opt(`${a}/${b}`, [`${b}/${a}`, `${a}/${a+b}`, `${b}/${a+b}`])); }
@@ -975,8 +983,8 @@ const g6Frac = () => { const tp=T2('Phân số','Fractions'), k=rnd(6);
     : G4(tp, T2(`Tìm một số biết ${n}/${d} của nó bằng ${part}:`,`${n}/${d} of a number is ${part}. Find the number:`), opt(whole, uniq([part*d, part+d, whole+d, whole*2, whole-d, part*n]).filter(x=>x!==whole && x>0).slice(0,3)), {ex:T2('Lấy giá trị chia cho phân số.','Divide the value by the fraction.')}); };
 const g6Dec = () => { const tp=T2('Số thập phân, tỉ số phần trăm','Decimals and percentages'), k=rnd(4);
   if(k===0){ const a=-randInt(11,999)/10, b=randInt(11,999)/10; return G4(tp, `${dec(a)} + ${dec(b)} = ?`.replace(dec(a), `(${dec(a)})`), dOpt6(r3(a+b), [r3(b-a), r3(a-b), r3(a+b+1), r3(-(a+b))])); }
-  if(k===1){ const n=randInt(1000,99999)/1000, [f,vi,en]=pick([[10,'hàng phần mười','one decimal place'],[100,'hàng phần trăm','two decimal places'],[1,'hàng đơn vị','the nearest unit']]), r=Math.round(n*f)/f;
-    return G4(tp, T2(`Làm tròn ${dec(n)} đến ${vi}:`,`Round ${dec(n)} to ${en}:`), dOpt6(r, [Math.floor(n*f)/f, Math.ceil(n*f)/f, r+1/f, r-1/f])); }
+  if(k===1){ const n=randInt(1000,99999)/1000, [f,vi,en]=pick([[10,'hàng phần mười','one decimal place'],[100,'hàng phần trăm','two decimal places'],[1,'hàng đơn vị','the nearest unit']]), r=decK(n,f), lo=decK(n,f,'floor'), hi=decK(n,f,'ceil'); if(lo===hi) return null;   // V0a: làm tròn trên số nguyên
+    return G4(tp, T2(`Làm tròn ${dec(n)} đến ${vi}:`,`Round ${dec(n)} to ${en}:`), dOpt6(r, [r===lo?hi:lo, r+1/f, r-1/f, r+2/f])); }
   if(k===2){ const b=pick([20,25,40,50,80]), a=randInt(1,b-1); return G4(tp, T2(`Tỉ số phần trăm của ${a} và ${b} là:`,`${a} as a percentage of ${b} is:`), opt(dec(r3(a*100/b))+'%', uniq([dec(r3(a*10/b))+'%', `${a}%`, dec(r3(b*100/a))+'%', dec(r3(a*100/b+5))+'%']).filter(x=>x!==dec(r3(a*100/b))+'%').slice(0,3))); }
   const price=pick([120,150,200,240,300,450])*1000, p=pick([10,15,20,25,30]); return G4(tp, T2(`Một chiếc áo giá ${D4(price)} đồng, giảm giá ${p}%. Số tiền được giảm là:`,`A shirt costs ${D4(price)} dong and is ${p}% off. The discount is:`), opt(D4(price*p/100), uniq([price-price*p/100, price*p/1000, price*p/10, p*1000]).filter(x=>x!==price*p/100).map(D4).slice(0,3))); };
 const dOpt6 = (a, wrongs) => opt(dec(a), uniq(wrongs.map(r3)).filter(x=>x!==a).slice(0,3).map(dec));
@@ -1048,8 +1056,8 @@ const g7Pow = () => { const tp=T2('Luỹ thừa của số hữu tỉ','Powers o
 const g7Real = () => { const tp=T2('Số thực: số vô tỉ, căn bậc hai, giá trị tuyệt đối, làm tròn','Real numbers: irrationals, square roots, absolute value, rounding'), k=rnd(5);
   if(k===0) return G4(tp, T2('Số nào là số vô tỉ?','Which number is irrational?'), o7(pick(['√2','√3','√5','√7','π']), shuffle(['√4','√9','√16',dec(0.5),'1/3','−7',dec(2.25)]).slice(0,3)));
   if(k===1){ const n=randInt(2,30); return G4(tp, `∣−${n}∣ = ?`, o7(n, [`−${n}`, 0, n+1])); }
-  if(k===2){ const x=randInt(1000,99999)/1000, p=pick([1,2]), f=10**p; if(Math.round(x*1000)%10===0) return null; const ans=r3(Math.round(x*f)/f);
-    const ws=uniq([Math.floor(x*f)/f, Math.ceil(x*f)/f, Math.round(x*(p===1?100:10))/(p===1?100:10), ans+1/f, ans-1/f].map(r3)).filter(v=>v!==ans && v>0).map(dec);
+  if(k===2){ const x=randInt(1000,99999)/1000, p=pick([1,2]), f=10**p; if(Math.round(x*1000)%10===0) return null; const ans=r3(decK(x,f));   // V0a: 72,835 → 72,84 (trước đây ra 72,83)
+    const ws=uniq([decK(x,f,'floor'), decK(x,f,'ceil'), decK(x,p===1?100:10), ans+1/f, ans-1/f].map(r3)).filter(v=>v!==ans && v>0).map(dec);
     return G4(tp, T2(`Làm tròn số ${dec(x)} đến hàng phần ${p===1?'mười':'trăm'}:`,`Round ${dec(x)} to the nearest ${p===1?'tenth':'hundredth'}:`), o7(dec(ans), ws)); }
   if(k===3){ let a; do{ a=randInt(2,99); }while(Number.isInteger(Math.sqrt(a))); const n=Math.floor(Math.sqrt(a)), w=T2('và','and');
     return G4(tp, T2(`√${a} nằm giữa hai số nguyên liên tiếp nào?`,`√${a} lies between which two consecutive integers?`), o7(`${n} ${w} ${n+1}`, [`${n-1} ${w} ${n}`, `${n+1} ${w} ${n+2}`, `${n+2} ${w} ${n+3}`])); }

@@ -111,7 +111,7 @@ function startTrain(stage){
       say(nameOf(T.seq[i])); animateOnce(c,'mg-pop'); }
     function choose(v, b){
       if(busy) return; const i=T.blanks[bi], want=T.seq[i];
-      if(tnRound(v)!==tnRound(want)){ miss++; sfx.bad(); animateOnce(b,'mg-no'); animateOnce(cars[i],'mg-no'); hint(i);
+      if(tnRound(v)!==tnRound(want)){ miss++; sfx.tap(); animateOnce(b,'mg-no'); animateOnce(cars[i],'mg-no'); hint(i);
         if(miss>=2){ const ok=[...tray.querySelectorAll('.tn-opt')].find(x=>tnRound(+x.dataset.v)===tnRound(want)); if(ok){ ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } } return; }
       Hand.clear(); miss=0; sfx.pop(); const c=cars[i]; c.classList.remove('empty','cur'); c.classList.add('filled');
       const load=c.querySelector('.tn-load'); load.textContent=show(want); if(T.m==='num' && show(want).length>3) load.classList.add('long'); animateOnce(c,'mg-pop');

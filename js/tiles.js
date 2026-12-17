@@ -123,7 +123,7 @@ function startTiles(stage){
         if(x.after==='fill' && !needLay()) cells.forEach((c,n)=>{ c.style.animationDelay=(n*30)+'ms'; c.classList.add('on'); });
         if(x.diag) floor.insertAdjacentHTML('beforeend','<svg class="tl-diag" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100"/></svg>');
         busy=true; later(()=>{ busy=false; qi++; nextQ(); }, 1300); return; }
-      miss++; sfx.bad(); animateOnce(b,'mg-no'); say(x.hint());
+      miss++; sfx.tap(); animateOnce(b,'mg-no'); say(x.hint());
       if(miss>=2){ const ok=area.querySelector(`.tl-opt[data-v="${x.want}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); }
     }
     function finish(){

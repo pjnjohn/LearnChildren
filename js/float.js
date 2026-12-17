@@ -121,7 +121,7 @@ function startFloat(stage){
       let opts=given; if(!opts){ opts=[want]; }
       shuffle(opts).forEach(v=>{ const b=el('button','fl-opt', fmt(v)); b.dataset.v=v; row.appendChild(b);
         b.onclick=()=>{ if(busy) return; if(String(v)===String(want)){ b.classList.add('right'); Hand.clear(); sfx.good && sfx.good(); ok(); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); say(hintSay());
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); say(hintSay());
           if(miss>=2){ const g=row.querySelector(`.fl-opt[data-v="${want}"]`); g.classList.add('fe-hint'); Hand.tap(g, {ms:2000}); } }; });
       return row;
     }

@@ -62,9 +62,10 @@ function gradeGame(stage, o){
       renderPrompt: (box,q) => { box.append(el('div','mtopic',(q.prev ? `<span class="prevbadge">🔁 ${tr('Ôn lớp '+q.prev,'Review grade '+q.prev)}</span> ` : '')+q.topic), el('div','mq'+(plain(q.q).length>60?' long':''),q.q)); if(o.promptExtra) try{ o.promptExtra(box,q,grade); }catch(e){} },
       onRight: (box,q,b) => { q.picked = b && b.__it!=null ? String(b.__it) : String(q.a); if(q.ex) box.appendChild(el('div','mex','💡 '+q.ex)); if(o.rightExtra) try{ o.rightExtra(box,q,grade); }catch(e){} },
       askText: q => (o.say && o.say(q,grade)) || '',
-      gentle: o.gentle ? ()=>o.gentle(grade) : null,
+      gentle: ()=> o.gentle ? o.gentle(grade) : ((grade==='mn' || +grade<=3) ? true : 'teen'),   // V0a: mọi môn, mọi lớp – không âm báo sai, không mặt buồn
+      hintText: o.hint ? (q=>o.hint(q, grade)) : null,
       rightText: q => [praise(), ...((o.sayRight && o.sayRight(q,grade)) || [])],
-      wrongText: () => tr('Chưa đúng, bé thử lại nhé!','Not quite, try again!')
+      wrongText: () => (grade==='mn' || +grade<=3) ? tr('Mình thử cách khác nhé!','Let\'s try another way!') : tr('Thử lại nhé!','Try again!')   // V0a: lớp 4+ không gọi "bé"
     });
   }
   sel.onchange=()=>{ grade = sel.value==='mn' ? 'mn' : +sel.value; only=null; sfx.whoosh(); run(); };

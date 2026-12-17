@@ -142,7 +142,7 @@ function startRobot(stage){
     const atGoal = () => pos[0]===T.t[0] && pos[1]===T.t[1];
     function stepGo(d){
       if(busy) return; const [dc,dr]=RB_DIR[d], nx=[pos[0]+dc, pos[1]+dr];
-      if(blocked(nx)){ sfx.bad(); animateOnce(robot,'mg-no'); miss++; buddy('Ối, đường này không đi được. Thử hướng khác nhé!','Oops, can\'t go that way. Try another!'); if(miss>=2) showHint(); return; }
+      if(blocked(nx)){ sfx.tap(); animateOnce(robot,'mg-no'); miss++; buddy('Ối, đường này không đi được. Thử hướng khác nhé!','Oops, can\'t go that way. Try another!'); if(miss>=2) showHint(); return; }
       pos=nx; place(robot,pos); sfx.tap(); Hand.clear(); clearHint();
       if(atGoal()){ msg.textContent=`🤖 → ${st.goal}`; won(); }
       else if(miss>=2) showHint();
@@ -160,7 +160,7 @@ function startRobot(stage){
       later(tick, 200);
     }
     function fail(vi,en){
-      sfx.bad(); miss++; buddy(vi,en); const my=gen;
+      sfx.tap(); miss++; buddy(vi,en); const my=gen;
       later(()=>{ if(my!==gen) return; pos=T.s.slice(); place(robot,pos); busy=false; if(miss>=2) showHint(); }, 900);
     }
     function showHint(){
@@ -176,7 +176,7 @@ function startRobot(stage){
       if(!(T.m==='coord' && T.ask==='go' || T.m==='plane' && T.ask==='go' || T.m==='trans')) return;
       const tc = T.t || toCell(T.tp);
       if(c===tc[0] && r===tc[1]){ b.classList.add('right'); Hand.clear(); walkTo(tc, ()=>{ goal.classList.remove('hidden'); msg.textContent = T.m==='coord' ? cellName(tc) : rbPt(...T.tp); won(); }); return; }
-      miss++; sfx.bad(); animateOnce(b,'mg-no'); buddy(...hintText(c,r));
+      miss++; sfx.tap(); animateOnce(b,'mg-no'); buddy(...hintText(c,r));
       if(miss>=2){ const ok=grid.querySelector(`.rb-cell[data-c="${tc[0]}"][data-r="${tc[1]}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); }
     }
     function hintText(c,r){
@@ -196,7 +196,7 @@ function startRobot(stage){
       const opts=[want]; cands.forEach(v=>{ if(opts.length<3 && v!==want && !opts.includes(v)) opts.push(v); });
       shuffle(opts).forEach(v=>{ const b=el('button','rb-opt', v); b.dataset.v=v; row.appendChild(b);
         b.onclick=()=>{ if(busy) return; if(v===want){ b.classList.add('right'); Hand.clear(); const tc=T.t || toCell(T.tp); walkTo(tc, ()=>{ msg.textContent=v; won(); }); return; }
-          miss++; sfx.bad(); animateOnce(b,'mg-no'); buddy(...(T.m==='coord' ? ['Chữ là cột ở dưới, số là hàng bên trái.','Letter = column below, number = row on the left.'] : ['Đi theo trục x trước, rồi theo trục y.','Go along x first, then y.']));
+          miss++; sfx.tap(); animateOnce(b,'mg-no'); buddy(...(T.m==='coord' ? ['Chữ là cột ở dưới, số là hàng bên trái.','Letter = column below, number = row on the left.'] : ['Đi theo trục x trước, rồi theo trục y.','Go along x first, then y.']));
           if(miss>=2){ const ok=row.querySelector(`.rb-opt[data-v="${want}"]`); ok.classList.add('fe-hint'); Hand.tap(ok, {ms:2000}); } }; });
     }
     function won(){

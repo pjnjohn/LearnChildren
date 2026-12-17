@@ -290,7 +290,7 @@ const startLife = (()=>{
     ['🚗',1,'Thắt dây an toàn khi ngồi ô tô.','Fasten your seat belt in the car.','Dây an toàn giữ em an toàn khi xe phanh gấp.','Seat belts keep you safe if the car stops suddenly.',3],
     ['🤝',1,'Khi cãi nhau với bạn, bình tĩnh nói chuyện và làm lành.','When you argue with a friend, talk calmly and make up.','Bình tĩnh nói chuyện giúp hai bạn hiểu nhau.','Talking calmly helps you understand each other.',3],
     ['👊',0,'Đánh bạn khi bạn làm mình bực.','Hit a friend who annoys you.','Đánh nhau không giải quyết được gì.','Fighting never solves anything.',3],
-    ['🌟',1,'Biết điểm mạnh của mình và cố gắng sửa điểm yếu.','Know your strengths and work on your weak points.','Hiểu bản thân giúp em tự tin hơn.','Knowing yourself helps you feel confident.',3]
+    ['🌟',1,'Biết điểm mạnh của mình và cố gắng sửa điểm yếu.','Know your strengths and work on your weak points.','Hiểu bản thân giúp em tự tin hơn.','Knowing yourself helps you feel confident.',3],
     /* Đạo đức lớp 4 (CT 2018): biết ơn người lao động, cảm thông – giúp đỡ người gặp khó khăn, yêu lao động, tôn trọng tài sản của người khác,
        bảo vệ của công, quan hệ bạn bè, quý trọng đồng tiền, quyền và bổn phận của trẻ em */
     ['👷',1,'Chào hỏi, cảm ơn cô lao công, bác bảo vệ, chú công nhân.','Greet and thank the cleaners, guards and workers.','Người lao động làm ra của cải và giữ cho cuộc sống tốt đẹp.','Working people make the things we need and keep life going well.',4],

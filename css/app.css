@@ -1603,3 +1603,5 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .whyhint{margin-top:8px;font-size:.62em;font-weight:600;color:var(--ink-soft,#4c5070);background:rgba(120,140,220,.12);border-radius:12px;padding:6px 12px;display:inline-block}
 /* bản 189: nút chọn của 🌍 có tranh */
 .ewopt .ewpic{display:block;font-size:44px;line-height:1.1;margin:0 auto 4px}.ewopt .ewpic.ewsw{width:44px;height:44px;border-radius:12px}
+/* V0a: ẩn bộ đếm ⭐ toàn app (sao vẫn đếm ngầm, phương án B) */
+.starbox{display:none!important}

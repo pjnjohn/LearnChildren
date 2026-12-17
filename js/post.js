@@ -97,7 +97,7 @@ function startPost(stage){
     function tap(h, b){
       if(busy) return; if(k>=PM_LETTERS) return; Hand.clear();
       const want=todo[k];
-      if(h.id!==want){ miss++; sfx.bad(); animateOnce(b,'mg-no'); const who=town.res[h.id];
+      if(h.id!==want){ miss++; sfx.tap(); animateOnce(b,'mg-no'); const who=town.res[h.id];
         say1.textContent=`${mode==='coord'?'🏠':who} ${addr(h)}`;
         say(LANG==='en' ? [`This is ${addr(h)}.`] : [`Đây là ${addr(h)}.`, 'Bé xem lại thư nhé!']);
         if(miss>=2){ nodes[want].classList.add('fe-hint'); Hand.tap(nodes[want], {ms:2200}); } return; }
