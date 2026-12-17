@@ -418,9 +418,10 @@ const StudioLib = {
   req(mode, fn){ return this.open().then(db=>new Promise((ok,no)=>{ const t=db.transaction('clips', mode), s=t.objectStore('clips'); let out; const r=fn(s);
     if(r) r.onsuccess=()=>{ out=r.result; }; t.oncomplete=()=>ok(out); t.onerror=()=>no(t.error); t.onabort=()=>no(t.error || new DOMException('abort','AbortError')); })); },
   all(){ return this.req('readonly', s=>s.getAll()).then(a=>a||[]); },
-  list(kid){ return this.all().then(a=>a.filter(r=>r.kid===kid).sort((x,y)=>y.ts-x.ts).map(r=>{ const o=Object.assign({}, r); delete o.blob; delete o.parts; return o; })); },
+  list(kid){ return this.all().then(a=>a.filter(r=>r.kid===kid).sort((x,y)=>y.ts-x.ts).map(r=>{ const o=Object.assign({}, r); delete o.blob; delete o.parts; o.hasVoice=!!(r.voice || (r.voices && r.voices.length)); delete o.voice; delete o.voices; return o; })); },
   get(id){ return this.req('readonly', s=>s.get(id)); },
   del(id){ return this.req('readwrite', s=>s.delete(id)); },
+  patch(id, f){ return this.req('readwrite', s=>{ const q=s.get(id); q.onsuccess=()=>{ const r=q.result; if(r) s.put(Object.assign(r, f)); }; }); },   // bản 178: lưu voiceFx (không thêm tệp)
   // xoá hồ sơ bé = rút lại đồng ý: xoá mọi clip của bé (chạy ngầm). Máy chưa từng có thư viện thì không tạo mới.
   delKid(kid){
     const has=window.indexedDB && indexedDB.databases ? indexedDB.databases().then(L=>L.some(x=>x.name==='behocvui-studio'), ()=>true) : Promise.resolve(true);
@@ -437,7 +438,7 @@ Object.assign(Studio, {
     const ctl=el('div','sd-ctl'), lib=el('button','sd-lib','🎞️'), mic=el('button','sd-mic','🎤'), rec=el('button','sd-rec', this.recMime() ? '<i></i>' : '📸');
     lib.setAttribute('aria-label', tr('Thư viện clip','Clip library')); mic.setAttribute('aria-label', tr('Micro','Microphone')); rec.setAttribute('aria-label', this.recMime() ? tr('Quay clip','Record') : tr('Chụp ảnh','Take photo'));
     if(this.recMime()) rec.classList.add('vid');
-    mic.hidden = !this.camAllowed() || !this.recMime();
+    mic.hidden = !this.camAllowed() || !this.recMime() || settings.studioMic===false;   // bản 178: bố mẹ tắt micro
     lib.onclick=()=>{ sfx.tap(); this.libOpen(); }; mic.onclick=()=>{ sfx.tap(); this.mic ? this.micOff() : this.micOn(); }; rec.onclick=()=>this.recPress();
     const count=el('div','sd-count'); count.hidden=true;
     const cards=el('button','sd-cards','📚'); cards.setAttribute('aria-label', tr('Thẻ học','Learning cards')); cards.onclick=()=>{ sfx.tap(); if(typeof StudioCards==='object') StudioCards.pick(this); };   // bản 174
@@ -445,7 +446,7 @@ Object.assign(Studio, {
     ctl.append(rec, cards, dance, mic, lib); root.append(ctl, count); this._ctl=ctl; this.rec={state:'idle', mime:this.recMime()};
   },
   async micOn(){
-    if(this.mic || !this.camAllowed()) return; const A=this.audioOn(); if(!A || !A.dest) return;
+    if(this.mic || !this.camAllowed() || settings.studioMic===false) return; const A=this.audioOn(); if(!A || !A.dest) return;
     try{ const s=await navigator.mediaDevices.getUserMedia({audio:true});
       if(!this.live){ s.getTracks().forEach(t=>t.stop()); return; }
       this.mic=s; this._micSrc=A.ctx.createMediaStreamSource(s); this._micSrc.connect(A.dest);   // chỉ vào clip, không ra loa (tránh hú)
@@ -476,14 +477,16 @@ Object.assign(Studio, {
     const finish=()=>{ if(done) return; done=true; clearTimeout(r.fin); stream.getTracks().forEach(t=>t.stop()); if(r.cancel || this.rec!==r) return;
       if(!chunks.length){ this.rec={state:'idle', mime:r.mime}; this.note('Chưa quay được clip. Bé thử lại nhé!','The clip did not record. Try again!'); return; }
       const blob=new Blob(chunks, {type:(mr.mimeType||r.mime).split(';')[0]}), clip={kind:'video', mime:blob.type, dur:r.dur, blob, thumb:r.thumb};
-      if(typeof StudioCards==='object' && StudioCards.onClip && StudioCards.onClip(this, clip, r)) return;   // bản 175: Bé giới thiệu quay từng đoạn
-      this.review(clip); };
+      const go=()=>{ if(r.cancel || this.rec!==r) return; if(typeof StudioCards==='object' && StudioCards.onClip && StudioCards.onClip(this, clip, r)) return;   // bản 175: Bé giới thiệu quay từng đoạn
+        this.review(clip); };
+      if(typeof StudioVoice==='object') StudioVoice.attach(r, clip).then(go); else go(); };   // bản 178: gắn tệp tiếng riêng của bé (nếu có)
     mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); if(r.state==='saving' && mr.state==='inactive') setTimeout(finish, 60); };   // đoạn cuối sau khi dừng
     mr.onstop=finish; r.finish=finish;
     const max=typeof StudioCards==='object' && StudioCards.cur ? StudioCards.maxMs(this) : this._maxMs;   // thời lượng theo thẻ (quay thường 15 giây)
     Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false, peak:null, max, wore:Object.keys(this.chosen).filter(g=>this.chosen[g]).length});
     this._ctl.querySelector('.sd-rec').classList.add('rec');
-    mr.start(500); r.stop=setTimeout(()=>this.recStop(), max);
+    r.mask=this.chosen.mask || null; mr.start(500); if(typeof StudioVoice==='object') StudioVoice.recStart(this, r);   // bản 178: rãnh tiếng riêng (micro | nhạc), bắt đầu cùng lúc với clip
+    r.stop=setTimeout(()=>this.recStop(), max);
     if(typeof StudioCards==='object' && StudioCards.cur && StudioCards.onRec) StudioCards.onRec(this, r);   // bản 175: thẻ học bắt đầu bước 1
   },
   thumb(){ const c=this.state.canvas, k=200/Math.max(c.width, c.height), t=document.createElement('canvas'); t.width=Math.round(c.width*k); t.height=Math.round(c.height*k);
@@ -492,12 +495,12 @@ Object.assign(Studio, {
     const r=this.rec; if(!r || r.state!=='rec') return; clearTimeout(r.stop);
     r.dur=Math.round((performance.now()-r.t0)/100)/10; r.thumb=this.thumb(); r.state='saving';
     this._ctl.querySelector('.sd-rec').classList.remove('rec'); this._ctl.querySelector('.sd-rec').style.removeProperty('--p');
-    r.big=false; this.size(); try{ r.mr.stop(); }catch(e){}
+    r.big=false; this.size(); try{ r.mr.stop(); }catch(e){} if(typeof StudioVoice==='object') StudioVoice.recStop(r);
     r.fin=setTimeout(()=>{ if(r.finish) r.finish(); }, 1500);   // onstop không đến: tự ghép
   },
   recCancel(){
     const r=this.rec; if(!r) return; clearTimeout(r.timer); clearTimeout(r.stop); clearTimeout(r.fin); r.cancel=true;
-    if(r.mr && r.mr.state!=='inactive'){ try{ r.mr.stop(); }catch(e){} }
+    if(r.mr && r.mr.state!=='inactive'){ try{ r.mr.stop(); }catch(e){} } if(r.vr && r.vr.state!=='inactive'){ try{ r.vr.stop(); }catch(e){} }
     if(r.stream) r.stream.getTracks().forEach(t=>t.stop());
     const cnt=this.root && this.root.querySelector('.sd-count'); if(cnt) cnt.hidden=true;
     if(this._ctl){ const b=this._ctl.querySelector('.sd-rec'); b.classList.remove('rec'); b.style.removeProperty('--p'); }
@@ -518,6 +521,8 @@ Object.assign(Studio, {
     const row=el('div','sd-rrow'); row.append(redo, keep); box.append(media, row); ov.appendChild(box); this.root.appendChild(ov); r.url=url; r.ov=ov;
     this.praise(r, clip, media, box);
     if(typeof StudioCards==='object' && StudioCards.cur && StudioCards.review) StudioCards.review(this, r, clip, media, box);   // bản 175: thẻ mầm non – lời bình mô tả, câu hỏi mở
+    if(typeof StudioVoice==='object' && clip.kind==='video'){ const cu=typeof StudioCards==='object' && StudioCards.cur, card=cu ? {id:cu.id, mn:!!cu.mn} : null;   // bản 178: 🎭 dải giọng (mặc định giọng thật)
+      StudioVoice.strip(this, box, media, {kind:'video', voice:clip.voice, voices:clip.voices, mask:r.mask, card}, {hint:!!card && (card.id==='retell' || card.id==='intro'), onPick:fx=>{ clip.voiceFx=fx; }}); }
   },
   /* bản 173: xem lại xong thì khen nỗ lực (không khen "đẹp/xinh"), và nhảy tới đoạn bé làm hay nhất (tự xem mình làm mẫu) */
   praise(r, clip, media, box){
@@ -530,15 +535,16 @@ Object.assign(Studio, {
     if(best!=null){ const go=()=>{ try{ media.currentTime=best; }catch(e){} }; if(media.readyState>=1) go(); else media.addEventListener('loadedmetadata', go, {once:true}); r.best=best; }
     if(!Grown.on()) setTimeout(()=>{ if(this.rec===r && r.state==='review') say(r.cardMsg || tr(msg[0], msg[1])); }, 500);
   },
-  reviewClose(){ const r=this.rec; if(!r) return; if(r.unchain){ r.unchain(); r.unchain=null; } if(r.ov){ r.ov.querySelectorAll('video,img').forEach(m=>{ m.onerror=null; if(m.pause) m.pause(); m.removeAttribute('src'); if(m.load) m.load(); }); r.ov.remove(); } if(r.url){ const u=r.url; setTimeout(()=>URL.revokeObjectURL(u), 300); } r.ov=null; r.url=null; },   // gỡ nguồn rồi mới thu hồi blob
+  reviewClose(){ const r=this.rec; if(!r) return; if(r.unchain){ r.unchain(); r.unchain=null; } if(r.ov && typeof StudioVoice==='object') StudioVoice.endIn(r.ov); if(r.ov){ r.ov.querySelectorAll('video,img').forEach(m=>{ m.onerror=null; if(m.pause) m.pause(); m.removeAttribute('src'); if(m.load) m.load(); }); r.ov.remove(); } if(r.url){ const u=r.url; setTimeout(()=>URL.revokeObjectURL(u), 300); } r.ov=null; r.url=null; },   // gỡ nguồn rồi mới thu hồi blob
   keep(){
     const r=this.rec; if(!r || r.state!=='review' || r.busy) return; r.busy=true; const c=r.clip;
     const rec={id:'c'+Date.now()+'-'+Math.random().toString(36).slice(2,7), kid:KID, ts:Date.now(), kind:c.kind, mime:c.mime, dur:c.dur, blob:c.blob, thumb:c.thumb};
     if(c.parts) rec.parts=c.parts;   // bản 175: nhiều đoạn, phát nối tiếp
+    if(c.voice) rec.voice=c.voice; if(c.voices) rec.voices=c.voices; if(c.voiceFx) rec.voiceFx=c.voiceFx; if(r.mask) rec.mask=r.mask;   // bản 178: tệp tiếng riêng, giọng đã chọn, mặt nạ lúc quay
     if(typeof StudioDance==='object' && StudioDance.live) rec.dance=true;   // bản 177: nhãn "Nhảy cùng bạn"
     const card=typeof StudioCards==='object' && StudioCards.cur ? {id:StudioCards.cur.id, key:StudioCards.cur.key} : null; if(card) rec.card=card;   // bản 174: nhãn thẻ học
     // bản 173: kiểm chỗ trống trước khi lưu (chừa 20 MB cho dữ liệu học); lần đầu lưu thì xin trình duyệt giữ bộ nhớ (không bị xoá khi máy đầy)
-    studioRoom().then(room=>{ const sz=(c.parts || [c.blob]).reduce((a, b)=>a+b.size, 0); if(room < sz+20e6){ const e=new Error('quota'); e.name='QuotaExceededError'; throw e; } return card ? StudioCards.label(rec) : null; }).then(()=>StudioLib.add(rec)).then(()=>{ studioPersist(); if(rec.card) StudioCards.after(this, rec.card); if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
+    studioRoom().then(room=>{ const sz=(c.parts || [c.blob]).concat(c.voices || (c.voice ? [c.voice] : [])).reduce((a, b)=>a+b.size, 0); if(room < sz+20e6){ const e=new Error('quota'); e.name='QuotaExceededError'; throw e; } return card ? StudioCards.label(rec) : null; }).then(()=>StudioLib.add(rec)).then(()=>{ studioPersist(); if(rec.card) StudioCards.after(this, rec.card); if(this.rec!==r) return; this.reviewClose(); this.rec={state:'idle', mime:r.mime}; sfx.ok && sfx.ok(); say(biSay('Đã lưu vào thư viện','Saved')); },
       e=>{ r.busy=false; if(this.rec!==r) return;
         if(e && (e.name==='QuotaExceededError' || /quota/i.test(e.message||''))) this.note('Bộ nhớ của máy đã đầy. Bố mẹ xoá bớt clip trong thư viện 🎞️ rồi bé giữ lại nhé.','The device storage is full. A parent can delete clips in the 🎞️ library, then keep this one.');
         else this.note('Chưa lưu được clip. Bé thử giữ lại lần nữa nhé.','Could not save the clip. Try again.'); });
@@ -550,11 +556,11 @@ Object.assign(Studio, {
     head.append(cine, close); ov.append(head, grid); this.root.appendChild(ov);
     const fill=()=>StudioLib.list(KID).then(a=>{ grid.innerHTML='';
       if(!a.length){ grid.appendChild(el('div','sd-empty', tr('Chưa có clip nào. Bấm nút đỏ để quay nhé!','No clips yet. Press the red button to record!'))); return; }
-      a.forEach(r=>{ const cd=r.card && typeof StudioCards==='object' ? StudioCards.card(r.card.id) : null, it=el('div','sd-clip'), pv=el('button','sd-pv', (r.thumb ? `<img src="${r.thumb}" alt="">` : '')+`<span>${r.kind==='video' ? '▶' : '📸'}</span>`+(cd ? `<i class="sd-ctag">${cd.ic}${r.card.n ? ' '+r.card.n : ''}</i>` : r.dance ? '<i class="sd-ctag">💃</i>' : ''));
+      a.forEach(r=>{ const cd=r.card && typeof StudioCards==='object' ? StudioCards.card(r.card.id) : null, it=el('div','sd-clip'), pv=el('button','sd-pv', (r.thumb ? `<img src="${r.thumb}" alt="">` : '')+`<span>${r.kind==='video' ? '▶' : '📸'}</span>`+(cd ? `<i class="sd-ctag">${cd.ic}${r.card.n ? ' '+r.card.n : ''}</i>` : r.dance ? '<i class="sd-ctag">💃</i>' : '')+(r.voiceFx && r.voiceFx.id ? '<i class="sd-ctag sdv-tag">🎭</i>' : ''));
         pv.setAttribute('aria-label', r.kind==='video' ? tr('Xem clip','Play clip') : tr('Xem ảnh','View photo'));
         pv.onclick=()=>{ sfx.tap(); this.libView(r.id); };
         const sh=el('button','sd-share','📤'), dl=el('button','sd-del','🗑️'); sh.setAttribute('aria-label', tr('Gửi cho người thân','Share')); dl.setAttribute('aria-label', tr('Xoá','Delete'));
-        sh.onclick=()=>{ sfx.tap(); parentGate(()=>this.share(r.id), {note:tr('Cân nhắc trước khi đăng clip của con lên mạng công khai.','Think twice before posting your child\'s clip publicly online.')}); };
+        sh.onclick=()=>{ sfx.tap(); parentGate(()=>this.share(r.id), {note:tr('Cân nhắc trước khi đăng clip của con lên mạng công khai.','Think twice before posting your child\'s clip publicly online.')+' '+tr('Giọng vui chỉ có khi xem trong app, và không che được danh tính của con.','Fun voices only play inside the app, and they do not hide who your child is.')}); };
         dl.onclick=()=>{ sfx.tap(); parentGate(()=>StudioLib.del(r.id).then(fill)); };
         const bar=el('div','sd-cbar'); bar.append(sh, dl); it.append(pv, bar); grid.appendChild(it); });
     }).catch(()=>{ grid.innerHTML=''; grid.appendChild(el('div','sd-empty', tr('Máy này chưa lưu được clip.','This device cannot store clips.'))); });
@@ -569,7 +575,7 @@ Object.assign(Studio, {
       prev.setAttribute('aria-label', tr('Clip trước','Previous')); next.setAttribute('aria-label', tr('Clip sau','Next'));
       row.append(prev, close, next); box.append(stage, cap, tip, row); ov.appendChild(box); this.root.appendChild(ov);
       let i=0, url=null, tm=0, alive=true;
-      let un=null; const drop=()=>{ if(un){ un(); un=null; } stage.querySelectorAll('video,img').forEach(m=>{ m.onerror=null; m.onended=null; if(m.pause) m.pause(); m.removeAttribute('src'); if(m.load) m.load(); }); if(url){ const u=url; url=null; setTimeout(()=>URL.revokeObjectURL(u), 300); } };   // gỡ nguồn trước rồi mới thu hồi blob (tránh lỗi tải blob đã huỷ)
+      let un=null; const drop=()=>{ if(typeof StudioVoice==='object') StudioVoice.endIn(box); if(un){ un(); un=null; } stage.querySelectorAll('video,img').forEach(m=>{ m.onerror=null; m.onended=null; if(m.pause) m.pause(); m.removeAttribute('src'); if(m.load) m.load(); }); if(url){ const u=url; url=null; setTimeout(()=>URL.revokeObjectURL(u), 300); } };   // gỡ nguồn trước rồi mới thu hồi blob (tránh lỗi tải blob đã huỷ)
       const end=()=>{ alive=false; clearTimeout(tm); drop(); ov.remove(); };
       const show=k=>{ if(!alive) return; i=(k+L.length)%L.length; clearTimeout(tm); drop(); stage.innerHTML='';
         cap.textContent=(labels && labels[i] ? labels[i] : tr(`Clip ${i+1}/${L.length}`, `Clip ${i+1} of ${L.length}`))+' · '+new Date(L[i].ts).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN');
@@ -578,7 +584,8 @@ Object.assign(Studio, {
           const m=r.kind==='video' ? el('video') : el('img'); m.src=url; stage.appendChild(m); ov.dataset.at=i;
           const later=ms=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(i<L.length-1) show(i+1); }, ms); };
           if(r.kind==='video'){ m.playsInline=true; m.setAttribute('playsinline',''); m.controls=true; m.onended=()=>later(1200); m.onerror=()=>later(2500); m.play().catch(()=>{});
-            if(r.parts && r.parts.length>1 && typeof StudioCards==='object'){ m.removeAttribute('src'); un=StudioCards.chain(m, r.parts, false, ()=>later(1200)); } }
+            if(r.parts && r.parts.length>1 && typeof StudioCards==='object'){ m.removeAttribute('src'); un=StudioCards.chain(m, r.parts, false, ()=>later(1200)); }
+            if(typeof StudioVoice==='object') StudioVoice.strip(this, box, m, r, {compare:!!ids, onPick:fx=>{ StudioLib.patch(r.id, {voiceFx:fx}).catch(()=>{}); r.voiceFx=fx; }}); }   // bản 178: màn so sánh (lần 1 và lần 3) không đổi giọng
           else later(4000); }).catch(()=>{}); };
       prev.onclick=()=>{ sfx.tap(); show(i-1); }; next.onclick=()=>{ sfx.tap(); show(i+1); }; close.onclick=()=>{ sfx.tap(); end(); };
       this._cineEnd=end; show(0); }).catch(()=>{});
@@ -587,8 +594,9 @@ Object.assign(Studio, {
     StudioLib.get(id).then(r=>{ if(!r || !this.root) return; const ov=el('div','sd-review'), box=el('div','sd-rbox'), url=URL.createObjectURL(r.blob), m=r.kind==='video' ? el('video') : el('img');
       m.src=url; if(r.kind==='video'){ m.controls=true; m.playsInline=true; m.setAttribute('playsinline',''); m.play().catch(()=>{}); }
       let un=null; if(r.parts && r.parts.length>1 && typeof StudioCards==='object'){ m.removeAttribute('src'); un=StudioCards.chain(m, r.parts, false); }   // nhiều đoạn: phát nối tiếp
-      const close=el('button','sd-redo', '✖ <b>'+tr('Đóng','Close')+'</b>'), row=el('div','sd-rrow'); close.onclick=()=>{ sfx.tap(); if(un) un(); m.removeAttribute('src'); setTimeout(()=>URL.revokeObjectURL(url), 300); ov.remove(); };
-      row.appendChild(close); box.append(m, row); ov.appendChild(box); this.root.appendChild(ov); }).catch(()=>{});
+      const close=el('button','sd-redo', '✖ <b>'+tr('Đóng','Close')+'</b>'), row=el('div','sd-rrow'); close.onclick=()=>{ sfx.tap(); if(typeof StudioVoice==='object') StudioVoice.endIn(box); if(un) un(); m.removeAttribute('src'); setTimeout(()=>URL.revokeObjectURL(url), 300); ov.remove(); };
+      row.appendChild(close); box.append(m, row); ov.appendChild(box); this.root.appendChild(ov);
+      if(typeof StudioVoice==='object') StudioVoice.strip(this, box, m, r, {hint:!!r.card && (r.card.id==='retell' || r.card.id==='intro'), onPick:fx=>{ StudioLib.patch(r.id, {voiceFx:fx}).catch(()=>{}); }}); }).catch(()=>{});   // bản 178
   },
   share(id){
     StudioLib.get(id).then(r=>{ if(!r) return; const type=r.mime.split(';')[0], ext=/mp4/.test(type) ? 'mp4' : /jpeg/.test(type) ? 'jpg' : 'webm';

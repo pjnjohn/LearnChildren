@@ -1411,6 +1411,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .map-learn .mbwhy{flex-basis:100%;font-size:.56em;line-height:1.3;font-weight:700;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-learn.going{transform:scale(.97)}
 .map-mode{display:flex;justify-content:center;gap:6%}
+.map-col .map-mode{gap:3%}
 .map-mode .lnm{width:max(44px,calc(66px*var(--s)));height:max(44px,calc(66px*var(--s)));font-size:max(22px,calc(36px*var(--s)));border-radius:50%;border:0;background:#f1ecdf;cursor:pointer;padding:0}
 .map-mode .lnm.on{background:#ffe08a;box-shadow:0 0 0 calc(4px*var(--s)) #e0a93a}
 .map-q{position:absolute;left:50%;transform:translate(-50%,-50%);width:max(44px,calc(84px*var(--s)));height:max(44px,calc(84px*var(--s)));border-radius:50%;border:0;background:#fffdf6;box-shadow:0 calc(4px*var(--s)) 0 rgba(0,0,0,.14);font-size:max(22px,calc(52px*var(--s)));display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -1430,7 +1431,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 @media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .map-scene{filter:brightness(.9) saturate(.95)} }
 
 /* ===== 🌍 bản 171: thế giới của bé (js/map-world.js) ===== */
-.mw-today{display:flex;justify-content:center;gap:clamp(6px,1.4vw,14px);margin:0 auto 8px;width:100%;max-width:900px;flex:none}
+.mw-today{display:flex;justify-content:center;gap:clamp(6px,1.4vw,14px);margin:0 auto 8px;padding-top:10px;width:100%;max-width:900px;flex:none}
 .mw-card{position:relative;flex:1 1 0;min-width:0;max-width:170px;min-height:64px;border:0;border-radius:20px;background:var(--hc,#7e8ee0);color:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,90,.16);-webkit-tap-highlight-color:transparent;transition:transform .15s}
 .mw-card:active{transform:scale(.95)}
 .mw-card .mwic{font-size:clamp(26px,4.2vmin,38px);line-height:1}

@@ -169,3 +169,16 @@
 .sdd-next{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:4px 6px;border-radius:16px;background:#f4f0fa;opacity:.85}.sdd-next small{font-size:11px;font-weight:700;color:#6b6480}.sdd-next span{font-size:30px;line-height:1.1}
 .sdd-next:empty{display:none}
 [data-mode=dark] .sdd-sbox,[data-mode=dark] .sdd-hud{background:#2a2540;color:#eee8ff}
+/* bản 178: 🎭 giọng đóng vai khi xem lại (sdv-) */
+.sdv-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px;margin:6px 0 2px;max-width:100%}
+.sdv-b{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:6px 4px;border:0;border-radius:22px;background:#f4f0fa;color:#3f3560;font:inherit;cursor:pointer;transition:transform .15s}
+.sdv-b span{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#fff;font-size:34px;line-height:1;box-shadow:0 3px 8px rgba(60,40,90,.15)}
+.sdv-b small{font-size:12px;font-weight:700;line-height:1.2;text-align:center}
+.sdv-b.on{background:#ffe9a8;transform:translateY(-2px)}.sdv-b.on span{box-shadow:0 0 0 3px #ffb300}
+.sdv-b.real{background:#e6f4ea}.sdv-b.real.on{background:#c9ecd3}.sdv-b.real.on span{box-shadow:0 0 0 3px #3fa35b}
+.sdv-b.match{background:#fde3ef}.sdv-b.match span{animation:sdv-glow 1.6s ease-in-out 3}
+.sdv-b.last small::after{content:' •';color:#c2185b}
+.sdv-tip{flex-basis:100%;text-align:center;font-weight:700;font-size:15px;color:#7a4b00;background:#fff3cd;border-radius:14px;padding:6px 10px}
+@keyframes sdv-glow{50%{box-shadow:0 0 0 6px rgba(255,105,180,.35)}}
+@media (prefers-reduced-motion:reduce){ .sdv-b.match span{animation:none} }
+[data-mode=dark] .sdv-b{background:#2f2a48;color:#eee8ff}[data-mode=dark] .sdv-b span{background:#3a3458}

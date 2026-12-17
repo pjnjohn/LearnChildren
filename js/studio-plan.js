@@ -196,15 +196,15 @@ Object.assign(StudioCards, {
   /* Bé giới thiệu: mỗi câu hỏi một đoạn; còn câu thì quay tiếp, hết câu thì xem lại cả chuỗi */
   onClip(S, clip, r){
     const c=this.cur; if(!c || !c.mn || c.id!=='intro' || clip.kind!=='video') return false;
-    c.parts.push(clip.blob); c.durs=(c.durs||[]).concat(clip.dur||0); if(!c.thumb) c.thumb=clip.thumb;
+    c.parts.push(clip.blob); c.voices=(c.i===0 ? [] : (c.voices||[])).concat(clip.voice || null); c.durs=(c.durs||[]).concat(clip.dur||0); if(!c.thumb) c.thumb=clip.thumb;   // bản 178: mỗi đoạn một tệp tiếng
     if(c.i<c.steps.length-1){ c.i++; c.phase='seg'; S.rec={state:'idle', mime:r.mime}; this.bar(S);
       setTimeout(()=>{ if(this.cur===c && c.phase==='seg' && S.rec && S.rec.state==='idle') S.recPress(); }, 900); return true; }
-    clip.parts=c.parts.slice(); clip.blob=clip.parts[0]; clip.thumb=c.thumb; clip.dur=Math.round(c.durs.reduce((a, b)=>a+b, 0)*10)/10; c.phase='rec'; return false;
+    clip.parts=c.parts.slice(); clip.blob=clip.parts[0]; if(c.voices && c.voices.length===c.parts.length && c.voices.every(Boolean)) clip.voices=c.voices.slice(); clip.thumb=c.thumb; clip.dur=Math.round(c.durs.reduce((a, b)=>a+b, 0)*10)/10; c.phase='rec'; return false;
   },
   /* phát nối tiếp nhiều đoạn trong một thẻ video (không ghép file) */
   chain(v, blobs, loop, done){
     let i=0, url=null, alive=true;
-    const set=()=>{ const old=url; url=URL.createObjectURL(blobs[i]); v.src=url; v.play().catch(()=>{}); if(old) setTimeout(()=>URL.revokeObjectURL(old), 300); };
+    const set=()=>{ const old=url; url=URL.createObjectURL(blobs[i]); v.dataset.part=i; v.src=url; v.play().catch(()=>{}); if(old) setTimeout(()=>URL.revokeObjectURL(old), 300); };
     v.loop=false; v.onended=()=>{ if(!alive) return; if(i<blobs.length-1){ i++; set(); } else if(loop){ i=0; set(); } else if(done) done(); };
     set(); v.dataset.parts=blobs.length;
     return ()=>{ alive=false; v.onended=null; try{ v.pause(); }catch(e){} v.removeAttribute('src'); try{ v.load(); }catch(e){} if(url){ const u=url; url=null; setTimeout(()=>URL.revokeObjectURL(u), 300); } };
@@ -288,9 +288,9 @@ Object.assign(StudioCards, {
           const pv=el('button','sdk-pcv', `<img src="${r.thumb||''}" alt=""><span>▶</span>`), d=new Date(r.ts).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN');
           pv.onclick=()=>{ sfx.tap(); this.pcPlay(ov, [r.id]); };
           const sh=el('button','sdk-pcx','📤'), del=el('button','sdk-pcx','🗑️'); sh.setAttribute('aria-label', tr('Chia sẻ','Share')); del.setAttribute('aria-label', tr('Xoá','Delete'));
-          sh.onclick=()=>{ sfx.tap(); const go=()=>Studio.share(r.id); if(typeof parentGate==='function') parentGate(go, {note:tr('Cân nhắc trước khi đăng clip của con lên mạng công khai.','Think twice before posting your child\'s clip publicly.')}); else go(); };
+          sh.onclick=()=>{ sfx.tap(); const go=()=>Studio.share(r.id); if(typeof parentGate==='function') parentGate(go, {note:tr('Cân nhắc trước khi đăng clip của con lên mạng công khai. Giọng vui chỉ có khi xem trong app, và không che được danh tính của con.','Think twice before posting your child\'s clip publicly. Fun voices only play inside the app, and they do not hide who your child is.')}); else go(); };
           del.onclick=()=>{ sfx.tap(); const go=()=>StudioLib.del(r.id).then(fill); if(typeof parentGate==='function') parentGate(go); else go(); };
-          it.append(pv, el('small','', d+(r.card.first ? ' · 🌱 '+tr('clip đầu tiên','first clip') : '')), el('div','sdk-pca'));
+          it.append(pv, el('small','', d+(r.card.first ? ' · 🌱 '+tr('clip đầu tiên','first clip') : '')+(r.voiceFx && r.voiceFx.id ? ' · 🎭' : '')), el('div','sdk-pca'));
           it.lastChild.append(sh, del); list.appendChild(it); }); sec.appendChild(list); body.appendChild(sec); });
     }).catch(()=>{ body.textContent=tr('Chưa mở được thư viện clip.','Could not open the clip library.'); });
     fill(); return ov;

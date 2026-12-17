@@ -26,7 +26,7 @@ const MAP = {
   ROW:{gap:50, ground:30, rows:[[['learn',360],['words',330],['explore',330],['create',310]], [['play',340],['mini',480],['quest',250],['corner',270]]]},
   COL:{gap:40, ground:30, rows:[[['learn',460],['corner',380]], [['words',450],['explore',450]], [['create',440],['play',460]], [['mini',600],['quest',280]], [['world',900,180]]]},
   /* bản 174: màn dọc thấp (điện thoại có thanh Safari): 3 cột – rộng hơn, đỡ hở hai bên. Chọn giữa COL và COL3 bố cục nào cho hình to hơn */
-  COL3:{gap:40, ground:30, rows:[[['learn',400],['words',380],['explore',380]], [['create',370],['play',390],['corner',320]], [['mini',560],['quest',260]], [['world',1100,170]]]}
+  COL3:{gap:40, ground:30, rows:[[['learn',460],['words',350],['explore',350]], [['create',370],['play',390],['corner',320]], [['mini',560],['quest',260]], [['world',1100,170]]]}
 };
 /* bố cục đang dùng: {W, H, places, row} – kind: false (bản đồ rộng) | 'row' | 'col' */
 function mapLayout(kind, aspect){   // aspect = cao/rộng của khung: còn dư chiều cao thì giãn khoảng giữa các hàng cho kín màn
@@ -65,7 +65,8 @@ const MapHome = {
     if(td && innerHeight<430 && innerWidth>innerHeight*1.5){ const wr=el('div','mw-wrap'); td.classList.add('mw-col'); wr.append(td, scroll); box.appendChild(wr); }   // màn thấp (điện thoại ngang): thành cột bên trái
     else { if(td) box.appendChild(td); box.appendChild(scroll); }   // gắn trước để đo khung còn lại, chọn bố cục
     const rm=this.room(scroll), kd=this.useRow(scroll), sc=L=>Math.min(rm.W/L.W, rm.H/L.H);
-    const Lay=kd==='col' && sc(mapLayout('col3')) > sc(mapLayout('col')) ? mapLayout('col3', rm.H/rm.W) : mapLayout(kd, rm.H/rm.W);   /* màn dọc: 4 hàng hay 3 cột, cái nào hình to hơn */ scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
+    const fl=L=>sc(L)*L.W/rm.W, c2=kd==='col' && mapLayout('col', rm.H/rm.W), c3=kd==='col' && mapLayout('col3', rm.H/rm.W);   /* bản 178: màn dọc – ưu tiên bố cục kín bề ngang (không hở hai bên); cùng kín hoặc cùng hở thì lấy bố cục hình to hơn */
+    const Lay=kd!=='col' ? mapLayout(kd, rm.H/rm.W) : ((fl(c3)>=0.97)!==(fl(c2)>=0.97) ? (fl(c3)>=0.97 ? c3 : c2) : (sc(c3)>sc(c2) ? c3 : c2));   /* màn dọc: 4 hàng hay 3 cột, cái nào hình to hơn */ scroll.classList.toggle('map-row', Lay.row==='row'); scroll.classList.toggle('map-col', Lay.row==='col');
     const bg=el('img','map-bg'); bg.src=MAP.dir+MAP.bg; bg.alt=''; bg.draggable=false; scene.appendChild(bg);
     // chuyển động nhẹ: mây trôi, khói ống khói (chỉ transform/opacity; tắt khi máy bật giảm chuyển động)
     for(let i=0;i<3;i++){ const c=el('span','map-cloud'); c.style.top=(4+i*9)+'%'; c.style.animationDelay=(-i*23)+'s'; c.style.setProperty('--cs', (0.8+i*0.25).toFixed(2)); scene.appendChild(c); }

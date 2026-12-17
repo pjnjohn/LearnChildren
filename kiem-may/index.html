@@ -40,6 +40,8 @@
        5. Xong, bấm <b>Sao chép kết quả</b> và gửi cho Claude.</p>
     <button id="go">▶️ Bắt đầu đo</button>
     <label class="small"><input type="checkbox" id="long"> Đo thêm 3 phút xem máy có nóng, chậm dần không</label>
+    <p><b>🎤 Đo âm thanh cho 🎭 Giọng đóng vai</b> (khoảng 25 giây): ghi 5 giây micro, thử giải mã tệp vừa ghi, đo thời gian xử lý 15 giây tiếng. Tiếng chỉ xử lý trong máy, không lưu, không gửi đi.</p>
+    <button id="aud" class="alt">🎤 Đo âm thanh</button>
   </div>
 
   <div class="card hide" id="run">
@@ -61,6 +63,49 @@
     <textarea id="txt" readonly></textarea>
   </div>
 </main>
+<script src="../js/studio-voice.js"></script>
+<script>
+/* bản 178: phép đo âm thanh – ghi 5 giây micro, decodeAudioData tệp vừa ghi, render offline 15 giây qua chuỗi giọng chuột */
+async function audioTest(){
+  const out = [], put = (k, ok, more) => out.push((ok ? '✅ ' : '❌ ') + k + ': ' + (ok ? 'được' : 'lỗi') + (more ? ' (' + more + ')' : ''));
+  $('intro').classList.add('hide'); $('out').classList.add('hide'); $('run').classList.remove('hide'); $('stage').style.display = 'none';
+  let blob = null, mime = '', ctx = null, s = null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); try { await ctx.resume(); } catch (e) {}
+    setNow('Xin quyền micro… rồi nói vài câu trong 5 giây', 0.05);
+    s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const src = ctx.createMediaStreamSource(s), dest = ctx.createMediaStreamDestination(); src.connect(dest);
+    for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']) { try { if (MediaRecorder.isTypeSupported(m)) { mime = m; break; } } catch (e) {} }
+    const mr = new MediaRecorder(dest.stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : {}), ch = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+    const t0 = performance.now(); mr.start(500);
+    for (let k = 1; k <= 5; k++) { await new Promise(r => setTimeout(r, 1000)); setNow('Đang ghi… ' + (5 - k) + ' giây', 0.05 + k * 0.1); }
+    await new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; mr.onstop = () => setTimeout(f, 60); mr.stop(); setTimeout(f, 1500); });
+    blob = new Blob(ch, { type: (mr.mimeType || mime).split(';')[0] });
+    put('Ghi 5 giây micro', blob.size > 0, (blob.type || '?') + ', ' + Math.round(blob.size / 1024) + ' KB, ' + Math.round(performance.now() - t0) + ' ms');
+  } catch (e) { put('Ghi 5 giây micro', false, (e && (e.name || e.message)) || e); }
+  try { s && s.getTracks().forEach(t => t.stop()); } catch (e) {}
+  if (blob && blob.size) {
+    setNow('Thử giải mã tệp vừa ghi…', 0.7);
+    try { const ab = await blob.arrayBuffer(), t = performance.now(); const buf = await new Promise((ok, no) => { const p = ctx.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+      put('Giải mã tệp vừa ghi (decodeAudioData)', true, buf.numberOfChannels + ' kênh, ' + buf.duration.toFixed(1) + ' giây, ' + Math.round(performance.now() - t) + ' ms');
+    } catch (e) { put('Giải mã tệp vừa ghi (decodeAudioData)', false, ((e && (e.name || e.message)) || 'không rõ') + ' – máy này sẽ không hiện dải giọng'); }
+  }
+  setNow('Đo xử lý offline 15 giây…', 0.85);
+  try { const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, sr = 44100, oc = new OAC(1, sr * 15, sr), b = oc.createBuffer(1, sr * 15, sr), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = 0.3 * Math.sin(i / sr * 2 * Math.PI * (220 + 80 * Math.sin(i / sr * 3)));
+    const src = oc.createBufferSource(); src.buffer = b; const g = buildVoiceGraph(oc, 'mouse', 0); src.connect(g.input); g.output.connect(oc.destination); src.start(0);
+    const t = performance.now(); await new Promise((ok, no) => { oc.oncomplete = ok; const p = oc.startRendering(); if (p && p.catch) p.catch(no); });
+    put('Xử lý offline 15 giây (giọng chuột)', true, Math.round(performance.now() - t) + ' ms');
+  } catch (e) { put('Xử lý offline 15 giây (giọng chuột)', false, (e && (e.name || e.message)) || e); }
+  try { ctx && ctx.close(); } catch (e) {}
+  $('run').classList.add('hide'); $('out').classList.remove('hide');
+  $('verdict').textContent = out.every(x => x.indexOf('✅') === 0) ? '✅ Máy này dùng được 🎭 Giọng đóng vai.' : '🔶 Có phép đo lỗi – xem từng dòng bên dưới.';
+  $('tbl').innerHTML = out.map(x => '<tr><td>' + x + '</td></tr>').join(''); $('notes').textContent = 'Tiếng chỉ xử lý trong máy, không lưu, không gửi đi.';
+  $('txt').value = ['ĐO ÂM THANH STUDIO – ' + new Date().toISOString(), 'Máy: ' + navigator.userAgent].concat(out).join('\n');
+}
+document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('aud'); if (b) b.onclick = audioTest; });
+</script>
 <video id="cam" playsinline muted style="display:none"></video>
 <script>
 'use strict';

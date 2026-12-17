@@ -1088,6 +1088,84 @@ test('mini-studio-dance-move: bản 177 – 💃 Nhảy cùng bạn (mầm non):
   eq(pageErrors.join(' | '), '', 'lỗi JS (không camera)');
 });
 
+test('mini-studio-voice: bản 178 – 🎭 giọng đóng vai khi xem lại: rãnh tiếng riêng (micro | nhạc) lưu kèm clip và xoá theo clip, theo hồ sơ; mặc định giọng thật; chọn giọng thì lưu voiceFx, không thêm tệp; không createMediaElementSource; giải mã lỗi thì về giọng gốc; thẻ tiếng Anh, đọc to, nói theo, màn so lần 1 và lần 3 không có dải giọng; mầm non không có giọng quái vật; có limiter; công tắc bố mẹ; clip chia sẻ là bản gốc', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  await ev(`window.__mes=0; const AC=window.AudioContext; const _m=AC.prototype.createMediaElementSource; AC.prototype.createMediaElementSource=function(){ __mes++; return _m.apply(this, arguments); };
+    window.__tele=[]; const th=Tele.hit; Tele.hit=function(p){ __tele.push(p); };`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera' && !!Studio.state.stream`, 8000); await sleep(300);
+  const W = `const w=ms=>new Promise(r=>setTimeout(r,ms)), until=async(f,n)=>{ for(let i=0;i<(n||80) && !f();i++) await w(50); return f(); };`;
+  // quay một clip có micro, đeo mặt nạ gấu
+  const o1 = await ev(`(async()=>{ ${W} const o={}; await Studio.micOn(); o.mic=!!Studio.mic; Studio.pick('mask-bear'); Studio._countMs=200; Studio._maxMs=2200; Studio.recPress();
+    await until(()=>Studio.rec && Studio.rec.state==='review', 160); const r=Studio.rec, c=r.clip; o.state=r.state; o.voice=!!c.voice && c.voice.size; o.vtype=c.voice && c.voice.type; o.mask=r.mask;
+    const bar=document.querySelector('#stage .sd-review .sdv-bar'); o.bar=!!bar; o.ids=bar ? [...bar.querySelectorAll('.sdv-b')].map(b=>b.dataset.id) : []; o.on=bar && bar.querySelector('.sdv-b.on').dataset.id;
+    o.match=bar && bar.querySelector('.sdv-b.match') && bar.querySelector('.sdv-b.match').dataset.id; const v=document.querySelector('#stage .sd-review video'); o.muted=v.muted;
+    o.text=document.querySelector('#stage').textContent; return o; })()`);
+  assert(o1.mic && o1.state === 'review', 'quay xong có micro ' + JSON.stringify(o1));
+  assert(o1.voice > 0 && /audio/.test(o1.vtype), 'có tệp tiếng riêng của bé ' + JSON.stringify(o1));
+  assert(o1.bar && o1.ids[0] === 'real' && o1.on === 'real' && !o1.muted, 'mặc định giọng thật, nút Giọng thật đứng đầu ' + JSON.stringify(o1));
+  eq(o1.ids.slice().sort().join(), 'bear,mouse,real,robot', 'mầm non: chỉ chuột, gấu, rô-bốt (không quái vật, không tiếng vọng)');
+  assert(o1.mask === 'mask-bear' && o1.match === 'bear' && o1.ids[1] === 'bear', 'đeo mặt nạ gấu: giọng gấu đứng đầu dải, nổi lên ' + JSON.stringify(o1));
+  assert(!/ẩn danh|anonymous/i.test(o1.text), 'không gọi là ẩn danh'); await shot('studio-voice');
+  // chọn giọng chuột: video tắt tiếng, tiếng bé qua chuỗi hiệu ứng có limiter, gain ≤ 1
+  const o2 = await ev(`(async()=>{ ${W} const o={}; const v=document.querySelector('#stage .sd-review video'), P=v._voice; document.querySelector('#stage .sdv-b[data-id="mouse"]').click();
+    await until(()=>!!P.src, 60); o.src=!!P.src; o.muted=v.muted; o.on=document.querySelector('#stage .sdv-b.on').dataset.id; o.lim=P.g && P.g.limiter instanceof DynamicsCompressorNode; o.norm=P.g && P.g.norm.gain.value;
+    o.delays=P.g && P.g.nodes.filter(n=>n instanceof DelayNode).length; o.ch=(await P.bufs[0]).numberOfChannels; await w(700); o.drift=Math.abs(P.drift||0); o.fx=Studio.rec.clip.voiceFx;
+    document.querySelector('#stage .sdv-b[data-id="real"]').click(); await w(100); o.realMuted=v.muted; o.realSrc=!!P.src;
+    document.querySelector('#stage .sdv-b[data-id="mouse"]').click(); await until(()=>!!P.src, 40); return o; })()`);
+  assert(o2.src && o2.muted && o2.on === 'mouse', 'chạm giọng chuột: nghe ngay qua chuỗi hiệu ứng, video tắt tiếng ' + JSON.stringify(o2));
+  assert(o2.lim && o2.norm <= 1 && o2.delays >= 2, 'có limiter, gain ≤ 1, đổi cao độ bằng hai DelayNode ' + JSON.stringify(o2));
+  eq(o2.ch, 2, 'tệp tiếng 2 kênh (micro | nhạc)'); assert(o2.drift < 0.25, 'tiếng và hình khớp ' + o2.drift);
+  assert(o2.fx && o2.fx.id === 'mouse' && o2.fx.v === 1, 'lưu voiceFx {id, v} ' + JSON.stringify(o2.fx));
+  assert(!o2.realMuted && !o2.realSrc, 'về Giọng thật: video có tiếng, dừng chuỗi hiệu ứng');
+  // giữ clip: bản ghi có voice + voiceFx + mask, không thêm tệp nào khác; đổi giọng trong thư viện chỉ sửa voiceFx
+  const o3 = await ev(`(async()=>{ ${W} const o={}; document.querySelector('#stage .sd-keep').click(); await until(()=>Studio.rec.state==='idle', 80); await w(200);
+    const L=await StudioLib.list(KID); const id=L[0].id, r=await StudioLib.get(id); o.id=id; o.blobs=Object.keys(r).filter(k=>r[k] instanceof Blob).sort().join(); o.fx=r.voiceFx; o.mask=r.mask; o.hasVoice=L[0].hasVoice; o.listVoice='voice' in L[0];
+    Studio.libOpen(); await w(400); o.tag=[...document.querySelectorAll('#stage .sd-libv .sd-ctag')].map(x=>x.textContent).join(''); document.querySelector('#stage .sd-libv .sd-close').click();
+    Studio.libView(id); await until(()=>!!document.querySelector('#stage .sd-review .sdv-bar'), 40); o.libOn=document.querySelector('#stage .sdv-b.on').dataset.id; o.last=!!document.querySelector('#stage .sdv-b.last[data-id="mouse"]');
+    document.querySelector('#stage .sdv-b[data-id="robot"]').click(); await w(500); const r2=await StudioLib.get(id); o.fx2=r2.voiceFx; o.blobs2=Object.keys(r2).filter(k=>r2[k] instanceof Blob).sort().join(); o.same=r2.voice.size===r.voice.size;
+    const v=document.querySelector('#stage .sd-review video'), P=v._voice; [...document.querySelectorAll('#stage .sd-review .sd-redo')].pop().click(); await w(100); o.ended=!P.alive && !P.src && P.bufs.length===0; return o; })()`);
+  eq(o3.blobs, 'blob,voice', 'chỉ có clip gốc và tệp tiếng (không lưu bản đã đổi giọng)');
+  assert(o3.fx && o3.fx.id === 'mouse' && o3.mask === 'mask-bear' && o3.hasVoice && !o3.listVoice, 'bản ghi có voiceFx và mask ' + JSON.stringify(o3));
+  assert(/🎭/.test(o3.tag), 'thư viện có nhãn 🎭'); assert(o3.libOn === 'real' && o3.last, 'mở lại: vẫn bắt đầu bằng giọng thật, đánh dấu giọng lần trước');
+  assert(o3.fx2 && o3.fx2.id === 'robot' && o3.blobs2 === 'blob,voice' && o3.same, 'đổi giọng chỉ sửa voiceFx, không thêm tệp ' + JSON.stringify(o3));
+  assert(o3.ended, 'đóng màn xem: ngắt node, bỏ buffer');
+  eq(await ev(`__mes`), 0, 'không gọi createMediaElementSource');
+  // clip chia sẻ là bản gốc
+  const o4 = await ev(`(async()=>{ ${W} const L=await StudioLib.list(KID), r=await StudioLib.get(L[0].id); let F=null; navigator.canShare=()=>true; navigator.share=x=>{ F=x.files; return Promise.resolve(); };
+    Studio.share(r.id); await until(()=>!!F, 40); return {n:F && F.length, type:F && F[0].type, same:F && F[0].size===r.blob.size}; })()`);
+  assert(o4.n === 1 && /video/.test(o4.type) && o4.same, 'chia sẻ: chỉ clip gốc ' + JSON.stringify(o4));
+  // giải mã lỗi: lặng lẽ về giọng gốc, ghi telemetry một lần; clip cũ không có rãnh tiếng: không có dải giọng
+  const o5 = await ev(`(async()=>{ ${W} const o={}; const L=await StudioLib.list(KID), r=await StudioLib.get(L[0].id);
+    await StudioLib.add(Object.assign({}, r, {id:'cbad', ts:Date.now()-5e6, voice:new Blob(['khong phai am thanh'], {type:'audio/webm'}), voiceFx:null}));
+    await StudioLib.add(Object.assign({}, r, {id:'cold', ts:Date.now()-6e6, voice:undefined, voiceFx:null}));
+    Studio.libView('cbad'); await until(()=>!!document.querySelector('#stage .sd-review .sdv-bar'), 40); const v=document.querySelector('#stage .sd-review video'), P=v._voice;
+    document.querySelector('#stage .sdv-b[data-id="robot"]').click(); await until(()=>P.failed, 60); await w(100); o.failed=P.failed; o.on=document.querySelector('#stage .sdv-b.on').dataset.id; o.muted=v.muted; o.tele=__tele.filter(x=>x==='voicefx/decode-fail').length;
+    document.querySelector('#stage .sdv-b[data-id="mouse"]').click(); await until(()=>P.failed && P.fx==='real', 40); await w(300); o.tele2=__tele.filter(x=>x==='voicefx/decode-fail').length;
+    [...document.querySelectorAll('#stage .sd-review .sd-redo')].pop().click(); await w(100);
+    Studio.libView('cold'); await w(600); o.old=!!document.querySelector('#stage .sd-review .sdv-bar'); [...document.querySelectorAll('#stage .sd-review .sd-redo')].pop().click(); await w(100);
+    // công tắc bố mẹ tắt: không có dải giọng
+    settings.studioVoiceFx=false; Studio.libView(L[0].id); await w(600); o.off=!!document.querySelector('#stage .sd-review .sdv-bar'); [...document.querySelectorAll('#stage .sd-review .sd-redo')].pop().click(); settings.studioVoiceFx=true; await w(100);
+    // thẻ cần nghe đúng âm, màn so sánh
+    o.cards=['english','read'].map(id=>StudioVoice.allowed({kind:'video', voice:r.voice, card:{id, mn:true}})).concat(StudioVoice.allowed({kind:'video', voice:r.voice, card:{id:'read', mn:false}}), StudioVoice.allowed({kind:'video', voice:r.voice}, {compare:true}));
+    o.okCards=['retell','intro'].map(id=>StudioVoice.allowed({kind:'video', voice:r.voice, card:{id, mn:true}}));
+    Studio.cinema([L[0].id, 'cbad'], ['Lần 1','Lần 3']); await w(800); o.cmp=!!document.querySelector('#stage .sd-cinema .sdv-bar'); if(Studio._cineEnd) Studio._cineEnd(); await w(100);
+    await StudioLib.del('cold'); await StudioLib.del('cbad'); Studio.cinema(); await w(800); o.cine=!!document.querySelector('#stage .sd-cinema .sdv-bar'); if(Studio._cineEnd) Studio._cineEnd();
+    return o; })()`);
+  assert(o5.failed && o5.on === 'real' && !o5.muted, 'giải mã lỗi: về giọng gốc ' + JSON.stringify(o5));
+  eq(o5.tele + '/' + o5.tele2, '1/1', 'telemetry voicefx/decode-fail chỉ một lần');
+  assert(!o5.old, 'clip cũ không có rãnh tiếng: không có dải giọng'); assert(!o5.off, 'công tắc bố mẹ tắt: ẩn dải giọng');
+  assert(o5.cards.every(x => !x) && o5.okCards.every(Boolean), 'thẻ tiếng Anh, đọc to, nói theo, màn so sánh: không đổi giọng; kể lại, giới thiệu: có ' + JSON.stringify(o5));
+  assert(!o5.cmp && o5.cine, 'Rạp phim: màn so lần 1 và lần 3 không có dải giọng, xem thường thì có ' + JSON.stringify(o5));
+  // xoá clip, xoá hồ sơ: tệp tiếng đi theo
+  const o6 = await ev(`(async()=>{ const L0=await StudioLib.list(KID); await StudioLib.del(L0[0].id); const a=await StudioLib.get(L0[0].id); await StudioLib.delKid(KID); const L=await StudioLib.all(); return {a:!!a, left:L.filter(r=>r.kid===KID).length}; })()`);
+  assert(!o6.a && o6.left === 0, 'xoá clip / xoá hồ sơ thì mất cả tệp tiếng ' + JSON.stringify(o6));
+  // công tắc micro của bố mẹ: tắt thì không có nút micro
+  await ev(`goHome()`); await sleep(200); await ev(`settings.studioMic=false; saveSettings()`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && !!Studio.root`, 8000); await sleep(300);
+  eq(await ev(`document.querySelector('#stage .sd-mic').hidden`), true, 'bố mẹ tắt micro: ẩn nút micro');
+  await ev(`goHome(); settings.studioMic=true; saveSettings()`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('mini-studio-care: bản 173 – camera bị iOS tắt giữa chừng thì hiện màn chờ và tự mở lại (đang quay thì bỏ clip); nét mặt theo mức nền từng bé, có khoảng đệm, không nhấp nháy, không lưu; kiểm chỗ trống trước khi lưu và xin giữ bộ nhớ một lần; xem lại xong khen nỗ lực, nhảy tới đoạn hay nhất; Rạp phim nhà mình có câu gợi chuyện', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // 7. StudioExpr (thuần)
@@ -1199,7 +1277,7 @@ test('mini-studio-privacy: bản 172 – xoá hồ sơ bé xoá luôn clip (ch�
     const gt=document.querySelector('.gate'), o={note:gt && gt.querySelector('.gnote') ? gt.querySelector('.gnote').textContent : '', choices:gt ? gt.querySelectorAll('.choice').length : 0};
     const q=gt.querySelector('.gq').textContent.match(/(\\d+) \\+ (\\d+)/), ans=String(+q[1] + +q[2]); [...gt.querySelectorAll('.choice')].find(b=>b.textContent===ans).click(); await w(600);
     o.share=__share; o.gone=!document.querySelector('.gate'); return o; })()`);
-  eq(g.note, 'Cân nhắc trước khi đăng clip của con lên mạng công khai.', 'cổng bố mẹ có lời nhắc');
+  assert(/^Cân nhắc trước khi đăng clip của con lên mạng công khai./.test(g.note) && /không che được danh tính/.test(g.note), 'cổng bố mẹ có lời nhắc (bản 178: thêm câu giọng vui) ' + g.note);
   eq(g.choices, 4, 'không thêm bước: vẫn một câu phép cộng 4 đáp án'); assert(g.share === 1 && g.gone, 'trả lời đúng là chia sẻ ngay ' + JSON.stringify(g));
   await ev(`goHome(); window.STUDIO_NO_FACE=false`);
   // 3. trang bố mẹ: bật camera / bật Studio → dòng giải thích + ngày bật

@@ -170,6 +170,11 @@ function renderParent(){
   { const info=el('p','phint camconsent'); info.id='camConsent';
     sy.append(row(tr('Cho bé dùng camera và micro trong 🎬 Studio <small>(clip chỉ lưu trong máy)</small>','Let the child use the camera and microphone in 🎬 Studio <small>(clips stay on this device)</small>'), switchEl(settings.studioCam!==false, on=>{ settings.studioCam=on; if(on) camConsentMark(); saveSettings(); camConsentInfo(info); })));
     sy.appendChild(info); camConsentInfo(info); }
+  { const info=el('p','phint micconsent'); info.id='micConsent'; const txt=()=>{ const t=tr('Tiếng của bé chỉ nằm trong máy này. Giọng vui khi xem lại chỉ là hiệu ứng cho vui – giọng vui không làm giọng bé ẩn danh.','Your child\'s voice stays on this device. Fun voices on playback are just for fun – they do not make your child\'s voice anonymous.'), at=settings.micConsentAt;
+      info.textContent=at && settings.studioMic!==false ? t+' '+tr('Đã bật ngày ','Turned on ')+new Date(at).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN')+'.' : t; };   // bản 178
+    sy.append(row(tr('🎤 Cho bé dùng micro trong 🎬 Studio','🎤 Let the child use the microphone in 🎬 Studio'), switchEl(settings.studioMic!==false, on=>{ settings.studioMic=on; if(on) settings.micConsentAt=Date.now(); saveSettings(); txt(); })));
+    sy.appendChild(info); txt();
+    sy.append(row(tr('🎭 Giọng đóng vai khi xem lại clip <small>(bé tự chọn, mặc định giọng thật; tắt khi bé đang tập phát âm hay trị liệu ngôn ngữ)</small>','🎭 Character voices on clip playback <small>(child chooses, real voice by default; turn off during speech practice or therapy)</small>'), switchEl(settings.studioVoiceFx!==false, on=>{ settings.studioVoiceFx=on; saveSettings(); }))); }
   sy.append(row(tr('Kiểu dáng cho bé lớn (lớp 4–9) <small>(lời khen ngắn, không pháo hoa, bạn đồng hành ít nói)</small>','Grown-up style for grades 4–9 <small>(short praise, no confetti, quieter buddy)</small>'), switchEl(settings.grownStyle!==false, on=>{ settings.grownStyle=on; saveSettings(); Grown.sync(); })));
   sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
   const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');
