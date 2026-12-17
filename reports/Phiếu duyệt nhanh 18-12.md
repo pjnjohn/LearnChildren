@@ -35,6 +35,7 @@ Phần nội dung bé sẽ nghe hoặc thấy (câu chữ an toàn, truyện, th
 | 18 | Bài Bayes dùng bối cảnh xét nghiệm y tế. | 12 | **Không**, dùng bối cảnh trung tính |
 | 19 | Học sinh từ 16 tuổi được hướng tới thầy cô tư vấn và cơ sở y tế, không đưa số đường dây riêng. | 10–12 | **Đồng ý** |
 | 20 | GDQP-AN: chỉ làm phần an toàn. | 10–12 | **Không làm** |
+| 21 | Sau khi đánh răng: "súc miệng" hay "chỉ nhổ bọt, không súc" (theo NHS)? | MN–2 | **Giữ "súc miệng"** cho đến khi anh/chị chọn |
 
 ## C. Việc anh/chị cần tự làm
 

@@ -122,3 +122,16 @@ Kế hoạch các môn đã đủ **từ mầm non đến lớp 12**. Lớp 10�
   - bé "dạy máy" bằng thẻ hình, máy đoán, sai thì bé sửa;
   - rô-bốt luôn nói rõ "mình là máy, mình có thể sai".
 - Đợt đầu là AI-1 cho lớp 1, làm sau V1. Kế hoạch: `docs/superpowers/plans/2026-12-18-khung-ai-theo-lop.md`.
+
+## 9. Soát sự thật mầm non – lớp 5
+
+Đã soát và thấy đúng: thủ đô các nước, các số khẩn cấp, mốc lịch sử, lời khuyên khi cháy, động đất, sét, đuối nước.
+
+Có 14 lỗi mới. Quan trọng nhất là an toàn giao thông:
+- **Qua đường:** app đang dạy lớp 1 tự "nhìn trái, nhìn phải" rồi qua đường. Luật 2024 yêu cầu trẻ dưới 7 tuổi phải **nắm tay người lớn**.
+- **Đèn vàng:** app dạy "đi chậm lại". Đúng ra là **dừng trước vạch**; "đi chậm" là nghĩa của đèn vàng nhấp nháy.
+- **Ghế ô tô (thiếu):** app chưa có câu nào. Từ 1/1/2026, trẻ dưới 10 tuổi và cao dưới 1,35 m không ngồi ghế trước.
+
+Cả 14 mục đã gộp vào bản LINT và các đợt V0 của từng lớp.
+
+**Cần anh/chị chọn:** sau khi đánh răng thì "súc miệng" (cách dạy quen ở Việt Nam) hay "chỉ nhổ bọt, không súc" (theo NHS)?
