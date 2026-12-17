@@ -373,6 +373,11 @@ const StudioLib = {
   list(kid){ return this.all().then(a=>a.filter(r=>r.kid===kid).sort((x,y)=>y.ts-x.ts).map(r=>{ const o=Object.assign({}, r); delete o.blob; return o; })); },
   get(id){ return this.req('readonly', s=>s.get(id)); },
   del(id){ return this.req('readwrite', s=>s.delete(id)); },
+  // xoá hồ sơ bé = rút lại đồng ý: xoá mọi clip của bé (chạy ngầm). Máy chưa từng có thư viện thì không tạo mới.
+  delKid(kid){
+    const has=window.indexedDB && indexedDB.databases ? indexedDB.databases().then(L=>L.some(x=>x.name==='behocvui-studio'), ()=>true) : Promise.resolve(true);
+    return has.then(ok=>!ok ? 0 : this.req('readwrite', s=>{ const q=s.index('kid').openCursor(IDBKeyRange.only(kid)); q.onsuccess=()=>{ const c=q.result; if(c){ c.delete(); c.continue(); } }; }));
+  },
   add(rec){ return this.all().then(a=>{ const ev=studioEvict(a, rec.kid); return this.req('readwrite', s=>{ ev.forEach(id=>s.delete(id)); return s.put(rec); }).then(()=>({evicted:ev})); }); },
 };
 Object.assign(Studio, {
@@ -415,9 +420,14 @@ Object.assign(Studio, {
     const stream=st.canvas.captureStream(30), A=this.audio;
     if(A && A.dest) A.dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t.clone()));
     let mr; try{ mr=new MediaRecorder(stream, {mimeType:r.mime, videoBitsPerSecond:1500000}); }catch(e){ try{ mr=new MediaRecorder(stream); }catch(e2){ stream.getTracks().forEach(t=>t.stop()); r.big=false; this.size(); r.state='idle'; r.mime=''; return this.snap(); } }
-    const chunks=[]; mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
-    mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); if(r.cancel || this.rec!==r) return;
+    /* ghép clip một lần duy nhất: khi onstop đến, khi có đoạn dữ liệu cuối sau lúc dừng, hoặc sau 1,5 giây kể từ lúc dừng.
+       Safari có lúc không gọi onstop (WebKit 232981) – không chờ mỗi onstop nữa. */
+    const chunks=[]; let done=false;
+    const finish=()=>{ if(done) return; done=true; clearTimeout(r.fin); stream.getTracks().forEach(t=>t.stop()); if(r.cancel || this.rec!==r) return;
+      if(!chunks.length){ this.rec={state:'idle', mime:r.mime}; this.note('Chưa quay được clip. Bé thử lại nhé!','The clip did not record. Try again!'); return; }
       const blob=new Blob(chunks, {type:(mr.mimeType||r.mime).split(';')[0]}); this.review({kind:'video', mime:blob.type, dur:r.dur, blob, thumb:r.thumb}); };
+    mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); if(r.state==='saving' && mr.state==='inactive') setTimeout(finish, 60); };   // đoạn cuối sau khi dừng
+    mr.onstop=finish; r.finish=finish;
     Object.assign(r, {state:'rec', stream, mr, t0:performance.now(), cancel:false});
     this._ctl.querySelector('.sd-rec').classList.add('rec');
     mr.start(500); r.stop=setTimeout(()=>this.recStop(), this._maxMs);
@@ -429,9 +439,10 @@ Object.assign(Studio, {
     r.dur=Math.round((performance.now()-r.t0)/100)/10; r.thumb=this.thumb(); r.state='saving';
     this._ctl.querySelector('.sd-rec').classList.remove('rec'); this._ctl.querySelector('.sd-rec').style.removeProperty('--p');
     r.big=false; this.size(); try{ r.mr.stop(); }catch(e){}
+    r.fin=setTimeout(()=>{ if(r.finish) r.finish(); }, 1500);   // onstop không đến: tự ghép
   },
   recCancel(){
-    const r=this.rec; if(!r) return; clearTimeout(r.timer); clearTimeout(r.stop); r.cancel=true;
+    const r=this.rec; if(!r) return; clearTimeout(r.timer); clearTimeout(r.stop); clearTimeout(r.fin); r.cancel=true;
     if(r.mr && r.mr.state!=='inactive'){ try{ r.mr.stop(); }catch(e){} }
     if(r.stream) r.stream.getTracks().forEach(t=>t.stop());
     const cnt=this.root && this.root.querySelector('.sd-count'); if(cnt) cnt.hidden=true;
@@ -470,7 +481,7 @@ Object.assign(Studio, {
         pv.setAttribute('aria-label', r.kind==='video' ? tr('Xem clip','Play clip') : tr('Xem ảnh','View photo'));
         pv.onclick=()=>{ sfx.tap(); this.libView(r.id); };
         const sh=el('button','sd-share','📤'), dl=el('button','sd-del','🗑️'); sh.setAttribute('aria-label', tr('Gửi cho người thân','Share')); dl.setAttribute('aria-label', tr('Xoá','Delete'));
-        sh.onclick=()=>{ sfx.tap(); parentGate(()=>this.share(r.id)); };
+        sh.onclick=()=>{ sfx.tap(); parentGate(()=>this.share(r.id), {note:tr('Cân nhắc trước khi đăng clip của con lên mạng công khai.','Think twice before posting your child\'s clip publicly online.')}); };
         dl.onclick=()=>{ sfx.tap(); parentGate(()=>StudioLib.del(r.id).then(fill)); };
         const bar=el('div','sd-cbar'); bar.append(sh, dl); it.append(pv, bar); grid.appendChild(it); });
     }).catch(()=>{ grid.innerHTML=''; grid.appendChild(el('div','sd-empty', tr('Máy này chưa lưu được clip.','This device cannot store clips.'))); });

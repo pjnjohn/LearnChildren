@@ -61,9 +61,10 @@ function editKid(k){
   row.append(save,cancel);
   if(!isNew && d.id!=='p0' && d.id!==KID){
     const del=el('button','btn kdel',tr('🗑️ Xoá','🗑️ Delete'));
-    del.onclick=()=>{ if(!confirm(tr(`Xoá hồ sơ ${d.name||'bé'}? Sao và sticker của bé sẽ mất.`, `Delete ${d.name||'this kid'}? Their stars and stickers will be lost.`))) return;
+    del.onclick=()=>{ if(!confirm(tr(`Xoá hồ sơ ${d.name||'bé'}? Sao, sticker và clip của bé sẽ mất.`, `Delete ${d.name||'this kid'}? Their stars, stickers and clips will be lost.`))) return;
       store.set('profiles', kidList().filter(x=>x.id!==d.id));
       KID_KEYS.forEach(key=>{ try{ localStorage.removeItem(key+'@'+d.id); }catch(e){} });
+      if(typeof StudioLib==='object') StudioLib.delKid(d.id).catch(()=>{});   // clip 🎬 của bé (IndexedDB) – xoá ngầm, không chặn màn hình
       p.remove(); sfx.whoosh(); };
     row.appendChild(del);
   }

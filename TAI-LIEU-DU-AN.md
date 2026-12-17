@@ -290,3 +290,18 @@ Thiết kế: `docs/superpowers/specs/2026-12-17-the-gioi-cua-be-design.md`. Mã
 - **Avatar của bé** (emoji trong hồ sơ) đứng cạnh nơi bé ghé lần trước (lưu ở `mapAt`). Chạm một nơi thì avatar đi tới rồi mới mở. Máy bật giảm chuyển động thì mở ngay.
 - **Dải thế giới** ở dưới cùng gồm nhà bé đã xây (Ngôi làng), cá và đồ trang trí (Bể cá), tranh mới nhất bé vẽ. Chưa có gì thì hiện "🌱 Xây làng", "💧 Nuôi cá". Điện thoại ngang không có dải này.
 - Màn dọc chọn bố cục 4 hàng khi khung cao hơn rộng (ngưỡng 1,0).
+
+## 22. Quyền riêng tư của camera Studio (bản 172)
+
+Theo 5 việc ưu tiên Cao trong `reports/Camera quay clip cho bé.md`:
+- Xoá hồ sơ bé thì xoá luôn clip của bé (`StudioLib.delKid`, chạy ngầm). Hộp xác nhận ghi "Sao, sticker và clip của bé sẽ mất".
+- Quay clip không chờ mỗi `onstop` (Safari có lúc không gọi, WebKit 232981). Clip được ghép một lần: khi có đoạn dữ liệu cuối, khi `onstop` đến, hoặc sau 1,5 giây.
+- Bố mẹ bật Studio hay công tắc camera thì hiện dòng "Hình của bé chỉ nằm trong máy này…" kèm ngày bật (`settings.camConsentAt`).
+- Cổng bố mẹ trước khi chia sẻ clip có lời nhắc cân nhắc trước khi đăng công khai (`parentGate(fn, {note})`), không thêm bước bấm.
+- QUY-TAC mục 5b ghi các điều không bao giờ làm với camera.
+
+## 23. Tốc độ đọc khi học chữ (bản 172)
+
+- Các bài Tiếng Việt, Tiếng Anh, Chữ cái, Từ mỗi ngày, Vần, Tập tô (`LEARN_READ` trong `js/core.js`) đọc theo tốc độ riêng `settings.learnRate`, mặc định 0,7. Tốc độ này chậm hơn mức chung 0,85 của cả app.
+- Bố mẹ chọn ở trang bố mẹ → Giọng đọc: Rất chậm 0,55 / Chậm 0,7 / Vừa 0,85 / Như cả app. Chọn xong thì app đọc thử một câu.
+- Giọng thu sẵn (file) giữ tốc độ gốc. Chỉ giọng máy đổi tốc độ.

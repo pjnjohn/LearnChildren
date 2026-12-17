@@ -38,6 +38,15 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 - Không bao giờ đứng hình. Việc nặng chạy trong Worker, tải về thì tải ngầm, bộ nhớ có giới hạn.
 - Canvas cũ phải giải phóng (iPad Safari hết bộ nhớ canvas thì mất hình nền).
 
+## 5b. 🎬 Studio và camera (bản 172, theo báo cáo `reports/Camera quay clip cho bé.md`)
+- **Không bao giờ** có filter làm đẹp hay chỉnh mặt: không làm mịn da, không thon mặt, không làm to mắt. Đồ đội, mặt nạ vui, phông nền thì được.
+- **Không** gắn nhãn cảm xúc, giới tính hay tuổi cho bé. Nét mặt (há miệng, nháy mắt, cười) chỉ dùng để bật hiệu ứng ngay lúc đó, không hiện chữ, không lưu lại.
+- **Không** nhận diện xem đó là bé nào. Clip thuộc về hồ sơ bé đang chọn, không đoán từ khuôn mặt.
+- **Không lưu** điểm mốc khuôn mặt hay mặt nạ tách nền, kể cả trong máy. Chúng chỉ sống trong bộ nhớ của Worker và khung hình đang vẽ.
+- Hình và clip của bé **không gửi đi đâu**. Mọi lối đưa clip ra khỏi app (chia sẻ, lưu về máy) phải qua **cổng bố mẹ**, kèm lời nhắc cân nhắc trước khi đăng công khai.
+- Xoá hồ sơ bé thì xoá luôn clip của bé (`StudioLib.delKid`). Bố mẹ bật Studio hay camera thì hiện dòng giải thích và ghi ngày bật (`settings.camConsentAt`).
+- Quay clip không phụ thuộc mỗi `onstop` của MediaRecorder (Safari có lúc không gọi): ghép clip một lần khi có đoạn dữ liệu cuối hoặc sau 1,5 giây.
+
 ## 6. Thêm một trò Đóng vai mới (danh sách kiểm)
 1. File `js/<tên>.js` dùng `Mini.run(stage, key, list, ctx=>{…})`. Gọi `save()` **ngay khi bắt đầu** mỗi bài, không chỉ lúc xong, nếu không sẽ thiếu nút "Làm tiếp". Trò cần giữ thành quả qua nhiều cảnh (làng, bể cá) thì lưu riêng bằng `Mini.set('<khóa>_'+id, …)`, vì `Mini.run` chỉ có một chỗ lưu cho mỗi trò.
 2. Tiền tố CSS riêng. Trước khi chọn, tìm trong `css/mini.css` để chắc chưa ai dùng. Đã dùng: `cl- ck- pz vet- pm- pi- bal- rc- rs- tr- tn- fl- bn- tl- vl- aq- mh- rb- ln- pp- gb- nl- ng- fg- qs- ct- wd- hj- mga-`.

@@ -3,7 +3,7 @@
    TRANG BỐ MẸ: khoá bằng phép tính, cài đặt, hẹn giờ,
    thống kê học tập, ảnh thật & giọng thu
    ========================================================= */
-function parentGate(onOk){
+function parentGate(onOk, opt){
   const a=randInt(3,9), b=randInt(3,9), ans=a+b;
   const p=el('div','pop'), c=el('div','card gate');
   c.innerHTML=`<div class="word">👨‍👩‍👧 ${tr('Dành cho bố mẹ','For parents')}</div><div class="gq">${a} + ${b} = ?</div>`;
@@ -14,7 +14,8 @@ function parentGate(onOk){
     bt.onclick=e=>{ e.stopPropagation(); if(v===ans){ p.remove(); onOk(); } else { bt.classList.add('wrong'); setTimeout(()=>p.remove(),400); } };
     ch.appendChild(bt);
   });
-  c.appendChild(ch); c.onclick=e=>e.stopPropagation();
+  c.appendChild(ch); if(opt && opt.note) c.appendChild(el('p','gnote', opt.note));   // lời nhắc nhẹ (vd. trước khi chia sẻ clip), không thêm bước bấm
+  c.onclick=e=>e.stopPropagation();
   p.appendChild(c); p.onclick=()=>p.remove(); document.body.appendChild(p);
 }
 
@@ -46,6 +47,13 @@ function showTimeUp(){
 }
 
 /* ---------- trang bố mẹ ---------- */
+/* 🎬 bản 172: bố mẹ bật Studio / camera – một dòng giải thích và ngày bật (settings.camConsentAt) */
+function camConsentMark(){ settings.camConsentAt=Date.now(); }
+function camConsentText(){
+  const t=tr('Hình của bé chỉ nằm trong máy này, không gửi đi đâu. Muốn gửi ông bà xem thì bố mẹ tự chia sẻ.','Your child\'s pictures stay on this device and are never sent anywhere. To show the grandparents, share them yourself.');
+  const at=settings.camConsentAt; return at ? t+' '+tr('Đã bật ngày ','Turned on ')+new Date(at).toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN')+'.' : t;
+}
+function camConsentInfo(box){ if(box) box.textContent=camConsentText(); }
 function switchEl(on, fn){ const s=el('button','switch'+(on?' on':'')); s.onclick=()=>{ s.classList.toggle('on'); fn(s.classList.contains('on')); }; return s; }
 function row(label, ctrl){ const r=el('div','prow'); r.append(el('div','lbl',label)); if(ctrl) r.append(ctrl); return r; }
 function selectEl(opts, val, fn){ const s=el('select'); opts.forEach(([v,t])=>{ const o=el('option',null,t); o.value=v; if(String(v)===String(val)) o.selected=true; s.appendChild(o); }); s.onchange=()=>fn(s.value); return s; }
@@ -153,10 +161,15 @@ function renderParent(){
   sy.append(row(tr('Hiệu ứng âm thanh','Sound effects'), switchEl(settings.sfx, on=>{ settings.sfx=on; saveSettings(); })));
   sy.append(row(tr('Ôn xen câu lớp dưới (khoảng 1/6 số câu)','Mix in questions from the grade below'), switchEl(settings.mixPrev!==false, on=>{ settings.mixPrev=on; saveSettings(); })));
   if(FullScr.can()) sy.append(row(tr('Toàn màn hình khi chơi','Full screen while playing'), switchEl(settings.fullscreen!==false, on=>{ settings.fullscreen=on; saveSettings(); if(!on) FullScr.off(); })));
-  sy.append(row(tr('Cho bé dùng camera và micro trong 🎬 Studio <small>(clip chỉ lưu trong máy)</small>','Let the child use the camera and microphone in 🎬 Studio <small>(clips stay on this device)</small>'), switchEl(settings.studioCam!==false, on=>{ settings.studioCam=on; saveSettings(); })));
+  { const info=el('p','phint camconsent'); info.id='camConsent';
+    sy.append(row(tr('Cho bé dùng camera và micro trong 🎬 Studio <small>(clip chỉ lưu trong máy)</small>','Let the child use the camera and microphone in 🎬 Studio <small>(clips stay on this device)</small>'), switchEl(settings.studioCam!==false, on=>{ settings.studioCam=on; if(on) camConsentMark(); saveSettings(); camConsentInfo(info); })));
+    sy.appendChild(info); camConsentInfo(info); }
   sy.append(row(tr('Kiểu dáng cho bé lớn (lớp 4–9) <small>(lời khen ngắn, không pháo hoa, bạn đồng hành ít nói)</small>','Grown-up style for grades 4–9 <small>(short praise, no confetti, quieter buddy)</small>'), switchEl(settings.grownStyle!==false, on=>{ settings.grownStyle=on; saveSettings(); Grown.sync(); })));
   sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
   const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');
+  sa.append(row(tr('Tốc độ đọc khi học chữ <small>(Tiếng Việt, Tiếng Anh, Chữ cái, Từ mỗi ngày, Vần, Tập tô)</small>','Reading speed in letter & word lessons <small>(Vietnamese, English, Letters…)</small>'),
+    selectEl([[0.55,tr('Rất chậm','Very slow')],[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],['app',tr('Như cả app','Same as app')]], settings.learnRate==null ? 0.7 : settings.learnRate, v=>{ settings.learnRate = v==='app' ? 'app' : +v; saveSettings();
+      stopSpeech(); speakRaw(tr('Bé nghe đọc thế này nhé: con mèo, quả táo.','Listen like this: cat, apple.'), LANG, {rate:learnRate()}); })));   // đọc thử đúng tốc độ vừa chọn
   sa.append(row(tr('Tốc độ đọc','Speech speed'), selectEl([[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],[1,tr('Nhanh','Fast')]], settings.rate, v=>{ settings.rate=+v; saveSettings(); say(tr('Xin chào bé!','Hello there!')); })));
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
@@ -552,7 +565,8 @@ function homeArrange(host){
         const g=GAMES[id], on=settings.enabled[id]!==false, row=el('div','harr-game'); row.dataset.id=id;
         const gg=el('span','harr-grip','☰');
         const t=el('button','gtog'+(on?' on':''),`<span class="gti">${g.ic}</span><span class="gtn">${tr(g.vi,g.en)}</span><span class="gts"></span>`);
-        t.onclick=()=>{ const v=!(settings.enabled[id]!==false); settings.enabled[id]=v; saveSettings(); t.classList.toggle('on',v); sfx.tap(); };
+        t.onclick=()=>{ const v=!(settings.enabled[id]!==false); settings.enabled[id]=v; if(id==='studio' && v) camConsentMark(); saveSettings(); t.classList.toggle('on',v); sfx.tap();
+          if(id==='studio'){ let n=row.querySelector('.camconsent'); if(v){ if(!n){ n=el('p','phint camconsent'); row.appendChild(n); } camConsentInfo(n); } else if(n) n.remove(); camConsentInfo(document.getElementById('camConsent')); } };
         const swap=k=>{ const S2=state(), a=S2.ids[D.id]; [a[gi],a[k]]=[a[k],a[gi]]; mark(S2,D.id); commit(S2); };
         const mv=selectEl(L.map(x=>[x.id,`${x.ic} ${tr(x.vi,x.en)}`]), D.id, v=>{ if(v!==D.id) moveGame(id,v,null,false); });
         mv.classList.add('harr-move'); mv.title=tr('Chuyển sang cửa','Move to door');

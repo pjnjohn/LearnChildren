@@ -816,6 +816,70 @@ test('mini-studio-hand: bản 168 – phép tay: 👍 sao, ✌️ hoa, 🤟 tim,
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
+test('mini-studio-privacy: bản 172 – xoá hồ sơ bé xoá luôn clip (chạy ngầm); quay clip không cần onstop (Safari), chỉ ghép một lần; bố mẹ bật Studio/camera thấy dòng giải thích và ngày bật; cổng bố mẹ trước khi chia sẻ có lời nhắc, không thêm bước; QUY-TAC có mục Studio/camera', async () => {
+  // 5. quy tắc
+  const qt = fs.readFileSync(path.join(ROOT, 'QUY-TAC.md'), 'utf8');
+  for (const k of ['filter làm đẹp', 'làm mịn da', 'thon mặt', 'to mắt', 'nhãn cảm xúc, giới tính hay tuổi', 'nhận diện xem đó là bé nào', 'điểm mốc khuôn mặt hay mặt nạ tách nền', 'cổng bố mẹ'])
+    assert(qt.includes(k), 'QUY-TAC thiếu: ' + k);
+  await viewport('ipad');
+  await boot({ setup: `localStorage.setItem('profiles', JSON.stringify([{id:'p0',name:'An',av:'👦',level:'mn'},{id:'p1',name:'Bông',av:'👧',level:'1'}]));` }); pageErrors = [];
+  // 1. xoá hồ sơ → xoá clip của bé đó, giữ clip bé khác
+  const d = await ev(`(async()=>{ const b=new Blob([new Uint8Array(100)],{type:'video/webm'}), mk=(id,kid)=>({id, kid, ts:Date.now(), kind:'video', mime:'video/webm', dur:1, blob:b, thumb:''});
+    for(const k of ['p0','p1']) for(const r of await StudioLib.list(k)) await StudioLib.del(r.id);
+    await StudioLib.add(mk('a1','p0')); await StudioLib.add(mk('b1','p1')); await StudioLib.add(mk('b2','p1'));
+    let msg=''; window.confirm=m=>{ msg=m; return true; };
+    editKid(kidList().find(k=>k.id==='p1')); const t0=performance.now(); document.querySelector('.kdel').click(); const ms=performance.now()-t0;
+    await new Promise(r=>setTimeout(r,500));
+    return {msg, ms, p1:(await StudioLib.list('p1')).length, p0:(await StudioLib.list('p0')).length, kids:kidList().map(k=>k.id).join()}; })()`);
+  assert(/Sao, sticker và clip của bé sẽ mất/.test(d.msg), 'hộp xác nhận nhắc clip: ' + d.msg);
+  eq(d.kids, 'p0', 'hồ sơ đã xoá'); eq(d.p1, 0, 'clip của bé bị xoá cũng mất'); eq(d.p0, 1, 'clip của bé khác còn nguyên');
+  assert(d.ms < 50, 'xoá không chặn màn hình ' + d.ms.toFixed(1) + ' ms');
+  // 2. MediaRecorder giả: không bao giờ gọi onstop
+  await ev(`(()=>{ class FakeMR{ constructor(st,o){ this.stream=st; this.state='inactive'; this.mimeType='video/webm'; FakeMR.made.push(this); }
+      start(){ this.state='recording'; this._iv=setInterval(()=>this.ondataavailable && this.ondataavailable({data:new Blob([new Uint8Array(800)],{type:'video/webm'})}), 150); }
+      stop(){ clearInterval(this._iv); this.state='inactive'; if(FakeMR.last) setTimeout(()=>this.ondataavailable({data:new Blob([new Uint8Array(400)],{type:'video/webm'})}), 30);
+        if(FakeMR.lateStop) setTimeout(()=>this.onstop && this.onstop(), 1800); }
+      static isTypeSupported(m){ return /webm/.test(m); } }
+    FakeMR.made=[]; FakeMR.last=true; FakeMR.lateStop=false; window.MediaRecorder=FakeMR; window.STUDIO_NO_FACE=true; })()`);
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  await ev(`window.__rv=0; const rv=Studio.review; Studio.review=function(c){ __rv++; return rv.call(this,c); }; Studio._countMs=300`);
+  const run = async (last, lateStop) => ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); MediaRecorder.last=${last}; MediaRecorder.lateStop=${lateStop}; __rv=0;
+    Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); await w(700); Studio.recStop(); const t0=performance.now();
+    while(Studio.rec.state!=='review' && performance.now()-t0<3000) await w(50); const ms=performance.now()-t0; await w(2200);
+    const o={state:Studio.rec.state, ms, rv:__rv, size:Studio.rec.clip ? Studio.rec.clip.blob.size : 0};
+    if(o.state==='review'){ Studio.keep(); for(let i=0;i<40 && Studio.rec.state!=='idle';i++) await w(50); } o.saved=(await StudioLib.list(KID)).length; return o; })()`);
+  const a = await run(true, false), b = await run(false, false), c = await run(true, true);
+  assert(a.state === 'review' && a.size > 0 && a.ms < 600, 'không có onstop nhưng có đoạn cuối: ra clip ngay ' + JSON.stringify(a));
+  assert(b.state === 'review' && b.size > 0 && b.ms >= 1300 && b.ms < 2200, 'không có onstop, không có đoạn cuối: tự ghép sau khoảng 1,5 giây ' + JSON.stringify(b));
+  eq(c.rv, 1, 'onstop đến muộn vẫn chỉ ghép một lần');
+  eq(c.saved, a.saved + 2, 'cả ba lần đều lưu được clip ' + JSON.stringify([a.saved, b.saved, c.saved]));
+  // hủy giữa chừng (rời trò lúc quay) vẫn không lưu
+  const x = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); __rv=0; MediaRecorder.last=true; Studio.recPress(); for(let i=0;i<40 && Studio.rec.state!=='rec';i++) await w(50); await w(300); Studio.recCancel(); await w(1800); return {rv:__rv, st:Studio.rec.state}; })()`);
+  assert(x.rv === 0 && x.st === 'idle', 'huỷ thì không ra clip ' + JSON.stringify(x));
+  // 4. cổng bố mẹ trước khi chia sẻ: có lời nhắc, vẫn chỉ một câu phép cộng
+  const g = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); window.__share=0; navigator.share=()=>{ __share++; return Promise.resolve(); }; navigator.canShare=()=>true;
+    Studio.libOpen(); await w(600); document.querySelector('#stage .sd-share').click(); await w(200);
+    const gt=document.querySelector('.gate'), o={note:gt && gt.querySelector('.gnote') ? gt.querySelector('.gnote').textContent : '', choices:gt ? gt.querySelectorAll('.choice').length : 0};
+    const q=gt.querySelector('.gq').textContent.match(/(\\d+) \\+ (\\d+)/), ans=String(+q[1] + +q[2]); [...gt.querySelectorAll('.choice')].find(b=>b.textContent===ans).click(); await w(600);
+    o.share=__share; o.gone=!document.querySelector('.gate'); return o; })()`);
+  eq(g.note, 'Cân nhắc trước khi đăng clip của con lên mạng công khai.', 'cổng bố mẹ có lời nhắc');
+  eq(g.choices, 4, 'không thêm bước: vẫn một câu phép cộng 4 đáp án'); assert(g.share === 1 && g.gone, 'trả lời đúng là chia sẻ ngay ' + JSON.stringify(g));
+  await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+  // 3. trang bố mẹ: bật camera / bật Studio → dòng giải thích + ngày bật
+  const p = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); delete settings.camConsentAt; settings.enabled.studio=false; saveSettings();
+    $('#home').hidden=true; $('#parent').hidden=false; renderParent(); await w(400); const o={};
+    const info=document.getElementById('camConsent'); o.t0=info.textContent;
+    const sw=info.previousElementSibling.querySelector('.switch'); sw.click(); await w(50); if(!sw.classList.contains('on')) sw.click(); await w(50);
+    o.t1=document.getElementById('camConsent').textContent; o.at=settings.camConsentAt; delete settings.camConsentAt;
+    const tg=document.querySelector('.harr-game[data-id="studio"] .gtog'); o.hasTog=!!tg; if(tg){ tg.click(); await w(100); const n=tg.parentElement.querySelector('.camconsent'); o.t2=n ? n.textContent : ''; o.on=settings.enabled.studio; o.at2=settings.camConsentAt;
+      tg.click(); await w(100); o.gone=!tg.parentElement.querySelector('.camconsent'); }
+    return o; })()`);
+  assert(/Hình của bé chỉ nằm trong máy này, không gửi đi đâu\. Muốn gửi ông bà xem thì bố mẹ tự chia sẻ\./.test(p.t0), 'dòng giải thích dưới công tắc camera: ' + p.t0);
+  assert(p.at > 0 && /Đã bật ngày \d/.test(p.t1), 'bật camera thì ghi ngày bật ' + JSON.stringify(p));
+  assert(p.hasTog && p.on === true && p.at2 > 0 && /không gửi đi đâu/.test(p.t2) && /Đã bật ngày/.test(p.t2) && p.gone, 'bật Studio thì hiện dòng giải thích và ngày bật, tắt thì ẩn ' + JSON.stringify(p));
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem lại rồi giữ, thư viện riêng từng bé (8 clip/bé, 24/máy), micro mặc định tắt, chia sẻ qua cổng bố mẹ, rời trò lúc quay không lưu, bộ nhớ đầy báo rõ, máy không quay được thì chụp ảnh', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // studioEvict (thuần)
@@ -3465,6 +3529,25 @@ test('audio-ios: tiếng đúng/sai/thắng và nhạc nền vẫn phát trên i
   assert(r.pausedInGame, 'Vào trò tự có nhạc thì tạm dừng nhạc nền'); assert(r.backHome, 'Ra lại thì nhạc nền phát tiếp (không cần chạm)');
   assert(r.off && r.on, 'Tắt/bật nhạc nền'); assert(r.loud >= 0.08, `Nhạc nền nhỏ quá: ${r.loud}`);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('speech-learn-rate: bản 172 – tốc độ đọc riêng khi học chữ (Tiếng Việt, Tiếng Anh, Chữ cái…): mặc định chậm 0,7, trò khác theo tốc độ chung; bố mẹ chọn Rất chậm / Chậm / Vừa / Như cả app', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
+    window.__rates=[]; speechSynthesis.speak=u=>{ __rates.push(u.rate); setTimeout(()=>u.onend && u.onend(), 20); };
+    const rateIn=async g=>{ openGame(g); await w(300); __rates=[]; await speakRaw(g==='english' ? 'cat' : 'con mèo', g==='english' ? 'en' : 'vi'); return Math.round(__rates[0]*100)/100; };
+    o.def=settings.rate; o.viet=await rateIn('viet'); o.english=await rateIn('english'); o.math=await rateIn('math');
+    settings.learnRate=0.55; o.slow=await rateIn('viet');
+    settings.learnRate='app'; o.app=await rateIn('english');
+    settings.rate=1; o.appFast=await rateIn('viet'); settings.rate=0.85; delete settings.learnRate; goHome(); await w(200);
+    $('#home').hidden=true; $('#parent').hidden=false; renderParent(); await w(300);
+    o.row=[...document.querySelectorAll('#parent select')].some(s=>[...s.options].map(x=>x.value).join()==='0.55,0.7,0.85,app');
+    return o; })()`);
+  eq(r.def, 0.85, 'tốc độ chung mặc định');
+  eq(r.viet, 0.7, 'Tiếng Việt đọc chậm hơn'); eq(r.english, 0.7, 'Tiếng Anh đọc chậm hơn'); eq(r.math, 0.85, 'Toán theo tốc độ chung');
+  eq(r.slow, 0.55, 'bố mẹ chọn Rất chậm'); eq(r.app, 0.85, 'Như cả app'); eq(r.appFast, 1, 'Như cả app theo đúng tốc độ chung');
+  assert(r.row, 'trang bố mẹ có ô tốc độ đọc khi học chữ');
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
 const LEVELS_ALL = 'mn,1,2,3,4,5,6,7,8,9,10,11,12';
