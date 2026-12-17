@@ -74,7 +74,7 @@ function startReflex(stage, kind){
     }
     function bad(o, now){
       if(now<o.cool) return; o.cool=now+700;
-      miss++; sfx.bad(); animateOnce(o.n,'rx-no'); track(false, null); say([rec(o.a)]);
+      miss++; sfx.tap(); animateOnce(o.n,'rx-no'); track(false, null); say([rec(o.a)]);
       if(!hinted){ hinted=true; drawAsk(); }
     }
     const touch=(o, now)=>{ if(ended || o.dead) return; (o.a===want ? good : bad)(o, now); };

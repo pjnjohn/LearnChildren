@@ -186,7 +186,7 @@ function startCircuit(stage){
       d.classList.toggle('live', live); d.classList.toggle('hot', sh);
       if(e.k==='bat') d.classList.add('bat'); if(e.k==='bulb') d.classList.add('bulb'); });
     root.classList.toggle('shorted', r.short);
-    if(r.short && !wasShort){ sfx.bad && sfx.bad(); buddy('⚠️ Đoản mạch! Dây nối thẳng hai cực pin nên điện không qua đèn, pin nóng lên. Bé gỡ dây đó ra nhé.','⚠️ Short circuit! The wire joins both ends of the battery, so no current goes through the lamps.'); }
+    if(r.short && !wasShort){ sfx.tap(); buddy('⚠️ Đoản mạch! Dây nối thẳng hai cực pin nên điện không qua đèn, pin nóng lên. Bé gỡ dây đó ra nhé.','⚠️ Short circuit! The wire joins both ends of the battery, so no current goes through the lamps.'); }
     wasShort=r.short; drawGoal(r); drawTray();
     return r;
   }

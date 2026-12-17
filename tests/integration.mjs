@@ -2766,7 +2766,7 @@ test('content-math-1: Toán lớp 1 đủ chủ đề chương trình (số đ�
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('content-viet-1: Tiếng Việt lớp 1 có đủ nhóm vần, chữ ghép, đọc hiểu, từ chỉ sự vật/hoạt động; vần và âm đầu đúng chính tả', async () => {
+test('content-viet-1: Tiếng Việt lớp 1 có đủ nhóm vần, chữ ghép, đọc hiểu (từ chỉ sự vật/hoạt động sang lớp 2); vần và âm đầu đúng chính tả', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(()=>{ const per={}, bad=[]; LANG='vi';
     for(const f of VIET[1]) for(let i=0;i<200;i++){ const q=f(0); per[q.topic]=per[q.topic]||new Set(); per[q.topic].add(plain(q.q));
@@ -2776,7 +2776,7 @@ test('content-viet-1: Tiếng Việt lớp 1 có đủ nhóm vần, chữ ghép,
     const wrong=[]; for(const [v,ws] of VAN1) for(const [,,syl] of ws) if(!base(syl).endsWith(v)) wrong.push(syl+'≠'+v);
     for(const [d,ws] of DIG1) for(const [,w] of ws){ const f=base(w.split(' ')[0]); const all=['ngh','ng','nh','ch','gh','th','tr','kh','ph','qu','gi']; const got=all.find(x=>f.startsWith(x)); if(got!==d) wrong.push(w+'≠'+d); }
     const out={}; for(const k in per) out[k]=per[k].size; return {out, bad:bad.slice(0,6), wrong, vans:VAN1.map(x=>x[0])}; })()`);
-  for (const t of ['Vần', 'Âm đầu: chữ ghép', 'Đọc hiểu', 'Từ chỉ sự vật, hoạt động, đặc điểm', 'Dấu thanh'])
+  for (const t of ['Vần', 'Âm đầu: chữ ghép', 'Đọc hiểu', 'Dấu thanh'])   // V0b: từ chỉ sự vật, hoạt động là bài lớp 2
     assert((r.out[t] || 0) >= 8, `Tiếng Việt 1 thiếu/ít "${t}": ${r.out[t] || 0}`);
   for (const v of ['an','ăn','ân','ai','ay','ây','ao','au','âu','eo','êu','iu','ôi','ơi','ui','ong','ông','ung','anh','inh','ach','ich','êch','oa','oe','uy','at','ăt','ât','ut','am','ăm','âm','em','im','ang','ăng','iên','ương','ưa','ua','uông'])
     assert(r.vans.includes(v), 'Thiếu vần ' + v);
@@ -8445,6 +8445,75 @@ test('v0a-gentle: bản V0a – mọi môn chọn sai không âm báo sai, khôn
   eq(DOS.filter(x => !Array.isArray(x) || (x.length !== 6 && x.length !== 7) || x.slice(2, 6).some(t => typeof t !== 'string') || (x.length === 7 && typeof x[6] !== 'number')).map(x => JSON.stringify(x).slice(0, 60)).join(' | '), '', 'thẻ Nên/Không nên hỏng');
   assert(DOS.some(x => /lao công/.test(x[2])), 'còn thẻ "cảm ơn cô lao công"');
   eq(pageErrors.length, 0, 'lỗi JS: ' + pageErrors[0]);
+});
+test('grade1-v0: bản V0 – Toán, Tiếng Việt, Khoa học lớp 1 chọn sai: không âm báo sai, không mặt buồn, có gợi ý cách nghĩ; ẩn chọn lớp với bé nhỏ; sao chỉ đếm ngầm (không hiện bộ đếm); Toán lớp 1 không số âm, không cộng có nhớ, đồng hồ chỉ giờ đúng; hết truyện không ⭐☆; Cậu bé chăn cừu kết có hậu; thời gian biểu, nhận lỗi mở cho lớp 1', async () => {
+  const fsm = await import('node:fs'); const rd = f => fsm.readFileSync(path.join(ROOT, f), 'utf8');
+  assert(!/'☆'\.repeat/.test(rd('js/stories.js')), 'hết truyện không còn ⭐☆ theo số câu đúng');
+  assert(/if\(l===1\) return \[0\];/.test(rd('js/clockmoney.js')), 'đồng hồ lớp 1 chỉ giờ đúng');
+  assert(!/không ai tin mình/.test(rd('js/stories-world2.js')), 'Cậu bé chăn cừu không kết bằng lời răn hậu quả');
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; let oops=0, bad=0; const mo=Mascot.oops, sb=sfx.bad; Mascot.oops=()=>{ oops++; }; sfx.bad=()=>{ bad++; };
+    o.games={};
+    for(const g of ['math','viet','science']){ let b=null; for(let k=0;k<8 && !b;k++){ openGame(g); await w(700); const st=document.querySelector('#start .btn, #start button'); if(st) st.click(); await w(400);
+        for(let i=0;i<10 && !b;i++){ b=[...document.querySelectorAll('#stage .choices button')].find(x=>x.__ok===false); if(!b) await w(200); } }
+      const sel=document.querySelector('#stage .gradesel'); o.games[g]={clicked:!!b, selHidden:sel ? sel.hidden : 'none'};
+      if(b){ b.click(); await w(250); const wh=document.querySelector('#stage .whyhint'); o.games[g].hint=wh ? wh.textContent : ''; } }
+    o.oops=oops; o.bad=bad; Mascot.oops=mo; sfx.bad=sb;
+    const s0=stars, t0=document.querySelector('.stars').textContent; addStar(); o.star=[stars-s0, document.querySelector('.stars').textContent===t0, getComputedStyle(document.querySelector('.starbox')).display];
+    // Toán lớp 1: 2.000 câu
+    const bads=[]; for(let i=0;i<2000;i++){ const f=pick(MATH[1]); const q=f(0); const all=[q.q, q.a, ...(q.opts||[])].map(x=>plain(String(x))).join(' | ');
+      if(/(^|[^\\d])-\\d|−\\s*\\d+\\s*=\\s*-/.test(all)) bads.push('âm: '+all);
+      const m=plain(String(q.q)).match(/^(\\d+)( cm)? \\+ (\\d+)( cm)? = \\?$/); if(m && /không nhớ|Đo độ dài/.test(q.topic) && (+m[1]%10)+(+m[3]%10)>9) bads.push('có nhớ: '+q.q);
+      if(/(^|[^\\d])0 \\+ 0 =/.test(plain(String(q.q)))) bads.push('0+0: '+q.q); }
+    o.mathBad=bads.slice(0,5);
+    o.wk=VIET[1].includes(wordKind2); o.oi=VAN1.some(v=>v[0]==='oi'); o.mnUpper=VIET.mn.includes(mnAmDau);
+    o.life=LIFE_DOS_FOR(1).filter(d=>/thời gian biểu|Nhận lỗi/.test(d[2])).length;
+    goHome(); await w(200); return o; })()`);
+  const J = JSON.stringify(r);
+  for (const g of ['math', 'viet', 'science']) {
+    assert(r.games[g].clicked, g + ': có câu để bấm sai ' + J);
+    assert(r.games[g].selHidden === true, g + ': lớp 1 không thấy ô chọn lớp ' + J);
+    assert(r.games[g].hint && r.games[g].hint.length > 5, g + ': chọn sai thì có gợi ý cách nghĩ ' + J);
+  }
+  assert(r.oops === 0 && r.bad === 0, 'chọn sai: không âm báo sai, không mặt buồn ' + J);
+  assert(r.star[0] === 1 && r.star[1] && r.star[2] === 'none', 'sao đếm ngầm, bộ đếm ẩn ' + J);
+  eq(r.mathBad.length, 0, 'Toán lớp 1: không số âm, không cộng có nhớ, không 0 + 0 ' + J);
+  assert(!r.wk && r.oi && !r.mnUpper, 'Tiếng Việt: lớp 1 bỏ từ chỉ sự vật (lớp 2), có vần oi, mầm non nghe âm đầu ' + J);
+  assert(r.life >= 2, 'thời gian biểu và nhận lỗi có ở lớp 1 ' + J);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('mn-v0: bản 191 (MN0) – mầm non: chọn sai không âm báo sai (mọi màn đố, kể cả màn không khai báo gentle), đọc to chữ trên thẻ vừa chạm, bài "bé thấy thế nào" nhận mọi lựa chọn, không mở Tô vần / Đồng hồ & tiền / Dẫn nước / Hai bạn qua suối; không file nào còn sfx.bad ngoài lõi', async () => {
+  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'core.js');
+  eq(files.filter(f => /sfx\.bad\(|Mascot\.oops\(/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))).join(), '', 'còn âm báo sai / mặt buồn');
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; let bad=0; const sb=sfx.bad; sfx.bad=()=>{ bad++; };
+    const said=[]; const os=say; say=x=>{ said.push(JSON.stringify(x)); return os(x); };
+    o.avail=availGames(); o.lv=levelNum();
+    // màn đố không có gentle: vẫn dịu
+    const box=document.createElement('div'); document.getElementById('stage').innerHTML=''; document.getElementById('stage').appendChild(box);
+    quiz(box, { pickTarget:()=>({w:'mèo'}), options:()=>['mèo','chó'], same:(x,t)=>x===t.w, renderChoice:x=>x, renderPrompt:(b,t)=>b.append(el('div','mq','?')), askText:()=>'', rightText:()=>['ok'], wrongText:()=>'x', key:t=>t.w, label:t=>t.w });
+    await w(1200); const wrong=[...box.querySelectorAll('button')].find(b=>/chó/.test(b.textContent)); wrong && wrong.click(); await w(400);
+    o.readBack=said.some(x=>/chó/.test(x)); o.bad=bad;
+    say=os; sfx.bad=sb; goHome(); return o; })()`);
+  const J = JSON.stringify(r);
+  eq(r.lv, 0, 'đang ở mầm non');
+  eq(r.bad, 0, 'màn đố mặc định không âm báo sai ' + J);
+  assert(r.readBack, 'đọc to chữ trên thẻ vừa chạm ' + J);
+  for (const g of ['clock', 'pipes', 'creek']) assert(!r.avail.includes(g), 'mầm non không thấy ' + g + ' ' + J);
+  // Tô vần
+  await ev(`openGame('trace')`); await sleep(500);
+  assert(!(await ev(`[...document.querySelectorAll('#stage .tab')].some(t=>/vần/.test(t.textContent))`)), 'mầm non không có tab Tô vần');
+  await ev(`goHome()`);
+  // bài cảm xúc: tình huống "bé thấy thế nào" – mọi lựa chọn đều nhận
+  const e = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let ok=0, tried=0;
+    openGame('life'); await w(500); const t=[...document.querySelectorAll('#stage .tab')].find(x=>/Cảm xúc/.test(x.textContent)); t && t.click(); await w(900);
+    for(let k=0;k<40 && tried<3;k++){ const bs=[...document.querySelectorAll('#stage .choices button')].filter(b=>!b.disabled); if(!bs.length){ await w(300); continue; }
+      const ask=document.querySelector('#stage .life-ask');
+      if(ask){ const b=bs.find(x=>!x.__ok) || bs[0]; tried++; b.click(); await w(300); if(b.classList.contains('right') || b.__ok===undefined && !b.classList.contains('out')) ok++; await w(2600); }
+      else { const b=bs.find(x=>x.__ok); if(b){ b.click(); } await w(2600); } }
+    goHome(); return {ok, tried}; })()`);
+  assert(e.tried > 0 && e.ok === e.tried, 'bài cảm xúc nhận mọi lựa chọn ' + JSON.stringify(e));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cảnh nạp khi mở, xem trước 3 từ, phụ đề sáng theo lời, chạm chữ nghe nghĩa, điểm dừng chờ bé, không âm báo sai, xem lại), giọng AI Anh-Anh giữ cả hai giọng, không tệp âm thanh câu chữ, Một hay nhiều? đổi cặp dễ/khó', async () => {
   const fsm = await import('node:fs'); const rd = f => fsm.readFileSync(path.join(ROOT, f), 'utf8');

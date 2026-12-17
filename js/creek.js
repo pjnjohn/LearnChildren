@@ -232,4 +232,4 @@ function startCreek(stage){
   stage.__auto=()=>{ if(ov){ const b=ov.querySelector('.qs-next') || ov.querySelector('.qs-tomap'); b && b.click(); return; } stage.__qs.solve(); };
   return ()=>{ dead=true; closeOv(); clearTimeout(rt); window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); };
 }
-GAMES.creek = {ic:'🦆', vi:'Hai bạn qua suối', en:'Two friends', bg:'#a9d4c9', mascot:false, start:startCreek};
+GAMES.creek = {ic:'🦆', vi:'Hai bạn qua suối', en:'Two friends', bg:'#a9d4c9', mascot:false, minLevel:1,   /* MN0: luật hai nhân vật quá khó cho mầm non */ start:startCreek};

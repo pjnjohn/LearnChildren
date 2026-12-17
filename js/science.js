@@ -277,7 +277,6 @@ const SCI1_X = [
   bank('An toàn trên đường|Road safety', [
     ['Trên xe buýt, em cần làm gì?|On the bus, what should you do?','Ngồi yên, bám chắc tay vịn|Sit still and hold on',['Chạy nhảy trong xe|Run around','Thò tay ra cửa sổ|Put your hands out','Xô đẩy bạn|Push your friends']],
     ['Đi học bằng xe đạp, em cần làm gì?|Cycling to school, what should you do?','Đội mũ bảo hiểm, đi sát lề phải|Wear a helmet and keep to the right',['Buông hai tay|Ride with no hands','Đi hàng ba hàng bốn|Ride four side by side','Lạng lách|Weave in and out']],
-    ['Biển báo hình tròn viền đỏ thường có nghĩa là gì?|A round sign with a red border usually means…','Cấm|Not allowed',['Chỉ đường|Directions','Có trường học|School','Có bệnh viện|Hospital']],
     ['Xuống xe ô tô, em xuống ở phía nào?|Getting out of a car, which side do you use?','Phía vỉa hè|The pavement side',['Phía lòng đường|The road side','Cửa nào cũng được|Any door','Trèo qua cửa sổ|Through the window']],
     
     ['Đi bộ trên đường phố, em đi ở đâu?|Walking in town, where should you walk?','Trên vỉa hè|On the pavement',['Giữa lòng đường|In the middle of the road','Trên dải phân cách|On the central divider','Dưới lòng đường|On the road']],
@@ -565,6 +564,7 @@ const SCI5_X = [
     ['Sinh vật nào là sinh vật sản xuất trong môi trường?|Which living thing is a producer?','Cây xanh|Green plants',['Con hổ|A tiger','Con người|People','Con mèo|A cat']]])
 ];
 
+/* ---- thêm cho Lớp 1 (Tự nhiên và Xã hội 1) ---- */
 SCI1_X.push(
   bank('Đồ dùng trong nhà|Things at home', [
     ['Đồ dùng nào giúp giữ thức ăn tươi lâu?|What keeps food fresh for longer?','Tủ lạnh|A fridge',['Quạt điện|A fan','Ti vi|A TV','Đèn bàn|A desk lamp']],
@@ -576,8 +576,8 @@ SCI1_X.push(
   bank('Ngày và đêm|Day and night', [
     ['Ban ngày bầu trời thế nào?|What is the sky like in the daytime?','Sáng, có Mặt Trời|Bright, with the Sun',['Tối đen|Dark','Có nhiều sao|Full of stars','Có Mặt Trăng sáng|With a bright Moon']],
     ['Con vật nào thường thức vào ban đêm?|Which animal is usually awake at night?','Con cú|An owl',['Con gà trống|A rooster','Con bướm|A butterfly','Con ong|A bee']],
-    ['Mặt Trời lặn ở hướng nào?|Where does the Sun set?','Hướng tây|In the west',['Hướng đông|In the east','Hướng bắc|In the north','Ở giữa trời|In the middle of the sky']],
-    ['Một ngày có mấy giờ?|How many hours are there in a day?','24 giờ|24 hours',['12 giờ|12 hours','10 giờ|10 hours','60 giờ|60 hours']],
+    ['Ban đêm, em thường làm gì?|What do you usually do at night?','Đi ngủ|Go to sleep',['Đi học|Go to school','Ra đồng|Work in the field','Tập thể dục ngoài sân|Exercise in the yard']],   // bản V0: hướng Mặt Trời lặn, 24 giờ là bài lớp 2–3
+    ['Buổi sáng Mặt Trời mọc thì trời thế nào?|When the Sun rises in the morning, the sky is…','Sáng dần lên|Getting lighter',['Tối dần đi|Getting darker','Có nhiều sao|Full of stars','Đen kịt|Pitch black']],
     
     ['Ban đêm, trên trời thường thấy gì?|What can we often see in the night sky?','Mặt Trăng và các vì sao|The Moon and stars',['Mặt Trời chói chang|The bright Sun','Cầu vồng|A rainbow','Máy bay giấy|Paper planes']],
     ['Buổi tối, em nên làm gì trước khi đi ngủ?|In the evening, what should you do before bed?','Đánh răng, rửa mặt|Brush your teeth and wash your face',['Ăn thật nhiều kẹo|Eat lots of sweets','Xem ti vi tới khuya|Watch TV very late','Chạy nhảy ngoài sân|Run around outside']],
@@ -3144,7 +3144,7 @@ const SCI_TASKS = {
   ]
 };
 function startScience(stage){
-  gradeGame(stage, {bank:SCI, tasks:SCI_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:SCI, tasks:SCI_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12], hint:(q,g)=>(g==='mn'||g<=3) ? tr('Mình nghĩ lại xem ở nhà, ở trường mình thấy thế nào nhé!','Think about what you see at home and at school!') : '',
     say: (q,g) => (g==='mn'||g<=3) ? plain(q.q) : '',
     sayRight: (q,g) => (g==='mn'||g<=3) && !isEmo(q.a) ? [q.a] : ''});
 }

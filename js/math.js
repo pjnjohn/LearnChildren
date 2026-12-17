@@ -25,6 +25,10 @@ function numOpts(a, spread=3, fmt=String, allowNeg=false){
   }
   return {a:fmt(a), opts:[...set].map(fmt)};
 }
+/* bản V0: phương án nhiễu theo lỗi bé hay mắc – lệch 1, lệch 1 chục, đảo chữ số, lẫn cộng với trừ; không số âm, không quá 100 */
+function errOpts(c, extra=[]){ const set=new Set([c]), sw=c>=10 && c<100 && c%10 && Math.floor(c/10)!==c%10 ? (c%10)*10+Math.floor(c/10) : null;
+  shuffle([c+1, c-1, c+10, c-10, sw, ...extra]).forEach(v=>{ if(set.size<4 && v!=null && v>=0 && v<=100) set.add(v); });
+  const r=numOpts(c, 3); r.opts.forEach(v=>{ if(set.size<4) set.add(+v); }); return {a:String(c), opts:[...set].map(String)}; }
 function strOpts(a, others){
   const set=new Set([a]); others.forEach(x=>{ if(set.size<4 && x!=null) set.add(String(x)); });
   // bù cho đủ 4 phương án: đổi một con số trong đáp án đúng
@@ -66,7 +70,7 @@ const mnNext = () => { const n=randInt(1,9), after=Math.random()<0.5, a=after?n+
     a:String(a), opts:mnNums(a,0,10).concat(String(n)).filter((x,i,s)=>s.indexOf(x)===i).slice(0,4), say:tr(`Số nào đứng ngay ${after?'sau':'trước'} số ${n}?`,`Which number comes just ${after?'after':'before'} ${n}?`)}; };
 const mnBig = () => { const ns=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,3), big=Math.random()<0.5, a=String(big?Math.max(...ns):Math.min(...ns));
   return {topic:T('So sánh số|Comparing numbers'), q:tr(`Số nào <b>${big?'lớn nhất':'bé nhất'}</b>: ${ns.join(', ')}?`,`Which number is the <b>${big?'biggest':'smallest'}</b>: ${ns.join(', ')}?`),
-    a, opts:ns.map(String), say:tr(`Số nào ${big?'lớn nhất':'bé nhất'}?`,`Which number is the ${big?'biggest':'smallest'}?`)}; };
+    a, opts:ns.map(String), say:tr(`Số nào ${big?'lớn nhất':'bé nhất'}: ${ns.join(', ')}?`,`Which number is the ${big?'biggest':'smallest'}: ${ns.join(', ')}?`)}; };   // MN0: đọc đủ các số
 /* nhiều hơn – ít hơn – bằng nhau */
 const mnCap = t => t[0].toUpperCase()+t.slice(1);
 const mnMore = () => { const [e,vi,en]=pick(MN_THINGS), [e2,vi2,en2]=pick(MN_THINGS.filter(x=>x[0]!==e)), a=randInt(2,8), b = Math.random()<0.34 ? a : Math.max(1, Math.min(9, a+pick([-2,-1,1,2])));
@@ -179,9 +183,10 @@ function numVi(n){
   return head+' '+tail;
 }
 const g1Sub100 = () => { const t=randInt(2,9), u=randInt(1,9), w=randInt(1,t), v=randInt(0,u), a=t*10+u, b=w*10+v;
-  return Q(tr('Trừ không nhớ trong phạm vi 100','Subtracting within 100'), `${a} − ${b} = ?`, numOpts(a-b,10), {say:tr(`${a} trừ ${b} bằng mấy?`,`What is ${a} minus ${b}?`)}); };
+  return Q(tr('Trừ không nhớ trong phạm vi 100','Subtracting within 100'), `${a} − ${b} = ?`, errOpts(a-b, [a+b]), {say:tr(`${a} trừ ${b} bằng mấy?`,`What is ${a} minus ${b}?`)}); };
+// V0b: nhiễu là số tròn chục
 const g1Mental = () => { const plus=Math.random()<0.5, a=randInt(1,8)*10, b=plus ? randInt(1,9-a/10)*10 : randInt(1,a/10)*10, c=plus?a+b:a-b;
-  return Q(tr('Tính nhẩm số tròn chục','Mental maths with tens'), `${a} ${plus?'+':'−'} ${b} = ?`, numOpts(c,10), {say:tr(`${a} ${plus?'cộng':'trừ'} ${b} bằng mấy?`,`What is ${a} ${plus?'plus':'minus'} ${b}?`)}); };
+  return Q(tr('Tính nhẩm số tròn chục','Mental maths with tens'), `${a} ${plus?'+':'−'} ${b} = ?`, (()=>{ const s=new Set([c]); shuffle([c+10, c-10, plus ? a-b : a+b, c+20, c+30]).forEach(v=>{ if(s.size<4 && v>=0 && v<=100) s.add(v); }); return {a:String(c), opts:[...s].map(String)}; })(), {say:tr(`${a} ${plus?'cộng':'trừ'} ${b} bằng mấy?`,`What is ${a} ${plus?'plus':'minus'} ${b}?`)}); };
 const g1Tens = () => { const n=randInt(11,99), t=Math.floor(n/10), u=n%10;
   if(Math.random()<0.5){ const f=(a,b)=>tr(`${a} chục ${b} đơn vị`,`${a} tens ${b} ones`);
     const opts=[f(t,u)]; if(u!==t && u>0) opts.push(f(u,t)); opts.push(f(t,(u+1)%10), f(t===9?8:t+1,u));
@@ -207,7 +212,7 @@ const g1Word = () => { const nm=pick(G1_NAMES), [vi,en]=pick(G1_THINGS), big=Mat
   const qv = add ? `${nm} có ${a} ${vi}, mẹ cho ${nm} thêm ${b} ${vi}. Hỏi ${nm} có tất cả bao nhiêu ${vi}?` : `${nm} có ${a} ${vi}, ${nm} cho bạn ${b} ${vi}. Hỏi ${nm} còn lại bao nhiêu ${vi}?`;
   const qe = add ? `${nm} has ${a} ${en}. Mum gives ${nm} ${b} more. How many ${en} does ${nm} have now?` : `${nm} has ${a} ${en} and gives a friend ${b}. How many ${en} are left?`;
   const q=tr(qv,qe);
-  if(Math.random()<0.5){ const right=`${a} ${op} ${b} = ${c}`, wrong=add?`${a} − ${b} = ${a-b}`:`${a} + ${b} = ${a+b}`;
+  if(Math.random()<0.5){ const right=`${a} ${op} ${b} = ${c}`, wrong=add?(a>=b ? `${a} − ${b} = ${a-b}` : `${b} − ${a} = ${b-a}`):`${a} + ${b} = ${a+b}`;   // bản V0: không ra số âm
     return {topic:tr('Bài toán có lời văn','Word problems'), q:q+tr('<br><small>Chọn phép tính đúng</small>','<br><small>Choose the right number sentence</small>'), a:right,
       opts:[right, wrong, `${a} ${op} ${b} = ${c+1}`], say:q+tr(' Bé chọn phép tính đúng nhé.',' Choose the right number sentence.')}; }
   return Q(tr('Bài toán có lời văn','Word problems'), q, numOpts(c, big?10:2), {say:q}); };
@@ -217,7 +222,7 @@ const g1Length = () => { const k=rnd(4);
     const longer=Math.random()<0.5, ans=(a>b)===longer?x:y;
     const q=tr(`${x[0][0].toUpperCase()+x[0].slice(1)} dài ${a} cm, ${y[0]} dài ${b} cm. Vật nào ${longer?'dài':'ngắn'} hơn?`,`The ${x[1]} is ${a} cm and the ${y[1]} is ${b} cm. Which is ${longer?'longer':'shorter'}?`);
     return {topic:tr('Đo độ dài','Measuring length'), q, a:tr(ans[0],ans[1]), opts:[tr(x[0],x[1]), tr(y[0],y[1])], say:q}; }
-  if(k===1){ const a=randInt(2,50), b=randInt(1,99-a<1?1:Math.min(40,99-a)), c=a+b; const r=numOpts(c,5,v=>v+' cm');
+  if(k===1){ const u1=randInt(0,8), u2=randInt(1,9-u1), t1=randInt(0,4), t2=randInt(0,4), a=t1*10+u1 || 2, b=t2*10+u2, c=a+b; const r=numOpts(c,5,v=>v+' cm');   // bản V0: cộng cm không nhớ (có nhớ là lớp 2)
     return {topic:tr('Đo độ dài','Measuring length'), q:`${a} cm + ${b} cm = ?`, a:r.a, opts:r.opts, say:tr(`${a} xăng-ti-mét cộng ${b} xăng-ti-mét bằng bao nhiêu?`,`${a} centimetres plus ${b} centimetres is?`)}; }
   if(k===2){ const a=randInt(10,90), b=randInt(1,a-1); if((a%10)<(b%10)) return g1Length(); const r=numOpts(a-b,5,v=>v+' cm');
     return {topic:tr('Đo độ dài','Measuring length'), q:`${a} cm − ${b} cm = ?`, a:r.a, opts:r.opts, say:tr(`${a} xăng-ti-mét trừ ${b} xăng-ti-mét bằng bao nhiêu?`,`${a} centimetres minus ${b} centimetres is?`)}; }
@@ -225,14 +230,14 @@ const g1Length = () => { const k=rnd(4);
     ['Đơn vị đo độ dài em học ở lớp 1 là gì?|Which unit of length do you learn in grade 1?','Xăng-ti-mét|Centimetre',['Ki-lô-gam|Kilogram','Lít|Litre','Giờ|Hour']],
     ['Không có thước, em có thể đo cái bàn bằng gì?|With no ruler, what can you use to measure a table?','✋ Gang tay|✋ Hand spans',['👂 Tai|👂 Ears','👁️ Mắt|👁️ Eyes','👃 Mũi|👃 Nose']],
     ['Đo chiều dài lớp học bằng gì cho nhanh?|What is a quick way to measure the classroom?','👣 Bước chân|👣 Footsteps',['✋ Ngón tay|✋ Fingers','🦷 Răng|🦷 Teeth','👁️ Mắt|👁️ Eyes']],
-    ['Khi đo bằng thước, em đặt vạch số mấy ở đầu vật?|When measuring with a ruler, which mark goes at the end of the object?','0',['1','5','10']]]);
+    ['Khi đo bằng thước, em đặt vạch số mấy ở đầu vật?|When measuring with a ruler, which mark do you line up with the start of the object?','0',['1','5','10']]]);
   const q=T(it[0]); return {topic:tr('Đo độ dài','Measuring length'), q, a:T(it[1]), opts:[it[1],...it[2]].map(T), say:q}; };
 const g1Cal = () => { const k=rnd(3);
   if(k===0){ const q=mnDay(); q.topic=tr('Ngày trong tuần, xem lịch','Days of the week and calendar'); return q; }
   if(k===1){ const i=rnd(5), d=randInt(1,20), j=randInt(i+1,6), dd=d+(j-i), D=LANG==='en'?MN_DAYS_EN:MN_DAYS_VI;
     const q=tr(`Hôm nay là <b>${MN_DAYS_VI[i]}</b>, ngày <b>${d}</b>. ${MN_DAYS_VI[j]} tuần này là ngày mấy?`,`Today is <b>${MN_DAYS_EN[i]}</b> the <b>${d}</b>. What date is ${MN_DAYS_EN[j]} this week?`);
     return {topic:tr('Ngày trong tuần, xem lịch','Days of the week and calendar'), q, a:String(dd), opts:[dd,dd+1,dd-1,d].filter((x,k2,s)=>s.indexOf(x)===k2).map(String), say:plain(q)}; }
-  const it=pick([['Một tuần lễ có mấy ngày?|How many days are in a week?','7',['5','6','10']],['Ngày đầu tiên của tuần là thứ mấy?|Which is the first school day of the week?','Thứ Hai|Monday',['Chủ nhật|Sunday','Thứ Bảy|Saturday','Thứ Năm|Thursday']],
+  const it=pick([['Một tuần lễ có mấy ngày?|How many days are in a week?','7',['5','6','10']],['Ngày đầu tiên đi học trong tuần là thứ mấy?|Which is the first school day of the week?','Thứ Hai|Monday',['Chủ nhật|Sunday','Thứ Bảy|Saturday','Thứ Năm|Thursday']],
     ['Bé được nghỉ học vào những ngày nào?|Which days are there no school?','Thứ Bảy, Chủ nhật|Saturday and Sunday',['Thứ Hai, thứ Ba|Monday and Tuesday','Thứ Tư, thứ Năm|Wednesday and Thursday','Thứ Sáu, thứ Hai|Friday and Monday']],
     ['Ngày sau thứ Bảy là ngày nào?|Which day comes after Saturday?','Chủ nhật|Sunday',['Thứ Hai|Monday','Thứ Sáu|Friday','Thứ Ba|Tuesday']]]);
   const q=T(it[0]); return {topic:tr('Ngày trong tuần, xem lịch','Days of the week and calendar'), q, a:T(it[1]), opts:[it[1],...it[2]].map(T), say:q}; };
@@ -1803,9 +1808,9 @@ const MATH12 = [g12Mono, g12Mono, g12Mono, g12Max, g12Max, g12Max, g12Vec, g12Ve
 const MATH = {
   mn: [mnAdd, mnAdd, mnSub, mnSub, mnBond, mnBond, mnNext, mnBig, mnMore, mnMore, mnPattern, mnPattern, mnPos, mnPos, MN_MEASURE, MN_TIME, mnDay, MN_SEASON, MN_3D],
   1: [
-    ()=>{ const a=randInt(0,10), b=randInt(0,10-a); return Q(tr('Cộng trong phạm vi 10','Adding within 10'), `${a} + ${b} = ?`, numOpts(a+b,3), {say:tr(`${a} cộng ${b} bằng mấy?`,`What is ${a} plus ${b}?`)}); },
+    ()=>{ const a=randInt(0,10), b=randInt(a===0 ? 1 : 0, 10-a); return Q(tr('Cộng trong phạm vi 10','Adding within 10'), `${a} + ${b} = ?`, numOpts(a+b,3), {say:tr(`${a} cộng ${b} bằng mấy?`,`What is ${a} plus ${b}?`)}); },
     ()=>{ const a=randInt(1,10), b=randInt(0,a); return Q(tr('Trừ trong phạm vi 10','Subtracting within 10'), `${a} − ${b} = ?`, numOpts(a-b,3), {say:tr(`${a} trừ ${b} bằng mấy?`,`What is ${a} minus ${b}?`)}); },
-    ()=>{ const t=randInt(1,8), u=randInt(0,8), v=randInt(0,9-u), w=randInt(0,9-t); const a=t*10+u, b=w*10+v; return Q(tr('Cộng không nhớ trong phạm vi 100','Adding within 100'), `${a} + ${b} = ?`, numOpts(a+b,10), {say:tr(`${a} cộng ${b} bằng mấy?`,`${a} plus ${b}?`)}); },
+    ()=>{ const t=randInt(1,8), u=randInt(0,8), v=randInt(0,9-u), w=randInt(0,9-t); const a=t*10+u, b=w*10+v; return Q(tr('Cộng không nhớ trong phạm vi 100','Adding within 100'), `${a} + ${b} = ?`, errOpts(a+b, [Math.abs(a-b)]), {say:tr(`${a} cộng ${b} bằng mấy?`,`${a} plus ${b}?`)}); },
     ()=>{ const a=randInt(10,99), b=pick([a,randInt(10,99)]); const s=a>b?'>':a<b?'<':'='; return Q(tr('So sánh số','Comparing numbers'), `${a} ☐ ${b}`, {a:s, opts:['>','<','=']}, {say:tr(`So sánh ${a} và ${b}`,`Compare ${a} and ${b}`)}); },
     g1Sub100, g1Mental, g1Tens, g1Tens, g1Read, g1Next, g1Word, g1Word, g1Length, g1Length, g1Cal, g1CountShapes, g1_3D, g1Pos, g1Pat, g1Flat, g1Flat, g1Cmp10
   ],
@@ -1881,7 +1886,7 @@ const MATH = {
   ]
 };
 const LEVELS = ['mn',1,2,3,4,5,6,7,8,9,10,11,12];
-const levelName = l => l==='mn' ? tr('Mầm non (3–5 tuổi)','Preschool (3–5)') : tr(`Lớp ${l}`,`Grade ${l}`) + (l<=5?tr(' · Tiểu học',' · Primary'):l<=9?tr(' · THCS',' · Middle school'):tr(' · THPT',' · High school'));
+const levelName = l => l==='mn' ? tr('Mầm non (3–6 tuổi)','Preschool (3–6)') : tr(`Lớp ${l}`,`Grade ${l}`) + (l<=5?tr(' · Tiểu học',' · Primary'):l<=9?tr(' · THCS',' · Middle school'):tr(' · THPT',' · High school'));
 
 /* =========================================================
    KIỂU CÂU MỚI CHO TOÁN 1–5 (js/formats.js): kéo vào, ghép cặp, xếp thứ tự, tìm, phân nhóm
@@ -1957,8 +1962,18 @@ const MATH_TASKS = {
   ]
 };
 
+/* bản V0: chọn chưa đúng thì gợi ý cách nghĩ theo loại câu (không âm báo sai) */
+function mathHint(q, g){ const t=String(q.topic||'');
+  if(g!=='mn' && g>3) return '';
+  if(/Cộng|cộng|Adding|Đếm|đếm|Count/.test(t)) return tr('Mình đếm tiếp bằng ngón tay nhé!','Let\'s count on with our fingers!');
+  if(/Trừ|trừ|Subtract/.test(t)) return tr('Mình bớt đi từng cái một, đếm xem còn mấy nhé!','Take away one at a time and count what is left!');
+  if(/So sánh|lớn|bé|nhiều|ít|Compar|More|Fewer/.test(t)) return tr('Mình xếp hai bên cạnh nhau xem bên nào nhiều hơn nhé!','Line them up side by side and see which has more!');
+  if(/chục|Tens|tens/.test(t)) return tr('Mình đếm số chục trước, rồi tới số lẻ nhé!','Count the tens first, then the ones!');
+  if(/giờ|Đồng hồ|time|clock/i.test(t)) return tr('Mình nhìn kim ngắn chỉ số mấy nhé!','Look at where the short hand points!');
+  if(/Đo|dài|Length|Measur/.test(t)) return tr('Mình so từ vạch 0 nhé!','Start from the 0 mark!');
+  return tr('Mình đọc lại thật chậm rồi nghĩ thêm chút nhé!','Let\'s read it again slowly and think a bit more!'); }
 function startMath(stage){
-  gradeGame(stage, {bank:MATH, tasks:MATH_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:MATH, tasks:MATH_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12], hint:mathHint,
     say: (q,g) => g==='mn' ? (q.say || mnSpeak(q.q)) : g<=3 ? (q.say||'') : '',
     sayRight: (q,g) => { if(g==='mn'){ const a=mnSpeak(q.a); return a ? [tr(`Đáp án là ${a}`,`The answer is ${a}`)] : ''; }
       return g<=3 ? [tr(`Đáp án là ${mathAnswerSay(sayN(q.a))}`,`The answer is ${mathAnswerSay(sayN(q.a))}`)] : ''; }});

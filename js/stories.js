@@ -159,7 +159,7 @@ function startStories(stage, opt={}){
         if(j===q.ok){ answered=true; sfx.good(); burstAt(b,12); b.classList.add('right'); track(!tried, s.id+':'+i, tr(s.vi,s.en)+' – '+tr(q.vi,q.en), s.ic);
           if(!tried){ ok++; addStar(); }
           afterSay(praise(), ()=>{ ov.remove(); storyQuiz(s, qs, i+1, ok); });
-        } else { tried=true; sfx.bad(); b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); say(tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); }
+        } else { tried=true; sfx.tap(); b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),600); say(tr('Mình nhớ lại câu chuyện rồi chọn nhé!','Let\'s think back to the story and choose!')); }
       }; ch.appendChild(b); });
     const qSay=()=> q.sayEn ? [tr(q.vi,'Listen and pick:'), {lang:'en', text:q.sayEn}] : tr(q.vi,q.en);
     const rep=el('button','pbtn','🔊'); rep.onclick=()=>say(qSay());
@@ -167,7 +167,7 @@ function startStories(stage, opt={}){
     { const lead=i===0?tr('Bé trả lời câu hỏi nhé! ','Let\'s answer some questions! '):''; const qs0=qSay(); say(Array.isArray(qs0) ? [lead+qs0[0], qs0[1]] : lead+qs0); }
   }
   function endPop(s, ok, n){
-    const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>${n?`<div class="sqres">${'⭐'.repeat(ok)}${'☆'.repeat(n-ok)}</div>`:''}`);
+    const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>`);
     const again=el('button','btn',tr('🔁 Đọc lại','🔁 Read again')), back=el('button','btn',tr('📚 Truyện khác','📚 Another story'));
     again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); if(opt.back) opt.back(); else shelf(); };
     if(opt.back) back.textContent=tr('⬅️ Quay lại','⬅️ Back');

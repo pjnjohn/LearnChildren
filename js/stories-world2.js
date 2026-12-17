@@ -62,7 +62,7 @@ STORIES.push(
   {bg:'mountain', pic:[['🐑',20,65,1],['🐑',50,72,1],['🐑',82,60,1],['💨',65,65,0.9]], vi:'Đàn cừu sợ quá, chạy tán loạn khắp nơi. Sói không đuổi kịp, nên bỏ đi vào rừng.', en:'The sheep got scared and scattered everywhere. The wolf could not catch them, so it went back into the forest.'},
   {bg:'mountain', pic:[['👦',30,62,1.3],['🐑',55,68,1],['🐑',70,70,1],['🌙',85,18,1]], vi:'Cậu bé đi tìm suốt buổi chiều. Mãi tối mới tìm lại được hết đàn cừu.', en:'The boy searched all afternoon. Only at night did he find all of his sheep again.'},
   {bg:'field', pic:[['👦',35,62,1.3],['🙏',35,38,0.8],['👨',65,62,1.2]], vi:'Cậu xin lỗi mọi người. Cậu hứa từ nay chỉ nói thật.', en:'He said sorry to everyone. He promised to only tell the truth from now on.'},
-  {bg:'mountain', pic:[['👦',40,62,1.3],['🐑',65,68,1],['⭐',50,28,1]], vi:'Bé nhớ nhé: Luôn nói thật! Nếu hay nói dối, khi cần giúp đỡ sẽ không ai tin mình.', en:'Remember: Always tell the truth! If you tell lies, no one will believe you when you need help.'}
+  {bg:'mountain', pic:[['👦',40,62,1.3],['🐑',65,68,1],['⭐',50,28,1]], vi:'Từ hôm đó cậu luôn nói thật. Một hôm cậu gọi: Cừu con lạc rồi! Mọi người tin ngay, cùng chạy tới giúp. Nói thật thì ai cũng tin mình, cậu vui lắm!', en:'From that day on he always told the truth. One day he called: A lamb is lost! Everyone believed him and ran to help. When you tell the truth, people trust you – and he felt so happy!'}
  ]},
 
 {id:'bo-quan-ao-moi-cua-hoang-de', ic:'👑', vi:'Bộ quần áo mới của hoàng đế', en:'The Emperor\'s New Clothes', color:'#ab47bc',

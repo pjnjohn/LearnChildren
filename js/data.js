@@ -23,7 +23,7 @@ const LETTERS_VI = [
   ['N','nờ','Nho','🍇','chùm nho'],['O','o','Ong','🐝','con ong'],['Ô','ô','Ô','☂️','cái ô'],
   ['Ơ','ơ','Ớt','🌶️','quả ớt'],['P','pờ','Pin','🔋','cục pin'],['Q','quờ','Quà','🎁','hộp quà'],
   ['R','rờ','Rùa','🐢','con rùa'],['S','sờ','Sao','⭐','ngôi sao'],['T','tờ','Táo','🍎','quả táo'],
-  ['U','u','Ủng','👢','đôi ủng'],['Ư','ư','Sư tử','🦁','sư tử'],['V','vờ','Voi','🐘','con voi'],
+  ['U','u','Ủng','👢','đôi ủng'],['Ư','ư','Ưng','🦅','chim ưng'],['V','vờ','Voi','🐘','con voi'],
   ['X','xờ','Xe','🚗','xe ô tô'],['Y','i dài','Y tá','👩‍⚕️','cô y tá']
 ];
 const LETTERS_EN = [

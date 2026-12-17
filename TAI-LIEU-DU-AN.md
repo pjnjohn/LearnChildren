@@ -464,3 +464,15 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Toán lớp 5–7**: hàm chung `decK(x, f, how)` làm tròn trên số nguyên (72,835 → 72,84; trước đây 72,83 vì 7283,4999…); `decP(k, p)` viết số chính xác; `dec()` dùng dấu trừ thật "−". Sửa `g5Round`, `g6Dec`, `g7Real` (làm tròn), `g5Mental` (12,34 : 100 = 0,1234, trước đây làm tròn còn 0,123), `g5Cmp` (3,0 ☐ 3,00 từng in thành "3 ☐ 30").
 - **Kỹ năng sống**: thêm dấu phẩy thiếu ở thẻ "Biết điểm mạnh…" (hai thẻ từng bị JS đọc thành một chuỗi, mất thẻ lớp 4 "cảm ơn cô lao công").
 - Test: `math-round-v0a` (10.000 câu mỗi dạng, so với cách tính số nguyên), `v0a-gentle`.
+
+## 42. 🌱 V0b – Lớp 1 và mầm non (MN0) (bản 191)
+- **Mọi màn đố mặc định dịu** (`core.js` onWrong): không khai báo `gentle` thì mầm non – lớp 3 coi như `true`, lớp 4+ `'teen'`. Không file nào ngoài lõi còn `sfx.bad` / `Mascot.oops`. Mầm non chọn sai: đọc to chữ trên thẻ vừa chạm (bé chưa biết đọc).
+- **Gợi ý cách nghĩ theo loại câu** (`hint` của `gradeGame`): `mathHint`, `vietHint`, gợi ý Khoa học cho mầm non – lớp 3 (đếm tiếp bằng ngón tay, xếp hai bên cạnh nhau, nghe phần cuối của tiếng…), hiện ở `.whyhint`.
+- Ô chọn lớp trong trò ẩn với mầm non – lớp 3 (đổi lớp qua 🎓 có khoá bố mẹ).
+- **Toán lớp 1**: phương án nhiễu theo lỗi bé hay mắc (`errOpts`: lệch 1, lệch 1 chục, đảo chữ số, lẫn cộng – trừ), không số âm, cộng cm không nhớ, không 0 + 0; đồng hồ lớp 1 chỉ giờ đúng.
+- **Tiếng Việt**: mầm non nghe âm đầu (bỏ hỏi chữ in hoa), lớp 1 bỏ "từ chỉ sự vật, hoạt động" (bài lớp 2), thêm vần oi; chữ Ư là "chim ưng".
+- **Khoa học lớp 1**: bỏ câu biển báo trùng, thay câu hướng Mặt Trời lặn và "một ngày 24 giờ" (bài lớp 2–3).
+- **Kỹ năng sống**: thời gian biểu, nhận lỗi mở cho lớp 1; lời nhắc thành gợi ý; **bài cảm xúc "bé thấy thế nào" nhận mọi lựa chọn** ("Con thấy … à, mình hiểu").
+- **Truyện**: bỏ ⭐☆ theo số câu đúng; "Cậu bé chăn cừu" kết bằng việc cậu nói thật và được tin (không kết bằng lời răn hậu quả).
+- **Cất bài lớp 1 khỏi mầm non**: tab Tô vần, Đồng hồ & tiền, Dẫn nước, Hai bạn qua suối (`minLevel:1`). Câu "số nào lớn nhất" đọc đủ các số; nhãn "Mầm non (3–6 tuổi)".
+- Test: `grade1-v0`, `mn-v0`.

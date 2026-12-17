@@ -80,7 +80,7 @@
   const FIVES=[0,5,10,15,20,25,30,35,40,45,50,55];
   function minutesFor(l){
     if(l<=0) return [0];
-    if(l===1) return [0,30];
+    if(l===1) return [0];   // bản V0: lớp 1 chỉ học giờ đúng
     if(l===2) return [0,15,30,45,0,15,30,45,...FIVES];      // phần lớn là giờ đúng/rưỡi/15/45
     return FIVES;
   }
@@ -214,7 +214,7 @@
         afterSay([praise(), tr(`Đồng hồ chỉ ${timeSay(t)}.`, `The clock shows ${timeSay(t)}.`)], ()=>later(()=>trk.step(round), 700));
         return;
       }
-      sfx.bad(); Mascot.oops(); animateOnce(c.box,'shake1');
+      sfx.tap(); animateOnce(c.box,'shake1');
       track(false, 's'+tkey(t), timeTxt(t), '🕐');
       const h2=t.h%12+1, mNum=t.m===0 ? 12 : t.m/5;
       if(!okM){
@@ -302,7 +302,7 @@
       const b=el('button','cmnotebtn',noteHTML(v));
       b.onclick=()=>{
         if(busy) return;
-        if(given.length>=30){ sfx.bad(); return; }
+        if(given.length>=30){ sfx.tap(); return; }
         given.push(v); sfx.pop(); animateOnce(b,'tapjump'); showTotal();
         say(moneySay(total())+'.');
       };
@@ -335,7 +335,7 @@
       if(!s){ sfx.tap(); say(tr('Bé chạm vào tờ tiền để trả nhé!','Tap the notes to pay!')); return; }
       if(s===price){ win([praise(), tr(`Bé trả đúng ${moneySay(price)}.`, `You paid exactly ${moneySay(price)}.`)]); return; }
       if(s<price){
-        sfx.bad(); Mascot.oops(); track(false, 'pay', tr('Trả tiền','Paying'), '🛒');
+        sfx.tap(); track(false, 'pay', tr('Trả tiền','Paying'), '🛒');
         say(tr(`Chưa đủ tiền rồi. Còn thiếu ${moneySay(price-s)} nữa.`, `Not enough yet. You need ${moneySay(price-s)} more.`));
         return;
       }
@@ -363,7 +363,7 @@
             change.dataset.done='1'; b.classList.add('right');
             win([praise(), tr(`Tiền thừa là ${moneySay(ch)}.`, `Your change is ${moneySay(ch)}.`)]);
           } else {
-            b.classList.add('wrong'); sfx.bad(); Mascot.oops(); track(false, 'change', tr('Tiền thừa','Change'), '💰');
+            b.classList.add('wrong'); sfx.tap(); track(false, 'change', tr('Tiền thừa','Change'), '💰');
             say(tr(`Chưa đúng rồi. Bé lấy ${moneySay(s)} trừ ${moneySay(price)} nhé!`, `Not quite. Take ${moneySay(price)} away from ${moneySay(s)}!`));
             setTimeout(()=>b.classList.remove('wrong'), 600);
           }
@@ -389,5 +389,5 @@
     ]);
   }
   window.startClockMoney = startClockMoney;
-  GAMES.clock = {ic:'🕐', vi:'Đồng hồ & tiền', en:'Clock & money', bg:'#ffa726', start:startClockMoney};
+  GAMES.clock = {ic:'🕐', vi:'Đồng hồ & tiền', en:'Clock & money', bg:'#ffa726', minLevel:1, start:startClockMoney};   /* MN0: xem giờ, tiền là bài lớp 1 */
 })();

@@ -269,6 +269,7 @@ const VAN1 = [
   ['ăn',[['🧣','khăn quàng','khăn'],['🛏️','cái chăn','chăn'],['🍚','ăn cơm','ăn']],['an','ân','ăm']],
   ['ân',[['⚖️','cái cân','cân'],['🦶','bàn chân','chân']],['an','ăn','âm']],
   ['ai',[['👂','cái tai','tai'],['🍾','cái chai','chai']],['ay','ây','oi']],
+  ['oi',[['🐘','con voi','voi'],['🎁','gói quà','gói']],['ôi','ơi','ai']],   // bản V0
   ['ay',[['👗','cái váy','váy'],['✈️','máy bay','bay'],['✋','đôi tay','tay']],['ai','ây','au']],
   ['ây',[['🌳','cái cây','cây'],['☁️','đám mây','mây'],['🧵','sợi dây','dây']],['ay','ai','âu']],
   ['ao',[['⭐','ngôi sao','sao'],['🔪','con dao','dao'],['🍎','quả táo','táo'],['🥣','bát cháo','cháo']],['au','âu','eo']],
@@ -1190,10 +1191,11 @@ const MN_HOATDONG = bank('Từ chỉ hoạt động', [
   ['<span class="emo">⚽</span><br>Bé dùng cái này để làm gì?','đá bóng',['ngủ','đọc','vẽ']],
   ['<span class="emo">🛁</span><br>Bé dùng cái này để làm gì?','tắm',['ngủ','vẽ','hát']],
   ['<span class="emo">🥄</span><br>Bé dùng cái này để làm gì?','xúc cơm',['vẽ','đọc','tắm']]]);
-const VIET_MN = [mnAmDau, mnAmDau, mnSame, MN_RIDDLE, MN_RIDDLE, MN_DONGDAO, MN_NGHE, MN_NGHE, MN_TRAINGHIA, MN_LICHSU, MN_HOATDONG];
+const VIET_MN = [mnSame, mnSame, mnSame,   // bản V0: mầm non nghe âm đầu, không hỏi chữ in hoa
+  MN_RIDDLE, MN_RIDDLE, MN_DONGDAO, MN_NGHE, MN_NGHE, MN_TRAINGHIA, MN_LICHSU, MN_HOATDONG];
 const VIET = {
   mn: VIET_MN,
-  1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1, wordKind2],
+  1:[ctFill, ctRight, toneQ, countWords, readName, vanOf, vanOf, vanFind, vanFind, digOf, digFind, doc1],   // bản V0: từ chỉ sự vật, hoạt động là bài lớp 2
   2:[doc2, doc2, van2, van2, spell2, spell2, proper2, capSent2, syn2, antoQ, theme2, wordKind2, sentType2, punct2],
   3:[doc3, doc3, van3, van3, spellInit, spellInit, hoiNga, properQ, syn3, antoQ, cmp3, findCompare, wordKind2, SENT34, SENT34, punct3, punct3, theme3, localQ],
   4:[wordKind4, proverbQ, findPerson, subjQ, findCompare, antoQ, spellInit, hoiNga, SENT34, properQ, ADVERB, ...VIET4_X],
@@ -1305,8 +1307,13 @@ const VIET_TASKS = {
     vSent(SENT5)
   ]
 };
+function vietHint(q, g){ const t=String(q.topic||''); if(g!=='mn' && g>3) return '';
+  if(/[Vv]ần/.test(t)) return tr('Mình đọc chậm, nghe phần cuối của tiếng nhé!','Say it slowly and listen to the end of the word!');
+  if(/[Ââ]m đầu|chữ cái/.test(t)) return tr('Mình nghe tiếng đầu tiên phát ra nhé!','Listen to the very first sound!');
+  if(/[Tt]hanh|dấu/.test(t)) return tr('Mình đọc lên thành tiếng, giọng đi lên hay đi xuống nhé?','Say it aloud – does your voice go up or down?');
+  return tr('Mình đọc lại thật chậm từng tiếng nhé!','Let\'s read it again slowly, one word at a time!'); }
 function startViet(stage){
-  gradeGame(stage, {bank:VIET, tasks:VIET_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  gradeGame(stage, {bank:VIET, tasks:VIET_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12], hint:vietHint,
     say: (q,g) => (g==='mn'||g<=3) ? [{lang:'vi', text:plain(q.q.replace(/\s*<u>.*?<\/u>\s*$/,'').replace(/<u>.*?<\/u>/g,'gì'))}] : '',
     sayRight: (q,g) => (g==='mn'||g<=3) && q.a.length>2 && !isEmo(q.a) ? [{lang:'vi', text:q.a}] : (g==='mn' && q.ex ? [{lang:'vi', text:q.ex}] : '')});
 }

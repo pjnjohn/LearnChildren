@@ -379,7 +379,7 @@ function startPlace(stage){
           else if(Math.random()<0.4) say(praise());
         },
         onBad(s){
-          sfx.bad(); Mascot.oops && Mascot.oops(); animateOnce(s, 'mg-no');
+          sfx.tap(); animateOnce(s, 'mg-no');
           const nm=mname(e);
           say(!need.includes(e) ? tr(`${nm ? nm+' ' : ''}không dùng ở đây đâu. Bé chọn cái khác nhé!`, `The ${nm||'thing'} doesn't go here. Try another!`)
                                 : tr('Chưa đúng chỗ rồi. Bé thử chỗ khác nhé!','Not there. Try another spot!'));

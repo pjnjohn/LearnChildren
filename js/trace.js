@@ -194,4 +194,4 @@ function traceView(area, kind, start){
   return ()=>{ demoId++; window.removeEventListener('resize', size); };
 }
 GAMES.trace = {ic:'✍️', vi:'Tập tô', en:'Tracing', bg:'#4fc3f7', mascot:false, maxLevel:2, packVoice:true,
-  start:s=>tabbed(s,[[tr('🔢 Tô số','🔢 Numbers'),a=>traceView(a,'num')],[tr('🔤 Tô chữ','🔤 Letters'),a=>traceView(a,'abc')], ...(LANG==='vi'?[['🔡 Tô vần',a=>traceView(a,'van')]]:[])])};
+  start:s=>tabbed(s,[[tr('🔢 Tô số','🔢 Numbers'),a=>traceView(a,'num')],[tr('🔤 Tô chữ','🔤 Letters'),a=>traceView(a,'abc')], ...(LANG==='vi' && levelNum()>=1 ? [['🔡 Tô vần',a=>traceView(a,'van')]] : [])   /* MN0: tô vần là bài lớp 1 */])};

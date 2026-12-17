@@ -199,4 +199,4 @@ function startPipes(stage){
     if(busy || !lv) return; const c=lv.sol.find(i=>ppRot(lv.base[i], rot[i])!==lv.base[i]); if(c!==undefined) turn(c); };
   return ()=>{ dead=true; closeOv(); clearTimeout(rt); window.removeEventListener('resize', onResize); };
 }
-GAMES.pipes = {ic:'💧', vi:'Dẫn nước', en:'Water the garden', bg:'#7fb3a8', mascot:false, start:startPipes};
+GAMES.pipes = {ic:'💧', vi:'Dẫn nước', en:'Water the garden', bg:'#7fb3a8', mascot:false, minLevel:1,   /* MN0: trò ghi 6–12 tuổi */ start:startPipes};

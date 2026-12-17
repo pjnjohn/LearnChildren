@@ -76,7 +76,7 @@ function startDance(stage){
       btns.forEach(b=>b.onclick=()=>{ if(busy) return; const id=b.dataset.id; doMove(id); lit(id, true); T(()=>lit(id,false), 250);
         if(id===seq[pos]){ pos++; cue.textContent='✔️'.repeat(pos);
           if(pos===seq.length){ busy=true; star(); sfx.good(); confetti(); say(praise()); if(len<6) len++; newSeq(); T(demo, 1800); } }
-        else { busy=true; sfx.bad(); Mascot.oops && Mascot.oops(); say(tr('Ồ, chưa đúng rồi. Bé xem lại nhé!','Oops! Watch again!')); T(demo, 1600); } });
+        else { busy=true; sfx.tap(); say(tr('Mình xem lại lần nữa nhé!','Let\'s watch it once more!')); T(demo, 1600); } });
       stage.__dance={mode, seq:()=>seq, busy:()=>busy};
       newSeq(); T(demo, 500);
     }

@@ -107,7 +107,7 @@ const startLife = (()=>{
         miss++;
         b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
         setTimeout(()=>b.classList.remove('wrong'), 600);
-        sfx.bad(); Mascot.oops();
+        sfx.tap();
         track(false, cur.k, tr(cur.vi, cur.en), cur.e);
         if(miss>=2){
           const good=cards.querySelector(`.life-card[data-i="${next}"]`);
@@ -151,7 +151,7 @@ const startLife = (()=>{
   const lifeCap = s => s[0].toUpperCase()+s.slice(1);
 
   function lifeEmotions(area){
-    quiz(area, {
+    quiz(area, {  gentle:()=>(levelNum()<=3 ? true : "teen"),   // V0b: kỹ năng sống không âm báo sai (lớp 4+ gợi ý nhẹ)
       choiceClass:'choice wide life-emo',
       pickTarget: r => {
         const emo=pick(EMOS), kind = r<3 ? 'face' : pick(['face','sit','sit']);
@@ -162,7 +162,7 @@ const startLife = (()=>{
       label: t => tr('Cảm xúc: ','Feeling: ')+lifeEmoName(t.emo),
       emo: t => t.emo.faces[0],
       options: (t, r) => pickOptions(EMOS, t.emo, r<4 ? 3 : 4),
-      same: (o,t) => o.k===t.emo.k,
+      same: (o,t) => { if(t.kind==='sit'){ t.chosen=o; return true; } return o.k===t.emo.k; },   // MN0: cảm xúc của bé không có đúng sai – mọi lựa chọn đều được nhận
       renderChoice: o => `<span class="emo">${o.faces[0]}</span>${lifeCap(lifeEmoName(o))}`,
       renderPrompt: (box,t) => {
         if(t.kind==='face'){
@@ -176,11 +176,11 @@ const startLife = (()=>{
         : tr(t.sit[1]+' Bé thấy thế nào?', t.sit[2]+' How do you feel?'),
       rightText: t => [praise(),
         t.kind==='face' ? tr(`Bạn ấy đang thấy ${t.emo.vi}.`, `This friend feels ${t.emo.en}.`)
-                        : tr(`Bé thấy ${t.emo.vi}.`, `You feel ${t.emo.en}.`),
-        tr(t.emo.tip[0], t.emo.tip[1])],
+                        : tr(`Con thấy ${(t.chosen||t.emo).vi} à, mình hiểu.`, `You feel ${(t.chosen||t.emo).en}. I understand.`),
+        tr((t.kind==='sit' && t.chosen ? t.chosen : t.emo).tip[0], (t.kind==='sit' && t.chosen ? t.chosen : t.emo).tip[1])],
       wrongText: (o,t) => t.kind==='face'
-        ? tr('Chưa đúng rồi. Bé nhìn kỹ khuôn mặt bạn ấy nhé!','Not quite. Look closely at the face!')
-        : tr('Chưa đúng rồi. Bé thử nghĩ lại xem nhé!','Not quite. Think again!')
+        ? tr('Mình nhìn kỹ đôi mắt và miệng của bạn ấy nhé!','Let\'s look closely at the eyes and mouth!')
+        : tr('Mình nghĩ thêm chút nhé!','Let\'s think a little more!')
     });
   }
 
@@ -253,9 +253,9 @@ const startLife = (()=>{
     ['🛏️',1,'Tự gấp chăn khi ngủ dậy.','Fold your blanket when you wake up.','Bé thật giỏi và tự lập.','Great job helping out.'],
     ['✏️',0,'Vẽ lên tường nhà.','Draw on the walls.','Bé vẽ lên giấy nhé.','Draw on paper instead.'],
     // Đạo đức lớp 2 (phần tử thứ 7 = 2: chỉ hỏi bé từ lớp 2)
-    ['⏰',1,'Làm việc theo thời gian biểu, học xong mới chơi.','Follow your timetable: study first, then play.','Biết quý trọng thời gian, bé làm được nhiều việc.','Using your time well helps you get lots done.',2],
-    ['📺',0,'Xem hoạt hình mãi, quên cả làm bài.','Watch cartoons for hours and forget your homework.','Bé chia thời gian hợp lý: học, chơi, nghỉ nhé.','Share your time between study, play and rest.',2],
-    ['🙇',1,'Nhận lỗi và sửa lỗi khi làm sai.','Say sorry and put things right when you make a mistake.','Biết nhận lỗi, sửa lỗi là bé đáng khen.','Owning up and fixing mistakes is great.',2],
+    ['⏰',1,'Làm việc theo thời gian biểu, học xong mới chơi.','Follow your timetable: study first, then play.','Biết quý trọng thời gian, bé làm được nhiều việc.','Using your time well helps you get lots done.',1],   // bản V0: Đạo đức 1 có thời gian biểu
+    ['📺',0,'Xem hoạt hình mãi, quên cả làm bài.','Watch cartoons for hours and forget your homework.','Bé chia thời gian hợp lý: học, chơi, nghỉ nhé.','Share your time between study, play and rest.',1],
+    ['🙇',1,'Nhận lỗi và sửa lỗi khi làm sai.','Say sorry and put things right when you make a mistake.','Biết nhận lỗi, sửa lỗi là bé đáng khen.','Owning up and fixing mistakes is great.',1],
     ['👉',0,'Đổ lỗi cho bạn khi mình làm sai.','Blame a friend for your own mistake.','Bé dũng cảm nhận lỗi của mình nhé.','Be brave and own up.',2],
     ['📚',1,'Bọc sách vở, giữ đồ dùng học tập cẩn thận.','Cover your books and look after your school things.','Đồ dùng bền đẹp, dùng được lâu.','Your things stay nice for a long time.',2],
     ['🧸',0,'Quăng ném đồ chơi, làm hỏng đồ trong nhà.','Throw toys around and break things at home.','Bé giữ gìn đồ đạc trong nhà nhé.','Take care of the things at home.',2],
@@ -496,7 +496,7 @@ const startLife = (()=>{
 
   function lifeDoDont(area){
     let deck=[];
-    quiz(area, {
+    quiz(area, {  gentle:()=>(levelNum()<=3 ? true : "teen"),   // V0b: kỹ năng sống không âm báo sai (lớp 4+ gợi ý nhẹ)
       choiceClass:'choice wide life-yn',
       pickTarget: () => { if(!deck.length) deck=shuffle(dosFor(levelNum())); return deck.pop(); },
       key: t => t[2], label: t => tr(t[2], t[3]), emo: t => t[0],
@@ -550,7 +550,7 @@ const startLife = (()=>{
   function lifeSafety(area){
     const pool = SAFE.filter(q => !q.old || settings.level!=='mn');
     let deck=[];
-    quiz(area, {
+    quiz(area, {  gentle:()=>(levelNum()<=3 ? true : "teen"),   // V0b: kỹ năng sống không âm báo sai (lớp 4+ gợi ý nhẹ)
       choiceClass:'choice wide life-safe',
       pickTarget: () => { if(!deck.length) deck=shuffle(pool.slice()); return deck.pop(); },
       key: t => t.vi, label: t => tr(t.vi, t.en), emo: t => t.e,
@@ -593,7 +593,7 @@ const startLife = (()=>{
   window.__SOLVE = SOLVE;   // cho test kiểm dữ liệu
   function lifeSolve(area){
     let deck=[];
-    quiz(area, {
+    quiz(area, {  gentle:()=>(levelNum()<=3 ? true : "teen"),   // V0b: kỹ năng sống không âm báo sai (lớp 4+ gợi ý nhẹ)
       choiceClass:'choice wide life-safe life-solve',
       pickTarget: () => { if(!deck.length) deck=shuffle(SOLVE.slice()); return deck.pop(); },
       key: t => t[1], label: () => tr('Cùng giải quyết','Solve it together'), emo: t => t[0],
@@ -603,7 +603,7 @@ const startLife = (()=>{
       renderPrompt: (box,t) => box.append(el('div','hint',t[0]), el('div','ask life-ask',tr(t[1]+' Mình làm gì nhỉ?', t[2]+' What could we do?'))),
       askText: t => tr(t[1]+' Mình làm gì nhỉ?', t[2]+' What could we do?'),
       rightText: t => [praise(), tr(t[6], t[7]), tr(`Cả hai cách đều hay: ${t[3][1].toLowerCase()}, hoặc ${t[4][1].toLowerCase()}.`, `Both work: ${t[3][2].toLowerCase()}, or ${t[4][2].toLowerCase()}.`)],
-      wrongText: () => tr('Cách này chưa hay lắm. Bé nghĩ cách khác nhé!','That is not a kind way. Think of another!')
+      wrongText: () => tr('Mình thử nghĩ cách nào làm cả hai bạn cùng vui nhé?','Let\'s think of a way that makes both friends happy!')
     });
   }
 

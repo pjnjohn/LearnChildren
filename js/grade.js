@@ -38,6 +38,7 @@ function gradeGame(stage, o){
   const sel=el('select','gradesel');
   grades.forEach(g=>{ const op=el('option',null, g==='mn'?tr('Mầm non','Preschool'):tr(`Lớp ${g}`,`Grade ${g}`)); op.value=g; if(g===grade) op.selected=true; sel.appendChild(op); });
   const chip=el('span','tab on focuschip'); top.append(el('span','tab on','🎓'), sel, chip); stage.append(top, area);
+  sel.hidden = grade==='mn' || +grade<=3;   // V0b: bé nhỏ không tự đổi lớp trong trò – đổi lớp qua 🎓 (khoá bố mẹ)
   function run(){
     session++; stopSpeech(); area.innerHTML='';
     // luyện chủ đề: tên chủ đề có thể có số ngẫu nhiên ("Bảng nhân 2/5") → thử sinh vài lần, và sinh lại tới khi đúng chủ đề

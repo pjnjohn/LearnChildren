@@ -40,7 +40,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 190';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 191';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -874,12 +874,14 @@ function quiz(area, o){
     function onWrong(b, text){
       if(b){ b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 600); }
       // bản 181: tiếng Anh cho bé nhỏ (o.gentle): không âm báo sai, không mặt buồn – bạn đồng hành tự nhận nhầm, cho nghe lại câu hỏi rồi thử lại
-      const soft=o.gentle ? o.gentle() : false;   // true | 'teen' | false
+      const soft=o.gentle ? o.gentle() : (levelNum()<=3 ? true : 'teen');   // true | 'teen' | false – MN0: mặc định mọi màn đố đều dịu (không âm báo sai, không mặt buồn)
       if(soft==='teen'){ sfx.tap(); const why=(target && target.why) || (o.hintText ? o.hintText(target) : ''); text=why ? tr('Chưa khớp – xem gợi ý nhé.','Not quite – check the hint.')+' 💡 '+why : tr('Chưa khớp – đọc lại câu hỏi rồi thử lần nữa nhé.','Not quite – read the question again and have another go.');   // V0a: không có gợi ý thì không hứa gợi ý
         let wh=prompt.querySelector('.whyhint'); if(!wh){ wh=el('div','whyhint'); prompt.appendChild(wh); } wh.textContent=text; }   // bản 187: lớp 6–12 – không âm báo sai, không gọi "bé", có gợi ý ngữ pháp
       else if(soft){ sfx.tap(); const hint=o.hintText ? o.hintText(target) : '';   // V0a: môn nào có gợi ý cách nghĩ theo loại câu thì hiện ra
         if(hint){ let wh=prompt.querySelector('.whyhint'); if(!wh){ wh=el('div','whyhint'); prompt.appendChild(wh); } wh.textContent='💡 '+hint; }
-        text=[hint || tr('Ồ, mình cũng hay nhầm hai cái này! Mình nghe lại nhé.','Oh, I mix those up too! Let\'s listen again.')].concat(askText() || []); }
+        text=[hint || tr('Ồ, mình cũng hay nhầm hai cái này! Mình nghe lại nhé.','Oh, I mix those up too! Let\'s listen again.')].concat(askText() || []);
+        const said=b && levelNum()===0 ? b.textContent.replace(/\s+/g,' ').trim() : '';   // MN0: bé chưa biết đọc – đọc to chữ trên thẻ vừa chạm
+        if(said && /[A-Za-zÀ-ỹ0-9]/.test(said) && said.length<40) text=[said].concat(text); }
       else { sfx.bad(); Mascot.oops(); }
       // sai 2 lần một câu → dễ lại một bậc, và hỏi lại câu này sau 2 lượt
       if(++miss===2) lvl=Math.max(0, lvl-2);
@@ -910,7 +912,7 @@ function quiz(area, o){
     if(isT){
       const api={
         solve(){ if(ready()) onRight(null); },
-        miss(){ if(ready()) onWrong(null, target.wrongSay || tr('Chưa đúng rồi, bé thử lại nhé!','Not quite, try again!')); },
+        miss(){ if(ready()) onWrong(null, target.wrongSay || tr('Mình thử lại nhé!','Let\'s try again!')); },
         // chữ trên thẻ: đọc nguyên văn bằng giọng của bài (không đổi "Bé" thành cách gọi bé)
         say:x=>say(typeof x==='string' ? {lang:target.lang||LANG, text:x} : x)
       };

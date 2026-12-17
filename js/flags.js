@@ -381,7 +381,7 @@ function paintFlags(area){
         const want=parts[+g.dataset.i][0];
         if(!col){ animateOnce(pal,'pulse1'); say(tr('Bé chọn một màu ở dưới trước nhé!','Pick a colour below first!')); return; }
         if(col!==want){
-          miss++; g.classList.remove('fp-bad'); void g.getBoundingClientRect(); g.classList.add('fp-bad'); sfx.bad && sfx.bad();
+          miss++; g.classList.remove('fp-bad'); void g.getBoundingClientRect(); g.classList.add('fp-bad'); sfx.tap();
           say(miss>=2 ? tr(`Nhìn cờ mẫu nhé: phần này màu ${FPAL[want][1]}.`, `Look at the picture: this part is ${FPAL[want][2]}.`) : tr('Chưa đúng màu, bé nhìn cờ mẫu nhé!','Not that colour – look at the picture!'));
           if(miss>=2){ const pb=pal.querySelector(`[data-k="${want}"]`); pb && animateOnce(pb,'pulse1'); }
           return;

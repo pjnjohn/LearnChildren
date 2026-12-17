@@ -40,7 +40,7 @@ function startSort(stage){
               later(()=>Reward.showChest(stage, {again: build, home: goHome}), 1400);
             } else say(LANG==='en' ? [rec(a), `goes in ${catName(c)}!`] : [rec(a), `thuộc nhóm ${catName(c)}!`]);
           } else {
-            n.x=ox; n.y=oy; place(n); sfx.bad(); Mascot.oops(); track(false, a[0], nm(a), a[0]);
+            n.x=ox; n.y=oy; place(n); sfx.tap(); track(false, a[0], nm(a), a[0]);
             say(LANG==='en' ? [rec(a), `is not in ${catName(bin.cat)}. Try again!`] : [rec(a), `không phải ${catName(bin.cat)}. Bé thử lại nhé!`]);
           }
         }
