@@ -126,3 +126,34 @@ Sửa bằng cách sinh đều các giá trị.
 
 - Mỗi bản một commit, báo cáo bằng tiếng Việt.
 - `content-lint` phải đạt trước khi commit mọi bản V0 sau.
+
+## Phụ lục: soát sự thật mầm non – lớp 5 (2026-12-18)
+
+Ghi chép: `research_notes/Soát sự thật Khoa học tiểu học/notes.md`. Bảng trong đó có đủ số dòng, câu hiện tại, cách sửa và nguồn.
+
+Bản 191 (V0b, MN0) đang chạy test, nên **các mục MN0 và V0b dưới đây gộp vào bản LINT**. Các mục của lớp khác đi theo đợt V0 của lớp đó.
+
+### Mức A: an toàn, gộp vào LINT
+
+1. `science.js:68` (lớp 1): khi qua đường, đáp án là "Nắm tay người lớn", không phải "Nhìn trái, nhìn phải". Luật 36/2024 Điều 30: trẻ dưới 7 tuổi qua đường phải có người lớn dắt.
+2. `science.js:66`, `lifeskills.js:522-523`: đèn vàng là phải dừng trước vạch, trừ khi xe đã quá vạch (Luật 36/2024 Điều 11). "Đi chậm, chú ý" là nghĩa của đèn vàng nhấp nháy.
+3. Thêm một câu: trẻ dưới 10 tuổi và cao dưới 1,35 m không ngồi ghế trước ô tô, phải dùng ghế an toàn. Áp dụng từ 1/1/2026. Đặt ở `science.js:65`, `lifeskills.js:535`, `science.js:974`.
+
+### Mức B–D
+
+- `science.js:917` (lớp 1, gộp vào LINT): nam châm không hút chìa khoá đồng thau. Đổi thành đinh, kẹp giấy.
+- **MN0, gộp vào LINT:**
+  - `science.js:201`: bị lạc thì đứng yên và nhờ nhân viên cửa hàng, giống `lifeskills.js:266`.
+  - `science.js:46`, `:186`: hoa hướng dương. Chỉ cây non quay theo Mặt Trời.
+  - `science.js:165`, `:982`, `rescue.js:14`: chim cánh cụt không sống chung với gấu và sói.
+  - `science.js:724`: sửa câu "ổ cắm chạy bằng điện".
+- **V0c (lớp 2):**
+  - `science.js:600`: rửa rau dưới vòi nước chảy.
+  - `science.js:982`: chim cánh cụt.
+- **V0d (lớp 3):**
+  - `science.js:1094`: có 5 đại dương, khớp với Lịch sử và Địa lí 5. Kiểm sách TNXH 3 trước khi sửa.
+  - `science.js:1058`: câu tự mâu thuẫn.
+- **V0f (lớp 5):**
+  - `science.js:555`, `:1260`: thêm ngoại lệ bác sĩ khám khi có bố mẹ bên cạnh. Câu chữ để chủ dự án duyệt.
+  - `science.js:1349`: điện thoại. Ghi "Bell được cấp bằng sáng chế đầu tiên", hoặc bỏ câu.
+- **Súc miệng sau khi đánh răng** (`lifeskills.js:15`, `clean.js:16`, `science.js:598`): giữ nguyên đến khi chủ dự án chọn. Hai lựa chọn là theo NHS (nhổ bọt, không súc) hoặc theo cách dạy quen ở Việt Nam.
