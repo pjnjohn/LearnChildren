@@ -23,8 +23,8 @@ Báo cáo gốc: `reports/Thế giới học thu hút bé.md`. Ghi chú: `resear
 | Dải thế giới | Thành quả Toán mọc trong ô Ngôi làng sẵn có (sạp chợ, công trình). Tiếng Việt thêm **đúng một ô** "tủ sách gốc đa". Tổng số ô ≤ 5. |
 | Thế giới lớn dần | Chủ đề "quen rồi" thì thêm một vật liên quan, hiện ra lần sau bé vào. **Không báo trước "làm N bài để mở".** Không bao giờ héo, mất hay đói khi bé vắng. |
 | Sổ "quen rồi" | Tổng quát `EnSeen` thành sổ theo môn và theo mục (vần, phép tính, khái niệm). Ngưỡng n ≥ 10 lần, d ≥ 3 ngày (mầm non) hoặc 4 ngày (lớp 1+). Chỉ bố mẹ xem. Chạy song song với `Review`/`Path`/`CanDo`. |
-| Bạn đồng hành | Đề xuất, **chờ chủ dự án duyệt danh sách** trước khi xong TG1; trong lúc chờ dùng danh sách này: Toán 🐷 Heo đất · Tiếng Việt 🐦 Sáo · Khoa học/TNXH 🐃 Trâu · Kỹ năng sống 🐱 Mèo · Nghệ thuật 🦚 Công. Không dùng 🐢 🐰 vì trùng biểu tượng mức khó 🐢🐰🦁 của nút Học tiếp. Cáo 🦊 giữ ở tiếng Anh, gấu 🐻 vẫn là bạn chung. Bạn đồng hành có đời sống riêng (buổi tối buồn ngủ, có món thích) và **không bao giờ níu kéo** ("Đừng đi!", "Bạn buồn lắm"). |
-| ⭐ | **Chờ chủ dự án chọn A/B/C.** Báo cáo khuyên B: `addStar()` (`core.js` khoảng 718) vẫn cộng ngầm nhưng không `showStars()`/`Mascot.cheer()`; ẩn bộ đếm ở `index.html:33`, `:40`. Sticker cũ không hỏng. Trong lúc chờ, TG0 chỉ làm phần A (môn học không gọi `addStar`). Khi chủ dự án chọn B thì thêm một commit nhỏ. |
+| Bạn đồng hành | **Chủ dự án duyệt 2026-12-17:** Toán 🐷 Heo đất · Tiếng Việt 🐦 Sáo · Khoa học/TNXH 🐃 Trâu · Kỹ năng sống 🐱 Mèo · Nghệ thuật 🦚 Công. Không dùng 🐢 🐰 vì trùng biểu tượng mức khó 🐢🐰🦁 của nút Học tiếp. Cáo 🦊 giữ ở tiếng Anh, gấu 🐻 vẫn là bạn chung. Bạn đồng hành có đời sống riêng (buổi tối buồn ngủ, có món thích) và **không bao giờ níu kéo** ("Đừng đi!", "Bạn buồn lắm"). |
+| ⭐ | **Chủ dự án chốt 2026-12-17: phương án B, ẩn sao toàn app.** `addStar()` (`core.js` khoảng 718) vẫn cộng ngầm nhưng không `showStars()`/`Mascot.cheer()`; ẩn bộ đếm ở `index.html:33`, `:40`. Sticker cũ không hỏng. Không còn thứ gì hiện số sao cho bé ở mọi trò; rà thêm `Mascot.cheer` gắn với sao và test đang kiểm bộ đếm. |
 | Tiền đồ chơi ở Chợ quê | Chỉ là nội dung học đếm và đổi chác. **Không bao giờ thưởng khi làm đúng**, không mua được gì ngoài trò chơi. |
 | Hoạt cảnh | `EnScene` có tham số ngôn ngữ để làm cảnh tiếng Việt, kịch bản ≤ 5 KB nạp khi mở. Cảnh ngắn, có điểm dừng chờ bé, kết thúc yên tĩnh với 2–3 lựa chọn, **không tự phát cảnh tiếp**. Giọng dùng AIVoice tiếng Việt hoặc giọng máy; **không thêm tệp âm thanh**. |
 
@@ -32,7 +32,7 @@ Báo cáo gốc: `reports/Thế giới học thu hút bé.md`. Ghi chú: `resear
 
 - `gentle` cho `startMath`, `startViet`, `startScience` và Kỹ năng sống, từ mầm non đến lớp 3. Lớp 4+ dùng gợi ý nhẹ như bản 187.
 - Ẩn `<select>` chọn lớp (`grade.js:38-44`) với mầm non đến lớp 3. Đổi lớp ở khu bố mẹ.
-- ⭐: phần A ngay, phần B khi chủ dự án chốt.
+- ⭐: phương án B, ẩn sao toàn app (chủ dự án đã chốt).
 - Sửa lời sai mang ý phán xét (`lifeskills.js:606`).
 
 ## TG1 – Bộ máy và hai thế giới mầm non (sau V1, trước V2)
@@ -120,5 +120,4 @@ Xem bảng trong báo cáo, mục "Mười hai điều nên làm". Không bao gi
 - Chưa có nghiên cứu đo trực tiếp việc thế giới môn học làm trẻ tự quay lại. Khung văn hoá Việt là đề xuất thiết kế.
 - Hoạt cảnh tiếng Việt: phụ đề sáng theo giọng AIVoice tiếng Việt.
 - Bản đồ và sân trường trên iPhone ngang.
-- Danh sách bạn đồng hành (chủ dự án duyệt).
 - Số dòng trong `core.js` có thể lệch vài dòng do phiên khác đang sửa.
