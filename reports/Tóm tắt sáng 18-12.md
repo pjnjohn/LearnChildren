@@ -105,4 +105,10 @@ Thứ tự phiên làm mã đã xác nhận:
 
 Kế hoạch các môn đã đủ **từ mầm non đến lớp 12**. Lớp 10–12 xếp cuối hàng đợi; riêng phần sửa nhỏ (V0k, V0l) làm ngay sau V0j.
 
-Chủ đề nghiên cứu kế tiếp, phiên này tự chọn: kiểm tra chéo toàn app những lỗi lặp ở nhiều lớp. Ví dụ: thiếu dấu phẩy trong mảng dữ liệu, câu có hai đáp án đúng, thơ còn bảo hộ. Mục tiêu là gom thành một bộ test chung.
+Đã rà xong toàn app để tìm lỗi lặp (`docs/superpowers/plans/2026-12-18-lint-loi-lap.md`), làm ngay sau V0a.
+
+- **Đáp án hay nằm ở giữa.** Hàm sinh phương án của Toán đặt các phương án nhiễu cân hai bên đáp án. Vì vậy đáp án ít khi là số nhỏ nhất hay lớn nhất, và chọn bừa một trong hai số ở giữa đã đúng khoảng 50%.
+- **Đáp án hay là câu dài nhất.** Ở Tiếng Việt lớp 10–12 và Khoa học lớp 1–5, đáp án đúng là phương án dài nhất ở 52% số câu.
+- **Phân số có hai phương án nhiễu bằng nhau**, và có đáp án chưa rút gọn.
+- **Còn âm báo sai ở vài trò, sao ở 3 trò.** Trò phản xạ còn đồng hồ đếm 45 giây; tôi chọn mặc định bỏ đồng hồ, anh/chị có thể chốt lại.
+- **Bộ test chung mới `content-lint`** chạy dưới 2 phút, để bắt lại các lỗi trên ở mọi bản sau.
