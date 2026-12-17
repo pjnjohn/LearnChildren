@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đo tốc độ máy cho Studio</title>
+<style>
+  body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#f6f3fb;color:#3a3450;}
+  main{max-width:760px;margin:0 auto;padding:18px;}
+  h1{font-size:24px;margin:6px 0 4px;}
+  p{line-height:1.5;margin:8px 0;}
+  .card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(80,60,120,.08);}
+  button{font-size:19px;padding:14px 22px;border:0;border-radius:14px;background:#8b7fd6;color:#fff;margin:6px 6px 6px 0;}
+  button.alt{background:#e7e2f7;color:#3a3450;}
+  button:disabled{opacity:.45;}
+  #stage{position:relative;width:100%;max-width:480px;margin:8px auto;display:none;}
+  #view{width:100%;border-radius:14px;background:#222;display:block;}
+  #now{font-size:20px;font-weight:600;margin:8px 0;}
+  #bar{height:10px;background:#eee;border-radius:6px;overflow:hidden;}
+  #bar i{display:block;height:100%;width:0;background:#8bd3b0;transition:width .3s;}
+  table{border-collapse:collapse;width:100%;font-size:15px;}
+  th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #eee;vertical-align:top;}
+  #verdict{font-size:18px;font-weight:600;}
+  textarea{width:100%;height:180px;font-size:12px;border-radius:10px;border:1px solid #ddd;padding:8px;box-sizing:border-box;}
+  .hide{display:none;}
+  .small{font-size:14px;color:#6b6585;}
+</style>
+</head>
+<body>
+<main>
+  <h1>📏 Đo tốc độ máy cho Studio</h1>
+  <div class="card" id="intro">
+    <p>Trang này đo xem iPad nhận <b>khuôn mặt</b> và <b>tư thế</b> (cho trò nhảy) nhanh tới đâu, và có nhận ra bé không.</p>
+    <p>Hình camera <b>chỉ xử lý trong máy</b>, không lưu, không gửi đi. Trang chỉ ghi lại các con số.</p>
+    <p><b>Cách làm</b> (khoảng 2 phút):</p>
+    <p>1. Cắm sạc nếu được, đóng các ứng dụng khác.<br>
+       2. Dựng iPad như khi bé chơi Studio.<br>
+       3. Phần đầu: một người ngồi trước máy (đo mặt).<br>
+       4. Đến phần tư thế, trang sẽ dừng lại nhờ <b>bé đứng lùi ra 1,5–2 m</b>, rồi bé nhảy, vẫy tay tự do.<br>
+       5. Xong, bấm <b>Sao chép kết quả</b> và gửi cho Claude.</p>
+    <button id="go">▶️ Bắt đầu đo</button>
+    <label class="small"><input type="checkbox" id="long"> Đo thêm 3 phút xem máy có nóng, chậm dần không</label>
+  </div>
+
+  <div class="card hide" id="run">
+    <div id="now">Đang chuẩn bị…</div>
+    <div id="bar"><i></i></div>
+    <div id="stage"><canvas id="view"></canvas></div>
+    <div id="pause" class="hide">
+      <p><b>Bây giờ đo tư thế.</b> Nhờ bé đứng lùi ra khoảng 1,5–2 m, thấy được nửa người trở lên (thấy cả chân càng tốt), rồi nhảy, vẫy tay tự do.</p>
+      <button id="cont">💃 Bé đứng sẵn rồi – đo tiếp</button>
+    </div>
+  </div>
+
+  <div class="card hide" id="out">
+    <div id="verdict"></div>
+    <table id="tbl"></table>
+    <p class="small" id="notes"></p>
+    <button id="copy">📋 Sao chép kết quả</button>
+    <button class="alt" id="again">Đo lại</button>
+    <textarea id="txt" readonly></textarea>
+  </div>
+</main>
+<video id="cam" playsinline muted style="display:none"></video>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const base = new URL('../vendor/mediapipe/', location.href).href;
+const cam = $('cam'), view = $('view'), vx = view.getContext('2d');
+let worker = null, stream = null, results = [], info = {}, notes = [];
+
+function setNow(t, p){ $('now').textContent = t; if (p != null) $('bar').firstChild.style.width = Math.round(p * 100) + '%'; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const med = a => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * q))]; };
+const r1 = x => Math.round(x * 10) / 10;
+
+function ask(msg, wait){   // gửi lệnh cho worker, chờ câu trả lời loại wait
+  return new Promise((res, rej) => {
+    const on = e => { const d = e.data || {};
+      if (d.type === wait || d.type === 'error') { worker.removeEventListener('message', on); d.type === 'error' ? rej(new Error(d.msg)) : res(d); } };
+    worker.addEventListener('message', on); worker.postMessage(msg);
+  });
+}
+
+// vẽ khung camera (lật gương) + bộ xương nếu có
+const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+let lastPts = null;
+function draw(){
+  if (!cam.videoWidth) return;
+  if (view.width !== cam.videoWidth){ view.width = cam.videoWidth; view.height = cam.videoHeight; }
+  const W = view.width, H = view.height;
+  vx.save(); vx.translate(W, 0); vx.scale(-1, 1); vx.drawImage(cam, 0, 0, W, H);
+  if (lastPts){ vx.lineWidth = Math.max(3, W / 120); vx.strokeStyle = '#8bd3b0'; vx.fillStyle = '#fff';
+    for (const [a, b] of BONES){ const p = lastPts[a], q = lastPts[b]; if (p[2] < 0.5 || q[2] < 0.5) continue;
+      vx.beginPath(); vx.moveTo(p[0] * W, p[1] * H); vx.lineTo(q[0] * W, q[1] * H); vx.stroke(); } }
+  vx.restore();
+}
+
+// đo khung giao diện/giây trong lúc nhận diện chạy
+let rafN = 0, rafOn = false;
+function rafLoop(){ if (!rafOn) return; rafN++; draw(); requestAnimationFrame(rafLoop); }
+
+// đo cử động không dùng AI: khung 64×48 xám, so với khung trước
+async function testMotion(sec){
+  const c = document.createElement('canvas'); c.width = 64; c.height = 48; const x = c.getContext('2d', { willReadFrequently: true });
+  let prev = null; const ms = []; const t0 = performance.now(); rafN = 0;
+  while (performance.now() - t0 < sec * 1000){
+    const a = performance.now(); x.drawImage(cam, 0, 0, 64, 48); const d = x.getImageData(0, 0, 64, 48).data; let s = 0;
+    const g = new Uint8Array(64 * 48); for (let i = 0; i < g.length; i++){ g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10; if (prev) s += Math.abs(g[i] - prev[i]); }
+    prev = g; ms.push(performance.now() - a);
+    setNow('Đo cử động (không dùng AI)…', (performance.now() - t0) / (sec * 1000));
+    await new Promise(r => requestAnimationFrame(r));
+  }
+  const dur = (performance.now() - t0) / 1000;
+  results.push({ name: 'Cử động (không AI, 64×48)', rate: ms.length / dur, med: med(ms), p90: pct(ms, 0.9), found: null, vis: null, fps: rafN / dur });
+}
+
+// đo một tác vụ nhận diện: gửi khung mới mỗi khi worker trả lời xong (giống Studio)
+async function testTask(label, plan, sec, size, trend){
+  const ms = {}, cnt = {}, fnd = {}, vis = []; let n = 0; rafN = 0; const t0 = performance.now(); const tr = [];
+  let bucket = [], bucketT = t0;
+  while (performance.now() - t0 < sec * 1000){
+    const task = plan[n % plan.length]; n++;
+    const bmp = await createImageBitmap(cam);
+    const d = await new Promise((res, rej) => {
+      const on = e => { const m = e.data || {}; if (m.type === 'res' || m.type === 'error'){ worker.removeEventListener('message', on); m.type === 'error' ? rej(new Error(m.msg)) : res(m); } };
+      worker.addEventListener('message', on);
+      worker.postMessage({ type: 'frame', bmp, t: performance.now(), task, size }, [bmp]);
+    });
+    (ms[task] = ms[task] || []).push(d.ms); cnt[task] = (cnt[task] || 0) + 1; if (d.found) fnd[task] = (fnd[task] || 0) + 1;
+    if (task === 'pose'){ lastPts = d.pts; if (d.found) vis.push(d.vis); }
+    if (trend){ bucket.push(d.ms); if (performance.now() - bucketT >= 30000){ tr.push(r1(med(bucket))); bucket = []; bucketT = performance.now(); } }
+    setNow(label + '…', (performance.now() - t0) / (sec * 1000));
+  }
+  const dur = (performance.now() - t0) / 1000, all = [].concat(...Object.values(ms));
+  const row = { name: label, rate: all.length / dur, med: med(all), p90: pct(all, 0.9), fps: rafN / dur,
+    found: plan.map(k => (k === 'face' ? 'mặt ' : 'người ') + Math.round(100 * (fnd[k] || 0) / Math.max(1, cnt[k])) + '%').filter((v, i, a) => a.indexOf(v) === i).join(', '),
+    vis: vis.length ? med(vis) : null };
+  if (trend){ if (bucket.length) tr.push(r1(med(bucket))); row.trend = tr; }
+  results.push(row); lastPts = null;
+}
+
+async function run(){
+  $('intro').classList.add('hide'); $('out').classList.add('hide'); $('run').classList.remove('hide');
+  results = []; notes = [];
+  info = { ua: navigator.userAgent, cores: navigator.hardwareConcurrency || '?', mem: navigator.deviceMemory || '?',
+    screen: screen.width + '×' + screen.height + ' @' + (window.devicePixelRatio || 1),
+    standalone: !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)),
+    offscreen: typeof OffscreenCanvas !== 'undefined', time: new Date().toISOString() };
+  try {
+    setNow('Xin quyền camera…', 0);
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 960 } }, audio: false });
+    cam.srcObject = stream; await cam.play(); info.video = cam.videoWidth + '×' + cam.videoHeight;
+    $('stage').style.display = 'block'; rafOn = true; requestAnimationFrame(rafLoop);
+
+    await testMotion(8);
+
+    setNow('Nạp bộ nhận diện…', 0);
+    worker = new Worker('do-worker.js', { type: 'module' });
+    await ask({ type: 'init', base }, 'ready');
+    const lf = await ask({ type: 'load', task: 'face' }, 'loaded'); info.loadFace = Math.round(lf.ms) + ' ms';
+    await testTask('Mặt (như Studio, nguyên khung)', ['face'], 15, 0);
+
+    const lp = await ask({ type: 'load', task: 'pose' }, 'loaded'); info.loadPose = Math.round(lp.ms) + ' ms';
+    setNow('Chờ bé đứng vào chỗ…', 0); $('pause').classList.remove('hide');
+    await new Promise(r => { $('cont').onclick = r; }); $('pause').classList.add('hide');
+    await testTask('Tư thế lite, khung 256 px', ['pose'], 15, 256);
+    await testTask('Tư thế lite, khung 320 px', ['pose'], 15, 320);
+    await testTask('Tư thế lite, nguyên khung', ['pose'], 12, 0);
+    await testTask('Mặt + tư thế xen kẽ (256 px)', ['face', 'pose'], 15, 256);
+    if ($('long').checked) await testTask('Tư thế 256 px chạy 3 phút (trung vị ms mỗi 30 giây)', ['pose'], 180, 256, true);
+  } catch (err) {
+    notes.push('Lỗi: ' + ((err && err.message) || err));
+  }
+  rafOn = false; try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { worker && worker.terminate(); } catch (e) {} worker = null;
+  show();
+}
+
+function tier(){
+  const p = results.find(r => r.name.indexOf('256') > 0 && r.name.indexOf('Tư thế') === 0), both = results.find(r => r.name.indexOf('xen kẽ') > 0);
+  if (!p) return 'Chưa đo được tư thế – xem dòng lỗi bên dưới.';
+  if (both && both.rate >= 24) return '✅ Máy khoẻ: chạy được tư thế cùng các hiệu ứng khác.';
+  if (p.rate >= 12) return '✅ Đủ cho nhảy theo tư thế (khi nhảy thì tắt mặt, tay, phông nền).';
+  if (p.rate >= 6) return '🔶 Tạm được: tư thế chạy cách khung, chỉ bật riêng khi nhảy.';
+  return '🔵 Máy chậm: nên dùng chế độ đo cử động (không AI) cho trò nhảy.';
+}
+
+function show(){
+  $('run').classList.add('hide'); $('out').classList.remove('hide');
+  $('verdict').textContent = tier();
+  let h = '<tr><th>Phép đo</th><th>Lần/giây</th><th>ms (giữa / chậm)</th><th>Thấy</th><th>Giao diện</th></tr>';
+  for (const r of results) h += '<tr><td>' + r.name + (r.trend ? '<br><span class="small">' + r.trend.join(' → ') + ' ms</span>' : '') + '</td><td>' + r1(r.rate) + '</td><td>' + r1(r.med) + ' / ' + r1(r.p90) + '</td><td>' +
+    (r.found || '–') + (r.vis != null ? '<br><span class="small">khớp rõ ' + Math.round(r.vis * 100) + '%</span>' : '') + '</td><td>' + Math.round(r.fps) + ' khung/giây</td></tr>';
+  $('tbl').innerHTML = h;
+  $('notes').textContent = notes.join(' · ') || 'Lần/giây: số lần nhận diện mỗi giây (càng cao càng mượt). ms chậm = 10% lần chậm nhất. Giao diện: hình trên màn có mượt không (60 là mượt).';
+  const lines = ['ĐO TỐC ĐỘ STUDIO – ' + info.time, 'Máy: ' + info.ua, 'Nhân CPU: ' + info.cores + ' · RAM: ' + info.mem + ' · Màn: ' + info.screen + ' · Camera: ' + (info.video || '?') +
+    ' · Màn hình chính: ' + (info.standalone ? 'có' : 'không') + ' · OffscreenCanvas: ' + (info.offscreen ? 'có' : 'không'),
+    'Nạp mặt: ' + (info.loadFace || '?') + ' · Nạp tư thế: ' + (info.loadPose || '?'), 'Kết luận: ' + tier()];
+  for (const r of results) lines.push('- ' + r.name + ': ' + r1(r.rate) + ' lần/s, ms giữa ' + r1(r.med) + ', chậm ' + r1(r.p90) + ', thấy ' + (r.found || '–') +
+    (r.vis != null ? ', khớp rõ ' + Math.round(r.vis * 100) + '%' : '') + ', giao diện ' + Math.round(r.fps) + ' fps' + (r.trend ? ', xu hướng ' + r.trend.join('→') : ''));
+  if (notes.length) lines.push(notes.join(' · '));
+  $('txt').value = lines.join('\n');
+}
+
+$('go').onclick = run;
+$('again').onclick = () => { $('out').classList.add('hide'); $('intro').classList.remove('hide'); };
+$('copy').onclick = async () => {
+  const t = $('txt').value;
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = '✅ Đã sao chép'; }
+  catch (e) { $('txt').select(); document.execCommand('copy'); $('copy').textContent = '✅ Đã chọn – bấm Sao chép'; }
+};
+if (!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+  $('go').disabled = true; $('intro').insertAdjacentHTML('beforeend', '<p><b>Trang cần mở qua https để dùng camera.</b></p>');
+}
+</script>
+</body>
+</html>
