@@ -22,7 +22,12 @@ Ngày: 2026-12-17 · Nguồn chính: `reports/Tiếng Anh lớp 4 trọng tâm.m
 **Thứ tự:**
 - Bản J/K làm sau Bản H/I (lớp 3) và sau lượt rà soát mọi môn của lớp 3, theo quy tắc mở rộng theo lớp.
 - Lớp 4 dùng các phần chung chưa có trong mã: bộ máy hoạt cảnh (Bản E), `EN_PHON` (F/G), `EN_BOOKS`, vòng đọc, vòng viết và Góc ôn (H/I).
-- **Riêng J0 làm được ngay.**
+- **Riêng J0 làm được ngay.** Nên làm cùng N0 của lớp 5 (`docs/superpowers/plans/2026-12-17-tieng-anh-lop-5.md`), vì hai bản cùng mở rộng `dlg4` và cùng chuyển câu giữa lớp 4 và lớp 5.
+
+**Cập nhật sau báo cáo lớp 5** (`reports/Tiếng Anh lớp 5 trọng tâm.md`):
+- Trò much/many **không** chuyển sang lớp 5 (sách lớp 5 không có). Chỉ bỏ khỏi lớp 4, giữ ở lớp 6–7 như `ENG[6]`, `ENG[7]` đã có.
+- `fromQ` dạng quốc tịch và `ENG4_PLAN` "going to" **chuyển sang lớp 5** (Global Success 5 có ở Unit 3 và Unit 20). Lớp 4 giữ `fromQ` dạng "Where are you from?".
+- Sách lớp 5 không dạy so sánh hơn (lớp 6 mới dạy). Lớp 4 vẫn chỉ gặp so sánh qua nội dung CLIL, mức nghe và chọn.
 
 ## Trọng tâm lớp 4
 
@@ -59,7 +64,7 @@ Bằng chứng phần lớn đo ở trẻ học tiếng mẹ đẻ, nhiều số
 | Sách nhỏ của con | Chỉ xem và nghe trên máy, không xuất ra ngoài. |
 | Tập nghe mới | Mỗi ngày mở một tập mới, tập cũ nghe lúc nào cũng được. Không có chuỗi ngày, không có dấu "bỏ lỡ". |
 | Số chủ đề | 15 chủ đề (8 ở học kỳ 1, 7 ở học kỳ 2). Mỗi Unit khớp đúng một chủ đề. |
-| `fromQ` "What nationality", `ENG4_PLAN` "going to" | Giữ, đánh dấu "chưa xác minh với sách mới", quyết sau khi xem sách. |
+| `fromQ` "What nationality", `ENG4_PLAN` "going to" | Chuyển sang lớp 5 (GS5 Unit 3 và Unit 20), làm trong N0. Lớp 4 giữ `fromQ` "Where are you from?". |
 | Cách nhập khi viết | Thẻ là chính. Viết tay là tuỳ chọn. Bàn phím ảo chỉ dùng cho từ đơn khi chép chính tả. |
 | Sách kiến thức | Khoảng 1/3 mỗi mức. Bé vẫn tự chọn trong mức. |
 | Tiếng đọc trong truyện | Giảm dần. Ở mức mới, giọng AI đọc mặc định. Khi bé đã "đạt" vài truyện ở mức đó, truyện mới mặc định im, chạm câu nào nghe câu đó. |
@@ -98,7 +103,7 @@ Bằng chứng phần lớn đo ở trẻ học tiếng mẹ đẻ, nhiều số
    - Ví dụ cần bỏ: "I cans swim.", "I can to swim.", "There is twenty.", "I plays…", "I were…", "Yes, I were.", "He were…", "I be in…", "I going to…", "He's going play…", "next of", "is get up", "in Tuesdays", "more tall", "most tall".
    - Thay bằng câu **đúng ngữ pháp nhưng khác nghĩa** (khác nơi, khác giờ, khác người, khác việc).
 2. **Câu Yes/No về bản thân nhận hai đáp hợp lệ**, cáo đáp theo lựa chọn của bé (theo mẫu `likeQ`/`tableQ`: `alts`, `replies`).
-   - Ví dụ: "Is there a library at your school?", "Were you at home last night?", "Did you visit…?", "Are you going to…?".
+   - Ví dụ: "Is there a library at your school?", "Were you at home last night?", "Did you visit…?". ("Are you going to…?" chuyển sang lớp 5 cùng `ENG4_PLAN`.)
    - `foodQ4` "Would you like some…?" nhận "Yes, please." / "No, thank you.". Bỏ nhiễu "Yes, I am.".
 3. **"What's your favourite…?", "What would you like…?" nhận mọi đáp hợp lệ.**
    - Cách khác: đổi thành câu hỏi về một nhân vật có tranh ("What's Fox's favourite subject?" kèm tranh), để có một đáp rõ ràng.
@@ -106,14 +111,14 @@ Bằng chứng phần lớn đo ở trẻ học tiếng mẹ đẻ, nhiều số
 5. **Giới hạn từ vựng.**
    - `verbMeaning`, trò nối động từ và `presentSimple` chỉ dùng động từ của chủ đề lớp 4.
    - Phương án của `presentSimple` chỉ có dạng nguyên mẫu hoặc thêm -s, không có going/went/gone.
-   - Trò much/many chuyển sang lớp 5.
-6. **Sửa chú thích dòng 357** (danh sách chủ đề cũ). Đánh dấu `fromQ` "nationality" và `ENG4_PLAN` "chưa xác minh với sách mới".
+   - Bỏ trò much/many khỏi lớp 4, không thêm vào lớp 5 (lớp 6–7 đã có).
+6. **Sửa chú thích dòng 357** (danh sách chủ đề cũ). Chuyển `fromQ` dạng "nationality" và `ENG4_PLAN` sang lớp 5 (xem N0 của kế hoạch lớp 5); lớp 4 giữ "Where are you from?".
 7. **Thế giới tiếng Anh:** bé lớp 4 chưa có chủ đề riêng thì thấy dòng nhẹ "Chủ đề lớp 4 sắp có – con ôn cùng cáo nhé". Sửa khi phần đang dở của phiên kia đã commit.
 8. **Test** (test mới `english-j0`):
    - Quét mọi câu lớp 4: không phương án nào khớp danh sách dạng sai (regex ở mục 1 và mục 4).
    - Câu Yes/No về bản thân có cả hai đáp.
    - Chọn đáp nào thì cáo trả lời đúng theo đáp đó.
-   - Trò much/many không có ở lớp 4.
+   - Trò much/many không có ở lớp 4 và lớp 5. Câu quốc tịch và "going to" không còn ở lớp 4.
 
 ---
 
@@ -373,7 +378,7 @@ Mọi số đo chỉ lưu trên máy.
 ## Còn phải kiểm (không chặn việc làm)
 
 - Tên Unit 7 và Unit 10: xem bìa sách.
-- Khung câu, ngữ pháp và âm của Unit 3–5, 11–20: biết thì quá khứ và "going to" nằm ở Unit nào.
+- Khung câu, ngữ pháp và âm của Unit 3–5, 11–20: biết thì quá khứ nằm ở Unit nào ("going to" đã rõ là của lớp 5).
 - Điều 7 TT 27/2020: lớp 4 có kiểm tra giữa kỳ tiếng Anh không.
 - Yêu cầu cần đạt và số từ riêng của lớp 4.
 - Đối chiếu toàn văn các số liệu: EEF (+6 hay +7 tháng), Lyster & Saito, Sun & Révész, Malpique 2024.
