@@ -3,6 +3,7 @@
 > **Việc cần anh/chị làm ngay:** đăng nhập lại GitHub trên máy, vì phiên đăng nhập (Git Credential Manager) đã hết hạn.
 > - Bản 188 đã commit trên máy (6305fef5) nhưng chưa push được.
 > - Bản 189 (cửa 🎤 Nói và 20 món Studio vẽ bằng code) đã qua các test liên quan.
+> - Bản 190 (bỏ âm báo sai và mặt buồn ở mọi trò, câu hỏi tự dịu theo lớp) và Bản 191 (lớp 1, mầm non) cũng đã commit trên máy, đang chờ push.
 > - Mọi báo cáo và kế hoạch đêm qua sẽ lên main cùng lần push đó.
 > - Cách đăng nhập lại: trong phiên làm mã, chạy `! git push` rồi đăng nhập ở cửa sổ hiện ra.
 
