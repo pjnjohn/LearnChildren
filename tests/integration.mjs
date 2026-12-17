@@ -692,6 +692,67 @@ test('mini-studio-ai: bản 166 – camera AI: đọc mũi/môi/gò má, quay đ
   }
 });
 
+test('mini-studio-bg: bản 167 – thay phông nền: 5 phông vẽ bằng code có hạt chuyển động, tách bé khỏi nền bằng mặt nạ (MediaPipe Selfie Segmenter trong Worker), chưa có mặt nạ thì bé đứng trong khung tròn, không có camera thì dùng phông đã chọn, máy chậm thì thôi tách', async () => {
+  const st = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.statSync(p).size : -1; };
+  const m = st('vendor/mediapipe/selfie_segmenter.tflite'); assert(m > 100000 && m < 1000000, 'có mô hình tách nền ≤ 1 MB: ' + m);
+  const px = (x, y) => `(()=>{ const c=Studio.state.canvas; return [...c.getContext('2d').getImageData(Math.round(${x}*c.width), Math.round(${y}*c.height), 1, 1).data].slice(0,3); })()`;
+  const green = p => p[1] > 100 && p[0] < 90 && p[2] < 90;   // camera giả của Chrome: nền xanh lá
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`window.STUDIO_NO_FACE=true`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+    await ev(`Studio.tab('frame')`); await sleep(150);
+    const tray = await ev(`[...document.querySelectorAll('#stage .sd-tray .sd-item')].map(b=>b.dataset.id)`);
+    assert(['bg-castle','bg-sea','bg-space','bg-garden','bg-snow'].every(id => tray.includes(id)), vp + ': thẻ 🖼️ có 5 phông ' + JSON.stringify(tray));
+    // phông vẽ được, mỗi phông một màu
+    const cols = await ev(`STUDIO_BG_ITEMS.map(b=>{ const c=StudioBg.thumb(b.id), x=c.getContext('2d'); return [...x.getImageData(90,40,1,1).data].slice(0,3).join(); })`);
+    eq(new Set(cols).size, 5, vp + ': 5 phông khác nhau ' + JSON.stringify(cols));
+    await sleep(300); const before = await ev(px(0.06, 0.06));
+    assert(green(before), vp + ': chưa chọn phông thì là camera ' + before);
+    // chưa có mặt nạ (kéo tay): bé đứng trong khung tròn giữa phông
+    await ev(`Studio.pick('bg-sea')`); await sleep(400);
+    const corner = await ev(px(0.06, 0.06)), mid = await ev(px(0.5, 0.47));
+    assert(!green(corner) && corner[2] > corner[0], vp + ': góc là phông đáy biển ' + corner);
+    assert(green(mid), vp + ': giữa là camera (khung tròn) ' + mid); eq(await ev(`StudioBg.status`), 'window', vp + ': đang dùng khung tròn');
+    // có mặt nạ: chỗ không phải người là phông, chỗ là người là camera
+    await ev(`window.__m=setInterval(()=>{ const w=16, h=12, b=new Uint8Array(w*h); for(let j=0;j<h;j++) for(let i=0;i<w;i++) b[j*w+i]= (i>=6 && i<10) ? 255 : 0; StudioBg.setMask({w, h, buf:b.buffer}); }, 100)`);
+    await sleep(400);
+    const cutMid = await ev(px(0.5, 0.5)), cutSide = await ev(px(0.12, 0.5));
+    eq(await ev(`StudioBg.status`), 'cut', vp + ': đang tách nền');
+    assert(green(cutMid), vp + ': chỗ là người: camera ' + cutMid);
+    assert(!green(cutSide), vp + ': chỗ không phải người: phông ' + cutSide);
+    await shot('studio-bg-' + vp);
+    // hạt chuyển động: hai lúc khác nhau thì phông khác nhau
+    const a1 = await ev(`(()=>{ const c=document.createElement('canvas'); c.width=200; c.height=300; const x=c.getContext('2d'); StudioBg.motes(x,'bg-snow',200,300,1); return c.toDataURL().length; })()`);
+    const a2 = await ev(`(()=>{ const c=document.createElement('canvas'); c.width=200; c.height=300; const x=c.getContext('2d'); StudioBg.motes(x,'bg-snow',200,300,3); return c.toDataURL(); })()`);
+    const a3 = await ev(`(()=>{ const c=document.createElement('canvas'); c.width=200; c.height=300; const x=c.getContext('2d'); StudioBg.motes(x,'bg-snow',200,300,1); return c.toDataURL(); })()`);
+    assert(a2 !== a3, vp + ': tuyết rơi (hạt đổi theo thời gian)');
+    // mặt nạ cũ quá 0,7 giây thì về khung tròn
+    await ev(`clearInterval(__m)`); await sleep(900); eq(await ev(`StudioBg.status`), 'window', vp + ': hết mặt nạ thì về khung tròn');
+    // máy chậm: thôi tách
+    await ev(`for(let i=0;i<12;i++) StudioBg.timing(120)`); eq(await ev(`StudioBg.off`), 'slow', vp + ': tách quá chậm thì thôi');
+    // khung hình không chậm
+    const gap = await ev(`new Promise(r=>{ const t=[]; const f=x=>{ t.push(x); if(t.length<40) requestAnimationFrame(f); else r((t[t.length-1]-t[0])/(t.length-1)); }; requestAnimationFrame(f); })`);
+    assert(gap < 40, vp + ': khung hình trung bình ' + gap.toFixed(1) + ' ms');
+    await ev(`goHome(); window.STUDIO_NO_FACE=false`);
+    eq(await ev(`StudioBg.off===null && StudioBg._mask===null`), true, vp + ': rời Studio thì dọn');
+    eq(pageErrors.join(' | '), '', vp + ': lỗi JS');
+  }
+  // tách thật trong Worker (camera giả không có người: chỉ cần mặt nạ về đều, không lỗi)
+  await viewport('ipad'); await boot(); pageErrors = [];
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='camera'`, 8000);
+  await ev(`Studio.pick('bg-castle')`);
+  const ok = await waitFor(`StudioBg.maskN>=10 || StudioBg.off || Studio.face.status==='error' || Studio.face.status==='slow'`, 40000).then(() => true, () => false);
+  const sg = await ev(`({n:StudioBg.maskN, off:StudioBg.off, ms:Math.round(StudioBg.segMs), face:Studio.face.status, err:Studio.face.err||'', segErr:StudioBg.err||''})`);
+  assert(ok && sg.n >= 5 && !sg.off, 'Worker tách nền và gửi mặt nạ đều ' + JSON.stringify(sg));
+  if (process.env.STUDIO_DEBUG) console.log('SEG ' + JSON.stringify(sg));
+  await ev(`goHome()`);
+  // không có camera: phông đã chọn thay phông cũ
+  await ev(`settings.studioCam=false; saveSettings(); Mini.set('sd_pick', {bg:'bg-space'})`); await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.mode==='backdrop'`, 8000); await sleep(300);
+  const sp = await ev(px(0.3, 0.3)); assert(sp[2] > sp[1] && sp[0] < 140, 'không camera: phông vũ trụ ' + sp);
+  await ev(`goHome(); settings.studioCam=true; saveSettings(); Mini.set('sd_pick', {})`);
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('mini-studio-rec: quay clip – đếm 3-2-1, tự dừng 15 giây, xem lại rồi giữ, thư viện riêng từng bé (8 clip/bé, 24/máy), micro mặc định tắt, chia sẻ qua cổng bố mẹ, rời trò lúc quay không lưu, bộ nhớ đầy báo rõ, máy không quay được thì chụp ảnh', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   // studioEvict (thuần)

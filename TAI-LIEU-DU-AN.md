@@ -264,3 +264,9 @@ Studio dùng MediaPipe Face Landmarker (chạy trên máy, không gửi hình đ
 - Đồ mới vẽ bằng code trong thẻ 😎: mũi heo, mũi cún (há miệng thì thè lưỡi), ria mép. Mũi hề, râu mèo, má hồng bám đúng mũi và gò má. Quay đầu thì đồ hẹp lại như thật.
 - ✨ Phép màu (cũng trong thẻ 😎): há miệng ra trái tim hoặc cầu vồng, nháy mắt ra lấp lánh, cười tươi ra pháo giấy. Có trong clip quay ra. Máy không nhận diện được mặt thì phép màu tự bắn nhẹ vài giây một lần.
 - Thêm món hay phép màu: `STUDIO_ITEMS2`, `STUDIO_DRAWN` và `StudioFx` trong `js/studio-fx.js` (trường `at` là điểm bám: nose, lipTop, mouth, cheekL, cheekR, chin, top, eyeL, eyeR).
+
+## 18. Thay phông nền trong Studio (bản 167)
+
+- Thẻ 🖼️ có 5 phông vẽ bằng code: lâu đài, đáy biển, vũ trụ, vườn hoa, xứ tuyết, có hạt chuyển động nhẹ. Mã ở `js/studio-bg.js`.
+- App tách bé khỏi nền bằng MediaPipe Selfie Segmenter (`vendor/mediapipe/selfie_segmenter.tflite`, 250 KB, chạy trong Worker của Studio, không gửi hình đi), rồi ghép bé lên phông. Trên máy tính mất khoảng 28 ms mỗi khung.
+- Lúc chờ mặt nạ đầu tiên, hoặc máy quá chậm (trung bình trên 80 ms mỗi khung), bé đứng trong khung tròn giữa phông. Không có camera thì phông đã chọn thay cho phông vẽ sẵn cũ.

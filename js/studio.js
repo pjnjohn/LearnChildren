@@ -61,6 +61,7 @@ const Studio = {
     c.width=Math.max(2, Math.round(r.width*k)); c.height=Math.max(2, Math.round(r.height*k));
   },
   drawBackdrop(ctx, W, H){
+    if(this.chosen && this.chosen.bg && typeof StudioBg==='object'){ ctx.drawImage(StudioBg.scene(this.chosen.bg, W, H), 0, 0); StudioBg.motes(ctx, this.chosen.bg, W, H, this.time()); return; }   // bản 167: phông bé chọn
     const b=STUDIO_BACKDROPS.find(x=>x.id===this.state.backdrop) || STUDIO_BACKDROPS[0];
     const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,b.c[0]); g.addColorStop(1,b.c[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
     ctx.fillStyle=b.dots; for(let i=0;i<40;i++){ const x=(i*97%100)/100*W, y=(i*61%100)/100*H, r=(2+i%4)*W/400; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
@@ -69,6 +70,7 @@ const Studio = {
   drawBase(ctx, W, H){
     const v=this.state.video;
     if(this.state.mode==='camera' && v && v.readyState>=2 && v.videoWidth){
+      if(this.chosen.bg && typeof StudioBg==='object') return StudioBg.draw(ctx, this.chosen.bg, W, H, v, this.time());   // bản 167: thay phông nền
       const s=Math.max(W/v.videoWidth, H/v.videoHeight), w=v.videoWidth*s, h=v.videoHeight*s;
       ctx.save(); ctx.translate(W,0); ctx.scale(-1,1); ctx.drawImage(v, (W-w)/2, (H-h)/2, w, h); ctx.restore();
     } else this.drawBackdrop(ctx, W, H);
@@ -77,7 +79,7 @@ const Studio = {
   chosen:{}, _cache:{}, _tab:'head', _tray:null,
   _src(id){ if(STUDIO_ART.includes(id)) return 'img/studio/'+id+'.webp';
     const e=typeof STUDIO_3D==='object' && STUDIO_3D[id]; return e && e.pic ? 'img/studio/3d/'+id+'.webp' : ''; },   // bạn nhảy 3D có ảnh chụp sẵn (pic:true)
-  item(id){ return STUDIO_ITEMS.find(x=>x.id===id) || (typeof STUDIO_ITEMS2==='object' && STUDIO_ITEMS2.find(x=>x.id===id)) || (typeof StudioArt==='object' && /^art:/.test(id) ? StudioArt.item(id) : undefined); },   // bản 165: tranh của bé (js/studio-art.js)
+  item(id){ return STUDIO_ITEMS.find(x=>x.id===id) || (typeof STUDIO_ITEMS2==='object' && STUDIO_ITEMS2.find(x=>x.id===id)) || (typeof STUDIO_BG_ITEMS==='object' && STUDIO_BG_ITEMS.find(x=>x.id===id)) || (typeof StudioArt==='object' && /^art:/.test(id) ? StudioArt.item(id) : undefined); },   // bản 165: tranh của bé (js/studio-art.js)
   placeholder(it){
     const fr=it.group==='frame', bd=it.group==='buddy', W=fr?540:256, H=fr?960:bd?384:256;
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -96,6 +98,7 @@ const Studio = {
       return cut || StudioArt.thumb(id, done) || this._artPh || (this._artPh=this.placeholder(it)); }
     const k=this._cache[id]; if(k) return k.el;
     const it=this.item(id); if(!it) return null;
+    if(it.group==='bg' && typeof StudioBg==='object') return (this._cache[id]={el:StudioBg.thumb(id)}).el;   // bản 167: ảnh nhỏ của phông
     if(typeof STUDIO_DRAWN==='object' && STUDIO_DRAWN[id] && !STUDIO_ART.includes(id)) return (this._cache[id]={el:STUDIO_DRAWN[id]()}).el;   // bản 166: món vẽ bằng code
     const rec=this._cache[id]={el:this.placeholder(it)}, src=this._src(id);
     if(src){ const im=new Image(); im.onload=()=>{ if(this._cache[id]===rec){ rec.el=im; this.refreshThumb(id); } }; im.src=src; }
@@ -126,7 +129,7 @@ const Studio = {
     tray.querySelectorAll('.sd-tab').forEach(b=>b.classList.toggle('on', b.dataset.g===this._tab));
     if(this._tab==='music'){ STUDIO_TUNES.forEach(t=>{ const n=STUDIO_TUNE_NAME[t], b=el('button','sd-tune'+(t===this._tune?' on':''), `<span>${n[2]}</span><b>${tr(n[0],n[1])}</b>`);
       b.dataset.t=t; b.onclick=()=>{ sfx.tap(); this.tune(t); }; row.appendChild(b); }); return; }
-    const list=this._tab==='art' ? (typeof StudioArt==='object' ? StudioArt.items : []) : STUDIO_ITEMS.concat(typeof STUDIO_ITEMS2==='object' ? STUDIO_ITEMS2 : []).filter(x=>(x.tab||x.group)===this._tab && !this.no3D(x.id));
+    const list=this._tab==='art' ? (typeof StudioArt==='object' ? StudioArt.items : []) : STUDIO_ITEMS.concat(typeof STUDIO_ITEMS2==='object' ? STUDIO_ITEMS2 : [], typeof STUDIO_BG_ITEMS==='object' ? STUDIO_BG_ITEMS : []).filter(x=>(x.tab||x.group)===this._tab && !this.no3D(x.id)).sort((a,b)=>(b.group==='bg')-(a.group==='bg'));   // phông nền lên đầu thẻ 🖼️
     if(this._tab==='art' && !list.length){   // bé chưa vẽ tranh nào: mời sang Phòng vẽ
       const e=el('button','sd-artnone', `<span>🎨</span><b>${tr(StudioArt.loaded ? 'Bé vẽ một tranh ở Phòng vẽ, tranh sẽ nhảy ở đây!' : 'Đang tìm tranh của bé…', StudioArt.loaded ? 'Draw a picture in the Art Studio and it will dance here!' : 'Finding your drawings…')}</b>`);
       if(StudioArt.loaded) e.onclick=()=>{ sfx.tap(); openGame('color'); };
@@ -148,7 +151,9 @@ const Studio = {
     w.onmessage=e=>{ const m=e.data||{};
       if(m.type==='ready'){ F.status='ready'; F.mode='track'; F.readyAt=performance.now(); F.count=0; }
       else if(m.type==='error'){ F.status='error'; F.err=m.msg; this.faceStop(); }
+      else if(m.type==='seg-error'){ if(typeof StudioBg==='object'){ StudioBg.off='error'; StudioBg.err=m.msg; } }
       else if(m.type==='faces'){ F.busy=false; F.count++;
+        if(typeof StudioBg==='object'){ if(m.mask) StudioBg.setMask(m.mask); StudioBg.timing(m.segMs); }
         const now=performance.now(), el=now-F.readyAt;
         if(el>=3000 && !F.fps){ F.fps=F.count*1000/el; if(F.fps<6){ F.status='slow'; this.faceStop(); return; } }
         if(m.faces.length){ F.seenAt=now; F.faces=this.smooth(F.faces, m.faces.map(f=>this.mapFace(f))); } } };
@@ -159,7 +164,8 @@ const Studio = {
     const F=this.face, v=this.state.video, now=performance.now();
     if(F.status!=='ready' || F.busy || !F.worker || this.state.mode!=='camera' || !v || v.readyState<2 || now-F.last<66) return;
     F.busy=true; F.last=now;
-    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
+    const seg=!!this.chosen.bg && typeof StudioBg==='object' && !StudioBg.off;   // bản 167: có phông thì tách nền luôn
+    createImageBitmap(v).then(bmp=>{ if(F.worker) F.worker.postMessage({type:'frame', bmp, t:now, seg}, [bmp]); else { bmp.close(); F.busy=false; } }).catch(()=>{ F.busy=false; });
   },
   // toạ độ khung camera (đã lật) → toạ độ chuẩn hoá trên canvas (camera phủ kín, cắt giữa)
   mapFace(f){
@@ -498,7 +504,7 @@ function startStudio(stage){
   Studio.dragPos={}; Studio.camOn(); Studio.faceStart(); Studio.loop();
   if(Studio.chosen.buddy) Studio.load3D(Studio.chosen.buddy);   // bạn nhảy 3D đã chọn lần trước: tải ở nền
   return ()=>{ Studio.recCancel(); Studio.micOff(); Studio.live=false; cancelAnimationFrame(Studio.raf); Studio.camOff(); Studio.faceStop(); Studio.audioOff();
-    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset();
+    if(typeof Buddy3D==='object') Buddy3D.dispose(); Studio._3dId=null; if(typeof StudioArt==='object') StudioArt.reset(); if(typeof StudioFx==='object') StudioFx.reset(); if(typeof StudioBg==='object') StudioBg.reset();
     window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', onVis); Studio.root=null; Studio._tray=null; Studio._ctl=null; Studio.rec=null; };
 }
 GAMES.studio = {ic:'🎬', vi:'Studio của bé', en:'Kid studio', bg:'#c79bd8', start:startStudio, mascot:false, bgm:false};

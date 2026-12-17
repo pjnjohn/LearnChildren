@@ -8,7 +8,7 @@
 // id của các món đã có hình thật trong img/studio/ (tools/studio-assets.mjs tự ghi lại dòng này)
 const STUDIO_ART = [];
 const STUDIO_GROUPS = ['head','ears','face','frame','buddy'];
-const STUDIO_GROUP_NAME = {head:['Đồ đội đầu','Headwear','👑'], ears:['Tai thú','Animal ears','🐱'], face:['Trên mặt','Face','😎'], frame:['Khung','Frames','🖼️'], buddy:['Bạn nhảy','Dance buddy','👸']};
+const STUDIO_GROUP_NAME = {head:['Đồ đội đầu','Headwear','👑'], ears:['Tai thú','Animal ears','🐱'], face:['Trên mặt','Face','😎'], frame:['Khung và phông nền','Frames and backdrops','🖼️'], buddy:['Bạn nhảy','Dance buddy','👸']};
 const STUDIO_ITEMS = [
   {id:'crown-gold',    group:'head', vi:'vương miện vàng', en:'gold crown',     ipa:'/ɡoʊld kraʊn/',       w:1.15, dy:-1.05, ic:'👑', c:'#f6c945'},
   {id:'tiara-silver',  group:'head', vi:'vương miện bạc',  en:'tiara',          ipa:'/tiˈɑːrə/',           w:1.05, dy:-0.95, ic:'💎', c:'#cfd8e8'},
