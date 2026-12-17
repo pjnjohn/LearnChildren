@@ -3467,6 +3467,7 @@ test('audio-ios: tiếng đúng/sai/thắng và nhạc nền vẫn phát trên i
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+const LEVELS_ALL = 'mn,1,2,3,4,5,6,7,8,9,10,11,12';
 test('kids: mỗi bé có sao, cách gọi và cấp độ riêng', async () => {
   await viewport('ipad');
   await boot({ setup: `localStorage.setItem('profiles', JSON.stringify([{id:'p0',name:'An',av:'👦',callName:'An',level:'mn'},{id:'p1',name:'Bông',av:'👧',callName:'Bông',level:'l1'}])); localStorage.setItem('stars','5'); localStorage.setItem('stars@p1','2');` });
@@ -3477,6 +3478,9 @@ test('kids: mỗi bé có sao, cách gọi và cấp độ riêng', async () => 
   r = await ev(`({kid:KID, stars, call:settings.callName, lvl:settings.level})`);
   eq(r.kid, 'p1', 'Đã đổi sang bé Bông'); eq(r.stars, 2, 'Sao của bé Bông không bị lẫn'); eq(r.call, 'Bông', 'Gọi đúng tên bé Bông'); eq(r.lvl, 'l1', 'Cấp độ bé Bông');
   eq(await ev(`+localStorage.getItem('stars')`), 6, 'Sao của bé An vẫn giữ nguyên (5 + 1)');
+  // ô sửa bé: chọn được đủ mầm non → lớp 12 như Cài đặt chung
+  const opts = await ev(`(()=>{ editKid(kidList()[0]); const o=[...document.querySelectorAll('.kidlv option')].map(x=>x.value); document.querySelector('.pop').remove(); return o; })()`);
+  eq(opts.join(), LEVELS_ALL, 'Ô sửa bé có đủ các lớp');
 });
 
 test('parent: mọi tab trang bố mẹ đều hiện nội dung, không lỗi', async () => {

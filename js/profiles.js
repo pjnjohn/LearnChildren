@@ -43,7 +43,7 @@ function editKid(k){
   const av=el('div','kidavs');
   KID_AVATARS.forEach(a=>{ const b=el('button','kav1'+(a===d.av?' on':''),a); b.onclick=()=>{ d.av=a; av.querySelectorAll('.kav1').forEach(x=>x.classList.toggle('on',x===b)); sfx.tap(); }; av.appendChild(b); });
   const lv=document.createElement('select'); lv.className='kidlv';
-  [['mn',tr('Mầm non','Preschool')],...[1,2,3,4,5].map(n=>[String(n),tr('Lớp ','Grade ')+n])].forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; if(String(d.level||settings.level)===v) o.selected=true; lv.appendChild(o); });
+  LEVELS.map(l=>[String(l), l==='mn' ? tr('Mầm non','Preschool') : tr('Lớp ','Grade ')+l]).forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; if(String(d.level||settings.level)===v) o.selected=true; lv.appendChild(o); });
   const row=el('div','kidrow');
   const save=el('button','btn',tr('💾 Lưu','💾 Save')), cancel=el('button','btn',tr('Huỷ','Cancel'));
   save.onclick=()=>{
