@@ -1,4 +1,4 @@
-// Kiểm truyện + chant tiếng Anh của Thế giới tiếng Anh (bản 181): tách từ, đối chiếu cấp.
+// Kiểm truyện, chant, hoạt cảnh tiếng Anh của Thế giới tiếng Anh (bản 181): tách từ, đối chiếu cấp.
 // Lớp 1 (bản 182): thêm từ chủ đề ôn, từ mẫu câu, EN_G1_FUNC; câu truyện ≤ 7 từ; mẫu câu lặp ≥ 3 lần.
 // Mầm non: chỉ dùng từ của chủ đề + từ chức năng cơ bản (EN_MN_FUNC) + từ hình minh hoạ đã có trong CEFR-J mức A1.
 // Mọi từ khác báo "vượt cấp". Báo câu dài (mầm non > 8 từ).
@@ -32,6 +32,12 @@ const cefrOf = w => { for (const b of base(w)) if (lv[b]) return lv[b]; return n
 const SOUNDS = new Set(['meow', 'woof', 'quack', 'moo', 'ribbit', 'oink', 'tweet', 'yum']);
 
 const out = [];
+const allowOf = t => { const g1 = t.lvl !== 'mn';
+  const src = [t, ...(t.recycle || []).map(id => byId[id]).filter(Boolean)];
+  const tw = new Set(src.flatMap(x => x.words.flatMap(w => [w[1], ...String(w[2]).split(/\s+/)])).concat(g1 ? (t.patterns || []).join(' ').split(/\s+/) : [])
+    .flatMap(s => s.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || []));
+  tw.add(t.en.toLowerCase().split(' ').pop());
+  return w => tw.has(w) || base(w).some(b => tw.has(b)) || EN_MN_FUNC.includes(w) || SOUNDS.has(w) || (g1 && EN_G1_FUNC.includes(w)); };
 for (const t of EN_TOPICS) {
   const g1 = t.lvl !== 'mn';
   // lớp 1: được dùng thêm từ của chủ đề ôn (recycle), từ trong mẫu câu, từ chức năng A1 + tên nhân vật (EN_G1_FUNC)
@@ -62,6 +68,31 @@ for (const t of EN_TOPICS) {
     }
   }
 }
+// 🎬 hoạt cảnh (bản 186): js/en-scenes/*.js – mỗi chủ đề một cảnh; từ không vượt cấp, câu ≤ 7 từ (mầm non ≤ 5), đủ 3 từ khoá trong thoại,
+// act/bg có trong bộ máy, 5–8 câu thoại, 2–4 điểm dừng, mẫu câu lặp ≥ 3 lần (lớp 1), dữ liệu ≤ 5 KB
+const sctx = { window: {}, console }; vm.createContext(sctx);
+const dir = path.join(ROOT, 'js/en-scenes'); for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.js')) : []) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), sctx);
+const SC = sctx.window.EN_SCENES || {};
+const esrc = fs.readFileSync(path.join(ROOT, 'js/english-scene.js'), 'utf8');
+const ACTS = JSON.parse(esrc.match(/ACTS:(\[[^\]]*\])/)[1].replace(/'/g, '"')), BGS = JSON.parse(esrc.match(/BGS:(\[[^\]]*\])/)[1].replace(/'/g, '"'));
+for (const t of EN_TOPICS) { const sc = SC[t.id], tag = { topic: t.id, kind: 'scene' };
+  if (!sc) { out.push({ ...tag, text: '', issue: 'chưa có hoạt cảnh' }); continue; }
+  const allow = allowOf(t), mn = t.lvl === 'mn', bytes = Buffer.byteLength(JSON.stringify(sc));
+  if (bytes > 5120) out.push({ ...tag, text: sc.id, issue: `dữ liệu ${bytes} byte (> 5 KB)` });
+  if (!BGS.includes(sc.bg)) out.push({ ...tag, text: sc.bg, issue: 'nền không có trong bộ máy' });
+  const asks = sc.beats.filter(b => b.ask).length; if (asks < 2 || asks > 4) out.push({ ...tag, text: sc.id, issue: `${asks} điểm dừng (cần 2–4)` });
+  if (sc.beats.length < 5 || sc.beats.length > 8) out.push({ ...tag, text: sc.id, issue: `${sc.beats.length} câu thoại (cần 5–8)` });
+  const texts = sc.beats.flatMap(b => [b.say, b.ask, b.yes].filter(Boolean)), all = texts.join(' ').toLowerCase();
+  for (const k of sc.keys) if (!all.includes(k)) out.push({ ...tag, text: k, issue: 'từ khoá không có trong thoại' });
+  if (sc.keys.length !== 3) out.push({ ...tag, text: sc.keys.join(','), issue: 'cần đúng 3 từ khoá' });
+  for (const b of sc.beats) { if (b.act && !ACTS.includes(String(b.act).split(':')[0])) out.push({ ...tag, text: b.act, issue: 'động tác không có trong bộ máy' });
+    if (b.ask && !sc.keys.includes(b.tap)) out.push({ ...tag, text: b.ask, issue: 'điểm dừng phải hỏi một từ khoá' }); }
+  if (!mn && t.story.rep) { const n = texts.filter(x => x.toLowerCase().includes(t.story.rep.toLowerCase())).length; if (n < 3) out.push({ ...tag, text: t.story.rep, issue: `mẫu câu chỉ lặp ${n} lần trong cảnh (cần ≥ 3)` }); }
+  for (const text of texts) for (const sent of text.split(/(?<=[.!?])\s+/)) {
+    const toks = sent.toLowerCase().replace(/[’]/g, "'").match(/[a-z]+(?:'[a-z]+)?/g) || [];
+    if (toks.length > (mn ? 5 : 7)) out.push({ ...tag, text: sent, issue: `câu dài ${toks.length} từ (${mn ? 'mầm non ≤ 5' : 'lớp 1 ≤ 7'})` });
+    for (const w of toks) { if (allow(w) || (w.includes("'") && w.split("'").every(x => allow(x) || x === 's' || x === 'm'))) continue;
+      const c = cefrOf(w); out.push({ ...tag, text: sent, word: w, issue: c === 'A1' ? 'từ A1 ngoài từ chủ đề' : 'vượt cấp', level: c || 'không có trong CEFR-J', warn: c === 'A1' }); } } }
 const errors = out.filter(x => !x.warn);
 if (process.argv.includes('--json')) console.log(JSON.stringify({ errors, warnings: out.filter(x => x.warn) }));
 else {

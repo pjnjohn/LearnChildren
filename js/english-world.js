@@ -91,7 +91,7 @@ const EN_TOPICS = [
     words:[['📖','book','a book',0,['📖','Mở sách','Open a book']],['🖊️','pen','a pen',0,['✍️','Viết trên không','Write in the air']],['✏️','pencil','a pencil',0,['✍️','Viết trên không','Write in the air']],
            ['🎒','bag','a bag',0,['🎒','Đeo cặp','Put on your bag']],['📏','ruler','a ruler',0,['📏','Dang tay đo dài','Show how long']],['🖍️','crayon','a crayon',0,['🖍️','Tô màu trên không','Colour in the air']],['💺','chair','a chair',0,['💺','Ngồi xuống','Sit down']]],
     patterns:['What\'s this? It\'s a pen.','Open your book.'], frame:{q:'What\'s this?', s:'It\'s a ___.', fill:['book','pen','pencil','bag','ruler','crayon','chair']},
-    slip:['✏️','It\'s a ruler!'], ref:{gs:[1,3,4,6], ss:[2]}, recycle:['g1-hello'], fetch:'bag',
+    slip:['✏️','It\'s a ruler!'], minimal:[['📚','book','books'],['🎒','bag','bags'],['🖊️','pen','pens']], ref:{gs:[1,3,4,6], ss:[2]}, recycle:['g1-hello'], fetch:'bag',
     story:{ id:'enw-g1-school', rep:"It's a", ic:'🐰', vi:'Cặp của Thỏ đâu rồi?', en:'Where Is My Bag?', color:'#bfe3ff',
       tips:[[2,'Hỏi con (cầm bút chì thật): “Cái này tiếng Anh gọi là gì?”'],[4,'Bố mẹ cầm bút chì mà nói “It\'s a ruler!” – để con sửa.']],
       pages:[
@@ -174,7 +174,7 @@ const EN_TOPICS = [
     words:[['⚽','ball','a ball',0,['⚽','Ném bóng','Throw the ball']],['🚲','bike','a bike',0,['🚲','Đạp xe trên không','Ride a bike']],['🚗','car','a car',0,['🚗','Lái xe','Drive a car']],['🎎','doll','a doll',0,['🤗','Ôm búp bê','Hug a doll']],
            ['🔷','kite','a kite',0,['🔷','Thả diều','Fly a kite']],['🧸','teddy bear','a teddy bear',0,['🤗','Ôm gấu','Hug a teddy']],['🚂','train','a train',0,['🚂','Tàu chạy xình xịch','Choo choo!']]],
     patterns:['I have a ball.','I can see a kite.'], frame:{q:'What do you have?', s:'I have a ___.', fill:['ball','bike','car','doll','kite','train']},
-    slip:['🔷','I have a car!'], ref:{gs:[1,2,14], ss:[9]}, recycle:['g1-school','g1-colours'], fetch:'toys',
+    slip:['🔷','I have a car!'], minimal:[['⚽','ball','balls'],['🚗','car','cars'],['🔷','kite','kites']], ref:{gs:[1,2,14], ss:[9]}, recycle:['g1-school','g1-colours'], fetch:'toys',
     tpr:['Throw the ball!','Hug your teddy bear!'],
     story:{ id:'enw-g1-toys', rep:"I have a", ic:'👦', vi:'Đồ chơi của Nam', en:'Nam\'s Toys', color:'#ffe0a8',
       tips:[[2,'Hỏi con: “Con có đồ chơi gì? Tiếng Anh gọi là gì nhỉ?”'],[4,'Bố mẹ cầm diều (hoặc chỉ tranh) mà nói “I have a car!” – để con sửa.']],
@@ -237,7 +237,7 @@ const EN_TOPICS = [
     words:[['🍎','apple','an apple',0,['🍎','Cắn táo','Bite an apple']],['🍌','banana','a banana',0,['🍌','Bóc chuối','Peel a banana']],['🍰','cake','a cake',0,['🎂','Thổi nến','Blow the candles']],['🥛','milk','milk',0,['🥛','Uống sữa','Drink milk']],
            ['🥚','egg','an egg',0,['🥚','Đập trứng','Crack an egg']],['🍚','rice','rice',0,['🥢','Gắp cơm','Eat rice']],['💧','water','water',0,['🥤','Uống nước','Drink water']],['🍗','chicken','chicken',0,['😋','Xoa bụng','Yum yum']]],
     patterns:['I like bananas.','I have an apple.'], frame:{q:'What do you like?', s:'I like ___.', fill:['milk','rice','cake','chicken','water']},
-    slip:['🥛','I like rice!'], ref:{gs:[2,3,5,10,13], ss:[8]}, recycle:['g1-animals','g1-toys'], rhymes:['en-patacake'], fetch:'lunch',
+    slip:['🥛','I like rice!'], minimal:[['🍎','apple','apples'],['🥚','egg','eggs'],['🍰','cake','cakes']], ref:{gs:[2,3,5,10,13], ss:[8]}, recycle:['g1-animals','g1-toys'], rhymes:['en-patacake'], fetch:'lunch',
     tpr:['Drink your milk!','Eat an apple!'],
     story:{ id:'enw-g1-food', rep:"I like", ic:'🐻', vi:'Bữa sáng của Gấu', en:'Bear\'s Breakfast', color:'#ffd0c2',
       tips:[[1,'Hỏi con lúc ăn: “Con thích món gì? Tiếng Anh là gì nhỉ?”'],[4,'Bố mẹ cầm ly sữa mà nói “I like rice!” – để con sửa.']],
@@ -310,7 +310,7 @@ const EN_TOPICS = [
 ];
 /* từ chức năng cơ bản mầm non được dùng thêm trong truyện/chant (tools/en_check.mjs đọc danh sách này) */
 /* lớp 1: từ chức năng A1 + tên nhân vật của app (tools/en_check.mjs) */
-const EN_G1_FUNC = ['what','where','who','how','many','old','am','i\'m','it\'s','what\'s','let\'s','we','you','are','do','like','have','can','with','in','of','for','to','now','open','close','bye','friends','family','happy','photos','little','count','again','line','nice','meet','bear','bunny','nam','mai','cat','fish','oh','up','down','sit','stand','these','say','says','them','all','too','go','and','me','look','at','hands','mimi','friend','room','times','eggs','apples','bananas','tweet','squeak','ring','beep','choo','yum'];
+const EN_G1_FUNC = ['what','where','hi','who','how','many','old','am','i\'m','it\'s','what\'s','let\'s','we','you','are','do','like','have','can','with','in','of','for','to','now','open','close','bye','friends','family','happy','photos','little','count','again','line','nice','meet','bear','bunny','nam','mai','cat','fish','oh','up','down','sit','stand','these','say','says','them','all','too','go','and','me','look','at','hands','mimi','friend','room','times','eggs','apples','bananas','tweet','squeak','ring','beep','choo','yum'];
 /* bản 185: 13 chữ cái tiếng Anh lớp 1 học kỳ 2 – thứ tự từ chữ ít vướng tiếng Việt (b m h t p n s l c g), rồi f w a (khác tiếng Việt).
    Mỗi chữ: âm đầu nghe qua từ đã biết (không đọc tên chữ – tên chữ chỉ có trong bài hát bảng chữ cái), ≥ 3 từ ví dụ bé đã nghe. Không đánh vần, không chính tả. */
 const EN_G1_LETTERS = [
@@ -327,7 +327,7 @@ const EN_G1_LETTERS = [
   ['f',[['👨','father'],['5️⃣','five'],['4️⃣','four'],['🐟','fish'],['😀','face']]],
   ['w',[['#f5f5f5','white'],['💧','water'],['🚶','walk']]],
   ['a',[['🍎','apple'],['🐜','ant'],['🐊','alligator']]]];
-const EN_MN_FUNC = ['i','see','a','the','is','it','my','your','this','these','are','and','too','look','at','me','love','hear','eat','one','two','three','clap','stamp','shake','pat','jump','hello','yes','no'];
+const EN_MN_FUNC = ['i','where','see','a','the','is','it','my','your','this','these','are','and','too','look','at','me','love','hear','eat','one','two','three','clap','stamp','shake','pat','jump','hello','yes','no'];
 const enwStory = t => Object.assign({lang:'en', grp:'enworld', glossTap:true, enTopic:t.id}, t.story, { pages:t.story.pages.map(([bg, pic, vi, en])=>({bg, pic, vi, en:enSp(en)})) });   // enSp: colour/color theo giọng
 const enwPic = (w, cls) => w[0][0]==='#' ? `<span class="${cls||'ewpic'} ewsw" style="background:${w[0]}"></span>` : `<span class="${cls||'ewpic'}">${w[0]}</span>`;
 const enwSay = w => /[.!?]$/.test(w[2]) ? w[2] : (w[3] ? 'These are ' : 'This is ')+w[2]+'!';
@@ -455,15 +455,20 @@ function startEnWorld(stage){
     if(typeof traceView==='function') traceView(area, 'en', ch);
   }
   /* cặp âm (âm cuối -s): cáo nói "cat" hoặc "cats", bé chạm tranh một con hay nhiều con. 6 lượt, sai thì cáo nói lại thật rõ */
+  /* bản 186 (Bản E3): cặp âm cuối lấy từ mọi chủ đề bé đã tới có "minimal"; bắt đầu cặp dễ (-s /s/: cats, books), bé đúng liền 3 lượt thì thêm cặp khó (-s /z/: dogs, pens),
+     chọn khác 2 lần thì quay về cặp dễ. Đúng: nghe lại cả hai từ cạnh nhau ("cat… cats!"), từ nhiều đọc chậm. Khác: nghe lại cả hai, không âm báo sai */
   function pairs(){
     clear(); const t=topic, my=gen, ok=()=>my===gen && root.isConnected, dots=el('div','ewdots', '<i></i><i></i><i></i><i></i><i></i><i></i>'), box=el('div','ewoops');
-    root.append(head('🐱🐱 '+tr('Một hay nhiều?','One or many?'), play), dots, box); let k=0;
+    root.append(head('🐱🐱 '+tr('Một hay nhiều?','One or many?'), play), dots, box); let k=0, streak=0, miss=0, hard=false;
+    const P=[]; EN_TOPICS.filter(x=>x.minimal && (x===t || lvOk(x))).forEach(x=>x.minimal.forEach(m=>{ if(!P.some(q=>q[1]===m[1])) P.push(m); }));
+    const isZ=m=>!/[ptkf]s$/.test(m[2]), easy=P.filter(m=>!isZ(m)), hardP=P.filter(isZ);
+    const both=(one, many)=>{ stopSpeech(); const A=typeof AIVoiceEn!=='undefined' && AIVoiceEn.ready; return A ? (async()=>{ await speakRaw(one+'…', 'en'); const c=await AIVoiceEn.synth(many+'!', true); await AIVoiceEn.play(c, speakGen); })().catch(()=>speakRaw(`${one}… ${many}!`, 'en')) : speakRaw(`${one}… ${many}!`, 'en'); };
     const round=()=>{ if(!ok()) return; if(k>=6){ box.innerHTML=''; box.append(pal('Bé nghe âm cuối giỏi lắm!','Great listening to the ending!', true)); later(()=>{ if(ok()) play(); }, 2500); return; }
-      dots.children[k].classList.add('on'); const [e, one, many]=pick(t.minimal), pl=Math.random()<0.5, said=pl ? many : one;
-      box.innerHTML=''; box.append(pal('Bé nghe nhé…','Listen…', true, said));
-      const o=el('div','ewopts'); [[false, e], [true, e+e+e]].sort(()=>Math.random()-0.5).forEach(([m, pic])=>{ const b=el('button','ewopt ewpicopt ewpair', `<span class="ewpic">${pic}</span>`); b.dataset.ok=m===pl ? '1' : '';
-        b.onclick=()=>{ stopSpeech(); if(m===pl){ sfx.good(); b.classList.add('right'); speakRaw(pl ? `${many}! Many ${many}.` : `${one}! One ${one}.`, 'en'); EnSeen.add(one); k++; later(round, 1700); }
-          else { sfx.tap(); b.classList.add('dim'); say([tr('Nghe kỹ âm cuối nhé:','Listen to the end:'), {lang:'en', text:said}]); } }; o.appendChild(b); });
+      dots.children[k].classList.add('on'); const pool=hard && hardP.length ? P : (easy.length ? easy : P), [e, one, many]=pick(pool), pl=Math.random()<0.5, said=pl ? many : one;
+      box.innerHTML=''; box.append(pal('Bé nghe nhé…','Listen…', true, said)); box.dataset.level=hard ? 'hard' : 'easy';
+      const o=el('div','ewopts'); let first=true; [[false, e], [true, e+e+e]].sort(()=>Math.random()-0.5).forEach(([m, pic])=>{ const b=el('button','ewopt ewpicopt ewpair', `<span class="ewpic">${pic}</span>`); b.dataset.ok=m===pl ? '1' : '';
+        b.onclick=()=>{ stopSpeech(); if(m===pl){ sfx.good(); b.classList.add('right'); both(one, many); EnSeen.add(one); if(first){ if(++streak>=3) hard=true; } k++; later(round, 1900); }
+          else { first=false; streak=0; sfx.tap(); b.classList.add('dim'); if(++miss>=2){ hard=false; miss=0; } say([tr('Nghe kỹ âm cuối nhé:','Listen to the end:'), {lang:'en', text:`${one}… ${many}!`}, {lang:'en', text:said}]); } }; o.appendChild(b); });
       box.appendChild(o); };
     round();
   }
@@ -495,6 +500,8 @@ function startEnWorld(stage){
     clear(); const t=topic;
     root.append(head('🎧 '+tr('Nghe','Listen'), doors), pal('Bé nghe truyện hay hát chant cùng mình?','A story or a chant?', true));
     const g=el('div','ewdoors ewtwo');
+    /* bản 186: 🎬 hoạt cảnh có phụ đề – kịch bản nạp khi bé mở (js/en-scenes/), xem lại nhiều ngày */
+    if(typeof EnScene==='object'){ const n=EnScene.seen(t.id), bv=el('button','ewdoor ewd-scene', `<span class="ewdi">🎬</span><b>${tr('Hoạt cảnh','Scene')}</b><small>${n ? '🔁' : ''}</small>`); bv.dataset.go='scene'; bv.onclick=()=>{ sfx.boing(); scene(); }; g.appendChild(bv); g.classList.remove('ewtwo'); }
     const bs=el('button','ewdoor ewd-story', `<span class="ewdi">📖</span><b>${t.story.en}</b><small>${LANG==='vi' ? t.story.vi : ''}</small>`); bs.dataset.go='story'; bs.onclick=()=>{ sfx.boing(); story(); };
     g.appendChild(bs);
     if(t.chant){ const bc=el('button','ewdoor ewd-chant', `<span class="ewdi">🎵</span><b>${t.chant.en}</b><small>${LANG==='vi' ? t.chant.vi : ''}</small>`); bc.dataset.go='chant'; bc.onclick=()=>{ sfx.boing(); chant(); }; g.appendChild(bc); }
@@ -504,6 +511,12 @@ function startEnWorld(stage){
       br.onclick=()=>{ sfx.boing(); clear(); const box=el('div','ewstory'); root.appendChild(box); const stop=startStories(box, {story:S, back:()=>{ chantStop=null; if(stop) stop(); listen(); }, noQuiz:true}); chantStop=stop; };
       g.appendChild(br); g.classList.remove('ewtwo'); });
     root.appendChild(g);
+  }
+  function scene(){
+    clear(); const t=topic, my=gen; root.append(head('🎬 '+tr(t.vi, t.en), listen)); const box=el('div','escn-box'+(t.lvl==='mn' ? ' escn-mn' : '')); root.appendChild(box);
+    box.appendChild(pal('Mình xem trước 3 từ nhé! Bé chạm để nghe.','Three words first! Tap to listen.', true));
+    EnScene.forTopic(t).then(sc=>{ if(my!==gen) return; if(!sc){ box.innerHTML=''; box.appendChild(pal('Hoạt cảnh này chưa có, bé nghe truyện nhé!','No scene yet – try the story!', true)); return; }
+      EnScene.preview(box, sc, ()=>{ if(my!==gen) return; const stop=EnScene.play(box, sc, {back:listen}); chantStop=stop; }); });
   }
   function story(){
     clear(); const box=el('div','ewstory'); root.appendChild(box);
@@ -551,7 +564,7 @@ function startEnWorld(stage){
     const b1=el('button','ewdoor ewd-oops', `<span class="ewdi">🙊</span><b>${tr('Bạn cáo nói nhầm','Silly Fox')}</b><small>${tr('Bé dạy lại bạn cáo','Teach Fox the words')}</small>`); b1.dataset.go='oops'; b1.onclick=()=>{ sfx.boing(); oops(); };
     const b2=el('button','ewdoor ewd-eng', `<span class="ewdi">🌍</span><b>${tr('Trò Tiếng Anh','English games')}</b><small>${tr('Nghe và chọn hình','Listen and pick')}</small>`); b2.dataset.go='english'; b2.onclick=()=>{ sfx.boing(); window.EN_FOCUS=t.id; openGame('english'); };
     g.append(b1, b2);
-    if(t.minimal && LV>=1){ const bp=el('button','ewdoor ewd-pairs', `<span class="ewdi">🐱🐱</span><b>${tr('Một hay nhiều?','One or many?')}</b><small>cat · cats</small>`); bp.dataset.go='pairs'; bp.onclick=()=>{ sfx.boing(); pairs(); }; g.appendChild(bp); }
+    if(t.minimal && (LV>1 || (LV===1 && enTerm()===2))){ const m0=t.minimal[0], bp=el('button','ewdoor ewd-pairs', `<span class="ewdi">${m0[0]}${m0[0]}</span><b>${tr('Một hay nhiều?','One or many?')}</b><small>${m0[1]} · ${m0[2]}</small>`); bp.dataset.go='pairs'; bp.onclick=()=>{ sfx.boing(); pairs(); }; g.appendChild(bp); }
     const FS=t.fetch && typeof FE_SCENES!=='undefined' && FE_SCENES.find(x=>x.id===t.fetch);   // bản 182: Nghe và đưa chỉ với đồ của chủ đề
     if(FS){ const b3=el('button','ewdoor ewd-fetch', `<span class="ewdi">${FS.ic}</span><b>${tr('Nghe và đưa','Listen and bring')}</b><small>${tr(FS.vi, FS.en)}</small>`); b3.dataset.go='fetch';
       b3.onclick=()=>{ sfx.boing(); window.FE_FOCUS={scene:FS.id, words:t.words.map(w=>w[1])}; openGame('fetch'); }; g.appendChild(b3); }

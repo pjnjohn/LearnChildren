@@ -99,7 +99,7 @@ Object.assign(StudioCards, {
     const use=store.get('studioCardUse', {}) || {}; use[id]=(use[id]||0)+1; store.set('studioCardUse', use);
     this.cur=cur; this.bar(S);
     if(!this.voice && S.state.mode!=='camera'){}   // không có camera: vẫn quay khung vẽ + tiếng
-    if(S.camAllowed() && S.recMime() && !S.mic) S.micOn();
+    if(S.camAllowed() && S.recMime() && !S.mic){ if(id==='english') cur.micLater=true; else S.micOn(); }   // bản 186: thẻ tiếng Anh mở micro SAU khi đọc mẫu (iOS hạ loa khi micro mở)
     this.demo(S, cur);
   },
   enTopics(){ const T=[], ok=a=>Array.isArray(a) && a.length;
@@ -157,7 +157,7 @@ Object.assign(StudioCards, {
     const done=()=>{ if(this.cur===c && c.marks[i]===m) m.t1=(performance.now()-r.t0)/1000; };
     if(c.id==='retell'){ const k=i===0 ? 0 : i===c.steps.length-1 ? 2 : 1; speakRaw(tr(STUDIO_RETELL_SAY[k][0], STUDIO_RETELL_SAY[k][1]), LANG).then(done); }
     else if(c.id==='english'){ this.enModel(S).then(()=>{ done();
-      if(!(c.steps[i] && c.steps[i].chant) && (c.mn || levelNum()<=1)){ store.set('studioEnTogether', true); setTimeout(()=>{ if(this.cur===c && c.i===i && S.rec===r) speakRaw(tr('Cùng nói nào!','Together!'), LANG).then(()=>this.enModel(S, false, true)); }, 400); } }); }   // bản 181: thang nói – mỗi từ mới (mầm non, lớp 1) đều có bậc nói cùng bạn đồng hành, không còn chỉ một lần
+      if(!(c.steps[i] && c.steps[i].chant) && (c.mn || levelNum()<=1)){ store.set('studioEnTogether', true); setTimeout(()=>{ if(this.cur===c && c.i===i && S.rec===r) this.duck(S, speakRaw(tr('Cùng nói nào!','Together!'), LANG)).then(()=>this.enModel(S, false, true)); }, 400); } }); }   // bản 181: thang nói – mỗi từ mới (mầm non, lớp 1) đều có bậc nói cùng bạn đồng hành, không còn chỉ một lần
     else if(c.id==='read'){ const s=c.steps[i]; stopSpeech(); speakRaw(s.l, 'vi', {rate:this.rate()}).then(()=>{ done(); if(this.cur!==c || c.i!==i || S.rec!==r) return;
       c.tm=setTimeout(()=>{ if(this.cur!==c || c.i!==i || S.rec!==r || r.state!=='rec') return; if(i<c.steps.length-1) this.step(S, i+1); else S.recStop(); }, Math.max(2200, s.l.length*110)); }); }   // chờ bé nói theo rồi tự sang dòng sau
     else { const s=c.steps[i]; speakRaw(tr(s.q[0], s.q[1]), LANG).then(done); }
@@ -166,9 +166,12 @@ Object.assign(StudioCards, {
   enModel(S, again, free){
     const c=this.cur; if(!c || c.id!=='english') return Promise.resolve(); const s=c.steps[c.i]; c.hears=c.hears||[];
     if(!free){ if(levelNum()!==1 && (c.hears[c.i]||0)>=2) return Promise.resolve(); c.hears[c.i]=(c.hears[c.i]||0)+1; if(again) this.bar(S); }
-    stopSpeech(); if(s.chant) return speakRaw(s.chant[0], 'en', {rate:this.rate()}).then(()=>speakRaw(s.chant[1], 'en', {rate:this.rate()}));
-    return speakRaw(s.w, 'en', {rate:this.rate()});
+    stopSpeech(); const p=s.chant ? speakRaw(s.chant[0], 'en', {rate:this.rate()}).then(()=>speakRaw(s.chant[1], 'en', {rate:this.rate()})) : speakRaw(s.w, 'en', {rate:this.rate()});
+    return this.duck(S, p).then(()=>{ if(c.micLater && this.cur===c){ c.micLater=false; if(!S.mic) S.micOn(); } });
   },
+  /* bản 186: giọng mẫu đọc thì vặn nhỏ nhạc Studio, đọc xong trả lại */
+  duck(S, p){ const A=S.audio; if(A && A.gain) A.gain.gain.value=settings.bgm===false ? 0 : 0.25;
+    return Promise.resolve(p).catch(()=>{}).then(()=>{ if(A && S.audio===A && A.gain) A.gain.gain.value=settings.bgm===false ? 0 : 0.9; }); },
   /* khung tranh thay cho mặt (chỉ ghi âm) */
   voiceOn(){ return !!(this.voice && this.cur); },
   drawVoice(ctx, W, H){

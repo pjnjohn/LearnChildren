@@ -410,3 +410,15 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Khu bố mẹ: chọn bộ sách + Unit đang học (`settings.enBook {b:'gs'|'ss', u}`) → chủ đề tương ứng có 🏫 và lên đầu, không khoá chủ đề khác; "👨‍👩‍👧 10 phút cùng con" (5 bước, nút nghe truyện, nút phát lời làm theo).
 - `en_check`: chủ đề không có chant vẫn kiểm được truyện.
 - Test: `english-g1-term2`. Sửa test `bedtime-chain` (tắt truyện tiếng Anh, đã có test riêng).
+
+## 36. 🎬 Hoạt cảnh có phụ đề, giọng AI Anh-Anh, "Một hay nhiều?" đổi cặp dễ/khó (bản 186 – Bản E)
+- **Giọng Anh-Anh:** `en_GB-cori-medium` (giọng Cori Samuel, dữ liệu LibriVox công cộng; ghi ở `licenses/README.md`). `AIVoiceEn.ID` đổi theo `settings.enAccent`. Hai giọng cùng nằm trên máy (Cache API `be-hoc-vui-ai`), chỉ nạp vào bộ nhớ giọng đang dùng: worker nhả phiên cũ khi đổi giọng. Đổi giọng gọi `AIVoiceEn.switchAccent()`; giọng đã tải thì không tải lại. Trước khi tải giọng thứ hai, `roomFor` kiểm `navigator.storage.estimate` (cần ~90 MB). Thiếu chỗ thì `err='space'`, đọc giọng máy, không tự xoá gì. Khu bố mẹ liệt kê giọng đã tải, mỗi giọng một nút 🗑 (`removeVoice(v)`).
+- **Bộ máy hoạt cảnh** `js/english-scene.js` (`EnScene`):
+  - Nền vẽ bằng code (`BGS`), nhân vật emoji (`CAST`), động tác `ACTS`: hold, fly, hug, wave, run, jump, point, show, hide, happy, eat, dance, sleep, touch, give. Canvas sắc theo devicePixelRatio, dừng khi rời màn.
+  - Kịch bản `js/en-scenes/mn.js`, `g1.js`, mỗi chủ đề một cảnh, chỉ nạp khi mở cửa 🎬 (không có trong index.html hay danh sách tải trước của sw.js).
+  - Màn xem trước 3 từ khoá, phụ đề sáng theo giọng (`speakRaw.onword`). Chạm chữ thì cảnh dừng, nghe chữ, nghĩa tiếng Việt và IPA, rồi đọc lại câu. Điểm dừng `ask/tap/yes` chờ bé, chạm khác thì nhân vật nói nhẹ "That's …!" rồi hỏi lại. `together:true` hiện "🎤 Nói cùng mình nhé!" và đọc lại câu.
+  - Cuối cảnh có 🔁 Xem lại. Số ngày đã xem lưu ở `enScn`, sổ từ được cộng.
+  - Phụ đề theo tuổi: mầm non và lớp 1 học kỳ 1 chữ nhỏ, từ học kỳ 2 đầy đủ. Phụ đề tiếng Việt `settings.enSubVi` mặc định tắt. Gợi ý `tips` chỉ hiện ở khu bố mẹ (mục 10 phút cùng con).
+- **Định dạng cảnh:** `{id, topic, keys:[3], cast, bg, props, beats:[{who, say, act, vi, together} | {who, ask, tap, yes, vi}], tips}`. `en_check` kiểm từ vượt cấp, câu ≤ 7 từ (mầm non ≤ 5), đủ 3 từ khoá, act/bg có trong bộ máy, 5–8 câu thoại, 2–4 điểm dừng, mẫu câu lặp ≥ 3 lần, mỗi cảnh ≤ 5 KB.
+- **Một hay nhiều?:** cặp từ của mọi chủ đề đã tới có `minimal` (thêm ở Cặp sách, Hộp đồ chơi, Món ngon). Bắt đầu cặp -s /s/; đúng liền 3 lượt thì thêm cặp /z/; chọn khác 2 lần thì về cặp dễ. Đúng thì nghe "cat… cats!" (từ nhiều đọc chậm). Chỉ mở từ lớp 1 học kỳ 2.
+- Test: `english-scenes`. Chưa làm: hoạt cảnh trong Giờ đi ngủ; thẻ nói "cats" so giọng mẫu; đo giọng Mỹ/Anh đọc rõ -s/-z trên máy thật.

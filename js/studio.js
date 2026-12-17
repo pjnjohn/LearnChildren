@@ -439,14 +439,18 @@ Object.assign(Studio, {
     lib.setAttribute('aria-label', tr('Thư viện clip','Clip library')); mic.setAttribute('aria-label', tr('Micro','Microphone')); rec.setAttribute('aria-label', this.recMime() ? tr('Quay clip','Record') : tr('Chụp ảnh','Take photo'));
     if(this.recMime()) rec.classList.add('vid');
     mic.hidden = !this.camAllowed() || !this.recMime() || settings.studioMic===false;   // bản 178: bố mẹ tắt micro
-    lib.onclick=()=>{ sfx.tap(); this.libOpen(); }; mic.onclick=()=>{ sfx.tap(); this.mic ? this.micOff() : this.micOn(); }; rec.onclick=()=>this.recPress();
+    lib.onclick=()=>{ sfx.tap(); this.libOpen(); }; mic.onclick=()=>{ sfx.tap(); this.mic ? this.micOff() : this.micOn(true); }; rec.onclick=()=>this.recPress();
     const count=el('div','sd-count'); count.hidden=true;
     const cards=el('button','sd-cards','📚'); cards.setAttribute('aria-label', tr('Thẻ học','Learning cards')); cards.onclick=()=>{ sfx.tap(); if(typeof StudioCards==='object') StudioCards.pick(this); };   // bản 174
     const dance=el('button','sd-dance','💃'); dance.setAttribute('aria-label', tr('Nhảy cùng bạn','Dance with me')); dance.onclick=()=>{ sfx.tap(); if(typeof StudioDance==='object'){ if(typeof StudioCards==='object' && StudioCards.cur) StudioCards.stop(this); StudioDance.open(this); } };   // bản 177
     ctl.append(rec, cards, dance, mic, lib); root.append(ctl, count); this._ctl=ctl; this.rec={state:'idle', mime:this.recMime()};
   },
-  async micOn(){
-    if(this.mic || !this.camAllowed() || settings.studioMic===false) return; const A=this.audioOn(); if(!A || !A.dest) return;
+  async micOn(user){
+    /* bản 186: không im lặng nữa – không mở được thì báo nhẹ; lần đầu bé bấm thì nói nút dùng để làm gì */
+    if(this.mic) return;
+    if(!this.camAllowed() || settings.studioMic===false){ if(user) this.note('Bố mẹ chưa bật micro cho Studio.','Microphone is off in the parent area.'); return; }
+    const A=this.audioOn(); if(!A || !A.dest || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(user) this.note('Máy này chưa thu được tiếng vào clip. Clip vẫn có nhạc nhé!','This device cannot record sound into clips. The clip still has music!'); return; }
+    if(user && !store.get('studioMicHint', false)){ store.set('studioMicHint', true); this.note('🎤 Micro bật: clip sẽ có tiếng con nói. Bấm lần nữa để tắt.','🎤 Mic on: your clip will have your voice. Tap again to turn it off.'); }
     try{ const s=await navigator.mediaDevices.getUserMedia({audio:true});
       if(!this.live){ s.getTracks().forEach(t=>t.stop()); return; }
       this.mic=s; this._micSrc=A.ctx.createMediaStreamSource(s); this._micSrc.connect(A.dest);   // chỉ vào clip, không ra loa (tránh hú)
@@ -615,6 +619,7 @@ function startStudio(stage){
   const pal=el('div','sd-pal','<span class="sd-buddy">🦊</span>'), bubble=el('div','sd-bubble'); pal.appendChild(bubble);
   root.append(canvas, video, pal, note); stage.appendChild(root);
   Object.assign(st, {canvas, ctx:canvas.getContext('2d'), video, mode:'camera', stream:null});
+  clearTimeout(Music._sw); Music.paused=true; try{ Music.el && Music.el.pause(); }catch(e){}   // bản 186: chỉ một nhạc nền – nhạc chant của 🌍 (đổi giai điệu trễ 350 ms) không được phát lại trong Studio
   Studio.root=root; Studio.live=true; Studio.rec=null; Studio.mic=null; Studio.loadPick(); Studio.buildTray(root); Studio.buildCtl(root);
   const buddy=(vi,en)=>{ bubble.textContent=tr(vi,en); animateOnce(bubble,'mg-pop'); if(!Grown.on()) say(tr(vi,en)); };
   if(!store.get('studioIntro', false)){ store.set('studioIntro', true); buddy('Mình cùng quay clip nhé! Chọn đồ đội lên đầu rồi bấm nút quay.','Let\'s make a clip! Pick something to wear, then press record.'); }

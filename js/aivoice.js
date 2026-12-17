@@ -45,6 +45,7 @@ const AIVoice = {
     try{
       let st=false; try{ st=!!(await this.call('stored', {v:this.ID})); }catch(e){}
       this.stored=st;
+      if(!st && this.roomFor && !(await this.roomFor(this.ID))){ this.err='space'; return; }   // bản 186: giọng tiếng Anh thứ hai – thiếu chỗ thì thôi
       if(!st){
         if(!this.idle()){ this.t=setTimeout(()=>this.prepare(), 15000); return; }
         await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true;
@@ -75,6 +76,7 @@ const AIVoice = {
     unlockAudio(false); if(!actx){ const e=new Error('no audio'); e.soft=true; return Promise.reject(e); }   // chưa có tiếng (bé chưa chạm màn hình): đọc như cũ, KHÔNG tắt giọng AI
     return new Promise(res=>{
       if(g!==speakGen){ res(); return; }
+      let pk=0; for(let i=0;i<pcm.length;i+=4){ const a=Math.abs(pcm[i]); if(a>pk) pk=a; } if(pk>0.02 && pk<0.6){ const k=0.85/pk; for(let i=0;i<pcm.length;i++) pcm[i]*=k; }   // bản 186: giọng AI nhỏ thì nâng lên cho rõ (không vượt 0,85)
       const b=actx.createBuffer(1, pcm.length, rate); b.copyToChannel(pcm, 0);
       const src=actx.createBufferSource(); src.buffer=b; src.connect(actx.destination);
       let done=false; const fin=()=>{ if(!done){ done=true; if(curClip===src) curClip=null; res(); } };
@@ -96,17 +98,25 @@ const AIVoice = {
   async remove(){ this.ready=false; this.cache.clear(); try{ await this.call('remove', {v:this.ID}); }catch(e){} this.emit(); }
 };
 /* 🇺🇸 bản 180: GIỌNG AI TIẾNG ANH – cùng cách với giọng AI tiếng Việt (Piper trong Worker riêng, tải ngầm một lần ~65 MB, chạy offline), đọc MỌI câu tiếng Anh,
-   không cần thu sẵn từng câu. Giọng en_US-kristin-medium (dữ liệu LibriVox, công cộng). Anh-Anh (settings.enAccent='uk') chưa có giọng AI: đọc giọng máy, IPA Anh-Anh.
+   không cần thu sẵn từng câu. Giọng en_US-kristin-medium (dữ liệu LibriVox, công cộng). Anh-Anh (settings.enAccent='uk') từ bản 186 dùng giọng AI en_GB-cori-medium.
    Chưa nạp xong thì đọc giọng máy ngay (không chờ) – nạp xong thì dùng giọng AI. Chữ sáng theo giọng: báo từng chữ theo tỉ lệ độ dài như onboundary. */
 const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   ID:'en_US-kristin-medium', w:null, rid:0, pend:{}, ready:false, loading:false, prog:null, err:'', cache:new Map(), MAXC:40, turn:0, onchange:null, stored:false, tries:0, loadMs:0, t:0, used:0,
-  wanted(){ return settings.enAI!==false && settings.enAccent!=='uk' && typeof Worker!=='undefined' && 'caches' in window && (!window.BHV_TEST || !!window.BHV_AIEN); },
-  busy(){}, need:false,
+  wanted(){ return settings.enAI!==false && typeof Worker!=='undefined' && 'caches' in window && (!window.BHV_TEST || !!window.BHV_AIEN); },
+  busy(){}, need:false, VOICES:{us:'en_US-kristin-medium', uk:'en_GB-cori-medium'}, NEED_MB:90,
+  /* bản 186: hai giọng (Mỹ / Anh) cùng nằm trên máy, chỉ nạp vào bộ nhớ giọng đang chọn. Đổi giọng: bỏ câu đã tạo, nạp giọng kia (đã tải thì không tải lại) */
+  switchAccent(){ this.ready=false; this.cache.clear(); this.err=''; this.tries=0; this.emit(); this.prepare(); },
+  async storedOf(v){ try{ return !!(await this.call('stored', {v})); }catch(e){ return false; } },
+  async removeVoice(v){ if(v===this.ID){ this.ready=false; this.cache.clear(); } try{ await this.call('remove', {v}); }catch(e){} if(v===this.ID) this.stored=false; this.emit(); },
+  /* tải giọng thứ hai: kiểm chỗ trống trước (~90 MB); thiếu thì báo nhẹ, đọc giọng máy, không tự xoá gì */
+  async roomFor(v){ const o=Object.values(this.VOICES).find(x=>x!==v); if(!o || !(await this.storedOf(o))) return true;
+    try{ const e=await navigator.storage.estimate(); if(e && e.quota) return (e.quota-(e.usage||0))/1e6 >= this.NEED_MB; }catch(x){} return true; },
   /* chỉ nạp mô hình vào bộ nhớ khi app cần đọc tiếng Anh (đỡ tốn RAM: iPhone giữ hai mô hình cùng lúc dễ thiếu bộ nhớ); trước đó chỉ tải ngầm file ở màn hình chính */
   async prepare(){ if(!this.wanted() || this.ready || this.loading) return; if(this.need) return AIVoice.prepare.call(this);
     this.loading=true; this.emit();
     try{ let st=false; try{ st=!!(await this.call('stored', {v:this.ID})); }catch(e){}
-      this.stored=st; if(!st && this.idle()){ await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true; }
+      this.stored=st; if(!st && !(await this.roomFor(this.ID))){ this.err='space'; return; }
+      if(!st && this.idle()){ await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true; }
       else if(!st){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 15000); } }
     catch(e){ this.err=String(e&&e.message||e); } finally{ this.loading=false; this.emit(); } },
   /* trò có tiếng Anh vừa mở: nạp trước để câu đầu khỏi chờ */
@@ -140,6 +150,7 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
       setTimeout(()=>{ if(g===speakGen && speakRaw.onword===fn) try{ fn({name:'word', charIndex:ci}, text); }catch(e){} }, ms); } },
   prefetch(t){ if(this.active()) for(const s of splitSent(noEmo(String(t)))) this.synth(s).catch(()=>{}); }
 });
+Object.defineProperty(AIVoiceEn, 'ID', {configurable:true, get(){ return this.VOICES[typeof settings!=='undefined' && settings && settings.enAccent==='uk' ? 'uk' : 'us']; }});   // bản 186: giọng theo Anh-Mỹ / Anh-Anh
 /* bọc speakText (core.js): tiếng Việt + đã chọn giọng AI → đọc giọng AI; đang nạp thì chờ (tối đa 25 giây); lỗi → đọc như cũ */
 {
   const base=speakText;

@@ -1476,7 +1476,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .enhear:active{transform:scale(.94)}
 /* ===== 🌍 Thế giới tiếng Anh (bản 181) – pastel dịu, hình to, chữ rõ ===== */
 /* Thế giới tiếng Anh: màu theo chế độ sáng / tối (bản 182 – trước đây màu sáng viết cứng, chế độ tối chữ trùng nền) */
-:root{--ew-bg:linear-gradient(#eef2ff,#f7f4ff 60%,#eefaf3);--ew-card:#fff;--ew-text:#3c3f58;--ew-title:#3f4a8a;--ew-sub:#5b5f80;--ew-acc:#4b5bd0;--ew-tile-text:#2f3250;
+:root{--ew-bg:linear-gradient(#eef2ff,#f7f4ff 60%,#eefaf3);--ew-card:#fff;--ew-text:#3c3f58;--ew-title:#3f4a8a;--ew-sub:#4c5070;--ew-acc:#4b5bd0;--ew-tile-text:#2f3250;
   --ew-t1:#e3f0ff;--ew-t2:#fff1dc;--ew-t3:#ffe6f0;--ew-t4:#e6f7ec;--ew-dot:#dfe3f6;--ew-ring:#b9c3f2;--ew-ok:#dff5e6;--ew-tile-f:none;--ew-ind:#e8eaf6;--ew-ind-b:#9fa8da;--ew-ind-t:#303f9f}
 [data-mode=dark]{--ew-bg:linear-gradient(#1b1a31,#231d3a 60%,#152a33);--ew-card:#2d2c48;--ew-text:#eceaff;--ew-title:#c9d0ff;--ew-sub:#aeb0cf;--ew-acc:#9fb0ff;--ew-tile-text:#23253d;
   --ew-t1:#2a3a5c;--ew-t2:#4a3a26;--ew-t3:#4a2a3c;--ew-t4:#23412f;--ew-dot:#45476a;--ew-ring:#7b8fd6;--ew-ok:#1f6b41;--ew-tile-f:brightness(.8) saturate(.9);--ew-ind:#262b52;--ew-ind-b:#5c6bc0;--ew-ind-t:#c5cae9}
@@ -1536,7 +1536,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .enw{background:var(--ew-dot);color:var(--ew-text);border-radius:12px;padding:4px 10px;font-size:15px}.enw small{color:var(--ew-sub)}.enw.known{background:var(--ew-ok)}
 .entip{background:var(--ew-t2);color:var(--ew-text);border-radius:12px;padding:8px 12px}
 /* bản 182: tiếng Anh lớp 1 – chủ đề ôn lại nhỏ hơn, học kỳ 1 chữ tiếng Anh nhỏ (nghe – nói là chính), bố mẹ tắt hẳn chữ được */
-.ewsep{grid-column:1/-1;font-weight:700;color:#6b6f8a;padding:4px 2px 0}
+.ewsep{grid-column:1/-1;font-weight:700;color:var(--ew-sub);padding:4px 2px 0}
 .ewtopic.ewrev{min-height:clamp(84px,14vh,140px);opacity:.92}
 .ewtopic.ewrev .ewti{font-size:clamp(30px,5vw,48px)}
 .ewtopic .ewen{margin-left:0;color:inherit}
@@ -1574,3 +1574,28 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .en10s{margin:4px 0 0 18px;padding:0}.en10s li{margin:4px 0}.en10s .pbtn{margin-left:6px;padding:2px 10px;min-height:32px}
 .enletter{position:relative;display:inline-block;min-width:1.6em;padding:0 .3em;border-radius:18px;background:var(--ew-ind);box-shadow:inset 0 0 0 3px var(--ew-ind-b);color:var(--ew-ind-t);font-size:1.6em;font-weight:900}
 .enletter i{position:absolute;right:4px;top:0;font-size:.3em;font-style:normal}
+.envoices{display:flex;flex-direction:column;gap:6px}.envoice{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* bản 186: 🎬 hoạt cảnh có phụ đề */
+.ewd-scene{background:var(--ew-t3)}
+.escn-box{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.escn-pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.escn-key{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:0;border-radius:22px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 3px 10px rgba(0,0,0,.08);cursor:pointer}
+.escn-key>span{font-size:clamp(54px,10vw,96px);line-height:1.1}.escn-key .ewsw{width:clamp(60px,10vw,96px);height:clamp(60px,10vw,96px)}
+.escn-key b{font-size:clamp(22px,3.4vw,32px)}.escn-key small{font-size:14px;opacity:.8}
+.escn-go{align-self:center;font-size:22px;padding:12px 28px}
+.escn{display:flex;flex-direction:column;gap:8px;position:relative;flex:1;min-height:0}
+.escn-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:52vh;border-radius:22px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.12);background:#fde9d4}
+.escn-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.escn-keys{display:flex;justify-content:center;gap:10px}.escn-k{font-size:30px;opacity:.45;transition:opacity .3s,transform .3s}.escn-k.lit{opacity:1;transform:scale(1.15)}.escn-k .ewsw{width:30px;height:30px}
+.escn-sub{min-height:1.6em;text-align:center;font-size:clamp(24px,3.6vw,36px);font-weight:800;color:var(--ew-text);line-height:1.35}
+.escn-who{margin-right:8px}.escn-w{cursor:pointer;border-radius:8px;padding:0 2px;transition:background .15s}.escn-w.key{color:var(--ew-ind-t);text-decoration:underline dotted 2px}.escn-w.now{background:#ffe082;color:#3e2723}
+.escn-vi{text-align:center;font-size:17px;opacity:.75}
+.en-quiet .escn-sub,.escn-mn .escn-sub{font-size:clamp(16px,2.2vw,20px);font-weight:600;opacity:.8}.en-hide .escn-sub{visibility:hidden}
+.escn-chip{align-self:center;padding:6px 16px;border-radius:999px;background:var(--ew-t4);font-weight:700;animation:ewbeat 1s ease-in-out infinite alternate}
+.escn-ask{display:flex;justify-content:center}.escn-opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.escn-opt{width:clamp(96px,18vw,150px);height:clamp(96px,18vw,150px);border:0;border-radius:24px;background:var(--ew-card);box-shadow:0 3px 10px rgba(0,0,0,.1);font-size:clamp(52px,9vw,86px);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.escn-opt .ewsw{width:70%;height:70%}.escn-opt.right{box-shadow:0 0 0 5px #66bb6a}.escn-opt.dim{opacity:.45}
+.escn-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:8px 16px;border-radius:16px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;z-index:3}
+.escn-end{display:flex;gap:14px;justify-content:center}.escn-end .btn{font-size:22px;padding:12px 26px}
+.en10sc{margin:4px 0 0}
+@media (orientation:portrait){.escn-stage{aspect-ratio:1/1;max-height:46vh}}

@@ -7,7 +7,8 @@ const PH = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build
 const PH_JS = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
 const HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
 const PATHS = { 'vi_VN-vais1000-medium':'vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx', 'vi_VN-vivos-x_low':'vi/vi_VN/vivos/x_low/vi_VN-vivos-x_low.onnx',
-  'en_US-kristin-medium':'en/en_US/kristin/medium/en_US-kristin-medium.onnx' };   // bản 180: giọng tiếng Anh (dữ liệu LibriVox – công cộng), chạy ở luồng riêng thứ hai
+  'en_US-kristin-medium':'en/en_US/kristin/medium/en_US-kristin-medium.onnx',
+  'en_GB-cori-medium':'en/en_GB/cori/medium/en_GB-cori-medium.onnx' };   // bản 186: giọng Anh-Anh (Cori Samuel đọc LibriVox – thu âm công cộng)   // bản 180: giọng tiếng Anh (dữ liệu LibriVox – công cộng), chạy ở luồng riêng thứ hai
 const CACHE = 'be-hoc-vui-ai';
 let ort = null, createPh = null, sess = null, step = '';
 const files = v => [ORT_JS, ORT_WASM, PH_JS, PH + '.wasm', PH + '.data', HF + PATHS[v] + '.json', HF + PATHS[v]];
@@ -27,13 +28,14 @@ async function lib(){
   ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; ort.env.wasm.wasmPaths = {'ort-wasm-simd.wasm': await blobUrl(ORT_WASM, 'application/wasm')};
   createPh = (await import(await blobUrl(PH_JS, 'text/javascript'))).createPiperPhonemize;
 }
-const SIZES = {'vi_VN-vais1000-medium': 63.2e6, 'vi_VN-vivos-x_low': 27.8e6, 'en_US-kristin-medium': 63.5e6};   // ước lượng để hiện % (mô hình + thư viện ~ 20 MB)
+const SIZES = {'vi_VN-vais1000-medium': 63.2e6, 'vi_VN-vivos-x_low': 27.8e6, 'en_US-kristin-medium': 63.5e6, 'en_GB-cori-medium': 63.5e6};   // ước lượng để hiện % (mô hình + thư viện ~ 20 MB)
 async function download(v, onProg){
   step = 'tải giọng'; const total = SIZES[v] + 20e6; let done = 0;
   for (const u of files(v)) { const r = await cachedFetch(u, onProg, done, total); done += +r.headers.get('x-size') || 0; onProg({loaded: done, total}); }
 }
 async function session(v){
   if (sess && sess.v === v) return sess;
+  if (sess) { try { sess.s.release && sess.s.release(); } catch (e) {} sess = null; }   // bản 186: chỉ giữ trong bộ nhớ giọng đang dùng (đổi Mỹ ↔ Anh thì nhả giọng cũ)
   await lib(); await download(v, () => {});
   step = 'đọc file giọng'; const cfg = await (await cachedFetch(HF + PATHS[v] + '.json')).json();
   let model = new Uint8Array(await (await cachedFetch(HF + PATHS[v])).arrayBuffer());
