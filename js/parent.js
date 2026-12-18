@@ -277,7 +277,7 @@ function renderParent(){
     const sel=selectEl([['us','🇺🇸 '+tr('Anh-Mỹ','American')],['uk','🇬🇧 '+tr('Anh-Anh','British')]], EnAcc(), v=>{ settings.enAccent=v; saveSettings(); AIVoiceEn.switchAccent(); show(); listV(); });
     sel.id='enAccent'; const w=el('span'); w.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px'; w.append(sel, hear, st);
     sa.append(row(tr('Giọng tiếng Anh <small>(phiên âm IPA đổi theo giọng)</small>','English accent <small>(IPA follows the accent)</small>'), w));
-    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false && settings.enAIDl!=='no', on=>{ settings.enAI=on; settings.enAIDl=on ? 'yes' : 'no'; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
+    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false && (settings.enAIDl==='yes' || AIVoiceEn.stored), on=>{ settings.enAI=on; settings.enAIDl=on ? 'yes' : 'no'; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
     /* bản 186: hai giọng AI tiếng Anh nằm cùng trên máy; mỗi giọng một nút xoá riêng, không tự xoá giọng nào */
     const vl=el('div','envoices'); vl.id='enVoices';
     const listV=async()=>{ vl.innerHTML=''; for(const [k, v] of Object.entries(AIVoiceEn.VOICES)){ const has=await AIVoiceEn.storedOf(v); if(!has) continue;

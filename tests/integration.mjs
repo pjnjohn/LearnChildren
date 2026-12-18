@@ -3588,7 +3588,7 @@ test('voice-preview: trang bố mẹ có nút nghe thử ngay cạnh ô chọn g
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('voice-packgame: Đếm số, Chữ cái, Tập tô đọc trọn bằng giọng thu (mọi câu có trong lõi đã thu, gọi "con" lẫn "bé")', async () => {
+test('voice-packgame: Đếm số, Chữ cái, Tập tô với gói giọng thu cũ – câu chưa thu thì giọng máy đọc, không câu nào im (2026-12-18: chủ dự án chốt giọng AI → giọng máy, không thu thêm mp3)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const said=[], tts=[];
     settings.voicePack='hoaimy'; settings.callName='con'; await Pack.load();
@@ -3610,12 +3610,12 @@ test('voice-packgame: Đếm số, Chữ cái, Tập tô đọc trọn bằng gi
     for(let t=0;t<3;t++){ document.querySelectorAll('#stage .tab')[t]?.click(); await w(300);
       for(let i=0;i<(t===0?10:t===1?29:56);i++){ const bt=[...document.querySelectorAll('#stage .ttools button')]; const sp=bt.find(b=>b.textContent.includes('🔊')), nx=bt.find(b=>/▶/.test(b.textContent)); sp&&sp.click(); await w(20); nx&&nx.click(); await w(30); } }
     goHome(); window.speakText=st;
-    const miss={}; for(const c of ['con','bé']){ settings.callName=c; miss[c]=[...new Set(said.filter(([g,t])=>!splitSent(t).every(packable)).map(([g,t])=>g+': '+t))].slice(0,10); }
+    const miss={}; for(const c of ['con','bé']){ settings.callName=c; miss[c]=[...new Set(said.filter(([g,t])=>!splitSent(t).every(packable)).map(([g,t])=>g+': '+t))]; }
+    const T=tts.join(' '); const silent=miss.con.filter(x=>{ const t=x.slice(x.indexOf(': ')+2); return !splitSent(t).filter(p=>!packable(p)).every(p=>T.includes(p.replace(/[.!?…]+$/,'').trim())); });
     settings.callName='con'; const games=[...new Set(said.map(x=>x[0]))];
-    return {miss, tts:[...new Set(tts)].slice(0,10), n:said.length, games}; })()`);
+    return {silent:silent.slice(0,10), n:said.length, games}; })()`);
   assert(r.n > 60 && ['count', 'letters', 'trace'].every(g => r.games.includes(g)), 'Phải chơi đủ 3 trò: ' + r.n + ' ' + r.games);
-  for (const c of ['con', 'bé']) eq(r.miss[c].join(' || '), '', `Gọi "${c}": các câu này chưa có trong lõi giọng thu (thêm vào tools/core_voice.mjs mục 5 rồi thu)`);
-  eq(r.tts.join(' || '), '', 'Các câu này đã đọc bằng giọng máy');
+  eq(r.silent.join(' || '), '', 'câu chưa có trong gói giọng thu phải được giọng máy đọc (không im)');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
@@ -8341,7 +8341,7 @@ test('english-studio-gate: bản 189 – bố mẹ chưa bật 🎬 Studio thì 
   assert(r.done && r.rounds <= 6, 'Bạn cáo nói nhầm dừng sau 5 lượt ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
-test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lượt yên tĩnh (không tự chuyển trang); Trò Tiếng Anh mở từ thế giới không ⭐/🎁/chọn lớp, cáo dẫn đường, 🏠 về thế giới; mỗi buổi một giọng; hỏi bố mẹ trước khi tải giọng AI; lớp 4 không ôn mầm non, không đọc chậm; truyện ngủ xét học kỳ', async () => {
+test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lượt yên tĩnh (không tự chuyển trang); Trò Tiếng Anh mở từ thế giới không ⭐/🎁/chọn lớp, cáo dẫn đường, 🏠 về thế giới; mỗi buổi một giọng; giọng AI chỉ tải khi bố mẹ bật ở trang bố mẹ (không hộp thoại khi bé chơi); lớp 4 không ôn mầm non, không đọc chậm; truyện ngủ xét học kỳ', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
     store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
@@ -8364,7 +8364,7 @@ test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lư
     // hỏi bố mẹ trước khi tải
     window.BHV_AIEN=1; delete settings.enAIDl; const calls=[], C=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ calls.push(op); return Promise.resolve(op==='stored' ? false : true); };
     AIVoiceEn.stored=false; AIVoiceEn.loading=false; AIVoiceEn.ready=false; AIVoiceEn.need=false; await AIVoiceEn.prepare(); o.noAskDl=!calls.includes('download');
-    openGame('enworld'); await w(500); o.ask=!!document.querySelector('.ewask'); const no=document.querySelector('.ewask .pbtn:last-child'); no && no.click(); o.dl=settings.enAIDl; o.askGone=!document.querySelector('.ewask');
+    store.set('enwTopic',''); openGame('enworld'); await w(500); o.noPop=!document.querySelector('.ewask, .pop'); goHome(); await w(200);
     AIVoiceEn.call=C; window.BHV_AIEN=false; delete settings.enAIDl; goHome(); await w(200);
     // lớp 4: không ôn mầm non, không đọc chậm mặc định
     settings.level=4; delete settings.enSlow; openGame('enworld'); await w(500); o.mn4=[...document.querySelectorAll('.ewtopic')].filter(b=>/^mn/.test(b.dataset.id)).length; o.slow4=AIVoiceEn.slow(); goHome(); await w(200);
@@ -8379,7 +8379,7 @@ test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lư
   assert(r.back === 'enworld' && !r.fw2, '🏠 về Thế giới tiếng Anh ' + J);
   assert(!r.plainFw && r.plainBack === null, 'mở thẳng trò Tiếng Anh thì như cũ ' + J);
   assert(r.sess1 && r.sess2 === true, 'giọng AI sẵn sàng giữa buổi: buổi đó vẫn giọng máy; buổi sau mới giọng AI ' + J);
-  assert(r.noAskDl && r.ask && r.dl === 'no' && r.askGone, 'chưa hỏi bố mẹ thì không tải giọng AI; thẻ hỏi chọn được giọng máy ' + J);
+  assert(r.noAskDl && r.noPop, 'chưa được bố mẹ bật ở trang bố mẹ thì không tải giọng AI; màn của bé không có thẻ hỏi/hộp thoại ' + J);
   assert(r.mn4 === 0 && r.slow4 === false && r.slow1 === true, 'lớp 4 không ôn mầm non, không đọc chậm; lớp 1 vẫn chậm ' + J);
   eq(r.bedBad, '', 'truyện ngủ học kỳ 1 không lấy chủ đề học kỳ 2');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);

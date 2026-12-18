@@ -506,7 +506,7 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Trò Tiếng Anh mở từ thế giới** (`window.EN_FROM_WORLD`): `#game.fromworld` ẩn ⭐ và ô chọn lớp, cáo 🦊 đi đường thay gấu, đích 🏡 thay 🎁; hết lượt không rương (`quiz` nhận `o.world`) mà cáo hỏi "Chơi tiếp / Về Thế giới tiếng Anh"; 🏠 (`window.BACK_TO`) về lại `enworld`. Mở thẳng trò từ bản đồ thì như cũ.
 - **Truyện Thế giới tiếng Anh** bật nút 🎤 thu giọng bé (`KidRec`, `stories.js` điều kiện `own` có `enworld`).
 - **Một giọng mỗi buổi**: mở trò lúc giọng AI tiếng Anh chưa sẵn sàng thì cả buổi đọc giọng máy (`AIVoiceEn.sessAI=false`), về màn chính rồi vào lại mới dùng giọng AI. Trang bố mẹ báo "⏳ Đang chuẩn bị giọng…".
-- **Hỏi bố mẹ trước khi tải giọng AI (~83 MB)**: `settings.enAIDl` (chưa chọn / `yes` / `no`). Chưa chọn thì không tải, đọc giọng máy; thẻ nhỏ "Dành cho bố mẹ" ở màn chủ đề và màn ba cửa (không đọc to, không chặn bé). Công tắc giọng AI ở trang bố mẹ đặt luôn lựa chọn này.
+- **Giọng AI tiếng Anh (~83 MB) chỉ tải khi bố mẹ bật** ở trang bố mẹ (`settings.enAIDl`: chưa chọn / `yes` / `no`). Chưa bật thì đọc giọng máy. Không hiện thẻ hỏi trên màn của bé (chủ dự án 2026-12-18: hạn chế hộp thoại khi bé đang chơi).
 - **Lớp 4+**: không hiện chủ đề mầm non để ôn; mặc định đọc tốc độ thường (bố mẹ bật lại "đọc chậm" được).
 - **Kỹ thuật**: hoạt cảnh dừng thì `cv.width=0` (trả bộ nhớ khung vẽ); `EnSeen.all()` giữ kết quả phân tích khi dữ liệu không đổi; `EnBed.pick` không lấy chủ đề học kỳ 2 khi đang học kỳ 1.
 - Test `enworld-ta1`. Còn lại của TA1: dừng vẽ lại khi cảnh đứng yên (để chung với PHIM).

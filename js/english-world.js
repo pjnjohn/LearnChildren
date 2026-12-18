@@ -412,16 +412,8 @@ function startEnWorld(stage){
   const clear=()=>{ gen++; if(chantStop){ chantStop(); chantStop=null; } stopSpeech(); root.innerHTML=''; };
 
   /* 1. chọn chủ đề – bạn đồng hành dẫn vào */
-    /* TA1: hỏi bố mẹ trước khi tải giọng AI (~83 MB). Thẻ nhỏ chỉ người lớn đọc (không đọc to), không chặn bé chơi; chưa chọn thì dùng giọng máy */
-  function askDl(){
-    if(typeof AIVoiceEn==='object' && AIVoiceEn.wanted() && settings.enAIDl===undefined && !AIVoiceEn.stored){
-      const c=el('div','ewask', `<span>👨‍👩‍👧 ${tr('Dành cho bố mẹ: tải giọng đọc tiếng Anh hay hơn?','For parents: download a nicer English voice?')}</span>`), y=el('button','pbtn','⬇️ '+tr('Tải giọng đọc hay (83 MB, nên dùng Wi‑Fi)','Download (83 MB, use Wi‑Fi)')), n=el('button','pbtn', tr('Dùng giọng có sẵn của máy','Use the device voice'));
-      y.onclick=()=>{ sfx.tap(); settings.enAIDl='yes'; saveSettings(); c.remove(); AIVoiceEn.prepare(); };
-      n.onclick=()=>{ sfx.tap(); settings.enAIDl='no'; saveSettings(); c.remove(); };
-      c.append(y, n); root.appendChild(c); } }
   function topics(){
     clear(); root.append(head('🌍 '+tr('Thế giới tiếng Anh','English world')), pal('Hello! Mình là cáo. Bé chọn một chủ đề để mình cùng khám phá nhé!','Hello! I\'m Fox. Pick a topic to explore together!', true));
-    askDl();
     const g=el('div','ewtopics');
     const L=EN_TOPICS.filter(lvOk), rev=L.filter(t=>!own(t)).sort((a, b)=>tl(b)-tl(a));   // ôn: lớp gần nhất trước
     const bk=settings.enBook, atSchool=t=>!!(bk && bk.u && t.ref && (t.ref[bk.b]||[]).indexOf(+bk.u)>=0);   // bản 185: bố mẹ chọn Unit đang học ở trường → chủ đề đó lên đầu, không khoá chủ đề khác
@@ -507,7 +499,7 @@ function startEnWorld(stage){
   /* 2. ba cửa của chủ đề */
   function doors(){
     clear(); const t=topic;
-    askDl(); root.append(head(`${t.ic} ${enSp(t.en)}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${enSp(t.en)}! Listen, play or talk?`, true, enSp(t.en)));
+    root.append(head(`${t.ic} ${enSp(t.en)}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${enSp(t.en)}! Listen, play or talk?`, true, enSp(t.en)));
     const D=[['listen','🎧','Nghe','Listen', listen],['play','🎮','Chơi','Play', play],['talk','🎤','Nói','Talk', talk]], g=el('div','ewdoors');
     D.forEach(([id, ic, vi, en, fn])=>{ const b=el('button','ewdoor ewd-'+id, `<span class="ewdi">${ic}</span><b>${tr(vi, en)}</b><small>${LANG==='vi' ? en : ''}</small>`);
       b.dataset.door=id; b.onclick=()=>{ sfx.boing(); fn(); }; g.appendChild(b); });
