@@ -8252,6 +8252,39 @@ test('english-film-mn: PHIM2 – phim mầm non: mỗi chủ đề 3 phim (Gặp
   assert(r.r2 && !r.r3, '🔁 chỉ trên phim đã xem ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('english-film-g1: PHIM3 – lớp 1: 12 chủ đề × 2 phim (phim 2 "Chuyện nhà Nam", bộ nha-nam, ep 1–12, có một nhịp choose), mọi phim qua en_film_check, ≤ 12 emoji; chạy hết phim 2 của 3 chủ đề: phụ đề bật, từ đích tô sáng, có ➡️ phim tiếp; kệ "Chuyện nhà Nam"', async () => {
+  const { execFileSync } = await import('node:child_process');
+  let chk = ''; try { chk = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_film_check.mjs'), '--json', '--file', path.join(ROOT, 'js/en-scenes/g1.js')], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }
+  const C = JSON.parse(chk); eq(C.errors.map(x => x.film + ' ' + x.rule + ': ' + x.issue).join(' | '), '', 'mọi phim lớp 1 qua en_film_check');
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve(); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;
+    EnScene.T={wait:[60, 40], ask:[60, 120], do:40, sing:20, choose:120};
+    await EnScene.load('g1'); const F=EnScene.all().filter(x=>EnScene.lvlOf(x)===1);
+    const by={}; F.forEach(x=>{ (by[x.topic]=by[x.topic] || []).push(x); }); o.topics=Object.keys(by).length; o.two=Object.values(by).every(a=>a.length===2);
+    const N=F.filter(x=>x.series==='nha-nam'); o.nn=N.length; o.eps=N.map(x=>x.ep).sort((a, b)=>a-b).join(','); o.choose=N.every(x=>EnScene.scenesOf(x).flatMap(s=>s.beats).filter(b=>b.choose).length===1);
+    const emo=s=>(String(s).match(/\\p{Extended_Pictographic}/gu) || []).length ? String(s) : '';
+    o.emoji=Math.max(...F.map(x=>new Set([...EnScene.scenesOf(x).flatMap(s=>s.cast || []).map(c=>EnScene.CAST[c]), ...x.keys.map(k=>EnScene.pic(x, k))].map(emo).filter(Boolean)).size));
+    const host=el('div'); host.style.cssText='position:fixed;inset:0;background:#fff;z-index:99'; document.body.appendChild(host); o.ends=[]; o.cap=[]; o.key=[]; o.next=[];
+    for(const t of ['g1-toys', 'g1-move', 'g1-hello']){ const f=F.find(x=>x.id===t+'-film2'); host.innerHTML=''; let key=false, cap=false;
+      const stop=EnScene.play(host, f, {next:()=>N.find(x=>x.ep===f.ep+1) || null}); const wrap=host.querySelector('.escn');
+      const t0=Date.now(); while(!host.querySelector('.escn-end') && Date.now()-t0<90000){ if(!wrap.classList.contains('nocap') && host.querySelector('.escn-w')) cap=true; if(host.querySelector('.escn-w.key')) key=true; await w(30); }
+      o.ends.push(!!host.querySelector('.escn-end')); o.cap.push(cap); o.key.push(key); o.next.push(!!host.querySelector('.escn-next')); stop(); }
+    host.remove(); o.bad=bad; sfx.bad=sb;
+    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
+    document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelectorAll('.ewfilm').length>=24);
+    o.cards=document.querySelectorAll('.ewfilm').length; o.shelf=[...document.querySelectorAll('.ewshelf h3')].map(h=>h.textContent).join('|');
+    goHome(); await w(200); return o; })()`);
+  const J = JSON.stringify(r);
+  assert(r.topics === 12 && r.two, '12 chủ đề lớp 1, mỗi chủ đề 2 phim ' + J);
+  assert(r.nn === 12 && r.eps === '1,2,3,4,5,6,7,8,9,10,11,12' && r.choose, 'bộ nha-nam 12 tập, ep 1–12, mỗi phim một nhịp choose ' + J);
+  assert(r.emoji <= 12, '≤ 12 emoji mỗi phim ' + J);
+  assert(r.ends.every(Boolean) && r.cap.every(Boolean) && r.key.every(Boolean), 'chạy hết, phụ đề bật, từ đích tô sáng ' + J);
+  assert(r.next[0] && r.next[1], '➡️ phim tiếp trong bộ ' + J);
+  eq(r.bad, 0, 'không âm báo sai');
+  assert(r.cards >= 24 && /Chuyện nhà Nam|Nam's Family/.test(r.shelf), 'kệ có bộ Chuyện nhà Nam ' + J);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; từ nhóm B bị giữ khỏi Gặp từ, Ôn vui, Trò Tiếng Anh khi đang đo (giả lập 21 ngày); mỗi từ hỏi 2 lần ở 2 vị trí; Chỉ tranh không đúng sai; câu đọc kết quả; chép không tên; bỏ dở không lưu', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };

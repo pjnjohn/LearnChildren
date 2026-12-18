@@ -581,3 +581,8 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Khi đang đo, `EnProbe.hold(w)` giữ từ nhóm B khỏi Gặp từ, Bạn cáo nói nhầm, Ôn vui, Một hay nhiều, Nghe và đưa (`enwPool`) và Trò Tiếng Anh (`gradeGame` tuỳ chọn `skip` → `EnProbe.inQ`). Đo xong, từ nhóm B được dạy trước trong 21 ngày (`EnProbe.prio`).
 - Kết quả dạng chữ, câu đọc định sẵn, "📋 Chép kết quả" (một dòng JSON chỉ có số), "🔁 Đo đợt mới".
 - Test `do1-probe`.
+
+## 54. 🏠 PHIM3 – Chuyện nhà Nam, lớp 1 (bản 204)
+- 12 chủ đề lớp 1, mỗi chủ đề 2 phim: phim 1 là cảnh cũ đã viết lại (bản 201, bộ `cao-g1`); phim 2 "Chuyện nhà Nam" (`<chủ đề>-film2`, bộ `nha-nam`, ep 1–12).
+- Rắc rối nhẹ kiểu hài nhầm lẫn: cảnh 1 Nam gọi nhầm, Mai sửa, bé nói giúp (`wait`/`do`); cảnh 2 Gấu hoặc Cáo ghé chơi, nói nhầm, Nam sửa, bé chạm tranh (`ask`); cảnh 3 Nam ôn lại, bé chọn (`choose`, mọi lựa chọn đều đúng), cả nhà hát mẫu câu. Từ đích là các từ của chủ đề chưa có trong phim 1 (cộng 1–2 từ ôn).
+- Phụ đề bật, từ đích tô sáng (mặc định lớp 1–3). Test `english-film-g1`.
