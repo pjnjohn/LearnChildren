@@ -28,6 +28,8 @@ if(!settings.musicV2 && !window.BHV_TEST){ settings.musicV2=true; settings.bgm=t
 /* bản 106: chưa chọn giọng → mặc định giọng AI (đọc mọi câu, tải ngầm ~80 MB một lần lúc ở màn hình chính). Bố mẹ đã chọn giọng khác thì giữ.
    Bài test tự động (window.BHV_TEST) giữ giọng của máy để không tải mô hình. */
 if(settings.voicePack===undefined && !window.BHV_TEST) settings.voicePack='ai';
+/* bản 197: bỏ giọng thu sẵn mp3 (HoaiMy/NamMinh) – chỉ còn giọng AI → giọng máy. Máy đang chọn HoaiMy/NamMinh chuyển sang giọng AI (tự tải ngầm) */
+if(settings.voicePack==='hoaimy' || settings.voicePack==='namminh'){ settings.voicePack='ai'; store.set('settings', settings); }
 // bản 153: 🎬 Studio đang thử nghiệm → ẩn cho tới khi bố mẹ bật trong danh sách trò
 if(settings.enabled.studio===undefined) settings.enabled.studio=false;
 // mỗi bé có cấp độ và cách gọi riêng (bé đầu tiên chưa đặt tên thì dùng cài đặt chung như trước)
@@ -40,7 +42,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 196';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 197';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -109,7 +111,6 @@ function makeCtx(){
   const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return null;
   try{ if(actx && actx.close) actx.close().catch(()=>{}); }catch(e){}
   actx = new AC(); noiseBuffer=null; actxStuck=0;
-  if(typeof clipBuf!=='undefined') clipBuf.clear();
   actx.onstatechange=()=>{ if(actx && actx.state!=='running' && actx.state!=='closed') actx.resume().catch(()=>{}); };
   return actx;
 }
@@ -446,111 +447,14 @@ function playVoice(key){
     a.play().catch(fin); setTimeout(fin, 10000);
   });
 }
-/* ---- GIỌNG NAM NamMinh THU SẴN ----
-   voice/<giọng>/index.json: {câu đã chuẩn hoá: tên file mp3}. Câu nào có file thì phát file, không có thì đọc bằng giọng máy.
-   settings.voicePack: 'hoaimy' (nữ) | 'namminh' (nam) | 'off' hoặc chưa chọn (giọng của máy) */
+/* tách câu (giọng AI tạo trước từng câu) */
 const normKey = t => t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const splitSent = t => (t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>normKey(s));
-/* giọng ghép mảnh: chỉ ghép khi câu không có ký hiệu (+ − × = % ☐… bị chuẩn hoá làm mất) và không có 2 số liền nhau.
-   Phải khớp fragSafe() trong tools/fragments.mjs */
-const fragSafe = s => !/[^\p{L}\p{N}\s.,!?:;…'"()–-]/u.test(s) && !/\p{N}[\s,.\-–]+\p{N}/u.test(s)
-  && !/(^|[^\p{L}])(thứ|tháng|mùng|mồng)\s+\p{N}/iu.test(s);   // "thứ 4" = tư, "tháng 1" = giêng: cách đọc số theo ngữ cảnh
-const PACKS = {hoaimy:'Nữ — HoaiMy', namminh:'Nam — NamMinh'};
-const Pack = {
-  name:null, base:'', map:null, avail:{}, tts:false,
-  // mặc định giọng của máy (nhẹ, không tải hàng nghìn file); bố mẹ chọn HoaiMy/NamMinh ở trang bố mẹ
-  choice(){ const v=settings.voicePack; return PACKS[v] ? v : 'off'; },
-  async load(){
-    for(const n of Object.keys(PACKS)) if(!(n in this.avail)){
-      try{ const r=await fetch(`voice/${n}/index.json`); this.avail[n] = r.ok ? await r.json() : null; }catch(e){ this.avail[n]=null; } }
-    let want=this.choice(); if(want!=='off' && !this.avail[want]) want=Object.keys(PACKS).find(n=>this.avail[n])||'off';
-    this.name=want==='off'?null:want; this.map=this.name?this.avail[this.name]:null; this.base=this.name?`voice/${this.name}/`:'';
-  },
-  on(){ return !!this.map; },
-  file(s){ return this.map ? this.map[normKey(s)] : null; },
-  /* câu không có file nguyên câu: ghép từ các mảnh đã thu (cụm dài nhất trước). Phủ hết câu mới dùng, không thì null */
-  split(s){
-    if(!this.map || !fragSafe(s)) return null;
-    const w=normKey(s).split(' '), out=[]; let i=0;
-    while(i<w.length){
-      let j=Math.min(w.length, i+12), f=null;
-      for(; j>i; j--){ f=this.map[w.slice(i,j).join(' ')]; if(f) break; }
-      if(!f) return null;
-      out.push(f); i=j;
-    }
-    return out.length>1 ? out : null;
-  },
-  files(){ return this.map ? [...new Set(Object.values(this.map))] : []; }
-};
-/* ---- TỰ TẢI GIỌNG KHI MỞ APP ----
-   Mỗi lần mở app: so các file của giọng đang chọn với bộ nhớ máy; thiếu file nào thì tải ngầm file đó, đủ rồi thì không tải gì.
-   Câu ngắn (lời khen, số, tên đồ vật) tải trước. Mất mạng / lỗi liên tiếp thì dừng, lần sau tải tiếp. */
-const VoiceSync = {
-  CACHE:'be-hoc-vui-voice', total:0, have:0, running:null, onchange:null,
-  status(){ return {have:this.have, total:this.total, busy:!!this.running}; },
-  emit(){ try{ this.onchange && this.onchange(this.status()); }catch(e){} },
-  async missing(){
-    if(!Pack.map || !('caches' in window)){ this.total=this.have=0; return []; }
-    const c=await caches.open(this.CACHE), got=new Set((await c.keys()).map(r=>new URL(r.url).pathname));
-    const len={}; for(const [k,f] of Object.entries(Pack.map)) if(!(f in len) || k.length<len[f]) len[f]=k.length;
-    const all=Pack.files(), miss=all.filter(f=>!got.has(new URL(Pack.base+f, location.href).pathname));
-    this.total=all.length; this.have=all.length-miss.length;
-    return miss.sort((a,b)=>(len[a]??999)-(len[b]??999));
-  },
-  start(){ if(this.running) return this.running;
-    // xin máy giữ bộ nhớ lâu dài, để iOS không tự xoá giọng đã tải khi máy cần chỗ
-    try{ if(!this.asked && navigator.storage && navigator.storage.persist){ this.asked=true; navigator.storage.persist().catch(()=>{}); } }catch(e){} this.running=this.run().catch(()=>{}).finally(()=>{ this.running=null; this.emit(); }); return this.running; },
-  async run(){
-    const miss=await this.missing(); this.emit(); if(!miss.length) return;
-    const c=await caches.open(this.CACHE), base=Pack.base, name=Pack.name; let fails=0;
-    const work=async()=>{ while(miss.length && fails<8 && Pack.name===name && navigator.onLine!==false){
-      const u=base+miss.shift();
-      try{ const r=await fetch(u, {cache:'no-store'}); if(!r.ok) throw new Error(r.status); await c.put(u, r); this.have++; fails=0; if(this.have%25===0) this.emit(); }
-      catch(e){ fails++; } } };
-    await Promise.all([work(), work(), work(), work()]);
-  }
-};
-const clipBuf = new Map();
-const CLIP_WAIT = 1200;   // file giọng chưa về sau chừng này ms → đọc bằng giọng máy, không để bé chờ trong im lặng
-function playClip(url, g=speakGen){   // g: lượt nói; tải xong mà đã sang lượt khác (stopSpeech) thì không phát
-  unlockAudio(); if(!actx) return Promise.reject(new Error('no audio'));
-  const get = clipBuf.has(url) ? Promise.resolve(clipBuf.get(url))
-    : Promise.race([
-        fetch(url).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-          .then(ab=>new Promise((ok,err)=>actx.decodeAudioData(ab,ok,err)))
-          .then(b=>{ if(clipBuf.size>120) clipBuf.clear(); clipBuf.set(url,b); return b; }),   // về muộn vẫn giữ lại cho lần sau
-        new Promise((_,no)=>setTimeout(()=>no(new Error('slow')), CLIP_WAIT)) ]);
-  return get.then(buf=>new Promise(res=>{
-    if(g!==speakGen){ res(); return; }   // file về muộn sau khi đã chuyển câu: bỏ, không phát chồng
-    const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
-    let done=false; const fin=()=>{ if(!done){ done=true; if(curClip===src) curClip=null; res(); } };
-    src.onended=fin; curClip=src; src.start(); setTimeout(fin, buf.duration*1000+400);
-  }));
-}
 /* giọng máy đọc emoji thành tên dài ("bác sĩ nam", "hoa anh đào"…): bỏ emoji khi đọc, chữ hiện ra vẫn giữ hình */
 const noEmo = t => String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu,' ').replace(/\s+/g,' ').trim();
 const ttsSay = (t, lang) => { const x=noEmo(callBe(t)); return x ? speakRaw(x, lang) : Promise.resolve(); };
-/* đọc một đoạn: tiếng Việt thì ưu tiên từng câu NamMinh */
-/* MỘT TRÒ MỘT GIỌNG, CHỐT KHI MỞ TRÒ: giọng thu sẵn chỉ có phần lõi (số, chữ cái, lời khen + trọn câu của vài trò).
-   Trò có GAMES[id].packVoice (Đếm số, Chữ cái, Tập tô – lõi đã thu đủ câu) đọc giọng thu; mọi trò khác đọc giọng máy
-   từ câu đầu tới hết (main.js đặt Pack.tts khi mở trò). Màn hình chính: giọng thu.
-   Lưới an toàn: câu nào không phát được bằng giọng thu (gọi bé bằng tên riêng, file tải chậm…) thì từ đó tới hết trò đọc giọng máy,
-   không đổi qua đổi lại. */
-const packable = s => { const c=callBe(s); return !!(Pack.file(c) || Pack.split(c)); };
-async function speakText(t, lang, g){
-  if(lang!=='vi' || !Pack.on()) return ttsSay(t, lang);
-  if(Pack.tts || !splitSent(t).every(packable)){ Pack.tts=true; return ttsSay(t, lang); }
-  for(const s0 of splitSent(t)){
-    if(g!==speakGen) return;
-    const s=callBe(s0), f=Pack.file(s);   // tra theo cách gọi bé đang dùng ("con" mặc định)
-    if(f){ try{ await playClip(Pack.base+f, g); continue; }catch(e){} }
-    else { const fr=Pack.split(s);       // không có nguyên câu: ghép mảnh (vd "37" + "cộng" + "21" + "bằng mấy")
-      if(fr){ let ok=true; for(const x of fr){ if(g!==speakGen) return; try{ await playClip(Pack.base+x, g); }catch(e){ ok=false; break; } }
-        if(ok) continue; } }
-    if(g!==speakGen) return;   // đã sang câu khác trong lúc chờ file giọng: không đọc câu cũ bằng giọng máy
-    Pack.tts=true; await ttsSay(s0, 'vi');   // file chậm/lỗi: chuyển hẳn sang giọng máy, không quay lại giọng thu ở câu sau
-  }
-}
+/* đọc một đoạn: giọng AI (js/aivoice.js bọc hàm này) → giọng máy. Bản 197: bỏ giọng thu sẵn mp3 */
+async function speakText(t, lang, g){ return ttsSay(t, lang); }
 
 /* say("chữ") hoặc say(["Đúng rồi!", {rec:"🐱", text:"con mèo"}, "kêu meo meo"])
    {rec} = dùng giọng bố mẹ đã thu cho mục đó, nếu chưa thu thì đọc text */

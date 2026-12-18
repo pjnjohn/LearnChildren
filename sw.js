@@ -1,7 +1,6 @@
 // Lưu game vào bộ nhớ của iPad để chơi khi không có mạng.
 // Khi sửa game, tăng số phiên bản này để iPad tải bản mới (deploy bằng GitHub Actions thì tự đổi).
-const CACHE = 'be-hoc-vui-v196';
-const VOICE = 'be-hoc-vui-voice';   // giọng thu sẵn: giữ lại qua các lần cập nhật (tên file theo nội dung)
+const CACHE = 'be-hoc-vui-v197';
 const STUDIO_CACHE = 'be-hoc-vui-studio-1';   // 🎬 Studio: MediaPipe (vendor/) + hình đồ (img/studio/) – chỉ tải khi mở Studio, giữ qua các bản
 const MAP_CACHE = 'be-hoc-vui-map';   // 🗺️ tranh bản đồ màn chính (img/map/): giữ qua các bản, dùng bản đã lưu rồi tải bản mới ở nền (chủ dự án thay tranh không cần sửa sw.js)
 const AIVOICE = 'be-hoc-vui-ai';   // giọng AI (~80 MB, js/aivoice-worker.js): cũng giữ lại, không bắt tải lại sau mỗi lần cập nhật
@@ -19,7 +18,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE && k !== AIVOICE && k !== STUDIO_CACHE && k !== MAP_CACHE).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== AIVOICE && k !== STUDIO_CACHE && k !== MAP_CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -45,14 +44,6 @@ self.addEventListener('fetch', e => {
       if (hit) { net.catch(() => {}); return hit; }
       return net.catch(() => caches.match(e.request, { ignoreSearch: true }).then(c => c || Response.error()));
     }));
-    return;
-  }
-  if (/\/voice\/[^/]+\/[^/]+\.mp3$/.test(url.pathname)) {   // file giọng: không đổi nội dung → lấy từ bộ nhớ, thiếu thì tải
-    e.respondWith(safe(() => caches.open(VOICE).then(c => c.match(e.request))).then(hit => hit || fetch(e.request).then(res => {
-      // app tự tải ngầm (cache: 'no-store') thì app tự lưu → ở đây không ghi trùng (ghi dồn dập dễ làm WebKit báo lỗi)
-      if (res.ok && e.request.cache !== 'no-store') { const cp = res.clone(); safe(() => caches.open(VOICE).then(c => c.put(e.request, cp))); }
-      return res;
-    }).catch(() => Response.error())));
     return;
   }
   e.respondWith(safe(() => caches.match(e.request, { ignoreSearch: true })).then(cached => {

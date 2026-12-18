@@ -115,7 +115,7 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   async prepare(){ if(!this.wanted() || this.ready || this.loading) return; if(this.need) return AIVoice.prepare.call(this);
     this.loading=true; this.emit();
     try{ let st=false; try{ st=!!(await this.call('stored', {v:this.ID})); }catch(e){}
-      this.stored=st; if(!st && settings.enAIDl!=='yes') return;   // TA1: chưa tải thì phải hỏi bố mẹ trước (~83 MB) – chưa chọn / chọn giọng máy thì không tải
+      this.stored=st;   // bản 197: chưa có thì tự tải ngầm ở màn hình chính (chủ dự án 2026-12-18)
       if(!st && !(await this.roomFor(this.ID))){ this.err='space'; return; }
       if(!st && this.idle()){ await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true; }
       else if(!st){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 15000); } }

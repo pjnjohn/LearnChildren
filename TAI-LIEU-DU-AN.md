@@ -510,3 +510,11 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Lớp 4+**: không hiện chủ đề mầm non để ôn; mặc định đọc tốc độ thường (bố mẹ bật lại "đọc chậm" được).
 - **Kỹ thuật**: hoạt cảnh dừng thì `cv.width=0` (trả bộ nhớ khung vẽ); `EnSeen.all()` giữ kết quả phân tích khi dữ liệu không đổi; `EnBed.pick` không lấy chủ đề học kỳ 2 khi đang học kỳ 1.
 - Test `enworld-ta1`. Còn lại của TA1: dừng vẽ lại khi cảnh đứng yên (để chung với PHIM).
+
+## 47. 🗣️ Bỏ giọng thu sẵn mp3 – chỉ còn giọng AI → giọng máy (bản 197)
+- Chủ dự án chốt 2026-12-18: bỏ hai gói giọng thu sẵn **HoaiMy / NamMinh** (edge-tts, mp3; khoảng 46 MB, 3514 tệp). Xoá thư mục `voice/`, các công cụ `tools/make_voice.py`, `voice_commit.py`, `core_voice.mjs`, `fragments.mjs`, `collect_sentences.mjs` cùng dữ liệu `core.json`, `fragments.json`, `sentences.json`.
+- `core.js`: bỏ `Pack`, `PACKS`, `VoiceSync`, `playClip`, `fragSafe`, `packable`; `speakText` chỉ còn giọng máy (`aivoice.js` bọc: giọng AI trước). Bỏ cờ `packVoice` của Đếm số, Chữ cái, Tập tô.
+- Máy đang chọn HoaiMy/NamMinh tự chuyển sang **giọng AI** (`settings.voicePack='ai'`); bố mẹ đã chọn "Giọng của máy" thì giữ. `main.js` xoá bộ nhớ `be-hoc-vui-voice` cũ; `sw.js` không giữ bộ nhớ đó nữa, bỏ luật riêng cho `/voice/*.mp3`. Bước đưa lên GitHub Pages không chép `voice/` nữa.
+- Trang bố mẹ: ô "Giọng đọc tiếng Việt" chỉ còn "✨ Giọng AI" (mặc định, tự tải ngầm) và "Giọng của máy".
+- Giọng AI tiếng Anh **tự tải ngầm** khi chưa có (bỏ bước chờ bố mẹ bật ở bản 195–196); vẫn không có thẻ hỏi nào trên màn của bé.
+- Test: bỏ các test chỉ dành cho giọng thu sẵn (voice-core, voice-frag, voice-lock, voice-preview, voice-packgame, voice-overlap, voice-name, voice-default, tự tải file giọng, index.json); `a2hs-voice` kiểm máy đang dùng HoaiMy chuyển sang giọng AI; `files` kiểm không còn `voice/`.

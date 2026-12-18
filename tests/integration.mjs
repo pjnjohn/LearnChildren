@@ -1524,7 +1524,7 @@ test('studio-vendor: MediaPipe Face Landmarker đóng gói sẵn trong vendor/me
   assert(store['be-hoc-vui-studio-1'], 'chưa ghi vào STUDIO_CACHE');
 });
 
-test('sw: bộ nhớ đệm của máy báo lỗi (WebKit internal error) thì vẫn mở được app từ mạng; file giọng chỉ ghi 1 lần', async () => {
+test('sw: bộ nhớ đệm của máy báo lỗi (WebKit internal error) thì vẫn mở được app từ mạng', async () => {
   const vm = await import('node:vm');
   const run = async ({ broken = false, offline = false, url = 'https://x.io/app/index.html', cache = 'default', have = false } = {}) => {
     const puts = [], H = {};
@@ -1540,20 +1540,13 @@ test('sw: bộ nhớ đệm của máy báo lỗi (WebKit internal error) thì v
   };
   const a = await run({ broken: true });
   eq(a.body, 'net', 'Bộ nhớ đệm hỏng: trang phải lấy từ mạng, không được trắng/báo lỗi');
-  const b = await run({ broken: true, url: 'https://x.io/app/voice/hoaimy/ab.mp3' });
-  eq(b.body, 'net', 'Bộ nhớ đệm hỏng: file giọng vẫn lấy từ mạng');
   const c = await run({ offline: true });
   assert(c.ok, 'Mất mạng và chưa có trong bộ nhớ: vẫn phải trả về một Response, không phải undefined');
   eq((await run({ offline: true, have: true })).body, 'cached', 'Mất mạng: app vẫn mở từ bộ nhớ (chơi offline)');
-  eq((await run({ offline: true, have: true, url: 'https://x.io/app/voice/hoaimy/ab.mp3' })).body, 'cached', 'Mất mạng: giọng đã tải vẫn phát từ bộ nhớ');
   eq((await run({ have: true })).body, 'cached', 'Có mạng: vẫn lấy bộ nhớ trước cho nhanh, cập nhật ngầm sau');
-  const d = await run({ url: 'https://x.io/app/voice/hoaimy/ab.mp3', cache: 'no-store' });
-  eq(d.puts.length, 0, 'Tải giọng ngầm (app tự lưu): service worker không ghi trùng lần nữa');
-  const e = await run({ url: 'https://x.io/app/voice/hoaimy/ab.mp3' });
-  eq(e.puts.length, 1, 'Phát giọng chưa tải: service worker lưu lại 1 lần');
 });
 
-test('files: cập nhật app không xoá giọng AI và giọng thu sẵn đã tải (sw.js giữ lại hai bộ nhớ đó khi dọn bản cũ)', async () => {
+test('files: cập nhật app không xoá giọng AI đã tải; bộ nhớ giọng thu sẵn cũ (bỏ ở bản 197) được dọn', async () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), wk = fs.readFileSync(path.join(ROOT, 'js/aivoice-worker.js'), 'utf8');
   const ai = (wk.match(/const CACHE = '([^']+)'/) || [])[1];
   assert(ai, 'Không tìm thấy tên bộ nhớ giọng AI trong aivoice-worker.js');
@@ -1561,7 +1554,8 @@ test('files: cập nhật app không xoá giọng AI và giọng thu sẵn đã 
   const filt = (sw.match(/ks\.filter\(k => ([^)]+)\)\.map\(k => caches\.delete/) || [])[1] || '';
   const kept = [...filt.matchAll(/k !== (\w+)/g)].map(m => keep[m[1]]);
   assert(kept.includes(ai), `sw.js xoá bộ nhớ giọng AI "${ai}" mỗi lần cập nhật (đang giữ: ${kept.join(', ')})`);
-  assert(kept.includes('be-hoc-vui-voice'), 'sw.js phải giữ giọng thu sẵn');
+  assert(!kept.includes('be-hoc-vui-voice'), 'bộ nhớ giọng thu sẵn cũ phải được dọn');
+  assert(!fs.existsSync(path.join(ROOT, 'voice')), 'không còn thư mục voice/ (mp3)');
 });
 
 test('files: số phiên bản trong core.js và tên bộ nhớ đệm sw.js hợp lệ', async () => {
@@ -1570,22 +1564,12 @@ test('files: số phiên bản trong core.js và tên bộ nhớ đệm sw.js h�
   assert(/const CACHE = 'be-hoc-vui-v\d+'/.test(sw), 'CACHE sai định dạng');
 });
 
-test('voice: mọi câu trong index.json của từng giọng đều có file mp3', async () => {
-  for (const v of ['hoaimy', 'namminh']) {
-    const ix = path.join(ROOT, 'voice', v, 'index.json'); if (!fs.existsSync(ix)) continue;
-    const map = JSON.parse(fs.readFileSync(ix, 'utf8')); const miss = Object.values(map).filter(f => !fs.existsSync(path.join(ROOT, 'voice', v, f)));
-    assert(Object.keys(map).length > 100, `${v}: index.json quá ít câu`);
-    eq(miss.length, 0, `${v}: số file mp3 bị thiếu (ví dụ ${miss.slice(0, 3).join(', ')})`);
-  }
-});
-
-test('boot: app mở không lỗi, đủ trò chơi, nạp được giọng đọc', async () => {
+test('boot: app mở không lỗi, đủ trò chơi', async () => {
   await viewport('ipad'); await boot();
-  const r = await ev(`({games:ORDER.filter(g=>GAMES[g]).length, order:ORDER.length, doors:document.querySelectorAll('#home .door').length, inDoors:homeLayout().reduce((a,d)=>a+d.ids.length,0), pack:Pack.name, ver:APP_VERSION})`);
+  const r = await ev(`({games:ORDER.filter(g=>GAMES[g]).length, order:ORDER.length, doors:document.querySelectorAll('#home .door').length, inDoors:homeLayout().reduce((a,d)=>a+d.ids.length,0), ver:APP_VERSION})`);
   eq(r.games, r.order, 'Trò trong ORDER phải có trong GAMES');
   eq(r.inDoors, r.order, 'Mọi trò phải nằm trong đúng 1 cửa');
   assert(r.doors >= 4, `Màn hình chính chỉ có ${r.doors} cửa`);
-  await waitFor(`Pack.name!==null || Object.keys(Pack.avail).length>=2`);
 });
 
 for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
@@ -2216,31 +2200,6 @@ test('formats-science: Khoa học mn–5 mỗi lớp ≥2 kiểu câu mới, ch�
   assert(!r.some(x => /\p{Extended_Pictographic}/u.test(x)), 'Không được đọc emoji: ' + r.join(' | '));
 });
 
-test('voice: mở app tự tải file giọng còn thiếu, đủ rồi thì không tải; file chậm thì đọc giọng máy ngay', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
-    settings.voicePack='hoaimy'; await Pack.load(); out.pack=Pack.name; await caches.delete('be-hoc-vui-voice');
-    const files=Pack.files().slice(0,8), of=Pack.files; Pack.files=()=>files;
-    const rf=window.fetch; let n=0; window.fetch=(u,o)=>{ if(String(u).includes('voice/') && String(u).endsWith('.mp3')) n++; return rf(u,o); };
-    await VoiceSync.missing(); out.before=VoiceSync.status();
-    Tele.local=false; autoVoice(); Tele.local=true; await VoiceSync.running; out.after=VoiceSync.status();
-    out.cached=(await (await caches.open('be-hoc-vui-voice')).keys()).length; out.n1=n;
-    await VoiceSync.start(); out.n2=n-out.n1;
-    Pack.files=of; window.fetch=rf;
-    // file giọng không về được → sau ~1,2 giây phải đọc bằng giọng máy, không đứng chờ
-    const key=Object.keys(Pack.map).find(k=>!k.includes('bé') && !k.includes('.') && k.split(' ').length>2);
-    window.fetch=(u,o)=>String(u).endsWith('.mp3') ? new Promise(()=>{}) : rf(u,o);
-    const spoke=[], osr=speakRaw; speakRaw=(t)=>{ spoke.push(t); return Promise.resolve(); }; clipBuf.clear();
-    const t0=Date.now(); await Promise.race([say(key), w(6000)]); out.dt=Date.now()-t0; out.spoke=spoke.slice();
-    speakRaw=osr; window.fetch=rf; return out; })()`);
-  assert(r.pack, 'Phải có giọng thu sẵn khi chạy thử');
-  eq(r.before.have, 0, 'Lúc đầu chưa có file nào'); eq(r.before.total, 8, 'Tổng số file của giọng đang chọn');
-  eq(r.cached, 8, 'Mở app phải tải đủ các file còn thiếu vào bộ nhớ'); eq(r.after.have, 8, 'Tiến độ phải báo đủ');
-  eq(r.n1, 8, 'Tải mỗi file đúng 1 lần'); eq(r.n2, 0, 'Đủ rồi thì mở lại không tải gì');
-  assert(r.spoke.length === 1 && r.dt < 2500, `File chậm phải đọc giọng máy ngay (mất ${r.dt}ms, đọc: ${r.spoke})`);
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
 test('memory: chọn số cặp (2–8), giữ đúng số đã chọn qua các bàn và lần mở sau, vừa màn hình', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const SOLVE = `(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<12;k++){ const cs=[...document.querySelectorAll('#stage .mcard:not(.matched)')]; if(!cs.length) break;
@@ -2475,32 +2434,6 @@ test('review: câu sai hôm nay mai được hỏi lại, chặng 1/3/7 ngày, d
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('voice-frag: câu không có file thì ghép từ mảnh, thiếu mảnh thì đọc cả câu bằng giọng máy, câu có ký hiệu không ghép', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw;
-    window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=(t,l)=>{ log.push('tts:'+t); return Promise.resolve(); };
-    const ocn=settings.callName; settings.callName='bé'; const om=Pack.map, ob=Pack.base; Pack.map={'37':'n37.mp3','21':'n21.mp3','cộng':'cong.mp3','bằng mấy':'bangmay.mp3','bé giỏi quá':'gioi.mp3','có':'co.mp3','que tính':'que.mp3','3':'n3.mp3','4':'n4.mp3'}; Pack.base='voice/x/';
-    const run=async t=>{ log.length=0; Pack.tts=false; await speakText(t,'vi',speakGen); return log.join(' | '); };
-    const out={ frag:await run('37 cộng 21 bằng mấy?'), whole:await run('Bé giỏi quá!'), miss:await run('37 cộng 22 bằng mấy?'),
-      two:await run('Bé giỏi quá! Có 37 que tính.'), sym:await run('3 + 4 = ?'), split:JSON.stringify(Pack.split('37 cộng 21 bằng mấy?')), none:JSON.stringify(Pack.split('5 - 3')) };
-    Pack.map=om; Pack.base=ob; window.playClip=oc; window.speakRaw=or; settings.callName=ocn; return out; })()`);
-  eq(r.frag, 'clip:n37.mp3 | clip:cong.mp3 | clip:n21.mp3 | clip:bangmay.mp3', 'Ghép đủ mảnh theo thứ tự');
-  eq(r.whole, 'clip:gioi.mp3', 'Có file nguyên câu thì dùng file đó');
-  eq(r.miss, 'tts:37 cộng 22 bằng mấy?', 'Thiếu 1 mảnh thì đọc cả câu bằng giọng máy (không trộn)');
-  eq(r.two, 'clip:gioi.mp3 | clip:co.mp3 | clip:n37.mp3 | clip:que.mp3', 'Mỗi câu trong đoạn xử lý riêng');
-  eq(r.sym, 'tts:3 + 4 = ?', 'Câu có ký hiệu (chuẩn hoá làm mất "cộng") không ghép mảnh');
-  eq(r.split, JSON.stringify(['n37.mp3', 'cong.mp3', 'n21.mp3', 'bangmay.mp3']), 'Pack.split'); eq(r.none, 'null', 'Pack.split câu có ký hiệu: null');
-  // công cụ gom mảnh: khung câu + số; đo số file cần thu
-  const { buildFragments, fragSafe } = await import('../tools/fragments.mjs');
-  const b = buildFragments(['37 cộng 21 bằng mấy?', '5 cộng 3 bằng mấy?', 'Bé giỏi quá!', '3 + 4 = ?', 'Có 27 que tính.']);
-  eq(JSON.stringify(b.fragments), JSON.stringify(['21', '27', '3', '37', '5', 'bằng mấy', 'có', 'cộng', 'que tính']), 'Mảnh = khung câu + số');
-  eq(JSON.stringify(b.stats), JSON.stringify({ sentences: 5, withNumbers: 3, filesWithout: 5, filesWith: 11 }), 'Đo số file');
-  // khớp quy tắc giữa app và công cụ
-  const same = await ev(`${JSON.stringify(['3 + 4 = ?', 'Có 27 que tính.', '5 - 3', '12, 13, 14', '5% của 80', 'Số 5.'])}.map(fragSafe)`);
-  eq(JSON.stringify(same), JSON.stringify(['3 + 4 = ?', 'Có 27 que tính.', '5 - 3', '12, 13, 14', '5% của 80', 'Số 5.'].map(fragSafe)), 'fragSafe app = công cụ');
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
 test('final-fix: chuỗi ngày qua 2 tuần, dữ liệu chuỗi hỏng, ôn lại đúng ngôn ngữ, luyện đúng chủ đề, que tính bớt được, chuỗi ở trang bố mẹ', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   await ev(FAKE_DATE); await ev(PLAY_ONE); await ev(`settings.level='2'; MATH_TASKS[2]=[]; MATH_TASKS[1]=[];`);
@@ -2538,11 +2471,6 @@ test('final-fix: chuỗi ngày qua 2 tuần, dữ liệu chuỗi hỏng, ôn l�
   // 6. trang bố mẹ không hiện chuỗi ngày (bản 79), chỉ hiện số ngày có chơi trong 7 ngày qua
   const pa = await ev(`(async()=>{ __setDay('2026-12-23'); store.set('streak',{n:5,last:'2026-12-23',freezeWeek:null}); openParent(); await new Promise(r=>setTimeout(r,300)); const t=$('#parent').textContent; closeParent(); return t; })()`);
   assert(!/🔥/.test(pa) && /\d\/7 ngày/.test(pa), 'Trang bố mẹ không hiện chuỗi 🔥, có số ngày có chơi trong tuần');
-  // 7. công cụ giọng: khoá trùng ("Đáp án là =" và "Đáp án là") chọn câu không có ký hiệu
-  const { spawnSync } = await import('node:child_process');
-  const py = spawnSync('python', ['-c', `import importlib.util,sys,json; sys.argv=['x','x','hoaimy']; s=importlib.util.spec_from_file_location('mv','tools/make_voice.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.pick_texts(['Đáp án là =','Đáp án là >','Đáp án là','3 + 4 = ?']), ensure_ascii=False))`], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
-  const picked = JSON.parse((py.stdout || '{}').trim() || '{}');
-  eq(picked['đáp án là'], 'Đáp án là', 'Khoá trùng: chọn câu không có ký hiệu (' + (py.stderr || '').slice(-200) + ')'); eq(picked['3 4'], '3 + 4 = ?', 'Câu chỉ có 1 cách viết thì giữ nguyên');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
@@ -2576,10 +2504,6 @@ test('minor-fix2: nhiệm vụ theo trò đang bật, rương vàng qua nửa đ
   const f = await ev(`(()=>{ const sea=STK_SETS.find(s=>s.id==='sea'), pets=STK_SETS.find(s=>s.id==='pets'); store.set('stkOwned',[...sea.items]); const bgs=Stk.backgrounds();
     store.set('stickerPage',{bg:bgs.indexOf(sea.bg), bgv:sea.bg, items:[]});   /* dạng nút 🖼️ lưu */ store.set('stkOwned',[...sea.items, ...pets.items]); return {now:Stk.pageBg(store.get('stickerPage')), want:sea.bg}; })()`);
   eq(f.now, f.want, 'Đủ bộ đứng trước thì nền trang dán đang chọn không tự đổi');
-  // g. số đọc theo ngữ cảnh ("thứ 4" = tư, "tháng 4" = tư): không ghép mảnh
-  const { fragSafe } = await import('../tools/fragments.mjs');
-  const g = await ev(`['Hôm nay là thứ 4.','Tháng 4 có 30 ngày.','Có 27 que tính.'].map(fragSafe)`);
-  eq(JSON.stringify(g), '[false,false,true]', 'App: "thứ 4", "tháng 4" không ghép mảnh'); eq(JSON.stringify(['Hôm nay là thứ 4.','Tháng 4 có 30 ngày.','Có 27 que tính.'].map(fragSafe)), '[false,false,true]', 'Công cụ: như app');
   // h. Toán đọc đáp án là dấu so sánh bằng chữ
   const h = await ev(`['>','<','=','7'].map(mathAnswerSay)`);
   eq(JSON.stringify(h), JSON.stringify(['dấu lớn hơn', 'dấu bé hơn', 'dấu bằng', '7']), 'Đọc dấu so sánh bằng chữ');
@@ -2688,10 +2612,10 @@ test('content-social-mn: Khoa học mầm non có đủ Khám phá xã hội (gi
 
 test('say-noemoji: giọng máy không đọc emoji (chữ hiện ra vẫn giữ hình)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const log=[]; const or=window.speakRaw, om=Pack.map; Pack.map=null;
+  const r = await ev(`(async()=>{ const log=[]; const or=window.speakRaw;
     window.speakRaw=t=>{ log.push(t); return Promise.resolve(); };
     await say('👨‍⚕️ Bác sĩ'); await say(['Giỏi quá!', '🌸 Hoa đào']); await say('Con gì kêu meo meo? 🐱');
-    window.speakRaw=or; Pack.map=om; return log; })()`);
+    window.speakRaw=or; return log; })()`);
   eq(JSON.stringify(r), JSON.stringify(['Bác sĩ', 'Giỏi quá! Hoa đào', 'Con gì kêu meo meo?']), 'Câu giọng máy đọc');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
@@ -2836,24 +2760,6 @@ test('grade1-extra: que tính tới 99, so sánh trong 10, chính tả gh/ngh �
   const w = await ev(`document.querySelector('#stage .texw')?.textContent||''`);
   assert(w.length > 2, 'Tô vần phải có từ ví dụ: ' + w);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-test('voice-core: giọng thu sẵn chỉ giữ phần lõi cố định (số, khung câu, lời khen, chữ cái) – không phình theo nội dung bài', async () => {
-  const { buildCore, CORE_MAX } = await import('../tools/core_voice.mjs');
-  const { normKey } = await import('../tools/fragments.mjs');
-  const { list } = buildCore(); const core = new Set(list.map(normKey));
-  assert(list.length <= CORE_MAX, `Lõi ${list.length} mục, vượt ${CORE_MAX}`);
-  for (const n of ['0', '7', '21', '105', '1000', 'cộng', 'bằng mấy', 'giỏi quá', 'vần an', 'chữ ngh']) assert(core.has(n), 'Lõi thiếu: ' + n);
-  for (const v of ['hoaimy', 'namminh']) {
-    const f = path.join(ROOT, 'voice', v, 'index.json'); if (!fs.existsSync(f)) continue;
-    const idx = JSON.parse(fs.readFileSync(f, 'utf8')), keys = Object.keys(idx);
-    const extra = keys.filter(k => !core.has(k));
-    eq(extra.length, 0, `${v}: ${extra.length} file ngoài lõi, ví dụ "${extra.slice(0, 3).join('" | "')}"`);
-    const have = [...core].filter(k => idx[k]).length;
-    assert(have >= core.size * 0.95, `${v} mới phủ ${have}/${core.size} mục lõi`);
-    const mp3 = fs.readdirSync(path.join(ROOT, 'voice', v)).filter(x => x.endsWith('.mp3')).length;
-    assert(mp3 <= keys.length, `${v}: ${mp3} file mp3 nhưng chỉ ${keys.length} mục trong index`);
-  }
 });
 
 test('voice-enhanced: chọn giọng Linh Nâng cao dù tên giống bản rút gọn (iOS chỉ khác voiceURI), và không gợi ý cài lại khi đã có', async () => {
@@ -3548,111 +3454,6 @@ test('aivoice: giọng AI nạp xong là đọc ngay (cả giữa trò), đang n
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('voice-lock: giọng chốt khi mở trò – trò thường đọc giọng máy từ câu đầu, trò packVoice đọc giọng thu; không đổi qua đổi lại', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
-    let slow=false; window.playClip=u=>{ if(slow){ slow=false; return Promise.reject(new Error('slow')); } log.push('clip:'+u.split('/').pop()); return Promise.resolve(); };
-    window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
-    Pack.map={'giỏi quá':'gioi.mp3','5':'n5.mp3','cộng':'cong.mp3','3':'n3.mp3','bằng mấy':'bm.mp3'}; Pack.base='voice/x/'; settings.callName='bé';
-    const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
-    const open=async id=>{ openGame(id); await new Promise(r=>setTimeout(r,300)); stopSpeech(); };
-    const out={};
-    await open('math'); out.a=await run('Giỏi quá!'); out.b=await run('5 cộng 3 bằng mấy?');
-    goHome(); out.home=await run('Giỏi quá!');
-    await open('count'); out.c=await run('Giỏi quá!'); out.d=await run('5 cộng 3 bằng mấy?'); out.e=await run('Con rồng tím bay qua núi.'); out.f=await run('Giỏi quá!');
-    await open('count'); slow=true; out.g=await run('Giỏi quá!'); out.h=await run('Giỏi quá!');
-    window.playClip=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob; settings.callName=on; goHome(); return out; })()`);
-  eq(r.a, 'tts:Giỏi quá!', 'Trò thường: câu đầu đã là giọng máy (không mở đầu bằng giọng thu rồi đổi)');
-  eq(r.b, 'tts:5 cộng 3 bằng mấy?', 'Trò thường: câu ghép mảnh được cũng giọng máy');
-  eq(r.home, 'clip:gioi.mp3', 'Màn hình chính: giọng thu');
-  eq(r.c, 'clip:gioi.mp3', 'Trò packVoice: giọng thu');
-  eq(r.d, 'clip:n5.mp3 | clip:cong.mp3 | clip:n3.mp3 | clip:bm.mp3', 'Trò packVoice: ghép mảnh bằng giọng thu');
-  eq(r.e, 'tts:Con rồng tím bay qua núi.', 'Lưới an toàn: câu chưa thu thì giọng máy');
-  eq(r.f, 'tts:Giỏi quá!', 'và giữ giọng máy tới hết trò');
-  eq(r.g, 'tts:Giỏi quá!', 'File giọng tải chậm: đọc giọng máy');
-  eq(r.h, 'tts:Giỏi quá!', 'và câu sau không quay lại giọng thu (không đổi qua đổi lại)');
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-test('voice-preview: trang bố mẹ có nút nghe thử ngay cạnh ô chọn giọng Nữ/Nam, đọc bằng đúng giọng thu đã chọn', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const log=[]; const oc=window.playClip, or=window.speakRaw;
-    settings.voicePack='namminh'; await Pack.load(); Pack.tts=true;   // vd vừa thoát một trò đọc giọng máy
-    window.playClip=u=>{ log.push('clip:'+u.split('/')[1]); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
-    openParent(); await w(300); [...document.querySelectorAll('.pnavb')].find(b=>/Giọng|Âm thanh|🔊|🗣️/.test(b.textContent))?.click(); await w(200);
-    const b=document.querySelector('#voicePreview'); if(!b){ closeParent(); return {none:true}; }
-    b.click(); await w(400); const out={log:log.slice(), label:b.textContent};
-    window.playClip=oc; window.speakRaw=or; closeParent(); return out; })()`);
-  assert(!r.none, 'Không có nút nghe thử giọng thu sẵn (#voicePreview)');
-  assert(r.log.length > 0 && r.log.every(x => x === 'clip:namminh'), 'Nghe thử phải đọc bằng giọng NamMinh đã chọn: ' + r.log.join(' | '));
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-test('voice-packgame: Đếm số, Chữ cái, Tập tô với gói giọng thu cũ – câu chưa thu thì giọng máy đọc, không câu nào im (2026-12-18: chủ dự án chốt giọng AI → giọng máy, không thu thêm mp3)', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const said=[], tts=[];
-    settings.voicePack='hoaimy'; settings.callName='con'; await Pack.load();
-    window.playClip=()=>Promise.resolve(); window.speakRaw=(t,l)=>{ if((l||LANG)==='vi') tts.push(currentGame+': '+t); return Promise.resolve(); };
-    const st=window.speakText; window.speakText=(t,l,g)=>{ if(l==='vi') said.push([currentGame,t]); return st(t,l,g); };
-    const play=async n=>{ let done=0, spins=0; while(done<n && spins<120){ spins++;
-      if(document.querySelector('.chestwrap')) return;   // hết lượt
-      const fb=document.querySelector('#stage .fbox'); if(fb && fb.__auto && !fb.__did){ fb.__did=true; await fb.__auto(); await w(700); done++; continue; }
-      const bs=[...document.querySelectorAll('#stage .choice')].filter(b=>!b.classList.contains('right'));
-      if(!bs.length || document.querySelector('#stage .choice.right')){ await w(150); continue; }
-      const bad=bs.find(b=>!b.__ok); if(bad && done%3===0){ bad.click(); await w(200); }
-      const ok=bs.find(b=>b.__ok); if(ok){ ok.click(); await w(700); done++; } else await w(150); } };
-    openGame('count'); await w(500); await play(5);
-    document.querySelectorAll('#stage .obj').forEach(b=>b.click()); await w(100);
-    goHome(); openGame('letters'); await w(400);
-    for(const c of [...document.querySelectorAll('#stage .cell')]){ c.click(); await w(20); document.querySelectorAll('.pop').forEach(p=>p.remove()); }
-    document.querySelectorAll('#stage .tab')[1]?.click(); await w(400); await play(5);
-    goHome(); openGame('trace'); await w(400);
-    for(let t=0;t<3;t++){ document.querySelectorAll('#stage .tab')[t]?.click(); await w(300);
-      for(let i=0;i<(t===0?10:t===1?29:56);i++){ const bt=[...document.querySelectorAll('#stage .ttools button')]; const sp=bt.find(b=>b.textContent.includes('🔊')), nx=bt.find(b=>/▶/.test(b.textContent)); sp&&sp.click(); await w(20); nx&&nx.click(); await w(30); } }
-    goHome(); window.speakText=st;
-    const miss={}; for(const c of ['con','bé']){ settings.callName=c; miss[c]=[...new Set(said.filter(([g,t])=>!splitSent(t).every(packable)).map(([g,t])=>g+': '+t))]; }
-    const T=tts.join(' '); const silent=miss.con.filter(x=>{ const t=x.slice(x.indexOf(': ')+2); return !splitSent(t).filter(p=>!packable(p)).every(p=>T.includes(p.replace(/[.!?…]+$/,'').trim())); });
-    settings.callName='con'; const games=[...new Set(said.map(x=>x[0]))];
-    return {silent:silent.slice(0,10), n:said.length, games}; })()`);
-  assert(r.n > 60 && ['count', 'letters', 'trace'].every(g => r.games.includes(g)), 'Phải chơi đủ 3 trò: ' + r.n + ' ' + r.games);
-  eq(r.silent.join(' || '), '', 'câu chưa có trong gói giọng thu phải được giọng máy đọc (không im)');
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-/* đo màu: chữ đủ tương phản với nền (WCAG: 4.5, chữ to 3); chế độ tối không có mảng nền sáng lớn gây chói */
-const CONTRAST_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); return m?m.map(Number):[0,0,0,0]; };
-  const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
-  const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
-  const bgOf=el=>{ let layers=[]; for(let e=el;e && e.nodeType===1;e=e.parentElement){ const cs=getComputedStyle(e); const c=rgb(cs.backgroundColor); const a=c.length>3?c[3]:1;
-      if(cs.backgroundImage!=='none' && /gradient/.test(cs.backgroundImage) && e!==document.body){ const g=(cs.backgroundImage.match(/rgba?\\([^)]+\\)/)||[])[0]; if(g){ layers.push([rgb(g),1]); break; } }
-      if(a>0) { layers.push([c,a]); if(a>=0.95) break; } }
-    let base=rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim().replace(/^#(..)(..)(..)$/,(m,r,g,b)=>'rgb('+parseInt(r,16)+','+parseInt(g,16)+','+parseInt(b,16)+')'));
-    for(let i=layers.length-1;i>=0;i--){ const [c,a]=layers[i]; base=base.map((v,k)=>k<3?c[k]*a+v*(1-a):v); } return base; };
-  const vis=e=>{ const r=e.getBoundingClientRect(), cs=getComputedStyle(e); return r.width>2 && r.height>2 && cs.visibility!=='hidden' && +cs.opacity>0.3 && r.bottom>0 && r.top<innerHeight && r.right>0 && r.left<innerWidth
-    && !e.closest('[hidden],.mascot-bubble,.burst,svg,canvas') && (!document.querySelector('.pop') || e.closest('.pop')); };
-  const low=[], glare=[]; const dark=matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
-  for(const e of document.querySelectorAll('body *')){ if(!vis(e)) continue;
-    const txt=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-    if(txt && (/[\\p{L}\\p{N}]/u.test(txt) || (window.__SYM && /[^\\s\\p{Extended_Pictographic}\\uFE0F\\u200D\\u20E3]/u.test(txt))) && !(e instanceof HTMLOptionElement)){ const cs=getComputedStyle(e), fs=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700;
-      const need=(fs>=24||(bold&&fs>=18.6))?3:4.5, c=rgb(cs.color), r=ratio(c, bgOf(e));
-      if(r<need) low.push((e.className||e.tagName)+' "'+txt.slice(0,24)+'" '+r.toFixed(2)); }
-    if(dark){ const cs=getComputedStyle(e), c=rgb(cs.backgroundColor), a=c.length>3?c[3]:1, rr=e.getBoundingClientRect();
-      if(a>0.6 && lum(c)>0.55 && rr.width*rr.height>innerWidth*innerHeight*0.06 && !e.closest('.canvasbox,.paper,.cbox,.nboard'))
-        glare.push((e.className||e.tagName)+' '+Math.round(rr.width)+'x'+Math.round(rr.height)+' lum '+lum(c).toFixed(2)); } }
-  return {low:[...new Set(low)], glare:[...new Set(glare)]}; })()`;
-// nét vẽ trong nút (chấm cỡ cọ, vạch…) phải tách khỏi nền của nút: phần tử nhỏ có màu nền nằm trong nút
-const INNER_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); return m?m.map(Number):[0,0,0,0]; };
-  const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
-  const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
-  const solid=e=>{ for(;e && e.nodeType===1;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if((c.length>3?c[3]:1)>0.9) return c; } return [255,255,255]; };
-  const out=[];
-  for(const b of document.querySelectorAll('#stage button, #stage [role=button], .pop button')){ const r=b.getBoundingClientRect(); if(r.width<2||b.closest('[hidden]')) continue;
-    const bb=solid(b);
-    for(const k of b.querySelectorAll('*')){ const kr=k.getBoundingClientRect(); if(kr.width<2||kr.width>r.width*0.7) continue; const c=rgb(getComputedStyle(k).backgroundColor);
-      if((c.length>3?c[3]:1)<0.9) continue;
-      if(k.textContent.trim() || k.classList.contains('blob')) continue;   // khung có chữ: CONTRAST_JS đã đo chữ; ô mẫu màu (.blob) có viền riêng
-      const q=ratio(c,bb); if(q<1.6) out.push((b.className||'button')+'>'+(k.className||k.tagName)+' '+q.toFixed(2)); } }
-  return [...new Set(out)]; })()`;
 test('contrast-games: mọi trò (sáng và tối) – chữ đủ tương phản với nền, nét vẽ trong nút tách khỏi nền nút', async () => {
   const fails = [];
   for (const th of ['light', 'dark']) {
@@ -3811,57 +3612,6 @@ test('content-english: Tiếng Anh mầm non–lớp 5 ≥ 90, lớp 6–12 ≥ 
     return {out, bad:[...new Set(bad)].slice(0,6)}; })()`);
   for (const [gr, n] of Object.entries(r.out)) { const need = (gr === 'mn' || +gr <= 5) ? 90 : 120; assert(n >= need, `Tiếng Anh lớp ${gr} chỉ có ${n} câu khác nhau (cần ≥ ${need})`); }
   eq(r.bad.length, 0, 'Câu lỗi: ' + r.bad.join(' | '));
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-test('voice-overlap: câu đang tải giọng mà chuyển câu khác thì câu cũ không phát chồng lên', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); unlockAudio();
-    const om=Pack.map, ob=Pack.base, of=window.fetch, oc=actx.createBufferSource.bind(actx), or=window.speakRaw;
-    const ix=await (await of('voice/hoaimy/index.json')).json(), fs=Object.values(ix.map||ix).filter(f=>/\.mp3$/.test(f)).slice(0,2), FA=fs[0].slice(0,5), FB=fs[1].slice(0,5);
-    Pack.map={'câu a':fs[0],'câu b':fs[1]}; Pack.base='voice/hoaimy/'; clipBuf.clear();
-    let delay={}; window.fetch=(u,...x)=>{ const d=Object.entries(delay).find(([k])=>String(u).includes(k)); return d ? new Promise(r=>setTimeout(r,d[1])).then(()=>of(u,...x)) : of(u,...x); };
-    const starts=[]; actx.createBufferSource=()=>{ const s=oc(); const st=s.start.bind(s); s.start=(...a)=>{ starts.push(s.buffer.duration.toFixed(2)); return st(...a); }; return s; };
-    const tts=[]; window.speakRaw=(t)=>{ tts.push(t); return Promise.resolve(); };
-    // 1. câu A tải chậm (600ms), 100ms sau chuyển sang câu B → chỉ B được phát
-    delay={[FA]:600,[FB]:600}; say('Câu A.'); await w(100); say('Câu B.'); await w(1400); stopSpeech(); const n1=starts.length;
-    // 2. câu A quá chậm (→ giọng máy sau 1,2 giây), 600ms sau chuyển sang câu B (đã có sẵn) → không đọc A bằng giọng máy
-    clipBuf.clear(); starts.length=0; tts.length=0; delay={[FA]:3000};
-    say('Câu A.'); await w(600); say('Câu B.'); await w(1500); stopSpeech();
-    window.fetch=of; actx.createBufferSource=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob;
-    return {n1, tts:tts.join('|'), n2:starts.length}; })()`);
-  eq(r.n1, 1, 'Câu cũ đang tải giọng không được phát chồng lên câu mới');
-  eq(r.tts, '', 'Câu cũ tải quá chậm không được đọc bằng giọng máy sau khi đã sang câu mới');
-  eq(r.n2, 1, 'Câu mới vẫn phát');
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-test('voice-name: bé được gọi bằng tên thì câu có "bé" đọc bằng giọng máy để gọi đúng tên (file thu sẵn chỉ ghi "bé")', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  const r = await ev(`(async()=>{ const log=[]; const oc=window.playClip, or=window.speakRaw, om=Pack.map, ob=Pack.base, on=settings.callName;
-    window.playClip=u=>{ log.push('clip:'+u.split('/').pop()); return Promise.resolve(); }; window.speakRaw=t=>{ log.push('tts:'+t); return Promise.resolve(); };
-    Pack.map={'xin chào bé':'chao.mp3','một hai ba':'mhb.mp3','con mèo kêu meo meo':'meo.mp3','bé giỏi quá':'gioi.mp3'}; Pack.base='voice/x/'; settings.callName='Na';
-    const run=async x=>{ log.length=0; await say(x); return log.join(' | '); };
-    const out={ test:await run('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.'), praise:await run('Bé giỏi quá!'), none:await run('Bé ơi, ăn cơm nào.'), shown:document.querySelector('.mascot-bubble, .mbubble, .bubble')?.textContent||'' };
-    window.playClip=oc; window.speakRaw=or; Pack.map=om; Pack.base=ob; settings.callName=on; return out; })()`);
-  eq(r.test, 'tts:Xin chào Na! Một, hai, ba. Con mèo kêu meo meo.', 'Có tên bé: cả đoạn đọc bằng giọng máy, gọi đúng tên, không trộn giọng');
-  eq(r.praise, 'tts:Na giỏi quá!', 'Lời khen gọi đúng tên bé');
-  eq(r.none, 'tts:Na ơi, ăn cơm nào.', 'Câu chưa thu: giọng máy đọc tên bé');
-  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-});
-
-test('voice-default: mặc định dùng giọng máy, không tự tải file giọng; bố mẹ vẫn chọn được giọng thu sẵn', async () => {
-  await viewport('ipad'); await boot(); pageErrors = [];
-  await waitFor(`Object.keys(Pack.avail).length>=2`);
-  const r = await ev(`(async()=>{ await VoiceSync.running; const out={name:Pack.name, files:Pack.files().length};
-    out.opts=[...document.querySelectorAll('select')].length; return out; })()`);
-  eq(r.name, null, 'Chưa chọn gì thì dùng giọng của máy');
-  eq(r.files, 0, 'Giọng máy thì không có file nào để tải');
-  await ev(`document.querySelector('#parentBtn, .parent-btn, [data-parent]')?.click()`);
-  const o = await ev(`(()=>{ if(typeof openParent==='function' && !document.querySelector('.psec')) openParent(); return [...document.querySelectorAll('select option')].map(x=>x.textContent).join('|'); })()`);
-  assert(/HoaiMy|Hoài My|đọc sẵn/i.test(o), 'Trang bố mẹ phải còn lựa chọn giọng thu sẵn: ' + o.slice(0,200));
-  const r2 = await ev(`(async()=>{ settings.voicePack='hoaimy'; await Pack.load(); return {name:Pack.name, files:Pack.files().length}; })()`);
-  eq(r2.name, 'hoaimy', 'Chọn HoaiMy thì dùng HoaiMy'); assert(r2.files > 1000, 'HoaiMy phải có file giọng');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
@@ -8341,7 +8091,7 @@ test('english-studio-gate: bản 189 – bố mẹ chưa bật 🎬 Studio thì 
   assert(r.done && r.rounds <= 6, 'Bạn cáo nói nhầm dừng sau 5 lượt ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
-test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lượt yên tĩnh (không tự chuyển trang); Trò Tiếng Anh mở từ thế giới không ⭐/🎁/chọn lớp, cáo dẫn đường, 🏠 về thế giới; mỗi buổi một giọng; giọng AI chỉ tải khi bố mẹ bật ở trang bố mẹ (không hộp thoại khi bé chơi); lớp 4 không ôn mầm non, không đọc chậm; truyện ngủ xét học kỳ', async () => {
+test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lượt yên tĩnh (không tự chuyển trang); Trò Tiếng Anh mở từ thế giới không ⭐/🎁/chọn lớp, cáo dẫn đường, 🏠 về thế giới; mỗi buổi một giọng; giọng AI tự tải ngầm, không hộp thoại khi bé chơi; lớp 4 không ôn mầm non, không đọc chậm; truyện ngủ xét học kỳ', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
     store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
@@ -8362,10 +8112,10 @@ test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lư
     const R=AIVoiceEn.ready, P=AIVoiceEn.prepare; AIVoiceEn.prepare=()=>{}; AIVoiceEn.ready=false; openGame('english'); await w(200); AIVoiceEn.ready=true; o.sess1=AIVoiceEn.say('Hello.', {})===null;
     goHome(); await w(200); AIVoiceEn.ready=true; openGame('english'); await w(200); o.sess2=AIVoiceEn.sessAI; stopSpeech(); AIVoiceEn.ready=R; AIVoiceEn.prepare=P; goHome(); await w(200);
     // hỏi bố mẹ trước khi tải
-    window.BHV_AIEN=1; delete settings.enAIDl; const calls=[], C=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ calls.push(op); return Promise.resolve(op==='stored' ? false : true); };
-    AIVoiceEn.stored=false; AIVoiceEn.loading=false; AIVoiceEn.ready=false; AIVoiceEn.need=false; await AIVoiceEn.prepare(); o.noAskDl=!calls.includes('download');
+    window.BHV_AIEN=1; const calls=[], C=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ calls.push(op); return Promise.resolve(op==='stored' ? false : true); };
+    AIVoiceEn.stored=false; AIVoiceEn.loading=false; AIVoiceEn.ready=false; AIVoiceEn.need=false; await AIVoiceEn.prepare(); o.autoDl=calls.includes('download');
     store.set('enwTopic',''); openGame('enworld'); await w(500); o.noPop=!document.querySelector('.ewask, .pop'); goHome(); await w(200);
-    AIVoiceEn.call=C; window.BHV_AIEN=false; delete settings.enAIDl; goHome(); await w(200);
+    AIVoiceEn.call=C; window.BHV_AIEN=false; goHome(); await w(200);
     // lớp 4: không ôn mầm non, không đọc chậm mặc định
     settings.level=4; delete settings.enSlow; openGame('enworld'); await w(500); o.mn4=[...document.querySelectorAll('.ewtopic')].filter(b=>/^mn/.test(b.dataset.id)).length; o.slow4=AIVoiceEn.slow(); goHome(); await w(200);
     settings.level=1; openGame('enworld'); await w(300); o.slow1=AIVoiceEn.slow(); goHome(); await w(200);
@@ -8379,7 +8129,7 @@ test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lư
   assert(r.back === 'enworld' && !r.fw2, '🏠 về Thế giới tiếng Anh ' + J);
   assert(!r.plainFw && r.plainBack === null, 'mở thẳng trò Tiếng Anh thì như cũ ' + J);
   assert(r.sess1 && r.sess2 === true, 'giọng AI sẵn sàng giữa buổi: buổi đó vẫn giọng máy; buổi sau mới giọng AI ' + J);
-  assert(r.noAskDl && r.noPop, 'chưa được bố mẹ bật ở trang bố mẹ thì không tải giọng AI; màn của bé không có thẻ hỏi/hộp thoại ' + J);
+  assert(r.autoDl && r.noPop, 'giọng AI tiếng Anh chưa có thì tự tải ngầm ở màn hình chính (bản 197); màn của bé không có thẻ hỏi/hộp thoại ' + J);
   assert(r.mn4 === 0 && r.slow4 === false && r.slow1 === true, 'lớp 4 không ôn mầm non, không đọc chậm; lớp 1 vẫn chậm ' + J);
   eq(r.bedBad, '', 'truyện ngủ học kỳ 1 không lấy chủ đề học kỳ 2');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -8573,12 +8323,12 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
   assert(/en_GB-cori-medium/.test(rd('js/aivoice-worker.js')) && /en_GB-cori-medium/.test(rd('licenses/README.md')), 'giọng Anh-Anh có trong worker và mục giấy phép');
   assert(!/en-scenes/.test(rd('sw.js').split('FILES')[1].split(']')[0]) && !/en-scenes/.test(rd('index.html')), 'kịch bản không nạp lúc khởi động');
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
-  const v = await ev(`(async()=>{ const o={boot:typeof window.EN_SCENES}; o.us=AIVoiceEn.ID; settings.enAccent='uk'; o.uk=AIVoiceEn.ID; window.BHV_AIEN=true; settings.enAIDl='yes'; o.wanted=AIVoiceEn.wanted();
+  const v = await ev(`(async()=>{ const o={boot:typeof window.EN_SCENES}; o.us=AIVoiceEn.ID; settings.enAccent='uk'; o.uk=AIVoiceEn.ID; window.BHV_AIEN=true; o.wanted=AIVoiceEn.wanted();
     const calls=[], C=AIVoiceEn.call; AIVoiceEn.call=(op, a)=>{ calls.push(op+':'+(a&&a.v||'')); return Promise.resolve(op==='stored' ? a.v==='en_US-kristin-medium' : true); };
     const E=navigator.storage.estimate; navigator.storage.estimate=()=>Promise.resolve({quota:200e6, usage:150e6});
     o.room=await AIVoiceEn.roomFor('en_GB-cori-medium'); AIVoiceEn.ready=false; AIVoiceEn.loading=false; AIVoiceEn.need=false; await AIVoiceEn.prepare(); o.err=AIVoiceEn.err; o.noDl=!calls.some(c=>c.startsWith('download'));
     navigator.storage.estimate=()=>Promise.resolve({quota:2e9, usage:150e6}); o.room2=await AIVoiceEn.roomFor('en_GB-cori-medium');
-    calls.length=0; await AIVoiceEn.removeVoice('en_US-kristin-medium'); o.rm=calls.join(','); navigator.storage.estimate=E; AIVoiceEn.call=C; AIVoiceEn.err=''; AIVoiceEn.ready=false; window.BHV_AIEN=false; delete settings.enAIDl; settings.enAccent='us'; return o; })()`);
+    calls.length=0; await AIVoiceEn.removeVoice('en_US-kristin-medium'); o.rm=calls.join(','); navigator.storage.estimate=E; AIVoiceEn.call=C; AIVoiceEn.err=''; AIVoiceEn.ready=false; window.BHV_AIEN=false; settings.enAccent='us'; return o; })()`);
   eq(v.boot, 'undefined', 'kịch bản chưa nạp lúc khởi động');
   assert(v.us === 'en_US-kristin-medium' && v.uk === 'en_GB-cori-medium' && v.wanted, 'Anh-Anh dùng giọng AI cori ' + JSON.stringify(v));
   assert(v.room === false && v.err === 'space' && v.noDl && v.room2 === true, 'thiếu chỗ thì không tải giọng thứ hai, không tự xoá ' + JSON.stringify(v));
@@ -8735,12 +8485,15 @@ test('a2hs-voice: giọng AI là mặc định khi bố mẹ chưa chọn (đã 
     d = await ev(`({pack:settings.voicePack, wanted:AIVoice.wanted()})`);
     await boot({ setup: `localStorage.setItem('settings', JSON.stringify({voicePack:'off'}))` });
     kept = await ev(`settings.voicePack`);
+    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({voicePack:'hoaimy'}))` });
+    d.mig = await ev(`settings.voicePack`);
   } finally {
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: tmp });
     BHV_INIT = (await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.BHV_TEST=1' })).result.identifier;
   }
   assert(d.pack === 'ai', 'chưa chọn giọng thì mặc định giọng AI: ' + JSON.stringify(d));
   assert(kept === 'off', 'bố mẹ đã chọn giọng máy thì giữ nguyên: ' + kept);
+  eq(d.mig, 'ai', 'máy đang dùng giọng thu sẵn HoaiMy (đã bỏ ở bản 197) chuyển sang giọng AI');
   await boot();
   assert(await ev(`settings.voicePack===undefined`), 'bài test tự động vẫn giữ giọng của máy');
   const r = await ev(`(async()=>{ const o={}; QuickPanel.grown(); const b=document.getElementById('qpA2hs'); o.btn=!!b && b.getBoundingClientRect().width>0;

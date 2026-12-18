@@ -220,7 +220,7 @@ function openGame(id){
   FullScr.on();
   if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
   try{ Measure.end(); }catch(e){}
-  stopAll(); currentGame=id; Pack.tts=!g.packVoice; markPlayed(id); NewTag.mark(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
+  stopAll(); currentGame=id; markPlayed(id); NewTag.mark(id); Path.active=false;   // chốt giọng cả trò ngay khi mở (xem speakText)
   $('#home').hidden=true; $('#game').hidden=false;
   $('#gameTitle').textContent=g.ic+' '+tr(g.vi,g.en);
   if(typeof Mini!=='undefined') Mini.unlift();
@@ -236,7 +236,7 @@ function openGame(id){
 function goHome(){
   if(typeof Metrics!=='undefined') Metrics.left();
   try{ Measure.end(); }catch(e){}
-  stopAll(); currentGame=null; Pack.tts=false; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
+  stopAll(); currentGame=null; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();
   $('#game').hidden=true; $('#home').hidden=false; $('#stage').innerHTML=''; { const v=document.getElementById('a2hsInvite'); if(v) v.remove(); } if(typeof Mini!=='undefined') Mini.unlift();
   Grown.sync(); Mascot.show(true); sfx.whoosh(); renderHome();
   if(typeof Rest!=='undefined') Rest.maybe();   // về màn chính là một điểm dừng tự nhiên
@@ -310,9 +310,8 @@ document.addEventListener('voiceschanged', ()=>{ if(!$('#home').hidden) renderVo
 document.documentElement.lang=LANG;
 Mascot.init(); Mascot.show(false);
 // mở app: tải ngầm file giọng còn thiếu (chạy thử trên máy tính thì file có sẵn ở máy, không cần tải)
-const autoVoice = () => { if(!Tele.local) VoiceSync.start(); };
-Pack.load().then(autoVoice);
-window.addEventListener('online', autoVoice);
+// bản 197: bỏ giọng thu sẵn mp3 → xoá bộ nhớ file giọng cũ (~23 MB) trên máy đã tải
+if('caches' in window) caches.delete('be-hoc-vui-voice').catch(()=>{});
 Media.init().then(()=>{ if(!$('#home').hidden) renderHome(); });
 renderHome();
 setInterval(timeTick, 10000);

@@ -223,40 +223,29 @@ function renderParent(){
       stopSpeech(); speakRaw(tr('Bé nghe đọc thế này nhé: con mèo, quả táo.','Listen like this: cat, apple.'), LANG, {rate:learnRate()}); })));   // đọc thử đúng tốc độ vừa chọn
   sa.append(row(tr('Tốc độ đọc','Speech speed'), selectEl([[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],[1,tr('Nhanh','Fast')]], settings.rate, v=>{ settings.rate=+v; saveSettings(); say(tr('Xin chào bé!','Hello there!')); })));
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
-  if(LANG==='vi' && Object.values(Pack.avail).some(Boolean)){
-    const opts=[...Object.entries(PACKS).filter(([n])=>Pack.avail[n]).map(([n,l])=>[n,l+' (đọc sẵn, chuẩn dấu)']), ['ai','✨ Giọng AI – đọc mọi câu (mặc định, tải ngầm ~80 MB một lần)'], ['off','Giọng của máy']];
-    // nghe thử đúng giọng vừa chọn: câu có trong lõi đã thu, bỏ khoá "giọng máy" của trò vừa chơi
-    const hear=()=>{ unlockAudio(); Pack.tts=false; say('Chào bé! Bé muốn chơi trò gì nào?'); };
+  if(LANG==='vi'){   // bản 197: chỉ còn giọng AI (mặc định, tự tải ngầm) và giọng của máy – bỏ giọng thu sẵn mp3
+    const opts=[['ai','✨ Giọng AI – đọc mọi câu (mặc định, tải ngầm ~80 MB một lần)'], ['off','Giọng của máy']];
+    const hear=()=>{ unlockAudio(); say('Chào bé! Bé muốn chơi trò gì nào?'); };
     const pv=el('button','pbtn','▶ Nghe thử'); pv.id='voicePreview'; pv.onclick=hear;
-    const vw=el('span'); vw.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%'; vw.append(selectEl(opts, settings.voicePack==='ai' ? 'ai' : (Pack.name||'off'), async v=>{ settings.voicePack=v; saveSettings(); await Pack.load(); VoiceSync.start(); AIVoice.prepare(); hear(); renderParent(); }), ' ', pv);
-    sa.append(row('Giọng đọc tiếng Việt <small>(giọng đọc sẵn dùng cho Đếm số, Chữ cái, Tập tô; các trò khác đọc bằng giọng của máy để mỗi trò chỉ một giọng)</small>', vw));
+    const vw=el('span'); vw.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%'; vw.append(selectEl(opts, settings.voicePack==='ai' ? 'ai' : 'off', v=>{ settings.voicePack=v; saveSettings(); AIVoice.prepare(); hear(); renderParent(); }), ' ', pv);
+    sa.append(row('Giọng đọc tiếng Việt <small>(giọng AI chưa sẵn sàng thì đọc bằng giọng của máy)</small>', vw));
     if(settings.voicePack==='ai'){   // giọng AI: trạng thái tải / sẵn sàng / lỗi
       const st=el('span'); st.id='aiVoiceStatus';
       const show=s=>{ st.textContent = s.ready ? '✅ Giọng AI đã sẵn sàng'+(s.loadMs ? ` (lần mở app này nạp mất ${Math.max(1,Math.round(s.loadMs/1000))} giây)` : '') : s.loading ? (s.stored ? '⏳ Đang nạp giọng AI vào bộ nhớ (mỗi lần mở app nạp một lần)…' : `⬇️ Đang tải ngầm ${s.pct}% (chỉ tải lúc ở màn hình chính, bé vẫn chơi bình thường)`)
         : s.err ? '⚠️ Giọng AI lỗi, đang đọc giọng của máy: '+s.err : (A2HS.holdDownload() ? '⏳ Sẽ tải khi bé mở app từ biểu tượng ngoài màn hình chính (khỏi tải 2 lần)' : '⏳ Sẽ tải ngầm khi về màn hình chính'); };
       AIVoice.onchange=show; show(AIVoice.status());
-      const rm=el('button','pbtn','🗑️ Xoá giọng AI'); rm.onclick=async()=>{ await AIVoice.remove(); settings.voicePack='off'; saveSettings(); await Pack.load(); renderParent(); };
+      const rm=el('button','pbtn','🗑️ Xoá giọng AI'); rm.onclick=async()=>{ await AIVoice.remove(); settings.voicePack='off'; saveSettings(); renderParent(); };
       const w=el('span'); w.append(st, ' ', rm); sa.append(row('Giọng AI <small>(Piper, chạy ngay trong máy, dùng được offline)</small>', w));
     } else     { // các trò hỏi đáp đọc bằng giọng máy: chỉ ngay chỗ này cách có giọng máy hay (iPhone/iPad: Linh Nâng cao)
       const dv=Voices.best('vi'), good=Voices.isGood(dv);
       const hb=el('button','pbtn', good ? '▶ Nghe giọng máy' : '✨ Cài giọng Linh Nâng cao'); hb.id='deviceVoiceTip';
-      hb.onclick=good ? ()=>{ unlockAudio(); Pack.tts=true; say('Bé ơi, năm cộng ba bằng mấy?').then(()=>{ Pack.tts=false; }); } : showVoiceHelp;
-      sa.append(row(good ? `Câu hỏi ở các trò khác đọc bằng giọng máy: <b>${dv.name}</b> (giọng hay, chuẩn dấu)`
-        : `Câu hỏi ở các trò khác đọc bằng giọng máy${dv?': <b>'+dv.name+'</b> (bản rút gọn)':''}. <small>Tải giọng <b>Linh Nâng cao</b> miễn phí trong Cài đặt của iPhone/iPad để câu hỏi đọc hay và chuẩn dấu hơn, dùng được cả khi không có mạng.</small>`, hb)); }
-    if(Pack.map){
-      const dl=el('button','pbtn','⬇️ Tải về để chơi offline'), st=el('span',null,'');
-      // app tự tải phần còn thiếu mỗi lần mở; nút này để bố mẹ tải tiếp ngay (vd. vừa có mạng lại)
-      const show=s=>{ if(!st.isConnected && s) return; dl.disabled=s.busy;
-        st.textContent = !s.total ? '' : s.have>=s.total ? ` ✅ Đã có đủ ${s.total} câu` : ` ${s.busy?'⏳ Đang tải':'⚠️ Còn thiếu, bấm để tải tiếp'}: ${s.have}/${s.total}`; };
-      VoiceSync.onchange=show; VoiceSync.missing().then(()=>show(VoiceSync.status()));
-      dl.onclick=()=>{ VoiceSync.start(); show(VoiceSync.status()); };
-      const w=el('span'); w.append(dl, st);
-      sa.append(row(`${PACKS[Pack.name]}: ${Pack.files().length} đoạn đọc sẵn (khoảng ${Math.max(1,Math.round(Pack.files().length*4/1000))} MB nếu tải hết)`, w));
-    }
+      hb.onclick=good ? ()=>{ unlockAudio(); say('Bé ơi, năm cộng ba bằng mấy?'); } : showVoiceHelp;
+      sa.append(row(good ? `Đang đọc bằng giọng máy: <b>${dv.name}</b> (giọng hay, chuẩn dấu)`
+        : `Đang đọc bằng giọng máy${dv?': <b>'+dv.name+'</b> (bản rút gọn)':''}. <small>Tải giọng <b>Linh Nâng cao</b> miễn phí trong Cài đặt của iPhone/iPad để câu hỏi đọc hay và chuẩn dấu hơn, dùng được cả khi không có mạng.</small>`, hb)); }
   }
   const vv=Voices.best(LANG);
   const test=el('button','pbtn','▶ '+tr('Nghe thử','Test'));
-  test.onclick=()=>{ unlockAudio(); Pack.tts=true; say(tr('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.','Hello! One, two, three. The cat says meow.')).then(()=>{ Pack.tts=false; }); };   // thử giọng của máy
+  test.onclick=()=>{ unlockAudio(); stopSpeech(); speakRaw(tr('Xin chào bé! Một, hai, ba. Con mèo kêu meo meo.','Hello! One, two, three. The cat says meow.'), LANG, {noAI:true}); };   // thử giọng của máy
   const mine=Voices.list.filter(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(LANG));
   if(mine.length>1){
     const opts=[['',tr('Tự chọn giọng tốt nhất','Pick the best automatically')], ...mine.map(v=>[v.name, v.name+(v.localService?'':tr(' (cần mạng)',' (online)'))])];
@@ -266,8 +255,7 @@ function renderParent(){
   { /* 🇺🇸🇬🇧 bản 180: giọng tiếng Anh – bố mẹ chọn Anh-Mỹ / Anh-Anh (IPA đổi theo); Anh-Mỹ đọc bằng giọng AI chạy trong máy (Piper, tải ngầm một lần) */
     const st=el('span','enpackst'); st.id='enVoiceStatus';
     const show=s=>{ if(!s) s=AIVoiceEn.status(); st.textContent = s.err==='space' ? tr('⚠️ Máy hết chỗ cho giọng thứ hai (~65 MB) – đang đọc giọng máy. Có thể xoá bớt một giọng bên dưới.','⚠️ Not enough space for a second voice (~65 MB) – using the device voice.')
-      : settings.enAI===false || (!s.stored && settings.enAIDl==='no') ? tr('Đang dùng giọng của máy','Using the device voice')
-      : !s.stored && settings.enAIDl!=='yes' ? tr('⏸ Chưa tải – bật công tắc bên dưới để tải giọng AI (~83 MB, nên dùng Wi‑Fi)','⏸ Not downloaded – switch on below to download (~83 MB, Wi‑Fi recommended)')
+      : settings.enAI===false ? tr('Đang dùng giọng của máy','Using the device voice')
       : s.ready ? tr('✅ Giọng AI tiếng Anh đã sẵn sàng','✅ English AI voice ready') : s.stored && !s.loading ? tr('✅ Đã tải (~65 MB) – nạp khi bé vào trò tiếng Anh','✅ Downloaded (~65 MB) – loads when an English game opens')
       : s.loading && s.pct ? tr(`⬇️ Đang tải ngầm ${s.pct}% (~65 MB, một lần)`,`⬇️ Downloading ${s.pct}% (~65 MB, once)`)
       : s.loading ? tr('⏳ Đang chuẩn bị giọng…','⏳ Preparing the voice…')   // TA1: chỉ báo nhỏ khi đang nạp giọng : s.err ? '⚠️ '+tr('Giọng AI lỗi, đang đọc giọng máy','AI voice error, using device voice')
@@ -277,7 +265,7 @@ function renderParent(){
     const sel=selectEl([['us','🇺🇸 '+tr('Anh-Mỹ','American')],['uk','🇬🇧 '+tr('Anh-Anh','British')]], EnAcc(), v=>{ settings.enAccent=v; saveSettings(); AIVoiceEn.switchAccent(); show(); listV(); });
     sel.id='enAccent'; const w=el('span'); w.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px'; w.append(sel, hear, st);
     sa.append(row(tr('Giọng tiếng Anh <small>(phiên âm IPA đổi theo giọng)</small>','English accent <small>(IPA follows the accent)</small>'), w));
-    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false && (settings.enAIDl==='yes' || AIVoiceEn.stored), on=>{ settings.enAI=on; settings.enAIDl=on ? 'yes' : 'no'; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
+    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false, on=>{ settings.enAI=on; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
     /* bản 186: hai giọng AI tiếng Anh nằm cùng trên máy; mỗi giọng một nút xoá riêng, không tự xoá giọng nào */
     const vl=el('div','envoices'); vl.id='enVoices';
     const listV=async()=>{ vl.innerHTML=''; for(const [k, v] of Object.entries(AIVoiceEn.VOICES)){ const has=await AIVoiceEn.storedOf(v); if(!has) continue;

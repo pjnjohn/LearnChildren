@@ -83,7 +83,7 @@ const Tele = {
     try{ ErrLog.add({msg, where, g}); }catch(e){}
   },
   /* thông tin máy để dán vào góp ý */
-  info(){ return `Phiên bản ${APP_VERSION} · ${this.device().text} · ${LANG} · ${(typeof Pack==='object'&&Pack.name)||'giọng máy'}`; },
+  info(){ return `Phiên bản ${APP_VERSION} · ${this.device().text} · ${LANG} · ${settings.voicePack==='ai' ? 'giọng AI' : 'giọng máy'}`; },
   formUrl(){
     if(!TELEMETRY.form) return '';
     return TELEMETRY.form.includes('INFO') ? TELEMETRY.form.replace('INFO', encodeURIComponent(this.info())) : TELEMETRY.form;
@@ -156,7 +156,7 @@ const CrashWatch = {
   state(){
     const g=(typeof currentGame!=='undefined' && currentGame) || 'home';
     if(g!==this.g){ this.g=g; this.gameAt=Date.now(); }
-    let vs=''; try{ if(typeof VoiceSync==='object'){ const s=VoiceSync.status(); if(s.total) vs=`${s.have}/${s.total}${s.busy?' đang tải':''}`; } }catch(e){}
+    const vs='';   // bản 197: bỏ giọng thu sẵn (không còn đếm file giọng đã tải)
     return {v:APP_VERSION, g, t:Date.now(), gameAt:this.gameAt, vs, spk:!!(window.speechSynthesis && speechSynthesis.speaking), hidden:document.visibilityState==='hidden'};
   },
   /* nhẹ cho máy: chỉ ghi khi trạng thái đổi (đổi trò, giọng tải thêm, bắt đầu/dừng đọc, ra nền) hoặc 1 phút/lần */
