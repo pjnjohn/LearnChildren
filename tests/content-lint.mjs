@@ -154,6 +154,26 @@ if (!isMainThread) {
     for (const [w, vi, ip] of LK) { const r = ev(`enLookup(${JSON.stringify(w)})`); if (!r || !String(r[1]).normalize().includes(vi.normalize()) || (ip && !String(r[0]).includes(ip))) hard.push(`enLookup ${acc} ${w}: ${r ? r.join(' | ') : 'không tra được'}`); }
     const ut = ev("enIPA('I used to swim.')"); if (!/juːst/.test(ut)) hard.push('enLookup used to: ' + ut);
   }
+  // 13. EN-FIX b: câu tiếng Anh ghép tự động phải là câu đúng; số nhiều đúng chính tả; lớp trên không lặp lớp ≤ g−2
+  { const { ev } = loadApp({ lang: 'en', settings: { enExtra: true, enTerm: 2 } });
+    const TRANS = 'has|have|had|makes|make|made|does|do|did|takes|take|took|gives|give|gave|buys|buy|bought|washes|wash|washed|watches|watch|watched|writes|write|wrote|visits|visit|visited|catches|catch|caught|breaks|break|broke|chooses|choose|chose|teaches|teach|taught';
+    const BAD = [[/\byour (a|an|some)\b/i, 'your a/an/some'], [/How much is the (?!glass|bus)\w+s\b/, 'How much is + số nhiều'], [/\bThis is (run|jump|swim|sing|dance|walk|fly|red|blue|green|yellow|pink|orange|purple)\b/, 'This is + động từ/màu'],
+      [/\b(am|is|are|was|were) (knowing|liking|wanting|believing|understanding|owning|seeing)\b/, 'động từ trạng thái chia tiếp diễn'], [/\b(has|have) just known\b/, 'has just known'],
+      [new RegExp('(^|[.!?] )(I|You|We|They|He|She|Tom|My \\w+|The \\w+) (' + TRANS + ')( every day| yesterday| last week| last summer| now)?\\.$'), 'ngoại động từ thiếu tân ngữ'], [/\b\w+[^aeiou\s]ys\b|\b\w+(ch|sh|x)s\b/, 'số nhiều sai chính tả'], [/\bThe dog (teach|writ|read|speak|stud|buy|visit|do|make)/i, 'con chó làm việc của người']];
+    const texts = (x, all) => { const out = []; const walk = v => { if (v == null) return; if (typeof v === 'string') out.push(v.replace(/<[^>]+>/g, ' ')); else if (Array.isArray(v)) v.forEach(walk); else if (typeof v === 'object') Object.entries(v).forEach(([k, y]) => { if (all || k !== 'opts') walk(y); }); }; walk(x); return out; };   // phương án nhiễu (opts) chỉ kiểm chính tả số nhiều
+    const seen = {}, badEx = {};
+    for (const g of ['mn', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) { seen[g] = new Set(); const n = ev(`(ENG[${JSON.stringify(g)}]||[]).length`);
+      for (let k = 0; k < n; k++) for (let t = 0; t < 200; t++) { let q; try { q = ev(`ENG[${JSON.stringify(g)}][${k}](0)`); } catch (e) { continue; } if (!q) continue;
+        const filled = typeof q.q === 'string' && /___/.test(q.q) && typeof q.a === 'string' ? [String(q.q).replace(/<[^>]+>/g, ' ').replace(/^.*?([A-Z][^>]*___[^<]*)$/, '$1').replace('___', q.a).replace(/\s*\([a-z ]+\)/, '').trim()] : [];
+        for (const str of texts(q).concat(filled)) for (const [re, name] of BAD) if (name !== 'số nhiều sai chính tả' && re.test(str) && !(/thiếu tân ngữ/.test(name) && /\b(do|does|did|has|have|had)\.$/.test(str))) { const kk = `en|${g}|${name}`; badEx[kk] = badEx[kk] || str.slice(0, 90); }
+        for (const str of texts(q, true)) if (BAD[6][0].test(str)) { const kk = `en|${g}|số nhiều sai chính tả`; badEx[kk] = badEx[kk] || str.slice(0, 90); }
+        if (q.q && q.a != null) seen[g].add(String(q.q).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + '→' + q.a); } }
+    { const T = ev('ENG_TASKS.mn||[]'); for (let k = 0; k < (T.length || 0); k++) for (let t = 0; t < 200; t++) { let q; try { q = ev(`ENG_TASKS.mn[${k}]()`); } catch (e) { continue; } for (const str of texts(q)) for (const [re, name] of BAD) if (re.test(str)) { const kk = `en|mn-task|${name}`; badEx[kk] = badEx[kk] || str.slice(0, 90); } } }
+    for (const [k, ex] of Object.entries(badEx)) hard.push(`${k}: ${ex}`);
+    const lv = g => g === 'mn' ? 0 : g;
+    for (let g = 6; g <= 12; g++) { const all = [...seen[g]]; if (!all.length) continue; const low = new Set(); for (const h of Object.keys(seen)) if (lv(h === 'mn' ? 'mn' : +h) <= g - 2) seen[h].forEach(x => low.add(x));
+      const r = all.filter(x => low.has(x)).length / all.length; if (r > 0.05) soft[`endup|${g}`] = r; }
+  }
   // so với chuẩn
   const LOC = {}; for (const r of res) for (const x of r.gens) LOC[`${x.S}${r.lang === 'en' ? '/en' : ''}|${x.g}|${x.key}`] = x.loc;
   const where = k => { const m = k.split('|'); const l = LOC[m.slice(1, 4).join('|')]; return l ? ' (' + l + ')' : ''; };
