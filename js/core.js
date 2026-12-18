@@ -20,6 +20,8 @@ const store = {
   get(k, def){ try{ const v=localStorage.getItem(this._k(k)); return v==null ? def : JSON.parse(v); }catch(e){ return def; } },
   set(k, v){ try{ localStorage.setItem(this._k(k), JSON.stringify(v)); }catch(e){} }
 };
+/* bản 198: máy mới hoặc biểu tượng mới (iPad: xoá biểu tượng app là xoá luôn bộ nhớ của app) → 3 ngày đầu màn hình chính mời bố mẹ khôi phục bản sao lưu */
+try{ if(localStorage.length===0 && !window.BHV_TEST) localStorage.setItem('restoreOffer', String(Date.now())); }catch(e){}
 const kidList = () => store.get('profiles', null) || [{id:'p0', name:'', av:'🧒'}];
 const kidCur = () => kidList().find(p=>p.id===KID) || kidList()[0];
 const settings = Object.assign({enabled:{}, limitMin:0, bgm:false, sfx:true, rate:0.85, mascot:true, lang:'vi', theme:'auto', level:'mn', callName:'con'}, store.get('settings', {}));

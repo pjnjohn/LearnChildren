@@ -8134,6 +8134,37 @@ test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lư
   eq(r.bedBad, '', 'truyện ngủ học kỳ 1 không lấy chủ đề học kỳ 2');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('backup-remind: bản 198 – app vừa cài (trống dữ liệu) thì màn hình chính có một dòng mời bố mẹ khôi phục (không hộp thoại, qua câu hỏi bố mẹ, mất sau 3 ngày hoặc khi ✕); trang bố mẹ nhắc sao lưu khi chưa sao lưu mà bé đã chơi ≥ 3 ngày hoặc đã ≥ 7 ngày', async () => {
+  await viewport('ipad');
+  await boot({ setup: `localStorage.setItem('restoreOffer', String(Date.now()))` }); pageErrors = [];
+  const a = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const n=document.getElementById('restoreNotice');
+    o.show=!!n && n.getBoundingClientRect().height>0; o.pop=!!document.querySelector('.pop');
+    const ls={}; const d=await makeBackup(); o.inBackup='restoreOffer' in d.localStorage;
+    document.getElementById('restoreOfferBtn').click(); await w(300); o.gate=!!document.querySelector('.pop'); document.querySelectorAll('.pop').forEach(p=>p.remove());
+    ptab='data'; openParent(); await w(200); o.dataTab=!document.querySelector('.ppane[data-t="data"]').hidden; closeParent(); await w(200);
+    openGame('count'); await w(300); o.inGame=!!(document.getElementById('restoreNotice') && document.getElementById('restoreNotice').getBoundingClientRect().height>0 && !document.getElementById('home').hidden); goHome(); await w(200);
+    document.querySelector('#restoreNotice .rnx').click(); await w(100); o.gone=!document.getElementById('restoreNotice') && localStorage.getItem('restoreOffer')===null;
+    localStorage.setItem('restoreOffer', String(Date.now()-4*86400e3)); renderHome(); await w(100); o.old=!document.getElementById('restoreNotice');
+    return o; })()`);
+  const J = JSON.stringify(a);
+  assert(a.show && !a.pop, 'app mới: một dòng mời khôi phục, không hộp thoại ' + J);
+  assert(!a.inBackup, 'cờ mời khôi phục không nằm trong file sao lưu ' + J);
+  assert(a.gate && a.dataTab, 'bấm Khôi phục: hỏi phép tính của bố mẹ, rồi mở mục Sao lưu & chuyển máy ' + J);
+  assert(!a.inGame, 'không hiện khi bé đang chơi ' + J);
+  assert(a.gone && a.old, '✕ thì ẩn hẳn; quá 3 ngày thì thôi mời ' + J);
+  await boot({ setup: `localStorage.setItem('stats', JSON.stringify({days:{'2026-12-01':60,'2026-12-02':60,'2026-12-03':60}}))` });
+  const b = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; o.homeNote=!!document.getElementById('restoreNotice');
+    ptab='prog'; openParent(); await w(200); const r=document.querySelector('.ppane[data-t="prog"] .bkremind'); o.remind=!!r; o.txt=r ? r.textContent : '';
+    document.getElementById('bkRemindGo').click(); await w(100); o.toData=!document.querySelector('.ppane[data-t="data"]').hidden; closeParent(); await w(100);
+    localStorage.setItem('lastBackup', String(Date.now()-2*86400e3)); ptab='prog'; openParent(); await w(200); o.fresh=!document.querySelector('.bkremind'); closeParent();
+    localStorage.setItem('lastBackup', String(Date.now()-8*86400e3)); ptab='prog'; openParent(); await w(200); o.old=(document.querySelector('.bkremind')||{}).textContent||''; closeParent();
+    return o; })()`);
+  const K = JSON.stringify(b);
+  assert(!b.homeNote, 'bài test / máy đã có dữ liệu: không mời khôi phục ' + K);
+  assert(b.remind && /Chưa sao lưu/.test(b.txt) && b.toData, 'chưa sao lưu mà bé chơi ≥ 3 ngày: nhắc ở đầu trang bố mẹ, nút đưa tới mục sao lưu ' + K);
+  assert(b.fresh && /8 ngày/.test(b.old), 'mới sao lưu thì không nhắc; quá 7 ngày thì nhắc lại ' + K);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('studio-no-placeholder: bản SV – 20 món đồ vẽ bằng code (không còn bong bóng emoji), kính có tròng trong để lộ mắt, tai là hai tai rời; ô ✨ và rô-bốt vẽ bằng code; ảnh chụp mọi món', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];

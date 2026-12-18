@@ -91,6 +91,14 @@ function renderParent(){
   const sec=(title, tab)=>{ if(tab) cur=tab; const s=el('div','psec'); s.appendChild(el('h2',null,title)); P[cur].appendChild(s); return s; };
   setTimeout(()=>Object.values(P).forEach(p=>{ if(keepY[p.dataset.t]) p.scrollTop=keepY[p.dataset.t]; }),0);
 
+  /* bản 198: NHẮC SAO LƯU ở đầu trang bố mẹ – chưa sao lưu mà bé đã chơi ≥ 3 ngày, hoặc lần sao lưu gần nhất đã ≥ 7 ngày.
+     Trên iPad, xoá biểu tượng app là mất hết dữ liệu; chỉ hiện ở trang bố mẹ, không bao giờ trên màn của bé */
+  { const last=+localStorage.getItem('lastBackup')||0, days=last ? Math.floor((Date.now()-last)/86400e3) : null, used=Object.keys(stats.days||{}).length;
+    if((last && days>=7) || (!last && used>=3)){
+      const b=el('div','bkremind', '<span>💾 '+(last ? tr(`Đã ${days} ngày chưa sao lưu.`, `Last backup ${days} days ago.`) : tr('Chưa sao lưu lần nào.','Never backed up.'))+' '+tr('Xoá biểu tượng app hoặc đổi máy sẽ mất sao và bài bé đã học – nên sao lưu ra một file.','Deleting the app icon or changing devices loses progress – back up to a file.')+'</span>');
+      const go=el('button','pbtn','💾 '+tr('Sao lưu ngay','Back up now')); go.id='bkRemindGo'; go.onclick=()=>{ const i=PTABS.findIndex(t=>t.id==='data'); if(i>=0) nav.children[i].click(); };
+      b.appendChild(go); P.prog.appendChild(b); } }
+
   /* báo cáo tuần */
   weeklyReport(sec('📊 '+tr(`Báo cáo tuần của ${kidCur().av} ${kidCur().name||'bé'}`, `Weekly report: ${kidCur().av} ${kidCur().name||'your child'}`)));
 
@@ -578,7 +586,7 @@ async function unpackBlobs(recs){
   return recs;
 }
 async function makeBackup(){
-  const ls={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k!=='lastBackup') ls[k]=localStorage.getItem(k); }
+  const ls={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k!=='lastBackup' && k!=='restoreOffer') ls[k]=localStorage.getItem(k); }
   const art=await packBlobs(await idbAll('behocvui-art','art'), ['img','thumb']);
   const media=await packBlobs(await idbAll('behocvui-media','media'), ['photo','voice']);
   return {app:'be-hoc-vui', v:1, at:new Date().toISOString(), version:APP_VERSION, localStorage:ls, art, media};
@@ -610,7 +618,7 @@ function backupSection(box){
         try{ await navigator.share({files:[file], title:name}); shared=true; }catch(e){ if(e && e.name==='AbortError'){ msg.textContent=tr('Đã huỷ.','Cancelled.'); bSave.disabled=false; return; } }
       }
       if(!shared){ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
-      localStorage.setItem('lastBackup', Date.now());
+      localStorage.setItem('lastBackup', Date.now()); RestoreOffer.off();
       msg.textContent='✅ '+tr(`Đã tạo file ${name} (${Math.max(1,Math.round(txt.length/1024))} KB).`, `Created ${name} (${Math.max(1,Math.round(txt.length/1024))} KB).`);
     }catch(e){ msg.textContent='❌ '+tr('Không sao lưu được: ','Backup failed: ')+(e&&e.message||e); }
     bSave.disabled=false;

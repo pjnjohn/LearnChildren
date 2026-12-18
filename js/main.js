@@ -130,12 +130,27 @@ function todayPicks(avail){
   return ['learn','create','play'].map(q=>{ const c=L.filter(d=>d.quest===q).flatMap(d=>d.ids).filter(id=>avail.includes(id)); return c.length ? c[Math.floor(rnd()*c.length)] : null; }).filter(Boolean);
 }
 function renderVoiceNotice(){
+  if(typeof RestoreOffer!=='undefined') RestoreOffer.render();
   const n=$('#voiceNotice'), has=Voices.has(LANG);
   if(has!==false){ n.hidden=true; return; }
   n.hidden=false;
   n.innerHTML=`<span>⚠️ ${tr('Máy này chưa có giọng đọc Tiếng Việt nên game sẽ không đọc to.','This device has no English voice, so the game cannot speak.')}</span>`;
   const b=el('button',null,tr('Cách cài','How to fix')); b.onclick=showVoiceHelp; n.appendChild(b);
 }
+/* bản 198: MỜI KHÔI PHỤC khi app vừa cài (máy mới / biểu tượng mới trống dữ liệu). Một dòng nhỏ chỉ ở màn hình chính – không hộp thoại, không hiện khi bé đang chơi.
+   Mất sau 3 ngày, khi bố mẹ bấm ✕, khi đã khôi phục hoặc đã sao lưu. Bấm "Khôi phục" → hỏi phép tính của bố mẹ → mở thẳng mục 💾 Sao lưu & chuyển máy */
+const RestoreOffer = {
+  DAYS:3,
+  on(){ const t=+localStorage.getItem('restoreOffer')||0; if(!t) return false; if(Date.now()-t>this.DAYS*86400e3){ this.off(); return false; } return true; },
+  off(){ try{ localStorage.removeItem('restoreOffer'); }catch(e){} },
+  render(){ let n=document.getElementById('restoreNotice');
+    if(!this.on()){ if(n) n.remove(); return; }
+    if(!n){ n=el('div','notice restorenote'); n.id='restoreNotice'; const v=$('#voiceNotice'); v.parentNode.insertBefore(n, v.nextSibling); }
+    n.innerHTML=`<span>📂 ${tr('Bố mẹ: đã dùng Bé Học Vui trước đây? Khôi phục bản sao lưu để giữ sao và bài bé đã học.','Parents: used Happy Learning before? Restore your backup to keep progress.')}</span>`;
+    const b=el('button',null,tr('Khôi phục','Restore')); b.id='restoreOfferBtn'; b.onclick=()=>{ sfx.tap(); parentGate(()=>{ ptab='data'; openParent(); }); };
+    const x=el('button','rnx','✕'); x.setAttribute('aria-label', tr('Ẩn','Hide')); x.onclick=()=>{ sfx.tap(); this.off(); n.remove(); };
+    n.append(b, x); }
+};
 /* bản 95: vào trò là toàn màn hình (iPad Safari, máy tính, Android) – iPhone Safari không cho, mở từ màn hình chính thì đã kín màn sẵn */
 const FullScr = {
   can(){ const d=document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen) && !(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); },

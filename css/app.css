@@ -1610,3 +1610,6 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* TA1: trò Tiếng Anh mở từ Thế giới tiếng Anh – không chọn lớp, không sao, không rương */
 .fromworld .starbox,.fromworld .tabs{display:none!important}
 .ewend{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px}
+/* bản 198: mời khôi phục (màn hình chính), nhắc sao lưu (trang bố mẹ) */
+.restorenote{margin-top:8px;background:#e8f3ff;color:#23476b;font-size:14px}.restorenote button{color:#23476b}.restorenote .rnx{padding:6px 10px;margin-left:auto}
+.bkremind{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 12px;padding:10px 14px;border-radius:16px;background:#fff3d6;color:#5a4300;font-weight:700}
