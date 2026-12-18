@@ -824,3 +824,39 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - 6 dịp × sáng / tối: món góc nằm trong màn và không che nút, vị trí mọi ô trò y hệt nhau, chữ đủ tương phản;
   - chạm món góc đọc Việt + Anh; ≤ 1 lớp động; bố mẹ tắt được.
 - `home-stable-order`: chờ hết hiệu ứng hiện ô rồi kiểm mọi ô trong cửa cùng cỡ.
+
+## 66. 🎄 Giao diện theo mùa rõ hơn (bản 216, GD1b)
+- Bản 215 dịu quá, gần như không thấy khác giữa các dịp. Bản này làm cho bé thấy ngay là đã sang mùa mới, vẫn giữ dịu và giữ nguyên vị trí ô.
+- **Dây trang trí ở mép trên** (`Season.garland(s, W)`, `.sdtop`):
+  - SVG vẽ theo đúng bề ngang thanh trên, cao 64 px, vẽ lại khi đổi cỡ.
+  - Nằm sau các nút (z-index 0), không nhận chạm.
+  - Từng dịp:
+    - đông / Noel: dây cành thông, quả châu và bông tuyết treo;
+    - Tết: cành mai vàng từ góc trái, 2 đèn lồng đỏ nhạt bên phải;
+    - Trung thu: dây đèn ông sao, trăng tròn mờ sau tên app;
+    - xuân: dây hoa nhỏ;
+    - hè: dây cờ đuôi nheo màu biển;
+    - thu: cành lá vàng cam từ góc phải.
+- **Nền đổi rõ hơn**:
+  - đông: xanh băng → trắng ngà;
+  - Tết: hồng đào → vàng kem;
+  - Trung thu: tím chiều;
+  - hè: xanh nước;
+  - thu: cam be;
+  - xuân: xanh non → hồng.
+  - Mỗi dịp có cặp tối riêng.
+  - Bỏ dải chấm mờ ở mép dưới.
+- **Món góc**:
+  - Màn rộng (≥ 700 px): nút tròn 76 px ở góc phải thanh trên, chỗ còn trống.
+  - Màn hẹp: 64 px ở góc dưới phải.
+  - Đè lên nút nào (điện thoại dọc: cửa kín tới đáy) thì tự ẩn. `Season.fit()` đo lại 0,8 giây sau mỗi lần màn chính vẽ lại.
+- **Bản đồ và đảo tiếng Anh**: mỗi nơi có một lớp phủ tĩnh bằng CSS `::before` dùng SVG, không vật động, không nhận chạm.
+  - Đông: tuyết đọng.
+  - Tết: đèn lồng, xen cành mai trên bản đồ.
+  - Trung thu: ngôi sao. Thu: lá. Xuân: hoa.
+  - Bố mẹ tắt trang trí thì tắt cả lớp này (`[data-sdoff]`).
+- Dải Góc của bé ở chế độ tối có nền tối (tạm, NB1 sẽ thay dải này).
+- Test `look-season` thêm:
+  - ảnh màn chính mùa đông và Tết khác nhau ≥ 8% điểm ảnh (đo được 37,7%);
+  - bản đồ và đảo có lớp phủ theo mùa;
+  - điện thoại dọc / ngang, iPad dọc: món góc không che nút.

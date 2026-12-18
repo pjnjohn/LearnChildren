@@ -8560,6 +8560,33 @@ test('look-season: bản 215 (GD1) – giao diện theo mùa: đúng dịp theo 
       if (mode === 'light' || s === 'winter') await shot(`look-season-${s}-${mode}`);
     }
   }
+  // GD1b: bé phải thấy ngay khác biệt – ảnh màn chính mùa đông và Tết khác nhau ≥ 8% điểm ảnh (vùng nền và viền)
+  const snap = async (d) => { await ev(`(async()=>{ const [y,m,dd]='${d}'.split('-').map(Number); Season.at=new Date(y,m-1,dd,9); settings.theme='light'; applyTheme(); Season.apply(); currentDoor=null; goHome(); await new Promise(r=>setTimeout(r,1200)); })()`);
+    return (await send('Page.captureScreenshot', { format: 'png' })).result.data; };
+  const A = await snap('2026-12-18'), B = await snap('2027-01-30');
+  const diff = await ev(`(async()=>{ const load=b=>new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.src='data:image/png;base64,'+b; }); const [a,b]=await Promise.all([load('${A}'), load('${B}')]);
+    const W=a.width, H=a.height, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(a,0,0); const da=x.getImageData(0,0,W,H).data; x.clearRect(0,0,W,H); x.drawImage(b,0,0); const db=x.getImageData(0,0,W,H).data;
+    let n=0; for(let i=0;i<da.length;i+=4) if(Math.abs(da[i]-db[i])+Math.abs(da[i+1]-db[i+1])+Math.abs(da[i+2]-db[i+2])>24) n++; return +(n/(W*H)*100).toFixed(1); })()`);
+  assert(diff >= 8, 'mùa đông và Tết khác nhau rõ (≥ 8% điểm ảnh): ' + diff + '%');
+  console.log('   khác biệt đông/Tết: ' + diff + '% điểm ảnh');
+  // bản đồ và đảo tiếng Anh: lớp phủ tĩnh theo mùa
+  for (const [d, s] of [['2026-12-18', 'winter'], ['2027-01-30', 'tet']]) {
+    await ev(`(async()=>{ const [y,m,dd]='${d}'.split('-').map(Number); Season.at=new Date(y,m-1,dd,9); Season.apply(); settings.homeStyle='map'; saveSettings(); currentDoor=null; goHome(); await new Promise(r=>setTimeout(r,1500)); })()`);
+    eq(await ev(`[...document.querySelectorAll('.map-place')].some(p=>getComputedStyle(p,'::before').display==='block')`), true, s + ': bản đồ có lớp phủ theo mùa');
+    await shot(`look-season-map-${s}`);
+    await ev(`(async()=>{ openGame('enworld'); await new Promise(r=>setTimeout(r,1800)); })()`);
+    eq(await ev(`[...document.querySelectorAll('.ew .eiplace')].some(p=>getComputedStyle(p,'::before').display==='block')`), true, s + ': đảo tiếng Anh có lớp phủ theo mùa');
+    await shot(`look-season-island-${s}`); await ev(`delete settings.homeStyle; saveSettings(); goHome()`);
+  }
+  // điện thoại dọc / ngang, iPad dọc: món góc không che nút
+  for (const vp of ['phone', 'phoneLand', 'ipadPortrait']) {
+    await viewport(vp); await sleep(400);
+    const o = await ev(`(async()=>{ Season.at=new Date(2026,11,18,9); Season.apply(); currentDoor=null; goHome(); await new Promise(r=>setTimeout(r,1000)); const it=document.querySelector('#seasonDeco .sditem'), R=it.getBoundingClientRect();
+      return {hidden:it.hidden, over:it.hidden ? '' : [...document.querySelectorAll('#home button, #home .map-hit')].filter(b=>b!==it).filter(b=>{ const q=b.getBoundingClientRect(); return q.width && q.left<R.right-2 && q.right>R.left+2 && q.top<R.bottom-2 && q.bottom>R.top+2; }).map(b=>b.className||b.id).join(','), inView:R.right<=innerWidth && R.bottom<=innerHeight}; })()`);
+    eq([o.over, o.inView].join(), ',true', vp + ': món góc không che nút ' + JSON.stringify(o));
+    await shot('look-season-winter-' + vp);
+  }
+  await viewport('ipad');
   // chạm món góc: đọc tên Việt rồi Anh
   const sp = await ev(`(async()=>{ window.__sp=[]; const o=window.say; window.say=x=>{ window.__sp.push(JSON.stringify(x)); return Promise.resolve(); }; document.querySelector('#seasonDeco .sditem').click(); window.say=o; return window.__sp.join(); })()`);
   assert(/Đèn ông sao|Chiếc lá|Cây thông|Hoa mai|Con bướm|Vỏ sò/.test(sp) && /"lang":"en"/.test(sp), 'chạm món góc đọc Việt + Anh: ' + sp);

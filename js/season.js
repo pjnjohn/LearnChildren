@@ -40,12 +40,55 @@ const Season = {
     winter:'<g stroke="#9cc9ee" stroke-width="2" stroke-linecap="round"><path d="M12 6 v14 M5 13 h14 M7 8 l10 10 M17 8 l-10 10"/></g><circle cx="36" cy="14" r="3" fill="#e3f1ff"/>'
   },
   MOVER:{ winter:'snow', autumn:'leaf', mid:'sway' },
+  /* bản 216 (GD1b): dây trang trí ôm thanh trên, vẽ SVG theo đúng bề ngang (vẽ lại khi đổi cỡ), cao 56 px, không nhận chạm */
+  garland(s, W){
+    const H=64, out=[]; const n=Math.max(3, Math.round(W/170)), step=W/n;
+    const rope=(col, sag=16, wid=3)=>{ let d=`M0 10`; for(let i=0;i<n;i++){ const a=i*step, b=a+step; d+=` Q${a+step/2} ${10+sag} ${b} 10`; } return `<path d="${d}" stroke="${col}" stroke-width="${wid}" fill="none" stroke-linecap="round"/>`; };
+    const mids=[]; for(let i=0;i<n;i++) mids.push(i*step+step/2);
+    const hang=(x, len, body)=>`<line x1="${x}" y1="${20}" x2="${x}" y2="${20+len}" stroke="#b9a58f" stroke-width="1.5"/><g transform="translate(${x} ${20+len}) scale(1.45)">${body}</g>`;
+    const flower=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse rx="${r*.55}" ry="${r}" cy="${-r*.85}" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="${r*.45}" fill="#e8892c"/></g>`;
+    if(s==='winter'){
+      out.push(rope('#5fae7c', 20, 12), rope('#8fd0a4', 20, 4));
+      for(let i=0;i<n;i++){ const x=mids[i]+((i%2)?-step*.22:step*.18), c=['#ff9e9e','#9fd3ff','#ffd66b','#c9b3ff'][i%4];
+        out.push(i%3===2 ? hang(x, 10, `<g stroke="#a9cdef" stroke-width="2.4" stroke-linecap="round"><path d="M0 -9 v18 M-9 0 h18 M-6 -6 l12 12 M6 -6 l-12 12"/></g>`)
+          : hang(x, 8, `<rect x="-3" y="-2" width="6" height="5" rx="1" fill="#d8c08a"/><circle cy="9" r="9" fill="${c}"/><circle cx="-3" cy="6" r="2.6" fill="#fff" opacity=".7"/>`)); } }
+    else if(s==='tet'){
+      const bw=Math.min(W*.34, 360); let br=`<path d="M0 4 C${bw*.3} 10 ${bw*.6} 30 ${bw} 22" stroke="#8a5a3c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${bw*.45} 18 C${bw*.5} 32 ${bw*.58} 40 ${bw*.66} 44" stroke="#8a5a3c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      for(let i=0;i<9;i++){ const t=(i+.5)/9, x=bw*t, y=4+28*t*t*(1.2-t)+(i%2?-6:6); br+=flower(x, y+6, 6.5, '#ffd34d'); }
+      out.push(br);
+      const lan=(x, len)=>hang(x, len, `<rect x="-6" y="-2" width="12" height="4" rx="1.5" fill="#e0b84f"/><ellipse cy="14" rx="15" ry="13" fill="#f47f7f"/><path d="M-15 14 h30" stroke="#e86464" stroke-width="1.5"/><rect x="-6" y="25" width="12" height="4" rx="1.5" fill="#e0b84f"/><path d="M0 29 v9 M-3 29 v7 M3 29 v7" stroke="#e0b84f" stroke-width="1.6"/>`);
+      out.push(`<line x1="${W*.6}" y1="6" x2="${W}" y2="6" stroke="#e0b84f" stroke-width="2"/>`, lan(W*.82, 2).replace('y1="20"','y1="6"'), lan(W*.93, 10).replace('y1="20"','y1="6"')); }
+    else if(s==='mid'){
+      out.push(rope('#c9a46b', 14, 2.5));
+      for(let i=0;i<n;i++){ const c=['#ffab76','#ffd66b','#f79ec2'][i%3]; out.push(hang(mids[i], 6, `<path d="M0 0 L5 10 L16 11 L8 18 L10 29 L0 23 L-10 29 L-8 18 L-16 11 L-5 10 Z" fill="${c}" stroke="#e08a52" stroke-width="1.6" stroke-linejoin="round"/><circle cy="16" r="3.5" fill="#fff6c8"/>`)); } }
+    else if(s==='spring'){
+      out.push(rope('#8cc79a', 14, 3));
+      for(let i=0;i<n*2;i++){ const x=(i+.5)*step/2, y=6+14*Math.sin(Math.PI*(((i+.5)%2)/2))*0+((i%2)?13:9); out.push(flower(x, y, 6, ['#f6a6c8','#fff0a0','#c9b3ff'][i%3])); } }
+    else if(s==='summer'){
+      out.push(rope('#7fb6d8', 10, 2.5));
+      for(let i=0;i<n*3;i++){ const x=(i+.5)*step/3, c=['#7fc8f8','#ffd66b','#8fe0c8','#ff9e9e'][i%4], y0=6+10*Math.sin(Math.PI*((x%step)/step))*0.9;
+        out.push(`<path d="M${x-11} ${y0} L${x+11} ${y0} L${x} ${y0+24} Z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`); } }
+    else if(s==='autumn'){
+      out.push(`<path d="M${W} 4 C${W*.8} 12 ${W*.65} 26 ${W*.5} 20" stroke="#8a5a3c" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+      for(let i=0;i<10;i++){ const t=(i+.5)/10, x=W-(W*.5)*t, y=4+20*t+(i%2?-7:7), c=['#f2a65a','#f7c86a','#e88a5a'][i%3];
+        out.push(`<g transform="translate(${x} ${y+8}) rotate(${i%2?35:-35})"><path d="M0 -11 C8 -6 8 6 0 11 C-8 6 -8 -6 0 -11Z" fill="${c}"/><path d="M0 -11 V11" stroke="#c46a2b" stroke-width="1.3"/></g>`); } }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${out.join('')}</svg>`;
+  },
+  fit(){ const it=document.querySelector('#seasonDeco .sditem'), home=document.getElementById('home'); if(!it || !home || home.hidden) return;
+    it.hidden=false; const R=it.getBoundingClientRect();
+    it.hidden=[...home.querySelectorAll('button, .map-hit')].some(b=>{ if(b===it || b.closest('.bar')) return false; const q=b.getBoundingClientRect(); return q.width && q.left<R.right-2 && q.right>R.left+2 && q.top<R.bottom-2 && q.bottom>R.top+2; }); },
+  top(){ const bar=document.querySelector('#home > .bar'); if(!bar) return; let g=bar.querySelector('.sdtop'); if(g) g.remove();
+    if(settings.seasonDeco===false) return;
+    const W=Math.round(bar.clientWidth||innerWidth); if(!W) return;
+    g=el('div','sdtop', this.garland(this.cur||this.of(), W)); g.dataset.w=W; bar.prepend(g);
+    if((this.cur||this.of())==='mid'){ const m=el('div','sdmoon'); g.appendChild(m); } },
   cur:null,
   apply(){ const R=document.documentElement, s=this.of(); R.dataset.season=s; this.cur=s; this.deco(); return s; },
   deco(){
     const home=document.getElementById('home'); if(!home) return;
     let box=document.getElementById('seasonDeco'); if(box) box.remove();
-    if(settings.seasonDeco===false) return;
+    document.documentElement.toggleAttribute('data-sdoff', settings.seasonDeco===false);   // tắt cả lớp phủ trên bản đồ / đảo
+    if(settings.seasonDeco===false){ const g=document.querySelector('#home .sdtop'); if(g) g.remove(); return; }
     const s=this.cur||this.of(), I=this.ITEM[s];
     box=el('div','sdeco'); box.id='seasonDeco'; box.dataset.s=s;
     const edge=el('div','sdedge'); edge.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 24' width='56' height='24'>${this.EDGE[s].replace(/"/g,"'")}</svg>`)}")`; box.appendChild(edge);
@@ -53,8 +96,14 @@ const Season = {
     const it=el('button','sditem', I[2]); it.setAttribute('aria-label', I[0]+' – '+I[1]); it.dataset.vi=I[0]; it.dataset.en=I[1];
     it.onclick=()=>{ sfx.tap && sfx.tap(); animateOnce(it, 'sdhop'); say([I[0]+'.', {lang:'en', text:I[1]}]); };
     box.appendChild(it); home.appendChild(box);
+    this.top();
+    /* món góc đè lên nút nào (điện thoại dọc: cửa kín tới đáy) thì ẩn – dây trang trí trên vẫn còn */
+    setTimeout(()=>this.fit(), 800);
+    if(!this.mo){ const T=document.getElementById('tiles'); if(T && window.MutationObserver){ this.mo=new MutationObserver(()=>{ clearTimeout(this.fr); this.fr=setTimeout(()=>this.fit(), 800); }); /* chờ hiệu ứng hiện cửa xong mới đo */ this.mo.observe(T, {childList:true}); } }
   }
 };
 document.addEventListener('DOMContentLoaded', ()=>Season.apply());
+// đổi cỡ màn: vẽ lại dây trang trí cho đúng bề ngang
+let __sdT=0; window.addEventListener('resize', ()=>{ clearTimeout(__sdT); __sdT=setTimeout(()=>{ const g=document.querySelector('#home .sdtop'), b=document.querySelector('#home > .bar'); if(g && b && Math.abs(+g.dataset.w-b.clientWidth)>4) Season.top(); }, 250); });
 // app mở qua đêm sang mùa mới: kiểm lại mỗi giờ (nhẹ, lặng lẽ)
 setInterval(()=>{ if(Season.of()!==Season.cur) Season.apply(); }, 3600e3);
