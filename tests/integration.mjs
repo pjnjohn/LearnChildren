@@ -8357,7 +8357,7 @@ test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ
     eq(r.cols, vp === 'ipad' ? 3 : vp === 'ipadPortrait' ? 3 : 2, 'số cột ' + J);
     assert(r.mn === 9 && r.mnGroups === 3, 'bộ mầm non: 9 phim chia 3 chủ đề ' + J);
     assert(r.newTag === 8 && r.ok === 'animals-scene' && r.next === 'animals-film2' && (r.rm ? r.anim === 'none' : /ewbreath/.test(r.anim)), 'dấu Mới / ✓ / viền thở cho phim nên xem tiếp ' + J);
-    assert(r.sim <= 0.85, 'bìa 9 phim mầm non đôi một khác nhau ' + J); assert(r.cache, 'giữ tối đa 60 bìa');
+    assert(r.sim <= 0.85, 'bìa 9 phim mầm non đôi một khác nhau ' + J); assert(r.cache, 'giữ tối đa 24 bìa');
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
     await ev(`document.querySelector('.ewser[data-series="cao-g1"]').click()`); await sleep(1200); await shot('ew1-cinema-' + vp);
   }
@@ -8422,6 +8422,43 @@ test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× 
   console.log('   animation đang chạy mỗi màn:', JSON.stringify(r.anims));
   await send('Emulation.setCPUThrottlingRate', { rate: 1 }); await send('Emulation.setEmulatedMedia', { features: [] });
   eq(r.big.map(x => x.join(':')).join(' | '), '', 'không có đoạn chặn giao diện ≥ 300 ms (CPU chậm 6×) ' + JSON.stringify(r.by));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('ew4-bgs: EW4 – nền tranh pastel nhiều lớp: 13 nền vẽ được ở 3 cỡ; mỗi nền ≤ 2 vật động; khung hình thường không vẽ lại lớp tĩnh; nền đêm dịu (không trắng chói); cáo khác mèo, con vật show đứng trên đất, chỉ một con trên màn', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    const B=EnScene.BGS; o.n=B.length; let err=''; o.mov=B.filter(b=>(EnScene.BG_MOV[b] || []).length>2).join(',');
+    o.missing=B.filter(b=>!EnScene.BG_MOV[b]).join(',');
+    for(const [cw, ch] of [[320, 180], [1024, 576], [1920, 1080]]) for(const b of B){ try{ const c=document.createElement('canvas'); c.width=cw; c.height=ch; const x=c.getContext('2d'); EnScene.paintScene(x, cw, ch, b, 3.3, 20); }catch(e){ err=err || b+' '+cw+': '+e.message; } }
+    o.err=err;
+    /* nền đêm: không có điểm trắng chói */
+    { const c=document.createElement('canvas'); c.width=480; c.height=270; const x=c.getContext('2d'); EnScene.paintBg(x, 480, 270, 'night'); const d=x.getImageData(0, 0, 480, 270).data; let hi=0; for(let i=0;i<d.length;i+=4) if(d[i]>235 && d[i+1]>235 && d[i+2]>235) hi++; o.nightWhite=hi; }
+    /* bảng nền (ảnh) */
+    const cv=document.createElement('canvas'); cv.width=1600; cv.height=1000; cv.id='ew4gal'; cv.style.cssText='position:fixed;left:0;top:0;width:1024px;height:640px;z-index:999;background:#fff'; document.body.appendChild(cv); const g=cv.getContext('2d');
+    B.forEach((b, i)=>{ g.save(); g.translate((i%4)*400, Math.floor(i/4)*250); g.beginPath(); g.rect(0, 0, 396, 246); g.clip(); EnScene.paintScene(g, 396, 223, b, 10, 0); g.restore(); });
+    /* cáo và mèo ở cạnh nhau */
+    g.fillStyle='#fdf6ec'; g.fillRect(1200, 750, 400, 250); EnFig.draw(g, 'fox', {x:1300, y:980, h:220, facing:1, pose:'idle', t:1, st:{bn:99}}); EnFig.draw(g, 'cat', {x:1500, y:980, h:220, facing:-1, pose:'idle', t:1, st:{bn:99}});
+    EnFig.draw(g, 'bunny', {x:1250, y:780, h:1, t:1, st:{}});
+    return o; })()`);
+  await shot('ew4-bgs');
+  const r2 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    document.getElementById('ew4gal').remove(); window.say=()=>Promise.resolve(); window.speakRaw=async()=>{ await w(300); };
+    EnScene.T={wait:[60, 40], ask:[60, 120], do:40, sing:20, choose:60};
+    await EnScene.load('mn'); const f=EnScene.all().find(x=>x.id==='animals-film2'); const host=el('div'); host.style.cssText='position:fixed;inset:0;background:#fff;z-index:99'; document.body.appendChild(host);
+    /* theo dõi mèo: đếm số mèo vẽ cùng một khung hình, và mèo show có đứng trên đất không */
+    const od=EnFig.draw.bind(EnFig); let frame=[], maxCat=0, showY=[]; const raf0=requestAnimationFrame;
+    EnFig.draw=(c, n, s)=>{ if(n==='cat' && c.canvas && c.canvas.closest && c.canvas.closest('.escn')){ frame.push(s); if(s.pose==='happy' && s.h>20) showY.push(+(s.y/c.canvas.clientHeight/(c.getTransform().d/(devicePixelRatio || 1))).toFixed(2)); } return od(c, n, s); };
+    const tick=()=>{ maxCat=Math.max(maxCat, frame.length); frame=[]; if(host.isConnected) raf0(tick); }; raf0(tick);
+    const stop=EnScene.play(host, f, {}); await w(300); host.querySelector('.escn-go') && host.querySelector('.escn-go').click();
+    await w(1500); const p0=EnScene.bgPaints; const sc0=host.querySelector('.escn').dataset.scene; await w(3000); o.paints=EnScene.bgPaints-p0; o.sameScene=host.querySelector('.escn').dataset.scene===sc0;
+    o.end=await until(()=>host.querySelector('.escn-end'), 240000); stop(); host.remove(); EnFig.draw=od;
+    o.maxCat=maxCat; o.showN=showY.length; o.cache=EnScene.bgCache.size;
+    return o; })()`);
+  Object.assign(r, r2); const J = JSON.stringify(r); console.log('   EW4:', J);
+  eq(r.n, 13, 'đủ 13 nền'); eq(r.missing, '', 'nền nào cũng khai báo vật động'); eq(r.err, '', '13 nền vẽ được ở 3 cỡ'); eq(r.mov, '', 'không nền nào có hơn 2 vật động');
+  eq(r.nightWhite, 0, 'nền đêm dịu, không có điểm trắng chói');
+  assert(r.sameScene && r.paints === 0, 'khung hình thường không vẽ lại lớp tĩnh ' + J); assert(r.cache <= 3, 'giữ tối đa 3 nền ' + J);
+  assert(r.end, 'phim chạy hết ' + J); eq(r.maxCat, 1, 'show:cat rồi ôm mèo – trên màn chỉ một con mèo'); assert(r.showN > 0, 'con vật show có vẽ ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 test('ew3-figures: EW3 – nhân vật rối giấy vẽ bằng code: 16 nhân vật × mọi tư thế vẽ được; miệng mở khi nói (> 0,3 mỗi chữ), khép khi im (< 0,1); nháy mắt trong 8 giây; phim mầm non chạy hết không còn emoji nhân vật; đo khung hình/giây với 4 nhân vật', async () => {

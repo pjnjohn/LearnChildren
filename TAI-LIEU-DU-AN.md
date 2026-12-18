@@ -658,3 +658,18 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - nháy mắt trong 8 giây;
   - phim mầm non chạy hết, không còn emoji nhân vật;
   - 4 nhân vật đạt 60 khung hình/giây trên máy test.
+
+## 60. 🏞️ Nền tranh pastel nhiều lớp cho phim tiếng Anh (bản 210, EW4)
+- `EnScene.paintLayer` vẽ lại 13 nền (room, park, kitchen, class, farm, night, home, river, beach, shop, garden, street, bedroom), mỗi nền 4 lớp: trời, xa, giữa, đất.
+  - Nền trong nhà có giấy dán tường rất nhạt, cửa sổ nhìn ra trời và 2–3 đồ đạc to đặt ở mép, chừa chỗ cho nhân vật đứng.
+  - Nền `night` dịu: xanh tím sẫm, trăng vàng nhạt, không có điểm trắng chói.
+- Lớp tĩnh `far` (trời và cảnh xa) và `near` (cảnh giữa và đất) vẽ một lần vào canvas ẩn (OffscreenCanvas nếu máy có) theo cỡ khung (`EnScene.layers`). Giữ tối đa 3 nền; nền cũ thì trả bộ nhớ. `EnScene.bgPaints` đếm số lần vẽ.
+- Mỗi nền có tối đa 2 vật động (`EnScene.BG_MOV`), chuyển động rất chậm: mây trôi 60 giây qua màn, cây và hoa đung đưa ±3° trong 4 giây, nước gợn, sao lấp lánh.
+- Máy quay: lớp xa trôi bằng nửa lớp gần (thị sai). Dưới chân nhân vật có bóng nhẹ.
+- Chỉnh EW3:
+  - Cáo khác mèo: mõm nhọn, má trắng xuống cổ, chóp tai và tất chân nâu sẫm, đuôi to, mắt hơi xếch.
+  - Lông mày lúc buồn nhướng ở đầu trong (trước đây vẽ ngược, trông như giận).
+  - Con vật có bản vẽ khi show thì đứng trên đất cạnh người nói, cỡ 60%. Trên màn chỉ có một con: cầm hay đưa thì con vật chuyển vào tay; con vật đang đứng trong dàn diễn thì không vẽ thêm.
+  - Ảnh bìa vẽ con vật bằng rối giấy. Bìa lưu dạng JPEG, giữ tối đa 24 bìa.
+  - Emoji trên canvas không còn bị mờ theo màu bóng.
+- Test `ew4-bgs`: 13 nền × 3 cỡ; mỗi nền ≤ 2 vật động; khung hình thường không vẽ lại lớp tĩnh; nền đêm không trắng chói; trên màn chỉ một con mèo. Ảnh `tests/out/ew4-bgs.png`.

@@ -11,7 +11,7 @@
 const EnFig = {
   INK:'#5b3a2e', EYE:'#3b2a22', W:0.026,
   DEF:{
-    fox:   {k:'animal', fur:'#f29a5b', belly:'#fff1dc', ear:'pointy', earIn:'#fff1dc', tail:'fox', snout:'#fff1dc', nose:'#4a2f25', feet:'#7a4a32'},
+    fox:   {k:'animal', fur:'#f29a5b', belly:'#fff1dc', ear:'pointy', earIn:'#fff1dc', earTip:'#6b4030', tail:'fox', snout:'#fff1dc', nose:'#4a2f25', feet:'#6b4030', socks:'#6b4030', muzzle:'long', slant:true},
     bear:  {k:'animal', fur:'#b7835a', belly:'#e7c9a6', ear:'round', earIn:'#e7c9a6', tail:'stub', snout:'#e7c9a6', nose:'#4a2f25'},
     bunny: {k:'animal', fur:'#fbf6ef', belly:'#ffffff', ear:'long', earIn:'#f7b7c8', tail:'puff', snout:'#ffffff', nose:'#f08fa8'},
     cat:   {k:'animal', fur:'#f3b562', belly:'#fff3df', ear:'pointy', earIn:'#f7c6c6', tail:'cat', nose:'#e88a9a', whisk:true, stripes:'#d98b3a'},
@@ -85,7 +85,7 @@ const EnFig = {
     if(o.rot) x.rotate(o.rot*f);
     const hy=R.hy, hr=R.hr, skin=D.skin || D.fur, isH=!!D.skin, bird=D.k==='bird';
     /* đuôi (sau thân) */
-    if(D.tail==='fox'){ x.save(); x.translate(-R.bx-.06, R.by+.06); x.rotate(-.7); this.ell(x, 0, 0, .15, .065, D.fur); this.ell(x, -.1, 0, .05, .045, '#fff8ee', 0, false); x.restore(); }
+    if(D.tail==='fox'){ x.save(); x.translate(-R.bx-.08, R.by+.05); x.rotate(-.75); this.ell(x, 0, 0, .19, .085, D.fur); this.ell(x, -.13, 0, .065, .06, '#fff8ee', 0, false); x.restore(); }
     else if(D.tail==='cat' || D.tail==='monkey'){ x.lineCap='round'; x.beginPath(); x.moveTo(-R.bx+.02, R.by+.1); x.quadraticCurveTo(-R.bx-.2, R.by+.05, -R.bx-.12, R.by-(D.tail==='monkey' ? .25 : .18)); x.strokeStyle=this.INK; x.lineWidth=.05; x.stroke(); x.strokeStyle=D.fur; x.lineWidth=.03; x.stroke(); }
     else if(D.tail==='dog'){ this.cap(x, -R.bx+.02, R.by+.06, -R.bx-.08, R.by-.06, .04, D.fur); }
     else if(D.tail==='puff') this.ell(x, -R.bx-.01, R.by+.09, .055, .055, '#ffffff');
@@ -95,6 +95,7 @@ const EnFig = {
     /* chân */
     const legCol=isH ? D.pants : bird ? D.feet : D.fur;
     for(const [hx, ft] of [[-R.px, st.lf], [R.px, st.rf]]){ this.cap(x, hx, R.py, ft[0], ft[1]-(bird ? .03 : .045), R.lt, legCol);
+      if(D.socks){ const k=.45, sx2=hx+(ft[0]-hx)*k, sy2=R.py+(ft[1]-.045-R.py)*k; this.cap(x, sx2, sy2, ft[0], ft[1]-.045, R.lt, D.socks); }
       this.ell(x, ft[0]+(ft[0]<0 ? -.02 : .02), ft[1]-.02, bird ? .05 : .055, .03, isH ? D.shoe : bird ? D.feet : D.feet || D.fur); }
     /* thân */
     this.ell(x, 0, R.by, R.bx, R.bry, isH ? D.shirt : D.fur);
@@ -110,7 +111,8 @@ const EnFig = {
     /* đầu (nghiêng quanh cổ) */
     x.save(); x.translate(0, hy+hr); x.rotate(st.tilt); x.translate(0, -hy-hr);
     const ear=D.ear;
-    if(ear==='pointy') for(const s of [-1, 1]){ this.tri(x, [s*hr*.25, hy-hr*.75, s*hr*.95, hy-hr*.35, s*hr*.82, hy-hr*1.35], D.fur); this.tri(x, [s*hr*.42, hy-hr*.8, s*hr*.82, hy-hr*.55, s*hr*.78, hy-hr*1.12], D.earIn, false); }
+    if(ear==='pointy') for(const s of [-1, 1]){ this.tri(x, [s*hr*.25, hy-hr*.75, s*hr*.95, hy-hr*.35, s*hr*.82, hy-hr*1.35], D.fur); this.tri(x, [s*hr*.42, hy-hr*.8, s*hr*.82, hy-hr*.55, s*hr*.78, hy-hr*1.12], D.earIn, false);
+      if(D.earTip) this.tri(x, [s*hr*.62, hy-hr*1.08, s*hr*.89, hy-hr*.98, s*hr*.82, hy-hr*1.35], D.earTip, false); }
     else if(ear==='round') for(const s of [-1, 1]){ this.ell(x, s*hr*.78, hy-hr*.78, hr*.34, hr*.34, D.fur); this.ell(x, s*hr*.78, hy-hr*.78, hr*.18, hr*.18, D.earIn, 0, false); }
     else if(ear==='long') for(const s of [-1, 1]){ this.ell(x, s*hr*.38, hy-hr*1.45, hr*.24, hr*.7, D.fur, s*.12); this.ell(x, s*hr*.38, hy-hr*1.42, hr*.11, hr*.5, D.earIn, s*.12, false); }
     else if(ear==='side') for(const s of [-1, 1]){ this.ell(x, s*hr*1.02, hy, hr*.3, hr*.3, D.fur); this.ell(x, s*hr*1.02, hy, hr*.17, hr*.17, D.earIn, 0, false); }
@@ -128,8 +130,8 @@ const EnFig = {
       if(closed){ x.beginPath(); x.arc(cx, ey, er*.8, .2, Math.PI-.2); x.strokeStyle=this.EYE; x.lineWidth=this.W*.9; x.stroke(); }
       else if(mood==='happy'){ x.beginPath(); x.arc(cx, ey+er*.4, er*.8, Math.PI+.25, -.25); x.strokeStyle=this.EYE; x.lineWidth=this.W; x.stroke(); }
       else { if(mood==='surprised' || ear==='frog') this.ell(x, cx, ey, er*1.15, er*1.15, '#ffffff', 0, false);
-        const up=P.eyes==='up' ? -er*.35 : 0; this.ell(x, cx, ey+up, er*.72, er*(mood==='surprised' ? .72 : .85), this.EYE, 0, false); this.ell(x, cx+er*.25, ey+up-er*.3, er*.26, er*.26, '#ffffff', 0, false); }
-      if(mood==='sad'){ x.beginPath(); x.moveTo(cx-s*er*.9, ey-er*1.5); x.lineTo(cx+s*er*.7, ey-er*1.9); x.strokeStyle=this.EYE; x.lineWidth=this.W*.8; x.stroke(); } }
+        const up=P.eyes==='up' ? -er*.35 : 0; this.ell(x, cx, ey+up, er*(D.slant ? .82 : .72), er*(mood==='surprised' ? .72 : D.slant ? .62 : .85), this.EYE, D.slant ? -s*.35 : 0, false); this.ell(x, cx+er*.25, ey+up-er*.3, er*.26, er*.26, '#ffffff', 0, false); }
+      if(mood==='sad'){ x.beginPath(); x.moveTo(cx-s*er*.9, ey-er*2.0); x.lineTo(cx+s*er*.8, ey-er*1.55); x.strokeStyle=this.EYE; x.lineWidth=this.W*.8; x.stroke(); } }
     if(D.glasses) for(const s of [-1, 1]){ x.beginPath(); x.arc(s*ex, ey, er*1.45, 0, Math.PI*2); x.strokeStyle=this.INK; x.lineWidth=this.W*.7; x.stroke(); }
     /* má hồng */
     if(!bird && ear!=='frog') for(const s of [-1, 1]) this.ell(x, s*hr*.62, ey+hr*.38, hr*.15, hr*.09, 'rgba(244,143,177,.45)', 0, false);
@@ -138,10 +140,12 @@ const EnFig = {
     if(bird){ const by=hy+hr*.22, op=m*.12*hr*2;
       if(!D.small){ this.ell(x, 0, by+hr*.04, hr*.46, hr*.17, D.beak); if(op>.004) this.ell(x, 0, by+hr*.2+op, hr*.36, hr*.1, D.beak); }   // vịt: mỏ dẹt, rộng
       else { this.tri(x, [-hr*.32, by-hr*.06, hr*.32, by-hr*.06, 0, by+hr*.2], D.beak); if(op>.004) this.tri(x, [-hr*.24, by+hr*.02+op, hr*.24, by+hr*.02+op, 0, by+hr*.28+op], D.beak); } }
-    else { const sn=D.snout && !isH; if(sn) this.ell(x, 0, hy+hr*.42, hr*.42, hr*.3, D.snout, 0, false);
-      if(D.nose) this.ell(x, 0, hy+hr*(sn ? .28 : .3), hr*.11, hr*.08, D.nose, 0, false);
+    else { const sn=D.snout && !isH;
+      if(D.muzzle==='long'){ this.tri(x, [-hr*.95, hy+hr*.05, hr*.95, hy+hr*.05, hr*.35, hy+hr*.75, 0, hy+hr*.92, -hr*.35, hy+hr*.75], D.snout, false); this.ell(x, 0, hy+hr*1.05, hr*.38, hr*.2, D.snout, 0, false); }   // má trắng chạy xuống cổ
+      else if(sn) this.ell(x, 0, hy+hr*.42, hr*.42, hr*.3, D.snout, 0, false);
+      const lm=D.muzzle==='long'; if(D.nose) this.ell(x, 0, hy+hr*(lm ? .6 : sn ? .28 : .3), hr*(lm ? .13 : .11), hr*.09, D.nose, 0, false);
       if(isH){ x.beginPath(); x.arc(0, hy+hr*.25, hr*.05, .3, Math.PI-.3); x.strokeStyle='rgba(91,58,46,.5)'; x.lineWidth=this.W*.6; x.stroke(); }
-      const my=hy+hr*(sn ? .56 : isH ? .5 : .45), mw=hr*(ear==='frog' ? .5 : .24);
+      const my=hy+hr*(lm ? .76 : sn ? .56 : isH ? .5 : .45), mw=hr*(ear==='frog' ? .5 : .24);
       if(m>.08 || oh){ const mh=oh ? hr*.14 : hr*.06+m*hr*.2; this.ell(x, 0, my+mh*.4, oh ? mh*.8 : mw*.75, mh, '#8a3b3b', 0, false); if(!oh && m>.3) this.ell(x, 0, my+mh*.85, mw*.4, mh*.35, '#f28b9a', 0, false); }
       else { x.beginPath(); if(sad) x.arc(0, my+mw*.7, mw*.6, Math.PI+.5, -.5); else x.arc(0, my-mw*.35, mw*.7, .45, Math.PI-.45); x.strokeStyle=this.EYE; x.lineWidth=this.W*.85; x.stroke(); }
       if(D.whisk){ x.strokeStyle='rgba(91,58,46,.6)'; x.lineWidth=this.W*.5; for(const s of [-1, 1]) for(const d of [-.06, .04]){ x.beginPath(); x.moveTo(s*hr*.35, hy+hr*.38); x.lineTo(s*hr*.95, hy+hr*.38+d*hr*3); x.stroke(); } } }
