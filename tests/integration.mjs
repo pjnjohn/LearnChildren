@@ -8552,9 +8552,10 @@ test('look-season: bản 215 (GD1) – giao diện theo mùa: đúng dịp theo 
         o.item=!!it; o.over=R ? [...document.querySelectorAll('#home button, #home .map-hit')].filter(b=>b!==it && !it.contains(b)).filter(b=>{ const q=b.getBoundingClientRect(); return q.width && q.left<R.right-2 && q.right>R.left+2 && q.top<R.bottom-2 && q.bottom>R.top+2; }).map(b=>b.className).join(',') : '';
         o.inView=R ? R.right<=innerWidth && R.bottom<=innerHeight : false;
         o.pos=[...document.querySelectorAll('#home .door, #home .map-hit, #home .tile')].map(n=>{ const q=n.getBoundingClientRect(); return Math.round(q.left)+','+Math.round(q.top)+','+Math.round(q.width); }).join(';');
+        { const rg=document.createRange(); rg.selectNodeContents(document.getElementById('homeTitle')); const T=rg.getBoundingClientRect(); o.onTitle=[...document.querySelectorAll('#home .sdtop svg > g')].filter(g=>{ const q=g.getBoundingClientRect(); return q.width && q.left<T.right && q.right>T.left && q.top<T.bottom && q.bottom>T.top; }).length; }
         o.anim=document.getAnimations().filter(a=>a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#seasonDeco') && a.playState==='running').length;
         return o; })()`);
-      eq([r.season, r.item, r.over, r.inView].join(), s + ',true,,true', `${d} ${mode}: dịp, món góc trong màn, không che nút ` + JSON.stringify(r));
+      eq([r.season, r.item, r.over, r.inView, r.onTitle].join(), s + ',true,,true,0', `${d} ${mode}: dịp, món góc trong màn, không che nút ` + JSON.stringify(r));
       if (base === null) base = r.pos; else eq(r.pos, base, `${s} ${mode}: vị trí ô trò y hệt mùa đông sáng`);
       const c = await ev(CONTRAST_JS); assert(!c.low.length, `${s} ${mode}: chữ đủ tương phản ` + JSON.stringify(c.low.slice(0, 4)));
       if (mode === 'light' || s === 'winter') await shot(`look-season-${s}-${mode}`);

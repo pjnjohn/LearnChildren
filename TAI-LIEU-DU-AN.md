@@ -860,3 +860,15 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - ảnh màn chính mùa đông và Tết khác nhau ≥ 8% điểm ảnh (đo được 37,7%);
   - bản đồ và đảo có lớp phủ theo mùa;
   - điện thoại dọc / ngang, iPad dọc: món góc không che nút.
+
+## 67. Chỉnh trang trí theo mùa (bản 217)
+- Vật treo trên dây (quả châu, bông tuyết, đèn ông sao, đèn lồng, hoa, cờ) chỉ đặt vào **khoảng trống thật** giữa các nút trên thanh trên, cách nhau ít nhất 84 px.
+  - Vùng cấm là mọi nút, phần chữ thật của tên app (đo bằng Range, vì `h1` giãn hết thanh) và món góc, cộng 16 px mỗi bên.
+  - Không còn quả châu đè chữ "Bé Học Vui", cũng không nấp sau nút.
+- Hoa mai trên cành Tết chỉ tránh tên app, vì cành nằm sau các nút. Hai đèn lồng treo ở hai khoảng trống bên phải.
+- Món góc "Hoa mai" vẽ trọn cành trong vòng tròn.
+- Bản đồ mùa đông: tuyết bám đúng mép mái của từng nhà (Chữ và số, sân khấu, phố Đóng vai, Nhà của bé), có giọt rủ.
+  - Lớp tuyết dùng cùng khung toạ độ với tranh của nhà đó.
+  - Không đặt trên bảng, nhãn hay avatar. Bỏ các cụm tuyết trôi lơ lửng như mây.
+- Đảo tiếng Anh mùa đông: vài mảng tuyết mỏng dưới chân mỗi nơi.
+- Test `look-season` kiểm thêm: không vật treo nào đè lên chữ tên app.
