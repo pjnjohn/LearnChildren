@@ -369,6 +369,15 @@ function renderParent(){
       const box=el('div','enseenw'); ws.forEach(w=>{ const g=EnSeen.get(w); box.appendChild(el('span','enw'+(EnSeen.known(w, lv) ? ' known' : ''), `${w} <small>${g.n} ${tr('lần','×')} · ${g.d} ${tr('ngày','d')}</small>${EnSeen.known(w, lv) ? ' ✅' : ''}`)); });
       r.appendChild(box); se.appendChild(r); });
     const rest=all.filter(([w])=>!inTopic.has(w)).slice(0, 30); if(rest.length){ const box=el('div','enseenw'); rest.forEach(([w, g])=>box.appendChild(el('span','enw', `${w} <small>${g.n} · ${g.d}${tr('ng','d')}</small>`))); se.append(el('b',null,tr('Từ khác','Other words')), box); }
+    /* GC1 phần 2 (bản 223): 🎬 kệ poster các tập con đã xem – không đếm, không chuỗi ngày; mỗi tập một câu gợi trò chuyện. Nạp kịch bản khi bố mẹ mở */
+    if(typeof EnScene==='object'){ const seen=store.get('enScn', {}) || {}; if(Object.keys(seen).length){ const dp=el('details','pfilms'); dp.appendChild(el('summary',null,'🎬 '+tr('Phim con đã xem – gợi ý trò chuyện','Films watched – talk ideas')));
+      dp.addEventListener('toggle', ()=>{ if(!dp.open || dp.dataset.on) return; dp.dataset.on='1'; const lv=levelNum(), F=lv===0 ? ['mn'] : ['mn', 'g'+Math.max(1, lv-1), 'g'+lv];
+        Promise.all([...new Set(F)].map(f=>EnScene.load(f))).then(()=>{ const box=el('div','pfgrid'); const L=EnScene.all().filter((x, i, A)=>x && x.id && A.indexOf(x)===i && EnScene.seen(EnScene.key(x))>0);
+          L.forEach(x=>{ const t=EN_TOPICS.find(y=>y.id===x.topic), keys=(x.keys || []).slice(0, 4).join(', ');
+            const ask=x.tips && x.tips[0] ? x.tips[0] : tr(`Hỏi con: “Trong phim có gì nhỉ?” – để con kể bằng tiếng Việt, gợi lại từ tiếng Anh: ${keys}.`, `Ask: “What was in the film?” – let them tell you; recall: ${keys}.`);
+            const c=el('div','pfcard', `<img alt=""><b>${x.title ? enSp(x.title) : (t ? t.en : x.id)}</b><small>💬 ${ask}</small>`); box.appendChild(c); EnScene.coverLater(c.querySelector('img'), x); });
+          if(!L.length) box.appendChild(el('p','psmall', tr('Chưa có phim nào.','No films yet.'))); dp.appendChild(box); }); });
+      se.appendChild(dp); } }
     const M=store.get('enMoments', []) || []; if(M.length){ se.append(el('b',null,'🌟 '+tr('Khoảnh khắc con làm được','Moments')));
       M.slice(0, 5).forEach(m=>se.append(el('p','psmall', tr(`Con nghe và chọn đúng “${m.w}” ngay lần đầu ở 3 ngày khác nhau`, `Picked “${m.w}” right first time on 3 different days`)+` · ${new Date(m.t).toLocaleDateString(LANG==='vi' ? 'vi-VN' : 'en-GB')}`))); }
     const wk=Math.floor(Date.now()/(7*864e5)); se.append(el('p','entip', '💡 '+tr('Gợi ý tuần này: ','This week: ')+EN_WEEK_TIPS[wk % EN_WEEK_TIPS.length]));

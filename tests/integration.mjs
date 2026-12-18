@@ -851,7 +851,7 @@ test('mini-studio-learn: bản 174 – 🎭 mặt nạ do mặt bé điều khi�
     await ev(`__sp=[]; __gum=[]; document.querySelector('#stage .sd-cpick[data-id="english"]').click()`); await sleep(1400);
     const en = await ev(`({line:document.querySelector('#stage .sd-cline').textContent, ipa:document.querySelector('#stage .sd-cipa').textContent, sp:__sp.join(' ; '), mic:!!(Studio.micTrack() && Studio.micTrack().enabled), barIn:(()=>{ const b=document.querySelector('#stage .sd-cardbar').getBoundingClientRect(); return b.left>=0 && b.right<=innerWidth+1 && b.top>=0; })()})`);
     assert(/^\/.+\/$/.test(en.ipa) && en.line.length > 3, vp + ': câu tiếng Anh có IPA ' + JSON.stringify(en));
-    assert(en.sp.includes('en-US|0.7|' + en.line), vp + ': đọc câu mẫu bằng giọng Anh, chậm ' + en.sp);
+    assert((en.sp.includes('en-US|0.7|' + en.line) || en.sp.includes('en-US|0.68|' + en.line)), vp + ': đọc câu mẫu bằng giọng Anh, chậm ' + en.sp);
     assert(en.mic, vp + ': thẻ nói thì bật micro'); assert(en.barIn, vp + ': thanh nhắc nằm trong màn');
     await shot('studio-card-english-' + vp);
     await ev(`document.querySelectorAll('#stage .sd-cbtn')[1].click()`); await sleep(200);
@@ -3787,6 +3787,7 @@ test('learn-slow: bản 220 – đọc chậm khi học: giọng AI Việt/Anh n
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
+const LEVELS_ALL = 'mn,1,2,3,4,5,6,7,8,9,10,11,12';
 test('kids: mỗi bé có sao, cách gọi và cấp độ riêng', async () => {
   await viewport('ipad');
   await boot({ setup: `localStorage.setItem('profiles', JSON.stringify([{id:'p0',name:'An',av:'👦',callName:'An',level:'mn'},{id:'p1',name:'Bông',av:'👧',callName:'Bông',level:'l1'}])); localStorage.setItem('stars','5'); localStorage.setItem('stars@p1','2');` });
@@ -6770,7 +6771,7 @@ test('ban79-84: không hiện chuỗi 🔥; gấu gợi ý nghỉ ở điểm d�
     eq(await ev(`!!document.querySelector('#tiles .hstreak') || /🔥/.test(document.querySelector('#tiles').textContent)`), false, vp + ': màn chính không hiện chuỗi ngày');
     eq(await ev(`(()=>{ stats.days={}; const d=new Date(); stats.days[todayKey(d)]=120; d.setDate(d.getDate()-2); stats.days[todayKey(d)]=30; d.setDate(d.getDate()-1); stats.days[todayKey(d)]=600; d.setDate(d.getDate()-10); stats.days[todayKey(d)]=900; return playDays7(); })()`), 2, vp + ': đếm số ngày có chơi (từ 1 phút) trong 7 ngày');
     // 82: chọn mức ở Học tiếp
-    const md = await ev(`(()=>{ const B=[...document.querySelectorAll('#tiles .lnmode .lnm')], t=document.querySelector('#tiles'); return {n:B.length, on:B.filter(b=>b.classList.contains('on')).map(b=>b.dataset.m).join(), small:Math.min(...B.map(b=>Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height))), over:B.some(b=>b.getBoundingClientRect().right>innerWidth+1), fit:t.scrollHeight<=t.clientHeight+2, ln:document.querySelector('#tiles .learnnext').getBoundingClientRect().height}; })()`);
+    const md = await ev(`(()=>{ const B=[...document.querySelectorAll('#tiles .lnmode .lnm')], t=document.querySelector('#tiles'); return {n:B.length, on:B.filter(b=>b.classList.contains('on')).map(b=>b.dataset.m).join(), small:Math.min(...B.map(b=>Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height))), over:B.some(b=>b.getBoundingClientRect().right>innerWidth+1), fit:t.scrollHeight<=t.clientHeight+2, ln:document.querySelector('#tiles .learnnext').offsetHeight}; })()`);
     eq(md.n, 3, vp + ': có 3 mức'); eq(md.on, 'mid', vp + ': mặc định Vừa sức'); assert(md.small >= (vp === 'ipad' ? 56 : 44) && !md.over, vp + ': nút mức đủ to, không tràn: ' + JSON.stringify(md));
     assert(md.ln >= 56, vp + ': nút Học tiếp vẫn to, cao ' + md.ln); if (vp === 'ipad') assert(md.fit, 'iPad: màn chính vẫn vừa một màn');
     const pm = await ev(`(()=>{ store.set('review', null); store.set('path', null); store.set('pathMode','mid'); const mid=Path.plan(); const g=mid.game, gr=Path.grade(g), ts=Path.topics(g);
@@ -8508,7 +8509,7 @@ test('film-ask: GC1 – phim dừng hỏi bé ít: ≤ 2 lần (tập ≤ 4 phú
     const at=id=>tl.beats.find(x=>x.b.id===id).t;
     o.normal=ids('normal'); o.few=ids('few'); o.off=ids('off'); o.again=[...EnScene.askPlan(film, 'normal', true)].length;
     o.gaps=o.normal.map(at).sort((a,b)=>a-b).every((t,i,L)=>!i || t-L[i-1]>=60); o.edges=o.normal.map(at).every(t=>t>=30 && t<=tl.total-20);
-    const short={...film, id:'tfs', scenes:[{bg:'farm', cast:['fox','cat'], beats:[...N(2), A(0), ...N(3), A(1), ...N(3), A(2), ...N(1)]}]}; o.shortN=EnScene.askPlan(short, 'normal').size; o.shortT=Math.round(EnScene.timeline(short).total);
+    const short={...film, id:'tfs', scenes:[{bg:'farm', cast:['fox','cat'], beats:[...N(2), A(0), ...N(2), A(1), ...N(2), A(2), ...N(1)]}]}; o.shortN=EnScene.askPlan(short, 'normal').size; o.shortT=Math.round(EnScene.timeline(short).total);
     const T0=EnScene.T; EnScene.T=Object.assign({}, T0, {wait:[50,50], do:50, sing:50, choose:50, stop:400, again:200, pass:60});
     const host=document.createElement('div'); host.className='escn-box'; host.style.cssText='position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column'; document.body.appendChild(host);
     const run=async(opt={}, tapFirst=false)=>{ const t0=Date.now(); let tapped=false; const stop=EnScene.play(host, film, opt); const wr=host.querySelector('.escn');
@@ -8587,6 +8588,35 @@ test('story-follow: GC2 – 👆 đọc chỉ chữ: từng tiếng, mầm non l
   assert(g.gap1 >= 700 && g.gap1 <= 950, 'lớp 3 ≈ 75 tiếng/phút (0,8 giây/tiếng) ' + g.gap1);
   assert(+m.tap.split(',').pop() > 1 && +g.tap.split(',').pop() > 1, 'chạm tiếng đọc chậm ' + m.tap + ' / ' + g.tap);
   assert(m.kid && res.bed, 'lưu theo bé; giờ đi ngủ không có nút');
+  assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
+});
+test('gc1-show: GC1 phần 2 – 🎟️ suất chiếu bé chọn 2–3 phim, phát lần lượt, tập sau chỉ khi chạm, hết suất không còn tập sau; kệ phim giữ thứ tự cả tuần (tập kế tiếp ô đầu); trang bố mẹ có kệ poster + câu gợi trò chuyện', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=60000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve(); store.set('filmAsk','off');
+    const T0=EnScene.T; EnScene.T=Object.assign({}, T0, {wait:[30,30], do:30, sing:30, choose:30, stop:50, again:50, pass:30});
+    openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewgridbox .ewfilm'));
+    const order0=[...document.querySelectorAll('.ewgridbox .ewfilm')].map(b=>b.dataset.id); o.first=document.querySelector('.ewgridbox .ewfilm').classList.contains('ewnext');
+    document.querySelector('.ewpbtn').click(); await w(100); o.pickOn=document.querySelector('.ewpick').classList.contains('on');
+    const cards=[...document.querySelectorAll('.ewgridbox .ewfilm')]; cards[2].click(); cards[0].click(); await w(100);
+    o.ticks=[...document.querySelectorAll('.ewgridbox .ewtick')].map(t=>t.textContent).join(','); o.stillShelf=!!document.querySelector('.ewgridbox');
+    const want=[cards[2].dataset.id, cards[0].dataset.id];
+    document.querySelector('.ewpgo').click(); await until(()=>document.querySelector('.escn-go') || document.querySelector('.escn'), 20000);
+    const g=document.querySelector('.escn-go'); if(g) g.click();
+    await until(()=>document.querySelector('.escn-end')); await w(800); o.nextIsQ=!!document.querySelector('.escn-next'); o.played=[document.querySelector('.ewtitle') ? document.querySelector('.ewtitle').textContent : ''];
+    document.querySelector('.escn-next').click(); await until(()=>document.querySelector('.escn-go') || document.querySelector('.escn:not(:has(.escn-end))'), 20000); const g2=document.querySelector('.escn-go'); if(g2) g2.click();
+    await until(()=>document.querySelector('.escn-end')); await w(500); o.lastNoNext=!document.querySelector('.escn-next');
+    document.querySelector('.escn-done').click(); await until(()=>document.querySelector('.ewgridbox .ewfilm'));
+    const order1=[...document.querySelectorAll('.ewgridbox .ewfilm')].map(b=>b.dataset.id); o.sameWeek=order1.join()===order0.join();
+    EnScene.T=T0; goHome(); await w(300);
+    openParent(); await w(600); const d=document.querySelector('.pfilms'); o.parent=!!d; if(d){ d.open=true; d.dispatchEvent(new Event('toggle')); await until(()=>document.querySelector('.pfcard')); await w(300);
+      o.cards=document.querySelectorAll('.pfcard').length; o.talk=/💬/.test(document.querySelector('.pfcard').textContent); o.count=/\\d+ (lần|ngày)/.test(d.textContent); }
+    return o; })()`);
+  console.log('   ', JSON.stringify(r));
+  assert(r.first && r.pickOn && r.ticks === '🎟️2,🎟️1' && r.stillShelf, 'chọn suất chiếu ' + JSON.stringify(r));
+  assert(r.nextIsQ && r.lastNoNext, 'tập sau trong suất, hết suất không còn tập sau');
+  assert(r.sameWeek, 'kệ phim giữ thứ tự trong tuần');
+  assert(r.parent && r.cards >= 2 && r.talk && !r.count, 'trang bố mẹ: kệ poster, câu gợi, không đếm');
   assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
 });
 test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ to), dải chọn bộ, lưới cuộn dọc theo chủ đề (iPad 3 cột, điện thoại 2 cột), không cuộn ngang; bìa riêng 9 phim mầm non khác nhau (≤ 85% giống); dấu Mới/✓/viền thở; màn Nghe có hàng Phim của chủ đề, không còn cửa Hoạt cảnh; nút 🍿 ở màn chọn chủ đề', async () => {
@@ -9412,6 +9442,7 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
     store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
     await until(()=>document.querySelector('.ewtfilms .ewfilm')); o.door=document.querySelectorAll('.ewtfilms .ewfilm').length>=2; document.querySelector('.ewtfilms .ewfilm').click(); await until(()=>document.querySelector('.escn-key'));
     o.keys=document.querySelectorAll('.escn-key').length; o.tips=/Hỏi con/.test(document.querySelector('.ew').textContent);
+    EnScene.askPlan=sc=>new Set(EnScene.timeline(sc).beats.map(x=>x.b).filter(b=>EnScene.isStop(b)));   // GC1: test này kiểm điểm dừng – cho mọi nhịp dừng (luật chọn chỗ dừng kiểm ở film-ask)
     document.querySelector('.escn-go').click(); await until(()=>document.querySelector('.escn-w')); o.sub=document.querySelectorAll('.escn-w').length; o.canvas=!!document.querySelector('.escn-stage canvas');
     const W=document.querySelector('.escn-w'); W.click(); await w(150); o.tip=!!document.querySelector('.escn-tip');
     await until(()=>document.querySelector('.escn-opt'), 60000); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;

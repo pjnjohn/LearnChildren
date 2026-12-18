@@ -25,7 +25,7 @@ const EnScene = {
   askMode(opt={}){ if(opt.bed || document.documentElement.dataset.mode==='dark') return 'off'; const m=store.get('filmAsk', 'normal'); return ['normal','few','off'].includes(m) ? m : 'normal'; },
   isStop(b){ return !!(b && (b.ask || b.wait || b.do || b.choose)); },
   /* dòng thời gian ước tính (giây) của từng nhịp – cùng công thức với tools/en_film_check.mjs */
-  timeline(sc){ const wpm=this.lvlOf(sc)==='mn' ? 90 : 110, out=[]; let t=0;
+  timeline(sc){ const l=this.lvlOf(sc), n=l==='mn' ? 0 : +l, wpm=n===0 ? 75 : n<=3 ? 90 : n<=5 ? 100 : n<=9 ? 120 : 150, out=[]; let t=0;   // tốc độ như RULES của en_film_check
     const lines=b=>[b.say, b.ask, b.yes, b.wait, b.narr, ...(b.sing || []), ...((b.choose || []).map(c=>c.say))].filter(Boolean);
     this.scenesOf(sc).forEach((s, si)=>{ if(si) t+=1; (s.beats || []).forEach(b=>{ out.push({b, t}); const L=lines(b); t+=L.reduce((a, x)=>a+String(x).split(/\s+/).filter(Boolean).length, 0)/wpm*60+L.length*2; }); });
     return {beats:out, total:t}; },

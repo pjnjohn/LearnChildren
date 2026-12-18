@@ -1013,3 +1013,21 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - Đọc nghĩa tiếng Việt sau lần nhắc chậm của tiếng Anh: nhiều chỗ trong Thế giới tiếng Anh đã tự đọc nghĩa, cần rà từng chỗ để không đọc 2 lần.
   - Thử noise_scale (A/B, cần đo).
   - Trò nghe cặp tối thiểu, nhấn âm cuối: `js/en-phonics.js` đang do phiên khác làm, chưa có trên nhánh.
+
+## 73. Rạp phim GC1 phần 2 (bản 223)
+- 🎟️ "Suất chiếu của bé" (`js/english-world.js`): bé chạm nút rồi chọn 2–3 phim trên kệ (vé 🎟️1, 🎟️2, 🎟️3; chạm lại để bỏ), bấm ▶ Bắt đầu.
+  - Phim phát lần lượt (`playFilm(x, back, q)`). Tập sau trong suất vẫn chỉ chạy khi bé chạm poster.
+  - Hết suất thì màn kết không còn nút tập sau.
+  - Biến trạng thái là `showQ` (đừng đặt tên `pick`: trùng hàm `pick()` chung của app).
+- Kệ một bộ phim (bộ không chia chủ đề) xếp theo lộ trình: tập kế tiếp ở ô đầu, rồi theo tập. Thứ tự giữ nguyên cả tuần (`cineWeek`, theo quy tắc thứ tự cố định).
+- Trang bố mẹ, mục Tiếng Anh: "🎬 Phim con đã xem – gợi ý trò chuyện". Mỗi phim có bìa và một câu gợi ý (`tips[0]` của phim, không có thì câu chung kèm từ đích). Không đếm, không chuỗi ngày. Kịch bản chỉ nạp khi bố mẹ mở mục.
+- `en_film_check`:
+  - độ dài tập mầm non 2–4 phút, lớp 1–3 là 4–7 phút;
+  - cách chọn chỗ dừng dùng đúng tốc độ đọc (wpm) của từng cấp. `EnScene.timeline` dùng cùng các số đó: mầm non 75, lớp 1–3 90, lớp 4–5 100, lớp 6–9 120, lớp 10–12 150.
+  - Phim `animals-film2` bớt 2 câu lặp cho vừa 4 phút.
+- Lỗi do bộ test đầy đủ bản 220 tìm ra, đã sửa:
+  - Màn chính iPad có hàng Học tiếp thì dư 4 px (từ khi Nhà của bé là ô thứ 6). Màn chính có hàng Học tiếp nay mang class `.htight`: ô cửa thấp hơn, biểu tượng nhỏ hơn một chút.
+  - Test `kids`: bản 220 lỡ xoá dòng `LEVELS_ALL`, đã đặt lại.
+  - `mini-studio-learn`: tốc độ đọc 0,68.
+  - `ban79-84`: đo nút Học tiếp bằng `offsetHeight`, không đo lúc đang chạy hiệu ứng.
+- Test: `gc1-show` (mới); `english-scenes` cho mọi nhịp đều dừng (luật chọn chỗ dừng đã kiểm ở `film-ask`).

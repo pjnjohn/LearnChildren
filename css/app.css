@@ -1894,10 +1894,15 @@ body.inroom #mascot, body.inroom #seasonDeco .sditem{display:none !important}
 .hr-sw{width:72px;height:64px;border-radius:12px;display:grid;place-items:center;font-size:18px;overflow:hidden}
 .hr-sw svg{width:100%;height:100%}
 .hr-close{position:absolute;right:10px;top:50%;translate:0 -50%;min-width:56px;min-height:64px;font-size:26px}
-.door .dic.dthumb{width:clamp(56px,9vh,96px);height:clamp(56px,9vh,96px);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.8);display:block}
+.door .dic.dthumb{width:clamp(48px,8vh,96px);height:clamp(48px,8vh,96px);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.8);display:block}
 .door .dic.dthumb img{width:100%;height:100%;object-fit:cover;display:block}
 @media (prefers-reduced-motion:reduce){.hr-wig,.hr-sway,.hr-squish{animation-duration:.01s}}
 .hr-quilt{position:absolute;pointer-events:none;z-index:1}
 .hr-quilt svg{width:100%;height:100%;display:block}
 .hr-bear{z-index:1}
 @media (max-width:560px){.hr-gift span{display:none}.hr-gift{padding:6px 12px}}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0}.pfcard{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:14px;background:var(--bg1)}.pfcard img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;opacity:0;background:rgba(0,0,0,.05)}.pfcard img.on{opacity:1}.pfcard small{line-height:1.35}
+.ewpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.ewpick .btn{margin:0;min-height:56px;min-width:0;padding:8px 18px;font-size:clamp(17px,2.2vw,21px)}.ewpick .ewpgo,.ewpick .ewpno,.ewpick .ewphint{display:none}.ewpick.on .ewpgo,.ewpick.on .ewpno{display:inline-flex}.ewpick.on .ewphint{display:inline;font-weight:700;color:var(--ew-text,inherit)}.ewpick.on .ewpbtn{display:none}.ewpick .ewpgo:disabled{opacity:.45}
+.ewcinema.picking .ewweek{pointer-events:none;opacity:.45}.ewfilm{position:relative}.ewfilm .ewtick{position:absolute;right:8px;top:8px;padding:3px 10px;border-radius:12px;background:#fffbea;color:#6a4b00;font-style:normal;font-weight:800;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2}.ewfilm.picked{outline:4px solid #f6c75c;outline-offset:2px}
+[data-mode=dark] .ewfilm .ewtick{background:#3b3420;color:#ffe7a3}
+.htight .door{min-height:clamp(100px,16vh,230px);padding:8px 8px}.htight .door .dic{font-size:clamp(40px,6.5vh,84px)}.htight .door .dic.dthumb{width:clamp(44px,6.5vh,84px);height:clamp(44px,6.5vh,84px)}

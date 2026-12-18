@@ -43,8 +43,8 @@ const CAST = Object.keys(Function('return ' + esrc.match(/CAST:(\{[^}]*\})/)[1])
 
 /* luật theo giai đoạn */
 const RULES = {
-  mn:   { name: 'mầm non',  keys: [4, 6], hear: 8, pics: 3, cover: 1, stops: [6, 10], len: 5,  wpm: 75,  min: [3, 5],  kb: 6 },
-  g13:  { name: 'lớp 1–3',  keys: [1, 8], hear: 8, pics: 3, cover: 1, stops: [5, 8],  len: 7,  wpm: 90,  min: [4, 8],  kb: 8 },
+  mn:   { name: 'mầm non',  keys: [4, 6], hear: 8, pics: 3, cover: 1, stops: [6, 10], len: 5,  wpm: 75,  min: [2, 4],  kb: 6 },
+  g13:  { name: 'lớp 1–3',  keys: [1, 8], hear: 8, pics: 3, cover: 1, stops: [5, 8],  len: 7,  wpm: 90,  min: [4, 7],  kb: 8 },
   g45:  { name: 'lớp 4–5',  keys: [5, 8], hear: 3, serie: 7, cover: 0.98, cefr: 'A1', stops: [1, 3], len: 12, wpm: 100, min: [3, 5], kb: 8 },
   g69:  { name: 'lớp 6–9',  keys: [5, 8], hear: 3, serie: 7, cover: 0.96, cefr: 'A2', stops: [1, 2], choose: 1, len: 16, wpm: 120, min: [5, 7], kb: 10 },
   g1012:{ name: 'lớp 10–12', keys: [6, 10], hear: 3, cover: 0.95, cefr: 'B1', stops: [0, 1], len: 22, wpm: 150, min: [6, 10], kb: 10 } };
@@ -110,7 +110,7 @@ for (const f of FILMS) {
   if (min < R.min[0] || min > R.min[1]) err('time', `ước tính ${min} phút (cần ${R.min[0]}–${R.min[1]})`);
   // GC1 (bản 222): phim dừng hỏi bé ít – cùng cách chọn với EnScene.askPlan: tối đa 2 lần (tập ≤ 4 phút) / 3 lần, cách nhau ≥ 60 giây,
   // không trong 30 giây đầu và 20 giây cuối. Các nhịp khác diễn kiểu không dừng. Phim phải có ít nhất 1 chỗ dừng hợp lệ
-  { const wpm = l === 'mn' ? 90 : 110, tl = []; let t = 0;
+  { const wpm = R.wpm, tl = []; let t = 0;
     S.forEach((s, si) => { if (si) t += 1; for (const b of s.beats || []) { tl.push({ b, t }); const L = linesOf(b); t += L.reduce((a, x) => a + String(x).split(/\s+/).filter(Boolean).length, 0) / wpm * 60 + L.length * 2; } });
     const max = t <= 240 ? 2 : 3, rank = b => b.ask ? 0 : b.choose ? 1 : b.do ? 2 : 3, pick = [];
     for (const c of tl.filter(x => (x.b.ask || x.b.wait || x.b.do || x.b.choose) && x.t >= 30 && x.t <= t - 20).sort((a, b) => rank(a.b) - rank(b.b) || a.t - b.t)) { if (pick.length >= max) break; if (pick.every(p => Math.abs(p.t - c.t) >= 60)) pick.push(c); }

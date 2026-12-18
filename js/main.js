@@ -124,7 +124,7 @@ function renderHome(){
     row.append(b, md); box.appendChild(row);
   }
   // 🏠 bản 219 (NB2): dải Góc của bé bỏ – Nhà của bé là một ô cửa cỡ thường trong lưới (xem HomeRoom.door)
-  box.classList.remove('hascorner');
+  box.classList.remove('hascorner'); box.classList.toggle('htight', !!box.querySelector('.lnrow'));   // có hàng Học tiếp: ô cửa gọn lại một chút để vẫn vừa một màn (từ khi Nhà của bé là ô thứ 6)
   // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì mở được rương vàng. Không hiện chuỗi ngày (bản 79): bé vắng không mất gì
   const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){
