@@ -25,10 +25,12 @@ Liên quan:
 - **Giọng.** Câu tiếng Anh do Piper đọc trong máy, không tệp âm thanh.
 - Mỗi bản một commit và có test riêng. Push lên main sau khi test qua. Chạy toàn bộ test một lần cuối đợt. Báo cáo bằng tiếng Việt.
 
-## CM1. Thẻ "Trò chuyện sau phim"
+## CM1. "Trò chuyện sau phim" (ở trang bố mẹ)
+
+> **Sửa 2026-12-18 theo chủ dự án (Bản 196):** không đặt câu hỏi, thẻ hay hộp thoại cho người lớn trên màn của bé. Mọi thứ cho bố mẹ chỉ ở trang bố mẹ.
 
 - **Công tắc.** Khu bố mẹ có công tắc mới `settings.coView`: "👪 Bố mẹ thường ngồi cùng con khi học tiếng Anh". Mặc định tắt.
-- **Khi bật.** Hết phim (PHIM0), hết truyện tiếng Anh hoặc hết chant, màn kết thúc hiện thêm một thẻ nhỏ gập được, viết cho bố mẹ, gồm 3 bước:
+- **Khi bật.** Màn hết phim, truyện, chant của bé **không thay đổi**. Ở trang bố mẹ có mục "Con vừa xem hôm nay": liệt kê phim, truyện, chant bé đã xem trong ngày (lấy từ `enScn` và sổ truyện). Mỗi mục mở ra 3 bước:
   1. **Hỏi** (tiếng Việt). Câu lấy từ `tips` của phim hoặc truyện. Nếu không có thì sinh theo từ khoá, ví dụ "Con chỉ cho bố mẹ con {vi} đâu? Tiếng Anh gọi là gì nhỉ?".
   2. **Chờ.** "Đếm thầm tới 5, để con nghĩ."
   3. **Khen hoặc nói thêm.**
@@ -36,7 +38,7 @@ Liên quan:
      - Con chưa nói: chạm 🔊 cho app đọc mẫu, rồi hỏi lại một lần.
 - **Ghi nhận.** Nút "✅ Đã trò chuyện" ghi một lượt vào `store.enTalk` (ngày, phim, chủ đề). Không hiện gì cho bé.
 - **Khu bố mẹ.** Hiện "Tuần này đã trò chuyện tiếng Anh: N lần". Không mục tiêu, không đỏ xanh. Mục tiêu thuộc CM3.
-- **Tránh trùng.** Với tiếng Anh, `Talk.text()` nhường chỗ cho thẻ này để không hiện hai câu gợi ý.
+- **Tránh trùng.** Giữ `Talk.text()` như hiện nay, theo quyết định của Bản 196 về chỗ hiện câu gợi ý.
 - **Test `cm1-coview`:**
   - tắt thì không có thẻ;
   - bật thì có đủ 3 bước;
@@ -110,7 +112,7 @@ Liên quan:
   - Mỗi tuần tối đa 3 thẻ, xoay vòng sự thật → mẹo → khen.
   - Thẻ sự thật, ví dụ: "Trẻ học nói nhờ lượt hỏi qua lại, không nhờ nghe nhiều."
   - Thẻ khen dựa trên dữ liệu thật, ví dụ "Tuần này con đã quen thêm 4 từ: cat, dog…".
-  - Hiện ở khu bố mẹ, và ở màn hết phim nếu `coView` đang bật (một thẻ mỗi ngày).
+  - Chỉ hiện ở khu bố mẹ.
 - **Test `cm3-goal`:**
   - không có chữ "lỡ", "chuỗi", "streak";
   - chưa đạt mục tiêu thì không có câu nào;

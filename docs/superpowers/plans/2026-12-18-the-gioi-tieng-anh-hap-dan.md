@@ -111,5 +111,5 @@ Liên quan: `docs/superpowers/plans/2026-12-17-the-gioi-mon-hoc.md` (⭐ ẩn to
 
 ## Đã chốt 2026-12-18
 
-1. Hỏi bố mẹ trước khi tải giọng AI 83 MB.
+1. ~~Hỏi bố mẹ trước khi tải giọng AI 83 MB.~~ **Chủ dự án thay (Bản 197):** giọng AI chưa có thì tự tải ngầm, `settings.enAIDl` đã bỏ.
 2. 5 chủ đề mầm non: Family, Toys, Food, Feelings, Shapes.

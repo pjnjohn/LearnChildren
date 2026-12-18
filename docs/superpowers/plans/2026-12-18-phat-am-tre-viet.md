@@ -69,14 +69,14 @@ Liên quan:
 ## PA3. Vòng "Nghe – Nói – Nghe lại" (lớp 1 trở lên)
 
 - Chỉ chạy khi bố mẹ đã bật ghi âm (dùng chung `settings.enRec` của L6, hoặc công tắc `KidRec` nếu L6 chưa có).
-- **Ở đâu:** trong "Nghe kỹ nào", sau 3 lượt nghe đúng liên tiếp của một cặp, hiện nút mời "🎤 Con nói thử nhé?". Không bắt.
+- **Ở đâu:** trong "Nghe kỹ nào", sau 3 lượt nghe đúng liên tiếp của một cặp, hiện một nút thường "🎤" cạnh cặp tranh, không có câu hỏi hay thẻ mời (Bản 196). Không bắt.
 - **Cách chạy:**
   1. Giọng mẫu.
   2. Bé nói, app ghi tối đa 3 giây.
   3. Phát giọng mẫu, giọng bé, rồi giọng mẫu lần nữa, kèm hai hình sóng (`AnalyserNode`), không số.
 - **Giới hạn:** mỗi từ tối đa 3 lần nghe giọng mình liền nhau, sau đó chỉ còn nút "Xong".
 - **Lời duy nhất** là `hint` của đích, ví dụ "Nghe kỹ âm cuối nhé!". Không nhận xét đúng sai.
-- **Quyền micro:** chỉ xin khi bé bấm lần đầu. Bị chặn thì hiện hướng dẫn cho bố mẹ, không im lặng. Dùng lại luồng micro iOS của Bản 188.
+- **Quyền micro:** chỉ xin khi bé bấm lần đầu. Bị chặn thì nút 🎤 mờ đi, và hướng dẫn bật lại nằm ở trang bố mẹ (Bản 196), không hiện trên màn của bé. Dùng lại luồng micro iOS của Bản 188.
 - **Test `pa3-echo`:**
   - `enRec` tắt thì không có nút 🎤 và không gọi `getUserMedia`;
   - tối đa 3 lần nghe lại;

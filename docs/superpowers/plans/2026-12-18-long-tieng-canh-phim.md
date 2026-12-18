@@ -34,7 +34,9 @@ Ngày: 2026-12-18
 
 ### Chọn đoạn
 
-- Màn hết phim có thêm nút "🎙️ Con lồng tiếng nhé?". Nút chỉ hiện khi `enRec` đang bật và bé từ lớp 1 trở lên.
+> **Sửa 2026-12-18 theo chủ dự án (Bản 196):** không đặt câu hỏi, thẻ hay hộp thoại cho người lớn trên màn của bé. Mọi thứ cho bố mẹ chỉ ở trang bố mẹ.
+
+- Màn hết phim có thêm một nút thường "🎙️ Lồng tiếng", đứng cạnh 🔁 và ✅, không có câu hỏi hay thẻ mời. Nút chỉ hiện khi `enRec` đang bật và bé từ lớp 1 trở lên.
 - App tự chọn đoạn từ dữ liệu phim.
   - Lấy 2–4 câu `say` liên tiếp của **một** nhân vật, cùng các câu xen giữa của nhân vật khác.
   - Đoạn dài 20–60 giây, ước tính theo công thức thời lượng của PHIM1.
@@ -77,9 +79,8 @@ Ngày: 2026-12-18
 
 ### Mời lại
 
-- Khoảng 7 ngày sau lần thu cuối, kệ Rạp phim hiện một thẻ nhỏ "🎙️ Lồng tiếng lại cảnh tuần trước?".
-- Mỗi lúc chỉ có một thẻ như vậy.
-- Không nhắc nữa nếu bé bỏ qua 2 lần.
+- Không có thẻ mời. Khoảng 7 ngày sau lần thu cuối, bìa phim trên kệ Rạp phim có thêm dấu nhỏ 🎙️. Bé tự bấm nếu muốn.
+- Dấu này tự mất sau 7 ngày nữa.
 
 ### Test `lt1-dub`
 
@@ -89,7 +90,7 @@ Ngày: 2026-12-18
 4. Xem lại: vai của bé dùng bản ghi, vai khác gọi Piper.
 5. Lưu đúng hai bản (lần đầu, lần mới nhất). Lần 6 không thu được.
 6. Không có `sfx.bad`, không có điểm hay số trên màn.
-7. Thẻ mời lại hiện sau 7 ngày giả lập. Bỏ qua 2 lần thì không hiện nữa.
+7. Dấu 🎙️ hiện trên bìa sau 7 ngày giả lập, không có thẻ hay hộp thoại.
 8. Dung lượng vượt 15 MB thì xoá bản cũ nhất chưa ghim.
 
 ## LT2. 📜 Đọc diễn theo vai (lớp 3 trở lên)

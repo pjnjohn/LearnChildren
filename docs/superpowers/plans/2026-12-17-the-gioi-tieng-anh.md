@@ -45,7 +45,7 @@ Ngày: 2026-12-17 · Nguồn: `reports/Học tiếng Anh cho bé.md` (đọc tr�
 - `js/core.js`:
   - Thêm cách chọn gói giọng tiếng Anh theo `settings.enAccent` (`'us'` | `'uk'`, mặc định `'us'`).
   - Câu tiếng Anh có trong gói thì phát file. Không có thì dùng giọng của máy như hiện nay.
-  - Giữ nguyên gói tiếng Việt (hoaimy, namminh).
+  - ~~Giữ nguyên gói tiếng Việt (hoaimy, namminh).~~ Bản 197 đã bỏ hẳn gói mp3: giọng chỉ còn AI, chưa có thì giọng máy.
 - Tải gói theo cách gói tiếng Việt đang làm: tải ngầm, có bộ đệm riêng trong `sw.js`, có giới hạn dung lượng.
   - Chỉ tải gói của giọng đang chọn.
   - Đổi giọng thì tải gói mới và xoá gói cũ.

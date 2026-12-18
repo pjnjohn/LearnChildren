@@ -40,7 +40,7 @@ Còn thiếu năm điều:
 
 ## Quyết định (phiên nghiên cứu chốt)
 
-1. **Không có tin nhắn hay thông báo đẩy.** App chạy offline và không có máy chủ. Thẻ tuần chỉ hiện ở khu bố mẹ và ở màn hết phim, khi bố mẹ đã bật "Bố mẹ ngồi cùng".
+1. **Không có tin nhắn hay thông báo đẩy.** App chạy offline và không có máy chủ. Thẻ tuần và thẻ "Trò chuyện sau phim" chỉ ở trang bố mẹ. Màn của bé không có thẻ hay câu hỏi cho người lớn (chủ dự án chốt ở Bản 196).
 2. **Mục tiêu tuần chỉ bố mẹ thấy.** Bố mẹ chọn 2, 3 hoặc 5 tối mỗi tuần. App hiện "tuần này đã có 2 tối cùng con". Không chuỗi, không chữ "lỡ", không nhắc khi chưa đạt. Tuần mới bắt đầu lại nhẹ nhàng.
 3. **Câu sinh hoạt.**
    - 4 sinh hoạt: ăn, tắm, ngủ, ra ngoài.
