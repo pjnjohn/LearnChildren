@@ -8215,6 +8215,43 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
   assert(r.full, 'bố mẹ giới hạn số phim mỗi ngày: đủ thì không mở phim ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('english-film-mn: PHIM2 – phim mầm non: mỗi chủ đề 3 phim (Gặp bạn, Chuyện nhỏ, Hát cùng cáo), ep 1–9 không trùng, mọi phim qua en_film_check, ≤ 12 emoji; chạy hết phim 2 mỗi chủ đề (đồng hồ giả lập), có ➡️ sang phim 3; sổ xem ghi theo từng phim; kệ "Cáo và các bạn"', async () => {
+  const { execFileSync } = await import('node:child_process');
+  let chk = ''; try { chk = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_film_check.mjs'), '--json', '--file', path.join(ROOT, 'js/en-scenes/mn.js')], { encoding: 'utf8' }); } catch (e) { chk = e.stdout || String(e); }
+  const C = JSON.parse(chk); eq(C.errors.map(x => x.film + ' ' + x.rule + ': ' + x.issue).join(' | '), '', 'mọi phim mầm non qua en_film_check');
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve(); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;
+    EnScene.T={wait:[60, 40], ask:[60, 120], do:40, sing:20, choose:60};
+    await EnScene.load('mn'); const F=EnScene.all().filter(x=>EnScene.lvlOf(x)==='mn');
+    const by={}; F.forEach(x=>{ (by[x.topic]=by[x.topic] || []).push(x.id); }); o.topics=Object.keys(by).length; o.per=Object.values(by).map(a=>a.length).join(',');
+    o.eps=F.map(x=>x.ep).sort((a, b)=>a-b).join(','); o.series=[...new Set(F.map(x=>x.series))].join(',');
+    const emo=s=>(String(s).match(/\\p{Extended_Pictographic}/gu) || []).length ? String(s) : '';
+    o.emoji=Math.max(...F.map(x=>new Set([...EnScene.scenesOf(x).flatMap(s=>s.cast || []).map(c=>EnScene.CAST[c]), ...x.keys.map(k=>EnScene.pic(x, k))].map(emo).filter(Boolean)).size));
+    o.main=EnScene.key(EnScene.of('animals')); o.k2=EnScene.key(EnScene.of('animals-film2'));
+    const host=el('div'); host.style.cssText='position:fixed;inset:0;background:#fff;z-index:99'; document.body.appendChild(host); o.ends=[]; o.next=[];
+    const byId=id=>F.find(x=>x.id===id);
+    for(const t of ['animals', 'colors', 'body']){ const f=byId(t+'-film2'), f3=byId(t+'-film3'); host.innerHTML='';
+      const stop=EnScene.play(host, f, {next:()=>f3}); o.ends.push(await until(()=>host.querySelector('.escn-end'), 60000)); o.next.push(!!host.querySelector('.escn-next')); stop(); }
+    host.remove(); o.bad=bad; sfx.bad=sb;
+    const S=store.get('enScn', {}), V=store.get('enFilmViews', {}); o.seen2=(S['animals-film2'] || []).length; o.seenTopic=(S.animals || []).length; o.v2=V['animals-film2']; o.v1=V.animals || 0; o.seen3=EnScene.seen('animals-film3');
+    store.set('enwTopic','animals'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
+    document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelectorAll('.ewfilm').length>=9);
+    o.cards=new Set([...document.querySelectorAll('.ewfilm')].map(b=>b.dataset.id)).size; o.shelf=[...document.querySelectorAll('.ewshelf h3')].map(h=>h.textContent).join('|');
+    const card=id=>document.querySelector('.ewfilm[data-id="'+id+'"]'); o.r2=card('animals-film2').textContent.includes('🔁'); o.r3=card('animals-film3').textContent.includes('🔁');
+    goHome(); await w(200); return o; })()`);
+  const J = JSON.stringify(r);
+  assert(r.topics === 3 && r.per === '3,3,3', 'mỗi chủ đề mầm non 3 phim ' + J);
+  eq(r.eps, '1,2,3,4,5,6,7,8,9', 'ep 1–9 không trùng (➡️ Phim tiếp đi đúng thứ tự)'); eq(r.series, 'cao-mn', 'cùng bộ cao-mn');
+  assert(r.emoji <= 12, '≤ 12 emoji mỗi phim ' + J);
+  assert(r.main === 'animals' && r.k2 === 'animals-film2', 'phim 1 giữ sổ theo chủ đề, phim khác theo id ' + J);
+  assert(r.ends.every(Boolean) && r.next.every(Boolean), 'chạy hết phim 2 của mỗi chủ đề, có ➡️ sang phim 3 ' + J);
+  eq(r.bad, 0, 'không âm báo sai');
+  assert(r.seen2 >= 1 && r.v2 === 1 && r.seenTopic >= 1 && r.v1 === 0 && r.seen3 === 0, 'sổ xem ghi theo từng phim (chủ đề vẫn có dấu đã xem) ' + J);
+  assert(r.cards >= 9 && /Cáo và các bạn|Fox and Friends/.test(r.shelf) && !/cao-mn/.test(r.shelf), 'kệ hiện đủ 9 phim, tên bộ dễ đọc ' + J);
+  assert(r.r2 && !r.r3, '🔁 chỉ trên phim đã xem ' + J);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 6 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp; bản 201: tự gọi tên, gọi người vắng, người lớn nói my mother)', async () => {
   const { execFileSync } = await import('node:child_process');
   const mk = (edit) => { const beats = [];

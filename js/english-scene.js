@@ -31,8 +31,11 @@ const EnScene = {
   all(){ return typeof window.EN_SCENES==='object' && window.EN_SCENES ? Object.values(window.EN_SCENES) : []; },
   async forTopic(t){ await this.load(this.file(t)); return this.of(t.id); },
   seen(id){ const o=store.get('enScn', {}) || {}; return (o[id] || []).length; },
-  mark(id){ const o=store.get('enScn', {}) || {}, d=EnSeen.day(); o[id]=(o[id] || []).filter(x=>x!==d).concat(d).slice(-10); store.set('enScn', o);
-    const v=store.get('enFilmViews', {}) || {}; v[id]=(v[id] || 0)+1; store.set('enFilmViews', v);
+  /* PHIM2 (bản 202): mỗi chủ đề có thể nhiều phim – phim 1 có khoá = id chủ đề (sổ cũ giữ nguyên), phim khác ghi theo id riêng */
+  key(sc){ return !sc ? '' : this.of(sc.topic)===sc || !sc.id ? sc.topic : sc.id; },
+  mark(id, film){ const o=store.get('enScn', {}) || {}, d=EnSeen.day(), k=film || id;
+    for(const x of new Set([id, k])) o[x]=(o[x] || []).filter(y=>y!==d).concat(d).slice(-10); store.set('enScn', o);
+    const v=store.get('enFilmViews', {}) || {}; v[k]=(v[k] || 0)+1; store.set('enFilmViews', v);
     const day=store.get('enFilmDay', null) || {}; store.set('enFilmDay', day.d===d ? {d, n:(day.n || 0)+1} : {d, n:1}); },
   views(id){ return (store.get('enFilmViews', {}) || {})[id] || 0; },
   /* bố mẹ giới hạn số phim mỗi ngày (0 = không giới hạn) */
@@ -246,12 +249,12 @@ const EnScene = {
     wrap.__stop=stop;
     (async()=>{ await wait(300);
       /* lần xem thứ hai trở đi: cáo mời nói cùng */
-      if(self.seen(sc.topic)>0 || opt.again){ setSub('', 'fox'); sub.innerHTML=''; vi.textContent=''; await say(tr('Lần này con nói cùng cáo nhé!','This time, say it with Fox!')); }
+      if(self.seen(self.key(sc))>0 || opt.again){ setSub('', 'fox'); sub.innerHTML=''; vi.textContent=''; await say(tr('Lần này con nói cùng cáo nhé!','This time, say it with Fox!')); }
       for(let i=0; i<S.length; i++){ if(stopped) return; if(i>0) await transition(i);
         for(const b of (S[i].beats || [])){ if(stopped) return;
           if(b.ask) await ask(b); else if(b.wait) await waitBeat(b); else if(b.do) await doBeat(b); else if(b.choose) await choose(b);
           else if(b.narr) await narr(b); else if(b.sing) await sing(b); else if(b.say) await line(b); } }
-      if(stopped) return; this.mark(sc.topic); this.runs++; sub.innerHTML=''; askBox.innerHTML=''; vi.textContent='';
+      if(stopped) return; this.mark(sc.topic, this.key(sc)); this.runs++; sub.innerHTML=''; askBox.innerHTML=''; vi.textContent='';
       const end=el('div','escn-end'), re=el('button','btn escn-again','🔁 '+tr('Xem lại','Watch again')), ok=el('button','btn escn-done','✅ '+tr('Xong','Done'));
       re.onclick=()=>{ sfx.tap(); stop(); self.play(box, sc, Object.assign({}, opt, {again:true})); }; ok.onclick=()=>{ sfx.tap(); stop(); opt.back && opt.back(); };
       end.append(re, ok);

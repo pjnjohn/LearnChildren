@@ -539,11 +539,11 @@ function startEnWorld(stage){
     const files=LV===0 ? ['mn'] : LV===1 ? ['mn', 'g1'] : ['g'+(LV-1), 'g'+LV];
     Promise.all(files.map(f=>EnScene.load(f))).then(()=>{ if(my!==gen) return; const F=films(); box.innerHTML='';
       if(!F.length){ box.appendChild(pal('Rạp phim chưa có phim cho bé, mình nghe truyện nhé!','No films yet – try a story!', true)); return; }
-      const card=x=>{ const b=el('button','ewfilm', `<img alt="" src="${EnScene.cover(x)}"><b>${filmTitle(x)}</b><small>${EnScene.seen(x.topic) ? '🔁' : ''}</small>`); b.dataset.id=x.id; b.onclick=()=>{ sfx.boing(); playFilm(x); }; return b; };
+      const card=x=>{ const b=el('button','ewfilm', `<img alt="" src="${EnScene.cover(x)}"><b>${filmTitle(x)}</b><small>${EnScene.seen(EnScene.key(x)) ? '🔁' : ''}</small>`); b.dataset.id=x.id; b.onclick=()=>{ sfx.boing(); playFilm(x); }; return b; };
       const wk=weekFilm(F);
       if(wk){ const r=el('div','ewshelf ewweek'); r.appendChild(el('h3', null, '📅 '+tr('Phim của tuần','Film of the week'))); const row=el('div','ewfilms'); row.appendChild(card(wk)); r.appendChild(row); box.appendChild(r); }
       const groups={}; F.forEach(x=>{ (groups[seriesOf(x)]=groups[seriesOf(x)] || []).push(x); });
-      Object.entries(groups).forEach(([k, L])=>{ const n=/^lv(\d+)$/.exec(k), name=n ? (n[1]==='0' ? tr('Mầm non','Preschool') : tr('Lớp '+n[1],'Grade '+n[1])) : ((window.EN_SERIES || {})[k] || k);
+      Object.entries(groups).forEach(([k, L])=>{ const n=/^lv(\d+)$/.exec(k), sn=(window.EN_SERIES || {})[k], name=n ? (n[1]==='0' ? tr('Mầm non','Preschool') : tr('Lớp '+n[1],'Grade '+n[1])) : Array.isArray(sn) ? tr(sn[0], sn[1]) : (sn || k);
         const r=el('div','ewshelf'); r.appendChild(el('h3', null, '🎬 '+name)); const row=el('div','ewfilms'); L.sort((a, b)=>(a.ep || 0)-(b.ep || 0)).forEach(x=>row.appendChild(card(x))); r.appendChild(row); box.appendChild(r); }); });
   }
   function playFilm(x){
