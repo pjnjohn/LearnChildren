@@ -3731,26 +3731,62 @@ test('audio-ios: tiếng đúng/sai/thắng và nhạc nền vẫn phát trên i
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
-test('speech-learn-rate: bản 172 – tốc độ đọc riêng khi học chữ (Tiếng Việt, Tiếng Anh, Chữ cái…): mặc định chậm 0,7, trò khác theo tốc độ chung; bố mẹ chọn Rất chậm / Chậm / Vừa / Như cả app', async () => {
+test('speech-learn-rate: bản 172 / 220 – giọng máy khi học (Tiếng Việt, Tiếng Anh, Chữ cái…) = tốc độ chung × 80% mặc định, trò khác theo tốc độ chung; bố mẹ chọn 100 / 90 / 80 / 70% (lưu theo bé)', async () => {
   await viewport('ipad'); await boot(); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
     window.__rates=[]; speechSynthesis.speak=u=>{ __rates.push(u.rate); setTimeout(()=>u.onend && u.onend(), 20); };
     const rateIn=async g=>{ openGame(g); await w(300); __rates=[]; await speakRaw(g==='english' ? 'cat' : 'con mèo', g==='english' ? 'en' : 'vi'); return Math.round(__rates[0]*100)/100; };
-    o.def=settings.rate; o.viet=await rateIn('viet'); o.english=await rateIn('english'); o.math=await rateIn('math');
-    settings.learnRate=0.55; o.slow=await rateIn('viet');
-    settings.learnRate='app'; o.app=await rateIn('english');
-    settings.rate=1; o.appFast=await rateIn('viet'); settings.rate=0.85; delete settings.learnRate; goHome(); await w(200);
+    store.set('readPct', null); o.def=settings.rate; o.viet=await rateIn('viet'); o.english=await rateIn('english'); o.math=await rateIn('math');
+    store.set('readPct', 0.7); o.slow=await rateIn('viet');
+    store.set('readPct', 1); o.full=await rateIn('english'); store.set('readPct', null); goHome(); await w(200);
     $('#home').hidden=true; $('#parent').hidden=false; renderParent(); await w(300);
-    o.row=[...document.querySelectorAll('#parent select')].some(s=>[...s.options].map(x=>x.value).join()==='0.55,0.7,0.85,app');
+    o.row=[...document.querySelectorAll('#parent select')].some(s=>[...s.options].map(x=>x.value).join()==='1,0.9,0.8,0.7');
     return o; })()`);
   eq(r.def, 0.85, 'tốc độ chung mặc định');
-  eq(r.viet, 0.7, 'Tiếng Việt đọc chậm hơn'); eq(r.english, 0.7, 'Tiếng Anh đọc chậm hơn'); eq(r.math, 0.85, 'Toán theo tốc độ chung');
-  eq(r.slow, 0.55, 'bố mẹ chọn Rất chậm'); eq(r.app, 0.85, 'Như cả app'); eq(r.appFast, 1, 'Như cả app theo đúng tốc độ chung');
-  assert(r.row, 'trang bố mẹ có ô tốc độ đọc khi học chữ');
+  eq(r.viet, 0.68, 'Tiếng Việt đọc 80%'); eq(r.english, 0.68, 'Tiếng Anh đọc 80%'); eq(r.math, 0.85, 'Toán theo tốc độ chung');
+  eq(r.slow, 0.6, 'bố mẹ chọn 70%'); eq(r.full, 0.85, 'bố mẹ chọn 100%');
+  assert(r.row, 'trang bố mẹ có ô tốc độ đọc khi học 100/90/80/70%');
   eq(pageErrors.join(' | '), '', 'lỗi JS');
 });
 
-const LEVELS_ALL = 'mn,1,2,3,4,5,6,7,8,9,10,11,12';
+test('learn-slow: bản 220 – đọc chậm khi học: giọng AI Việt/Anh nhận length_scale 1,25 (80%), bố mẹ chọn 70% thì 1,429 trong trò dạy đọc ở MN–lớp 5, từ / cụm ngắn đọc lại lần 2 cùng tốc độ sau ≥ 500 ms, lời khen không chậm không đọc lại, câu dài không đọc lại, bố mẹ tắt đọc lại thì đọc 1 lần, lớp 6 đọc thường, khoá cache gồm tốc độ, nhạc nền tắt trong bài đọc và nhỏ xuống khi nói', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}, calls=[], plays=[];
+    // giả luồng giọng AI: ghi lại tham số gửi worker và lúc phát
+    for(const V of [AIVoice, AIVoiceEn]){ V.wanted=()=>true; V.ready=true; V.cache.clear(); V.sessAI=true;
+      V.call=(op, a)=>{ calls.push({v:V===AIVoice ? 'vi' : 'en', text:a.text, sc:a.sc}); return Promise.resolve({pcm:new Float32Array(2205), rate:22050, sc:a.sc, text:a.text}); };
+      V.play=(c)=>{ plays.push({sc:c.sc, text:c.text, at:performance.now()}); return Promise.resolve(); }; }
+    const run=async(g, t, lang)=>{ calls.length=0; plays.length=0; currentGame=g; stopSpeech(); await say(lang==='en' ? [{lang:'en', text:t}] : t); await w(50);
+      return {plays:plays.map(p=>Array.isArray(p.sc) ? p.sc[1] : p.sc||1), gap:plays.length>1 ? Math.round(plays[1].at-plays[0].at) : 0}; };
+    settings.level='mn'; store.set('readPct', null); store.set('readTwice', null);
+    o.viWord=await run('viet', 'con mèo', 'vi');
+    o.enWord=await run('english', 'cat', 'en');
+    o.praise=await run('viet', 'Giỏi quá!', 'vi');
+    o.long=await run('viet', 'Bé hãy tìm con mèo đang ngủ trên ghế nhé.', 'vi');
+    o.math=await run('math', 'con mèo', 'vi');
+    store.set('readTwice', false); o.once=await run('viet', 'con chó', 'vi'); store.set('readTwice', null);
+    o.keys=[...AIVoice.cache.keys()].filter(k=>/con chó/.test(k)).join('#');
+    store.set('readPct', 0.7); o.p70=await run('viet', 'quả táo', 'vi'); store.set('readPct', null);
+    settings.level='6'; o.g6=await run('english', 'dog', 'en'); settings.level='mn';
+    // nhạc nền: tắt trong bài đọc, nhỏ xuống khi nói
+    Music.el={paused:false, volume:1, play(){ this.paused=false; return Promise.resolve(); }, pause(){ this.paused=true; }}; Music.on=true; settings.bgm=true;
+    openGame('viet'); await w(200); o.quietInLesson=Music.el.paused; openGame('math'); await w(200); o.playsElsewhere=!Music.el.paused;
+    const pv=AIVoice.play; let vol=null; AIVoice.play=c=>{ vol=Music.el.volume; return Promise.resolve(); }; await say('Bé giỏi lắm.'); o.duck=vol; o.after=Music.el.volume; AIVoice.play=pv;
+    Music.el=null; Music.on=false; goHome(); return o; })()`);
+  const S = '1.25';
+  eq(r.viWord.plays.join(), S + ',' + S, 'từ tiếng Việt đọc 80% và đọc lại 2 lần cùng tốc độ'); assert(r.viWord.gap >= 500, 'lần 2 cách lần 1 ≥ 500 ms: ' + r.viWord.gap);
+  eq(r.enWord.plays.join(), S + ',' + S, 'từ tiếng Anh đọc 80% và đọc lại');
+  eq(r.praise.plays.join(), '1', 'lời khen đọc thường, không đọc lại');
+  eq(r.long.plays.join(), S, 'câu dài đọc chậm nhưng không đọc lại cả câu');
+  eq(r.math.plays.join(), '1', 'trò không dạy đọc thì đọc thường');
+  eq(r.once.plays.join(), S, 'bố mẹ tắt đọc lại thì đọc 1 lần');
+  eq(r.keys, S + '|con chó', 'khoá cache gồm tốc độ');
+  eq(r.p70.plays.join(), '1.429,1.429', 'bố mẹ chọn 70%'); eq(r.g6.plays.join(), '1', 'lớp 6 đọc thường, không đọc lại');
+  eq(r.quietInLesson, true, 'bài dạy đọc tắt nhạc nền'); eq(r.playsElsewhere, true, 'trò khác vẫn có nhạc nền');
+  eq(r.duck, 0.2, 'giọng nói thì nhạc nhỏ xuống'); eq(r.after, 1, 'nói xong nhạc to lại');
+  eq(pageErrors.join(' | '), '', 'lỗi JS');
+});
+
 test('kids: mỗi bé có sao, cách gọi và cấp độ riêng', async () => {
   await viewport('ipad');
   await boot({ setup: `localStorage.setItem('profiles', JSON.stringify([{id:'p0',name:'An',av:'👦',callName:'An',level:'mn'},{id:'p1',name:'Bông',av:'👧',callName:'Bông',level:'l1'}])); localStorage.setItem('stars','5'); localStorage.setItem('stars@p1','2');` });

@@ -69,9 +69,10 @@ const AIVoice = {
   inGame(){ return typeof currentGame!=='undefined' && !!currentGame; },
   /* đã chọn giọng AI và giọng đã nạp xong → đọc giọng AI ngay, không chờ trò sau */
   active(){ return this.wanted() && this.ready; },
-  synth(text){
-    const k=text; if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
-    const p=this.call('predict', {text, v:this.ID}, null, this.predMs(text)).catch(e=>{ this.cache.delete(k); throw e; });
+  /* sc (bản 220): hệ số length_scale khi học (vd 1.333 = 75% tốc độ); khoá cache gồm cả sc để bản chậm và bản thường không lẫn */
+  synth(text, sc){
+    const k=(sc ? sc+'|' : '')+text; if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
+    const p=this.call('predict', sc ? {text, v:this.ID, sc} : {text, v:this.ID}, null, this.predMs(text)*(sc ? sc*1.05 : 1)).catch(e=>{ this.cache.delete(k); throw e; });
     this.cache.set(k, p); while(this.cache.size>this.MAXC) this.cache.delete(this.cache.keys().next().value);
     return p;
   },
@@ -86,18 +87,18 @@ const AIVoice = {
       src.onended=fin; curClip=src; src.start(); setTimeout(fin, b.duration*1000+400);   // stopSpeech() dừng curClip
     });
   },
-  async speak(t, g){
+  async speak(t, g, sc){
     const ss=splitSent(callBe(t)); if(!ss.length) return;
-    let next=this.synth(ss[0]);
+    let next=this.synth(ss[0], sc);
     for(let i=0;i<ss.length;i++){
       const cur=await next; if(g!==speakGen) return;
-      next = i+1<ss.length ? this.synth(ss[i+1]) : null;   // đọc đoạn này, tạo trước đoạn sau
+      next = i+1<ss.length ? this.synth(ss[i+1], sc) : null;   // đọc đoạn này, tạo trước đoạn sau
       if(next) next.catch(()=>{});   // bị huỷ (dừng đọc / lỗi) thì thôi, không thành lỗi ngầm
       await this.play(cur, g); if(g!==speakGen) return;
     }
   },
   /* tạo trước một câu sắp đọc (vd câu hỏi tiếp theo) – không chặn gì, lỗi thì bỏ qua */
-  prefetch(t){ if(this.active()) for(const s of splitSent(callBe(t))) this.synth(s).catch(()=>{}); },
+  prefetch(t){ if(this.active()){ const sc=Learn.plan(t, 'vi').sc; for(const s of splitSent(callBe(t))) this.synth(s, sc).catch(()=>{}); } },
   async remove(){ this.ready=false; this.cache.clear(); try{ await this.call('remove', {v:this.ID}); }catch(e){} this.emit(); }
 };
 /* 🇺🇸 bản 180: GIỌNG AI TIẾNG ANH – cùng cách với giọng AI tiếng Việt (Piper trong Worker riêng, tải ngầm một lần ~65 MB, chạy offline), đọc MỌI câu tiếng Anh,
@@ -138,9 +139,11 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   /* PHIM0: trong lúc phim chạy, tốc độ theo cấp của phim (EnScene.scaleOf); phim dừng thì trả lại (filmScale=null) */
   filmScale:null,
   slow(){ if(this.filmScale!=null) return this.filmScale>1.05; const big=typeof levelNum==='function' && levelNum()>=4, on=settings.enSlow===true || (settings.enSlow!==false && !big); return on && (currentGame==='enworld' || (currentGame==='studio' && !!window.EN_WORLD_TOPIC)); },
-  synth(text, slow){ const t0=String(text).trim(), t=/[.!?…]$/.test(t0) ? t0 : t0+'.', fsc=this.filmScale, sl=slow==null ? this.slow() : !!slow, k=(fsc!=null ? 'f'+fsc+'|' : sl ? 's|' : '')+t;
+  /* bản 220: sc số = tốc độ khi học (Learn) – thay cho SLOW 1.3 cũ; phim vẫn theo filmScale */
+  scNow(opt){ if(this.filmScale!=null) return null; if(opt && opt.sc!=null) return opt.sc; return Learn.on() && settings.enSlow!==false ? Learn.plan('x', 'en').sc : null; },
+  synth(text, slow, sc){ const t0=String(text).trim(), t=/[.!?…]$/.test(t0) ? t0 : t0+'.', fsc=this.filmScale, sl=sc ? false : slow==null ? this.slow() : !!slow, k=(fsc!=null ? 'f'+fsc+'|' : sc ? 'x'+sc+'|' : sl ? 's|' : '')+t;
     if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
-    const p=this.call('predict', fsc!=null ? {text:t, v:this.ID, sc:[this.SLOW[0], fsc, this.SLOW[2]]} : sl ? {text:t, v:this.ID, sc:this.SLOW} : {text:t, v:this.ID}, null, this.predMs(t)*(sl || fsc>1 ? 1.3 : 1)).catch(e=>{ this.cache.delete(k); throw e; });
+    const p=this.call('predict', fsc!=null ? {text:t, v:this.ID, sc:[this.SLOW[0], fsc, this.SLOW[2]]} : sc ? {text:t, v:this.ID, sc:[this.SLOW[0], sc, this.SLOW[2]]} : sl ? {text:t, v:this.ID, sc:this.SLOW} : {text:t, v:this.ID}, null, this.predMs(t)*(sc ? sc*1.05 : sl || fsc>1 ? 1.3 : 1)).catch(e=>{ this.cache.delete(k); throw e; });
     this.cache.set(k, p); while(this.cache.size>this.MAXC) this.cache.delete(this.cache.keys().next().value);
     return p; },
   say(text, opt){
@@ -148,12 +151,12 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
     // TA1: mỗi buổi một giọng – mở trò lúc giọng AI chưa sẵn sàng thì cả buổi đọc giọng máy (sessAI=false), buổi sau mới dùng giọng AI
     const t=noEmo(String(text)), ss=splitSent(t); if(!ss.length) return null;
     const g=speakGen; this.used++;
-    const sl=this.slow();
-    return (async()=>{ let off=0, next=this.synth(ss[0], sl);
+    const sc=this.scNow(opt), sl=sc ? true : this.slow();
+    return (async()=>{ let off=0, next=this.synth(ss[0], sl, sc);
       for(let i=0;i<ss.length;i++){ let cur;
         try{ cur=await next; }catch(e){ if(g!==speakGen) return; this.fail(e); return speakRaw(ss.slice(i).join(' '), 'en', Object.assign({}, opt, {noAI:true})); }
         if(g!==speakGen) return;
-        next = i+1<ss.length ? this.synth(ss[i+1], sl) : null; if(next) next.catch(()=>{});
+        next = i+1<ss.length ? this.synth(ss[i+1], sl, sc) : null; if(next) next.catch(()=>{});
         const at=t.indexOf(ss[i], off); off=at+ss[i].length; this.words(text, ss[i], Math.max(0, at), cur.pcm.length/cur.rate);
         try{ await this.play(cur, g); }catch(e){ if(g!==speakGen) return; return speakRaw(ss.slice(i).join(' '), 'en', Object.assign({}, opt, {noAI:true})); }
         if(g!==speakGen) return; if(sl && i+1<ss.length) await new Promise(r=>setTimeout(r, 350)); } })();   // chậm: nghỉ giữa câu
@@ -161,23 +164,36 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   words(text, s, at, dur){ const fn=speakRaw.onword; if(!fn || !dur) return; const g=speakGen, re=/\S+/g; let m;
     while((m=re.exec(s))){ const ci=at+m.index, ms=dur*1000*(m.index/Math.max(1, s.length));
       setTimeout(()=>{ if(g===speakGen && speakRaw.onword===fn) try{ fn({name:'word', charIndex:ci}, text); }catch(e){} }, ms); } },
-  prefetch(t){ if(this.active()) for(const s of splitSent(noEmo(String(t)))) this.synth(s).catch(()=>{}); }
+  prefetch(t){ if(this.active()){ const sc=this.scNow(); for(const s of splitSent(noEmo(String(t)))) this.synth(s, null, sc).catch(()=>{}); } }
 });
 Object.defineProperty(AIVoiceEn, 'ID', {configurable:true, get(){ return this.VOICES[typeof settings!=='undefined' && settings && settings.enAccent==='uk' ? 'uk' : 'us']; }});   // bản 186: giọng theo Anh-Mỹ / Anh-Anh
 /* bọc speakText (core.js): tiếng Việt + đã chọn giọng AI → đọc giọng AI; đang nạp thì chờ (tối đa 25 giây); lỗi → đọc như cũ */
 {
   const base=speakText;
-  speakText=async function(t, lang, g){
+  /* một lượt đọc với hệ số sc (bản 220) */
+  const once=async function(t, lang, g, sc){
     if(lang==='vi' && AIVoice.wanted()){
       if(!AIVoice.ready){
         if(!AIVoice.loading) AIVoice.prepare();   // chưa nạp (vd vừa lỗi): nạp lại ngay, không chặn câu này
         if(AIVoice.loading && AIVoice.stored && !AIVoice.tries){ await AIVoice.waitReady(AIVoice.WAIT_MS); if(g!==speakGen) return; }   // bản 208: đã lỗi trong buổi thì đọc giọng máy ngay
       }
       if(AIVoice.ready){
-        try{ return await AIVoice.speak(t, g); }catch(e){ if(!(e && e.soft)) AIVoice.fail(e); if(g!==speakGen) return; }
+        try{ return await AIVoice.speak(t, g, sc); }catch(e){ if(!(e && e.soft)) AIVoice.fail(e); if(g!==speakGen) return; }
       }
     }
+    if(sc){ const x=noEmo(callBe(t)); return x ? speakRaw(x, lang, {sc, rate:lang==='vi' ? learnRate() : undefined}) : undefined; }
     return base(t, lang, g);
+  };
+  /* 🐢 bản 220: nội dung đang dạy đọc ~75% tốc độ; câu ngắn (chữ cái, từ, cụm ≤ 4 từ) đọc lại lần 2 cùng tốc độ sau ~600 ms.
+     Trong lúc đọc lần 1 đã có sẵn bản chậm trong cache (cùng khoá) nên lần 2 không phải chờ. */
+  speakText=async function(t, lang, g){
+    const P=Learn.plan(t, lang);
+    speakText.last={t:String(t), lang, sc:P.sc, again:P.again};
+    await once(t, lang, g, P.sc);
+    if(!P.again || g!==speakGen) return;
+    await new Promise(r=>setTimeout(r, Learn.GAP)); if(g!==speakGen) return;
+    speakText.agains=(speakText.agains||0)+1;
+    return once(t, lang, g, P.sc);
   };
 }
 // mỗi lần mở trò / về màn hình chính là một lượt mới (main.js nạp sau file này nên bọc lúc trang đã nạp xong)

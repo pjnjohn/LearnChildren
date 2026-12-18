@@ -42,6 +42,12 @@ const EnFig = {
       if(full) this.draw(x, n, {x:px*0.5, y:px*0.97, h:px*(D.ear==='long' ? 0.72 : 0.84), facing:1, pose, t:0.4, st:{bn:99}});   // cả người (thẻ từ)
       else this.draw(x, n, {x:px/2, y:px*0.5-(R.hy*h), h:h*0.9, facing:1, pose, t:0.4, st:{bn:99}}); u=c.toDataURL('image/png'); c.width=0; }catch(e){}
     return this.icons[k]=u; },
+  /* bản 220: ảnh nhỏ dạng CANVAS (không mã hoá PNG – toDataURL/toBlob tốn ~350 ms ở máy chậm): vẽ một lần vào bản gốc, mỗi chỗ dùng chép lại bằng drawImage */
+  masters:{},
+  iconCanvas(n, px=128){ const k=n+px; let m=this.masters[k];
+    if(!m){ m=document.createElement('canvas'); m.width=m.height=px; try{ const x=m.getContext('2d'), D=this.DEF[n], R=this.RIG[D.k], h=px*0.5/(R.hr*1.25+0.02);
+      this.draw(x, n, {x:px/2, y:px*0.5-(R.hy*h), h:h*0.9, facing:1, pose:'idle', t:0.4, st:{bn:99}}); }catch(e){} this.masters[k]=m; }
+    const c=document.createElement('canvas'); c.width=c.height=px; try{ c.getContext('2d').drawImage(m, 0, 0); }catch(e){} return c; },
   names(){ return Object.keys(this.DEF); },
   stats:{draws:0, mouthMax:{}, blinks:0},
   /* tư thế → vị trí hai bàn tay, hai bàn chân, độ nhún, nghiêng đầu, mắt */

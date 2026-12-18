@@ -923,3 +923,33 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - `home-room-deco` (mới): phản ứng và đọc Việt / Anh từng món, trời theo giờ, đổi thảm lưu và vẽ lại, mẫu khoá không đổi được, 3 tranh mở giá vẽ, chấm mới tắt khi mở hộp, không .pop, cây thông mùa đông;
   - `corner` viết lại cho ô cửa và căn phòng;
   - `home-doors`, `home-map`, `home-compact`, `home-fix` đếm 5 cửa không tính ô Nhà của bé.
+
+## 70. Đọc chậm khi học (bản 220)
+- Chủ dự án chốt: nội dung đang dạy đọc ở **80% tốc độ** (Piper length_scale 1,25) cho bé mầm non – lớp 5. Từ lớp 6 trở lên mặc định 100%.
+  - Áp cho cả giọng AI tiếng Việt, giọng AI tiếng Anh và giọng máy dự phòng (rate = tốc độ chung × 0,8).
+  - Áp trong các trò `LEARN_SLOW`: viet, english, letters, wordday, rhyme, trace, enworld, phonics, fetch.
+  - Lời khen (PRAISE) và mọi trò khác giữ tốc độ thường.
+- Đọc lại lần 2: chữ cái, từ, cụm ≤ 4 từ (không phải câu hỏi) được đọc thêm một lần, cùng tốc độ 80%, sau khoảng nghỉ 600 ms.
+  - Câu dài không đọc lại.
+  - Mặc định bật cho mầm non – lớp 3.
+- Trang bố mẹ, mục Giọng đọc, lưu riêng từng bé:
+  - "Tốc độ đọc khi học": 100% / 90% / 80% / 70%, lưu ở store `readPct`. Mục này thay ô tốc độ cũ 0,55 / 0,7 / 0,85.
+  - "Đọc lại lần 2", lưu ở store `readTwice`.
+- Kỹ thuật:
+  - `Learn.plan(text, lang)` trong core.js trả về `{sc, again}`.
+  - Hàm bọc `speakText` (aivoice.js) đọc lần 1, rồi lần 2 nếu cần.
+  - Worker nhận `sc` dạng số (nhân với length_scale gốc của giọng).
+  - Khoá cache giọng gồm cả `sc`; predMs nhân theo `sc`.
+  - Lần 2 dùng lại bản đã tạo ở lần 1 nên không có khoảng lặng.
+- Nhạc nền:
+  - tắt hẳn trong các bài dạy đọc (`Learn.quiet()`);
+  - nhỏ xuống còn 20% âm lượng (≈ −14 dB) khi giọng đang nói (`Music.duck`).
+  - iPhone / iPad không cho đổi âm lượng thẻ audio, nên phần nhỏ xuống chỉ có hiệu lực ở đó sau bản GC3 (nhạc chuyển sang Web Audio).
+- Test:
+  - `learn-slow` (mới): sc 1,25 cho Việt và Anh; đọc lại cách ≥ 500 ms; lời khen, câu dài, trò toán và lớp 6 đọc thường; tắt đọc lại thì đọc 1 lần; chọn 70% thì sc 1,429; khoá cache có tốc độ; nhạc tắt trong bài đọc và nhỏ xuống khi nói;
+  - `speech-learn-rate` viết lại theo các mức mới.
+- Sửa hiệu năng mở đảo tiếng Anh (perf-probe bắt được, từ bản 219, cùng tiết bản 220):
+  - CPU profile cho thấy `EnFig.icon` mã hoá PNG chú cáo (`toDataURL`) chặn ~350 ms ở CPU chậm 6×.
+  - Chú cáo giờ vẽ vào canvas (`EnFig.iconCanvas`: một bản gốc, mỗi chỗ chép lại bằng `drawImage`), không mã hoá ảnh.
+  - Nút các nơi trên đảo dựng ngay trong đợt gắn vào trang (6 nơi mỗi khung hình), không dựng hết từ đầu.
+  - Đảo: 370 ms → 236–270 ms.

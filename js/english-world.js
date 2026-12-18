@@ -334,10 +334,9 @@ const studioOk = () => !!(settings.enabled && settings.enabled.studio===true) &&
 const enwDark = c => { const m=/^#?([0-9a-f]{6})$/i.exec(String(c||'')); if(!m) return '#2d2c48'; const n=parseInt(m[1], 16), b=[0x1b, 0x1a, 0x31];
   return '#'+[n>>16, (n>>8)&255, n&255].map((v, i)=>Math.round(v*0.3+b[i]*0.7).toString(16).padStart(2, '0')).join(''); };
 /* EW5: mặt cáo vẽ bằng EnFig (thay emoji 🦊 trong bong bóng lời) */
-const enwFox = () => { const k='fox'+128+'idle'+false, u=typeof EnFig==='object' && EnFig.icons[k];
-  if(u) return `<span class="ewbuddy"><img class="ewfoximg" src="${u}" alt="🦊"></span>`;
-  if(typeof EnFig==='object' && !enwFox.q){ enwFox.q=1; (window.requestIdleCallback || (f=>setTimeout(f, 200)))(()=>{ const v=EnFig.icon('fox', 128);   // vẽ lúc máy rảnh – không chặn lúc mở màn
-    document.querySelectorAll('.ewbuddy[data-fox]').forEach(b=>{ b.removeAttribute('data-fox'); b.innerHTML=`<img class="ewfoximg" src="${v}" alt="🦊">`; }); }); }
+const enwFox = () => {   // bản 220: chú cáo vẽ vào canvas lúc máy rảnh (không mã hoá ảnh), thay cho chữ 🦊 tạm
+  if(typeof EnFig==='object' && !enwFox.q){ enwFox.q=1; (window.requestIdleCallback || (f=>setTimeout(f, 200)))(()=>{ enwFox.q=0;
+    document.querySelectorAll('.ewbuddy[data-fox]').forEach(b=>{ b.removeAttribute('data-fox'); const c=EnFig.iconCanvas('fox', 128); c.className='ewfoximg'; c.setAttribute('aria-hidden','true'); b.textContent=''; b.appendChild(c); }); }); }
   return '<span class="ewbuddy" data-fox>🦊</span>'; };
 const enwPic = (w, cls) => w[0][0]==='#' ? `<span class="${cls||'ewpic'} ewsw" style="background:${w[0]}"></span>` : `<span class="${cls||'ewpic'}">${w[0]}</span>`;
 /* EN-FIX: câu cáo nói về một từ – màu: "It's red!"; động từ: "I can run!" (không "This is run!"); còn lại This is / These are */
@@ -448,7 +447,8 @@ function startEnWorld(stage){
     const scene=el('div','eiscene'), D='img/en/';
     const bg=el('img','eibg'); bg.decoding='async'; bg.src=D+'island.svg'; bg.alt=''; bg.draggable=false; scene.appendChild(bg);
     const items=[...mine.map(t=>({t})), ...rev.map(t=>({t, rev:true})), ...extra.map(x=>({x}))];   // thứ tự đọc: chủ đề của bé trước; vị trí trên đảo do layout() xếp (ôn ở nửa sau)
-    const P=items.map(it=>{ const t=it.t, x=it.x, art=t ? PLACE[t.id] || 'sign' : x.art;
+    /* bản 220: nút của mỗi nơi dựng ngay trong đợt gắn vào trang (không dựng hết từ đầu – đỡ một đoạn chặn ~150 ms ở máy chậm) */
+    const mk=it=>{ const t=it.t, x=it.x, art=t ? PLACE[t.id] || 'sign' : x.art;
       const b=el('button', 'eiplace '+(t ? 'ewtopic' : x.cls)+(it.rev ? ' ewrev eirev' : ''));
       b.innerHTML=`<img class="eiart" src="${D+art}.svg" alt="" draggable="false" decoding="async">${art==='sign' ? `<span class="eisign">${t ? t.ic : x.ic}</span>` : ''}`
         +`<span class="eilabel">${t ? `<b class="ewen">${enSp(t.en)}</b>${LANG==='vi' ? `<small>${t.vi}</small>` : ''}` : `<b>${x.ic} ${tr(x.vi, x.en)}</b>`}</span>`;
@@ -456,9 +456,10 @@ function startEnWorld(stage){
       else b.dataset.go=x.go;
       b.setAttribute('aria-label', t ? t.en+' – '+t.vi : tr(x.vi, x.en));
       b.onclick=()=>{ if(scene.dataset.busy) return; sfx.boing(); walkTo(it, ()=>{ if(t){ topic=t; store.set('enwTopic', t.id); doors(); } else x.fn(); }); };
-      return {b, it}; });
+      return b; };
+    const P=items.map(it=>({it, b:null, st:null}));
     /* thêm các nơi theo đợt (6 nơi mỗi khung hình): trình duyệt tính kiểu từng phần, không chặn màn lâu trên máy chậm */
-    const add=i=>{ if(!scene.isConnected && i) return; P.slice(i, i+6).forEach(p=>scene.insertBefore(p.b, who)); if(i+6<P.length) requestAnimationFrame(()=>add(i+6)); };
+    const add=i=>{ if(!scene.isConnected && i) return; P.slice(i, i+6).forEach(p=>{ p.b=mk(p.it); if(p.st) Object.assign(p.b.style, p.st); scene.insertBefore(p.b, who); }); if(i+6<P.length) requestAnimationFrame(()=>add(i+6)); };
     /* bé và cáo ở bến */
     const k=typeof kidCur==='function' && kidCur(), who=el('div','eiwho', `<span class="eikid">${(k && k.av) || '🧒'}</span>${enwFox()}`); scene.appendChild(who);
     /* thế giới lớn dần: bạn nhỏ đi lại trên đường của đảo (TA2) */
@@ -469,7 +470,7 @@ function startEnWorld(stage){
       const rv=P.filter(p=>p.it.rev), fr=P.filter(p=>!p.it.rev), rows=[]; for(let i=0;i<fr.length;i+=n) rows.push(fr.slice(i, i+n)); const r0=rows.length; for(let i=0;i<rv.length;i+=n) rows.push(rv.slice(i, i+n));
       const DG=rows.length>r0 ? 150 : 0, W=n*CW+60, H=top+rows.length*CH+DG+(DG ? 120 : 200), pc=(v, of)=>(v/of*100).toFixed(3)+'%';
       rows.forEach((r, j)=>{ const y=top+j*CH+(j>=r0 ? DG : 0), x0=(W-r.length*CW)/2;
-        r.forEach((p, i)=>{ const x=x0+i*CW+20; p.pos={x:x+130, y:y+240}; Object.assign(p.b.style, {left:pc(x, W), top:pc(y, H), width:pc(260, W), height:pc(CH-10, H)}); }); });
+        r.forEach((p, i)=>{ const x=x0+i*CW+20; p.pos={x:x+130, y:y+240}; p.st={left:pc(x, W), top:pc(y, H), width:pc(260, W), height:pc(CH-10, H)}; if(p.b) Object.assign(p.b.style, p.st); }); });
       scene.style.aspectRatio=W+' / '+H; scene.style.setProperty('--s', (w/W).toFixed(4));
       lay={W, H, dock:{x:W/2, y:DG ? top+r0*CH+DG-25 : H-70}}; if(walk) Object.assign(walk.style, DG ? {top:pc(top+r0*CH+10, H), height:pc(90, H)} : {top:pc(H-200, H), height:pc(90, H)});
       if(!scene.dataset.busy) place(lay.dock); };

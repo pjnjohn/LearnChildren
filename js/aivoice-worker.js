@@ -57,7 +57,7 @@ async function predict(text, v, sc){
   ids.push(...M['$']);
   const feeds = { input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)])),
-    scales: new ort.Tensor('float32', Float32Array.from(sc && sc.length===3 ? sc : [inf.noise_scale, inf.length_scale, inf.noise_w])) };
+    scales: new ort.Tensor('float32', Float32Array.from(sc && sc.length===3 ? sc : typeof sc==='number' && sc>0.5 && sc<1.8 ? [inf.noise_scale, inf.length_scale*sc, inf.noise_w] : [inf.noise_scale, inf.length_scale, inf.noise_w])) };
   if (cfg.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]));
   step = 'tạo tiếng nói'; const out = await s.run(feeds);
   return {pcm: out.output.data, rate: cfg.audio.sample_rate};

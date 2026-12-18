@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe','readPct','readTwice'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -44,7 +44,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 219';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 220';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -349,7 +349,7 @@ const Music = {
   /* phát / dừng theo cài đặt: bật nhạc nền, không ở trò tự có nhạc, app đang hiện */
   sync(){
     if(!this.el) return;
-    const want=this.on && settings.bgm && !this.paused && !document.hidden;
+    const want=this.on && settings.bgm && !this.paused && !document.hidden && !Learn.quiet();   // bản 220: bài dạy đọc thì tắt nhạc nền
     if(want && this.el.paused) this.el.play().catch(()=>{});
     else if(!want && !this.el.paused) this.el.pause();
   },
@@ -357,7 +357,7 @@ const Music = {
     if(this.timer || !actx) return;
     const pent=[0,2,4,7,9,12,14,16];
     this.timer=setInterval(()=>{
-      if(document.hidden || this.paused || !settings.bgm) return;
+      if(document.hidden || this.paused || !settings.bgm || Learn.quiet()) return;
       const i=this.step++;
       if(i%2===0 || Math.random()<0.4){
         this.note=Math.max(0,Math.min(pent.length-1,this.note+pick([-2,-1,-1,0,1,1,2])));
@@ -366,7 +366,9 @@ const Music = {
       if(i%8===0) tone(130.81*Math.pow(2,pick([0,5,7])/12), 1.4, 'triangle', 0, 0.045, true);
     }, 330);
   },
-  stop(){ this.on=false; clearInterval(this.timer); this.timer=null; this.sync(); }
+  stop(){ this.on=false; clearInterval(this.timer); this.timer=null; this.sync(); },
+  /* bản 220: giọng đang nói thì nhạc nhỏ xuống ~14 dB (iPhone/iPad không cho đổi âm lượng thẻ audio – bản GC3 chuyển nhạc sang Web Audio) */
+  duck(on){ if(this.el) try{ this.el.volume=on ? 0.2 : 1; }catch(e){} }
 };
 // iPhone có thể chặn nhạc khi đổi giai điệu ngoài cú chạm: cú chạm kế tiếp phát lại
 document.addEventListener('pointerdown', ()=>{ if(Music.on && Music.el && Music.el.paused) Music.sync(); }, {passive:true});
@@ -411,7 +413,7 @@ if('speechSynthesis' in window){ Voices.load(); speechSynthesis.onvoiceschanged 
 let speakGen=0, curAudio=null;
 let curClip=null;
 function stopSpeech(){
-  speakGen++;
+  speakGen++; if(typeof Music==='object' && Music.duck) Music.duck(false);
   if(curClip){ try{ curClip.stop(); }catch(e){} curClip=null; }
   if('speechSynthesis' in window) speechSynthesis.cancel();
   if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio=null; }
@@ -419,7 +421,29 @@ function stopSpeech(){
 /* bản 172: tốc độ đọc riêng khi học chữ (Tiếng Việt, Tiếng Anh, Chữ cái…) – mặc định chậm hơn cả app để bé nghe rõ.
    settings.learnRate: số (0.55 / 0.7 / 0.85) hoặc 'app' = theo tốc độ chung. Giọng thu sẵn (file) giữ nguyên tốc độ gốc. */
 const LEARN_READ = ['viet','english','letters','wordday','rhyme','trace'];
-function learnRate(){ const v=settings.learnRate; return v==='app' ? settings.rate : (+v>0.3 && +v<=1.2 ? +v : 0.7); }
+function learnRate(){ return (settings.rate||0.85)*Learn.pct(); }   // bản 220: giọng máy khi học = tốc độ chung × tỉ lệ bố mẹ chọn (mặc định 80%)
+/* 🐢 bản 220: ĐỌC CHẬM KHI HỌC (chủ dự án chốt: mặc định 80% tốc độ – length_scale 1,25 – MN–lớp 5). Áp cho NỘI DUNG ĐANG DẠY trong các trò dạy đọc / tiếng Anh,
+   cả giọng AI Việt và Anh (Piper length_scale = 1/tỉ lệ) lẫn giọng máy dự phòng (rate × tỉ lệ). Lời khen giữ tốc độ thường.
+   Câu ngắn (chữ cái, từ, cụm ≤ 4 từ) đọc lại lần 2 cùng tốc độ sau ~600 ms. Bố mẹ chỉnh: 100% / 90% / 80% / 70% và bật/tắt đọc lại – lưu theo bé.
+   Lớp 6 trở lên mặc định 100%, không đọc lại. Nhạc nền nhỏ xuống khi giọng nói và tắt hẳn trong bài dạy đọc. */
+const LEARN_SLOW = LEARN_READ.concat(['enworld','phonics','fetch']);
+const Learn = {
+  PCTS:[1, 0.9, 0.8, 0.7], GAP:600,
+  on(){ return typeof currentGame!=='undefined' && !!currentGame && LEARN_SLOW.includes(currentGame); },
+  quiet(){ return typeof currentGame!=='undefined' && !!currentGame && (LEARN_READ.includes(currentGame) || currentGame==='phonics'); },
+  lv(){ return typeof levelNum==='function' ? levelNum() : 0; },
+  pct(){ const v=+store.get('readPct', 0); return this.PCTS.includes(v) ? v : (this.lv()>=6 ? 1 : 0.8); },
+  scale(){ return +(1/this.pct()).toFixed(3); },
+  twice(){ const v=store.get('readTwice', null); return v==null ? this.lv()<=3 : !!v; },
+  isPraise(t){ const s=String(t).trim(); return [...PRAISE.vi, ...PRAISE.en].includes(s); },
+  /* kế hoạch đọc một đoạn: sc = length_scale (null = như cũ), again = đọc lại lần 2 */
+  plan(t, lang){
+    const s=noEmo(String(t)).trim();
+    if(!this.on() || !s || this.isPraise(s)) return {sc:null, again:false};
+    const sc=this.scale(), words=s.split(/\s+/).filter(Boolean).length;
+    return {sc:sc>1.001 ? sc : null, again:this.twice() && words<=4 && !/\?$/.test(s)};
+  }
+};
 function speechRate(){ return typeof currentGame!=='undefined' && currentGame && LEARN_READ.includes(currentGame) ? learnRate() : settings.rate; }
 function speakRaw(text, lang=LANG, opt={}){
   if(lang==='en' && text && !opt.noAI && typeof AIVoiceEn==='object' && AIVoiceEn.wanted()){ const p=AIVoiceEn.say(text, opt); if(p) return p; }   // bản 180: tiếng Anh đọc bằng giọng AI chạy trong máy (Piper, js/aivoice.js)
@@ -484,11 +508,12 @@ async function say(x){
   const shown = callBe(tidy(raw.map(p=>typeof p==='string'?p:p.text).join(' ')))
     .replace(/(^|[.!?]\s+)(\p{Ll})/gu, (m,a,b)=>a+b.toUpperCase());
   if(shown) Mascot.talk(shown);
+  Music.duck(true);
   for(const p of parts){
     if(g!==speakGen) return;
     if(typeof p==='string') await speakText(p, LANG, g); else if(p.lang) await speakText(p.text, p.lang, g); else await playVoice(p.rec);
   }
-  if(g===speakGen) Mascot.quiet();
+  if(g===speakGen){ Mascot.quiet(); Music.duck(false); }
 }
 function afterSay(x, fn){ const s=session; say(x).then(()=>{ if(s===session) fn(); }); }
 const PRAISE = {vi:['Giỏi quá!','Đúng rồi!','Tuyệt vời!','Bé giỏi lắm!','Hoan hô!','Chính xác!','Siêu quá!'],

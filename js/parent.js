@@ -227,9 +227,12 @@ function renderParent(){
   sy.append(row(tr('Kiểu dáng cho bé lớn (lớp 4–9) <small>(lời khen ngắn, không pháo hoa, bạn đồng hành ít nói)</small>','Grown-up style for grades 4–9 <small>(short praise, no confetti, quieter buddy)</small>'), switchEl(settings.grownStyle!==false, on=>{ settings.grownStyle=on; saveSettings(); Grown.sync(); })));
   sy.append(row(tr('Bạn Gấu 🐻 nói chuyện','Bear buddy 🐻'), switchEl(settings.mascot, on=>{ settings.mascot=on; saveSettings(); })));
   const sa=sec('🗣️ '+tr('Giọng đọc','Voice'),'sound');
-  sa.append(row(tr('Tốc độ đọc khi học chữ <small>(Tiếng Việt, Tiếng Anh, Chữ cái, Từ mỗi ngày, Vần, Tập tô)</small>','Reading speed in letter & word lessons <small>(Vietnamese, English, Letters…)</small>'),
-    selectEl([[0.55,tr('Rất chậm','Very slow')],[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],['app',tr('Như cả app','Same as app')]], settings.learnRate==null ? 0.7 : settings.learnRate, v=>{ settings.learnRate = v==='app' ? 'app' : +v; saveSettings();
-      stopSpeech(); speakRaw(tr('Bé nghe đọc thế này nhé: con mèo, quả táo.','Listen like this: cat, apple.'), LANG, {rate:learnRate()}); })));   // đọc thử đúng tốc độ vừa chọn
+  /* bản 220: tốc độ khi học theo từng bé – 100 / 90 / 80 (mặc định MN–lớp 5) / 70%; đọc lại lần 2 câu ngắn (mặc định MN–lớp 3) */
+  const demo=()=>{ stopSpeech(); unlockAudio(); const g0=currentGame; currentGame='viet'; say(tr('Bé nghe đọc thế này nhé: con mèo.','Listen like this: cat.')); currentGame=g0; };
+  sa.append(row(tr('Tốc độ đọc khi học <small>(dạy đọc tiếng Việt, tiếng Anh, chữ cái, phát âm – cả giọng AI và giọng máy; lời khen vẫn đọc thường. Lưu riêng từng bé)</small>','Reading speed in lessons <small>(per child; praise stays normal)</small>'),
+    selectEl([[1,'100%'],[0.9,'90%'],[0.8,tr('80% (chậm, rõ)','80% (slow, clear)')],[0.7,tr('70% (rất chậm)','70% (very slow)')]], Learn.pct(), v=>{ store.set('readPct', +v); demo(); })));
+  sa.append(row(tr('Đọc lại lần 2 <small>(chữ cái, từ, cụm ngắn đang học được đọc thêm một lần, nghỉ ~0,6 giây)</small>','Say it twice <small>(letters, words, short phrases repeated once)</small>'),
+    switchEl(Learn.twice(), on=>{ store.set('readTwice', on); })));
   sa.append(row(tr('Tốc độ đọc','Speech speed'), selectEl([[0.7,tr('Chậm','Slow')],[0.85,tr('Vừa','Normal')],[1,tr('Nhanh','Fast')]], settings.rate, v=>{ settings.rate=+v; saveSettings(); say(tr('Xin chào bé!','Hello there!')); })));
   sa.append(row(tr('Cao độ giọng','Voice pitch'), selectEl([['',tr('Tự nhiên','Natural')],['0.6',tr('Rất trầm','Very low')],['0.8',tr('Trầm','Low')],['1.25',tr('Cao (dễ thương)','High (cute)')]], settings.pitch||'', v=>{ settings.pitch=v; saveSettings(); unlockAudio(); say(tr('Chào bé! Bé muốn chơi trò gì nào?','Hello! What do you want to play?')); })));
   if(LANG==='vi'){   // bản 197: chỉ còn giọng AI (mặc định, tự tải ngầm) và giọng của máy – bỏ giọng thu sẵn mp3
