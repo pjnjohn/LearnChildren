@@ -596,3 +596,17 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Dấu trên thẻ: Mới (chưa xem), ✓ (đã xem), viền thở 4 giây cho phim nên xem tiếp (tắt khi máy bật giảm chuyển động).
 - Màn 🎧 Nghe bỏ cửa Hoạt cảnh và Rạp phim, thay bằng hàng "🎬 Phim của chủ đề". Nút 🍿 Rạp phim chuyển lên màn chọn chủ đề.
 - Test `ew1-cinema`, ảnh chụp ở `tests/out/ew1-cinema-*.png`. Khôi phục `CONTRAST_JS`/`INNER_JS` trong test (bản 197 xoá nhầm).
+
+## 56. 🏠 PHIM3b – Chuyện nhà Nam viết lại (bản 206)
+- 12 phim `<chủ đề>-film2` viết tay lại, mỗi phim một chuyện riêng:
+  - school: tìm bút mực trong cặp;
+  - colours: trộn màu (đỏ + vàng thành cam, đỏ + trắng thành hồng, thêm đen thì sẫm);
+  - numbers: Gấu đếm cá nhảy;
+  - toys: tìm xe đạp;
+  - animals: nghe tiếng rồi đoán con vật;
+  - food: bữa trưa;
+  - move: "A bird can fly", "Walk with me";
+  - home: Gấu ngủ quên trên giường;
+  - park: đường tới công viên.
+- Trò nói nhầm chỉ còn ở hello, family và face, tối đa 2 lần mỗi phim, bằng từ đã quen ngoài keys.
+- `en_film_check` có luật `mix`: câu có vi chứa "nói nhầm" không được dùng từ đích chưa học ở phim trước cùng chủ đề; từ lớp 1 trở lên, tối đa 3 lần mỗi phim. Mầm non không giới hạn số lần.

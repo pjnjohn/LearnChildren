@@ -129,6 +129,11 @@ for (const f of FILMS) {
         if (mine) for (const m of text.matchAll(VOC)) if (m[1] === mine) err('speaker-self', `${who} tự gọi tên mình – "${text}"`);
         for (const m of text.matchAll(/\bI'm ([A-Z][a-z]+)/g)) if (PNAME_ALL.has(m[1]) && m[1] !== mine) err('speaker-self', `${who} nói "I'm ${m[1]}" – "${text}"`);
         if (!KIDS.includes(who) && KIN.test(text)) err('kin-owner', `${who} nói "${text.match(KIN)[0]}" (chỉ Nam, Mai nói "my mother/father…")`); } } }
+  // PHIM3b (bản 206): trò nói nhầm chỉ dùng từ đã quen – câu "nói nhầm" không chứa từ đích của phim, tối đa 3 lần mỗi phim
+  const mix = beats.filter(b => /nói nhầm/.test(b.vi || ''));
+  if (mix.length > 3 && l !== 'mn') err('mix', `${mix.length} lần nói nhầm (tối đa 3)`);
+  const known = new Set(FILMS.filter(x => x.topic === f.topic && x !== f && (x.ep || 0) < (f.ep || 0) && x.series === f.series || x.topic === f.topic && x.key === f.topic).filter(x => x !== f).flatMap(x => x.keys || []));
+  for (const b of mix) for (const k of keys) if (!known.has(k) && [b.say, b.wait].filter(Boolean).some(x => hits(x, k))) err('mix', `câu nói nhầm dùng từ đích "${k}" – "${b.say || b.wait}"`);
   // tips
   const tips = f.tips || []; if (tips.length < 1 || tips.length > 3) err('tips', `${tips.length} gợi ý cho bố mẹ (cần 1–3)`);
   row.ok = !out.some(x => x.film === tag.film); rows.push(row);

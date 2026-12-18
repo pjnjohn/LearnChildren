@@ -8423,7 +8423,7 @@ test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; t�
   for (const vp of ['ipad', 'phone']) { await viewport(vp); await ev(`(async()=>{ EnProbe.run={phase:'t0', A:['bag','book','pen'], B:['kite','doll','car']}; openGame('enprobe'); await new Promise(r=>setTimeout(r,600)); })()`); await shot('do1-probe-' + vp); await ev(`goHome()`); }
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
-test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 6 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp; bản 201: tự gọi tên, gọi người vắng, người lớn nói my mother)', async () => {
+test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 6 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp; bản 201: tự gọi tên, gọi người vắng, người lớn nói my mother; bản 206: nói nhầm bằng từ đích)', async () => {
   const { execFileSync } = await import('node:child_process');
   const mk = (edit) => { const beats = [];
     for (const k of ['cat', 'dog', 'duck', 'fish']) beats.push(
@@ -8452,6 +8452,11 @@ test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: 
   assert(ref.errors.some(x => x.rule === 'cast-ref') && !ref.errors.some(x => x.rule !== 'cast-ref'), 'gọi người vắng: báo cast-ref ' + JSON.stringify(ref.errors));
   const kin = run(mk(f => { f.scenes[0].cast.push('mom'); f.scenes[0].beats.unshift({ who: 'mom', say: 'Look! My mother!' }); }), 'film-kin');
   assert(kin.errors.some(x => x.rule === 'kin-owner') && !kin.errors.some(x => !['kin-owner', 'cover'].includes(x.rule)), 'người lớn nói "my mother": báo kin-owner ' + JSON.stringify(kin.errors));
+  // bản 206 (PHIM3b): nói nhầm bằng từ đích chưa học ở phim trước → luật mix; nói nhầm bằng từ đã quen ngoài keys thì được
+  const mixBad = run(mk(f => { f.scenes[0].beats.unshift({ who: 'bear', say: 'A cat!', act: 'show:dog', vi: 'Con mèo! (Gấu nói nhầm)' }); }), 'film-mix');
+  assert(mixBad.errors.some(x => x.rule === 'mix' && /"cat"/.test(x.issue)) && !mixBad.errors.some(x => x.rule !== 'mix'), 'nói nhầm bằng từ đích: báo mix ' + JSON.stringify(mixBad.errors));
+  const mixOk = run(mk(f => { f.scenes[0].beats.unshift({ who: 'bear', say: 'A cow!', act: 'show:dog', vi: 'Con bò! (Gấu nói nhầm)' }); }), 'film-mixok');
+  eq(mixOk.errors.map(x => x.rule).join(','), '', 'nói nhầm bằng từ đã quen ngoài keys thì không báo');
 });
 test('studio-no-placeholder: bản SV – 20 món đồ vẽ bằng code (không còn bong bóng emoji), kính có tròng trong để lộ mắt, tai là hai tai rời; ô ✨ và rô-bốt vẽ bằng code; ảnh chụp mọi món', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
