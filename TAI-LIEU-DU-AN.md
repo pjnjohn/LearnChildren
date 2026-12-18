@@ -518,3 +518,33 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Trang bố mẹ: ô "Giọng đọc tiếng Việt" chỉ còn "✨ Giọng AI" (mặc định, tự tải ngầm) và "Giọng của máy".
 - Giọng AI tiếng Anh **tự tải ngầm** khi chưa có (bỏ bước chờ bố mẹ bật ở bản 195–196); vẫn không có thẻ hỏi nào trên màn của bé.
 - Test: bỏ các test chỉ dành cho giọng thu sẵn (voice-core, voice-frag, voice-lock, voice-preview, voice-packgame, voice-overlap, voice-name, voice-default, tự tải file giọng, index.json); `a2hs-voice` kiểm máy đang dùng HoaiMy chuyển sang giọng AI; `files` kiểm không còn `voice/`.
+
+## 49. 🍿 PHIM0 – Bộ máy phim v2 và Rạp phim (bản 199)
+- `js/english-scene.js` (kịch bản cũ chỉ có `beats` vẫn chạy):
+  - Phim nhiều cảnh `scenes:[{bg, cast, beats}]`, chuyển cảnh mờ dần 0,6 giây.
+  - Máy quay phóng nhẹ ≤ 1,12 vào người đang nói.
+  - Nền mới: river, beach, shop, garden, street, bedroom.
+- **Nhịp mới**:
+  - `wait`: nói mẫu, 🎤 "Đến lượt con", chờ 7 giây, nói mẫu lại, chờ 4 giây, rồi tự nói tiếp thật vui. Có móc `window.EnVAD` cho TA4. Không chấm điểm.
+  - `do`: cử chỉ `enGest`, nhân vật làm mẫu, chờ 6 giây.
+  - `choose`: mọi lựa chọn đều đúng.
+  - `narr`: lời kể 📖.
+  - `sing`: chant cuối, dừng 3 giây sau mỗi dòng.
+  - `ask`: 10 giây chưa chạm thì đáp án nhấp nháy, 20 giây thì nhân vật tự chỉ và đi tiếp.
+- **Động tác mới**: `enter`, `exit`, `feel:sad|surprised|sleepy|think` (bong bóng 💧❗💤💭, mèo đổi mặt 😿🙀😺).
+- **Theo tuổi** (`EnScene.phase`):
+  - Phụ đề `settings.enCap` (auto/on/off): mầm non tắt, chạm tranh từ khoá để nghe nghĩa.
+  - Câu Việt `settings.enSubVi` (auto/on/off; true/false cũ vẫn hiểu).
+  - Tốc độ Piper `AIVoiceEn.filmScale` theo cấp phim, trả lại khi dừng; công tắc đọc chậm của bố mẹ vẫn được dùng.
+- **Kỹ thuật**:
+  - Cảnh đứng yên thì không vẽ lại; đang chờ bé thì vẽ 15 khung hình/giây.
+  - Đồng hồ chờ dừng khi `document.hidden` hoặc khi đang giải nghĩa.
+  - Dừng phim thì `cv.width=0`.
+- **🍿 Rạp phim** (cửa 🎧 Nghe):
+  - Kệ phim của cấp đang học và cấp trước, xếp theo bộ (`series`), ảnh bìa vẽ một lần.
+  - 📅 Phim của tuần (chủ đề đang học) đứng đầu 5 ngày.
+  - Xem lại thì cáo mời "Lần này con nói cùng cáo nhé!".
+  - Hết phim: 🔁 / ✅ / ➡️ Phim tiếp (chỉ khi bé bấm).
+  - Mầm non xem 3 phim liền thì cáo ngáp, gợi ý đi chơi, không khoá.
+- **Trang bố mẹ**: phụ đề tiếng Anh, câu tiếng Việt (tự động / bật / tắt), số phim tối đa mỗi ngày, phim đã xem (`enFilmViews`).
+- Test `english-film-v2`. **Còn lại của PHIM0**: viết lại 15 cảnh cũ cho đạt chuẩn mới (thêm `wait`/`do`, lặp từ đích) – nội dung bé nghe, chờ chủ dự án duyệt.

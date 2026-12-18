@@ -1613,3 +1613,8 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 /* bản 198: mời khôi phục (màn hình chính), nhắc sao lưu (trang bố mẹ) */
 .restorenote{margin-top:8px;background:#e8f3ff;color:#23476b;font-size:14px}.restorenote button{color:#23476b}.restorenote .rnx{padding:6px 10px;margin-left:auto}
 .bkremind{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 12px;padding:10px 14px;border-radius:16px;background:#fff3d6;color:#5a4300;font-weight:700}
+/* PHIM0: 🍿 Rạp phim */
+.ewcinema{display:flex;flex-direction:column;gap:14px}.ewshelf h3{margin:4px 6px;font-size:20px}.ewfilms{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 10px}
+.ewfilm{flex:0 0 auto;width:clamp(150px,24vw,210px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:0;border-radius:20px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 3px 10px rgba(0,0,0,.1);cursor:pointer}
+.ewfilm img{width:100%;aspect-ratio:16/10;border-radius:14px;object-fit:cover}.ewfilm b{font-size:17px;text-align:center}
+.escn.nocap .escn-sub{display:none}.escn-k{cursor:pointer}.escn-opt.hint{animation:ewbeat .9s ease-in-out infinite alternate}.escn-rest{font-weight:700}
