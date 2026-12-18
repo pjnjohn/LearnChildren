@@ -35,14 +35,26 @@ function homeLayout(){
 }
 function saveHomeLayout(L){ store.set('homeLayout', L ? {doors:L.doors, ids:L.ids, custom:L.custom} : null); }
 function doorOf(id){ const d=homeLayout().find(d=>d.ids.includes(id)); return d ? d.id : homeDefaultDoor(id); }
-// trò hiện cho bé trong một cửa; cửa bố mẹ chưa tự xếp thì đưa trò vừa chơi gần nhất lên đầu
+/* trò hiện cho bé trong một cửa – bản 214: VỊ TRÍ CỐ ĐỊNH theo thứ tự cửa (mặc định hoặc đã xếp).
+   Bé 3–7 tuổi tìm trò bằng chỗ quen ("ô hồng góc trên"); menu tự xếp lại làm mất chỗ quen (Findlater & McGrenere).
+   Trò vừa chơi không dời lên đầu mà được đánh dấu tại chỗ (▶ Chơi tiếp, xem renderHome). */
 function doorGames(doorId){
   const d = homeLayout().find(x=>x.id===doorId); if(!d) return [];
-  const avail = availGames(), ids = d.ids.filter(id=>avail.includes(id));
-  if(d.custom) return ids;
-  const lp = homeLastPlayed();
-  const last = ids.filter(id=>lp[id]).sort((a,b)=>lp[b]-lp[a])[0];
-  return last ? [last, ...ids.filter(id=>id!==last)] : ids;
+  const avail = availGames(); return d.ids.filter(id=>avail.includes(id));
+}
+/* thứ tự mặc định của các trò trong một cửa (nút ↩️ Như cũ): theo DOORS, trò lạ theo ORDER */
+function doorDefaultOrder(doorId, ids){
+  const D=DOORS.find(x=>x.id===doorId), r=id=>{ const i=D ? D.ids.indexOf(id) : -1; return i>=0 ? i : 100+ORDER.indexOf(id); };
+  return ids.slice().sort((a,b)=>r(a)-r(b));
+}
+/* lưu thứ tự một cửa (bé xếp bằng ✏️ hoặc bố mẹ xếp): custom=true; custom=false thì về mặc định */
+function setDoorOrder(doorId, order, custom){
+  const L=homeLayout(), out={doors:L.map(d=>d.id), ids:{}, custom:L.filter(d=>d.custom && d.id!==doorId).map(d=>d.id)};
+  L.forEach(d=>{ out.ids[d.id]=d.ids; });
+  const d=L.find(x=>x.id===doorId); if(!d) return;
+  if(custom){ const set=new Set(order), rest=d.ids.filter(id=>!set.has(id)); out.ids[doorId]=[...order.filter(id=>d.ids.includes(id)), ...rest]; out.custom.push(doorId); }
+  else out.ids[doorId]=doorDefaultOrder(doorId, d.ids);
+  saveHomeLayout(out);
 }
 /* bản 160 – Bố cục phần 2: RÚT GỌN THEO TUỔI (spec 2026-12-14-bo-cuc-toan-man, mục Phần 2).
    Mầm non mỗi cửa hiện tối đa 8 trò, lớp 1–3 tối đa 12, lớp 4+ hiện hết. Trò hiện: bé mở nhiều (14 ngày), trò mới, trò của nhiệm vụ hôm nay,
@@ -55,16 +67,26 @@ function doorOpens(days=14){
   for(let i=0;i<days;i++){ const d=new Date(); d.setDate(d.getDate()-i); const day=open[todayKey(d)]; if(day) for(const g in day) o[g]=(o[g]||0)+(+day[g]||0); }
   return o;
 }
-/* {shown, rest}: trò hiện ngay và trò sau nút "Thêm trò"; thứ tự hiện giữ như doorGames (trò vừa chơi đầu, hoặc thứ tự bố mẹ xếp) */
+/* tuần bắt đầu thứ Hai (khoá ngày của thứ Hai) */
+function weekKey(d=new Date()){ const x=new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return todayKey(x); }
+/* {shown, rest}: trò hiện ngay và trò sau nút "Thêm trò"; thứ tự hiện là thứ tự cửa.
+   Bản 214: bộ trò hiện (cửa chưa xếp tay) chỉ chọn lại MỖI TUẦN một lần, hoặc khi đổi lớp / đổi bé / bộ trò của cửa đổi – lưu 'doorShown' theo bé.
+   Trò của nhiệm vụ hôm nay nằm sau "Thêm trò" vẫn mở được qua ô nhiệm vụ, không chen vào lưới. */
 function doorSplit(doorId){
   const all=doorGames(doorId), cap=doorCap();
   if(!doorTrimOn() || all.length<=cap) return {shown:all, rest:[]};
   const d=homeLayout().find(x=>x.id===doorId);
   let keep;
   if(d && d.custom) keep=all.slice(0, cap);
-  else { const op=doorOpens(), q=typeof Quest!=='undefined' ? Quest.active() : [], isNew=id=>typeof NewTag!=='undefined' && NewTag.is(id);
-    const score=id=>(q.includes(id) ? 1e6 : 0) + (op[id]||0)*100 + (isNew(id) ? 50 : 0);
-    keep=all.map((id,i)=>[id,i]).sort((a,b)=>score(b[0])-score(a[0]) || a[1]-b[1]).slice(0, cap).map(x=>x[0]); }
+  else {
+    const wk=weekKey(), lv=String(settings.level), sig=all.join(','), C=store.get('doorShown', null);
+    const c=C && C.week===wk && C.lv===lv && C.ids && C.sig ? C : {week:wk, lv, ids:{}, sig:{}};
+    if(c.sig[doorId]===sig && Array.isArray(c.ids[doorId])) keep=c.ids[doorId];
+    else { const op=doorOpens(), isNew=id=>typeof NewTag!=='undefined' && NewTag.is(id);
+      const score=id=>(op[id]||0)*100 + (isNew(id) ? 50 : 0);
+      keep=all.map((id,i)=>[id,i]).sort((a,b)=>score(b[0])-score(a[0]) || a[1]-b[1]).slice(0, cap).map(x=>x[0]);
+      c.ids[doorId]=keep; c.sig[doorId]=sig; store.set('doorShown', c); }
+  }
   return {shown:all.filter(id=>keep.includes(id)), rest:all.filter(id=>!keep.includes(id))};
 }
 function homeLastPlayed(){ const lp=store.get('lastPlayed', {}); return lp && typeof lp==='object' && !Array.isArray(lp) ? lp : {}; }

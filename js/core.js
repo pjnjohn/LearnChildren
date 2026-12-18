@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -44,7 +44,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 213';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 214';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -548,6 +548,7 @@ const Mascot = {
   talk(text){
     if(!this.bub) return;
     this.bub.textContent=text; this.place(); this.bub.classList.add('on'); this.body.classList.add('talk');
+    document.body.classList.toggle('bubtop', this.bub.classList.contains('top') && !this.bub.classList.contains('nobub'));   // bản 214: bong bóng lên thanh trên thì tên trò mờ đi, không chữ đè chữ
     clearTimeout(this.t); this.t=setTimeout(()=>this.quiet(), 2000+text.length*90);
   },
   /* bản 95: bong bóng lời không được che ô bé cần chạm – đè lên nút/vật trong màn chơi thì chuyển lên giữa thanh trên (chỗ tên trò) */
@@ -560,7 +561,7 @@ const Mascot = {
     b.classList.remove('nobub');
     if(hit()){ b.classList.add('top'); if(hit()) b.classList.add('nobub'); }   // chỗ nào cũng đè (màn hẹp, câu dài): không hiện chữ, gấu vẫn nói
   },
-  quiet(){ if(!this.bub) return; this.bub.classList.remove('on'); this.body.classList.remove('talk'); },
+  quiet(){ if(!this.bub) return; document.body.classList.remove('bubtop'); this.bub.classList.remove('on'); this.body.classList.remove('talk'); },
   anim(name){
     if(!this.body) return;
     this.body.classList.remove('jump','sad','dance'); void this.body.offsetWidth;
@@ -630,6 +631,7 @@ function confetti(){
     box.appendChild(s); setTimeout(()=>s.remove(), 2300);
   }
 }
+document.addEventListener('pointerdown', e=>{ window.__lastTap={x:e.clientX, y:e.clientY, t:Date.now()}; }, true);   // chỗ chạm gần nhất (thẻ phóng to tránh chỗ này)
 /* bản 213: iPad giữ lâu ảnh / video / liên kết thì "nhấc" nó lên thành ảnh nổi để kéo đi – trong lúc đó mọi cú chạm khác bị nuốt (trông như app đơ).
    App không dùng kéo-thả HTML5 (draggable() dùng pointer), nên chặn hết; chừa ô nhập chữ và trang bố mẹ (chép nhật ký, chọn chữ). */
 document.addEventListener('dragstart', e=>{ if(!(e.target.closest && e.target.closest('[data-drag-ok]'))) e.preventDefault(); }, true);
@@ -644,7 +646,12 @@ new MutationObserver(ms=>{ for(const m of ms) for(const p of m.addedNodes){
    đọc xong tự thu lại sau 2,5 giây, không có nút ✕ */
 function zoomCard(html, speak){
   document.querySelectorAll('.zoomcard').forEach(n=>n.remove());
-  const host=document.getElementById('stage')||document.body, z=el('div','zoomcard'), c=el('div','card',html); z.appendChild(c); host.appendChild(z);
+  const host=document.getElementById('stage')||document.body, z=el('div','zoomcard'), c=el('div','card',html); z.appendChild(c);
+  /* bản 214: thẻ ra phía còn trống, không che ô bé vừa chạm – màn rộng: sang nửa kia; màn hẹp: lên trên / xuống dưới */
+  const T=window.__lastTap; if(T && Date.now()-T.t<1500){ if(innerWidth>=600) z.classList.add(T.x<innerWidth/2 ? 'zr' : 'zl'); else z.classList.add(T.y>innerHeight*0.55 ? 'zt' : 'zb'); }
+  host.appendChild(z);
+  const dim=()=>{ if(z.isConnected) z.classList.add('dim'); };   // bé chạm tiếp: thẻ mờ đi, thấy rõ ô bên dưới
+  setTimeout(()=>document.addEventListener('pointerdown', dim, {once:true, capture:true}), 50);
   sfx.boing(); burstAt(c, 12);
   let gone=false; const shut=()=>{ if(gone) return; gone=true; z.classList.add('out'); setTimeout(()=>z.remove(), 260); };
   const p=speak ? say(speak) : null, t0=Date.now();

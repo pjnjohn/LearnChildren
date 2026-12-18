@@ -4907,12 +4907,12 @@ test('new-tag: có trò mới – cửa có nhãn "🆕 n trò mới" và trò m
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('newSeen', []); NEW_GAMES.jar=NewTag.ver(); settings.level=2; saveSettings(); currentDoor=null; goHome(); await w(300);
       const d=document.querySelector('.door[data-id="mini"]'), tag=d && d.querySelector('.door-new'), out={doorTag: tag && tag.textContent, first:d.querySelector('.dmini').textContent.slice(0,2)};
       const dr=d.getBoundingClientRect(), tr2=tag.getBoundingClientRect(); out.inside = tr2.left>=dr.left-1 && tr2.right<=dr.right+1 && tr2.top>=dr.top-1;
-      openDoor('mini'); await w(1200); out.tiles=document.querySelectorAll('#tiles .tile .newtag').length; out.firstNew=!!document.querySelector('#tiles .dgrid .tile:first-child .newtag'); out.want=DOORS.find(d=>d.id==='mini').ids.filter(id=>NEW_GAMES[id] && NewTag.ver()-NEW_GAMES[id]<=8).length; return out; })()`);
+      openDoor('mini'); await w(1200); out.tiles=document.querySelectorAll('#tiles .tile .newtag').length; out.firstNew=[...document.querySelectorAll('#tiles .dgrid [data-gid]')].map(n=>n.dataset.gid).join()===doorSplit('mini').shown.join();   /* bản 214: trò mới đứng đúng chỗ của nó trong cửa, không nhảy lên đầu */ out.want=DOORS.find(d=>d.id==='mini').ids.filter(id=>NEW_GAMES[id] && NewTag.ver()-NEW_GAMES[id]<=8).length; return out; })()`);
     if (vp === 'ipad') await shot('new-tag');
     Object.assign(r, await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const out={};
       openGame(DOORS.find(d=>d.id==='mini').ids.find(id=>NEW_GAMES[id] && NewTag.ver()-NEW_GAMES[id]<=8)); await w(400); currentDoor='mini'; goHome(); await w(300); out.after=document.querySelectorAll('#tiles .tile .newtag').length; return out; })()`));
     assert(r.want >= 1 && r.doorTag && (r.want === 1 ? /Trò mới/.test(r.doorTag) : r.doorTag.includes(String(r.want))) && r.inside, vp + ': cửa Đóng vai có nhãn đúng số trò mới (theo NEW_GAMES), nằm trong cửa ' + JSON.stringify(r));
-    assert(r.tiles === r.want && r.after === r.want - 1 && r.firstNew, vp + ': trong cửa có đủ nhãn Mới, mở một trò mới thì bớt 1 ' + JSON.stringify(r));
+    assert(r.tiles === r.want && r.after === r.want - 1 && r.firstNew, vp + ': trong cửa có đủ nhãn Mới (trò mới giữ chỗ cố định), mở một trò mới thì bớt 1 ' + JSON.stringify(r));
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
   await ev(`store.set('newSeen', Object.keys(NEW_GAMES)); currentDoor=null; settings.level=1; saveSettings(); goHome()`);
@@ -4946,6 +4946,7 @@ test('door-trim: bố cục phần 2 – rút gọn theo tuổi: mầm non ≤8 
       // trò bé hay mở (cuối danh sách cửa) phải được hiện
       const big=homeLayout().find(D=>doorGames(D.id).length>8);
       if(big){ const ids=doorGames(big.id), fav=ids[ids.length-1]; const k=todayKey(); stats.open=stats.open||{}; stats.open[k]=Object.assign({}, stats.open[k], {[fav]:9});
+        store.set('doorShown', null);   // bản 214: bộ trò hiện chỉ chọn lại theo tuần – giả sang tuần mới
         o.favShown=doorSplit(big.id).shown.includes(fav);
         // bố mẹ xếp riêng: lấy đúng 8 trò đầu theo thứ tự đã xếp
         const L=homeLayout(), rev=ids.slice().reverse(); saveHomeLayout({doors:L.map(d=>d.id), ids:Object.fromEntries(L.map(d=>[d.id, d.id===big.id ? rev : d.ids])), custom:[big.id]});
@@ -6068,8 +6069,8 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     await ev(`[...document.querySelectorAll('#tiles .dgrid .tile')].find(t=>t.textContent.includes('Lật thẻ')).click()`); await sleep(600);
     eq(await ev(`currentGame`), 'memory', vp + ': mở Lật thẻ');
     await ev(`document.querySelector('#back').click()`); await sleep(500);
-    const b = await ev(`({names:[...document.querySelectorAll('#tiles .dgrid .tile .tn')].map(t=>t.textContent), home:!$('#home').hidden})`);
-    assert(b.home && b.names.length, vp + ': 🏠 phải về trang nhóm'); eq(b.names[0], 'Lật thẻ', vp + ': trò vừa chơi xếp đầu');
+    const b = await ev(`({names:[...document.querySelectorAll('#tiles .dgrid .tile .tn')].map(t=>t.textContent), home:!$('#home').hidden, last:(document.querySelector('#tiles .dgrid .lastplayed .tn')||{}).textContent})`);
+    assert(b.home && b.names.length, vp + ': 🏠 phải về trang nhóm'); eq(b.last, 'Lật thẻ', vp + ': trò vừa chơi có nhãn ▶ Chơi tiếp tại chỗ (bản 214: không nhảy lên đầu)');
     await ev(`document.querySelector('#tiles .door-back').click()`); await sleep(400);
     eq(await ev(`document.querySelectorAll('#tiles .door').length`), 5, vp + ': ⬅️ về màn chính');
     // cửa rỗng ẩn, cửa 1 trò mở thẳng
@@ -8404,7 +8405,12 @@ test('anti-freeze213: bản 213 – nhật ký đơ bắt app bị tắt khi đa
     C[1].click(); await w(300); o.n=document.querySelectorAll('.zoomcard:not(.out)').length; o.word=(document.querySelector('.zoomcard:not(.out) .word')||{}).textContent===C[1].querySelector('.pn').textContent;
     const t0=Date.now(); while(document.querySelector('.zoomcard') && Date.now()-t0<12000) await w(200); o.gone=!document.querySelector('.zoomcard'); return o; })()`);
   eq([z.z, z.pop, z.inStage, z.pe, z.n, z.word, z.gone].join(), 'true,0,true,none,1,true,true', 'thẻ học phóng to trong khu chơi, không chặn chạm, đổi ngay, tự thu ' + JSON.stringify(z));
-  await ev(`document.querySelector('#stage .cell').click()`); await sleep(400); await shot('anti-freeze-zoomcard');
+  const side = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); document.querySelectorAll('.zoomcard').forEach(n=>n.remove());
+    const res=[]; for(const c of [...document.querySelectorAll('#stage .cell')].slice(0,2)){ const r=c.getBoundingClientRect(), X={bubbles:true, clientX:r.left+r.width/2, clientY:r.top+r.height/2};
+      c.dispatchEvent(new PointerEvent('pointerdown',X)); c.click(); await w(400); const z=document.querySelector('.zoomcard:not(.out) .card').getBoundingClientRect();
+      res.push(!(z.left<r.right && z.right>r.left && z.top<r.bottom && z.bottom>r.top)); await w(100); } return res.join(); })()`);
+  eq(side, 'true,true', 'bản 214: thẻ phóng to ra phía còn trống, không che ô bé vừa chạm');
+  await shot('anti-freeze-zoomcard');
   // 4. đổi màn gỡ lớp phủ sót (giữ màn hết giờ)
   const u = await ev(`(()=>{ FreezeLog.clear(); popup('<div class="word">x</div>', null, {calm:true}); document.body.appendChild(el('div','sleepov')); goHome();
     return [document.querySelectorAll('body > .pop, body > .sleepov').length, (FreezeLog.list().find(x=>x.kind==='unstuck')||{}).ov].join('|'); })()`);
@@ -8436,6 +8442,97 @@ test('anti-freeze213: bản 213 – nhật ký đơ bắt app bị tắt khi đa
     return {n:seen.length, uniq:new Set(seen).size, game:currentGame}; })()`);
   eq([bd.n, bd.uniq, bd.game].join(), '10,10,music', 'giờ đi ngủ kể nối 10 truyện khác nhau rồi sang nhạc ru ' + JSON.stringify(bd));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('home-stable-order: bản 214 – trò trong cửa đứng yên chỗ (trò vừa chơi không nhảy lên đầu, chỉ có viền + ▶ Chơi tiếp), trò mới không chen lên đầu; bộ trò hiện chỉ đổi theo tuần', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.level=1; saveSettings(); goHome(); await w(300);
+    const D=homeLayout().find(d=>doorGames(d.id).length>=5).id, order=()=>[...document.querySelectorAll('#tiles .dgrid [data-gid]')].map(n=>n.dataset.gid).join(',');
+    openDoor(D); await w(300); const o0=order(), G=doorGames(D), out={D, same:true, last:[]};
+    NewTag.is=id=>id===G[3];   // giả trò thứ 4 là trò mới: không được nhảy lên đầu
+    for(const g of [G[2], G[0], G[4]]){ openGame(g); await w(500); goHome(); await w(300); openDoor(D); await w(300);
+      if(order()!==o0) out.same=false; const L=document.querySelector('#tiles .dgrid .lastplayed'); out.last.push([L&&L.dataset.gid===g, !!(L&&L.querySelector('.lastlbl'))].join('/')); }
+    out.n=document.querySelectorAll('#tiles .dgrid .lastplayed').length; return out; })()`);
+  eq([r.same, r.last.join(' '), r.n].join('|'), 'true|true/true true/true true/true|1', 'thứ tự ô y hệt sau mỗi lần về nhà, trò vừa chơi có viền và ▶ Chơi tiếp ' + JSON.stringify(r));
+  await shot('home-stable-order');
+  const wk = await ev(`(()=>{ settings.trimDoors=true; saveSettings(); window.doorCap=()=>3; const D='${r.D}';
+    const s0=doorSplit(D).shown.join(), hid=doorSplit(D).rest[0]; const k=todayKey(); stats.open=stats.open||{}; (stats.open[k]=stats.open[k]||{})[hid]=99;
+    const s1=doorSplit(D).shown.join(); const c=store.get('doorShown'); c.week='2000-01-03'; store.set('doorShown', c); const s2=doorSplit(D).shown;
+    const res=[s0===s1, s2.includes(hid), s2.join()===doorGames(D).filter(id=>s2.includes(id)).join()].join(); delete settings.trimDoors; saveSettings(); return res; })()`);
+  eq(wk, 'true,true,true', 'trò ẩn được mở nhiều: trong tuần không đổi bộ ô, sang tuần mới mới đổi; ô hiện vẫn theo thứ tự cửa');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
+test('door-arrange: bản 214 – ✏️ xếp trò ngay trong cửa: ô lắc, kéo ô 3 lên ô 1, chạm rồi chạm, chạm không mở trò, ✓ Xong lưu, ↩️ Như cũ về mặc định', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.level=1; saveSettings(); goHome(); await w(300);
+      const D=homeLayout().find(d=>doorGames(d.id).length>=5).id, T=()=>[...document.querySelectorAll('#tiles .dgrid [data-gid]')], ids=()=>T().map(n=>n.dataset.gid);
+      openDoor(D); await w(300); const o={}, def=ids();
+      // giữ lâu ngoài chế độ xếp: không vào chế độ xếp
+      const t0=T()[0]; t0.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); await w(900); o.noArr=!document.querySelector('.dgrid.arranging');
+      document.querySelector('.dhead .darr').click(); await w(300); o.arr=!!document.querySelector('.dgrid.arranging'); o.btns=!!document.querySelector('.darrok') && !!document.querySelector('.darrundo');
+      // chạm một ô: không mở trò
+      T()[1].click(); await w(300); o.noOpen=currentGame===null;
+      // kéo ô 3 thả lên ô 1
+      const a=T()[2], b=T()[0], ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(), O={bubbles:true, pointerId:7};
+      a.dispatchEvent(new PointerEvent('pointerdown',{...O, clientX:ra.left+ra.width/2, clientY:ra.top+ra.height/2}));
+      for(let i=1;i<=6;i++) a.dispatchEvent(new PointerEvent('pointermove',{...O, clientX:ra.left+ra.width/2+(rb.left-ra.left)*i/6, clientY:ra.top+ra.height/2+(rb.top-ra.top)*i/6}));
+      a.dispatchEvent(new PointerEvent('pointerup',{...O, clientX:rb.left+rb.width/2, clientY:rb.top+rb.height/2})); await w(400);
+      o.drag=ids()[0]===def[2];
+      // chạm ô 5 rồi chạm ô 2: ô 5 sang chỗ ô 2
+      const before=ids(), tap=n=>{ const r=n.getBoundingClientRect(), X={...O, clientX:r.left+r.width/2, clientY:r.top+r.height/2}; n.dispatchEvent(new PointerEvent('pointerdown',X)); n.dispatchEvent(new PointerEvent('pointerup',X)); };
+      tap(T()[4]); await w(100); tap(T()[1]); await w(400); o.tapTap=ids()[1]===before[4];
+      const mid=ids(); document.querySelector('.darrok').click(); await w(300); o.done=!document.querySelector('.dgrid.arranging');
+      goHome(); await w(300); openDoor(D); await w(300); o.kept=ids().join()===mid.join() && homeLayout().find(d=>d.id===D).custom;
+      document.querySelector('.dhead .darr').click(); await w(200); document.querySelector('.darrundo').click(); await w(300); o.reset=ids().join()===doorDefaultOrder(D, ids()).join() && !homeLayout().find(d=>d.id===D).custom;
+      o.pop=document.querySelectorAll('body > .pop').length; document.querySelector('.darrok').click(); return o; })()`);
+    eq([r.noArr, r.arr, r.btns, r.noOpen, r.drag, r.tapTap, r.done, r.kept, r.reset, r.pop].join(), 'true,true,true,true,true,true,true,true,true,0', vp + ': xếp trò ' + JSON.stringify(r));
+    if (vp === 'ipad') { await ev(`document.querySelector('.dhead .darr').click()`); await sleep(300); await shot('home-arrange'); await ev(`document.querySelector('.darrok').click()`); }
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('btn-overflow: bản 214 – không nút nào tràn chữ / bị xén trên iPad, điện thoại, iPad dọc (20 trò đầu + các màn Thế giới tiếng Anh)', async () => {
+  const CHECK = `(()=>{ const bad=[]; for(const b of document.querySelectorAll('#stage button, #game > .bar button, #tiles button')){ const r=b.getBoundingClientRect(); if(!r.width || !r.height) continue;
+      const cs=getComputedStyle(b); if(cs.visibility==='hidden' || cs.display==='none') continue;
+      if(b.scrollHeight>b.clientHeight+3 || b.scrollWidth>b.clientWidth+3){ if(cs.overflow==='visible' && !b.textContent.trim().match(/[a-zA-ZÀ-ỹ]{3}/)) continue;   // emoji trang trí được phép tràn nếu không bị xén
+        bad.push((currentGame||'home')+':'+(b.className||b.tagName).toString().slice(0,30)+':'+b.textContent.trim().slice(0,18)+':'+b.scrollWidth+'x'+b.scrollHeight+'/'+b.clientWidth+'x'+b.clientHeight); } }
+    return bad; })()`;
+  const all = []; let chants = 0;
+  for (const vp of ['ipad', 'phone', 'ipadPortrait']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+    const games = await ev(`availGames().slice(0, 20)`);
+    for (const g of games) { await ev(`goHome(); openGame('${g}')`); await sleep(700); all.push(...(await ev(CHECK)).map(x => vp + ' ' + x)); }
+    // Thế giới tiếng Anh: đảo, cảnh chủ đề, Nghe (truyện + chant), Rạp phim
+    await ev(`goHome(); openGame('enworld')`); await sleep(1200); all.push(...(await ev(CHECK)).map(x => vp + ' ' + x));
+    await ev(`document.querySelector('.eiplace.ewtopic').click()`); await sleep(1600); all.push(...(await ev(CHECK)).map(x => vp + ' ' + x));
+    const listen = await ev(`!!document.querySelector('.ewdoor[data-door="listen"]') && (document.querySelector('.ewdoor[data-door="listen"]').click(), true)`);
+    if (listen) { await sleep(1200); all.push(...(await ev(CHECK)).map(x => vp + ' ' + x));
+      const ch = await ev(`(()=>{ const b=[...document.querySelectorAll('#stage button')].find(b=>/🎵/.test(b.textContent)); if(b){ b.click(); return true; } return false; })()`);
+      if (ch) { await sleep(1200); all.push(...(await ev(CHECK)).map(x => vp + ' ' + x)); chants++; } }
+  }
+  assert(chants === 3, 'tới được màn chant (nút Hát cùng nhau) trên cả 3 khổ: ' + chants);
+  eq(all.length, 0, 'nút tràn chữ: ' + all.slice(0, 12).join(' | '));
+});
+
+test('gate-phone: bản 214 – hộp hỏi phép cộng của bố mẹ gọn trên điện thoại (dọc, ngang) và iPad: không cuộn, ≤ 70% chiều cao màn, cả 4 nút trong khung nhìn', async () => {
+  for (const vp of ['phone', 'phoneLand', 'ipad']) {
+    await viewport(vp); await boot(); pageErrors = [];
+    const r = await ev(`(async()=>{ parentGate(()=>{}); await new Promise(r=>setTimeout(r,500)); const c=document.querySelector('.card.gate'), R=c.getBoundingClientRect();
+      const B=[...c.querySelectorAll('.choice')].map(b=>b.getBoundingClientRect()); const o={scroll:c.scrollHeight<=c.clientHeight+1, h:Math.round(R.height), max:Math.round(innerHeight*0.7), n:B.length,
+        inView:B.every(b=>b.top>=0 && b.bottom<=innerHeight && b.left>=0 && b.right<=innerWidth), minBtn:Math.round(Math.min(...B.map(b=>Math.min(b.width,b.height))))};
+      document.querySelectorAll('.pop').forEach(p=>p.remove()); return o; })()`);
+    assert(r.scroll && r.h <= r.max && r.n === 4 && r.inView && r.minBtn >= 56, vp + ': cổng bố mẹ ' + JSON.stringify(r));
+    for (const [nm, js] of [['chọn lớp', 'pickLevel()'], ['chọn bé', 'openKidPicker()'], ['bảng nhanh', 'QuickPanel.open()']]) {
+      const q = await ev(`(async()=>{ document.querySelectorAll('.pop').forEach(p=>p.remove()); ${js}; await new Promise(r=>setTimeout(r,500)); const p=[...document.querySelectorAll('body > .pop')].pop(); if(!p) return {none:1};
+        const c=p.querySelector('.card')||p.firstElementChild, R=c.getBoundingClientRect(); const B=[...c.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().width).map(b=>b.getBoundingClientRect());
+        const o={h:Math.round(R.height), H:innerHeight, fit:R.top>=-1 && R.bottom<=innerHeight+1, big:Math.round(Math.max(0,...B.map(b=>b.height)))}; document.querySelectorAll('.pop').forEach(p=>p.remove()); return o; })()`);
+      console.log('   ' + vp + ' ' + nm + ': ' + JSON.stringify(q));
+      assert(q.none || (q.fit && q.big <= 160), vp + ': ' + nm + ' nằm trong màn, nút không phình to ' + JSON.stringify(q));
+    }
+    if (vp === 'phone') { await ev(`parentGate(()=>{})`); await sleep(400); await shot('gate-phone'); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`); }
+  }
 });
 
 test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× – mở app, màn chính đứng yên, Thế giới tiếng Anh, Rạp phim, xem phim, về nhà', async () => {

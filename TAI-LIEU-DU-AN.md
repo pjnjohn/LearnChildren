@@ -765,3 +765,41 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - nhắc nghỉ là bong bóng góc;
   - giờ đi ngủ kể đủ 10 truyện khác nhau rồi sang nhạc ru.
 - Test cũ đã cập nhật: truyện xong ra trang cuối thay vì rương; `a2hs-invite` (màn bé không có dải mời); `bedtime-chain` (mặc định 10, chuyển máy cũ); cờ (`.zoomcard`).
+
+## 64. 📌 Thứ tự trò cố định và ✏️ xếp trò ngay trên màn chính (bản 214)
+- Bé 3–7 tuổi tìm trò bằng vị trí ("ô hồng góc trên"), chưa đọc tên. Nghiên cứu menu thích nghi (Findlater & McGrenere) cho thấy menu tự xếp lại làm mất chỗ quen.
+  - Vì vậy trò trong cửa giờ **đứng yên chỗ**. `doorGames()` trả đúng thứ tự cửa: mặc định, hoặc thứ tự bố mẹ / bé đã xếp.
+  - Trò vừa chơi không nhảy lên đầu. Ô của trò đó có viền vàng mềm và nhãn "▶ Chơi tiếp" ở góc dưới (`.lastplayed`, `.lastlbl`).
+  - Trò mới không chen lên đầu lưới nữa, chỉ có nhãn "Mới".
+- Bộ trò hiện ngay khi cửa bị rút gọn theo tuổi (`doorSplit`) chỉ được chọn lại **mỗi tuần một lần** (tuần bắt đầu thứ Hai, `weekKey()`).
+  - Cũng chọn lại khi đổi lớp, đổi bé, hoặc khi bộ trò của cửa đổi.
+  - Lưu theo bé ở `doorShown` = `{week, lv, sig, ids}`.
+  - Trò của nhiệm vụ hôm nay nằm sau "Thêm trò" vẫn mở được qua ô nhiệm vụ, không chen vào lưới.
+- ✏️ Xếp trò ngay trong cửa. Nút ✏️ ở đầu cửa; không dùng giữ lâu, vì bé hay bấm giữ.
+  - Trong chế độ xếp, các ô lắc nhẹ ±1,5° (tắt khi máy bật giảm chuyển động).
+  - Bé kéo ô thả lên ô khác, hoặc chạm một ô rồi chạm chỗ mới. Các ô dịch chỗ mượt 150 ms.
+  - Chạm ô không mở trò. Hiện cả các trò sau "Thêm trò" (mờ hơn) để kéo lên được.
+  - Hai nút ở đầu cửa:
+    - "✓ Xong";
+    - "↩️ Như cũ": về thứ tự mặc định (`doorDefaultOrder`) và bỏ cờ custom.
+  - Thứ tự được lưu như bố mẹ xếp (`setDoorOrder(door, order, custom)` → `saveHomeLayout`), nên trang bố mẹ thấy đúng thứ tự này. Chỉ đổi chỗ trong một cửa; chuyển trò sang cửa khác vẫn làm ở trang bố mẹ. Không popup, không câu hỏi phép cộng.
+- Thẻ học phóng to (`zoomCard`) ra phía còn trống, không che ô bé vừa chạm.
+  - Màn rộng: thẻ sang nửa kia màn.
+  - Màn hẹp: thẻ lên trên hoặc xuống dưới.
+  - Bé chạm tiếp thì thẻ mờ còn .35.
+- Bong bóng lời của gấu nhảy lên thanh trên thì tên trò mờ đi (`body.bubtop`), không còn chữ đè chữ.
+- Nút "Hát cùng nhau" (chant) bị vỡ trên điện thoại:
+  - Bản 211 đổi lớp nút Phim của tuần thành `.ewweekplay` nhưng sót quy tắc `.ewplay{width:56px…}` trong khối `@media (max-width:560px)`. Quy tắc này ép nút chant còn 56 px, chữ xuống 3 dòng và tràn. Đã sửa.
+  - Gấu đồng hành (`.mbody`) và nút công cụ Phòng vẽ (`.tool`) không còn xén emoji.
+- Hộp hỏi phép cộng của bố mẹ trên điện thoại:
+  - Trước đây hộp cao 776 px và phải cuộn, vì quy tắc "4 đáp án to" của trò áp cả vào cổng.
+  - Giờ quy tắc đó bỏ qua `.gate`. Cổng là lưới 2×2 nút 72 px (máy ngang thấp: 1 hàng 4 nút 64 px).
+- Test mới:
+  - `btn-overflow`: 20 trò đầu, đảo, cảnh chủ đề, Nghe và chant trên iPad, điện thoại, iPad dọc. Không nút nào tràn hay bị xén chữ quá 3 px. Đã thử đặt lại lỗi cũ: test bắt được.
+  - `gate-phone`: cổng bố mẹ trên điện thoại dọc, ngang và iPad không cuộn, ≤ 70% chiều cao màn, 4 nút trong khung nhìn. Chọn lớp, chọn bé, bảng nhanh nằm gọn trong màn.
+  - `home-stable-order`: chơi 3 trò, thứ tự y hệt, trò mới không lên đầu, có ▶ Chơi tiếp; trong tuần bộ ô không đổi, sang tuần mới mới đổi.
+  - `door-arrange`, trên iPad và điện thoại:
+    - giữ lâu không vào chế độ xếp; ✏️ vào chế độ xếp; chạm ô không mở trò;
+    - kéo ô 3 lên ô 1; chạm rồi chạm;
+    - ✓ Xong lưu, về nhà vẫn đúng; ↩️ Như cũ về mặc định.
+  - `anti-freeze213` thêm kiểm: thẻ phóng to không che ô vừa chạm.

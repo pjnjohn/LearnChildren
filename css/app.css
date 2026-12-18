@@ -1154,7 +1154,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
   .choices{gap:12px}
   .choice:not(.wide):not(.panel):not(.cmch){min-width:clamp(104px,29vw,150px);height:clamp(104px,29vw,150px);font-size:clamp(60px,19vw,88px);border-radius:28px;padding:0 10px}
   .choices:has(> .choice:not(.wide):not(.panel):not(.cmch):nth-child(2):last-child) > .choice,
-  .choices:has(> .choice:not(.wide):not(.panel):not(.cmch):nth-child(4):last-child) > .choice{min-width:clamp(136px,40vw,190px);height:clamp(136px,40vw,190px);font-size:clamp(84px,26vw,120px)}
+  .choices:not(.gate .choices):has(> .choice:not(.wide):not(.panel):not(.cmch):nth-child(4):last-child) > .choice{min-width:clamp(136px,40vw,190px);height:clamp(136px,40vw,190px);font-size:clamp(84px,26vw,120px)}
   .choice:not(.wide) small{font-size:clamp(14px,4.2vw,20px)}
   .choice.wide{font-size:22px;min-height:84px}
 }
@@ -1643,7 +1643,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .ewgridbox{display:flex;flex-direction:column;gap:8px;min-width:0}.ewgh{grid-column:1/-1;margin:6px 6px 0;font-size:20px;display:flex;align-items:center;gap:8px}.ewgh span{font-size:28px}
 .ewgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,16px);min-width:0}
 @media (orientation:portrait) and (max-width:743px){.ewgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.ewgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ewweek{height:auto;flex-wrap:wrap;gap:8px 10px;padding:10px}.ewweek .ewcov{height:auto;width:100%;max-width:none;flex-basis:100%;max-height:22vh;aspect-ratio:auto}.ewweek .ewcov img{height:22vh;object-fit:cover}.ewwt b{font-size:22px}.ewwt small:last-child{display:none}.ewplay{width:56px;height:56px;font-size:26px}
+@media (max-width:560px){.ewgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ewweek{height:auto;flex-wrap:wrap;gap:8px 10px;padding:10px}.ewweek .ewcov{height:auto;width:100%;max-width:none;flex-basis:100%;max-height:22vh;aspect-ratio:auto}.ewweek .ewcov img{height:22vh;object-fit:cover}.ewwt b{font-size:22px}.ewwt small:last-child{display:none}.ewweekplay{width:56px;height:56px;font-size:26px}
   .ewsers{gap:6px}.ewser{flex-direction:column;gap:2px;padding:6px 6px;border-radius:20px;min-height:64px}.ewser span{font-size:24px}.ewser b{font-size:13px;text-align:center}}
 .ewfilm{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:0;border-radius:22px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 0 0 3px var(--tc,transparent),0 3px 10px rgba(0,0,0,.1);cursor:pointer}
 .ewcov{position:relative;display:block;border-radius:16px;overflow:hidden;background:var(--tc,#f3e6d8);aspect-ratio:16/10}.ewcov img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}.ewcov img.on{opacity:1}
@@ -1720,3 +1720,31 @@ img,video,canvas,svg,a{-webkit-user-drag:none;user-drag:none;-webkit-touch-callo
 @keyframes zcnote{from{opacity:0;transform:translateY(30px)}}@keyframes zcout2{to{opacity:0;transform:translateY(30px)}}
 /* bản 213: điện thoại hẹp – nhãn nơi trên đảo nhỏ lại, xuống dòng gọn, không bị cắt */
 @media (max-width:430px){ .eilabel{padding:3px 6px}.eilabel b{font-size:13px;line-height:1.12;text-align:center}.eilabel small{font-size:11px;line-height:1.1} }
+/* ===== bản 214 ===== */
+.zoomcard.zl{left:27%}.zoomcard.zr{left:73%}.zoomcard.zl .card,.zoomcard.zr .card{max-width:min(44vw,440px);padding:24px 34px}
+.zoomcard.zt{top:28%}.zoomcard.zb{top:74%}.zoomcard.zt .card,.zoomcard.zb .card{max-height:42vh;padding:16px 28px}
+.zoomcard.dim{opacity:.35;transition:opacity .2s}
+#gameTitle{transition:opacity .2s}body.bubtop #gameTitle{opacity:.12}
+.dgrid .tile.lastplayed{box-shadow:0 0 0 4px #fff8,0 0 0 8px #ffe08a,0 6px 16px rgba(0,0,0,.14)}
+.dgrid .tile .lastlbl{position:absolute;left:8px;bottom:8px;padding:2px 9px;border-radius:12px;background:#fffbea;color:#6a4b00;font-size:13px;font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none}
+[data-mode=dark] .dgrid .tile .lastlbl{background:#3b3420;color:#ffe7a3}
+.dhead .darr{margin-left:auto;font-size:22px}
+.dhead .darrbtns{margin-left:auto;display:flex;gap:8px}.dhead .darrbtns .btn{font-size:17px;padding:8px 16px;min-height:48px}
+.dgrid.arranging .tile{animation:wig .5s ease-in-out infinite alternate;cursor:grab;touch-action:none}
+.dgrid.arranging .tile:nth-child(2n){animation-delay:-.25s}
+.dgrid.arranging .tile.tile-rest{opacity:.6}
+.dgrid.arranging .tile.dragging{animation:none;z-index:5;scale:1.06;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.dgrid.arranging .tile.tapsel{outline:4px dashed #fff;outline-offset:3px}
+@keyframes wig{from{rotate:-1.5deg}to{rotate:1.5deg}}
+@media (prefers-reduced-motion:reduce){ .dgrid.arranging .tile{animation:none} }
+/* bản 214: emoji to trong khung nhỏ không bị xén (gấu đồng hành, công cụ Phòng vẽ) */
+#mascot .mbody{overflow:visible}.tool{overflow:visible;padding:0;line-height:1}
+/* bản 214: cổng bố mẹ gọn trên điện thoại – lưới 2×2 nút 72 px, không cuộn (quy tắc 4 đáp án của trò không áp vào cổng) */
+@media (max-width:600px), (max-height:500px){
+  .card.gate{padding:18px 22px}.card.gate .word{font-size:20px}
+  .card.gate .gq{font-size:34px;margin:6px 0 12px}
+  .card.gate .choices{display:grid;grid-template-columns:repeat(2,72px);gap:12px;justify-content:center}
+  .card.gate .choices .choice{min-width:72px;width:72px;height:72px;font-size:34px;margin:0}
+  .card.gate .gnote{font-size:13px;margin-top:10px}
+}
+@media (max-height:500px){ .card.gate .choices{grid-template-columns:repeat(4,64px)}.card.gate .choices .choice{width:64px;min-width:64px;height:64px;font-size:30px} }

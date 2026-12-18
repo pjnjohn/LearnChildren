@@ -66,8 +66,11 @@ Cách cài đặt, chạy thử, đưa lên web nằm ở `TAI-LIEU-DU-AN.md`.
 6. Viết test `mini-<tên>`. Test phải kiểm tra đề hợp lệ, vừa màn hình (iPad, điện thoại dọc, điện thoại ngang), chơi hết cảnh, gợi ý khi sai và "Làm tiếp". Chạy riêng test đó, rồi **xem ảnh chụp** trong `tests/out/`.
 
 ## 7. Kiểm thử và đưa lên web
-- Làm xong một đợt thì chạy toàn bộ test **một lần** trên một bản tách riêng (`git worktree add --detach ../LearnChildren-banNNN HEAD`, rồi `node tests/parallel.mjs 3`).
-- Qua hết thì push: `git push origin feat/them-noi-dung:main`, rồi push luôn nhánh. Chỉ làm trên một nhánh `feat/them-noi-dung`.
+- **Push trước, chạy bộ test đầy đủ sau** (chủ dự án chốt 18/12/2026, từ bản 214):
+  1. Làm xong một bản thì chạy các test liên quan tới phần vừa sửa (`node tests/integration.mjs <tên test>`). Có đụng giao diện thì chạy thêm vài test nền nhanh: `contrast`, `btn-overflow`, `perf-probe`. Mục tiêu khoảng 5 phút.
+  2. Đạt thì push lên main ngay: `git push origin HEAD:main`, rồi push luôn nhánh. Báo người soát kèm danh sách test đã chạy. Chỉ làm trên một nhánh `feat/them-noi-dung`.
+  3. Sau khi push, chạy bộ đầy đủ ở chế độ nền (`node tests/parallel.mjs 6`; máy có 16 luồng) trong lúc bắt đầu bản kế.
+  4. Bộ đầy đủ có lỗi thì sửa ngay trong bản kế tiếp. Ghi rõ trong tin báo là sửa lỗi do bộ test sau push bắt được.
 - Có thể có phiên làm việc khác sửa cùng thư mục, nên chỉ `git add` đúng các file mình sửa.
 - Push hay bị treo vì chờ đăng nhập GitHub: bọc lệnh trong `timeout 120`, rồi thử lại.
 - Không đưa dự án này lên Claude artifacts.

@@ -11,11 +11,33 @@ function stopAll(){
   stopSpeech(); Mascot.quiet(); Hand.clear(); if(typeof TapDrag!=='undefined') TapDrag.clear();
   document.querySelectorAll('.pop:not(#start):not(.timeup)').forEach(p=>p.remove());
 }
-let currentDoor=null, doorAll=null;   // doorAll: cửa đang hiện đủ trò (đã bấm Thêm trò)   // cửa đang mở ở màn chính (null = màn chính 5 cửa)
+let currentDoor=null, doorAll=null, arranging=null;   // arranging: cửa đang ở chế độ ✏️ xếp trò (bản 214)
+   // doorAll: cửa đang hiện đủ trò (đã bấm Thêm trò)   // cửa đang mở ở màn chính (null = màn chính 5 cửa)
+/* ✏️ một ô trong chế độ xếp: chạm không mở trò; kéo thả lên ô khác → chèn vào chỗ ô đó; chạm ô này rồi chạm ô khác cũng được */
+function arrangeTile(t, id, grid, order){
+  t.onclick=null;
+  let far=0;
+  const moveTo=to=>{ const j=order.indexOf(to); if(j<0 || to===id) return false;
+    const next=order.filter(x=>x!==id); next.splice(j, 0, id);
+    const before=new Map([...grid.children].filter(n=>n.dataset.gid).map(n=>[n.dataset.gid, n.getBoundingClientRect()]));
+    setDoorOrder(currentDoor, next, true); sfx.drop ? sfx.drop() : sfx.tap(); renderHome();
+    /* các ô dịch chỗ mượt 150 ms (FLIP) */
+    document.querySelectorAll('#tiles .dgrid [data-gid]').forEach(n=>{ const a=before.get(n.dataset.gid); if(!a) return; const b=n.getBoundingClientRect(), dx=a.left-b.left, dy=a.top-b.top;
+      if(!dx && !dy) return; n.style.transition='none'; n.style.translate=dx+'px '+dy+'px'; requestAnimationFrame(()=>{ n.style.transition='translate .15s ease-out'; n.style.translate='0px 0px'; }); });
+    return true; };
+  draggable(t, {
+    onStart(){ far=0; t.classList.add('dragging'); },
+    onMove(dx, dy){ far=Math.max(far, Math.hypot(dx, dy)); t.style.translate=dx+'px '+dy+'px'; },
+    onDrop(x, y){ t.classList.remove('dragging'); t.style.translate='';
+      if(far<10){ const S=TapDrag.sel; if(S && S.n!==t && S.n.dataset.gid && grid.contains(S.n)){ TapDrag.clear(); const from=S.n.dataset.gid;
+          const next=order.filter(z=>z!==from), j=order.indexOf(id); next.splice(j, 0, from); setDoorOrder(currentDoor, next, true); sfx.tap(); renderHome(); } return; }
+      t.style.pointerEvents='none'; const under=document.elementFromPoint(x, y); t.style.pointerEvents='';
+      const to=under && under.closest && under.closest('#tiles .dgrid [data-gid]'); if(to) moveTo(to.dataset.gid); } });
+}
 function openDoor(id){
   const ids=doorGames(id), D=homeLayout().find(d=>d.id===id);
   if(ids.length===1){ currentDoor=null; openGame(ids[0]); return; }
-  currentDoor=id; renderHome(); $('#tiles').scrollTop=0;
+  currentDoor=id; arranging=null; renderHome(); $('#tiles').scrollTop=0;
   say([tr(D.vi,D.en), tr('Bé chọn một trò nhé!','Pick a game!')]);
 }
 /* 🆕 bản 126: cho bé và bố mẹ biết có trò mới – nhãn "Mới" trên trò và trên cửa chứa trò mới.
@@ -57,15 +79,28 @@ function renderHome(){
     const D=homeLayout().find(d=>d.id===currentDoor), picks=Quest.active();
     const head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${D.ic} ${tr(D.vi,D.en)}`);
     head.style.setProperty('--hc', deepBg(D.c));
-    back.onclick=()=>{ sfx.whoosh(); currentDoor=null; doorAll=null; renderHome(); };
+    back.onclick=()=>{ sfx.whoosh(); currentDoor=null; doorAll=null; arranging=null; renderHome(); };
     h.onclick=()=>say(tr(D.vi,D.en));
     head.append(back,h);
-    const grid=el('div','dgrid');   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
+    const arr=arranging===currentDoor;
+    /* bản 214: ✏️ xếp trò ngay trên màn chính (chỉ bằng nút rõ ràng, không giữ lâu): kéo ô hoặc chạm ô rồi chạm chỗ mới; ✓ Xong / ↩️ Như cũ */
+    if(!arr){ const ed=el('button','iconbtn darr', '✏️'); ed.setAttribute('aria-label', tr('Xếp lại trò','Arrange games'));
+      ed.onclick=()=>{ sfx.tap(); arranging=currentDoor; renderHome(); say(tr('Bé kéo trò tới chỗ mới nhé!','Drag a game to a new spot!')); }; head.appendChild(ed); }
+    else { const ok=el('button','btn darrok', '✓ '+tr('Xong','Done')), undo=el('button','btn darrundo', '↩️ '+tr('Như cũ','Reset'));
+      ok.onclick=()=>{ sfx.good && sfx.good(); arranging=null; renderHome(); };
+      undo.onclick=()=>{ sfx.whoosh(); setDoorOrder(currentDoor, null, false); renderHome(); };
+      const bx=el('div','darrbtns'); bx.append(ok, undo); head.appendChild(bx); }
+    const grid=el('div','dgrid'+(arr ? ' arranging' : ''));   // hơn 6 trò: 4 cột trên màn rộng để vẫn vừa một màn (css .dgrid.many)
     // bản 160: rút gọn theo tuổi – trò còn lại sau nút "Thêm trò" (bấm thì hiện đủ, về màn chính thì gọn lại)
-    const sp=doorSplit(currentDoor), full=doorAll===currentDoor, dg0=full ? sp.shown.concat(sp.rest) : sp.shown;
-    const dg=dg0.filter(id=>NewTag.is(id)).concat(dg0.filter(id=>!NewTag.is(id))), more=!full && sp.rest.length>0, cnt=dg.length+(more?1:0);
+    // bản 214: thứ tự cố định – trò mới không còn nhảy lên đầu (chỉ có nhãn Mới); lúc xếp hiện cả trò sau "Thêm trò" (mờ hơn) để kéo lên được
+    const sp=doorSplit(currentDoor), full=arr || doorAll===currentDoor, dg=full ? sp.shown.concat(sp.rest) : sp.shown;
+    const more=!full && sp.rest.length>0, cnt=dg.length+(more?1:0);
     grid.classList.toggle('many', cnt>6); grid.classList.toggle('more', cnt>8); grid.classList.toggle('most', cnt>10);
-    dg.forEach(id=>{ const t=tile(id); if(picks.includes(id)) t.appendChild(el('span','qmark','🎯')); grid.appendChild(t); });
+    const lp=homeLastPlayed(), last=sp.shown.filter(id=>lp[id]).sort((a,b)=>lp[b]-lp[a])[0];
+    dg.forEach(id=>{ const t=tile(id); t.dataset.gid=id; if(picks.includes(id)) t.appendChild(el('span','qmark','🎯'));
+      if(id===last && !arr){ t.classList.add('lastplayed'); t.appendChild(el('span','lastlbl','▶ '+tr('Chơi tiếp','Play again'))); }
+      if(arr){ if(sp.rest.includes(id)) t.classList.add('tile-rest'); arrangeTile(t, id, grid, dg); }
+      grid.appendChild(t); });
     if(more){ const m=el('button','tile moregames',`<span class="ic">➕</span><span class="tn">${tr('Thêm trò','More games')} (${sp.rest.length})</span><span class="mgic">${sp.rest.slice(0,4).map(id=>GAMES[id].ic).join('')}</span>`);
       m.onclick=()=>{ sfx.boing(); doorAll=currentDoor; renderHome(); }; grid.appendChild(m); }
     box.append(head,grid);
