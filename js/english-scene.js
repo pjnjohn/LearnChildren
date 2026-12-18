@@ -56,6 +56,10 @@ const EnScene = {
     for(const t of EN_TOPICS){ const w=t.words.find(x=>x[1]===k); if(w) return w[0]; } return '⭐'; },
   picHtml(p){ return p[0]==='#' ? `<i class="ewsw" style="background:${p}"></i>` : `<span>${p}</span>`; },
   phrase(k){ for(const t of EN_TOPICS){ const w=t.words.find(x=>x[1]===k); if(w) return w[2] && w[0][0]!=='#' ? w[2] : k; } return k; },
+  /* EW2 (bản 208): nền vẽ kiểu cover – giữ tỉ lệ 16:9 của tranh, phủ kín khung, canh đáy (sàn ở dưới); khung dọc/vuông không bị kéo méo */
+  BG_RATIO:16/9, lastBg:null,
+  paintCover(ctx, W, H, name){ const R=this.BG_RATIO; let vw=W, vh=W/R; if(vh<H){ vh=H; vw=H*R; }
+    ctx.save(); ctx.translate((W-vw)/2, H-vh); this.paintBg(ctx, vw, vh, name); ctx.restore(); this.lastBg=[vw, vh]; },
   /* nền vẽ bằng code – dùng chung cho phim và ảnh bìa (EW1) */
   paintBg(ctx, W, H, name){
     const sky=(a, b)=>{ const g=ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle=g; ctx.fillRect(0, 0, W, H); };
@@ -163,7 +167,7 @@ const EnScene = {
       const tz=speaker ? 1.12 : 1, tx=speaker ? speaker.x : 0.5, k=1-Math.exp(-dt/0.22); cam.z+=(tz-cam.z)*k; cam.x+=(tx-cam.x)*k; cam.y+=((speaker ? 0.62 : 0.5)-cam.y)*k;
       ctx.save(); const cx=Math.min(W-W/(2*cam.z), Math.max(W/(2*cam.z), cam.x*W)), cy=Math.min(H-H/(2*cam.z), Math.max(H/(2*cam.z), cam.y*H));
       ctx.translate(W/2, H/2); ctx.scale(cam.z, cam.z); ctx.translate(-cx, -cy);
-      self.paintBg(ctx, W, H, cur.bg); const vis=actors.filter(a=>!a.hidden), n=Math.max(1, actors.length), sz=Math.min(H*0.3, W/(n+1)*0.85), base=H*0.86;
+      self.paintCover(ctx, W, H, cur.bg); const vis=actors.filter(a=>!a.hidden), n=Math.max(1, actors.length), sz=Math.min(H*0.3, W/(n+1)*0.85), base=H*0.86;
       vis.forEach(a=>{ const dt2=t-a.t0, on=dt2<1.8 || !!a.loop, act=a.loop || a.act; let x=a.x*W, y=base, rot=0, s=sz, al=1;
         if(a.anim){ const p=Math.min(1, (t-a.anim.t0)/1), e=p*p*(3-2*p), off=(a.x<0.5 ? -0.18 : 1.18)*W; if(a.anim.type==='enter'){ x=off+(a.x*W-off)*e; al=e; if(p>=1) a.anim=null; } else { x=a.x*W+(off-a.x*W)*e; al=1-e; } }
         if(a===speaker && !a.ear) y-=Math.abs(Math.sin(t*Math.PI*2))*H*0.03; else if(speaker) s*=1+Math.sin(t*2+a.x*5)*0.012;

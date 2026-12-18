@@ -3419,7 +3419,7 @@ test('aivoice: giọng AI nạp xong là đọc ngay (cả giữa trò), đang n
     goHome(); await new Promise(r=>setTimeout(r,200)); await open('math'); out.nextGame=await run('Giỏi quá! Con làm đúng rồi.');
     await open('count'); out.packGame=await run('Có bao nhiêu con mèo?');
     fail=true; out.fail=await run('Trái Đất quay quanh Mặt Trời.'); out.err=AIVoice.err; out.readyAfterFail=AIVoice.ready;
-    fail=false; AIVoice.ready=true; AIVoice.err=''; AIVoice.turn++; AIVoice.cache.clear();
+    fail=false; AIVoice.ready=true; AIVoice.err=''; AIVoice.tries=0; clearTimeout(AIVoice.t); AIVoice.turn++; AIVoice.cache.clear();
     for(let i=0;i<60;i++) AIVoice.synth('câu số '+i).catch(()=>{}); out.cache=AIVoice.cache.size;
     // đang nạp giọng đã có trong máy: câu đọc chờ rồi ra giọng AI
     await open('math');   // trò vừa mở tự đọc câu hỏi; chờ nó yên rồi mới thử
@@ -8362,7 +8362,7 @@ test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ
     await ev(`document.querySelector('.ewser[data-series="cao-g1"]').click()`); await sleep(1200); await shot('ew1-cinema-' + vp);
   }
 });
-test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + phụ đề + dải từ ≥ 85% vùng nội dung (iPad ngang, dọc, điện thoại); không cuộn dọc khi phim chạy; ô hỏi nằm trên khung; xem trước có nền cảnh 1 mờ; dải "Mới" chỉ khi có nghĩa; phim tuần đúng cấp', async () => {
+test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + phụ đề + dải từ ≥ 85% vùng nội dung (iPad); điện thoại dọc khung tối đa vuông, nền không méo; không cuộn dọc khi phim chạy; ô hỏi nằm trên khung; xem trước có nền cảnh 1 mờ; dải "Mới" chỉ khi có nghĩa; phim tuần đúng cấp', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneSE']) {
     await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
@@ -8375,7 +8375,7 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
       o.pbg=/url\\(data:image/.test(document.querySelector('.escn-prew').style.getPropertyValue('--pbg'));
       document.querySelector('.escn-go').click(); await until(()=>document.querySelector('.escn-w'));
       const m=()=>{ const ew=document.querySelector('.ew'), hd=document.querySelector('.ewhead').getBoundingClientRect(), er=ew.getBoundingClientRect(), st=document.querySelector('.escn-stage').getBoundingClientRect(), kb=document.querySelector('.escn-keys').getBoundingClientRect(), sb=document.querySelector('.escn-sub').getBoundingClientRect();
-        const content=er.bottom-hd.bottom, used=Math.max(kb.bottom, sb.bottom)-st.top; return {st:Math.round(st.height), ratio:+(used/content).toFixed(2), screen:+(st.height/innerHeight).toFixed(2), scroll:ew.scrollHeight>ew.clientHeight+1, over:st.right>innerWidth+1}; };
+        const content=er.bottom-hd.bottom, used=Math.max(kb.bottom, sb.bottom)-st.top; const B=EnScene.lastBg || [0, 1]; return {st:Math.round(st.height), hw:+(st.height/st.width).toFixed(2), bg:+(B[0]/B[1]).toFixed(3), ratio:+(used/content).toFixed(2), screen:+(st.height/innerHeight).toFixed(2), scroll:ew.scrollHeight>ew.clientHeight+1, over:st.right>innerWidth+1}; };
       o.a=m(); await until(()=>document.querySelector('.escn-opt'), 60000); o.b=m(); const op=document.querySelector('.escn-opt'); o.askIn=!!op.closest('.escn-stage');
       const st=document.querySelector('.escn-stage').getBoundingClientRect(), orc=op.getBoundingClientRect(); o.optVis=orc.top>=st.top-1 && orc.bottom<=st.bottom+1;
       document.querySelector('.escn-opt[data-ok="1"]').click(); await w(300); o.c=m(); goHome(); await w(200);
@@ -8385,7 +8385,10 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
       o.newAfter=document.querySelectorAll('.ewgridbox .ewnewtag').length; o.toysNew=!!document.querySelector('.ewfilm[data-id="g1-toys-film2"] .ewnewtag'); goHome(); await w(200);
       return o; })()`);
     const J = vp + ' ' + JSON.stringify(r);
-    for (const k of ['a', 'b', 'c']) { const x = r[k]; assert(x.ratio >= 0.85 && !x.scroll && !x.over, 'khung + phụ đề + dải từ ≥ 85% vùng nội dung, không cuộn ' + k + ' ' + J);
+    for (const k of ['a', 'b', 'c']) { const x = r[k]; assert(!x.scroll && !x.over, 'không cuộn, không tràn ' + k + ' ' + J);
+      assert(Math.abs(x.bg - 16 / 9) < 0.01, 'nền giữ tỉ lệ 16:9 (cover, không méo) ' + J);
+      if (vp.startsWith('ipad')) assert(x.ratio >= 0.85, 'iPad: khung + phụ đề + dải từ ≥ 85% vùng nội dung ' + k + ' ' + J);
+      else assert(x.hw <= 1.01, 'máy dọc: khung tối đa vuông ' + J);
       if (vp === 'ipad') assert(x.screen >= 0.6, 'iPad ngang: khung ≥ 60% màn ' + J); }
     assert(r.b.st === r.a.st, 'ô hỏi hiện ra không làm khung co lại ' + J); assert(r.askIn && r.optVis, 'ô hỏi nằm trọn trên khung ' + J);
     assert(r.pbg, 'xem trước có nền cảnh 1 ' + J);
@@ -8402,20 +8405,61 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
 test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× – mở app, màn chính đứng yên, Thế giới tiếng Anh, Rạp phim, xem phim, về nhà', async () => {
   await viewport('ipad');
   await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` });
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await send('Emulation.setCPUThrottlingRate', { rate: 6 }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), ph=p=>{ window.__ph=p; }; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(100); return !!f(); };
     window.__lt=[]; window.__ph='boot'; new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push([window.__ph, Math.round(e.startTime), Math.round(e.duration)]))).observe({type:'longtask', buffered:true});
     window.speakRaw=()=>new Promise(r=>setTimeout(r,300)); window.say=()=>Promise.resolve();
-    ph('home-idle'); await w(8000);
-    ph('world'); openGame('enworld'); await w(3000);
+    const A={}, an=k=>{ A[k]=document.getAnimations().filter(a=>a.playState==='running').length; };
+    ph('home-idle'); await w(8000); an('home');
+    ph('world'); openGame('enworld'); await w(3000); an('world');
     ph('cinema'); document.querySelector('.ewdoor[data-go="cinema"]') ? document.querySelector('.ewdoor[data-go="cinema"]').click() : (document.querySelector('.ewback').click(), await w(500), document.querySelector('.ewdoor[data-go="cinema"]').click());
-    await until(()=>document.querySelector('.ewgridbox .ewfilm')); await w(8000);
-    ph('film'); document.querySelector('.ewgridbox .ewfilm').click(); await until(()=>document.querySelector('.escn-go')); document.querySelector('.escn-go').click(); await w(10000);
-    ph('home2'); goHome(); await w(8000);
+    await until(()=>document.querySelector('.ewgridbox .ewfilm')); await w(8000); an('cinema');
+    ph('film'); document.querySelector('.ewgridbox .ewfilm').click(); await until(()=>document.querySelector('.escn-go')); document.querySelector('.escn-go').click(); await w(10000); an('film');
+    ph('home2'); goHome(); await w(8000); an('home2');
     const by={}; __lt.forEach(([p, s, d])=>{ const x=by[p]||(by[p]={n:0, max:0, sum:0}); x.n++; x.sum+=d; x.max=Math.max(x.max, d); });
-    return {by, big:__lt.filter(x=>x[2]>=300)}; })()`);
-  await send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    return {by, big:__lt.filter(x=>x[2]>=300), anims:A}; })()`);
+  console.log('   animation đang chạy mỗi màn:', JSON.stringify(r.anims));
+  await send('Emulation.setCPUThrottlingRate', { rate: 1 }); await send('Emulation.setEmulatedMedia', { features: [] });
   eq(r.big.map(x => x.join(':')).join(' | '), '', 'không có đoạn chặn giao diện ≥ 300 ms (CPU chậm 6×) ' + JSON.stringify(r.by));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('freeze-voice: bản 208 – nhật ký đơ (đứng ≥ 1,5 giây, giọng AI quá giờ) ở trang bố mẹ có nút Chép; chờ một câu giọng AI theo độ dài (≤ 8 giây); đã lỗi trong buổi thì đọc giọng máy ngay; rời khu tiếng Anh 2 phút thì tắt luồng giọng Anh; không nạp hai mô hình cùng lúc', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('settings')||'{}'), {voicePack:'ai'})));` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; FreezeLog.clear();
+    o.ms=[AIVoice.predMs('Xin chào'), AIVoice.predMs('x'.repeat(200))].join(',');
+    const realCall=AIVoice.call.bind(AIVoice); let got=0; AIVoice.call=(op, a, p, ms)=>{ if(op==='predict') got=ms; return Promise.resolve({pcm:new Float32Array(10), rate:22050}); };
+    AIVoice.cache.clear(); await AIVoice.synth('Con giỏi quá.'); o.synthMs=got; AIVoice.call=realCall;
+    /* luồng treo: quá giờ → nhật ký */
+    const ow=AIVoice.w; AIVoice.w={postMessage(){}, terminate(){}}; await realCall('predict', {text:'x'}, null, 200).catch(()=>{}); AIVoice.w=ow;
+    o.voiceLog=FreezeLog.list().map(x=>x.kind+':'+x.op).join(',');
+    /* màn hình đứng 2,6 giây → nhật ký */
+    await w(600); const t0=performance.now(); while(performance.now()-t0<2600){} await w(800);
+    const st=FreezeLog.list().find(x=>x.kind==='stall'); o.stall=st ? st.sec : 0; o.line=st ? FreezeLog.line(st) : '';
+    /* đã lỗi trong buổi: không chờ nạp lại, đọc giọng máy ngay */
+    const sr=window.speakRaw; let tts=''; window.speakRaw=t=>{ tts=t; return Promise.resolve(); };
+    const op=AIVoice.prepare; AIVoice.prepare=()=>{}; AIVoice.ready=false; AIVoice.loading=true; AIVoice.stored=true; AIVoice.tries=1;
+    const t1=Date.now(); await say('Mình đọc ngay nhé.'); o.noWait=Date.now()-t1; o.tts=tts; AIVoice.tries=0; AIVoice.loading=false; AIVoice.prepare=op; window.speakRaw=sr;
+    /* giọng Anh: rời khu tiếng Anh thì tắt luồng sau RELEASE_MS */
+    let term=0; const E=AIVoiceEn, oR=E.RELEASE_MS; E.RELEASE_MS=300; E.w={postMessage(){}, terminate(){ term++; }}; E.ready=true;
+    openGame('math'); await w(600); o.released=!E.w && term===1 && !E.ready; goHome(); await w(100);
+    E.w={postMessage(){}, terminate(){ term++; }}; E.later(); openGame('enworld'); await w(600); o.kept=!!E.w; E.w=null; E.ready=false; E.RELEASE_MS=oR; clearTimeout(E.relT); goHome(); await w(200);
+    /* không nạp hai mô hình cùng lúc */
+    const ops=[]; const oc=AIVoice.call; AIVoice.call=op2=>{ ops.push(op2); return Promise.resolve(true); };
+    AIVoice.ready=false; AIVoice.loading=false; E.warming=true; const pr=AIVoice.prepare(); await w(900); o.waitWarm=ops.join(','); E.warming=false; await pr; o.afterWarm=ops.join(',');
+    AIVoice.call=oc;
+    /* trang bố mẹ */
+    openParent(); await w(500); const sec=document.getElementById('pFreeze'); o.sec=!!sec && /Chép|Copy/.test(sec.textContent) && /đứng/.test(sec.textContent); closeParent(); await w(200);
+    return o; })()`);
+  const J = JSON.stringify(r);
+  eq(r.ms, '3460,8000', 'chờ theo độ dài: 2,5 giây + 120 ms/ký tự ("Xin chào" 8 ký tự), tối đa 8 giây');
+  assert(r.synthMs > 0 && r.synthMs <= 8000, 'câu tiếng Việt chờ ≤ 8 giây ' + J);
+  eq(r.voiceLog, 'voice:predict', 'luồng giọng quá giờ thì ghi nhật ký');
+  assert(r.stall >= 1.5 && /đứng/.test(r.line) && /giọng Việt/.test(r.line), 'màn hình đứng 2,6 giây thì ghi nhật ký ' + J);
+  assert(r.noWait < 1000 && /Mình đọc ngay/.test(r.tts), 'đã lỗi trong buổi: đọc giọng máy ngay, không chờ ' + J);
+  assert(r.released, 'rời khu tiếng Anh thì tắt luồng giọng Anh ' + J); assert(r.kept, 'quay lại khu tiếng Anh trước hạn thì giữ luồng ' + J);
+  assert(!/warm/.test(r.waitWarm) && /warm/.test(r.afterWarm), 'không nạp hai mô hình cùng lúc ' + J);
+  assert(r.sec, 'trang bố mẹ có mục Nhật ký đơ, nút Chép ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; từ nhóm B bị giữ khỏi Gặp từ, Ôn vui, Trò Tiếng Anh khi đang đo (giả lập 21 ngày); mỗi từ hỏi 2 lần ở 2 vị trí; Chỉ tranh không đúng sai; câu đọc kết quả; chép không tên; bỏ dở không lưu', async () => {

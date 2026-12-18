@@ -12,7 +12,9 @@
    ========================================================= */
 const AIVoice = {
   ID:'vi_VN-vais1000-medium', w:null, rid:0, pend:{}, ready:false, loading:false, prog:null, err:'', cache:new Map(), MAXC:40,
-  turn:0, onchange:null, stored:false, tries:0, WAIT_MS:25000, loadMs:0, CALL_MS:{predict:20000, warm:120000, stored:8000},
+  turn:0, onchange:null, stored:false, tries:0, WAIT_MS:5000, loadMs:0, CALL_MS:{predict:8000, warm:120000, stored:8000},
+  /* bản 208: thời gian chờ một câu theo độ dài (2,5 giây + 120 ms mỗi ký tự, tối đa 8 giây) – luồng giọng bị máy tắt ngầm thì không bắt bé chờ 20 giây */
+  predMs(t){ return Math.min(8000, 2500+120*String(t || '').length); },
   wanted(){ return settings.voicePack==='ai' && LANG==='vi' && typeof Worker!=='undefined' && 'caches' in window; },
   emit(){ try{ this.onchange && this.onchange(this.status()); }catch(e){} },
   status(){ return {ready:this.ready, loading:this.loading, stored:this.stored, loadMs:this.loadMs, pct:this.prog&&this.prog.total ? Math.min(100, Math.round(this.prog.loaded*100/this.prog.total)) : 0, err:this.err}; },
@@ -26,7 +28,7 @@ const AIVoice = {
   },
   /* gọi luồng giọng; quá giờ (luồng bị máy tắt ngầm, không báo lỗi) thì coi như lỗi để còn đọc giọng máy và nạp lại */
   call(op, args, prog, ms=this.CALL_MS[op]){ return new Promise((ok,no)=>{ const id=++this.rid;
-    const t=ms ? setTimeout(()=>{ if(this.pend[id]){ delete this.pend[id]; no(new Error('quá giờ chờ luồng giọng AI ('+op+')')); } }, ms) : 0;
+    const t=ms ? setTimeout(()=>{ if(this.pend[id]){ delete this.pend[id]; if(typeof FreezeLog==='object') FreezeLog.add({kind:'voice', op, lang:this===AIVoice ? 'Việt' : 'Anh'}); no(new Error('quá giờ chờ luồng giọng AI ('+op+')')); } }, ms) : 0;
     this.pend[id]={ok:v=>{ clearTimeout(t); ok(v); }, no:e=>{ clearTimeout(t); no(e); }, prog}; this.worker().postMessage({id, op, args}); }); },
   fail(e){
     this.err=String(e&&e.message||e); this.ready=false;
@@ -50,7 +52,8 @@ const AIVoice = {
         if(!this.idle()){ this.t=setTimeout(()=>this.prepare(), 15000); return; }
         await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true;
       }
-      const t0=Date.now(); await this.call('warm', {v:this.ID});   // nạp sẵn mô hình: câu đầu không phải chờ
+      const other=this===AIVoice ? AIVoiceEn : AIVoice; for(let i=0;i<240 && other && other.warming;i++) await new Promise(r=>setTimeout(r, 500));   // bản 208: không nạp hai mô hình cùng lúc
+      const t0=Date.now(); this.warming=true; try{ await this.call('warm', {v:this.ID}); } finally{ this.warming=false; }   // nạp sẵn mô hình: câu đầu không phải chờ
       this.loadMs=Date.now()-t0; this.ready=true; this.tries=0; this.turn++;
     }catch(e){ this.fail(e); }
     finally{ this.loading=false; this.emit(); }
@@ -68,7 +71,7 @@ const AIVoice = {
   active(){ return this.wanted() && this.ready; },
   synth(text){
     const k=text; if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
-    const p=this.call('predict', {text, v:this.ID}).catch(e=>{ this.cache.delete(k); throw e; });
+    const p=this.call('predict', {text, v:this.ID}, null, this.predMs(text)).catch(e=>{ this.cache.delete(k); throw e; });
     this.cache.set(k, p); while(this.cache.size>this.MAXC) this.cache.delete(this.cache.keys().next().value);
     return p;
   },
@@ -121,7 +124,12 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
       else if(!st){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 15000); } }
     catch(e){ this.err=String(e&&e.message||e); } finally{ this.loading=false; this.emit(); } },
   /* trò có tiếng Anh vừa mở: nạp trước để câu đầu khỏi chờ */
-  warmUp(){ if(!this.wanted()) return; this.need=true; if(!this.ready && !this.loading) this.prepare(); },
+  warmUp(){ clearTimeout(this.relT); if(!this.wanted()) return; this.need=true; if(!this.ready && !this.loading) this.prepare(); },
+  /* bản 208: rời khu tiếng Anh 2 phút thì tắt luồng giọng Anh, trả bộ nhớ (iPad/iPhone dễ thiếu RAM khi giữ hai mô hình) */
+  RELEASE_MS:120000, relT:0,
+  later(){ clearTimeout(this.relT); if(this.w) this.relT=setTimeout(()=>this.release(), this.RELEASE_MS); },
+  release(){ clearTimeout(this.relT); if(this.loading || this.warming) return; for(const k in this.pend){ this.pend[k].no(new Error('đã tắt')); delete this.pend[k]; }
+    if(this.w){ try{ this.w.terminate(); }catch(x){} this.w=null; } this.ready=false; this.need=false; this.cache.clear(); this.emit(); },
   fail(e){ const T=Tele.error; Tele.error=(m, w)=>T.call(Tele, m, 'giọng AI tiếng Anh'); try{ AIVoice.fail.call(this, e); } finally{ Tele.error=T; } },
   /* bản 182: Piper đọc từ đơn không dấu câu ("duck") bị kéo dài ~2 giây và giật thành nhiều đoạn; thêm dấu chấm thì gọn ~0,5 giây */
   /* bản 183: 🌍 Thế giới tiếng Anh (và Studio mở từ đó) đọc chậm, rõ cho bé: Piper length_scale 1.3 (chậm ~30%), noise thấp hơn cho âm gọn; nghỉ ngắn giữa các câu. Bố mẹ tắt được (settings.enSlow) */
@@ -132,7 +140,7 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   slow(){ if(this.filmScale!=null) return this.filmScale>1.05; const big=typeof levelNum==='function' && levelNum()>=4, on=settings.enSlow===true || (settings.enSlow!==false && !big); return on && (currentGame==='enworld' || (currentGame==='studio' && !!window.EN_WORLD_TOPIC)); },
   synth(text, slow){ const t0=String(text).trim(), t=/[.!?…]$/.test(t0) ? t0 : t0+'.', fsc=this.filmScale, sl=slow==null ? this.slow() : !!slow, k=(fsc!=null ? 'f'+fsc+'|' : sl ? 's|' : '')+t;
     if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
-    const p=this.call('predict', fsc!=null ? {text:t, v:this.ID, sc:[this.SLOW[0], fsc, this.SLOW[2]]} : sl ? {text:t, v:this.ID, sc:this.SLOW} : {text:t, v:this.ID}).catch(e=>{ this.cache.delete(k); throw e; });
+    const p=this.call('predict', fsc!=null ? {text:t, v:this.ID, sc:[this.SLOW[0], fsc, this.SLOW[2]]} : sl ? {text:t, v:this.ID, sc:this.SLOW} : {text:t, v:this.ID}, null, this.predMs(t)*(sl || fsc>1 ? 1.3 : 1)).catch(e=>{ this.cache.delete(k); throw e; });
     this.cache.set(k, p); while(this.cache.size>this.MAXC) this.cache.delete(this.cache.keys().next().value);
     return p; },
   say(text, opt){
@@ -163,7 +171,7 @@ Object.defineProperty(AIVoiceEn, 'ID', {configurable:true, get(){ return this.VO
     if(lang==='vi' && AIVoice.wanted()){
       if(!AIVoice.ready){
         if(!AIVoice.loading) AIVoice.prepare();   // chưa nạp (vd vừa lỗi): nạp lại ngay, không chặn câu này
-        if(AIVoice.loading && AIVoice.stored){ await AIVoice.waitReady(AIVoice.WAIT_MS); if(g!==speakGen) return; }
+        if(AIVoice.loading && AIVoice.stored && !AIVoice.tries){ await AIVoice.waitReady(AIVoice.WAIT_MS); if(g!==speakGen) return; }   // bản 208: đã lỗi trong buổi thì đọc giọng máy ngay
       }
       if(AIVoice.ready){
         try{ return await AIVoice.speak(t, g); }catch(e){ if(!(e && e.soft)) AIVoice.fail(e); if(g!==speakGen) return; }
@@ -174,7 +182,7 @@ Object.defineProperty(AIVoiceEn, 'ID', {configurable:true, get(){ return this.VO
 }
 // mỗi lần mở trò / về màn hình chính là một lượt mới (main.js nạp sau file này nên bọc lúc trang đã nạp xong)
 window.addEventListener('DOMContentLoaded', ()=>{
-  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch','studio'].includes(a[0])){ AIVoiceEn.sessAI=!!AIVoiceEn.ready; AIVoiceEn.warmUp(); } if(n==='goHome') AIVoiceEn.sessAI=null; return f.apply(this, a); }; }
+  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch','studio'].includes(a[0])){ AIVoiceEn.sessAI=!!AIVoiceEn.ready; AIVoiceEn.warmUp(); } if(n==='goHome') AIVoiceEn.sessAI=null; if(n==='goHome' || (n==='openGame' && !['english','enworld','wordday','fetch','studio'].includes(a[0]))) AIVoiceEn.later(); return f.apply(this, a); }; }
 });
 // mở app: đã chọn giọng AI thì nạp ngay (file đã có trong máy), không đợi bé về màn hình chính
 window.addEventListener('load', ()=>setTimeout(()=>{ AIVoice.prepare(); AIVoiceEn.prepare(); }, 50));

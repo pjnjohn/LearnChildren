@@ -404,6 +404,16 @@ function renderParent(){
         d2.addEventListener('toggle', ()=>{ if(!d2.open || d2.dataset.sc || typeof EnScene!=='object') return; d2.dataset.sc='1'; EnScene.load('g1').then(()=>C.forEach(t=>{ const sc=EnScene.of(t.id), c=d2.querySelector('.en10[data-id="'+t.id+'"]'); if(sc && c && sc.tips) c.appendChild(el('p','psmall en10sc', '🎬 '+sc.tips.join(' · '))); })); });
         se.appendChild(d2); } } }
 
+  /* 🐢 bản 208: nhật ký đơ – app ghi lúc màn hình đứng ≥ 1,5 giây hoặc giọng AI quá giờ; bố mẹ chép gửi cho người làm app */
+  if(typeof FreezeLog==='object'){ const sf=sec('🐢 '+tr('Nhật ký đơ','Freeze log'),'sys'); sf.id='pFreeze'; const L=FreezeLog.list();
+    sf.appendChild(el('p','phint', tr('App tự ghi lúc màn hình đứng lâu hơn 1,5 giây hoặc giọng đọc phải chờ quá lâu. Không gửi đi đâu – bố mẹ bấm Chép rồi dán gửi cho người làm app.','The app notes when the screen freezes over 1.5 s or the voice takes too long. Nothing is sent – copy and share it with the app maker.')));
+    if(!L.length) sf.appendChild(el('p', null, '✅ '+tr('Chưa thấy lần đơ nào.','No freezes recorded.')));
+    else { const pre=el('pre','pdiag'); pre.textContent=L.slice(-10).reverse().map(x=>FreezeLog.line(x)).join('\n'); sf.appendChild(el('p', null, tr(`Đã ghi ${L.length} lần (10 lần gần nhất):`, `${L.length} recorded (latest 10):`))); sf.appendChild(pre);
+      const row=el('div','fbrow'), cp=el('button','pbtn','📋 '+tr('Chép','Copy')), cl=el('button','pbtn','🧹 '+tr('Xoá nhật ký','Clear'));
+      cp.onclick=async()=>{ const txt=FreezeLog.text(); try{ await navigator.clipboard.writeText(txt); cp.textContent='✅ '+tr('Đã chép','Copied'); }catch(e){ prompt(tr('Chép đoạn này:','Copy this:'), txt); } };
+      cl.onclick=()=>{ sfx.tap(); FreezeLog.clear(); pre.remove(); cl.remove(); cp.remove(); sf.appendChild(el('p', null, '✅ '+tr('Đã xoá.','Cleared.'))); };
+      row.append(cp, cl); sf.appendChild(row); } }
+
   /* 🔬 DO1 (bản 203): đo hai nhóm từ – chỉ bố mẹ mở, không nhắc; kết quả dạng chữ, không phần trăm */
   if(typeof EnProbe==='object'){ const sp=sec('🔬 '+tr('Tiếng Anh: app có giúp con học từ không?','English: is the app helping?'),'prog'); sp.id='pEnProbe';
     const p=EnProbe.get(), go=(lb)=>{ const b=el('button','pbtn', lb); b.onclick=async()=>{ sfx.tap(); b.disabled=true; const ok=await EnProbe.begin(); b.disabled=false;

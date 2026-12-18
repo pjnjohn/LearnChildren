@@ -620,3 +620,18 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - dải "Mới" chỉ hiện khi bé đã xem ít nhất một phim của bộ, hoặc khi phim được thêm sau lần mở Rạp phim trước (`enCineIds`);
   - phim tuần ưu tiên phim của chủ đề đang học, đúng cấp của bé.
 - Test `ew2-stage`. Test `perf-probe` đo đoạn chặn giao diện khi CPU chậm 6 lần: không có đoạn nào từ 300 ms trở lên.
+
+## 58. 🐢 Chống đơ và nhật ký đơ (bản 208)
+- `js/freezelog.js` (FreezeLog) là nhật ký đơ:
+  - một đồng hồ 0,5 giây; hai lần cách nhau quá 2 giây trong lúc trang đang hiện thì ghi "đứng n giây";
+  - luồng giọng AI quá giờ cũng ghi một dòng;
+  - mỗi dòng có giờ, bản, màn đang mở, giọng Việt/Anh (sẵn, nạp, lỗi, tắt) và số luồng giọng;
+  - giữ 30 dòng trong localStorage, không gửi đi đâu.
+- Trang bố mẹ, tab Hệ thống, có mục "🐢 Nhật ký đơ" với nút 📋 Chép và 🧹 Xoá.
+- Giọng AI (`js/aivoice.js`):
+  - một câu chờ theo độ dài (2,5 giây + 120 ms mỗi ký tự, tối đa 8 giây; đọc chậm ×1,3), không còn 20 giây;
+  - đang nạp giọng Việt thì câu chờ tối đa 5 giây (trước là 25 giây); đã lỗi trong buổi thì đọc giọng máy ngay;
+  - không nạp hai mô hình cùng lúc (cờ `warming`);
+  - rời khu tiếng Anh 2 phút thì tắt luồng giọng Anh để trả bộ nhớ (`AIVoiceEn.later/release`).
+- Phim trên máy dọc: khung tối đa vuông. Nền vẽ kiểu cover, giữ 16:9 và canh đáy, không còn méo (`EnScene.paintCover`).
+- Test `freeze-voice`. Test `perf-probe` đếm thêm số animation đang chạy ở mỗi màn: màn chính 10, các màn tiếng Anh 0–1.
