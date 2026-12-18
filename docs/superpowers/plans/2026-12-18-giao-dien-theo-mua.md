@@ -38,6 +38,19 @@ Mỗi mục là một bộ biến màu cộng lớp trang trí riêng.
 - **Bố mẹ chọn:** ở trang bố mẹ, cạnh mục Sáng / Tối / Tự động. Có công tắc "Tắt trang trí theo mùa" cho nhà nào thích tối giản.
 - Lưu theo bé (mỗi bé một giao diện, đổi bé thì đổi giao diện).
 
+## GD2b – Thêm 4 dịp (chủ dự án duyệt 2026-12-18), làm cùng GD2
+Vẫn theo nguyên tắc: chỉ đổi màu và đồ trang trí, không popup, không phần thưởng, bố mẹ tắt được bằng seasonDeco. Thứ tự ưu tiên khi trùng ngày: sinh nhật bé > Tết > Trung thu > Giáng sinh > 1/6 > khai giảng > mùa.
+- **1/6 Quốc tế Thiếu nhi** (29/5 – 2/6): bóng bay pastel, cờ dây nhiều màu. Trong Nhà của bé có chùm bóng bay ở góc.
+- **Khai giảng** (1/9 – 7/9): cặp sách, trống trường nhỏ, lá cờ. Trong phòng, cặp sách đặt cạnh giường. Gấu nói một lần: "Năm học mới vui nhé!", không lặp lại.
+- **Giáng sinh** (20/12 – 26/12, nằm trong mùa đông): chiếc tất đỏ treo, ông già Noel nhỏ trên dây trang trí, cây thông trong phòng có sao vàng và đèn nháy chậm (không chớp nhanh). Ngoài khoảng này, mùa đông vẫn như cũ.
+- **Sinh nhật bé** (đúng ngày, kéo dài 1 ngày):
+  - trang bố mẹ có ô nhập ngày sinh (chỉ ngày/tháng), lưu theo bé, không bắt buộc;
+  - bánh kem có nến trong Nhà của bé, chạm vào thì nến tắt kèm tiếng "phù" nhẹ;
+  - gấu chúc "Chúc mừng sinh nhật [tên bé]!" đúng một lần khi bé mở app, bằng bong bóng chữ chứ không phải popup;
+  - không có quà hay thưởng ép.
+- Season.of() trả thêm 'kids', 'school', 'xmas', 'bday'. Mỗi dịp có garland và vật góc riêng (SVG nhỏ). Món góc mùa trong phòng hiện theo dịp.
+- Test look-season bổ sung: ngày giả 1/6, 5/9, 24/12, sinh nhật; kiểm thứ tự ưu tiên khi trùng ngày (ví dụ sinh nhật trùng Tết); seasonDeco=false thì không có gì.
+
 ## GD3 – Kiểm thử
 - `look-theme`: 6 dịp mùa + 4 giao diện × sáng/tối, mỗi tổ hợp chụp màn chính, bản đồ, một cửa, đảo tiếng Anh. Tương phản chữ ≥ 4,5 (chữ to ≥ 3). Vị trí các ô trò giống hệt nhau giữa mọi giao diện (so toạ độ getBoundingClientRect).
 - Giả ngày (Date override) để kiểm đúng dịp: 20/1/2028 → Tết; ngày rằm tháng 8 → Trung thu.
