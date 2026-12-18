@@ -535,8 +535,10 @@ function startEnWorld(stage){
     const seen=new Set(); return EnScene.all().filter(x=>x && x.id && !seen.has(x.id) && seen.add(x.id) && ok(x)); }
   function seriesOf(x){ return x.series || 'lv'+(EnScene.lvlOf(x)==='mn' ? 0 : +EnScene.lvlOf(x)); }
   function nextFilm(x){ const L=films().filter(f=>seriesOf(f)===seriesOf(x)).sort((a, b)=>(a.ep || 0)-(b.ep || 0)); if(!x.series) return null; const i=L.indexOf(x); return i>=0 && i+1<L.length ? L[i+1] : null; }
-  function weekFilm(F){ const w=store.get('enFilmWeek', null), cur=topic && F.find(f=>f.topic===topic.id);
-    if(w && Date.now()-w.at<5*86400e3){ const f=F.find(x=>x.id===w.id); if(f) return f; }
+  /* EW2: phim tuần ưu tiên phim của chủ đề đang học; chủ đề ôn của cấp dưới mới lấy phim cấp dưới; không có chủ đề thì phim đúng cấp đầu tiên chưa xem */
+  function weekFilm(F){ const w=store.get('enFilmWeek', null), lvN=x=>{ const l=EnScene.lvlOf(x); return l==='mn' ? 0 : +l; };
+    const mine=F.filter(f=>lvN(f)===LV).sort((a, b)=>(a.ep || 0)-(b.ep || 0)), cur=topic && F.find(f=>f.topic===topic.id) || mine.find(f=>!EnScene.seen(EnScene.key(f))) || mine[0];
+    if(w && Date.now()-w.at<5*86400e3){ const f=F.find(x=>x.id===w.id); if(f && !(cur && lvN(f)<lvN(cur))) return f; }
     if(cur){ store.set('enFilmWeek', {id:cur.id, at:Date.now()}); return cur; } return null; }
   function filmTitle(x){ const t=EN_TOPICS.find(y=>y.id===x.topic); return x.title ? enSp(x.title) : (t ? enSp(t.en) : x.id); }
   function topicFilms(t){ const seen=new Set(), first=EnScene.of(t.id); return EnScene.all().filter(x=>x && x.topic===t.id && x.id && !seen.has(x.id) && seen.add(x.id)).sort((a, b)=>(b===first)-(a===first) || (a.ep || 0)-(b.ep || 0)); }
@@ -544,14 +546,19 @@ function startEnWorld(stage){
   /* phim nên xem tiếp: phim đầu tiên chưa xem của bộ (theo ep) */
   function nextUp(F, k){ return F.filter(f=>seriesOf(f)===k).sort((a, b)=>(a.ep || 0)-(b.ep || 0)).find(f=>!EnScene.seen(EnScene.key(f))) || null; }
   /* EW1: thẻ phim – bìa vẽ sau (mỗi lần một bìa), dấu Mới / ✓ / 📅, viền thở cho phim nên xem tiếp */
-  function filmCard(x, o={}){ const seen=EnScene.seen(EnScene.key(x))>0, t=EN_TOPICS.find(y=>y.id===x.topic);
-    const b=el('button','ewfilm'+(seen ? ' ewseen' : ' ewnew')+(o.next ? ' ewnext' : ''), `<span class="ewcov"><img alt="">${o.week || seen ? `<span class="ewmarks">${o.week ? '<i class="ewwk">📅</i>' : ''}${seen ? '<i class="ewok">✓</i>' : ''}</span>` : ''}${seen ? '' : `<i class="ewnewtag">${tr('Mới','New')}</i>`}</span><b>${filmTitle(x)}</b>`);
+  /* EW2: dải "Mới" chỉ khi bé đã xem ít nhất một phim của bộ, hoặc phim mới thêm sau lần mở Rạp phim trước */
+  let cinePrev=null;
+  function isNew(x){ if(EnScene.seen(EnScene.key(x))) return false; const F=EnScene.all().filter(f=>f && seriesOf(f)===seriesOf(x));
+    return F.some(f=>EnScene.seen(EnScene.key(f))) || !!(cinePrev && cinePrev.indexOf(x.id)<0); }
+  function filmCard(x, o={}){ const seen=EnScene.seen(EnScene.key(x))>0, fresh=isNew(x), t=EN_TOPICS.find(y=>y.id===x.topic);
+    const b=el('button','ewfilm'+(seen ? ' ewseen' : '')+(fresh ? ' ewnew' : '')+(o.next ? ' ewnext' : ''), `<span class="ewcov"><img alt="">${o.week || seen ? `<span class="ewmarks">${o.week ? '<i class="ewwk">📅</i>' : ''}${seen ? '<i class="ewok">✓</i>' : ''}</span>` : ''}${fresh ? `<i class="ewnewtag">${tr('Mới','New')}</i>` : ''}</span><b>${filmTitle(x)}</b>`);
     b.dataset.id=x.id; if(t) b.style.setProperty('--tc', t.c); EnScene.coverLater(b.querySelector('img'), x); b.onclick=()=>{ sfx.boing(); playFilm(x, o.back || cinema); }; return b; }
   let cineSer='';
   function cinema(){
     clear(); const my=gen; root.append(head('🍿 '+tr('Rạp phim','Cinema'), topics)); const box=el('div','ewcinema'); root.appendChild(box);
     const files=LV===0 ? ['mn'] : LV===1 ? ['mn', 'g1'] : ['g'+(LV-1), 'g'+LV];
     Promise.all(files.map(f=>EnScene.load(f))).then(()=>{ if(my!==gen) return; const F=films(); box.innerHTML='';
+      cinePrev=store.get('enCineIds', null); store.set('enCineIds', F.map(x=>x.id));
       if(!F.length){ box.appendChild(pal('Rạp phim chưa có phim cho bé, mình nghe truyện nhé!','No films yet – try a story!', true)); return; }
       const wk=weekFilm(F);
       /* 1. băng Phim của tuần: một thẻ ngang to, không lặp thành thẻ thứ hai */

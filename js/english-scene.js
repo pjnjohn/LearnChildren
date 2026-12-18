@@ -106,12 +106,13 @@ const EnScene = {
 
   /* màn xem trước từ khoá: tranh to + tiếng Anh + cử chỉ; chạm để nghe. Không bắt chờ */
   preview(box, sc, go){
-    box.innerHTML=''; const g=el('div','escn-pre');
+    box.innerHTML=''; const g=el('div','escn-pre'), wr=el('div','escn-prew');
+    try{ const c=document.createElement('canvas'); c.width=480; c.height=270; this.paintBg(c.getContext('2d'), 480, 270, (this.scenesOf(sc)[0] || {}).bg || 'room'); wr.style.setProperty('--pbg', `url(${c.toDataURL('image/jpeg', 0.8)})`); c.width=0; }catch(e){}
     sc.keys.forEach(k=>{ const p=this.pic(sc, k), tw=EN_TOPICS.map(t=>t.words.find(x=>x[1]===k)).find(Boolean), gs=tw && typeof enGest==='function' ? enGest(tw[4]) : null;
       const b=el('button','escn-key', `${this.picHtml(p)}<b>${enSp(k)}</b>${gs ? `<small>${gs[0]} ${tr(gs[1], gs[2])}</small>` : ''}`); b.dataset.k=k;
       b.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(enSp(k), 'en'); EnSeen.add(k); animateOnce(b, 'ewbeat'); }; g.appendChild(b); });
     const pl=el('button','btn escn-go','▶️ '+tr(sc.kind==='film' ? 'Xem phim' : 'Xem hoạt cảnh', 'Watch')); pl.onclick=()=>{ sfx.boing(); go(); };
-    box.append(g, pl);
+    wr.append(g, pl); box.append(wr);
   },
 
   /* diễn phim; trả về hàm dừng. opt: {back, next(), again} */
@@ -124,7 +125,7 @@ const EnScene = {
     sc.keys.forEach(k=>{ const s=el('span','escn-k', this.picHtml(this.pic(sc, k))); s.dataset.k=k; s.onclick=()=>gloss(k, s); keys.appendChild(s); });
     const sub=el('div','escn-sub'), vi=el('div','escn-vi'), askBox=el('div','escn-ask'), chip=el('div','escn-chip', '🎤 '+tr('Nói cùng mình nhé!','Say it with me!'));
     chip.hidden=true; vi.hidden=!this.viOn(sc); wrap.dataset.prompts='0';
-    wrap.append(stageEl, keys, sub, vi, chip, askBox); box.appendChild(wrap);
+    stageEl.append(chip, askBox); wrap.append(stageEl, sub, keys, vi); box.appendChild(wrap);   // EW2: phụ đề, dải từ sát dưới khung; ô hỏi và nhãn chờ nằm trên khung
     /* tốc độ giọng theo cấp của phim, trả lại khi dừng */
     const AV=typeof AIVoiceEn==='object' ? AIVoiceEn : null, oldScale=AV ? AV.filmScale : null; if(AV) AV.filmScale=this.scaleOf(sc);
     const ctx=cv.getContext('2d'); let W=0, H=0, dirty=true;
@@ -165,9 +166,9 @@ const EnScene = {
       self.paintBg(ctx, W, H, cur.bg); const vis=actors.filter(a=>!a.hidden), n=Math.max(1, actors.length), sz=Math.min(H*0.3, W/(n+1)*0.85), base=H*0.86;
       vis.forEach(a=>{ const dt2=t-a.t0, on=dt2<1.8 || !!a.loop, act=a.loop || a.act; let x=a.x*W, y=base, rot=0, s=sz, al=1;
         if(a.anim){ const p=Math.min(1, (t-a.anim.t0)/1), e=p*p*(3-2*p), off=(a.x<0.5 ? -0.18 : 1.18)*W; if(a.anim.type==='enter'){ x=off+(a.x*W-off)*e; al=e; if(p>=1) a.anim=null; } else { x=a.x*W+(off-a.x*W)*e; al=1-e; } }
-        if(a===speaker) y-=Math.abs(Math.sin(t*8))*H*0.02;
+        if(a===speaker && !a.ear) y-=Math.abs(Math.sin(t*Math.PI*2))*H*0.03; else if(speaker) s*=1+Math.sin(t*2+a.x*5)*0.012;
         if(on){ const d3=a.loop ? t : dt2; if(act==='jump' || act==='dance') y-=Math.abs(Math.sin(d3*6))*H*0.12; if(act==='run') x+=Math.sin(d3*5)*W*0.08; if(act==='wave' || act==='dance') rot=Math.sin(d3*10)*0.18; if(act==='hug' || act==='happy') s*=1+Math.sin(d3*8)*0.05; }
-        if(a.act==='sleep') rot=0.25;
+        if(a.act==='sleep') rot=0.25; if(a.ear) rot=-0.14;
         const face=(self.FACES[a.k] || {})[on && a.act==='happy' ? 'happy' : a.feel] || a.emo;
         drawEmo(face, x, y, s, rot, al);
         if(a.prop){ const ps=s*0.5; if(a.pmode==='fly') drawEmo(a.prop, x+s*0.2, y-s*1.15+Math.sin(t*2)*H*0.03, ps, Math.sin(t*2)*0.2);
@@ -178,7 +179,7 @@ const EnScene = {
         if(on && act==='happy') for(let i=0;i<3;i++) drawEmo('✨', x+Math.cos(dt2*3+i*2)*s*0.6, y-s*0.6+Math.sin(dt2*3+i*2)*s*0.4, s*0.25);
         if(a.act==='sleep') drawEmo('💤', x+s*0.4, y-s*0.9-((t*20)%20), s*0.3);
         if(a.feel && self.BUBBLE[a.feel]) drawEmo(self.BUBBLE[a.feel], x+s*0.42, y-s*0.95+Math.sin(t*2)*3, s*0.3);
-        if(a.ear) drawEmo('👂', x-s*0.42, y-s*0.9+Math.sin(t*4)*3, s*0.3);
+        if(a.ear) drawEmo('🤚', x-s*0.5, y-s*0.62, s*0.3, -0.3);
         if(on && a.fx) drawEmo(a.fx, x+s*0.5, y-s*(a.fx==='👆' ? 0.75 : 0.35), s*0.32); });
       if(center){ const kk=Math.min(1, (t-center.t0)*3); drawEmo(center.p, W*0.5, H*0.5+Math.sin(t*2)*4, Math.min(H*0.28, W*0.2)*kk); }
       ctx.restore();

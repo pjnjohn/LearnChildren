@@ -1583,8 +1583,20 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .escn-key>span{font-size:clamp(54px,10vw,96px);line-height:1.1}.escn-key .ewsw{width:clamp(60px,10vw,96px);height:clamp(60px,10vw,96px)}
 .escn-key b{font-size:clamp(22px,3.4vw,32px)}.escn-key small{font-size:14px;opacity:.8}
 .escn-go{align-self:center;font-size:22px;padding:12px 28px}
-.escn{display:flex;flex-direction:column;gap:8px;position:relative;flex:1;min-height:0}
-.escn-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:52vh;border-radius:22px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.12);background:#fde9d4}
+.escn{display:flex;flex-direction:column;gap:6px;position:relative;flex:1;min-height:0}
+/* EW2: khung phim giãn hết chỗ còn lại; ô hỏi, nhãn chờ nằm trên khung (không đẩy khung co lại) */
+.escn>.escn-sub,.escn>.escn-keys,.escn>.escn-vi{flex:0 0 auto}
+/* từ đích trong phụ đề: lớp .key trùng tên phím đàn piano – đặt lại để chữ không thành phím đàn (thanh xám, chữ nhỏ, xuống dòng) */
+.escn-sub .escn-w.key{display:inline;flex:none;border-radius:8px;box-shadow:none;padding:0 2px;font-size:inherit;font-weight:inherit;text-shadow:none;position:static;transition:background .15s}
+.escn-sub .escn-w.key:not(.now){color:var(--ew-ind-t)}
+.escn-stage .escn-chip{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.escn-stage .escn-ask{position:absolute;top:10px;left:8px;right:8px;z-index:2}
+.escn-stage .escn-opt{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.escn-prew{position:relative;display:flex;flex-direction:column;justify-content:center;gap:16px;flex:1;min-height:0;padding:clamp(12px,2.4vw,28px);border-radius:24px;overflow:hidden}
+.escn-prew::before{content:'';position:absolute;inset:0;background:var(--pbg) center/cover;opacity:.3;z-index:0}
+.escn-prew>*{position:relative;z-index:1}
+.escn-prew .escn-go{font-size:clamp(24px,3.4vw,32px);padding:16px 40px;border-radius:999px}
+.escn-stage{position:relative;width:100%;flex:1 1 0;min-height:240px;max-height:min(100%,160vw);border-radius:22px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.12);background:#fde9d4}
 .escn-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .escn-keys{display:flex;justify-content:center;gap:10px}.escn-k{font-size:30px;opacity:.45;transition:opacity .3s,transform .3s}.escn-k.lit{opacity:1;transform:scale(1.15)}.escn-k .ewsw{width:30px;height:30px}
 .escn-sub{min-height:1.6em;text-align:center;font-size:clamp(24px,3.6vw,36px);font-weight:800;color:var(--ew-text);line-height:1.35}
@@ -1598,7 +1610,6 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .escn-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:8px 16px;border-radius:16px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;z-index:3}
 .escn-end{display:flex;gap:14px;justify-content:center}.escn-end .btn{font-size:22px;padding:12px 26px}
 .en10sc{margin:4px 0 0}
-@media (orientation:portrait){.escn-stage{aspect-ratio:1/1;max-height:46vh}}
 /* bản 187: lớp 6–12 chọn chưa khớp – dòng gợi ý nhẹ dưới câu hỏi (không đỏ, không mặt buồn) */
 .whyhint{margin-top:8px;font-size:.62em;font-weight:600;color:var(--ink-soft,#4c5070);background:rgba(120,140,220,.12);border-radius:12px;padding:6px 12px;display:inline-block}
 /* bản 189: nút chọn của 🌍 có tranh */

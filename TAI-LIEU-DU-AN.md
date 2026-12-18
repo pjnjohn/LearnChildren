@@ -610,3 +610,13 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - park: đường tới công viên.
 - Trò nói nhầm chỉ còn ở hello, family và face, tối đa 2 lần mỗi phim, bằng từ đã quen ngoài keys.
 - `en_film_check` có luật `mix`: câu có vi chứa "nói nhầm" không được dùng từ đích chưa học ở phim trước cùng chủ đề; từ lớp 1 trở lên, tối đa 3 lần mỗi phim. Mầm non không giới hạn số lần.
+
+## 57. 🎬 EW2 – Khung phim to (bản 207)
+- Khung phim giãn hết chỗ còn lại. Phụ đề và dải tranh từ nằm sát dưới khung. Ô hỏi và nhãn "Đến lượt con" nằm đè lên phần trên của khung, nên khung không co lại khi chúng hiện ra.
+- Người đang nói nhún 3% chiều cao, chu kỳ 0,5 giây; những người khác thở nhẹ. Khi chờ bé nói, nhân vật nghiêng đầu, tay để lên tai (bỏ 👂 bay).
+- Màn xem trước: thẻ từ nằm trên nền cảnh 1 mờ 30%, nút ▶ Xem phim to ở giữa.
+- Sửa lỗi cũ: từ đích trong phụ đề dùng lớp `.key`, trùng tên phím đàn piano, nên bị vẽ thành phím đàn (thanh xám, chữ nhỏ, xuống dòng). Nay đặt lại riêng cho phụ đề.
+- Rạp phim:
+  - dải "Mới" chỉ hiện khi bé đã xem ít nhất một phim của bộ, hoặc khi phim được thêm sau lần mở Rạp phim trước (`enCineIds`);
+  - phim tuần ưu tiên phim của chủ đề đang học, đúng cấp của bé.
+- Test `ew2-stage`. Test `perf-probe` đo đoạn chặn giao diện khi CPU chậm 6 lần: không có đoạn nào từ 300 ms trở lên.
