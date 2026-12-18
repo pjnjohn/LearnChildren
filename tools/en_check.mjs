@@ -78,6 +78,13 @@ const ACTS = JSON.parse(esrc.match(/ACTS:(\[[^\]]*\])/)[1].replace(/'/g, '"')), 
 for (const t of EN_TOPICS) { const sc = SC[t.id], tag = { topic: t.id, kind: 'scene' };
   if (!sc) { out.push({ ...tag, text: '', issue: 'chưa có hoạt cảnh' }); continue; }
   const allow = allowOf(t), mn = t.lvl === 'mn', bytes = Buffer.byteLength(JSON.stringify(sc));
+  // phim (kind:'film', PHIM0 bản 201): số điểm dừng, số câu, độ dài, dung lượng… do tools/en_film_check.mjs kiểm; ở đây chỉ còn kiểm từ vượt cấp
+  if (sc.kind === 'film') { const beats = (sc.scenes || []).flatMap(x => x.beats || []);
+    const texts = beats.flatMap(b => [b.say, b.ask, b.yes, b.wait, b.narr, ...(b.sing || [])].filter(Boolean));
+    for (const text of texts) for (const sent of text.split(/(?<=[.!?])\s+/)) for (const w of sent.toLowerCase().replace(/[’]/g, "'").match(/[a-z]+(?:'[a-z]+)?/g) || []) {
+      if (allow(w) || sc.keys.some(k => k === w || k.split(' ').includes(w)) || (w.includes("'") && w.split("'").every(x => allow(x) || x === 's' || x === 'm'))) continue;
+      const c = cefrOf(w); out.push({ ...tag, text: sent, word: w, issue: c === 'A1' ? 'từ A1 ngoài từ chủ đề' : 'vượt cấp', level: c || 'không có trong CEFR-J', warn: c === 'A1' }); }
+    continue; }
   if (bytes > 5120) out.push({ ...tag, text: sc.id, issue: `dữ liệu ${bytes} byte (> 5 KB)` });
   if (!BGS.includes(sc.bg)) out.push({ ...tag, text: sc.bg, issue: 'nền không có trong bộ máy' });
   const asks = sc.beats.filter(b => b.ask).length; if (asks < 2 || asks > 4) out.push({ ...tag, text: sc.id, issue: `${asks} điểm dừng (cần 2–4)` });

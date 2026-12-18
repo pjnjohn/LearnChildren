@@ -58,6 +58,10 @@ const list = files.length ? files : (fs.existsSync(dir) ? fs.readdirSync(dir).fi
 for (const f of list) vm.runInContext(fs.readFileSync(f, 'utf8'), sctx);
 const FILMS = Object.entries(sctx.window.EN_SCENES || {}).map(([k, v]) => ({ key: k, ...v }));
 
+/* vai: tên gọi của nhân vật, câu gọi tên ("Hello, Mai!", "Thank you, Bear!"), nhân vật trẻ, người thân */
+const PNAME = { nam: 'Nam', mai: 'Mai', bear: 'Bear', fox: 'Fox', bunny: 'Bunny' }, PNAME_ALL = new Set(Object.values(PNAME));
+const VOC = new RegExp(`(?:,\\s*|\\b(?:Hi|Hello|Bye|Goodbye|Bye-bye|Thank you|Thanks)\\s+)(${[...PNAME_ALL].join('|')})\\b(?!\\s+(?:is|can|has|and|the)\\b)`, 'g');
+const KIDS = ['nam', 'mai'], KIN = /\bmy (mother|father|mom|dad|grandma|grandpa|baby sister|baby brother|baby|sister|brother)\b/i;
 const toks = s => String(s || '').toLowerCase().replace(/[’]/g, "'").match(/[a-z]+(?:'[a-z]+)?/g) || [];
 const sents = s => String(s || '').split(/(?<=[.!?])\s+/).filter(x => toks(x).length);
 const scenesOf = f => Array.isArray(f.scenes) && f.scenes.length ? f.scenes : [{ bg: f.bg, cast: f.cast || ['fox'], beats: f.beats || [] }];
@@ -112,6 +116,19 @@ for (const f of FILMS) {
   for (const b of beats) { if (b.act && !ACTS.includes(String(b.act).split(':')[0])) err('engine', `động tác "${b.act}" không có trong bộ máy`);
     if (b.ask && !keys.includes(b.tap) && !(f.props && b.tap in f.props)) err('engine', `điểm dừng "${b.ask}" hỏi từ không có hình`);
     if (b.do) { const w = t && [t, ...(t.recycle || []).map(id => byId[id]).filter(Boolean)].flatMap(x => x.words).find(x => x[1] === b.do); if (!w || !w[4]) err('engine', `nhịp do "${b.do}" chưa có cử chỉ (enGest)`); } }
+  // lớp 1–3: mẫu câu của chủ đề (story.rep) lặp ≥ 3 lần trong phim
+  if (P === 'g13' && t && t.story && t.story.rep) { const n = lines.filter(x => x.toLowerCase().includes(t.story.rep.toLowerCase())).length; if (n < 3) err('rep', `mẫu câu "${t.story.rep}" lặp ${n} lần (cần ≥ 3)`); }
+  // vai (bản 201): người nói không gọi chính mình, chỉ gọi người có trong cảnh; "my mother/father…" chỉ nhân vật trẻ nói
+  for (const s of S) { const cast = s.cast || [];
+    for (const b of s.beats || []) { const who = b.who, mine = PNAME[who];
+      const said = [b.say, b.ask, b.yes, b.narr].filter(Boolean), all = [...said, b.wait].filter(Boolean);
+      for (const text of all) for (const m of text.matchAll(VOC)) { const id = m[1].toLowerCase();
+        if (!cast.includes(id)) err('cast-ref', `${who || '?'} gọi "${m[1]}" mà ${m[1]} không có trong cảnh (${cast.join(', ')}) – "${text}"`); }
+      if (!who) continue;
+      for (const text of said) {
+        if (mine) for (const m of text.matchAll(VOC)) if (m[1] === mine) err('speaker-self', `${who} tự gọi tên mình – "${text}"`);
+        for (const m of text.matchAll(/\bI'm ([A-Z][a-z]+)/g)) if (PNAME_ALL.has(m[1]) && m[1] !== mine) err('speaker-self', `${who} nói "I'm ${m[1]}" – "${text}"`);
+        if (!KIDS.includes(who) && KIN.test(text)) err('kin-owner', `${who} nói "${text.match(KIN)[0]}" (chỉ Nam, Mai nói "my mother/father…")`); } } }
   // tips
   const tips = f.tips || []; if (tips.length < 1 || tips.length > 3) err('tips', `${tips.length} gợi ý cho bố mẹ (cần 1–3)`);
   row.ok = !out.some(x => x.film === tag.film); rows.push(row);

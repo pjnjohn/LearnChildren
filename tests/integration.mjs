@@ -8215,7 +8215,7 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
   assert(r.full, 'bố mẹ giới hạn số phim mỗi ngày: đủ thì không mở phim ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
-test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 3 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp)', async () => {
+test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 6 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp; bản 201: tự gọi tên, gọi người vắng, người lớn nói my mother)', async () => {
   const { execFileSync } = await import('node:child_process');
   const mk = (edit) => { const beats = [];
     for (const k of ['cat', 'dog', 'duck', 'fish']) beats.push(
@@ -8237,6 +8237,13 @@ test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: 
   const over = run(mk(f => { f.scenes[0].beats.unshift({ who: 'fox', say: 'A giraffe!' }); }), 'film-over');
   assert(over.errors.some(x => x.rule === 'cover' && /giraffe/.test(x.issue)), 'từ vượt cấp: báo luật cover ' + JSON.stringify(over.errors));
   assert(!lack.errors.some(x => x.rule !== 'hear') && !long.errors.some(x => x.rule !== 'len') && !over.errors.some(x => x.rule !== 'cover'), 'mỗi kịch bản hỏng chỉ báo đúng luật của nó');
+  // bản 201: luật vai – tự gọi tên mình, gọi người không có trong cảnh, người lớn nói "my mother"
+  const self = run(mk(f => { f.scenes[0].beats.unshift({ who: 'bear', say: 'Hello, Bear!' }); }), 'film-self');
+  assert(self.errors.some(x => x.rule === 'speaker-self') && !self.errors.some(x => x.rule !== 'speaker-self'), 'tự gọi tên: báo speaker-self ' + JSON.stringify(self.errors));
+  const ref = run(mk(f => { f.scenes[0].beats.unshift({ who: 'fox', say: 'Hello, Bunny!' }); }), 'film-ref');
+  assert(ref.errors.some(x => x.rule === 'cast-ref') && !ref.errors.some(x => x.rule !== 'cast-ref'), 'gọi người vắng: báo cast-ref ' + JSON.stringify(ref.errors));
+  const kin = run(mk(f => { f.scenes[0].cast.push('mom'); f.scenes[0].beats.unshift({ who: 'mom', say: 'Look! My mother!' }); }), 'film-kin');
+  assert(kin.errors.some(x => x.rule === 'kin-owner') && !kin.errors.some(x => !['kin-owner', 'cover'].includes(x.rule)), 'người lớn nói "my mother": báo kin-owner ' + JSON.stringify(kin.errors));
 });
 test('studio-no-placeholder: bản SV – 20 món đồ vẽ bằng code (không còn bong bóng emoji), kính có tròng trong để lộ mắt, tai là hai tai rời; ô ✨ và rô-bốt vẽ bằng code; ảnh chụp mọi món', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
@@ -8437,21 +8444,21 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
   assert(v.us === 'en_US-kristin-medium' && v.uk === 'en_GB-cori-medium' && v.wanted, 'Anh-Anh dùng giọng AI cori ' + JSON.stringify(v));
   assert(v.room === false && v.err === 'space' && v.noDl && v.room2 === true, 'thiếu chỗ thì không tải giọng thứ hai, không tự xoá ' + JSON.stringify(v));
   eq(v.rm, 'remove:en_US-kristin-medium', 'nút xoá chỉ xoá đúng giọng đó');
-  const all = await ev(`(async()=>{ await EnScene.load('mn'); await EnScene.load('g1'); return EN_TOPICS.map(t=>{ const s=EnScene.of(t.id); return s && s.keys.length===3 && s.beats.some(b=>b.ask) ? 1 : 0; }).join(''); })()`);
-  eq(all, '111111111111111', 'đủ 15 cảnh');
+  const all = await ev(`(async()=>{ await EnScene.load('mn'); await EnScene.load('g1'); return EN_TOPICS.map(t=>{ const s=EnScene.of(t.id); return s && s.kind==='film' && s.keys.length>=4 && s.scenes.length>=3 && s.scenes.some(x=>x.beats.some(b=>b.ask)) ? 1 : 0; }).join(''); })()`);
+  eq(all, '111111111111111', 'đủ 15 phim (PHIM0: viết lại thành phim nhiều cảnh, 4–5 từ đích)');
   const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(100); return !!f(); };
+    const T0=EnScene.T, SR=window.speakRaw; EnScene.T={wait:[300, 200], ask:[2000, 4000], do:200, sing:100, choose:300}; window.speakRaw=()=>new Promise(r=>setTimeout(r,60));
     store.set('enwTopic', 'g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
     o.door=!!document.querySelector('.ewdoor[data-go="scene"]'); document.querySelector('.ewdoor[data-go="scene"]').click(); await until(()=>document.querySelector('.escn-key'));
     o.keys=document.querySelectorAll('.escn-key').length; o.tips=/Hỏi con/.test(document.querySelector('.ew').textContent);
     document.querySelector('.escn-go').click(); await until(()=>document.querySelector('.escn-w')); o.sub=document.querySelectorAll('.escn-w').length; o.canvas=!!document.querySelector('.escn-stage canvas');
     const W=document.querySelector('.escn-w'); W.click(); await w(150); o.tip=!!document.querySelector('.escn-tip');
-    await until(()=>document.querySelector('.escn-opt')); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;
+    await until(()=>document.querySelector('.escn-opt'), 60000); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;
     const wr=document.querySelector('.escn-opt:not([data-ok="1"])'); wr.click(); await w(400); o.stay=!!document.querySelector('.escn-opt[data-ok="1"]'); o.waits=true;
-    document.querySelector('.escn-opt[data-ok="1"]').click(); await until(()=>!document.querySelector('.escn-opt.right'));
-    await until(()=>document.querySelector('.escn-opt:not(.right)') && document.querySelector('.escn-opt[data-ok="1"]:not(.right)')); document.querySelector('.escn-opt[data-ok="1"]').click();
-    o.end=await until(()=>document.querySelector('.escn-end'), 30000); o.bad=bad; sfx.bad=sb; o.seen=EnScene.seen('g1-toys'); o.n=EnSeen.n('kite');
-    document.querySelector('.escn-again').click(); await w(300); o.again=!!document.querySelector('.escn-stage'); goHome(); await w(300); return o; })()`);
-  assert(d.door && d.keys === 3 && !d.tips, 'cửa 🎬, xem trước 3 từ, không hiện gợi ý bố mẹ cho bé ' + JSON.stringify(d));
+    document.querySelector('.escn-opt[data-ok="1"]').click();
+    o.end=await until(()=>document.querySelector('.escn-end'), 90000); o.bad=bad; sfx.bad=sb; o.seen=EnScene.seen('g1-toys'); o.n=EnSeen.n('kite');
+    document.querySelector('.escn-again').click(); await w(300); o.again=!!document.querySelector('.escn-stage'); goHome(); await w(300); EnScene.T=T0; window.speakRaw=SR; return o; })()`);
+  assert(d.door && d.keys === 5 && !d.tips, 'cửa 🎬, xem trước 5 từ, không hiện gợi ý bố mẹ cho bé ' + JSON.stringify(d));
   assert(d.sub > 0 && d.canvas && d.tip, 'phụ đề chạm được, có canvas, chạm chữ hiện nghĩa ' + JSON.stringify(d));
   assert(d.stay && d.bad === 0, 'chạm khác: vẫn chờ, không âm báo sai'); assert(d.end && d.seen >= 1 && d.n > 0 && d.again, 'xem hết, ghi sổ từ, xem lại ' + JSON.stringify(d));
   // chế độ phụ đề: lớp 1 học kỳ 1 chữ nhỏ; mầm non chữ nhỏ; khu bố mẹ có phụ đề tiếng Việt (mặc định tắt) và gợi ý của cảnh
