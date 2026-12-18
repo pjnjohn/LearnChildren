@@ -136,6 +136,24 @@ if (!isMainThread) {
   // 11. Lồng đèn
   { const { ev } = loadApp({ lang: 'vi' }); if (ev('typeof lnTask') === 'function') { for (let lv = 0; lv <= 12; lv++) { let bad = 0, ex = ''; for (let k = 0; k < 300; k++) { let t; try { t = ev(`lnTask(${lv}, ${k % 10})`); } catch (e) { bad++; ex = e.message; continue; } if (!t || !t.opts) continue; const o = t.opts.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)); const w = typeof t.want === 'object' ? JSON.stringify(t.want) : String(t.want); if (!o.includes(w) || new Set(o).size !== o.length) { bad++; ex = ex || JSON.stringify(t).slice(0, 120); } } if (bad) soft[`lantern|${lv}`] = bad / 300; } } }
 
+  // 12. EN-FIX: IPA (đúng một dấu nhấn chính mỗi từ, ký hiệu đúng giọng) và hàm tra từ enLookup
+  for (const acc of ['us', 'uk']) { const { ev } = loadApp({ lang: 'vi', settings: { enAccent: acc } });
+    const ipaOk = (w, ipa, where) => { if (/[\/]/.test(ipa)) hard.push(`ipa ${where} ${w}: có dấu / trong dữ liệu`);
+      for (const p of String(ipa).split(/\s+/)) { const n = (p.match(/ˈ/g) || []).length; if (n > 1) hard.push(`ipa ${where} ${w}: hai dấu nhấn chính /${p}/`); }
+      if (where === 'uk' && /ɚ|ɝ|oʊ/.test(ipa)) hard.push(`ipa uk ${w}: ký hiệu giọng Mỹ /${ipa}/`);
+      if (where === 'us' && /əʊ/.test(ipa)) hard.push(`ipa us ${w}: ký hiệu giọng Anh /${ipa}/`); };
+    if (acc === 'us') { const us = ev('EN_IPA_US'); for (const [w, i] of Object.entries(us)) ipaOk(w, i, 'us');
+      // từ đồng hình khác âm có IPA Mỹ thì phải có trong EN_RAW (biết nghĩa) – không thì không được ghi IPA
+      for (const w of 'read live close use excuse bow wind tear lead minute present record object content desert refuse wound subject'.split(' ')) if (us[w] && !ev(`!!EN_DICT[${JSON.stringify(w)}]`)) hard.push(`ipa us ${w}: đồng hình khác âm mà không rõ nghĩa`);
+      const want = { read: 'riːd', live: 'lɪv', close: 'kloʊz', use: 'juːz', bow: 'boʊ', subject: 'ˈsʌbdʒɪkt', thirteen: 'ˌθɝːˈtiːn', thirty: 'ˈθɝːti', giraffe: 'dʒəˈræf' };
+      for (const [w, i] of Object.entries(want)) if (us[w] !== i) hard.push(`ipa us ${w}: /${us[w]}/ (mong đợi /${i}/)`); }
+    else { const raw = ev('EN_RAW'); for (const l of raw.trim().split('\n')) { const [w, i] = l.split('|'); if (w && i) ipaOk(w, i, 'uk'); } }
+    // enLookup: [từ, nghĩa phải chứa, IPA phải chứa] – không cắt "uses" về "us", "hates" về "hat"…
+    const LK = [['uses', 'dùng'], ['used', 'dùng'], ['using', 'dùng'], ['hates', 'ghét'], ['notes', 'ghi chú'], ['ones', 'cái'], ['as', 'như'], ['fires', 'cháy'], ['news', 'tin'], ['seconds', 'giây'], ['ringing', 'reo'],
+      ['younger', 'trẻ hơn', 'ŋɡ'], ['stronger', 'khoẻ hơn', 'ŋɡ'], ['bigger', 'to hơn', acc === 'us' ? 'ɚ' : 'ə'], ['reads', 'đọc', 'riːdz'], ['closed', 'đóng', 'z']];
+    for (const [w, vi, ip] of LK) { const r = ev(`enLookup(${JSON.stringify(w)})`); if (!r || !String(r[1]).normalize().includes(vi.normalize()) || (ip && !String(r[0]).includes(ip))) hard.push(`enLookup ${acc} ${w}: ${r ? r.join(' | ') : 'không tra được'}`); }
+    const ut = ev("enIPA('I used to swim.')"); if (!/juːst/.test(ut)) hard.push('enLookup used to: ' + ut);
+  }
   // so với chuẩn
   const LOC = {}; for (const r of res) for (const x of r.gens) LOC[`${x.S}${r.lang === 'en' ? '/en' : ''}|${x.g}|${x.key}`] = x.loc;
   const where = k => { const m = k.split('|'); const l = LOC[m.slice(1, 4).join('|')]; return l ? ' (' + l + ')' : ''; };

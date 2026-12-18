@@ -2468,6 +2468,34 @@ chestnut|ˈtʃesnʌt|hạt dẻ
 fir|fɜː|cây linh sam
 rose|rəʊz|hoa hồng
 bow|bəʊ|cái nơ
+as|æz|như; khi
+being|ˈbiːɪŋ|đang là
+hate|heɪt|ghét
+hates|heɪts|ghét
+note|nəʊt|ghi chú; nốt nhạc
+notes|nəʊts|ghi chú
+ones|wʌnz|những cái
+fires|ˈfaɪəz|đám cháy
+uses|ˈjuːzɪz|dùng
+used|juːzd|đã dùng
+using|ˈjuːzɪŋ|đang dùng
+news|njuːz|tin tức
+seconds|ˈsekəndz|giây
+ringing|ˈrɪŋɪŋ|reo, đổ chuông
+younger|ˈjʌŋɡə|trẻ hơn
+youngest|ˈjʌŋɡɪst|trẻ nhất
+stronger|ˈstrɒŋɡə|khoẻ hơn
+strongest|ˈstrɒŋɡɪst|khoẻ nhất
+longer|ˈlɒŋɡə|dài hơn
+longest|ˈlɒŋɡɪst|dài nhất
+gifted|ˈɡɪftɪd|có năng khiếu
+boxing|ˈbɒksɪŋ|quyền anh
+dressing|ˈdresɪŋ|mặc quần áo
+nursing|ˈnɜːsɪŋ|nghề điều dưỡng
+breaking|ˈbreɪkɪŋ|làm vỡ
+gardening|ˈɡɑːdnɪŋ|làm vườn
+opposites|ˈɒpəzɪts|từ trái nghĩa
+dropped|drɒpt|làm rơi
 `;
 const EN_DICT = {};
 EN_RAW.trim().split('\n').forEach(l => { const [w, ipa, vi] = l.split('|'); if (w && !EN_DICT[w]) EN_DICT[w] = [ipa, vi || '']; });
@@ -2482,24 +2510,31 @@ const EN_ADJ = new Set('big small large tall short long old young new fast slow 
 /* đuôi -s / -es: /s/ sau âm vô thanh, /ɪz/ sau âm xuýt, còn lại /z/ */
 const enPlural = ipa => /(s|z|ʃ|ʒ|tʃ|dʒ)$/.test(ipa) ? ipa + 'ɪz' : /(p|t|k|f|θ)$/.test(ipa) ? ipa + 's' : ipa + 'z';
 const enPast = ipa => /(t|d)$/.test(ipa) ? ipa + 'ɪd' : /(p|k|f|θ|s|ʃ|tʃ)$/.test(ipa) ? ipa + 't' : ipa + 'd';
-/* tra một từ: có sẵn → dùng luôn; không thì thử bỏ đuôi -s, -es, -ies, -ing, -ed, 's */
+/* tra một từ (EN-FIX): khớp nguyên từ trước; không có thì mới tách đuôi theo quy tắc -s, -es, -ies, -ing, -ed, -er, -est, 's.
+   Không cắt về gốc ≤ 2 chữ ("uses" không thành "us", "ones" không thành "on"); thử gốc+e trước gốc (uses → use, notes → note);
+   danh từ (EN_NOUN_ONLY) không suy ra -ing / -ed (ringing ≠ "chiếc nhẫn"); giọng Mỹ đuôi -er là /ɚ/; young/strong/long + -er/-est có /ɡ/ */
+const EN_NOUN_ONLY = new Set('ring gift box dress nurse garden drop second opposite hat fir bee'.split(' '));
 function enLookup(word){
   const w = String(word).toLowerCase().replace(/[’]/g, "'");
   if (enD(w)) return enD(w);
-  const base = (cands, f) => { for (const c of cands) if (enD(c)) return [f(enD(c)[0]), enD(c)[1]]; return null; };
+  const ok = c => (c.length > 2 || c === 'go' || c === 'do' || c === 'be') && enD(c);   // go, do, be: gốc ngắn duy nhất được suy ra (goes, going, doing)
+  const base = (cands, f, verb) => { for (const c of cands) if (ok(c) && !(verb && EN_NOUN_ONLY.has(c))) return [f(enD(c)[0]), enD(c)[1]]; return null; };
+  const dedup = x => x.replace(/(.)\1$/, '$1');
   let m;
   if ((m = w.match(/^(.+)'s$/))) { const r = base([m[1]], enPlural); if (r) return r; }
   if ((m = w.match(/^(.+)ies$/))) { const r = base([m[1] + 'y'], enPlural); if (r) return r; }
-  if ((m = w.match(/^(.+)es$/))) { const r = base([m[1], m[1] + 'e'], enPlural); if (r) return r; }
+  if ((m = w.match(/^(.+)es$/))) { const r = base([m[1] + 'e', m[1]], enPlural); if (r) return r; }
   if ((m = w.match(/^(.+)s$/))) { const r = base([m[1]], enPlural); if (r) return r; }
-  if ((m = w.match(/^(.+)ing$/))) { const r = base([m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1')], i => i + 'ɪŋ'); if (r) return r; }
-  const adj = c => enD(c) && EN_ADJ.has(c);
-  if ((m = w.match(/^(.+)est$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [enD(c)[0] + 'ɪst', enD(c)[1] + ' nhất']; }
-  if ((m = w.match(/^(.+)er$/))) { for (const c of [m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1'), m[1].replace(/i$/, 'y')]) if (adj(c)) return [enD(c)[0] + 'ə', enD(c)[1] + ' hơn']; }
-  if ((m = w.match(/^(.+)ied$/))) { const r = base([m[1] + 'y'], enPast); if (r) return r; }
-  if ((m = w.match(/^(.+)ed$/))) { const r = base([m[1], m[1] + 'e', m[1].replace(/(.)\1$/, '$1')], enPast); if (r) return r; }
+  if ((m = w.match(/^(.+)ing$/))) { const r = base([m[1] + 'e', m[1], dedup(m[1])], i => i + 'ɪŋ', true); if (r) return r; }
+  const adj = c => enD(c) && EN_ADJ.has(c), us = enAccent() === 'us', g = i => /ŋ$/.test(i) ? i + 'ɡ' : i;
+  if ((m = w.match(/^(.+)est$/))) { for (const c of [m[1], m[1] + 'e', dedup(m[1]), m[1].replace(/i$/, 'y')]) if (adj(c)) return [g(enD(c)[0]) + 'ɪst', enD(c)[1] + ' nhất']; }
+  if ((m = w.match(/^(.+)er$/))) { for (const c of [m[1], m[1] + 'e', dedup(m[1]), m[1].replace(/i$/, 'y')]) if (adj(c)) return [g(enD(c)[0]) + (us ? 'ɚ' : 'ə'), enD(c)[1] + ' hơn']; }
+  if ((m = w.match(/^(.+)ied$/))) { const r = base([m[1] + 'y'], enPast, true); if (r) return r; }
+  if ((m = w.match(/^(.+)ed$/))) { const r = base([m[1] + 'e', m[1], dedup(m[1])], enPast, true); if (r) return r; }
   return null;
 }
+/* "used to" (đã từng) đọc /juːst/, không phải /juːzd/ */
+const enCtx = (toks, k) => (String(toks[k]).toLowerCase() === 'used' && String(toks[k + 1] || '').toLowerCase() === 'to') ? ['juːst', 'đã từng (used to)'] : null;
 const enTokens = text => String(text || '').replace(/<[^>]+>/g, ' ').replace(/[’]/g, "'").toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
 /* chỉ coi là tiếng Anh khi không có chữ có dấu tiếng Việt */
 const enIsEnglish = text => { const s = String(text || '').replace(/<[^>]+>/g, ' '); return /[a-zA-Z]{2,}/.test(s) && !/[à-ỹÀ-ỸđĐ]/.test(s); };
@@ -2513,7 +2548,7 @@ function enIPA(text){
   const raw = String(text || '').replace(/<[^>]+>/g, ' ').replace(/[’]/g, "'").match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
   if (!raw.length || raw.length > 14) return '';
   const out = []; let known = 0;
-  for (let k = 0; k < raw.length; k++) { const r = enLookup(raw[k]);
+  for (let k = 0; k < raw.length; k++) { const r = enCtx(raw, k) || enLookup(raw[k]);
     if (r) { out.push(r[0]); known++; }
     else if (k > 0 && /^[A-Z]/.test(raw[k])) out.push(raw[k]);   // tên riêng (Nam, Ha Noi…): giữ nguyên chữ
     else return ''; }
@@ -2524,7 +2559,8 @@ function enGloss(text, max = 8){
   const s = String(text || '').replace(/<[^>]+>/g, ' ').trim().toLowerCase().replace(/[’]/g, "'").replace(/[.?!,]+$/, '');
   if (enD(s) && enD(s)[1]) return [[s, enD(s)[0], enD(s)[1]]];
   const seen = new Set(), out = [];
-  for (const t of enTokens(text)) { if (seen.has(t)) continue; seen.add(t); const r = enLookup(t); if (r && r[1]) out.push([t, r[0], r[1]]); }
+  const toks = enTokens(text);
+  toks.forEach((t, k) => { if (seen.has(t)) return; seen.add(t); const r = enCtx(toks, k) || enLookup(t); if (r && r[1]) out.push([t, r[0], r[1]]); });
   return out.slice(0, max);
 }
 /* phiên âm + nghĩa tiếng Việt: dưới câu được đọc hiện phiên âm, bấm "Nghĩa" mới hiện nghĩa từng từ; trả lời đúng thì hiện phiên âm và nghĩa của đáp án */
