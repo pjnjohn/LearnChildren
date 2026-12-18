@@ -4997,7 +4997,7 @@ test('home-map: bố cục phần 3 – màn chính dạng bản đồ: 5 nơi c
       o.overlap=0; for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++) if(hit(P[i],P[j])) o.overlap++;
       o.opened={}; for(const id of ['words','explore','create','play','mini']){ const b=document.querySelector('#tiles .map-hit[data-id="'+id+'"]'); if(!b) continue; b.click(); await w(700);
         o.opened[id]=currentDoor===id && !!document.querySelector('#tiles .dgrid'); document.querySelector('#tiles .door-back').click(); await w(200); o.back=!!document.querySelector('#tiles .map-scene'); }
-      const hb=document.querySelector('#tiles .map-hit[data-id="corner"]'); if(hb){ hb.click(); await w(800); o.corner=!!document.querySelector('#tiles .corner'); document.querySelector('#tiles .door-back').click(); await w(200); }
+      const hb=document.querySelector('#tiles .map-hit[data-id="corner"]'); if(hb){ hb.click(); await w(800); o.corner=!!document.querySelector('#tiles .hroom'); document.querySelector('#tiles .door-back').click(); await w(200); }
       const q=document.querySelector('#tiles .map-q'); if(q){ const id=q.dataset.id; q.click(); await w(400); o.quest=currentGame===id; goHome(); await w(300); }
       settings.homeStyle='doors'; saveSettings(); renderHome(); o.doorsBack=document.querySelectorAll('#tiles .door').length; settings.homeStyle='map'; saveSettings(); renderHome(); await w(300);
       return o; })()`);
@@ -6088,6 +6088,55 @@ test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, �
     assert(/Games/.test(en.t) && en.n >= 2, vp + ': đổi tiếng Anh ở trang nhóm: ' + en.t);
     await ev(`setLang('vi')`); await ev(`document.querySelector('#tiles .door-back').click()`);
     await sleep(1200); await shot('home-doors-' + vp);
+    eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
+  }
+});
+
+test('home-room: NB1 – Nhà của bé là căn phòng toàn màn hình (canvas vẽ một lần + nút HTML ≥ 64 px), tường 6 khung tranh, ➕ mời tô, tranh mới vào khung 1, kéo đổi chỗ được lưu, chạm tranh xem lớn ngay trong phòng, rời phòng thu hồi URL ảnh; iPad, điện thoại, sáng và tối', async () => {
+  for (const [vp, mode] of [['ipad', 'light'], ['ipad', 'dark'], ['phoneSE', 'light']]) {
+    await viewport(vp); await boot(); pageErrors = [];
+    await ev(`settings.theme='${mode}'; saveSettings(); applyTheme(); (async()=>{ for(const r of await Art.list()) await Art.del(r.id); store.set('corner', null); Mini.set('princess', null); Mini.set('designs', []); })()`); await sleep(300);
+    // vào phòng từ dải Góc của bé
+    const t0 = await ev(`(async()=>{ renderHome(); await new Promise(r=>setTimeout(r,300)); const go=document.querySelector('#tiles .corner .cn-room'); if(!go) return -1; const t=performance.now(); go.click();
+      return await new Promise(res=>{ const f=()=>{ const r=document.querySelector('#tiles .hroom'); if(r && r.dataset.ready) res(Math.round(performance.now()-t)); else setTimeout(f, 10); }; f(); }); })()`);
+    assert(t0 >= 0 && t0 < 300, vp + mode + ': phòng hiện và nạp xong dưới 300 ms, nhận ' + t0);
+    const a = await ev(`(()=>{ const r=document.querySelector('#tiles .hroom'), bs=[...r.querySelectorAll('.hr-it')].filter(b=>!b.hidden && b.offsetParent);
+      const cv=r.querySelector('.hr-bg'), x=cv.getContext('2d'), px=x.getImageData(cv.width>>1, 4, 1, 1).data;
+      return {frames:r.querySelectorAll('.hr-frame').length, taps:bs.length, minS:Math.round(Math.min(...bs.map(b=>{ const q=b.getBoundingClientRect(); return Math.min(q.width,q.height); }))), plus:r.querySelectorAll('.hr-plus').length,
+        labels:bs.every(b=>b.getAttribute('aria-label')), ask:!!r.querySelector('.hr-ask'), cvW:cv.width, wall:[...px].slice(0,3), overflowX:r.getBoundingClientRect().right>innerWidth+1}; })()`);
+    eq(a.frames, 6, vp + mode + ': tường 6 khung tranh'); assert(a.taps >= 8, vp + mode + ': ít nhất 8 món chạm được, có ' + a.taps);
+    assert(a.minS >= 64, vp + mode + ': món chạm nhỏ nhất ≥ 64 px, nhận ' + a.minS); assert(a.plus >= 1 && a.ask, vp + mode + ': có ➕ và ô gấu nhờ');
+    assert(a.labels, vp + mode + ': mọi món có aria-label'); assert(a.cvW > 0 && !a.overflowX, vp + mode + ': cảnh đã vẽ, không tràn ngang');
+    assert(mode === 'dark' ? a.wall[0] < 120 : a.wall[0] > 200, vp + mode + ': tường đúng sáng/tối ' + a.wall);
+    // chạm gấu: chỉ nói, không mở trò
+    await ev(`document.querySelector('.hroom .hr-bear').click()`); await sleep(200); eq(await ev(`currentGame`), null, vp + ': chạm gấu không mở trò');
+    // ba tranh đã tô → vào khung; tranh mới nhất ở khung 1
+    await ev(`(async()=>{ const c=document.createElement('canvas'); c.width=c.height=40; const x=c.getContext('2d'); const mk=col=>{ x.fillStyle=col; x.fillRect(0,0,40,40); return new Promise(r=>c.toBlob(r)); };
+      const P=PICS.filter(p=>!p.blank); for(let i=0;i<3;i++){ const b=await mk(['#f88','#8f8','#88f'][i]); await Art.put({id:Art.key('t'+i), pic:P[i].en, img:b, thumb:b, ts:Date.now()+i}); } renderHome(); })()`); await sleep(600);
+    const b = await ev(`(()=>{ const r=document.querySelector('#tiles .hroom'); return {arts:[...r.querySelectorAll('.hr-frame.hr-art')].map(f=>f.dataset.id), urls:HomeRoom.urls.length}; })()`);
+    eq(b.arts.length, 3, vp + ': 3 tranh treo lên tường'); eq(b.arts[0], await ev(`Art.key('t2')`), vp + ': tranh mới nhất ở khung 1'); eq(b.urls, 3, vp + ': 3 URL ảnh đang dùng');
+    // kéo tranh khung 1 sang khung 3 → thứ tự lưu
+    await ev(`(()=>{ const F=document.querySelectorAll('.hroom .hr-frame'), s=F[0].getBoundingClientRect(), d=F[2].getBoundingClientRect(), o={bubbles:true, pointerId:3, isPrimary:true};
+      F[0].dispatchEvent(new PointerEvent('pointerdown', Object.assign({clientX:s.left+20, clientY:s.top+20}, o)));
+      for(let k=1;k<=6;k++) F[0].dispatchEvent(new PointerEvent('pointermove', Object.assign({clientX:s.left+20+(d.left-s.left)*k/6, clientY:s.top+20+(d.top-s.top)*k/6}, o)));
+      F[0].dispatchEvent(new PointerEvent('pointerup', Object.assign({clientX:d.left+20, clientY:d.top+20}, o))); })()`); await sleep(500);
+    const c = await ev(`({wall:store.get('corner',{}).wall, arts:[...document.querySelectorAll('#tiles .hroom .hr-frame.hr-art')].map(f=>f.dataset.id), g:currentGame})`);
+    eq(c.wall[2], b.arts[0], vp + ': kéo sang khung 3 thì thứ tự được lưu ' + JSON.stringify(c.wall)); eq(c.arts[2], b.arts[0], vp + ': vẽ lại đúng chỗ mới'); eq(c.g, null, vp + ': kéo không mở trò');
+    // chạm tranh: xem lớn trong phòng (không .pop), ↩️ đóng; 🖌️ mở Phòng vẽ đúng tranh
+    await ev(`document.querySelector('.hroom .hr-frame.hr-art').click()`); await sleep(300);
+    eq(await ev(`[!document.querySelector('.hroom .hr-view').hidden, !!document.querySelector('body > .pop')].join()`), 'true,false', vp + ': xem lớn ngay trong phòng, không hộp thoại');
+    await ev(`document.querySelector('.hroom .hr-back').click()`); await sleep(200); eq(await ev(`document.querySelector('.hroom .hr-view').hidden`), true, vp + ': ↩️ đóng khung xem');
+    await ev(`document.querySelector('.hroom .hr-frame.hr-art').click()`); await sleep(200);
+    const want = await ev(`(()=>{ const id=document.querySelector('.hroom .hr-frame.hr-art').dataset.id; document.querySelector('.hroom .hr-go').click(); return id; })()`); await sleep(800);
+    eq(await ev(`currentGame`), 'color', vp + ': 🖌️ Tô tiếp mở Phòng vẽ');
+    // rời phòng: URL đã thu hồi, không còn canvas của phòng
+    eq(await ev(`[HomeRoom.urls.length, HomeRoom.cvs.length, document.querySelectorAll('.hroom').length].join()`), '0,0,0', vp + ': rời phòng thu hồi URL ảnh, bỏ canvas');
+    await ev(`goHome()`); await sleep(400);
+    if (vp === 'phoneSE') { await ev(`currentDoor='corner'; renderHome()`); await sleep(400);
+      eq(await ev(`document.querySelector('#tiles .hroom').classList.contains('hr-port')`), true, 'điện thoại: phòng một cột dọc'); }
+    else { await ev(`currentDoor='corner'; renderHome()`); await sleep(500); }
+    await shot('home-room-' + vp + '-' + mode);
+    await ev(`(async()=>{ currentDoor=null; for(const r of await Art.list()) await Art.del(r.id); store.set('corner', null); settings.theme='light'; saveSettings(); applyTheme(); renderHome(); })()`); await sleep(300);
     eq(pageErrors.length, 0, vp + ': Lỗi JS: ' + pageErrors[0]);
   }
 });

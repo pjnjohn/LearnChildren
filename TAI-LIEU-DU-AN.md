@@ -872,3 +872,26 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - Không đặt trên bảng, nhãn hay avatar. Bỏ các cụm tuyết trôi lơ lửng như mây.
 - Đảo tiếng Anh mùa đông: vài mảng tuyết mỏng dưới chân mỗi nơi.
 - Test `look-season` kiểm thêm: không vật treo nào đè lên chữ tên app.
+
+## 68. Nhà của bé – căn phòng toàn màn hình (bản 218, NB1)
+- File mới `js/home-room.js` (`HomeRoom.render()`): nhà trên bản đồ, và nút 🏠 "Vào nhà" ở dải Góc của bé, giờ mở một **căn phòng toàn màn hình** thay cho dải nhỏ.
+- Cảnh vẽ bằng code **một lần** vào canvas: tường giấy dán chấm nhạt, sàn gỗ, cửa sổ có rèm (tối: trăng, sao), kệ, giường, đèn, bể cá, giá sách, thảm.
+  - Chỉ vẽ lại khi đổi cỡ màn, sau khi thôi đổi 200 ms.
+  - Khung toạ độ: ngang 1600×1000; máy hẹp (< 700 px) dùng một cột dọc 1000×1960.
+- Món chạm được là **nút HTML** đặt theo %, mỗi nút ≥ 64 px, có aria-label song ngữ.
+- Tường tranh 6 khung:
+  - tranh bé tô lấy từ `Art.list` (ảnh nhỏ), tranh mới nhất ở khung 1;
+  - khung trống có nét đứt và ➕, chạm vào mở Phòng vẽ;
+  - chạm tranh: xem lớn ngay trong phòng (không hộp thoại), có 🖌️ Tô tiếp / ↩️;
+  - kéo tranh sang khung khác để đổi chỗ, thứ tự lưu ở store `corner`.wall.
+- Gấu rối giấy (EnFig) ngồi trên giường, nháy mắt 3–6 giây một lần (vẽ lại 2 khung, không chạy vòng lặp). Chạm gấu: gấu nói lời nhờ.
+  - Món gấu nhờ hiện mờ đúng chỗ nó sẽ ở: nét tranh trong khung trống, hoặc ô công chúa / căn phòng trên kệ.
+  - Lời nhờ và lời cảm ơn dùng lại `Corner` (corner.js).
+- Kệ có 4 ô: công chúa, căn phòng bé thiết kế, màn bé dựng, lọ sticker. Món chưa có thì hiện hình mờ kèm ➕, chạm vào mở đúng trò.
+- Rời phòng (về màn chính hoặc mở trò): thu hồi mọi URL ảnh và bỏ các canvas.
+- Test `home-room`:
+  - phòng hiện và nạp xong < 300 ms;
+  - đủ 6 khung, ≥ 8 món chạm, ≥ 64 px, có ➕;
+  - tranh mới vào khung 1, kéo đổi chỗ được lưu, xem lớn không dùng .pop;
+  - rời phòng không còn URL và canvas;
+  - chạy trên iPad sáng/tối và điện thoại một cột.

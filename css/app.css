@@ -1813,3 +1813,39 @@ img,video,canvas,svg,a{-webkit-user-drag:none;user-drag:none;-webkit-touch-callo
 [data-season=winter] .map-place.mp-corner::before{display:block;inset:0;height:auto;background-size:100% 100%;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20320%20300%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M28%20136%20L160%2036%20L292%20136%27%20stroke%3D%27white%27%20stroke-width%3D%2711%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cellipse%20cx%3D%2754%27%20cy%3D%27123%27%20rx%3D%274%27%20ry%3D%278%27%20fill%3D%27white%27%2F%3E%3Cellipse%20cx%3D%27107%27%20cy%3D%2783%27%20rx%3D%274%27%20ry%3D%276%27%20fill%3D%27white%27%2F%3E%3Cellipse%20cx%3D%27186%27%20cy%3D%2763%27%20rx%3D%274%27%20ry%3D%2710%27%20fill%3D%27white%27%2F%3E%3Cellipse%20cx%3D%27239%27%20cy%3D%27103%27%20rx%3D%274%27%20ry%3D%278%27%20fill%3D%27white%27%2F%3E%3Cpath%20d%3D%27M210%2038%20L242%2038%27%20stroke%3D%27white%27%20stroke-width%3D%2711%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E")}
 [data-season=winter] .map-place.mp-mini::before{display:block;inset:0;height:auto;background-size:100% 100%;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20560%20300%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M24%2078%20L166%2078%27%20stroke%3D%27white%27%20stroke-width%3D%2711%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cellipse%20cx%3D%2760%27%20cy%3D%2785%27%20rx%3D%274%27%20ry%3D%278%27%20fill%3D%27white%27%2F%3E%3Cellipse%20cx%3D%27130%27%20cy%3D%2785%27%20rx%3D%274%27%20ry%3D%276%27%20fill%3D%27white%27%2F%3E%3Cpath%20d%3D%27M190%2074%20L280%2018%20L370%2074%27%20stroke%3D%27white%27%20stroke-width%3D%2711%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cellipse%20cx%3D%27220%27%20cy%3D%2762%27%20rx%3D%274%27%20ry%3D%278%27%20fill%3D%27white%27%2F%3E%3Cellipse%20cx%3D%27310%27%20cy%3D%2744%27%20rx%3D%274%27%20ry%3D%276%27%20fill%3D%27white%27%2F%3E%3C%2Fsvg%3E")}
 [data-season=winter] .ew .eiplace::before{left:8%;right:8%;top:auto;bottom:26%;height:7%;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%2030%27%3E%3Cellipse%20cx%3D%2740%27%20cy%3D%2718%27%20rx%3D%2734%27%20ry%3D%278%27%20fill%3D%27white%27%20opacity%3D%27.8%27%2F%3E%3Cellipse%20cx%3D%27150%27%20cy%3D%2716%27%20rx%3D%2728%27%20ry%3D%277%27%20fill%3D%27white%27%20opacity%3D%27.7%27%2F%3E%3C%2Fsvg%3E")}
+/* bản 218 (NB1): 🏠 căn phòng Nhà của bé – canvas cảnh tĩnh + nút HTML đặt tuyệt đối (toạ độ % theo khung cảnh) */
+.hroom{position:relative;width:min(100%, calc((100dvh - var(--hr-top, 200px) - 12px) * 1.6));margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 6px 22px rgba(60,40,30,.14);background:#fff4e6;touch-action:manipulation}
+[data-mode=dark] .hroom{background:#2c2946}
+.hroom.hr-port{width:100%}
+.hr-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hr-it{position:absolute;min-width:64px;min-height:64px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.hr-it:active{transform:scale(.96)}
+.hr-frame{background:#fffdf8;border-radius:10px;box-shadow:0 0 0 7px #c9a27a,0 6px 12px rgba(60,40,30,.22);overflow:hidden}
+.hr-frame:nth-of-type(odd){rotate:-1.5deg}.hr-frame:nth-of-type(even){rotate:1.2deg}
+.hr-frame img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.hr-frame.hr-empty{background:rgba(255,255,255,.55);box-shadow:none;outline:4px dashed #c9a27a;outline-offset:-4px}
+[data-mode=dark] .hr-frame.hr-empty{background:rgba(255,255,255,.08);outline-color:#9a7a62}
+.hr-frame.hr-ask canvas{width:78%;height:78%;opacity:.45;border-radius:8px}
+.hr-plus{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border-radius:50%;background:#5aa17a;color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.hr-frame.hr-empty>.hr-plus:only-child{position:static;width:52px;height:52px;font-size:26px}
+.hr-slot{border-radius:14px;background:rgba(255,255,255,.6)}
+[data-mode=dark] .hr-slot{background:rgba(255,255,255,.1)}
+.hr-slot canvas,.hr-slot .lg-mini{width:86%;height:86%;object-fit:contain}
+.hr-slot.hr-empty .hr-ghost{font-size:clamp(34px,5vw,64px);opacity:.35;filter:grayscale(.4)}
+.hr-big{font-size:clamp(34px,5vw,64px);line-height:1}.hr-sm{font-size:clamp(14px,1.8vw,22px)}
+.hr-slot{flex-direction:column}
+.hr-jar{width:72%;height:84%;border-radius:18% 18% 26% 26%;background:rgba(200,230,255,.55);border:4px solid #a9c8e6;border-top-width:10px;display:grid;place-items:center;font-size:clamp(18px,2.6vw,34px)}
+.hr-bear{border-radius:30%}
+.hr-bear canvas{width:100%;height:100%;display:block;pointer-events:none}
+.hr-hop{animation:cnHop .6s ease}
+.hr-ask{animation:hrask 2.6s ease-in-out infinite}
+@keyframes hrask{50%{box-shadow:0 0 0 7px #ffd36e}}
+.hr-new{box-shadow:0 0 0 7px #ffd36e,0 6px 12px rgba(60,40,30,.22)}
+.hr-drag{z-index:5;opacity:.85;transition:none}
+.hr-view{position:absolute;inset:0;z-index:6;background:rgba(40,30,30,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.hr-view[hidden]{display:none}
+.hr-view img{max-width:88%;max-height:72%;border-radius:14px;background:#fff;box-shadow:0 0 0 8px #c9a27a}
+.hr-vrow{display:flex;gap:14px}.hr-vrow .btn{min-height:64px;font-size:22px;padding:10px 24px}
+.cn-room{flex:none;margin-left:auto;min-width:72px;min-height:72px;border-radius:18px;background:#f7b6c8;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1;color:#4a2d3a;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.cn-room small{font-size:14px;font-weight:700;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.hr-ask{animation:none;box-shadow:0 0 0 6px #ffd36e}}

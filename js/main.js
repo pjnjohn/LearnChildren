@@ -53,7 +53,7 @@ function renderHome(){
   $('#homeTitle').textContent = tr('🌈 Bé Học Vui','🌈 Happy Learning');
   $('#langBtn').textContent = LANG==='en' ? 'EN' : 'VI';
   $('#bgmBtn').textContent = settings.bgm ? '🎵' : '🔇';
-  const box=$('#tiles'); box.innerHTML='';
+  const box=$('#tiles'); if(typeof HomeRoom==='object') HomeRoom.free(); box.innerHTML='';
   $('#levelBtn').textContent = levelShort();
   renderKidBtn();
   if(currentDoor && currentDoor!=='corner' && doorGames(currentDoor).length<2) currentDoor=null;   // cửa đã hết trò (bố mẹ tắt, đổi lớp): về màn chính
@@ -72,7 +72,7 @@ function renderHome(){
     const C=MAP.CORNER, head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${C.ic} ${tr(C.vi,C.en)}`);
     head.style.setProperty('--hc', deepBg('#e07a8f')); back.onclick=()=>{ sfx.whoosh(); currentDoor=null; renderHome(); }; h.onclick=()=>say(tr(C.vi,C.en));
     head.append(back,h); box.appendChild(head);
-    const cn=Corner.render(); if(cn) box.appendChild(cn); else { currentDoor=null; return renderHome(); }
+    const cn=typeof HomeRoom==='object' ? HomeRoom.render() : Corner.render(); box.appendChild(cn);   // bản 218 (NB1): căn phòng toàn màn hình
     renderVoiceNotice(); showStars(); return;
   }
   if(currentDoor){
@@ -124,7 +124,8 @@ function renderHome(){
     row.append(b, md); box.appendChild(row);
   }
   // 🏠 Góc của bé: bày tranh, công chúa, căn phòng bé tự làm + lời nhờ nhỏ của gấu (xem corner.js)
-  { const cn=Corner.render(); box.classList.toggle('hascorner', !!cn); if(cn) box.appendChild(cn); }
+  { const cn=Corner.render(); box.classList.toggle('hascorner', !!cn); if(cn){ box.appendChild(cn);
+    if(typeof HomeRoom==='object'){ const go=el('button','cn-room', `<span>🏠</span><small>${tr('Vào nhà','My house')}</small>`); go.setAttribute('aria-label', tr('Vào nhà của bé','Go to my house')); go.onclick=()=>{ sfx.boing(); currentDoor='corner'; renderHome(); }; cn.appendChild(go); } } }
   // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì mở được rương vàng. Không hiện chuỗi ngày (bản 79): bé vắng không mất gì
   const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){
@@ -276,6 +277,7 @@ function unstick(){
 function openGame(id){
   const g=GAMES[id];
   unstick();
+  if(typeof HomeRoom==='object'){ HomeRoom.free(); document.querySelectorAll('#tiles .hroom').forEach(n=>n.remove()); }   // bản 218: rời phòng thì thu hồi URL ảnh, bỏ canvas
   FullScr.on();
   if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
   try{ Measure.end(); }catch(e){}
