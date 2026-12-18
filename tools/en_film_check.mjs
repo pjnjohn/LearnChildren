@@ -108,6 +108,13 @@ for (const f of FILMS) {
   const nLines = beats.filter(b => b.say || b.wait || b.narr || b.ask).length + beats.reduce((a, b) => a + (b.sing || []).length, 0);
   const sec = words.length / R.wpm * 60 + nLines * 2 + stops * 9 + (S.length - 1) * 1, min = Math.round(sec / 6) / 10; row.min = min;
   if (min < R.min[0] || min > R.min[1]) err('time', `ước tính ${min} phút (cần ${R.min[0]}–${R.min[1]})`);
+  // GC1 (bản 222): phim dừng hỏi bé ít – cùng cách chọn với EnScene.askPlan: tối đa 2 lần (tập ≤ 4 phút) / 3 lần, cách nhau ≥ 60 giây,
+  // không trong 30 giây đầu và 20 giây cuối. Các nhịp khác diễn kiểu không dừng. Phim phải có ít nhất 1 chỗ dừng hợp lệ
+  { const wpm = l === 'mn' ? 90 : 110, tl = []; let t = 0;
+    S.forEach((s, si) => { if (si) t += 1; for (const b of s.beats || []) { tl.push({ b, t }); const L = linesOf(b); t += L.reduce((a, x) => a + String(x).split(/\s+/).filter(Boolean).length, 0) / wpm * 60 + L.length * 2; } });
+    const max = t <= 240 ? 2 : 3, rank = b => b.ask ? 0 : b.choose ? 1 : b.do ? 2 : 3, pick = [];
+    for (const c of tl.filter(x => (x.b.ask || x.b.wait || x.b.do || x.b.choose) && x.t >= 30 && x.t <= t - 20).sort((a, b) => rank(a.b) - rank(b.b) || a.t - b.t)) { if (pick.length >= max) break; if (pick.every(p => Math.abs(p.t - c.t) >= 60)) pick.push(c); }
+    row.ask = pick.length; if (!pick.length) err('ask', 'không có chỗ dừng hỏi hợp lệ (sau 30 giây đầu, trước 20 giây cuối)'); }
   // dung lượng
   const kb = Math.round(Buffer.byteLength(JSON.stringify(f)) / 102.4) / 10; row.kb = kb; if (kb > R.kb) err('size', `${kb} KB (cần ≤ ${R.kb} KB)`);
   // bộ máy

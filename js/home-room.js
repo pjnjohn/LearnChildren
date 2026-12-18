@@ -259,6 +259,9 @@ const HomeRoom = {
         if(spot && spot.classList.contains('hr-empty')){ spot.classList.add('hr-ask'); spot.setAttribute('aria-label', plain(Corner.askText(a)));
           if(a.t==='pic'){ const p=PICS.find(x=>x.en===a.pic); spot.innerHTML=''; spot.appendChild(Corner.lineThumb(p, 140)); spot.appendChild(el('span','hr-plus','➕')); }
           spot.onclick=()=>Corner.go(a); } }
+      /* bản 221 (góp ý NB2): chỉ giữ MỘT khung trống có ➕ (khung lời nhờ, nếu có) – các khung trống khác ẩn, tường không trông dở dang */
+      if(canPaint){ const em=frames.filter(f=>f.classList.contains('hr-empty')), keep=em.find(f=>f.classList.contains('hr-ask')) || em[0];
+        em.forEach(f=>{ f.hidden=f!==keep; }); if(keep && !keep.classList.contains('hr-ask')) keep.classList.add('hr-add'); }
       markDot();
       fillSvg();   // giá vẽ cần số tranh: mẫu đang chọn có thể vừa mở
       room.dataset.ready='1'; if(thanked) room.dataset.thanked='1';

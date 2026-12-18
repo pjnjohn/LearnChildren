@@ -452,7 +452,8 @@ function startEnWorld(stage){
       const b=el('button', 'eiplace '+(t ? 'ewtopic' : x.cls)+(it.rev ? ' ewrev eirev' : ''));
       b.innerHTML=`<img class="eiart" src="${D+art}.svg" alt="" draggable="false" decoding="async">${art==='sign' ? `<span class="eisign">${t ? t.ic : x.ic}</span>` : ''}`
         +`<span class="eilabel">${t ? `<b class="ewen">${enSp(t.en)}</b>${LANG==='vi' ? `<small>${t.vi}</small>` : ''}` : `<b>${x.ic} ${tr(x.vi, x.en)}</b>`}</span>`;
-      if(t){ b.dataset.id=t.id; b.style.setProperty('--tc', t.c); if(atSchool(t)) b.appendChild(el('span','ewschool','🏫')); }
+      if(t){ b.dataset.id=t.id; b.style.setProperty('--tc', t.c); if(atSchool(t)) b.appendChild(el('span','ewschool','🏫'));
+        if(t.id===store.get('enwTopic', '')) b.appendChild(el('span','ewlast','▶ '+tr('Chơi tiếp','Play on'))); }   // GC1: chủ đề bé chơi gần nhất – nhãn nhỏ, KHÔNG đổi chỗ
       else b.dataset.go=x.go;
       b.setAttribute('aria-label', t ? t.en+' – '+t.vi : tr(x.vi, x.en));
       b.onclick=()=>{ if(scene.dataset.busy) return; sfx.boing(); walkTo(it, ()=>{ if(t){ topic=t; store.set('enwTopic', t.id); doors(); } else x.fn(); }); };
@@ -618,6 +619,9 @@ function startEnWorld(stage){
       /* 1. băng Phim của tuần: một thẻ ngang to, không lặp thành thẻ thứ hai */
       if(wk){ const b=el('button','ewweek', `<span class="ewcov"><img alt=""></span><span class="ewwt"><small>📅 ${tr('Phim của tuần','Film of the week')}</small><b>${filmTitle(wk)}</b><small>${seriesName(seriesOf(wk))}${wk.ep ? ' · '+tr('Tập '+wk.ep, 'Episode '+wk.ep) : ''}</small></span><span class="ewweekplay">▶</span>`);
         b.dataset.id=wk.id; const t=EN_TOPICS.find(y=>y.id===wk.topic); if(t) b.style.setProperty('--tc', t.c); EnScene.coverLater(b.querySelector('img'), wk); b.onclick=()=>{ sfx.boing(); playFilm(wk, cinema); }; box.appendChild(b); }
+      /* GC1: 🔁 Bé hay xem – phim bé đã xem ≥ 2 ngày, tối đa 4, nhiều nhất trước (thứ tự giữ nguyên khi số lần bằng nhau) */
+      { const fav=F.filter(x=>EnScene.seen(EnScene.key(x))>=2).sort((a, b)=>EnScene.seen(EnScene.key(b))-EnScene.seen(EnScene.key(a)) || (a.id<b.id ? -1 : 1)).slice(0, 4);
+        if(fav.length){ const fb=el('div','ewfav'), g=el('div','ewgrid'); fb.appendChild(el('h3','ewgh', '🔁 '+tr('Bé hay xem','Your favourites'))); fav.forEach(x=>g.appendChild(filmCard(x))); fb.appendChild(g); box.appendChild(fb); } }
       /* 2. dải chọn bộ: mặc định bộ của cấp bé đang học */
       const groups={}; F.forEach(x=>{ (groups[seriesOf(x)]=groups[seriesOf(x)] || []).push(x); });
       const lvOf=k=>{ const l=EnScene.lvlOf(groups[k][0]); return l==='mn' ? 0 : +l; }, keys=Object.keys(groups).sort((a, b)=>lvOf(b)-lvOf(a));
@@ -806,7 +810,10 @@ function startEnWorld(stage){
       await say(tr('Bé nói hay lắm! Mình nghỉ chút nhé.','Lovely speaking! Let\'s take a little break.')); await wait(1500); if(ok()) play();
     })();
   }
-  if(topic && lvOk(topic)) doors(); else topics();
+  /* GC1 (lỗi chủ dự án báo): vào Thế giới tiếng Anh luôn mở đảo. Chỉ lối nào truyền rõ chủ đề (window.ENW_GO = id, dùng một lần – Học tiếp / lộ trình) mới đi thẳng vào chủ đề.
+     enwTopic vẫn lưu chủ đề gần nhất (đảo gắn nhãn ▶ Chơi tiếp, en-probe, truyện giờ ngủ dùng) */
+  { const go=window.ENW_GO; window.ENW_GO=null; const g=go && EN_TOPICS.find(t=>t.id===go);
+    if(g && lvOk(g)){ topic=g; store.set('enwTopic', g.id); doors(); } else topics(); }
   return ()=>{ gen++; if(chantStop) chantStop(); stopSpeech(); };
 }
 GAMES.enworld = {ic:'🌍', vi:'Thế giới tiếng Anh', en:'English world', bg:'#7b8fd6', start:startEnWorld, mascot:false};   // bạn đồng hành là cáo – không hiện thêm gấu

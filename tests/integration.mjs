@@ -922,7 +922,7 @@ test('mini-studio-cards: bản 175 – thẻ học mầm non: màn chọn 3 th�
     await until(()=>Studio.rec.state==='review'); o.chip=document.querySelector('#stage .sd-praise').textContent; o.redo=!!document.querySelector('#stage .sd-redo');
     Studio.keep(); await until(()=>StudioCards.cur && StudioCards.cur.id!=='read', 80); await w(300); o.next=StudioCards.cur && StudioCards.cur.id; o.pbar2=[...document.querySelectorAll('#stage .sdk-pbar i')].map(i=>i.className).join(','); return o; })()`);
   assert(!rd.pick && rd.bar === 'read', 'chọn đủ 2 thẻ là vào thẻ đầu ' + JSON.stringify(rd)); eq(rd.pbar, 'now,', 'thanh kế hoạch: thẻ đang làm sáng');
-  assert(rd.noText, 'mầm non không hiện chữ đồng dao'); assert(rd.first.some(x => x.startsWith('vi-VN|0.7|')), 'đọc mẫu từng dòng chậm ' + JSON.stringify(rd));
+  assert(rd.noText, 'mầm non không hiện chữ đồng dao'); assert(rd.first.some(x => /^vi-VN\|0\.(6|7)\d*\|/.test(x)), 'đọc mẫu từng dòng chậm (bản 220: 0,85 × 80% = 0,68) ' + JSON.stringify(rd));
   assert(rd.steps >= 2 && rd.steps <= 4, 'nói theo 2–4 câu'); assert(/câu đồng dao/.test(rd.chip), 'lời bình mô tả việc bé làm ' + rd.chip); assert(rd.redo, 'có Quay lại');
   eq(rd.next, second, 'giữ clip xong sang thẻ thứ 2 của buổi'); eq(rd.pbar2, 'done,now', 'thẻ 1 đã xong trên thanh kế hoạch');
   // thẻ 2 → chào kết, không tự mở thẻ tiếp
@@ -945,7 +945,7 @@ test('mini-studio-cards: bản 175 – thẻ học mầm non: màn chọn 3 th�
     for(let k=0;k<6 && Studio.rec.state==='rec';k++){ const b=document.querySelector('#stage .sdk-next'); if(b) b.click(); await w(250); }
     await until(()=>Studio.rec.state==='review'); o.hb=document.querySelectorAll('#stage .sdk-hb').length; __sp=[]; document.querySelector('#stage .sdk-hb').click(); await w(200); o.hsp=__sp.join(' ; ');
     Studio.keep(); await until(()=>StudioCards.cur && StudioCards.cur.id==='intro'); await w(200); return o; })()`);
-  assert(en.word && en.sp.includes('en-US|0.7|' + en.word), 'nói câu mẫu tiếng Anh chậm ' + JSON.stringify(en)); assert(en.hearOff, 'nghe mẫu tối đa 2 lần');
+  assert(en.word && /^en-US\|0\.(6|7)\d*\|/.test(en.sp) && en.sp.endsWith('|' + en.word), 'nói câu mẫu tiếng Anh chậm ' + JSON.stringify(en)); assert(en.hearOff, 'nghe mẫu tối đa 2 lần');
   assert(en.hb >= 3, 'mỗi từ có nút Nghe mẫu rồi nghe con'); assert(/en-US/.test(en.hsp), 'chạm thì đọc mẫu trước ' + en.hsp); assert(en.vol, 'có thanh âm lượng');
   // 🎤 giới thiệu: mỗi câu hỏi một đoạn, phát nối tiếp
   const it = await ev(`(async()=>{ ${W} const o={}; await until(()=>StudioCards.cur.phase==='ready'); __sp=[]; Studio.recPress(); const n=StudioCards.cur.steps.length; o.n=n;
@@ -1596,7 +1596,7 @@ for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
           if(!okX||!okY) cut.push((b.className||'button')+' "'+b.textContent.trim().slice(0,14)+'"');
         }
         return {vis:vis.length, pageScroll, cut:[...new Set(cut)].slice(0,4), stageOut: stR.right>W+2 || stR.bottom>innerHeight+2,
-                svg:[...st.querySelectorAll('svg.dotsvg,canvas:not(.wpzc):not(.sd-thumb)')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
+                svg:[...st.querySelectorAll('svg.dotsvg,canvas:not(.wpzc):not(.sd-thumb):not(.ewfoximg)')].map(e=>Math.round(e.getBoundingClientRect().width)) }; })()`);
       if (r.vis < 3) bad.push(`${g}: màn trống (${r.vis} phần tử)`);
       if (r.pageScroll) bad.push(`${g}: trang bị tràn ngang`);
       if (r.stageOut) bad.push(`${g}: khung trò chơi vượt màn hình`);
@@ -6091,6 +6091,17 @@ test('home-layout: cửa mặc định, cách xếp lưu riêng, bỏ id lạ, t
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+test('home-bubble: bong bóng gấu trên màn chính không che ô cửa (bản 221)', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` });
+    const r = await ev(`(async()=>{ document.getElementById('mascot').hidden=false; Mascot.talk('Tiếng Việt – bé chọn một trò chơi thật vui nhé'); await new Promise(r=>setTimeout(r,700));
+      const b=Mascot.bub, q=b.getBoundingClientRect(), on=b.classList.contains('on') && !b.classList.contains('nobub');
+      const hit=[...document.querySelectorAll('#tiles button')].filter(n=>{ const t=n.getBoundingClientRect(); return t.width && t.left<q.right-4 && t.right>q.left+4 && t.top<q.bottom-4 && t.bottom>q.top+4; }).length;
+      return {on, hit, top:b.classList.contains('top')}; })()`);
+    console.log('   ', vp, JSON.stringify(r)); await shot('home-bubble-'+vp);
+    if (r.on && r.hit) throw new Error(vp + ': bong bóng che ' + r.hit + ' ô');
+  }
+});
 test('home-doors: màn chính 5 cửa vừa 1 màn, trang nhóm ≤ 6 ô to, 🏠 về trang nhóm, cửa rỗng ẩn, cửa 1 trò mở thẳng', async () => {
   for (const vp of ['ipad', 'phoneSE']) {
     await viewport(vp); await boot(); pageErrors = [];
@@ -7985,7 +7996,7 @@ test('english-world: bản 181 – 🌍 Thế giới tiếng Anh trên bản đ�
   await ev(`closeParent && closeParent()`);
   // giờ đi ngủ: sau truyện tiếng Việt là truyện tiếng Anh hôm nay, rồi mới nhạc ru; cùng truyện qua các tối
   const bd = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={}; window.say=()=>Promise.resolve(); window.speakRaw=()=>Promise.resolve(); window.afterSay=(t,f)=>setTimeout(f,10);
-    settings.bedStories=1; store.set('storyAuto', false); store.set('enBed', null); store.set('enwTopic','colors'); openGame('bedtime'); await w(400);
+    settings.bedStories=1; store.set('storyAuto', false); store.set('enBed', null); store.set('enwTopic','colors'); window.ENW_GO='colors'; openGame('bedtime'); await w(400);
     document.querySelector('.scard').click(); await w(300);
     const nextP=async()=>{ for(let i=0;i<12 && document.querySelector('.stories .sbar');i++){ document.querySelector('.stories .sbar .pbtn:nth-child(4)').click(); await w(150); } };
     await nextP(); for(let i=0;i<20 && !document.querySelector('.bednext');i++) await w(100);
@@ -8150,7 +8161,7 @@ test('stack-phone: bản 184 – Quầy bánh trên điện thoại dọc dùng 
 });
 test('studio-fix186: bản 186 – Studio mở từ 🌍 chỉ có một nhạc nền (nhạc chant không phát lại), giọng mẫu tiếng Anh đọc thì nhạc Studio nhỏ lại rồi trả lại, thẻ tiếng Anh mở micro sau khi đọc mẫu, nút 🎤 không mở được thì báo nhẹ, lần đầu có gợi ý', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2, bgm:true, enabled:{studio:true}}))` }); pageErrors = [];
-  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; Music.start(); store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500);
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; Music.start(); store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500);
     document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300); document.querySelector('.ewdoor[data-go="chant"]').click(); await w(300); document.querySelector('.ewplay').click(); await w(800);
     document.querySelector('.ewback').click(); Music.setTheme('snow'); document.querySelector('.ewback').click(); await w(50); document.querySelector('.ewdoor[data-door="talk"]').click(); await w(1200);
     o.app=Music.el ? Music.el.paused : true; o.paused=Music.paused;
@@ -8220,11 +8231,11 @@ test('english-studio-gate: bản 189 – bố mẹ chưa bật 🎬 Studio thì 
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; let gum=0; const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=c=>{ gum++; return g(c); };
     window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
-    o.en=settings.enabled.studio; store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500);
+    o.en=settings.enabled.studio; store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500);
     document.querySelector('.ewdoor[data-door="talk"]').click(); await w(1500);
     o.game=currentGame; o.noCam=!!document.querySelector('.ewtalk0'); o.gum1=gum;
     openGame('studio'); await w(800); o.off=!!document.querySelector('#stage .sd-off'); o.gum2=gum; goHome(); await w(200);
-    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]') && document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]') && document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
     const ob=document.querySelector('.ewd-oops'); if(ob){ ob.click(); await w(300); }
     const area=()=>document.querySelector('.ewoops'); let rounds=0, pics=0;
     for(let i=0;i<8 && area() && !area().dataset.done;i++){ const said=area().dataset.said, word=area().dataset.word; rounds++;
@@ -8241,7 +8252,7 @@ test('english-studio-gate: bản 189 – bố mẹ chưa bật 🎬 Studio thì 
 test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lượt yên tĩnh (không tự chuyển trang); Trò Tiếng Anh mở từ thế giới không ⭐/🎁/chọn lớp, cáo dẫn đường, 🏠 về thế giới; mỗi buổi một giọng; giọng AI tự tải ngầm, không hộp thoại khi bé chơi; lớp 4 không ôn mầm non, không đọc chậm; truyện ngủ xét học kỳ', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
-    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
     o.oopsIc=document.querySelector('.ewd-oops .ewdi').textContent; document.querySelector('.ewd-oops').click(); await w(300);
     o.dots=document.querySelectorAll('.ewdots i').length; const area=()=>document.querySelector('.ewoops');
     for(let i=0;i<8 && area() && !area().dataset.done;i++){ const said=area().dataset.said, word=area().dataset.word;
@@ -8249,7 +8260,7 @@ test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lư
       await w(1950); }
     o.on=document.querySelectorAll('.ewdots i.on').length; await w(2600); o.stay=!!(area() && area().dataset.done) && currentGame==='enworld'; o.endBtns=document.querySelectorAll('.ewend .ewdoor').length;
     // trò Tiếng Anh mở từ thế giới
-    goHome(); await w(200); store.set('enwTopic','g1-school'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    goHome(); await w(200); store.set('enwTopic','g1-school'); window.ENW_GO='g1-school'; openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
     document.querySelector('.ewd-eng').click(); await w(800); o.game=currentGame; const gm=document.getElementById('game');
     o.fw=gm.classList.contains('fromworld'); o.star=getComputedStyle(gm.querySelector('.starbox')).display; const sel=gm.querySelector('.gradesel'); o.sel=sel ? getComputedStyle(sel.closest('.tabs')).display : 'none';
     o.runner=(gm.querySelector('.runner')||{}).textContent; o.goal=(gm.querySelector('.goal')||{}).textContent;
@@ -8312,12 +8323,12 @@ test('backup-remind: bản 198 – app vừa cài (trống dữ liệu) thì mà
   assert(b.fresh && /8 ngày/.test(b.old), 'mới sao lưu thì không nhắc; quá 7 ngày thì nhắc lại ' + K);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
-test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều cảnh (chuyển cảnh, đổi nền); wait nói mẫu 2 lần rồi tự đi tiếp; ask tự đi tiếp; phụ đề/câu Việt theo tuổi; không âm báo sai; không tự phát phim tiếp; mầm non 3 phim thì cáo gợi ý nghỉ; tốc độ trả lại; canvas width=0; 🍿 Rạp phim', async () => {
+test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều cảnh (chuyển cảnh, đổi nền); phim ngắn không dừng (GC1); phụ đề/câu Việt theo tuổi; không âm báo sai; không tự phát phim tiếp; mầm non 3 phim thì cáo gợi ý nghỉ; tốc độ trả lại; canvas width=0; 🍿 Rạp phim', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(50); return !!f(); };
     const spoke=[]; window.speakRaw=(t,l)=>{ spoke.push(t); return Promise.resolve(); }; window.say=()=>Promise.resolve();
     let bad=0; const sb=sfx.bad, so=sfx.oops; sfx.bad=()=>bad++; if(so) sfx.oops=()=>bad++;
-    o.T=EnScene.T.wait[0]+EnScene.T.wait[1]; EnScene.T={wait:[300, 200], ask:[200, 400], do:200, sing:100, choose:300};
+    o.T=EnScene.T.wait[0]+EnScene.T.wait[1]; EnScene.T={wait:[300, 200], ask:[200, 400], do:200, sing:100, choose:300, stop:400, again:200, pass:200};
     const host=el('div'); host.style.cssText='position:fixed;inset:0;background:#fff;z-index:99'; document.body.appendChild(host);
     // 1. kịch bản cũ chỉ có beats
     await EnScene.load('g1'); let stop=EnScene.play(host, EnScene.of('g1-toys'), {}); o.old=await until(()=>host.querySelector('.escn-end'), 30000); stop();
@@ -8341,15 +8352,15 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
     await until(()=>host.querySelector('.escn-end'), 30000); o.rest=host.querySelector('.escn').dataset.rest==='1' && !!host.querySelector('.escn-rest'); const ag=host.querySelector('.escn-again'); o.againOk=!!ag && !ag.disabled; stop();
     o.bad=bad; sfx.bad=sb; if(so) sfx.oops=so; host.remove();
     // 🍿 Rạp phim
-    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
+    store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
     document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewfilm')); o.week=(document.querySelector('.ewweek')||{}).dataset?.id; o.cards=document.querySelectorAll('.ewfilm').length; await w(1500); o.cover=/^data:image/.test((document.querySelector('.ewfilm img')||{}).src||'');
     settings.enFilmMax=1; store.set('enFilmDay', {d:EnSeen.day(), n:1}); document.querySelector('.ewfilm').click(); await w(300); o.full=!document.querySelector('.escn-go'); settings.enFilmMax=0; goHome(); await w(200);
     return o; })()`);
   const J = JSON.stringify(r);
   assert(r.old, '1. kịch bản cũ chỉ có beats vẫn chạy hết ' + J);
   assert(r.end && r.bgs.includes('farm') && r.bgs.includes('river') && r.scenes.includes('1'), '2. hai cảnh: chuyển cảnh, đổi nền ' + J);
-  assert(r.waiting && r.prompts === 2 && r.T <= 12000, '3. wait: nói mẫu đúng 2 lần rồi tự đi tiếp, tổng chờ ≤ 12 giây ' + J);
-  assert(r.hint, '4. ask: chưa chạm thì đáp án nhấp nháy rồi tự đi tiếp ' + J);
+  /* GC1 (bản 222): phim ngắn dưới 30 giây không có chỗ dừng – wait nói mẫu một lần, ask nhân vật tự trả lời; dừng thật kiểm ở test film-ask */
+  assert(!r.waiting && r.prompts === 1, '3. phim ngắn: wait nói mẫu một lần rồi đi tiếp, không chờ ' + J);
   assert(r.doing && r.narr && r.chose && r.sang, 'do, narr, choose, sing đều chạy ' + J);
   assert(r.capMn === false && r.capG1 === true && r.vi5 === true && r.vi8 === false && r.cap && !r.viG1 && r.mnNocap, '5. phụ đề/câu Việt mặc định theo tuổi ' + J);
   eq(r.bad, 0, '6. không âm báo sai');
@@ -8382,7 +8393,7 @@ test('english-film-mn: PHIM2 – phim mầm non: mỗi chủ đề 3 phim (Gặp
       const stop=EnScene.play(host, f, {next:()=>f3}); o.ends.push(await until(()=>host.querySelector('.escn-end'), 60000)); o.next.push(!!host.querySelector('.escn-next')); stop(); }
     host.remove(); o.bad=bad; sfx.bad=sb;
     const S=store.get('enScn', {}), V=store.get('enFilmViews', {}); o.seen2=(S['animals-film2'] || []).length; o.seenTopic=(S.animals || []).length; o.v2=V['animals-film2']; o.v1=V.animals || 0; o.seen3=EnScene.seen('animals-film3');
-    store.set('enwTopic','animals'); openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
+    store.set('enwTopic','animals'); window.ENW_GO='animals'; openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
     document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelectorAll('.ewfilm').length>=9);
     o.cards=new Set([...document.querySelectorAll('.ewfilm')].map(b=>b.dataset.id)).size; o.shelf=[...document.querySelectorAll('.ewser b')].map(h=>h.textContent).join('|');
     const card=id=>document.querySelector('.ewfilm[data-id="'+id+'"]'); o.r2=card('animals-film2').textContent.includes('✓'); o.r3=card('animals-film3').textContent.includes('✓');
@@ -8418,7 +8429,7 @@ test('english-film-g1: PHIM3 – lớp 1: 12 chủ đề × 2 phim (phim 2 "Chuy
       const t0=Date.now(); while(!host.querySelector('.escn-end') && Date.now()-t0<90000){ if(!wrap.classList.contains('nocap') && host.querySelector('.escn-w')) cap=true; if(host.querySelector('.escn-w.key')) key=true; await w(30); }
       o.ends.push(!!host.querySelector('.escn-end')); o.cap.push(cap); o.key.push(key); o.next.push(!!host.querySelector('.escn-next')); stop(); }
     host.remove(); o.bad=bad; sfx.bad=sb;
-    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
+    store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
     document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewser[data-series="nha-nam"]')); document.querySelector('.ewser[data-series="nha-nam"]').click(); await w(200);
     o.cards=document.querySelectorAll('.ewgridbox .ewfilm').length; o.shelf=[...document.querySelectorAll('.ewser b')].map(h=>h.textContent).join('|');
     goHome(); await w(200); return o; })()`);
@@ -8432,12 +8443,122 @@ test('english-film-g1: PHIM3 – lớp 1: 12 chủ đề × 2 phim (phim 2 "Chuy
   assert(r.cards === 12 && /Chuyện nhà Nam|Nam's Family/.test(r.shelf), 'kệ có bộ Chuyện nhà Nam, chọn bộ thì hiện 12 phim ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('gc1-film: GC1 – màn kết phim 3 nút cùng cỡ (Xem lại / Tập sau poster / Về nhà), không tự phát tập sau, lời mời mềm; hỏi 6 giây thì nhân vật tự chỉ; lời cấm bạn đồng hành; hàng 🔁 Bé hay xem', async () => {
+  const { lint, strings } = await import('../tools/companion_lint.mjs');
+  const hits = lint(process.cwd()); assert(!hits.length, 'lời cấm: ' + JSON.stringify(hits.slice(0, 5)));
+  const fake = (await import('../tools/companion_lint.mjs')).BANNED;
+  for (const bad of ['Đừng đi mà, gấu buồn lắm', 'Gấu nhớ con khi con đi', 'Còn 2 phút nữa thôi!', "Don't go!", 'Fox is lonely', 'Mau lên nào']) assert(fake.some(([re]) => re.test(bad)), 'lint bỏ sót: ' + bad);
+  assert(strings("const a='x'; // đừng đi\nconst b=`y`").length === 2, 'strings bỏ chú thích');
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+      const spoke=[]; window.speakRaw=t=>{ spoke.push(String(t)); return Promise.resolve(); }; window.say=t=>{ spoke.push(JSON.stringify(t)); return Promise.resolve(); };
+      o.T=EnScene.T.stop+','+EnScene.T.again+','+EnScene.T.pass;
+      const T0=EnScene.T; EnScene.T=Object.assign({}, T0, {wait:[50,50], do:50, sing:50, choose:50, stop:300, again:200, pass:100});
+      const host=document.createElement('div'); host.className='escn-box'; host.style.cssText='position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;padding:10px'; document.body.appendChild(host); window.__gh=host;
+      await EnScene.load('g1');
+      window.EN_SCENES.tg1={id:'tg1', topic:'t-g1', kind:'film', lvl:1, title:'Cat and Dog', keys:['cat','dog'], props:{cat:'🐱', dog:'🐶'},
+        scenes:[{bg:'farm', cast:['fox','cat'], beats:[{who:'fox', say:'Hello!'}, {who:'fox', ask:'Where is the dog?', tap:'dog', yes:'Yes! The dog!'}]}]};
+      window.EN_SCENES.tg2=Object.assign({}, window.EN_SCENES.tg1, {id:'tg2', title:'Dog Day'});
+      let nextCalled=0, backed=0; const t0=Date.now();
+      const stop=EnScene.play(host, window.EN_SCENES.tg1, {next:()=>window.EN_SCENES.tg2, playNext:()=>nextCalled++, back:()=>backed++});
+      let seenRight=false; o.end=await until(()=>{ if(host.querySelector('.escn-opt.right')) seenRight=true; return host.querySelector('.escn-end'); }); o.autoMs=Date.now()-t0; o.auto=seenRight;
+      await w(1500); o.autoNext=nextCalled;
+      const B=[...host.querySelectorAll('.escn-end .btn')]; o.btns=B.map(b=>b.className.replace('btn ','')).join(',');
+      const R=B.map(b=>b.getBoundingClientRect()); o.same=R.every(q=>Math.abs(q.width-R[0].width)<2 && Math.abs(q.height-R[0].height)<2); o.minH=Math.min(...R.map(q=>q.height));
+      o.post=!!host.querySelector('.escn-next .escn-post img'); o.anim=B.some(b=>getComputedStyle(b).animationName!=='none');
+      o.invite=spoke.some(x=>/Hẹn con tập sau/.test(x)); o.credits=!!host.querySelector('.escn-credits') || spoke.length>0;
+      o.cmd=spoke.some(x=>/(phải|ngay bây giờ|mau)/i.test(x));
+      return o; })()`);
+    await shot('gc1-film-end-' + vp);
+    const r2 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); document.querySelector('.escn-end .escn-done').click(); await w(100);
+      if(window.__gh) window.__gh.remove();
+      const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+      await EnScene.load('g1'); const F=EnScene.all().filter(x=>x && x.id && EnScene.lvlOf(x)==1).slice(0, 3), d=EnSeen.day(), o={};
+      const sc={}; sc[EnScene.key(F[0])]=[d, d-1, d-2]; sc[EnScene.key(F[1])]=[d, d-1]; sc[EnScene.key(F[2])]=[d]; store.set('enScn', sc);
+      openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewgridbox .ewfilm'));
+      o.fav=[...document.querySelectorAll('.ewfav .ewfilm')].map(b=>b.dataset.id).join(','); o.want=F[0].id+','+F[1].id; return o; })()`);
+    console.log('   ', vp, JSON.stringify(r), JSON.stringify(r2));
+    assert(r.T === '5000,3000,1500', 'thời gian hỏi ' + r.T);
+    assert(r.end && r.auto, 'không chạm thì nhân vật tự chỉ, phim chạy tiếp');
+    assert(r.autoNext === 0, 'tự phát tập sau');
+    assert(r.btns === 'escn-again,escn-next,escn-done', 'nút kết ' + r.btns);
+    assert(r.same && r.minH >= 64, 'nút cùng cỡ, đủ to');
+    assert(r.post && !r.anim, 'tập sau dạng poster, không nhấp nháy');
+    assert(r.invite && !r.cmd, 'lời mời mềm, không ra lệnh');
+    assert(r2.fav === r2.want, 'hàng Bé hay xem ' + JSON.stringify(r2));
+    await shot('gc1-cinema-fav-' + vp);
+    assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
+  }
+});
+test('film-ask: GC1 – phim dừng hỏi bé ít: ≤ 2 lần (tập ≤ 4 phút) / 3 lần, cách ≥ 60 giây, tránh 30 giây đầu và 20 giây cuối; bỏ qua 2 lần liền thì tắt; xem lại 1 lần; mức Ít / Không dừng (trang bố mẹ, theo bé); chế độ tối không dừng', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=60000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(30); return !!f(); };
+    window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve(); await EnScene.load('g1');
+    const long='The dog and the cat walk to the park with Fox and they look at the big green trees and the red flowers and the blue sky and they sing a happy song together today.';
+    const N=n=>Array.from({length:n}, ()=>({narr:long}));
+    const A=i=>({who:'fox', ask:'Where is the dog?', tap:'dog', yes:'Yes! The dog!', id:'a'+i});
+    const film={id:'tfa', topic:'t-fa', kind:'film', lvl:1, keys:['cat','dog'], props:{cat:'🐱', dog:'🐶'},
+      scenes:[{bg:'farm', cast:['fox','cat'], beats:[A(0), ...N(2), A(1), {who:'fox', wait:'Say dog!'}, ...N(2), A(2), ...N(3), A(3), ...N(3), A(4), ...N(2), A(5)]}]};
+    window.EN_SCENES.tfa=film;
+    const tl=EnScene.timeline(film); o.total=Math.round(tl.total);
+    const ids=m=>[...EnScene.askPlan(film, m)].map(b=>b.id||'w');
+    const at=id=>tl.beats.find(x=>x.b.id===id).t;
+    o.normal=ids('normal'); o.few=ids('few'); o.off=ids('off'); o.again=[...EnScene.askPlan(film, 'normal', true)].length;
+    o.gaps=o.normal.map(at).sort((a,b)=>a-b).every((t,i,L)=>!i || t-L[i-1]>=60); o.edges=o.normal.map(at).every(t=>t>=30 && t<=tl.total-20);
+    const short={...film, id:'tfs', scenes:[{bg:'farm', cast:['fox','cat'], beats:[...N(2), A(0), ...N(3), A(1), ...N(3), A(2), ...N(1)]}]}; o.shortN=EnScene.askPlan(short, 'normal').size; o.shortT=Math.round(EnScene.timeline(short).total);
+    const T0=EnScene.T; EnScene.T=Object.assign({}, T0, {wait:[50,50], do:50, sing:50, choose:50, stop:400, again:200, pass:60});
+    const host=document.createElement('div'); host.className='escn-box'; host.style.cssText='position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column'; document.body.appendChild(host);
+    const run=async(opt={}, tapFirst=false)=>{ const t0=Date.now(); let tapped=false; const stop=EnScene.play(host, film, opt); const wr=host.querySelector('.escn');
+      await until(()=>{ if(tapFirst && !tapped){ const g=host.querySelector('.escn-opt[data-ok="1"]'); if(g && +wr.dataset.stops>0){ tapped=true; g.click(); } } return host.querySelector('.escn-end'); });
+      const res={stops:+wr.dataset.stops, mode:wr.dataset.ask, ms:Date.now()-t0}; stop(); return res; };
+    store.set('enScn', {}); o.runNormal=await run();   // 3 lần dừng dự kiến, bé không chạm: dừng 2 lần thì tắt
+    store.set('enScn', {}); o.runTap=await run({}, true);   // bé chạm lần đầu: không tắt sớm
+    store.set('enScn', {}); store.set('filmAsk','off'); o.runOff=await run(); store.set('filmAsk','few'); o.runFew=await run(); store.set('filmAsk','normal');
+    store.set('enScn', {}); o.runAgain=await run({again:true});
+    document.documentElement.dataset.mode='dark'; o.dark=EnScene.askMode({}); delete document.documentElement.dataset.mode; o.bed=EnScene.askMode({bed:true});
+    EnScene.T=T0; host.remove();
+    o.kidKey=KID_KEYS.includes('filmAsk');
+    return o; })()`);
+  console.log('   ', JSON.stringify(r));
+  assert(r.total > 240 && r.normal.length === 3 && r.gaps && r.edges, 'tập dài: 3 lần, cách ≥ 60 giây, tránh đầu/cuối ' + JSON.stringify(r));
+  assert(!r.normal.includes('a0') && !r.normal.includes('a5'), 'không hỏi 30 giây đầu / 20 giây cuối');
+  assert(r.shortT <= 240 && r.shortN <= 2, 'tập ≤ 4 phút: ≤ 2 lần');
+  assert(r.few.length === 1 && r.off.length === 0 && r.again === 1, 'mức Ít / Không dừng / xem lại');
+  assert(r.runNormal.stops === 2, 'bỏ qua 2 lần liền thì tắt ' + r.runNormal.stops);
+  assert(r.runTap.stops === 3, 'bé chạm thì vẫn hỏi đủ ' + r.runTap.stops);
+  assert(r.runOff.stops === 0 && r.runOff.mode === 'off' && r.runOff.ms < r.runNormal.ms, 'Không dừng: không chờ');
+  assert(r.runFew.stops === 1 && r.runAgain.stops === 1, 'Ít / xem lại: 1 lần');
+  assert(r.dark === 'off' && r.bed === 'off' && r.kidKey, 'chế độ tối / giờ ngủ không dừng; lưu theo bé');
+  assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
+});
+test('ew-entry: GC1 – từ màn chính vào Tiếng Anh luôn thấy đảo (không nhảy vào chủ đề cũ); nơi chơi gần nhất có nhãn ▶ Chơi tiếp, không đổi chỗ; chỉ ENW_GO đi thẳng vào chủ đề', async () => {
+  for (const vp of ['ipad', 'phone']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+      window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
+      store.set('enwTopic', ''); openGame('enworld'); await until(()=>document.querySelectorAll('.eiplace').length>3); await w(300); const order0=[...document.querySelectorAll('.eiplace.ewtopic')].map(b=>b.dataset.id).join(','); goHome(); await w(300);
+      store.set('enwTopic', 'animals'); openGame('enworld'); await until(()=>document.querySelectorAll('.eiplace').length>3); await w(300);
+      o.island=!!document.querySelector('.eiplace'); o.doors=!!document.querySelector('.ewdoor[data-door="listen"]');
+      o.last=[...document.querySelectorAll('.eiplace .ewlast')].map(x=>x.closest('.eiplace').dataset.id).join(',');
+      o.same=[...document.querySelectorAll('.eiplace.ewtopic')].map(b=>b.dataset.id).join(',')===order0;
+      goHome(); await w(300); window.ENW_GO='animals'; openGame('enworld'); await w(500); o.go=!!document.querySelector('.ewdoor[data-door="listen"]') && window.ENW_GO===null;
+      goHome(); await w(300); openGame('enworld'); await w(500); o.after=!!document.querySelector('.eiplace') && !document.querySelector('.ewdoor[data-door="listen"]');
+      return o; })()`);
+    console.log('   ', vp, JSON.stringify(r));
+    await shot('ew-entry-' + vp);
+    assert(r.island && !r.doors, 'vào tiếng Anh phải thấy đảo ' + JSON.stringify(r));
+    assert(r.last === 'animals' && r.same, 'nhãn Chơi tiếp ở Con vật, không đổi chỗ');
+    assert(r.go && r.after, 'ENW_GO đi thẳng một lần');
+    assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
+  }
+});
 test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ to), dải chọn bộ, lưới cuộn dọc theo chủ đề (iPad 3 cột, điện thoại 2 cột), không cuộn ngang; bìa riêng 9 phim mầm non khác nhau (≤ 85% giống); dấu Mới/✓/viền thở; màn Nghe có hàng Phim của chủ đề, không còn cửa Hoạt cảnh; nút 🍿 ở màn chọn chủ đề', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneSE']) {
     await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
       window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
-      store.set('enScn', {animals:[EnSeen.day()]}); store.set('enwTopic','animals'); openGame('enworld'); await w(400);
+      store.set('enScn', {animals:[EnSeen.day()]}); store.set('enwTopic','animals'); window.ENW_GO='animals'; openGame('enworld'); await w(400);
       document.querySelector('.ewdoor[data-door="listen"]').click(); await until(()=>document.querySelectorAll('.ewtfilms .ewfilm').length>=3);
       o.tf=[...document.querySelectorAll('.ewtfilms .ewfilm')].map(b=>b.dataset.id).join(','); o.sceneDoor=!!document.querySelector('.ewd-scene, .ewdoor[data-go="scene"], .ewdoor[data-go="cinema"]');
       document.querySelector('.ewtfilms .ewfilm[data-id="animals-film2"]').click(); await until(()=>document.querySelector('.escn-key')); o.pre=document.querySelector('.ewtitle').textContent;
@@ -8480,7 +8601,7 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
     await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
       window.speakRaw=()=>new Promise(r=>setTimeout(r,250)); window.say=()=>Promise.resolve(); EnScene.T={wait:[4000, 4000], ask:[6000, 6000], do:3000, sing:200, choose:6000};
-      store.set('enwTopic','g1-toys'); openGame('enworld'); await w(400); document.querySelector('.ewback').click(); await w(300);
+      store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(400); document.querySelector('.ewback').click(); await w(300);
       document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewgridbox .ewfilm'));
       o.week=(document.querySelector('.ewweek')||{}).dataset.id; o.newTags=document.querySelectorAll('.ewnewtag').length;
       document.querySelector('.ewser[data-series="nha-nam"]').click(); await w(200);
@@ -8493,7 +8614,7 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
       const st=document.querySelector('.escn-stage').getBoundingClientRect(), orc=op.getBoundingClientRect(); o.optVis=orc.top>=st.top-1 && orc.bottom<=st.bottom+1;
       document.querySelector('.escn-opt[data-ok="1"]').click(); await w(300); o.c=m(); goHome(); await w(200);
       /* dải Mới: bộ chưa xem phim nào, mở lần đầu thì không có; phim thêm sau lần mở trước thì có */
-      store.set('enCineIds', ['g1-toys-film2']); store.set('enScn', {}); store.set('enwTopic','g1-toys'); openGame('enworld'); await w(400); document.querySelector('.ewback').click(); await w(300);
+      store.set('enCineIds', ['g1-toys-film2']); store.set('enScn', {}); store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(400); document.querySelector('.ewback').click(); await w(300);
       document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewgridbox .ewfilm')); document.querySelector('.ewser[data-series="nha-nam"]').click(); await w(200);
       o.newAfter=document.querySelectorAll('.ewgridbox .ewnewtag').length; o.toysNew=!!document.querySelector('.ewfilm[data-id="g1-toys-film2"] .ewnewtag'); goHome(); await w(200);
       return o; })()`);
@@ -8509,7 +8630,7 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
     eq(r.newTags, 0, 'lần đầu mở, chưa xem phim nào: không có dải Mới ' + J);
     assert(r.newAfter === 11 && !r.toysNew, 'phim thêm sau lần mở trước thì có dải Mới ' + J);
     eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
-    await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic','g1-toys'); openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(800); document.querySelector('.ewtfilms .ewfilm').click(); await w(600); })()`);
+    await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(800); document.querySelector('.ewtfilms .ewfilm').click(); await w(600); })()`);
     await shot('ew2-preview-' + vp);
     const sx = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); window.speakRaw=()=>new Promise(r=>setTimeout(r,400)); document.querySelector('.escn-go').click(); await w(2500); const ws=[...document.querySelectorAll('.escn-sub .escn-w')]; return {fs:new Set(ws.map(x=>getComputedStyle(x).fontSize)).size, lines:new Set(ws.map(x=>Math.round(x.getBoundingClientRect().top))).size, shadow:ws.map(x=>getComputedStyle(x).boxShadow).filter(x=>x!=='none').length}; })()`); await shot('ew2-stage-' + vp);
     eq(JSON.stringify(sx), JSON.stringify({fs:1, lines:1, shadow:0}), vp + ': từ đích trong phụ đề cùng cỡ chữ, cùng dòng, không thành phím đàn');
@@ -8802,13 +8923,13 @@ test('ew-theme: Thế giới tiếng Anh ở chế độ sáng, tối và tự �
   for (const th of ['light', 'dark', 'auto']) {
     await viewport('ipad');
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: th === 'auto' ? 'dark' : 'light' }] });
-    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, theme:'${th}'})); localStorage.setItem('enwTopic', 'g1-animals')` }); pageErrors = [];
+    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, theme:'${th}'})); localStorage.setItem('enwTopic', 'g1-animals'); window.ENW_GO='g1-animals'` }); pageErrors = [];
     await ev(`(()=>{ window.speakRaw=()=>new Promise(r=>setTimeout(r, 300)); window.say=()=>new Promise(r=>setTimeout(r, 6000)); })()`);   // câu mở đầu dài 6 giây
     const mode = await ev(`document.documentElement.dataset.mode`); if (th !== 'light' && mode !== 'dark') fails.push(th + ': không vào chế độ tối');
     const check = async (name, wait = 600, pic = false) => { await sleep(wait); const r = await ev(CONTRAST_JS), o = await ev(OVER);
       r.low.forEach(x => fails.push(`${th}/${name}: chữ mờ ${x}`)); o.forEach(x => fails.push(`${th}/${name}: chữ tràn ${x}`));
       if (pic) await shot(`ew-theme-${th}-${name}`); };
-    const go = async (...sels) => { await ev(`(async()=>{ goHome(); await new Promise(r=>setTimeout(r,150)); openGame('enworld'); await new Promise(r=>setTimeout(r,400)); })()`);
+    const go = async (...sels) => { await ev(`(async()=>{ goHome(); await new Promise(r=>setTimeout(r,150)); window.ENW_GO=store.get('enwTopic',''); openGame('enworld'); await new Promise(r=>setTimeout(r,400)); })()`);
       for (const q of sels) { await ev(`(async()=>{ for(let i=0;i<40 && !document.querySelector(${JSON.stringify(q)});i++) await new Promise(r=>setTimeout(r,100)); const b=document.querySelector(${JSON.stringify(q)}); if(b) b.click(); else if(!(${JSON.stringify(q)}==='.ewback' && document.querySelector('.ewtopic'))) throw new Error('không thấy ${q.replace(/'/g, '')}'); })()`); await sleep(400); } };
     await go('.ewback'); await check('topics', 500, true);
     await go('.ewback', '.ewtopic'); await check('doors', 500, true);
@@ -8957,7 +9078,7 @@ test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; t�
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
     window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve(); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;
-    store.set('enwTopic', 'g1-school'); EnSeen.add(['bag', 'book', 'cat', 'dog']);
+    store.set('enwTopic','g1-school'); window.ENW_GO='g1-school'; EnSeen.add(['bag', 'book', 'cat', 'dog']);
     // 1. chọn từ
     const s=await EnProbe.pick(); o.nA=s.A.length; o.nB=s.B.length; o.overlap=s.A.filter(x=>s.B.includes(x)).length; o.seenIn=s.A.concat(s.B).filter(x=>EnSeen.n(x)>0).length;
     const U=EnProbe.upcoming(), soon=U.map(t=>EnProbe.text(t)).join(' '); o.bSoon=s.B.filter(x=>EnProbe.has(soon, x)).join(',');
@@ -8981,7 +9102,7 @@ test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; t�
     const tB=EN_TOPICS.find(t=>t.words.some(x=>x[1]===B[0])); o.pool=enwPool(tB.words).some(x=>B.includes(x[1]));
     let caught=0, n=0; for(let k=0;k<400;k++){ const q=pick(ENG[1])(); if(!q) continue; n++; const txt=JSON.stringify(q).toLowerCase(); if(B.some(x=>new RegExp('\\\\b'+x+'\\\\b').test(txt)) && !EnProbe.inQ(q)) caught++; } o.leak=caught;
     // Gặp từ của chủ đề có từ B: không hiện từ B
-    store.set('enwTopic', tB.id); openGame('enworld'); await w(500); const pd=document.querySelector('.ewdoor[data-door="play"]'); if(pd){ pd.click(); await w(300); }
+    store.set('enwTopic', tB.id); window.ENW_GO=tB.id; openGame('enworld'); await w(500); const pd=document.querySelector('.ewdoor[data-door="play"]'); if(pd){ pd.click(); await w(300); }
     const md=document.querySelector('.ewdoor[data-go="meet"]'); let meetB=false; if(md){ md.click(); for(let k=0;k<20;k++){ const b=document.querySelector('.ewbigw'); if(b && B.includes(b.textContent)) meetB=true; await w(100); } } o.meetB=meetB; o.meetOpened=!!md; goHome(); await w(200);
     // khu bố mẹ: đến lúc đo lần 2
     openParent(); await w(300); o.parentDue=/Đến lúc đo lần 2/.test((document.getElementById('pEnProbe')||{}).textContent||''); closeParent();
@@ -9252,7 +9373,7 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
   eq(all, '111111111111111', 'đủ 15 phim (PHIM0: viết lại thành phim nhiều cảnh, 4–5 từ đích)');
   const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(100); return !!f(); };
     const T0=EnScene.T, SR=window.speakRaw; EnScene.T={wait:[300, 200], ask:[2000, 4000], do:200, sing:100, choose:300}; window.speakRaw=()=>new Promise(r=>setTimeout(r,60));
-    store.set('enwTopic', 'g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
+    store.set('enwTopic','g1-toys'); window.ENW_GO='g1-toys'; openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
     await until(()=>document.querySelector('.ewtfilms .ewfilm')); o.door=document.querySelectorAll('.ewtfilms .ewfilm').length>=2; document.querySelector('.ewtfilms .ewfilm').click(); await until(()=>document.querySelector('.escn-key'));
     o.keys=document.querySelectorAll('.escn-key').length; o.tips=/Hỏi con/.test(document.querySelector('.ew').textContent);
     document.querySelector('.escn-go').click(); await until(()=>document.querySelector('.escn-w')); o.sub=document.querySelectorAll('.escn-w').length; o.canvas=!!document.querySelector('.escn-stage canvas');
@@ -9266,16 +9387,16 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
   assert(d.sub > 0 && d.canvas && d.tip, 'phụ đề chạm được, có canvas, chạm chữ hiện nghĩa ' + JSON.stringify(d));
   assert(d.stay && d.bad === 0, 'chạm khác: vẫn chờ, không âm báo sai'); assert(d.end && d.seen >= 1 && d.n > 0 && d.again, 'xem hết, ghi sổ từ, xem lại ' + JSON.stringify(d));
   // chế độ phụ đề: lớp 1 học kỳ 1 chữ nhỏ; mầm non chữ nhỏ; khu bố mẹ có phụ đề tiếng Việt (mặc định tắt) và gợi ý của cảnh
-  const m = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.enTerm=1; store.set('enwTopic','g1-hello'); openGame('enworld'); await w(400); const q=document.querySelector('.ew').classList.contains('en-quiet'); goHome(); await w(200); settings.enTerm=2;
+  const m = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.enTerm=1; store.set('enwTopic','g1-hello'); window.ENW_GO='g1-hello'; openGame('enworld'); await w(400); const q=document.querySelector('.ew').classList.contains('en-quiet'); goHome(); await w(200); settings.enTerm=2;
     openParent(); await w(600); const sw=/Phim: câu tiếng Việt/.test(document.body.textContent) && /Phim: phụ đề tiếng Anh/.test(document.body.textContent); const d=document.getElementById('pEn10'); d.open=true; d.dispatchEvent(new Event('toggle')); await w(800); const tips=d.querySelectorAll('.en10sc').length; return {q, sw, vi:settings.enSubVi===true || settings.enSubVi==='on', tips}; })()`);
   assert(m.q && m.sw && !m.vi && m.tips === 12, 'phụ đề theo tuổi, phụ đề tiếng Việt mặc định tắt, gợi ý cảnh ở khu bố mẹ ' + JSON.stringify(m));
   // Một hay nhiều?: cặp từ nhiều chủ đề, bắt đầu dễ, đúng 3 lượt thì có cặp khó
   await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` });
-  const pr = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={lv:[]}; store.set('enwTopic','g1-animals'); openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300); document.querySelector('.ewdoor[data-go="pairs"]').click(); await w(300);
+  const pr = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={lv:[]}; store.set('enwTopic','g1-animals'); window.ENW_GO='g1-animals'; openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300); document.querySelector('.ewdoor[data-go="pairs"]').click(); await w(300);
     for(let i=0;i<5;i++){ o.lv.push(document.querySelector('.ewoops').dataset.level); document.querySelector('.ewpair[data-ok="1"]').click(); await w(2100); } goHome(); return o; })()`);
   assert(pr.lv[0] === 'easy' && pr.lv.includes('hard'), 'bắt đầu cặp dễ, đúng liền thì thêm cặp khó ' + pr.lv);
   for (const vp of ['phone', 'phoneLand']) { await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` });
-    const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic','g1-park'); openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(200); await w(600); document.querySelector('.ewtfilms .ewfilm').click(); await w(900);
+    const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic','g1-park'); window.ENW_GO='g1-park'; openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(200); await w(600); document.querySelector('.ewtfilms .ewfilm').click(); await w(900);
       document.querySelector('.escn-go').click(); await w(800); const r=document.querySelector('.escn-stage').getBoundingClientRect(); return {w:r.width>100, over:r.right>innerWidth+1, wide:document.querySelector('.ew').scrollWidth>innerWidth+1}; })()`);
     assert(f.w && !f.over && !f.wide, vp + ': hoạt cảnh vừa khung ' + JSON.stringify(f)); await shot('english-scene-' + vp); }
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -9378,7 +9499,7 @@ test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề 
     return {scene:document.querySelector('.stage').__scene || (document.querySelector('[data-m]') ? 'open' : ''), bubble:(document.querySelector('.fe-bubble')||{}).textContent||''}; })()`);
   assert(f.scene && /pencil|ruler|book|crayon|pen|bút|thước|sách|sáp/.test(f.bubble), 'Nghe và đưa mở thẳng cảnh soạn cặp với đồ của chủ đề ' + JSON.stringify(f));
   // Studio lớp 1: 3 từ + 1 mẫu câu của chủ đề
-  const st = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); settings.enabled.studio=true; store.set('enwTopic', 'g1-family'); openGame('enworld'); await w(400); const t=document.querySelector('.ewdoor[data-door="talk"]'); if(t) t.click(); await w(1500);
+  const st = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(300); settings.enabled.studio=true; store.set('enwTopic','g1-family'); window.ENW_GO='g1-family'; openGame('enworld'); await w(400); const t=document.querySelector('.ewdoor[data-door="talk"]'); if(t) t.click(); await w(1500);
     const c=typeof StudioCards==='object' && StudioCards.cur; return c ? {n:c.steps.length, words:c.steps.map(s=>s.w), key:c.key} : null; })()`);
   assert(st && st.key === 'english:g1-family', 'Studio mở thẻ của chủ đề ' + JSON.stringify(st));
   assert(st.words.filter(x => /^This is my \w+\.$/.test(x)).length === 1 && st.words.filter(x => !/ /.test(x)).length === 3, 'thẻ có 3 từ và 1 mẫu câu ' + JSON.stringify(st.words));

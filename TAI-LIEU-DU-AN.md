@@ -953,3 +953,47 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - Chú cáo giờ vẽ vào canvas (`EnFig.iconCanvas`: một bản gốc, mỗi chỗ chép lại bằng `drawImage`), không mã hoá ảnh.
   - Nút các nơi trên đảo dựng ngay trong đợt gắn vào trang (6 nơi mỗi khung hình), không dựng hết từ đầu.
   - Đảo: 370 ms → 236–270 ms.
+
+## 71. Rạp phim không thao túng – GC1 phần 1 (bản 221)
+- Màn kết phim (`js/english-scene.js`) có nghi thức cố định:
+  - mọi nhân vật trên màn vẫy tay;
+  - dòng "🎬 The End · tên phim" chạy nhanh trên khung phim (2,4 giây; giảm chuyển động thì đứng yên);
+  - lời mời mềm, không ra lệnh: "Hẹn con tập sau nhé! Hay con muốn xem lại?" (không có tập sau: "Hay quá! Con muốn xem lại không?").
+- 3 nút cùng cỡ, cùng màu, không nhấp nháy: 🔁 Xem lại · Tập sau (poster bìa tập sau, chỉ chạy khi bé chạm) · 🏠 Về nhà. Không tự phát tập sau.
+- Phim dừng hỏi bé ít (chủ dự án: "hạn chế dừng liên tục"):
+  - `EnScene.timeline(sc)` ước tính thời điểm từng nhịp (cùng công thức với `en_film_check`). `EnScene.askPlan(sc, mode, again)` chọn các nhịp thật sự dừng chờ bé:
+    - tối đa 2 lần (tập ≤ 4 phút) hoặc 3 lần;
+    - cách nhau ≥ 60 giây, không trong 30 giây đầu và 20 giây cuối;
+    - ưu tiên ask, rồi choose, do, wait.
+  - Nhịp dừng chờ tối đa 5 giây (`T.stop`), nửa chừng đáp án nhấp nháy nhẹ; bé chưa chạm thì nhân vật chỉ vào vật đúng, đọc câu yes, phim chạy tiếp.
+  - Nhịp không dừng: ask hỏi xong 1,5 giây (`T.pass`) nhân vật tự trả lời; wait nói mẫu một lần; do làm động tác 1,5 giây; choose tự chọn sau 1,5 giây. Bé vẫn chạm được.
+  - Bé bỏ qua 2 lần dừng liền nhau (ask / choose; wait chỉ tính khi có nghe giọng) thì các lần còn lại của tập tự tắt.
+  - Xem lại tập đã xem: 1 lần, chờ 3 giây (`T.again`).
+  - Trang bố mẹ "🎬 Phim dừng hỏi bé": Thường (mặc định) / Ít (1 lần) / Không dừng. Store `filmAsk`, lưu theo bé (KID_KEYS).
+  - Chế độ tối (`data-mode=dark`) và `opt.bed` luôn không dừng.
+  - Trên `.escn`: `data-ask` (mức), `data-stops` (số lần đã dừng), `data-skips`.
+- `tools/companion_lint.mjs`: danh sách lời cấm cho bạn đồng hành, quét chuỗi (bỏ chú thích) của các file trong `FILES`: gấu, cáo, phim, phòng, nghỉ, thưởng, bài hát. Bắt:
+  - nhân vật buồn / nhớ / cần bé khi bé rời đi;
+  - "đừng đi", "bỏ cuộc", "cô đơn", "chỉ hôm nay", "mau lên", đếm ngược "còn N phút";
+  - tiếng Anh tương ứng.
+  - Truyện và câu hỏi bài học không quét. Dòng thật sự cần thì thêm chữ `lint-ok`.
+  - Chạy: `node tools/companion_lint.mjs`.
+- `tools/en_film_check.mjs` thêm luật `ask`: chọn chỗ dừng như `askPlan` (≤ 2/3 lần, cách ≥ 60 giây, tránh 30 giây đầu / 20 giây cuối); phim phải có ít nhất 1 chỗ dừng hợp lệ. 33 phim hiện có đều đạt.
+- Rạp phim có hàng "🔁 Bé hay xem": phim đã xem ≥ 2 ngày, tối đa 4, nhiều nhất trước.
+- Góp ý NB2:
+  - Tường tranh chỉ giữ MỘT khung trống có ➕ (khung lời nhờ của gấu nếu có, không thì khung trống đầu tiên, mờ 70%). Các khung trống khác ẩn.
+  - Trên màn chính, bong bóng gấu né ô cửa như trong trò chơi: đè ô thì lên giữa thanh trên (tên "Bé Học Vui" mờ đi). Không chỗ nào trống thì chỉ nói, không hiện chữ. Đo lại sau 500 ms vì ô cửa còn trượt vào.
+- Test: `gc1-film`, `film-ask`, `home-bubble` (mới); `english-film-v2` sửa theo luật mới.
+- Chưa làm (GC1 phần 2):
+  - "Suất chiếu tối nay" (bé tự xếp 2–3 tập);
+  - kệ phim xếp theo lộ trình học, cố định trong tuần;
+  - luật từ mới mỗi tập (3–5 / 5–8 từ, nói 5–6 lần, quay lại 2–3 tập sau);
+  - độ dài tập theo tuổi;
+  - câu gợi ý trò chuyện và kệ poster ở trang bố mẹ.
+- Lỗi chủ dự án báo: từ màn chính vào Tiếng Anh từng nhảy thẳng vào chủ đề bé chơi lần trước. Cách sửa:
+  - Giờ luôn mở đảo. `enwTopic` vẫn lưu chủ đề gần nhất (en-probe, truyện giờ ngủ dùng) và nơi đó trên đảo có nhãn nhỏ "▶ Chơi tiếp" (`.ewlast`), không đổi chỗ.
+  - Lối duy nhất đi thẳng vào chủ đề là `window.ENW_GO = id` (dùng một lần), dành cho Học tiếp / lộ trình.
+  - Test `ew-entry`. Các test cũ đặt `enwTopic` rồi mong vào chủ đề nay đặt thêm `ENW_GO`.
+- Sửa test sau bộ test đầy đủ bản 220:
+  - `mini-studio-cards` và đồng dao: tốc độ đọc mẫu giờ là 0,68 (0,85 × 80%);
+  - `games@*`: bỏ qua canvas chú cáo `.ewfoximg` khi đo khung vẽ.

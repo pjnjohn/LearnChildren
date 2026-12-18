@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe','readPct','readTwice'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe','readPct','readTwice','filmAsk'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -44,7 +44,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 220';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 221';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -577,13 +577,17 @@ const Mascot = {
     this.bub.textContent=text; this.place(); this.bub.classList.add('on'); this.body.classList.add('talk');
     document.body.classList.toggle('bubtop', this.bub.classList.contains('top') && !this.bub.classList.contains('nobub'));   // bản 214: bong bóng lên thanh trên thì tên trò mờ đi, không chữ đè chữ
     clearTimeout(this.t); this.t=setTimeout(()=>this.quiet(), 2000+text.length*90);
+    clearTimeout(this.t2); this.t2=setTimeout(()=>{ if(!this.bub.classList.contains('on')) return; this.place();   // ô cửa có thể còn đang trượt vào: đo lại một lần
+      document.body.classList.toggle('bubtop', this.bub.classList.contains('top') && !this.bub.classList.contains('nobub')); }, 500);
   },
   /* bản 95: bong bóng lời không được che ô bé cần chạm – đè lên nút/vật trong màn chơi thì chuyển lên giữa thanh trên (chỗ tên trò) */
   place(){
     const b=this.bub; b.classList.remove('top');
-    const game=document.getElementById('game'); if(!game || game.hidden) return;
+    const game=document.getElementById('game'), home=document.getElementById('home'), inGame=game && !game.hidden;
+    if(!inGame && !(home && !home.hidden)) return;   // bản 221: màn chính cũng đẩy bong bóng khỏi ô cửa (góp ý: che dải icon ô Trò chơi)
+    const Q=inGame ? '#stage button, #stage .tapdrag, #stage .choice, #game > .bar button' : '#tiles button, #home > .bar button';
     const hit=()=>{ const r=b.getBoundingClientRect(); if(!r.width) return false;
-      return [...document.querySelectorAll('#stage button, #stage .tapdrag, #stage .choice, #game > .bar button')].some(n=>{ const q=n.getBoundingClientRect();
+      return [...document.querySelectorAll(Q)].some(n=>{ const q=n.getBoundingClientRect();
         return q.width && q.height && q.left<r.right-4 && q.right>r.left+4 && q.top<r.bottom-4 && q.bottom>r.top+4 && getComputedStyle(n).visibility!=='hidden'; }); };
     b.classList.remove('nobub');
     if(hit()){ b.classList.add('top'); if(hit()) b.classList.add('nobub'); }   // chỗ nào cũng đè (màn hẹp, câu dài): không hiện chữ, gấu vẫn nói

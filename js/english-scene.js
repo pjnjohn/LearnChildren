@@ -19,7 +19,24 @@ const EnScene = {
   FACES:{cat:{sad:'😿', surprised:'🙀', happy:'😺', sleepy:'😺', think:'😺'}},
   BUBBLE:{sad:'💧', surprised:'❗', sleepy:'💤', think:'💭'},
   /* thời gian chờ bé (ms) – test thu nhỏ được */
-  T:{wait:[7000, 4000], ask:[10000, 20000], do:6000, sing:3000, choose:20000},
+  T:{wait:[7000, 4000], ask:[3500, 6000], do:6000, sing:3000, choose:9000, stop:5000, again:3000, pass:1500},
+  /* GC1 (bản 222): phim dừng hỏi bé ít thôi. Mức theo bé (trang bố mẹ): 'normal' (mặc định) / 'few' (1 lần) / 'off' (không dừng).
+     Chế độ tối (giờ ngủ) và opt.bed: luôn không dừng */
+  askMode(opt={}){ if(opt.bed || document.documentElement.dataset.mode==='dark') return 'off'; const m=store.get('filmAsk', 'normal'); return ['normal','few','off'].includes(m) ? m : 'normal'; },
+  isStop(b){ return !!(b && (b.ask || b.wait || b.do || b.choose)); },
+  /* dòng thời gian ước tính (giây) của từng nhịp – cùng công thức với tools/en_film_check.mjs */
+  timeline(sc){ const wpm=this.lvlOf(sc)==='mn' ? 90 : 110, out=[]; let t=0;
+    const lines=b=>[b.say, b.ask, b.yes, b.wait, b.narr, ...(b.sing || []), ...((b.choose || []).map(c=>c.say))].filter(Boolean);
+    this.scenesOf(sc).forEach((s, si)=>{ if(si) t+=1; (s.beats || []).forEach(b=>{ out.push({b, t}); const L=lines(b); t+=L.reduce((a, x)=>a+String(x).split(/\s+/).filter(Boolean).length, 0)/wpm*60+L.length*2; }); });
+    return {beats:out, total:t}; },
+  /* chọn các nhịp thật sự dừng chờ bé: tối đa 2 (tập ≤ 4 phút) hoặc 3, cách nhau ≥ 60 giây, tránh 30 giây đầu và 20 giây cuối;
+     ưu tiên câu hỏi chạm (ask), rồi choose, do, wait. Xem lại: 1 lần. Các nhịp còn lại diễn kiểu "không dừng" */
+  askPlan(sc, mode='normal', again=false){ const {beats, total}=this.timeline(sc);
+    let max=mode==='off' ? 0 : mode==='few' ? 1 : total<=240 ? 2 : 3; if(again) max=Math.min(max, 1);
+    const rank=b=>b.ask ? 0 : b.choose ? 1 : b.do ? 2 : 3;
+    const C=beats.filter(x=>this.isStop(x.b) && x.t>=30 && x.t<=total-20).sort((a, b)=>rank(a.b)-rank(b.b) || a.t-b.t), pick=[];
+    for(const c of C){ if(pick.length>=max) break; if(pick.every(p=>Math.abs(p.t-c.t)>=60)) pick.push(c); }
+    return new Set(pick.map(p=>p.b)); },
   /* nhịp together: bé nhỏ (mầm non – lớp 3) cần chờ lâu hơn (bằng lần chờ thứ hai của wait); lớp 4+ giữ 2,2 giây */
   togetherMs(lvl){ return (lvl==='mn' ? 0 : +lvl)<=3 ? this.T.wait[1] : 2200; },
   runs:0,   // số phim xem hết trong buổi này (mầm non: 3 phim liền thì cáo gợi ý đi chơi)
@@ -208,7 +225,10 @@ const EnScene = {
   play(box, sc, opt={}){
     const self=this, Tm=this.T; let stopped=false, raf=0, tapped=false;
     const lvl=this.lvlOf(sc), mn=lvl==='mn';
-    box.innerHTML=''; const wrap=el('div','escn'+(mn ? ' escn-mn' : '')+(this.capOn(sc) ? '' : ' nocap'));
+    const again=!!opt.again || this.seen(this.key(sc))>0, mode=this.askMode(opt), plan=this.askPlan(sc, mode, again), waitMs=again ? Tm.again : Tm.stop;
+    let skips=0;   // bé bỏ qua 2 lần hỏi liền nhau thì các lần hỏi còn lại của tập tự tắt
+    const live=b=>plan.has(b) && skips<2, gotIt=ok=>{ skips=ok ? 0 : skips+1; wrap.dataset.skips=String(skips); };
+    box.innerHTML=''; const wrap=el('div','escn'+(mn ? ' escn-mn' : '')+(this.capOn(sc) ? '' : ' nocap')); wrap.dataset.ask=mode; wrap.dataset.stops='0';
     const stageEl=el('div','escn-stage'), cv=document.createElement('canvas'); stageEl.appendChild(cv);
     const keys=el('div','escn-keys');
     sc.keys.forEach(k=>{ const s=el('span','escn-k', this.picHtml(this.pic(sc, k))); s.dataset.k=k; s.onclick=()=>gloss(k, s); keys.appendChild(s); });
@@ -329,10 +349,11 @@ const EnScene = {
       const prompt=async()=>{ wrap.dataset.prompts=String(+wrap.dataset.prompts+1); speaker=a; await sayIt(b.wait, b.who); speaker=null; };
       let heard=false; const V=window.EnVAD, off=V && V.on && typeof V.listen==='function' ? V.listen(()=>{ heard=true; }) : null;
       await prompt(); if(stopped) return;
+      if(!live(b)){ if(off) try{ off(); }catch(e){} speaker=null; await wait(450); return; }   // GC1: không dừng – nói mẫu rồi đi tiếp
+      wrap.dataset.stops=String(+wrap.dataset.stops+1);
       chip.textContent='🎤 '+tr('Đến lượt con','Your turn'); chip.hidden=false; a.ear=true; kidWaiting=true; wrap.dataset.waiting='1';
-      let got=await kidWait(Tm.wait[0], ()=>heard);
-      if(!got && !stopped){ chip.hidden=true; a.ear=false; await prompt(); if(stopped) return; chip.hidden=false; a.ear=true; got=await kidWait(Tm.wait[1], ()=>heard); }
-      if(off) try{ off(); }catch(e){}
+      await kidWait(waitMs, ()=>heard);
+      if(off){ try{ off(); }catch(e){} gotIt(heard); }
       chip.hidden=true; a.ear=false; kidWaiting=false; delete wrap.dataset.waiting; if(stopped) return;
       speaker=a; apply(a, 'happy'); if(heard){ setSub('Yes!', b.who); await speakLine('Yes!'); } else await sayIt(b.wait, b.who);
       speaker=null; await wait(450); };
@@ -341,8 +362,9 @@ const EnScene = {
       vi.textContent=b.vi || ''; askBox.innerHTML=''; speaker=a; apply(a, b.act || 'dance');
       chip.textContent=gs ? `${gs[0]} ${tr(gs[1], gs[2])}` : '🙌 '+tr('Làm theo nhé!','Do it with me!'); chip.hidden=false;
       await sayIt(b.say || enSp(k)+'!', b.who); if(stopped) return; speaker=null;
-      a.loop=gs ? 'dance' : 'jump'; kidWaiting=true; wrap.dataset.doing=k; await kidWait(Tm.do); a.loop=''; kidWaiting=false; delete wrap.dataset.doing; chip.hidden=true; dirty=true; if(stopped) return; await wait(300); };
-    /* ❓ hỏi: chạm đúng thì đi tiếp; 10 giây chưa chạm thì đáp án nhấp nháy nhẹ; 20 giây thì nhân vật tự chỉ và nói câu yes */
+      const on=live(b); if(on) wrap.dataset.stops=String(+wrap.dataset.stops+1);
+      a.loop=gs ? 'dance' : 'jump'; kidWaiting=true; wrap.dataset.doing=k; await kidWait(on ? waitMs : Tm.pass); a.loop=''; kidWaiting=false; delete wrap.dataset.doing; chip.hidden=true; dirty=true; if(stopped) return; await wait(300); };
+    /* ❓ hỏi: chạm đúng thì đi tiếp; chưa chạm thì nhân vật tự chỉ và nói câu yes, phim chạy tiếp (không báo sai). Chỉ các nhịp trong askPlan mới dừng chờ */
     const ask=b=>new Promise(res=>{ const who=b.who || 'fox'; speaker=actor(who); setSub(b.ask, who); vi.textContent=b.vi || '';
       const pool=[...new Set(sc.keys.concat(Object.keys(sc.props || {})))].filter(k=>k!==b.tap), opts=shuffle([b.tap, ...shuffle(pool).slice(0, 2)]); let first=true, done=false;
       askBox.innerHTML=''; const o=el('div','escn-opts'); let good=null;
@@ -353,9 +375,13 @@ const EnScene = {
           if(k===b.tap){ sfx.good(); finish(btn, false); }
           else { first=false; sfx.tap(); btn.classList.add('dim'); const again=`That's ${self.phrase(k)}! ${b.ask}`; setSub(again, who); await speakLine(again); } };
         o.appendChild(btn); });
-      askBox.appendChild(o); speakLine(b.ask).then(()=>{ if(!done){ speaker=null; kidWaiting=true; } });
-      (async()=>{ if(await kidWait(Tm.ask[0], ()=>done) || stopped) return; good.classList.add('hint');
-        if(await kidWait(Tm.ask[1]-Tm.ask[0], ()=>done) || stopped) return; stopSpeech(); finish(good, true); })(); });
+      const on=live(b); if(on) wrap.dataset.stops=String(+wrap.dataset.stops+1);
+      askBox.appendChild(o); const asked=speakLine(b.ask).then(()=>{ if(!done){ speaker=null; kidWaiting=true; } });
+      /* GC1: dừng thật – chờ tối đa 5 giây (xem lại 3 giây), nửa chừng đáp án nhấp nháy nhẹ; không dừng – hỏi xong 1,5 giây nhân vật tự trả lời */
+      (async()=>{ await asked; if(stopped || done) return;
+        if(!on){ if(await kidWait(Tm.pass, ()=>done) || stopped) return; finish(good, true); return; }
+        if(await kidWait(waitMs/2, ()=>done) || stopped){ if(done) gotIt(true); return; } good.classList.add('hint');
+        if(await kidWait(waitMs/2, ()=>done) || stopped){ if(done) gotIt(true); return; } gotIt(false); stopSpeech(); finish(good, true); })(); });
     /* 🎈 bé chọn (lớp 1+): mọi lựa chọn đều đúng, nhân vật làm theo; không chọn thì sau một lúc nhân vật tự chọn */
     const choose=b=>new Promise(res=>{ const who=b.who || 'fox', a=actor(who); speaker=a; vi.textContent=b.vi || ''; askBox.innerHTML=''; let done=false;
       const o=el('div','escn-opts escn-choose');
@@ -363,7 +389,8 @@ const EnScene = {
         speaker=a; apply(a, 'happy'); const p=self.pic(sc, c.pic); a.prop=p; a.pmode='hold'; await sayIt(c.say, who); askBox.innerHTML=''; speaker=null; await wait(350); res(); };
       b.choose.forEach(c=>{ const btn=el('button','escn-opt', this.picHtml(this.pic(sc, c.pic))); btn.dataset.k=c.pic; btn.onclick=()=>{ sfx.tap(); go(c); }; o.appendChild(btn); });
       askBox.appendChild(o); setSub(b.ask || 'You choose!', who); speakLine(b.ask || 'You choose!').then(()=>{ if(!done){ speaker=null; kidWaiting=true; } });
-      (async()=>{ if(await kidWait(Tm.choose, ()=>done) || stopped) return; go(b.choose[0]); })(); });
+      const on=live(b); if(on) wrap.dataset.stops=String(+wrap.dataset.stops+1);
+      (async()=>{ const r=await kidWait(on ? waitMs : Tm.pass, ()=>done); if(on) gotIt(!!r); if(r || stopped) return; go(b.choose[0]); })(); });
     /* 🎵 chant ôn cuối phim: đọc theo nhịp, dừng 3 giây sau mỗi dòng để bé nói theo */
     const sing=async b=>{ const who=b.who || 'fox', a=actor(who); vi.textContent=b.vi || ''; askBox.innerHTML='';
       for(const L of b.sing){ if(stopped) return; actors.forEach(x=>{ if(!x.hidden) apply(x, b.move==='clap' ? 'happy' : 'dance'); }); speaker=a; await sayIt(L, who); if(stopped) return;
@@ -380,11 +407,18 @@ const EnScene = {
           if(b.ask) await ask(b); else if(b.wait) await waitBeat(b); else if(b.do) await doBeat(b); else if(b.choose) await choose(b);
           else if(b.narr) await narr(b); else if(b.sing) await sing(b); else if(b.say) await line(b); } }
       if(stopped) return; this.mark(sc.topic, this.key(sc)); this.runs++; sub.innerHTML=''; askBox.innerHTML=''; vi.textContent='';
-      const end=el('div','escn-end'), re=el('button','btn escn-again','🔁 '+tr('Xem lại','Watch again')), ok=el('button','btn escn-done','✅ '+tr('Xong','Done'));
+      /* GC1: nghi thức kết cố định – nhân vật vẫy tay, dòng cuối phim chạy nhanh, lời mời mềm (không ra lệnh), 3 nút cùng cỡ; tập sau chỉ chạy khi bé chạm */
+      const nx=typeof opt.next==='function' ? opt.next() : null;
+      actors.forEach(x=>{ if(!x.hidden) apply(x, 'wave'); });
+      const cr=el('div','escn-credits', `🎬 <b>The End</b> · ${enSp(sc.title || '')}`); stageEl.appendChild(cr); setTimeout(()=>cr.remove(), 2600);
+      const end=el('div','escn-end'), re=el('button','btn escn-again','<span class="escn-eic">🔁</span><span>'+tr('Xem lại','Watch again')+'</span>'), ok=el('button','btn escn-done','<span class="escn-eic">🏠</span><span>'+tr('Về nhà','Home')+'</span>');
       re.onclick=()=>{ sfx.tap(); stop(); self.play(box, sc, Object.assign({}, opt, {again:true})); }; ok.onclick=()=>{ sfx.tap(); stop(); opt.back && opt.back(); };
-      end.append(re, ok);
-      const nx=typeof opt.next==='function' ? opt.next() : null;   // ➡️ phim tiếp: chỉ chạy khi bé bấm
-      if(nx){ const nb=el('button','btn escn-next','➡️ '+tr('Phim tiếp','Next film')); nb.onclick=()=>{ sfx.tap(); stop(); opt.playNext && opt.playNext(nx); }; end.appendChild(nb); }
+      end.appendChild(re);
+      if(nx){ const nb=el('button','btn escn-next','<span class="escn-eic escn-post"><img alt=""></span><span>'+tr('Tập sau','Next episode')+'</span>'); nb.setAttribute('aria-label', tr('Tập sau','Next episode')+': '+enSp(nx.title || ''));
+        try{ self.coverLater(nb.querySelector('img'), nx); }catch(e){} nb.onclick=()=>{ sfx.tap(); stop(); opt.playNext && opt.playNext(nx); }; end.appendChild(nb); }
+      end.appendChild(ok);
+      { const w=nx ? tr('Hẹn con tập sau nhé! Hay con muốn xem lại?','See you next time! Or watch it again?') : tr('Hay quá! Con muốn xem lại không?','That was fun! Watch it again?');
+        setSub('', 'fox'); sub.innerHTML=''; vi.textContent=w; later(()=>{ if(!stopped && !wrap.dataset.rest) say(w); }, 700); }
       askBox.appendChild(end); if(opt.done) opt.done();
       /* mầm non xem 3 phim liền: cáo ngáp, gợi ý đi chơi; bé vẫn bấm xem tiếp được */
       if(mn && this.runs>=3 && this.runs%3===0){ const f=actor('fox'); apply(f, 'sleep'); wrap.dataset.rest='1';
