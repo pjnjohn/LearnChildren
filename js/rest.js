@@ -36,14 +36,16 @@ const Rest = {
   show(){
     if(this.open) return; this.open=true;
     const idea=REST_IDEAS[(this.n++)%REST_IDEAS.length], mins=Math.max(1, Math.round(this.sec/60));
-    const p=el('div','pop restpop'), c=el('div','card restcard');
+    /* bản 213: bong bóng nhỏ của gấu ở góc màn (không phủ màn, bé vẫn chơi được), tự ẩn sau 8 giây */
+    const p=el('div','restpop restnote'), c=el('div','card restcard');
     c.innerHTML=`<div class="restbear">🐻<span>😴</span></div><div class="word">${tr(`Bé chơi được ${mins} phút rồi!`, `You have played for ${mins} minutes!`)}</div>`
       +`<p class="restline">${tr('Mình nghỉ mắt một chút nhé.','Let\'s rest our eyes for a bit.')}</p><p class="restidea"><span>${idea[0]}</span> ${tr(idea[1], idea[2])}</p>`;
     const btns=el('div','restbtns'), stop=el('button','btn restok', tr('🌿 Nghỉ thôi','🌿 Take a break')), more=el('button','btn restmore', tr('▶️ Chơi thêm một chút','▶️ A little more'));
-    const close=()=>{ p.remove(); this.open=false; };
+    let shut=false; const close=()=>{ if(shut) return; shut=true; clearTimeout(auto); p.classList.remove('restpop'); p.classList.add('out'); setTimeout(()=>p.remove(), 300); this.open=false; };
     stop.onclick=()=>{ sfx.tap(); stopSpeech(); close(); this.sec=0; if(typeof Metrics!=='undefined') Metrics.mark(); if(typeof goHome==='function' && currentGame) goHome(); say(tr('Bé giỏi lắm! Lát nữa mình chơi tiếp nhé!','Well done! See you in a bit!')); };
-    more.onclick=()=>{ sfx.tap(); stopSpeech(); close(); const m=this.mins()*60; this.sec=Math.max(0, m-Math.min(600, Math.round(m/2))); };   // nhắc lại sau nửa khoảng (tối đa 10 phút)
+    more.onclick=e=>{ if(e){ sfx.tap(); stopSpeech(); } close(); const m=this.mins()*60; this.sec=Math.max(0, m-Math.min(600, Math.round(m/2))); };   // nhắc lại sau nửa khoảng (tối đa 10 phút)
     btns.append(stop, more); c.appendChild(btns); p.appendChild(c); document.body.appendChild(p);
+    const auto=setTimeout(()=>more.onclick(), 8000);   // bé không chọn: coi như chơi thêm, nhắc lại sau nửa khoảng
     sfx.whoosh && sfx.whoosh();
     say([tr(`Bé chơi được ${mins} phút rồi! Mình nghỉ mắt một chút nhé.`, `You have played for ${mins} minutes! Let's rest our eyes.`), tr(idea[1], idea[2])]);
   }

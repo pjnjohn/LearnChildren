@@ -6,7 +6,8 @@ Màn chọn chủ đề của Thế giới tiếng Anh là một hòn đảo, gh
 |---|---|---|
 | `island.svg` | nền đảo: biển, bãi cát, cỏ, đường, cầu gỗ (kéo giãn theo cảnh) | — |
 | `farm.svg` | nông trại | Animals, Animal friends |
-| `rainbow.svg` | vườn cầu vồng | Colors, Rainbow colours |
+| `rainbow.svg` | vườn cầu vồng | Rainbow colours (lớp 1) |
+| `paints.svg` | góc vẽ: giá vẽ, bảng màu, hộp bút màu | Colors (mầm non) |
 | `playground.svg` | sân chơi | Head to toes, Touch your nose! |
 | `house.svg` | nhà Nam–Mai | People I love |
 | `cottage.svg` | ngôi nhà nhỏ | Home, sweet home |

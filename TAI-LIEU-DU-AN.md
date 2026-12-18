@@ -720,3 +720,48 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - chạm vào đúng chủ đề, có Rạp phim, vừa chiều ngang, điện thoại cuộn dọc;
   - cảnh chủ đề có 3 vật cửa, chạm từ thì thẻ nhún và cáo đọc.
 - `perf-probe` in số đo đoạn chặn của từng màn.
+
+## 63. 🧯 Sửa treo chạm, bớt popup, giờ đi ngủ 10 truyện (bản 213)
+- Nhật ký đơ (`js/freezelog.js`) bắt thêm hai kiểu treo:
+  - **App bị tắt khi đang hiện.**
+    - Cứ 2 giây ghi nhịp tim `freezeHB` (màn, lớp phủ toàn màn đang hiện). Lúc pagehide hoặc khi trang ẩn thì ghi `clean`.
+    - Mở lại app mà lần trước không clean thì thêm một dòng "app bị tắt khi đang hiện trên màn (có thể treo hẳn / máy thiếu bộ nhớ)". Gặp cả khi Safari tự giết tab vì thiếu RAM.
+  - **Chạm không ăn.**
+    - Trong 2,5 giây có ít nhất 4 cú chạm không trúng thứ gì chạm được (nút, ô nhập, canvas, phần tử có hàm chạm) thì ghi một dòng.
+    - Dòng ghi chuỗi class chỗ chạm (5 cấp) và các lớp phủ toàn màn đang nhận chạm. Tối đa 1 dòng mỗi 30 giây.
+  - Mỗi dòng ghi thêm số canvas đang sống, camera có bật không, và bộ nhớ JS nếu máy cho đo.
+- Chặn "nhấc ảnh" khi giữ lâu trên iPad. Trong lúc ảnh nổi còn trên màn, mọi cú chạm khác bị nuốt nên trông như đơ.
+  - CSS cho `img, video, canvas, svg, a`: `-webkit-user-drag:none` và `-webkit-touch-callout:none`.
+  - `core.js` chặn `dragstart`, `contextmenu` và `selectstart` toàn app, chừa ô nhập và trang bố mẹ. App không dùng kéo-thả HTML5: `draggable()` dùng pointer.
+- Đổi màn (`openGame`, `goHome`) thì `unstick()` gỡ mọi `.pop`, màn ngủ ngon và thẻ phóng to còn sót.
+  - Giữ lại màn hết giờ chơi và màn mở đầu.
+  - Có gỡ thì ghi một dòng "gỡ lớp phủ sót" để biết chỗ để sót.
+- Vào Studio thì nhả luồng giọng Anh ngay (Studio không đọc tiếng Anh), để camera, nhận mặt và 3D đủ bộ nhớ.
+- Bớt popup trên màn bé:
+  - Thẻ học (chữ cái, con vật, màu, hình, cờ) dùng `zoomCard()`.
+    - Thẻ phóng to nằm trong khu chơi và không nhận chạm, nên bé chạm thẻ khác là đổi ngay.
+    - Đọc xong thì tự thu sau 2,5 giây. Không có nút ✕.
+  - Bỏ dải mời 📲 "Đưa ra màn hình chính" khỏi màn bé. Hướng dẫn vẫn ở trang bố mẹ.
+  - Câu hỏi sau truyện và "Hết truyện!" là trang của truyện, không phủ màn, không rương.
+    - Trang cuối tự về giá truyện 2,5 giây sau lời "Hết truyện", trừ khi bé chạm vào trang hoặc có thẻ 💬 kể lại.
+  - Nhắc nghỉ mắt là bong bóng nhỏ ở góc dưới trái.
+    - Bé vẫn chơi được trong lúc bong bóng hiện.
+    - Bong bóng tự ẩn sau 8 giây, coi như "chơi thêm", và nhắc lại sau nửa khoảng.
+  - Rương cuối lượt vốn đã nằm trong khu chơi và tự mở khi sticker tắt (mặc định).
+- Giờ đi ngủ:
+  - Bố mẹ chọn từ 1 đến 10 truyện, mặc định 10.
+  - Máy cũ còn lưu 3 (mặc định cũ) được chuyển thành 10 một lần, có cờ `bedStoriesV2`.
+  - Truyện tiếp được chọn trong số truyện chưa kể tối nay, ưu tiên truyện bé ít nghe, hết thì lấy nhóm khác.
+- Đảo tiếng Anh (góp ý EW5):
+  - Chủ đề đang học và các lối phụ (Rạp phim…) ở hàng trên; bến của bé và cáo nằm ngay dưới; chủ đề ôn ở nửa dưới.
+  - Colors có tranh riêng `img/en/paints.svg` (giá vẽ, bảng màu), khác cầu vồng của Rainbow colours.
+  - Nhãn nơi trên điện thoại hẹp nhỏ lại, không bị cắt.
+- Test `anti-freeze213` kiểm:
+  - dòng app bị tắt và pagehide ghi clean; nhịp tim;
+  - chạm chết vào lớp phủ trong suốt; chạm nút thật không bị tính;
+  - thẻ phóng to: trong khu chơi, không nhận chạm, đổi ngay, tự thu;
+  - gỡ lớp phủ sót;
+  - ảnh và canvas ở Thế giới tiếng Anh và Studio không kéo được; Studio không còn luồng giọng Anh; rời Studio không còn canvas hay camera;
+  - nhắc nghỉ là bong bóng góc;
+  - giờ đi ngủ kể đủ 10 truyện khác nhau rồi sang nhạc ru.
+- Test cũ đã cập nhật: truyện xong ra trang cuối thay vì rương; `a2hs-invite` (màn bé không có dải mời); `bedtime-chain` (mặc định 10, chuyển máy cũ); cờ (`.zoomcard`).

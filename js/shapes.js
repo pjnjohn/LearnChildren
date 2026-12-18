@@ -12,7 +12,7 @@ function learnColors(area){
     b.style.animationDelay=(i*0.04)+'s';
     b.onclick=()=>{
       animateOnce(b,'tapjump');
-      popup(`<div class="em a-jelly" style="color:${c[0]}">⬤</div><div class="word" style="color:${c[0]}">${colorName(c)}</div><div class="em ${animOf(c[3])}" style="font-size:min(12vh,90px)">${c[3]}</div>`,
+      zoomCard(`<div class="em a-jelly" style="color:${c[0]}">⬤</div><div class="word" style="color:${c[0]}">${colorName(c)}</div><div class="em ${animOf(c[3])}" style="font-size:min(12vh,90px)">${c[3]}</div>`,
         tr(`Màu ${c[1]}. Màu ${c[1]} như ${c[4]}.`, `${c[2]}. ${c[2]} like ${c[5]}.`));
     };
     g.appendChild(b);
@@ -28,7 +28,7 @@ function learnShapes(area){
     b.style.animationDelay=(i*0.04)+'s';
     b.onclick=()=>{
       animateOnce(b,'tapjump');
-      popup(`<div class="a-spin" style="display:inline-block">${shapeSVG(s[0],col)}</div><div class="word">${shapeName(s)}</div><div class="em ${animOf(s[3])}" style="font-size:min(12vh,90px)">${s[3]}</div>`,
+      zoomCard(`<div class="a-spin" style="display:inline-block">${shapeSVG(s[0],col)}</div><div class="word">${shapeName(s)}</div><div class="em ${animOf(s[3])}" style="font-size:min(12vh,90px)">${s[3]}</div>`,
         tr(`${s[1]}. Giống ${s[4]}.`, `A ${s[2]}. Like ${s[5]}.`));
     };
     g.appendChild(b);

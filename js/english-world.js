@@ -440,9 +440,9 @@ function startEnWorld(stage){
   }
   /* ---------- 🏝️ EW5: ĐẢO TIẾNG ANH – mỗi chủ đề một nơi (tranh img/en/), chủ đề để ôn ở nửa đảo phía sau, nhạt hơn.
      Bé và cáo đứng ở bến; chạm một nơi thì cả hai đi tới (≤ 1 giây) rồi mới mở. Điện thoại: 2 nơi mỗi hàng, cuộn dọc. */
-  const PLACE={animals:'farm', 'g1-animals':'farm', colors:'rainbow', 'g1-colours':'rainbow', body:'playground', 'g1-face':'playground', 'g1-family':'house', 'g1-home':'cottage',
+  const PLACE={animals:'farm', 'g1-animals':'farm', colors:'paints', 'g1-colours':'rainbow', body:'playground', 'g1-face':'playground', 'g1-family':'house', 'g1-home':'cottage',
     'g1-toys':'toyshop', 'g1-food':'bakery', 'g1-hello':'pier', 'g1-school':'school', 'g1-numbers':'castle', 'g1-move':'field', 'g1-park':'park'};
-  const BGOF={farm:'farm', rainbow:'garden', playground:'park', house:'home', cottage:'home', toyshop:'shop', bakery:'kitchen', pier:'beach', school:'class', castle:'room', field:'park', park:'park', sign:'park'};
+  const BGOF={farm:'farm', paints:'room', rainbow:'garden', playground:'park', house:'home', cottage:'home', toyshop:'shop', bakery:'kitchen', pier:'beach', school:'class', castle:'room', field:'park', park:'park', sign:'park'};
   const calm=()=>!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function island(mine, rev, extra, atSchool){
     const scene=el('div','eiscene'), D='img/en/';
@@ -465,12 +465,13 @@ function startEnWorld(stage){
     const K=EN_TOPICS.filter(t=>enwKnown(t)); let walk=null; if(K.length){ walk=el('div','ewworld eiwalk'); K.forEach((t, i)=>{ const w=el('span','ewwalker', t.ic); w.style.animationDelay=(-i*1.7)+'s'; w.style.left=(6+i*84/Math.max(1, K.length))+'%'; walk.appendChild(w); }); scene.appendChild(walk); }
     let lay=null;
     const layout=(w0)=>{ const w=w0 || scene.clientWidth || root.clientWidth || 800, n=w<520 ? 2 : w<820 ? 3 : w<1150 ? 4 : 5, CW=300, CH=285, top=40, gap=36;
-      const rv=P.filter(p=>p.it.rev), fr=P.filter(p=>!p.it.rev), rows=[]; for(let i=0;i<rv.length;i+=n) rows.push(rv.slice(i, i+n)); const r0=rows.length; for(let i=0;i<fr.length;i+=n) rows.push(fr.slice(i, i+n));
-      const W=n*CW+60, H=top+rows.length*CH+(r0 && rows.length>r0 ? gap : 0)+200, pc=(v, of)=>(v/of*100).toFixed(3)+'%';
-      rows.forEach((r, j)=>{ const y=top+j*CH+(r0 && j>=r0 ? gap : 0), x0=(W-r.length*CW)/2;
+      /* bản 213 (góp ý EW5): chủ đề đang học, Rạp phim và bến (bé + cáo) ở màn đầu; chủ đề ôn ở nửa dưới – bé 3–5 tuổi ít tự cuộn */
+      const rv=P.filter(p=>p.it.rev), fr=P.filter(p=>!p.it.rev), rows=[]; for(let i=0;i<fr.length;i+=n) rows.push(fr.slice(i, i+n)); const r0=rows.length; for(let i=0;i<rv.length;i+=n) rows.push(rv.slice(i, i+n));
+      const DG=rows.length>r0 ? 150 : 0, W=n*CW+60, H=top+rows.length*CH+DG+(DG ? 120 : 200), pc=(v, of)=>(v/of*100).toFixed(3)+'%';
+      rows.forEach((r, j)=>{ const y=top+j*CH+(j>=r0 ? DG : 0), x0=(W-r.length*CW)/2;
         r.forEach((p, i)=>{ const x=x0+i*CW+20; p.pos={x:x+130, y:y+240}; Object.assign(p.b.style, {left:pc(x, W), top:pc(y, H), width:pc(260, W), height:pc(CH-10, H)}); }); });
       scene.style.aspectRatio=W+' / '+H; scene.style.setProperty('--s', (w/W).toFixed(4));
-      lay={W, H, dock:{x:W/2, y:H-70}}; if(walk) Object.assign(walk.style, {top:pc(H-200, H), height:pc(90, H)});
+      lay={W, H, dock:{x:W/2, y:DG ? top+r0*CH+DG-25 : H-70}}; if(walk) Object.assign(walk.style, DG ? {top:pc(top+r0*CH+10, H), height:pc(90, H)} : {top:pc(H-200, H), height:pc(90, H)});
       if(!scene.dataset.busy) place(lay.dock); };
     const place=pt=>{ who.style.left=(pt.x/lay.W*100).toFixed(3)+'%'; who.style.top=(pt.y/lay.H*100).toFixed(3)+'%'; };
     const walkTo=(it, fn)=>{ const p=P.find(q=>q.it===it); if(!lay || !p || calm()){ fn(); return; } scene.dataset.busy='1'; who.classList.add('walk'); place(p.pos);

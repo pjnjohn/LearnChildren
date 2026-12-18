@@ -182,7 +182,7 @@ Object.defineProperty(AIVoiceEn, 'ID', {configurable:true, get(){ return this.VO
 }
 // mỗi lần mở trò / về màn hình chính là một lượt mới (main.js nạp sau file này nên bọc lúc trang đã nạp xong)
 window.addEventListener('DOMContentLoaded', ()=>{
-  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch','studio'].includes(a[0])){ AIVoiceEn.sessAI=!!AIVoiceEn.ready; AIVoiceEn.warmUp(); } if(n==='goHome') AIVoiceEn.sessAI=null; if(n==='goHome' || (n==='openGame' && !['english','enworld','wordday','fetch','studio'].includes(a[0]))) AIVoiceEn.later(); return f.apply(this, a); }; }
+  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch'].includes(a[0])){ AIVoiceEn.sessAI=!!AIVoiceEn.ready; AIVoiceEn.warmUp(); } if(n==='goHome') AIVoiceEn.sessAI=null; if(n==='goHome' || (n==='openGame' && !['english','enworld','wordday','fetch'].includes(a[0]))) (n==='openGame' && a[0]==='studio' ? AIVoiceEn.release() : AIVoiceEn.later());   /* bản 213: Studio không đọc tiếng Anh – nhả luồng giọng Anh ngay cho camera, nhận mặt, 3D đủ bộ nhớ */ return f.apply(this, a); }; }
 });
 // mở app: đã chọn giọng AI thì nạp ngay (file đã có trong máy), không đợi bé về màn hình chính
 window.addEventListener('load', ()=>setTimeout(()=>{ AIVoice.prepare(); AIVoiceEn.prepare(); }, 50));

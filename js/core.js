@@ -44,7 +44,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 212';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 213';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -630,11 +630,28 @@ function confetti(){
     box.appendChild(s); setTimeout(()=>s.remove(), 2300);
   }
 }
+/* bản 213: iPad giữ lâu ảnh / video / liên kết thì "nhấc" nó lên thành ảnh nổi để kéo đi – trong lúc đó mọi cú chạm khác bị nuốt (trông như app đơ).
+   App không dùng kéo-thả HTML5 (draggable() dùng pointer), nên chặn hết; chừa ô nhập chữ và trang bố mẹ (chép nhật ký, chọn chữ). */
+document.addEventListener('dragstart', e=>{ if(!(e.target.closest && e.target.closest('[data-drag-ok]'))) e.preventDefault(); }, true);
+document.addEventListener('contextmenu', e=>{ const t=e.target; if(!(t.closest && t.closest('input,textarea,#parent,[data-drag-ok]'))) e.preventDefault(); }, true);
+document.addEventListener('selectstart', e=>{ const t=e.target.nodeType===1 ? e.target : e.target.parentElement; if(!(t && t.closest && t.closest('input,textarea,#parent,[contenteditable]'))) e.preventDefault(); }, true);
 /* mọi popup (.pop) tự có nút ✕ – trừ màn hết giờ chơi (bé không tự tắt được) và câu đố cuối truyện */
 new MutationObserver(ms=>{ for(const m of ms) for(const p of m.addedNodes){
   if(p.nodeType!==1 || !p.classList.contains('pop') || p.classList.contains('timeup') || p.classList.contains('squiz') || p.querySelector('.pclose')) continue;
   const x=el('button','pclose','✕'); x.setAttribute('aria-label','Đóng'); x.onclick=e=>{ e.stopPropagation(); sfx.tap&&sfx.tap(); p.remove(); }; p.appendChild(x); } })
   .observe(document.body, {childList:true});
+/* bản 213: thẻ học phóng to ngay trong khu chơi thay cho popup phủ màn – không nhận chạm (bé chạm thẻ khác là đổi ngay),
+   đọc xong tự thu lại sau 2,5 giây, không có nút ✕ */
+function zoomCard(html, speak){
+  document.querySelectorAll('.zoomcard').forEach(n=>n.remove());
+  const host=document.getElementById('stage')||document.body, z=el('div','zoomcard'), c=el('div','card',html); z.appendChild(c); host.appendChild(z);
+  sfx.boing(); burstAt(c, 12);
+  let gone=false; const shut=()=>{ if(gone) return; gone=true; z.classList.add('out'); setTimeout(()=>z.remove(), 260); };
+  const p=speak ? say(speak) : null, t0=Date.now();
+  Promise.resolve(p).then(()=>setTimeout(shut, Math.max(2500, 1200-(Date.now()-t0)))).catch(()=>setTimeout(shut, 2500));
+  setTimeout(shut, 15000);   // chốt: giọng có treo thì thẻ vẫn thu
+  return z;
+}
 function popup(html, speak, opt={}){
   const p=el('div','pop'), c=el('div','card',html); p.appendChild(c); document.body.appendChild(p);
   p.onclick=()=>{ p.remove(); };

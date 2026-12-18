@@ -1702,3 +1702,21 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .eiword b{font-size:clamp(14px,1.8vw,18px)}
 .eihop{animation:eihop .5s ease-out}@keyframes eihop{30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.eihop{animation:none}}
+
+/* ===== bản 213: chặn "nhấc ảnh" khi giữ lâu trên iPad (ảnh nổi nuốt mọi cú chạm khác) ===== */
+img,video,canvas,svg,a{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
+.zoomcard{position:fixed;left:50%;top:54%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;animation:zcin .28s cubic-bezier(.3,1.4,.5,1)}
+.zoomcard .card{max-width:min(78vw,520px);box-shadow:0 16px 48px rgba(40,30,80,.25)}
+.zoomcard.out{animation:zcout .26s ease forwards}
+@keyframes zcin{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@keyframes zcout{to{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.stories .sqpage{display:flex;align-items:center;justify-content:center;min-height:60vh;padding:12px;animation:fadein .25s}
+.stories .sqpage .card{max-height:none}
+.restnote{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:45;max-width:min(360px,86vw);animation:zcnote .35s cubic-bezier(.3,1.3,.5,1)}
+.restnote .card{padding:14px 18px;border-radius:26px;box-shadow:0 10px 32px rgba(40,30,80,.22);text-align:left;max-height:none}
+.restnote .restbear{font-size:34px}.restnote .word{font-size:clamp(17px,2.2vw,21px)}.restnote .restline,.restnote .restidea{font-size:15px;margin:.3em 0}
+.restnote .restbtns{display:flex;gap:8px;flex-wrap:wrap}.restnote .btn{font-size:16px;padding:8px 14px;min-height:44px}
+.restnote.out{animation:zcout2 .3s ease forwards}
+@keyframes zcnote{from{opacity:0;transform:translateY(30px)}}@keyframes zcout2{to{opacity:0;transform:translateY(30px)}}
+/* bản 213: điện thoại hẹp – nhãn nơi trên đảo nhỏ lại, xuống dòng gọn, không bị cắt */
+@media (max-width:430px){ .eilabel{padding:3px 6px}.eilabel b{font-size:13px;line-height:1.12;text-align:center}.eilabel small{font-size:11px;line-height:1.1} }

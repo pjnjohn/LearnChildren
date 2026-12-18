@@ -230,8 +230,17 @@ const A2HS = {
 };
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); A2HS.evt=e; A2HS.sync(); });
 window.addEventListener('appinstalled', ()=>{ A2HS.evt=null; A2HS.sync(); });
+/* bản 213: đổi màn thì gỡ mọi lớp phủ còn sót (.pop, màn ngủ ngon) – sót lại là cả app "chết chạm"; có gỡ thì ghi nhật ký đơ để biết chỗ để sót.
+   Giữ màn hết giờ chơi (.timeup), màn mở đầu (#start). */
+function unstick(){
+  const L=[...document.querySelectorAll('body > .pop:not(.timeup):not(#start), body > .sleepov, body > .zoomcard')];
+  if(!L.length) return;
+  if(typeof FreezeLog==='object') FreezeLog.add({kind:'unstuck', ov:L.map(n=>FreezeLog.name(n)).join(' ')});
+  L.forEach(n=>n.remove());
+}
 function openGame(id){
   const g=GAMES[id];
+  unstick();
   FullScr.on();
   if(typeof Metrics!=='undefined') Metrics.opened(id);   // 📊 bản 91: đếm phiên dừng tự nhiên / bỏ ngang
   try{ Measure.end(); }catch(e){}
@@ -242,13 +251,14 @@ function openGame(id){
   const stage=$('#stage'); stage.innerHTML=''; stage.removeAttribute('style');
   Grown.sync(); Mascot.show(g.mascot!==false);
   Music.paused = g.bgm===false; Music.sync();
-  A2HS.invite();   // trước khi trò dựng bố cục: vùng chơi đã trừ phần dải mời
+  // bản 213: bỏ dải mời 📲 khỏi màn bé – cách đưa ra màn hình chính chỉ còn ở trang bố mẹ
   cleanup = g.start(stage) || null;
   Tele.game(id); try{ Measure.open(id); }catch(e){}
   // trò không có lượt: chơi đủ thời gian là xong việc (trò có lượt xong khi mở rương cuối lượt)
   if(Quest.ROUNDLESS.includes(id)){ const sess=session; setTimeout(()=>{ if(session===sess && currentGame===id) Quest.mark(id); }, Quest.playMs); }
 }
 function goHome(){
+  unstick();
   if(typeof Metrics!=='undefined') Metrics.left();
   try{ Measure.end(); }catch(e){}
   stopAll(); currentGame=null; Path.active=false; Music.paused=false; Music.setTheme('calm'); Music.sync();

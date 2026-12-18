@@ -241,7 +241,7 @@ function flagSay(f){
   return tr(`Đây là cờ ${f.vi}.${cap} ${f.vi} ở c${FLAG_CONT[f.k][0].slice(1)}.`, `This is the flag of ${f.en}.${cap} ${f.en} is in ${FLAG_CONT[f.k][1]}.`);
 }
 function flagPopup(f){
-  popup(`<div class="flagbig">${flagSpan(f)}</div><div class="word">${flagName(f)}</div>`
+  zoomCard(`<div class="flagbig">${flagSpan(f)}</div><div class="word">${flagName(f)}</div>`
     + (f.cv ? `<div class="flagcap">🏛️ ${tr('Thủ đô','Capital')}: <b>${flagCap(f)}</b></div>` : '')
     + `<div class="flagcap">${FLAG_CONT[f.k][2]} ${contName(f.k)}</div>`, flagSay(f));
 }

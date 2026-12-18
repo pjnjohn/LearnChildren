@@ -1851,8 +1851,8 @@ test('rewards: các trò có điểm kết thúc đều ra rương cuối lượ
   // truyện: đọc hết, trả lời câu hỏi
   await ev(`openGame('stories')`); await sleep(800); await ev(`document.querySelector('.scard').click()`); await sleep(1000);
   await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); for(let k=0;k<60 && !document.querySelector('.squiz');k++){ const nb=[...document.querySelectorAll('#stage .pbtn')].find(b=>b.textContent==='➡️'); nb && nb.click(); await w(250); }
-    for(let k=0;k<40 && !document.querySelector('#stage .chestwrap');k++){ const b=[...document.querySelectorAll('.squiz .sqa')].find(x=>x.__ok && !x.classList.contains('right')); if(b) b.click(); await w(400); } })()`);
-  assert(await hasChest(15000), 'Trả lời xong câu hỏi cuối truyện phải có rương');
+    for(let k=0;k<40 && !document.querySelector('#stage .storyend');k++){ const b=[...document.querySelectorAll('.squiz .sqa')].find(x=>x.__ok && !x.classList.contains('right')); if(b) b.click(); await w(400); } })()`);
+  assert(await waitFor(`!!document.querySelector('#stage .storyend') && !document.querySelector('body > .pop')`, 15000).then(() => true, () => false), 'Trả lời xong câu hỏi cuối truyện: trang cuối trong truyện (bản 213: không rương, không popup)');
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
@@ -3807,10 +3807,11 @@ test('stories: đủ truyện, mở truyện đọc được, mỗi truyện có
   assert(await ev(`!!document.querySelector('.stext, .sscene')`), 'Không mở được trang truyện');
 });
 
-test('bedtime-chain: bản 170 – Giờ đi ngủ kể nối nhiều truyện (bố mẹ chọn 1–5, mặc định 3) rồi mới sang nhạc ru; thẻ giữa hai truyện tự kể tiếp, bé chạm 🎵 thì nghe nhạc ru luôn; truyện sau khác truyện trước', async () => {
+test('bedtime-chain: bản 170 – Giờ đi ngủ kể nối nhiều truyện (bố mẹ chọn 1–10, bản 213 mặc định 10) rồi mới sang nhạc ru; thẻ giữa hai truyện tự kể tiếp, bé chạm 🎵 thì nghe nhạc ru luôn; truyện sau khác truyện trước', async () => {
   for (const vp of ['ipad', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
-    eq(await ev(`bedStoryCount()`), 3, vp + ': mặc định 3 truyện');
+    eq(await ev(`bedStoryCount()`), 10, vp + ': mặc định 10 truyện');
+    eq(await ev(`(()=>{ settings.bedStories=3; delete settings.bedStoriesV2; return [bedStoryCount(), settings.bedStoriesV2, (settings.bedStories=4, bedStoryCount())].join(); })()`), '10,1,4', vp + ': máy cũ lưu 3 (mặc định cũ) → 10 một lần, rồi bố mẹ chọn số khác vẫn giữ');
     const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={};
       settings.bedStories=2; settings.bedEn=false; saveSettings();   // bản 181+: truyện tiếng Anh sau chuỗi có test riêng (english-world)
       const end=async()=>{ for(let i=0;i<60 && !document.querySelector('.bednext') && currentGame==='bedtime' && document.querySelector('.sbar'); i++){ document.querySelectorAll('.sbar .pbtn')[2].click(); await w(80); } await w(700); };
@@ -6340,35 +6341,13 @@ test('mini-rotate: xoay máy giữa lúc chơi (dọc ↔ ngang) – bảng tín
   await ev(`settings.level=1; saveSettings(); goHome()`);
 });
 
-test('a2hs-invite: iPhone/iPad mở bằng Safari – dải nhỏ mời đưa app ra màn hình chính để chơi kín màn (không ở lượt mở trò đầu tiên, ✕ tắt, 3 ngày một lần, không che nút, cài rồi thì không hiện)', async () => {
+test('a2hs-invite: bản 213 – màn bé không còn dải mời đưa app ra màn hình chính (chỉ ở trang bố mẹ); sửa / thêm bé qua cổng bố mẹ; khay cạnh', async () => {
   await viewport('phone'); await boot(); pageErrors = [];
   const fake = (standalone) => ev(`Tele.device=()=>({kind:'iphone',text:'iphone test'}); FullScr.can=()=>false; A2HS.standalone=()=>${standalone}; true`);
   const strip = () => ev(`(()=>{ const s=document.getElementById('a2hsInvite'); return !!(s && !s.hidden && s.getBoundingClientRect().height>0); })()`);
   await ev(`localStorage.clear(); true`); await boot(); await fake(false);
-  await ev(`openGame('memory')`); await sleep(800);
-  eq(await strip(), false, 'lượt mở trò đầu tiên (phiên đầu) không mời');
-  await ev(`goHome()`); await sleep(400); await ev(`openGame('shapes')`); await sleep(900);
-  eq(await strip(), true, 'lần mở trò thứ hai: dải mời hiện');
-  await shot('a2hs-invite-phone');
-  const cover = await ev(`(()=>{ const s=document.getElementById('a2hsInvite').getBoundingClientRect(); return [...document.querySelectorAll('#stage button, #game > .bar button')].filter(b=>{ const r=b.getBoundingClientRect(); return r.width && r.bottom>s.top+1 && r.top<s.bottom-1 && r.right>s.left+1 && r.left<s.right-1; }).length; })()`);
-  eq(cover, 0, 'dải mời không che nút nào');
-  const tall = await ev(`document.getElementById('a2hsInvite').getBoundingClientRect().height`);
-  assert(tall <= 64, 'dải mời nhỏ gọn (≤64px), cao ' + tall);
-  await ev(`document.querySelector('#a2hsInvite .a2x').click()`); await sleep(300);
-  eq(await strip(), false, '✕ tắt dải mời');
-  await ev(`goHome()`); await sleep(400); await ev(`openGame('count')`); await sleep(900);
-  eq(await strip(), false, 'cùng ngày không mời lại');
-  await ev(`store.set('a2hsInvite', Date.now()-4*864e5); goHome()`); await sleep(400); await ev(`openGame('memory')`); await sleep(900);
-  eq(await strip(), true, 'sau 3 ngày mời lại');
-  const ch0 = await ev(`document.querySelector('#stage .mcard').getBoundingClientRect().height`);
-  await ev(`document.querySelector('#a2hsInvite .a2x').click()`); await sleep(500);
-  const ch1 = await ev(`document.querySelector('#stage .mcard').getBoundingClientRect().height`);
-  assert(ch1 > ch0, `tắt dải mời thì Lật thẻ dàn lại cho thẻ to ra (${ch0} → ${ch1})`);
-  await ev(`store.set('a2hsInvite', 0); goHome()`); await sleep(400); await ev(`openGame('count')`); await sleep(900);
-  await ev(`document.querySelector('#a2hsInvite .a2go').click()`); await sleep(500);
-  assert(await ev(`!!document.querySelector('.card.gate')`), 'chạm dải mời thì qua cổng bố mẹ trước (hướng dẫn có nút tải giọng ~80 MB)');
-  await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove()); true`);
-  eq(await strip(), false, 'chạm dải mời rồi thì dải tắt');
+  for (const g of ['memory', 'shapes', 'count']) { await ev(`goHome()`); await sleep(300); await ev(`store.set('a2hsInvite', 0); openGame('${g}')`); await sleep(800); eq(await strip(), false, g + ': màn bé không có dải mời'); }
+  eq(await ev(`document.querySelectorAll('body > .pop').length`), 0, 'không popup nào tự bật');
   await ev(`goHome(); openKidPicker()`); await sleep(400);
   await ev(`document.querySelector('.kidgrid .kedit').click()`); await sleep(400);
   assert(await ev(`!!document.querySelector('.card.gate') && !document.querySelector('.kidlv')`), '✏️ sửa bé (đổi cấp độ, xoá hồ sơ) phải qua cổng bố mẹ');
@@ -7289,7 +7268,7 @@ test('story-ask: giữa truyện gấu hỏi một câu mở (không chấm đi�
     await ev(`(async()=>{ document.querySelector('.sask .saok').click(); const n=document.querySelector('#stage .snum').textContent; for(let k=0;k<60 && document.querySelector('#stage .snum').textContent===n;k++) await new Promise(r=>setTimeout(r,200)); })()`);
     eq(await ev(`[!!document.querySelector('.sask'), document.querySelector('#stage .snum').textContent].join()`), 'false,' + (info.at + 2) + ' / ' + info.n, vp + ': "Con nói rồi" → gấu khen rồi đọc trang tiếp');
     // mỗi lần đọc chỉ hỏi một lần: lật tới cuối không hỏi nữa
-    const more = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let seen=0; for(let k=0;k<20 && !document.querySelector('.squiz') && !document.querySelector('#stage .chestwrap');k++){ if(document.querySelector('.sask')) seen++; const b=${nextB}; if(!b) break; b.click(); await w(150); } return seen; })()`);
+    const more = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); let seen=0; for(let k=0;k<20 && !document.querySelector('.squiz') && !document.querySelector('#stage .storyend');k++){ if(document.querySelector('.sask')) seen++; const b=${nextB}; if(!b) break; b.click(); await w(150); } return seen; })()`);
     eq(more, 0, vp + ': mỗi lần đọc chỉ hỏi một câu');
     if (vp === 'ipad') {
       // đọc lại: câu khác (xoay vòng); bấm ➡️ khi đang hỏi là bỏ qua, sang trang
@@ -7484,7 +7463,7 @@ test('flags: Cờ các nước – đủ 195 nước (193 thành viên LHQ + Va-
   eq(d.n, 195, 'Số nước'); eq(d.uniq, 195, 'Mã nước không trùng'); assert(d.door && d.order, 'Trò nằm trong cửa Khám phá');
   await ev(`settings.level='mn'; saveSettings(); openGame('flags')`); await sleep(1200);
   const a = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const cells=[...document.querySelectorAll('#stage .flagcell')];
-    const vn=cells.find(c=>/Việt Nam/.test(c.textContent)); vn.click(); await w(500); const pop=document.querySelector('.pop'); const txt=pop?pop.textContent:'';
+    const vn=cells.find(c=>/Việt Nam/.test(c.textContent)); vn.click(); await w(500); const pop=document.querySelector('.zoomcard'); const txt=pop?pop.textContent:'';
     if(pop) pop.click(); await w(300);
     const sub=[...document.querySelectorAll('#stage .tabs.sub .tab')]; sub.find(b=>b.dataset.k==='af').click(); await w(300);
     const af=document.querySelectorAll('#stage .flagcell').length;
@@ -8402,6 +8381,63 @@ test('ew2-stage: EW2 – khung phim to: iPad ngang khung ≥ 60% màn; khung + p
     eq(JSON.stringify(sx), JSON.stringify({fs:1, lines:1, shadow:0}), vp + ': từ đích trong phụ đề cùng cỡ chữ, cùng dòng, không thành phím đàn');
   }
 });
+test('anti-freeze213: bản 213 – nhật ký đơ bắt app bị tắt khi đang hiện và chạm không ăn; chặn nhấc ảnh khi giữ lâu; đổi màn gỡ lớp phủ sót; thẻ học phóng to tại chỗ tự thu; nhắc nghỉ là bong bóng góc; giờ đi ngủ 10 truyện khác nhau', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  // 1. nhịp tim: lần trước không clean → dòng "app bị tắt"; pagehide / ẩn trang ghi clean
+  const k = await ev(`(()=>{ FreezeLog.clear(); localStorage.setItem('freezeHB', JSON.stringify({t:Date.now()-5000, at:'paint', ov:'div.pop', clean:0, v:'212'})); FreezeLog.checkKilled();
+    const L=FreezeLog.list(); window.dispatchEvent(new Event('pagehide')); const hb=JSON.parse(localStorage.getItem('freezeHB'));
+    return {kind:L[0]&&L[0].kind, at:L[0]&&L[0].at, line:L[0]?FreezeLog.line(L[0]):'', clean:hb.clean}; })()`);
+  eq([k.kind, k.at, k.clean].join(), 'killed,paint,1', 'lần trước bị tắt khi đang hiện → có dòng, pagehide ghi clean ' + JSON.stringify(k));
+  assert(/app bị tắt khi đang hiện/.test(k.line) && /div\.pop/.test(k.line), 'dòng nhật ký đọc được: ' + k.line);
+  await sleep(2300); eq(await ev(`JSON.parse(localStorage.getItem('freezeHB')).clean`), 0, 'nhịp tim 2 giây ghi lại lúc trang đang hiện');
+  // 2. chạm chết: lớp phủ trong suốt ăn chạm
+  const d = await ev(`(async()=>{ FreezeLog.clear(); const g=el('div','ghostov'); g.style.cssText='position:fixed;inset:0;z-index:99'; document.body.appendChild(g);
+    for(let i=0;i<5;i++){ g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true, clientX:300+i, clientY:300})); await new Promise(r=>setTimeout(r,120)); }
+    g.remove(); const L=FreezeLog.list(); return L.map(x=>FreezeLog.line(x)).join('|'); })()`);
+  assert(/chạm không ăn ×4/.test(d) && /ghostov/.test(d) && /canvas/.test(d), 'chạm không ăn ghi class chỗ chạm, lớp phủ, số canvas: ' + d);
+  const live = await ev(`(async()=>{ FreezeLog.clear(); openGame('shapes'); await new Promise(r=>setTimeout(r,600)); const b=document.querySelector('#stage .cell');
+    for(let i=0;i<5;i++) b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); return FreezeLog.list().length; })()`);
+  eq(live, 0, 'chạm vào nút thật không bị tính là chạm chết');
+  // 3. thẻ học phóng to tại chỗ: không .pop, không nhận chạm, tự thu, chạm thẻ khác thì đổi
+  const z = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const C=[...document.querySelectorAll('#stage .cell')]; C[0].click(); await w(300);
+    const zc=document.querySelector('.zoomcard'), o={z:!!zc, pop:document.querySelectorAll('body > .pop').length, inStage:!!(zc&&zc.closest('#stage')), pe:zc&&getComputedStyle(zc).pointerEvents};
+    C[1].click(); await w(300); o.n=document.querySelectorAll('.zoomcard:not(.out)').length; o.word=(document.querySelector('.zoomcard:not(.out) .word')||{}).textContent===C[1].querySelector('.pn').textContent;
+    const t0=Date.now(); while(document.querySelector('.zoomcard') && Date.now()-t0<12000) await w(200); o.gone=!document.querySelector('.zoomcard'); return o; })()`);
+  eq([z.z, z.pop, z.inStage, z.pe, z.n, z.word, z.gone].join(), 'true,0,true,none,1,true,true', 'thẻ học phóng to trong khu chơi, không chặn chạm, đổi ngay, tự thu ' + JSON.stringify(z));
+  await ev(`document.querySelector('#stage .cell').click()`); await sleep(400); await shot('anti-freeze-zoomcard');
+  // 4. đổi màn gỡ lớp phủ sót (giữ màn hết giờ)
+  const u = await ev(`(()=>{ FreezeLog.clear(); popup('<div class="word">x</div>', null, {calm:true}); document.body.appendChild(el('div','sleepov')); goHome();
+    return [document.querySelectorAll('body > .pop, body > .sleepov').length, (FreezeLog.list().find(x=>x.kind==='unstuck')||{}).ov].join('|'); })()`);
+  assert(/^0\|div\.pop div\.sleepov$/.test(u), 'về nhà gỡ .pop và màn ngủ ngon sót, ghi nhật ký: ' + u);
+  // 5. không nhấc ảnh: thế giới tiếng Anh và Studio
+  const nd = async nm => ev(`(()=>{ const M=[...document.querySelectorAll('img,video,canvas')]; const bad=M.filter(m=>getComputedStyle(m).webkitUserDrag!=='none');
+    const ev=new Event('dragstart',{bubbles:true,cancelable:true}); (M[0]||document.body).dispatchEvent(ev); return {n:M.length, bad:bad.length, prevented:ev.defaultPrevented}; })()`);
+  await ev(`openGame('enworld')`); await sleep(1500); const a = await nd('world');
+  assert(a.n > 3 && a.bad === 0 && a.prevented, 'Thế giới tiếng Anh: ảnh không kéo được ' + JSON.stringify(a));
+  await ev(STUDIO_OPEN); await waitFor(`typeof Studio==='object' && Studio.state.canvas`, 8000); const b = await nd('studio');
+  assert(b.n > 0 && b.bad === 0 && b.prevented, 'Studio: ảnh / canvas không kéo được ' + JSON.stringify(b));
+  eq(await ev(`AIVoiceEn.w ? 1 : 0`), 0, 'vào Studio: không có luồng giọng Anh');
+  await ev(`goHome()`); await sleep(500);
+  eq(await ev(`[document.querySelectorAll('canvas').length - document.querySelectorAll('#home canvas, #mascot canvas').length, [...document.querySelectorAll('video')].filter(v=>v.srcObject&&v.srcObject.active).length].join()`), '0,0', 'rời Studio: không còn canvas, camera nào');
+  // 6. nhắc nghỉ: bong bóng ở góc, không phủ màn, tự ẩn sau 8 giây
+  const r = await ev(`(async()=>{ settings.breakMin=10; openGame('shapes'); await new Promise(r=>setTimeout(r,500)); Rest.sec=601; Rest.show(); await new Promise(r=>setTimeout(r,500));
+    const p=document.querySelector('.restnote'), R=p.getBoundingClientRect(); const o={pop:document.querySelectorAll('body > .pop').length, w:R.width<innerWidth*0.6, h:R.height<innerHeight*0.6};
+    const c=document.querySelector('#stage .cell').getBoundingClientRect(); o.under=document.elementFromPoint(c.left+c.width/2, c.top+c.height/2).closest('.cell')!=null;
+    await new Promise(r=>setTimeout(r,8600)); o.gone=!document.querySelector('.restpop'); settings.breakMin=0; return o; })()`);
+  eq([r.pop, r.w, r.h, r.under, r.gone].join(), '0,true,true,true,true', 'nhắc nghỉ là bong bóng góc, bé vẫn chạm được thẻ, tự ẩn ' + JSON.stringify(r));
+  // 7. giờ đi ngủ mặc định 10 truyện khác nhau, rồi mới nhạc ru
+  const bd = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); settings.bedEn=false; delete settings.bedStories; saveSettings(); goHome(); openGame('bedtime'); await w(700);
+    const seen=[document.querySelector('.scard .sn').textContent]; document.querySelector('.scard').click(); await w(400);
+    for(let n=0;n<12 && currentGame==='bedtime';n++){
+      for(let i=0;i<80 && !document.querySelector('.bednext') && currentGame==='bedtime' && document.querySelector('.sbar'); i++){ document.querySelectorAll('.sbar .pbtn')[2].click(); await w(40); }
+      for(let i=0;i<40 && !document.querySelector('.bednext') && currentGame==='bedtime'; i++) await w(100);
+      const bn=document.querySelector('.bednext'); if(!bn) break; seen.push(bn.querySelector('.bnn').textContent); bn.querySelector('.bngo').click(); await w(400); }
+    const t1=Date.now(); while(currentGame==='bedtime' && Date.now()-t1<12000) await w(200);
+    return {n:seen.length, uniq:new Set(seen).size, game:currentGame}; })()`);
+  eq([bd.n, bd.uniq, bd.game].join(), '10,10,music', 'giờ đi ngủ kể nối 10 truyện khác nhau rồi sang nhạc ru ' + JSON.stringify(bd));
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+
 test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× – mở app, màn chính đứng yên, Thế giới tiếng Anh, Rạp phim, xem phim, về nhà', async () => {
   await viewport('ipad');
   await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` });

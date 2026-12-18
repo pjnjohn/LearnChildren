@@ -148,9 +148,10 @@ function startStories(stage, opt={}){
     afterSay(EW ? tr('Giờ mình nghe truyện tiếng Anh hôm nay nhé.','Now today\'s English story.') : tr(`Mình nghe tiếp truyện ${nx.vi} nhé.`,`Next story: ${nx.en}.`), ()=>setTimeout(next, 1500));
   }
   function storyQuiz(s, qs, i, ok){
-    if(i>=qs.length){ if(typeof Talk!=='undefined') Talk.story=s; return Reward.showChest($('#stage'), {again(){ open(s); }, home(){ shelf(); }, againLabel:tr('🔁 Đọc lại','🔁 Read again'), homeLabel:tr('📚 Truyện khác','📚 Another story')}); }
+    if(i>=qs.length) return endPop(s);   // bản 213: hết câu hỏi → trang cuối của truyện, không rương
     const q=qs[i];
-    const ov=el('div','pop squiz'), c=el('div','card send');
+    /* bản 213: câu hỏi là một trang của truyện (trong khu chơi), không phủ toàn màn */
+    gen++; root.innerHTML=''; const ov=el('div','sqpage squiz'), c=el('div','card send');
     c.append(el('div','sqnum',`${tr('Câu hỏi','Question')} ${i+1}/${qs.length}`), el('div','word', q.sayEn ? `${tr(q.vi,'Listen and pick:')} <b class="sqen">🔊 ${q.sayEn}</b>` : tr(q.vi,q.en)));
     const ch=el('div','sqch'); let tried=false, answered=false;
     q.a.forEach((a,j)=>{ const b=el('button','choice sqa',a); b.__ok=j===q.ok;
@@ -163,18 +164,23 @@ function startStories(stage, opt={}){
       }; ch.appendChild(b); });
     const qSay=()=> q.sayEn ? [tr(q.vi,'Listen and pick:'), {lang:'en', text:q.sayEn}] : tr(q.vi,q.en);
     const rep=el('button','pbtn','🔊'); rep.onclick=()=>say(qSay());
-    c.append(ch, rep); ov.appendChild(c); document.body.appendChild(ov);
+    c.append(ch, rep); ov.appendChild(c); root.appendChild(ov);
     { const lead=i===0?tr('Bé trả lời câu hỏi nhé! ','Let\'s answer some questions! '):''; const qs0=qSay(); say(Array.isArray(qs0) ? [lead+qs0[0], qs0[1]] : lead+qs0); }
   }
-  function endPop(s, ok, n){
-    const ov=el('div','pop'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>`);
+  /* bản 213: trang cuối của truyện (trong khu chơi, không popup): đọc lại / truyện khác; bé không chạm gì thì 2,5 giây sau lời "Hết truyện" tự về giá truyện.
+     Có thẻ 💬 kể lại (Talk) thì chờ bé, không tự đi. */
+  function endPop(s){
+    const my=++gen; root.innerHTML='';
+    const ov=el('div','sqpage storyend'), c=el('div','card send',`<div class="big">🎉📖</div><div class="word">${tr('Hết truyện!','The end!')}</div>`);
+    let left=false, held=false; const leave=()=>{ if(left || my!==gen || !ov.isConnected) return; left=true; if(opt.back) opt.back(); else shelf(); };
     const again=el('button','btn',tr('🔁 Đọc lại','🔁 Read again')), back=el('button','btn',tr('📚 Truyện khác','📚 Another story'));
-    again.onclick=()=>{ ov.remove(); open(s); }; back.onclick=()=>{ ov.remove(); if(opt.back) opt.back(); else shelf(); };
+    again.onclick=()=>{ left=true; open(s); }; back.onclick=()=>{ leave(); };
     if(opt.back) back.textContent=tr('⬅️ Quay lại','⬅️ Back');
-    c.append(again,back);
-    if(typeof Talk!=='undefined'){ Talk.story=s; const tc=Talk.card(); if(tc) c.appendChild(tc); }
-    ov.appendChild(c); document.body.appendChild(ov);
-    say(tr('Hết truyện rồi! Bé giỏi quá!','The end! Well done!'));
+    const row=el('div','bnrow'); row.append(again,back); c.appendChild(row);
+    let tc=null; if(typeof Talk!=='undefined'){ Talk.story=s; tc=Talk.card(); if(tc) c.appendChild(tc); }
+    ov.appendChild(c); root.appendChild(ov);
+    ov.addEventListener('pointerdown', ()=>{ held=true; }, {once:true});   // bé chạm vào trang: để bé tự chọn
+    afterSay(tr('Hết truyện rồi! Bé giỏi quá!','The end! Well done!'), ()=>{ if(!tc) setTimeout(()=>{ if(!held) leave(); }, 2500); });
   }
 
   function show(){
@@ -244,7 +250,9 @@ function startStories(stage, opt={}){
   if(opt.story) open(opt.story); else shelf();
   return ()=>{ gen++; stopSpeech(); wordsOff(); KidRec.stop(); if(typeof StoryAsk!=='undefined') StoryAsk.reset(); window.removeEventListener('resize',fit); document.querySelectorAll('.pop:not(#start)').forEach(p=>p.remove()); };
 }
-// số truyện kể nối trước nhạc ru (bố mẹ chọn ở Cài đặt chung, mặc định 3)
-function bedStoryCount(){ const n=+settings.bedStories; return n>=1 && n<=5 ? n : 3; }
+// số truyện kể nối trước nhạc ru (bố mẹ chọn ở Cài đặt chung, 1–10; bản 213: mặc định 10)
+function bedStoryCount(){
+  if(!settings.bedStoriesV2){ if(+settings.bedStories===3) settings.bedStories=10; settings.bedStoriesV2=1; try{ saveSettings(); }catch(e){} }   // máy cũ còn mặc định 3 → 10, một lần
+  const n=+settings.bedStories; return n>=1 && n<=10 ? n : 10; }
 GAMES.bedtime = {ic:'🌙', vi:'Giờ đi ngủ', en:'Bedtime', bg:'#3949ab', start:s=>startStories(s,{bedtime:true}), mascot:false, bgm:false};
 GAMES.stories = {ic:'🧚', vi:'Truyện cổ tích', en:'Stories', bg:'#8d6e63', start:startStories, mascot:false, bgm:false};

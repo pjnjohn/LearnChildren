@@ -71,7 +71,7 @@ const baseOf = L => L[0]==='Đ' ? 'D' : L[0].normalize('NFD')[0];
 const letterHTML = L => `${L[0]}<small>${L[0].toLowerCase()}</small>`;
 const letterTalk = L => LANG==='en' ? `${L[1]}. ${L[1]} is for ${L[4]}` : `${L[1]}. ${L[4]}`;
 function showLetter(L){
-  popup(`<div class="big a-jelly">${L[0]} <small>${L[0].toLowerCase()}</small></div><br><div class="em ${animOf(L[3])}">${pic(L[3])}</div><div class="word">${L[2]}</div>`,
+  zoomCard(`<div class="big a-jelly">${L[0]} <small>${L[0].toLowerCase()}</small></div><br><div class="em ${animOf(L[3])}">${pic(L[3])}</div><div class="word">${L[2]}</div>`,
         letterTalk(L));
 }
 function learnLetters(area){
@@ -114,7 +114,7 @@ function quizLetters(area){
    3. NHẬN BIẾT (con vật, trái cây, rau củ, đồ ăn, đồ vật, xe cộ)
    ========================================================= */
 function showItem(a, cat){
-  popup(`<div class="em ${animOf(a[0], cat.anim)}">${pic(a[0])}</div><div class="word">${nm(a)}</div>`, talk(a, cat));
+  zoomCard(`<div class="em ${animOf(a[0], cat.anim)}">${pic(a[0])}</div><div class="word">${nm(a)}</div>`, talk(a, cat));
 }
 function learnItems(area, cat){
   area.classList.add('scroll');
