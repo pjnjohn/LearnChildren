@@ -58,6 +58,15 @@ Vẫn theo nguyên tắc: chỉ đổi màu và đồ trang trí, không popup, 
 - Trang bố mẹ ghi rõ "(lưu riêng từng bé)" cạnh các mục này, như readPct, readTwice, filmAsk.
 - Test: bé A chọn diện mạo X và tắt trang trí, bé B giữ mặc định; đổi qua lại thì đúng của từng bé; sinh nhật bé A không hiện bánh kem ở bé B.
 
+## Sinh nhật âm lịch hoặc dương lịch (chủ dự án 2026-12-18)
+- Trang bố mẹ: ô ngày sinh có lựa chọn "Dương lịch / Âm lịch" + ngày/tháng. Lưu theo bé: bday = {cal:'solar'|'lunar', d, m}.
+- Âm lịch: đổi sang ngày dương của năm hiện tại bằng thuật toán âm lịch Việt Nam (Hồ Ngọc Đức, múi giờ UTC+7) viết trong js/season.js. Đây là tính toán thuần JS vài chục dòng, không cần bảng dữ liệu hay file mới.
+  - Năm đó tháng âm không có ngày 30 thì dùng ngày 29.
+  - Tháng nhuận: dùng tháng thường (không nhuận).
+- Trang bố mẹ hiện dòng xác nhận: "Năm nay sinh nhật bé rơi vào ngày dd/mm (dương lịch)".
+- Dùng luôn hàm này để tính Tết (mùng 1 tháng Giêng) và Trung thu (rằm tháng 8) thay cho bảng TET/MID 2026–2035, để không hết hạn sau 2035. Giữ bảng cũ làm test đối chiếu.
+- Test lunar-cal: đổi âm → dương khớp bảng TET/MID 2026–2035 (mùng 1/1 và 15/8). Sinh nhật âm 15/8 năm 2027 → 15/9/2027. Ngày 30 thiếu → 29. Sinh nhật dương 1/6 giữ nguyên.
+
 ## GD3 – Kiểm thử
 - `look-theme`: 6 dịp mùa + 4 giao diện × sáng/tối, mỗi tổ hợp chụp màn chính, bản đồ, một cửa, đảo tiếng Anh. Tương phản chữ ≥ 4,5 (chữ to ≥ 3). Vị trí các ô trò giống hệt nhau giữa mọi giao diện (so toạ độ getBoundingClientRect).
 - Giả ngày (Date override) để kiểm đúng dịp: 20/1/2028 → Tết; ngày rằm tháng 8 → Trung thu.
