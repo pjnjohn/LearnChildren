@@ -997,3 +997,19 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - Sửa test sau bộ test đầy đủ bản 220:
   - `mini-studio-cards` và đồng dao: tốc độ đọc mẫu giờ là 0,68 (0,85 × 80%);
   - `games@*`: bỏ qua canvas chú cáo `.ewfoximg` khi đo khung vẽ.
+
+## 72. Đọc chỉ chữ trong truyện – GC2 phần 1 (bản 222)
+- Truyện có nút 👆 "Đọc chỉ chữ" (`js/stories.js`). Bật lên thì đọc từng tiếng/từ một (mỗi tiếng ở tốc độ tự nhiên), tiếng đang đọc sáng lên (`.swd.now`).
+  - Tiếng Việt, lượt đầu của trang, mầm non – lớp 1: nghỉ 1,3 giây sau mỗi tiếng (~35 tiếng/phút).
+  - Lượt sau và lớp 2–5 theo chuẩn của lớp: lớp 1 ≈ 50, 2 ≈ 65, 3 ≈ 75, 4 ≈ 85, 5 ≈ 95 tiếng/phút (`FOLLOW.vi`). Khoảng nghỉ = khung thời gian mỗi tiếng trừ thời gian đọc.
+  - Tiếng Anh: mầm non 60, lớp 1 70, lớp 2 95, lớp 3+ 110 từ/phút (`FOLLOW.en`).
+  - Lưu theo bé (`readFollow` trong KID_KEYS). Giờ đi ngủ không có nút này.
+- Chạm một tiếng trong truyện thì đọc riêng tiếng đó chậm (`Learn.force` cho `Learn.plan` dùng tốc độ dạy đọc 80% kể cả ngoài trò dạy đọc).
+- Góp ý bản 221:
+  - Màn kết phim: còn ≥ 140 px dưới khung phim (điện thoại dọc) thì hàng 3 nút nằm ngang BÊN DƯỚI khung (`.escn-endrow`, `.escn-end.below`), lộ nhân vật vẫy tay. Không còn chỗ thì chồng lên khung như cũ.
+  - Hàng "Bé hay xem": bìa đúng. Ảnh cũ mờ vì chụp lúc bìa đang nạp; test giờ chờ bìa nạp xong.
+- Test: `story-follow` (mới), `gc1-film` thêm kiểm hàng nút dưới khung và bìa.
+- Chưa làm (GC2 phần 2), lý do:
+  - Đọc nghĩa tiếng Việt sau lần nhắc chậm của tiếng Anh: nhiều chỗ trong Thế giới tiếng Anh đã tự đọc nghĩa, cần rà từng chỗ để không đọc 2 lần.
+  - Thử noise_scale (A/B, cần đo).
+  - Trò nghe cặp tối thiểu, nhấn âm cuối: `js/en-phonics.js` đang do phiên khác làm, chưa có trên nhánh.

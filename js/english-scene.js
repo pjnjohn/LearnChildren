@@ -422,7 +422,9 @@ const EnScene = {
       askBox.appendChild(end); if(opt.done) opt.done();
       /* mầm non xem 3 phim liền: cáo ngáp, gợi ý đi chơi; bé vẫn bấm xem tiếp được */
       if(mn && this.runs>=3 && this.runs%3===0){ const f=actor('fox'); apply(f, 'sleep'); wrap.dataset.rest='1';
-        const m=el('div','escn-vi escn-rest', '🦊 '+tr('Mình đi chơi một chút nhé?','Shall we go and play for a bit?')); askBox.insertBefore(m, end); say(tr('Mình đi chơi một chút nhé?','Shall we go and play for a bit?')); } })();
+        const m=el('div','escn-vi escn-rest', '🦊 '+tr('Mình đi chơi một chút nhé?','Shall we go and play for a bit?')); askBox.insertBefore(m, end); say(tr('Mình đi chơi một chút nhé?','Shall we go and play for a bit?')); }
+      /* góp ý 221: còn chỗ dưới khung phim (điện thoại dọc, iPad) thì hàng nút nằm ngang BÊN DƯỚI khung – lộ nhân vật vẫy tay; hết chỗ mới chồng lên khung */
+      { const r=stageEl.getBoundingClientRect(), room=(window.innerHeight || 0)-r.bottom; if(room>=140){ const rest=askBox.querySelector('.escn-rest'); const row=el('div','escn-endrow'); if(rest) row.appendChild(rest); row.appendChild(end); end.classList.add('below'); stageEl.after(row); } } })();
     return stop;
   }
 };

@@ -61,7 +61,15 @@ function startStories(stage, opt={}){
   let asked=false;   // bản 87: mỗi lần đọc một truyện, gấu hỏi tối đa một câu giữa truyện
   function open(s){ cur=s; pg=0; asked=false; if(typeof StoryAsk!=='undefined') StoryAsk.reset(); root.innerHTML=''; build(); show(); }
 
-  let scene, text, num, bPlay, bAuto, bRec, bHear, bGl;
+  let scene, text, num, bPlay, bAuto, bRec, bHear, bGl, bFol, readN=0;
+  /* GC2 (bản 222): 👆 ĐỌC CHỈ CHỮ – đọc từng tiếng/từ một, tiếng nào đang đọc sáng lên. Tốc độ tự nhiên mỗi tiếng, chậm nhờ khoảng nghỉ:
+     tiếng Việt lượt đầu của trang cho mầm non – lớp 1: nghỉ 1,3 giây sau mỗi tiếng (~35 tiếng/phút); lượt sau và lớp 2–5 theo chuẩn của lớp
+     (lớp 1 ≈ 50, 2 ≈ 65, 3 ≈ 75, 4 ≈ 85, 5 ≈ 95 tiếng/phút). Tiếng Anh: mầm non 60, lớp 1 70, lớp 2 95, lớp 3+ 110 từ/phút. Bật/tắt bằng nút 👆, lưu theo bé (giờ đi ngủ không dùng) */
+  const FOLLOW={vi:[50, 50, 65, 75, 85, 95], en:[60, 70, 95, 110]}, FIRST_GAP=1300;
+  const follow=()=>!opt.bedtime && !!store.get('readFollow', false);
+  const followSlot=(EN, first)=>{ const lv=typeof levelNum==='function' ? levelNum() : 0;
+    if(!EN && first && lv<=1) return {gap:FIRST_GAP};
+    const T=EN ? FOLLOW.en : FOLLOW.vi, n=T[Math.min(lv, T.length-1)] || (EN ? 110 : 110); return {slot:Math.round(60000/n)}; };
   function build(){
     const book=el('div','sbook'); scene=el('div','sscene'); text=el('div','stext'); num=el('span','snum');
     const bar=el('div','sbar');
@@ -92,7 +100,10 @@ function startStories(stage, opt={}){
     };
     bHear.onclick=()=>{ if(!cur) return; gen++; wordsOff(); sfx.tap(); KidRec.play(cur.id, pg); };
     bGl=el('button','pbtn sglb','🇻🇳'); bGl.setAttribute('aria-label', tr('Xem nghĩa tiếng Việt','Vietnamese meaning')); bGl.onclick=e=>{ e.stopPropagation(); glossOn=!glossOn; sfx.tap(); bGl.classList.toggle('on', glossOn); const g=text.querySelector('.sgloss'); if(g) g.hidden=!glossOn; };
-    bar.append(bBack,bPrev,num,bNext,bPlay,bAuto,bRec,bHear,bGl);
+    bFol=el('button','pbtn sfol','👆'); bFol.setAttribute('aria-label', tr('Đọc chỉ chữ – từng tiếng một','Follow along – word by word'));
+    bFol.classList.toggle('on', follow()); bFol.hidden=!!opt.bedtime;
+    bFol.onclick=e=>{ e.stopPropagation(); store.set('readFollow', !follow()); bFol.classList.toggle('on', follow()); sfx.tap(); readN=0; read(); };
+    bar.append(bBack,bPrev,num,bNext,bPlay,bFol,bAuto,bRec,bHear,bGl);
     book.append(scene,text); root.append(book,bar);
   }
 
@@ -183,7 +194,7 @@ function startStories(stage, opt={}){
     afterSay(tr('Hết truyện rồi! Bé giỏi quá!','The end! Well done!'), ()=>{ if(!tc) setTimeout(()=>{ if(!held) leave(); }, 2500); });
   }
 
-  function show(){
+  function show(){ readN=0;
     const p=cur.pages[pg]; fit();
     scene.style.background=STORY_BG[p.bg]||STORY_BG.sky;
     scene.innerHTML='';
@@ -198,7 +209,7 @@ function startStories(stage, opt={}){
     const EN=cur.lang==='en', full=EN ? p.en : tr(p.vi,p.en), parts=p.verse ? full.split('\n').map(s=>s.trim()).filter(Boolean) : splitSent(full);
     parts.forEach(sn=>{ const sp=el('span','ssent'+(p.verse?' sline':''));
       sn.split(/\s+/).forEach((w,i)=>{ if(i) sp.append(' '); const ws=el('span','swd',w);
-        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); wordsOff(); animateOnce(ws,'pulse1'); speakRaw(w.replace(/[.,!?:;"“”]/g,''), EN ? 'en' : LANG);
+        ws.onclick=e=>{ e.stopPropagation(); gen++; stopSpeech(); wordsOff(); animateOnce(ws,'pulse1'); Learn.force=true; const wd=w.replace(/[.,!?:;"“”]/g,''); Promise.resolve(EN ? say([{lang:'en', text:wd}]) : say(wd)).finally(()=>{ Learn.force=false; });   // GC2: chạm tiếng nào đọc riêng tiếng đó, chậm
           const all=[...text.querySelectorAll('.swd')]; all.forEach(x=>x.classList.remove('rhy'));
           if(p.verse && LANG!=='en' && !EN){ const v=storyVan(w), same=all.filter(x=>storyVan(x.textContent)===v); if(v && same.length>1) same.forEach(x=>x.classList.add('rhy')); } };
         sp.appendChild(ws); });
@@ -236,12 +247,18 @@ function startStories(stage, opt={}){
     for(const sp of ss){
       if(my!==gen) break;
       ss.forEach(x=>x.classList.toggle('on', x===sp));
+      if(follow()){ const EN=cur.lang==='en', P=followSlot(EN, readN===0), ws=[...sp.querySelectorAll('.swd')];
+        for(const w of ws){ if(my!==gen) break; ws.forEach(x=>x.classList.toggle('now', x===w)); const t0=Date.now(), wd=w.textContent.replace(/[.,!?:;"“”]/g,'');
+          if(wd) await say(EN ? [{lang:'en', text:wd}] : wd); if(my!==gen) break;
+          await new Promise(r=>setTimeout(r, P.gap!=null ? P.gap : Math.max(120, P.slot-(Date.now()-t0)))); }
+        ws.forEach(x=>x.classList.remove('now')); continue; }
       wordsOn(sp);
       await say(cur.lang==='en' ? [{lang:'en', text:sp.textContent}] : sp.textContent);
       if(my===gen) wordsOff();
     }
     ss.forEach(x=>x.classList.remove('on'));
     if(my!==gen) return;
+    readN++;
     text.classList.remove('reading');
     if(typeof StoryAsk!=='undefined'){ await StoryAsk.after(cur); if(my!==gen) return; }
     if(auto){ await new Promise(r=>setTimeout(r,1400)); if(my===gen && cur) next(); }

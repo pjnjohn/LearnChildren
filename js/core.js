@@ -13,7 +13,7 @@ const GAMES = {};          // mỗi file trò chơi tự đăng ký vào đây
 
 /* ---------- lưu trữ ---------- */
 /* nhiều bé dùng chung máy: các khoá dưới đây lưu riêng cho từng bé (bé đầu tiên 'p0' dùng khoá gốc) */
-const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe','readPct','readTwice','filmAsk'];
+const KID_KEYS = ['stars','stats','stickerPage','stickerSeen','chest','storiesRead','today','songCat','memPairs','quest','streak','stkOwned','review','mini','homeLayout','lastPlayed','doorShown','path','logicBest','logicMap','logicMine','reflexHits','corner','jokeSeen','pathMode','talkN','kidRec','askN','canDo','chapDone','metrics','demoSeen','enSeen','enBed','enMoments','enwTopic','enProbe','readPct','readTwice','filmAsk','readFollow'];
 let KID = (()=>{ try{ return localStorage.getItem('kid') || 'p0'; }catch(e){ return 'p0'; } })();
 const store = {
   _k(k){ return (KID!=='p0' && KID_KEYS.includes(k)) ? k+'@'+KID : k; },
@@ -44,7 +44,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 221';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 222';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -429,7 +429,8 @@ function learnRate(){ return (settings.rate||0.85)*Learn.pct(); }   // bản 220
 const LEARN_SLOW = LEARN_READ.concat(['enworld','phonics','fetch']);
 const Learn = {
   PCTS:[1, 0.9, 0.8, 0.7], GAP:600,
-  on(){ return typeof currentGame!=='undefined' && !!currentGame && LEARN_SLOW.includes(currentGame); },
+  force:false,   // GC2: bé chạm một tiếng trong truyện – đọc riêng tiếng đó chậm, cả ngoài trò dạy đọc
+  on(){ return this.force || (typeof currentGame!=='undefined' && !!currentGame && LEARN_SLOW.includes(currentGame)); },
   quiet(){ return typeof currentGame!=='undefined' && !!currentGame && (LEARN_READ.includes(currentGame) || currentGame==='phonics'); },
   lv(){ return typeof levelNum==='function' ? levelNum() : 0; },
   pct(){ const v=+store.get('readPct', 0); return this.PCTS.includes(v) ? v : (this.lv()>=6 ? 1 : 0.8); },

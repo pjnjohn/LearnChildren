@@ -479,7 +479,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .sbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding-bottom:6px}
 .sbar .snum{font-weight:900;font-size:20px;min-width:70px;text-align:center}
 .sbar .sauto{font-size:17px;padding:0 14px;width:auto}
-.sbar .sauto.on{background:var(--acc)}
+.sbar .sauto.on,.sbar .sfol.on{background:var(--acc)}
 
 /* ===== sổ sticker ===== */
 .starbox{cursor:pointer}
@@ -1614,6 +1614,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .escn-opt .ewsw{width:70%;height:70%}.escn-opt.right{box-shadow:0 0 0 5px #66bb6a}.escn-opt.dim{opacity:.45}
 .escn-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:8px 16px;border-radius:16px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;z-index:3}
 .escn-end{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}.escn-end .btn,.escn-end .btn + .btn{background:var(--bg1);color:var(--text);box-shadow:0 6px 0 var(--sh)}.escn-end .btn{font-size:20px;padding:10px 14px;min-width:0;margin:6px 0 0;width:clamp(120px,22vw,190px);min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;animation:none}
+.escn-endrow{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 6px 4px}.escn-end.below{flex-wrap:nowrap;gap:12px}.escn-end.below .btn{min-height:96px;width:clamp(96px,28vw,190px)}
 .escn-eic{font-size:38px;line-height:1;display:flex;align-items:center;justify-content:center;height:56px}.escn-post{width:84px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.06)}.escn-post img{width:100%;height:100%;object-fit:cover;opacity:0}.escn-post img.on{opacity:1}
 .escn-credits{position:absolute;left:0;right:0;bottom:18%;text-align:center;font-size:clamp(22px,4vw,40px);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none;animation:escred 2.4s ease-out forwards;z-index:3}
 @keyframes escred{0%{transform:translateY(40px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-60px);opacity:0}}

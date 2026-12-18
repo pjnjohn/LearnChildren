@@ -8466,7 +8466,7 @@ test('gc1-film: GC1 – màn kết phim 3 nút cùng cỡ (Xem lại / Tập sau
       await w(1500); o.autoNext=nextCalled;
       const B=[...host.querySelectorAll('.escn-end .btn')]; o.btns=B.map(b=>b.className.replace('btn ','')).join(',');
       const R=B.map(b=>b.getBoundingClientRect()); o.same=R.every(q=>Math.abs(q.width-R[0].width)<2 && Math.abs(q.height-R[0].height)<2); o.minH=Math.min(...R.map(q=>q.height));
-      o.post=!!host.querySelector('.escn-next .escn-post img'); o.anim=B.some(b=>getComputedStyle(b).animationName!=='none');
+      o.below=!!host.querySelector('.escn-endrow .escn-end.below'); o.post=!!host.querySelector('.escn-next .escn-post img'); o.anim=B.some(b=>getComputedStyle(b).animationName!=='none');
       o.invite=spoke.some(x=>/Hẹn con tập sau/.test(x)); o.credits=!!host.querySelector('.escn-credits') || spoke.length>0;
       o.cmd=spoke.some(x=>/(phải|ngay bây giờ|mau)/i.test(x));
       return o; })()`);
@@ -8477,6 +8477,7 @@ test('gc1-film: GC1 – màn kết phim 3 nút cùng cỡ (Xem lại / Tập sau
       await EnScene.load('g1'); const F=EnScene.all().filter(x=>x && x.id && EnScene.lvlOf(x)==1).slice(0, 3), d=EnSeen.day(), o={};
       const sc={}; sc[EnScene.key(F[0])]=[d, d-1, d-2]; sc[EnScene.key(F[1])]=[d, d-1]; sc[EnScene.key(F[2])]=[d]; store.set('enScn', sc);
       openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewgridbox .ewfilm'));
+      o.covers=await until(()=>{ const L=[...document.querySelectorAll('.ewfav .ewcov img')]; return L.length && L.every(i=>i.classList.contains('on') && i.complete && i.naturalWidth>0); }); await w(600);
       o.fav=[...document.querySelectorAll('.ewfav .ewfilm')].map(b=>b.dataset.id).join(','); o.want=F[0].id+','+F[1].id; return o; })()`);
     console.log('   ', vp, JSON.stringify(r), JSON.stringify(r2));
     assert(r.T === '5000,3000,1500', 'thời gian hỏi ' + r.T);
@@ -8486,7 +8487,8 @@ test('gc1-film: GC1 – màn kết phim 3 nút cùng cỡ (Xem lại / Tập sau
     assert(r.same && r.minH >= 64, 'nút cùng cỡ, đủ to');
     assert(r.post && !r.anim, 'tập sau dạng poster, không nhấp nháy');
     assert(r.invite && !r.cmd, 'lời mời mềm, không ra lệnh');
-    assert(r2.fav === r2.want, 'hàng Bé hay xem ' + JSON.stringify(r2));
+    assert(r2.fav === r2.want && r2.covers, 'hàng Bé hay xem có bìa ' + JSON.stringify(r2));
+    assert(r.below === (vp === 'phone'), 'hàng nút dưới khung phim khi còn chỗ ' + r.below);
     await shot('gc1-cinema-fav-' + vp);
     assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
   }
@@ -8552,6 +8554,40 @@ test('ew-entry: GC1 – từ màn chính vào Tiếng Anh luôn thấy đảo (k
     assert(r.go && r.after, 'ENW_GO đi thẳng một lần');
     assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
   }
+});
+test('story-follow: GC2 – 👆 đọc chỉ chữ: từng tiếng, mầm non lượt đầu nghỉ 1,3 giây, lượt sau theo chuẩn lớp; lớp 3 ≈ 75 tiếng/phút; chạm tiếng đọc riêng chậm; lưu theo bé; giờ ngủ không có', async () => {
+  const res = {};
+  for (const lv of ['mn', 3]) {
+    await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:${JSON.stringify(lv)}}))` }); pageErrors = [];
+    res[lv] = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}, calls=[];
+      window.say=t=>{ calls.push({t:typeof t==='string' ? t : JSON.stringify(t), at:Date.now(), sc:Learn.plan(typeof t==='string' ? t : 'x', 'vi').sc}); return new Promise(r=>setTimeout(r, 100)); };
+      window.speakRaw=()=>Promise.resolve();
+      openGame('stories'); await w(800); document.querySelector('.scard').click(); await w(400);
+      o.btn=!!document.querySelector('.sfol'); window.stopSpeech(); calls.length=0;
+      document.querySelector('.sfol').click(); o.on=store.get('readFollow', false);
+      const n=Math.min(6, document.querySelectorAll('.stext .ssent:first-child .swd').length);
+      for(let i=0;i<80 && calls.length<n;i++) await w(50);
+      const C=calls.slice(0, n); o.words=C.map(c=>c.t).join('|'); o.single=C.every(c=>!/\\s/.test(c.t));
+      o.gap1=Math.round(C.slice(1).reduce((a,c,i)=>a+(c.at-C[i].at),0)/Math.max(1,C.length-1));
+      o.now=!!document.querySelector('.swd.now');
+      // lượt sau: đọc lại trang
+      await w(100); document.querySelector('.stext .swd'); calls.length=0; window.__rn=1;
+      return o; })()`);
+    // tap one word → slow
+    res[lv].tap = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const calls=[]; window.say=t=>{ calls.push(Learn.plan(typeof t==='string' ? t : 'x','vi').sc); return Promise.resolve(); };
+      document.querySelector('.sfol').click(); await w(200); document.querySelector('.stext .swd').click(); await w(200); return calls.join(','); })()`);
+    res[lv].kid = await ev(`KID_KEYS.includes('readFollow')`);
+  }
+  await ev(`goHome()`); await sleep(300);
+  res.bed = await ev(`(async()=>{ openGame('bedtime'); await new Promise(r=>setTimeout(r,1500)); const b=document.querySelector('.sfol'); const o=!b || b.hidden; goHome(); return o; })()`);
+  console.log('   ', JSON.stringify(res));
+  const m = res.mn, g = res[3];
+  assert(m.btn && m.on && m.single && m.now, 'mầm non: đọc từng tiếng, tiếng đang đọc sáng ' + JSON.stringify(m));
+  assert(m.gap1 >= 1300 && m.gap1 <= 1650, 'mầm non lượt đầu nghỉ ~1,3 giây sau mỗi tiếng ' + m.gap1);
+  assert(g.gap1 >= 700 && g.gap1 <= 950, 'lớp 3 ≈ 75 tiếng/phút (0,8 giây/tiếng) ' + g.gap1);
+  assert(+m.tap.split(',').pop() > 1 && +g.tap.split(',').pop() > 1, 'chạm tiếng đọc chậm ' + m.tap + ' / ' + g.tap);
+  assert(m.kid && res.bed, 'lưu theo bé; giờ đi ngủ không có nút');
+  assert(!pageErrors.length, 'lỗi trang: ' + pageErrors.join(' | '));
 });
 test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ to), dải chọn bộ, lưới cuộn dọc theo chủ đề (iPad 3 cột, điện thoại 2 cột), không cuộn ngang; bìa riêng 9 phim mầm non khác nhau (≤ 85% giống); dấu Mới/✓/viền thở; màn Nghe có hàng Phim của chủ đề, không còn cửa Hoạt cảnh; nút 🍿 ở màn chọn chủ đề', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneSE']) {
