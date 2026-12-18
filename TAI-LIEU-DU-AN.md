@@ -586,3 +586,13 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - 12 chủ đề lớp 1, mỗi chủ đề 2 phim: phim 1 là cảnh cũ đã viết lại (bản 201, bộ `cao-g1`); phim 2 "Chuyện nhà Nam" (`<chủ đề>-film2`, bộ `nha-nam`, ep 1–12).
 - Rắc rối nhẹ kiểu hài nhầm lẫn: cảnh 1 Nam gọi nhầm, Mai sửa, bé nói giúp (`wait`/`do`); cảnh 2 Gấu hoặc Cáo ghé chơi, nói nhầm, Nam sửa, bé chạm tranh (`ask`); cảnh 3 Nam ôn lại, bé chọn (`choose`, mọi lựa chọn đều đúng), cả nhà hát mẫu câu. Từ đích là các từ của chủ đề chưa có trong phim 1 (cộng 1–2 từ ôn).
 - Phụ đề bật, từ đích tô sáng (mặc định lớp 1–3). Test `english-film-g1`.
+
+## 55. 🍿 EW1 – Rạp phim xếp lại, gộp Hoạt cảnh (bản 205)
+- Rạp phim (`cinema()` trong `js/english-world.js`):
+  - băng "Phim của tuần" là một thẻ ngang to, không lặp thành thẻ thứ hai; trong lưới, phim này chỉ có thêm dấu 📅;
+  - dải chọn bộ (nhân vật chính và tên bộ), mặc định là bộ của cấp bé đang học; có hơn 4 bộ thì dải cuộn ngang, có mũi tên ‹ ›;
+  - lưới cuộn dọc: iPad 3 cột, điện thoại 2 cột; bộ nào có chủ đề nhiều phim thì có tiêu đề chủ đề.
+- Ảnh bìa riêng (`EnScene.cover`, 320×200), gồm nền cảnh 1, tối đa 2 nhân vật, 2–3 đồ vật và số tập. Màu là bóng bay hoặc bông hoa. Bìa vẽ sau khi lưới hiện (`coverLater`, mỗi lần một bìa), giữ tối đa 60 bìa. Nền dùng chung `EnScene.paintBg` với phim.
+- Dấu trên thẻ: Mới (chưa xem), ✓ (đã xem), viền thở 4 giây cho phim nên xem tiếp (tắt khi máy bật giảm chuyển động).
+- Màn 🎧 Nghe bỏ cửa Hoạt cảnh và Rạp phim, thay bằng hàng "🎬 Phim của chủ đề". Nút 🍿 Rạp phim chuyển lên màn chọn chủ đề.
+- Test `ew1-cinema`, ảnh chụp ở `tests/out/ew1-cinema-*.png`. Khôi phục `CONTRAST_JS`/`INNER_JS` trong test (bản 197 xoá nhầm).

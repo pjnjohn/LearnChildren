@@ -3454,6 +3454,40 @@ test('aivoice: giọng AI nạp xong là đọc ngay (cả giữa trò), đang n
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
+/* đo màu: chữ đủ tương phản với nền (WCAG: 4.5, chữ to 3); chế độ tối không có mảng nền sáng lớn gây chói */
+const CONTRAST_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); return m?m.map(Number):[0,0,0,0]; };
+  const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
+  const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+  const bgOf=el=>{ let layers=[]; for(let e=el;e && e.nodeType===1;e=e.parentElement){ const cs=getComputedStyle(e); const c=rgb(cs.backgroundColor); const a=c.length>3?c[3]:1;
+      if(cs.backgroundImage!=='none' && /gradient/.test(cs.backgroundImage) && e!==document.body){ const g=(cs.backgroundImage.match(/rgba?\\([^)]+\\)/)||[])[0]; if(g){ layers.push([rgb(g),1]); break; } }
+      if(a>0) { layers.push([c,a]); if(a>=0.95) break; } }
+    let base=rgb(getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim().replace(/^#(..)(..)(..)$/,(m,r,g,b)=>'rgb('+parseInt(r,16)+','+parseInt(g,16)+','+parseInt(b,16)+')'));
+    for(let i=layers.length-1;i>=0;i--){ const [c,a]=layers[i]; base=base.map((v,k)=>k<3?c[k]*a+v*(1-a):v); } return base; };
+  const vis=e=>{ const r=e.getBoundingClientRect(), cs=getComputedStyle(e); return r.width>2 && r.height>2 && cs.visibility!=='hidden' && +cs.opacity>0.3 && r.bottom>0 && r.top<innerHeight && r.right>0 && r.left<innerWidth
+    && !e.closest('[hidden],.mascot-bubble,.burst,svg,canvas') && (!document.querySelector('.pop') || e.closest('.pop')); };
+  const low=[], glare=[]; const dark=matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
+  for(const e of document.querySelectorAll('body *')){ if(!vis(e)) continue;
+    const txt=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+    if(txt && (/[\\p{L}\\p{N}]/u.test(txt) || (window.__SYM && /[^\\s\\p{Extended_Pictographic}\\uFE0F\\u200D\\u20E3]/u.test(txt))) && !(e instanceof HTMLOptionElement)){ const cs=getComputedStyle(e), fs=parseFloat(cs.fontSize), bold=+cs.fontWeight>=700;
+      const need=(fs>=24||(bold&&fs>=18.6))?3:4.5, c=rgb(cs.color), r=ratio(c, bgOf(e));
+      if(r<need) low.push((e.className||e.tagName)+' "'+txt.slice(0,24)+'" '+r.toFixed(2)); }
+    if(dark){ const cs=getComputedStyle(e), c=rgb(cs.backgroundColor), a=c.length>3?c[3]:1, rr=e.getBoundingClientRect();
+      if(a>0.6 && lum(c)>0.55 && rr.width*rr.height>innerWidth*innerHeight*0.06 && !e.closest('.canvasbox,.paper,.cbox,.nboard'))
+        glare.push((e.className||e.tagName)+' '+Math.round(rr.width)+'x'+Math.round(rr.height)+' lum '+lum(c).toFixed(2)); } }
+  return {low:[...new Set(low)], glare:[...new Set(glare)]}; })()`;
+// nét vẽ trong nút (chấm cỡ cọ, vạch…) phải tách khỏi nền của nút: phần tử nhỏ có màu nền nằm trong nút
+const INNER_JS = `(()=>{ const rgb=s=>{ const m=String(s).match(/[\\d.]+/g); return m?m.map(Number):[0,0,0,0]; };
+  const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]); };
+  const ratio=(a,b)=>{ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+  const solid=e=>{ for(;e && e.nodeType===1;e=e.parentElement){ const c=rgb(getComputedStyle(e).backgroundColor); if((c.length>3?c[3]:1)>0.9) return c; } return [255,255,255]; };
+  const out=[];
+  for(const b of document.querySelectorAll('#stage button, #stage [role=button], .pop button')){ const r=b.getBoundingClientRect(); if(r.width<2||b.closest('[hidden]')) continue;
+    const bb=solid(b);
+    for(const k of b.querySelectorAll('*')){ const kr=k.getBoundingClientRect(); if(kr.width<2||kr.width>r.width*0.7) continue; const c=rgb(getComputedStyle(k).backgroundColor);
+      if((c.length>3?c[3]:1)<0.9) continue;
+      if(k.textContent.trim() || k.classList.contains('blob')) continue;   // khung có chữ: CONTRAST_JS đã đo chữ; ô mẫu màu (.blob) có viền riêng
+      const q=ratio(c,bb); if(q<1.6) out.push((b.className||'button')+'>'+(k.className||k.tagName)+' '+q.toFixed(2)); } }
+  return [...new Set(out)]; })()`;
 test('contrast-games: mọi trò (sáng và tối) – chữ đủ tương phản với nền, nét vẽ trong nút tách khỏi nền nút', async () => {
   const fails = [];
   for (const th of ['light', 'dark']) {
@@ -7789,7 +7823,7 @@ test('english-world: bản 181 – 🌍 Thế giới tiếng Anh trên bản đ�
     document.querySelector('.sglb').click(); await w(100); o.glossShown=!document.querySelector('.ewstory .sgloss').hidden; o.cat=EnSeen.n('cat');
     stopSpeech(); document.querySelector('.ewstory .sbar .pbtn:nth-child(4)').click(); await w(500); o.tip=(document.querySelector('.ewstory .sparent')||{}).textContent||'';
     return o; })()`);
-  eq(d.topics, 3, 'chọn chủ đề'); eq(d.doors, 'listen,play,talk', 'ba cửa'); eq(d.listen, 'scene,cinema,story,chant', 'cửa Nghe: hoạt cảnh, 🍿 Rạp phim (bản 199), truyện, chant');
+  eq(d.topics, 3, 'chọn chủ đề'); eq(d.doors, 'listen,play,talk', 'ba cửa'); eq(d.listen, 'story,chant', 'cửa Nghe: truyện, chant (EW1: phim ở hàng Phim của chủ đề, Rạp phim ở màn chọn chủ đề)');
   assert(d.words >= 3 && d.glossHidden && d.glBtn && d.glossShown, 'truyện chữ sáng từng chữ, nghĩa tiếng Việt chạm mới hiện ' + JSON.stringify(d));
   assert(d.cat >= 1, 'sổ từ cộng khi đọc truyện'); assert(/Hỏi con|cố tình/.test(d.tip), 'câu gợi cho bố mẹ giữa truyện ' + d.tip);
   await shot('english-world-story');
@@ -8194,8 +8228,8 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
     await until(()=>host.querySelector('.escn-end'), 30000); o.rest=host.querySelector('.escn').dataset.rest==='1' && !!host.querySelector('.escn-rest'); const ag=host.querySelector('.escn-again'); o.againOk=!!ag && !ag.disabled; stop();
     o.bad=bad; sfx.bad=sb; if(so) sfx.oops=so; host.remove();
     // 🍿 Rạp phim
-    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
-    document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewfilm')); o.week=(document.querySelector('.ewweek .ewfilm')||{}).dataset?.id; o.cards=document.querySelectorAll('.ewfilm').length; o.cover=/^data:image/.test((document.querySelector('.ewfilm img')||{}).src||'');
+    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
+    document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewfilm')); o.week=(document.querySelector('.ewweek')||{}).dataset?.id; o.cards=document.querySelectorAll('.ewfilm').length; await w(1500); o.cover=/^data:image/.test((document.querySelector('.ewfilm img')||{}).src||'');
     settings.enFilmMax=1; store.set('enFilmDay', {d:EnSeen.day(), n:1}); document.querySelector('.ewfilm').click(); await w(300); o.full=!document.querySelector('.escn-go'); settings.enFilmMax=0; goHome(); await w(200);
     return o; })()`);
   const J = JSON.stringify(r);
@@ -8235,10 +8269,10 @@ test('english-film-mn: PHIM2 – phim mầm non: mỗi chủ đề 3 phim (Gặp
       const stop=EnScene.play(host, f, {next:()=>f3}); o.ends.push(await until(()=>host.querySelector('.escn-end'), 60000)); o.next.push(!!host.querySelector('.escn-next')); stop(); }
     host.remove(); o.bad=bad; sfx.bad=sb;
     const S=store.get('enScn', {}), V=store.get('enFilmViews', {}); o.seen2=(S['animals-film2'] || []).length; o.seenTopic=(S.animals || []).length; o.v2=V['animals-film2']; o.v1=V.animals || 0; o.seen3=EnScene.seen('animals-film3');
-    store.set('enwTopic','animals'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
+    store.set('enwTopic','animals'); openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
     document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelectorAll('.ewfilm').length>=9);
-    o.cards=new Set([...document.querySelectorAll('.ewfilm')].map(b=>b.dataset.id)).size; o.shelf=[...document.querySelectorAll('.ewshelf h3')].map(h=>h.textContent).join('|');
-    const card=id=>document.querySelector('.ewfilm[data-id="'+id+'"]'); o.r2=card('animals-film2').textContent.includes('🔁'); o.r3=card('animals-film3').textContent.includes('🔁');
+    o.cards=new Set([...document.querySelectorAll('.ewfilm')].map(b=>b.dataset.id)).size; o.shelf=[...document.querySelectorAll('.ewser b')].map(h=>h.textContent).join('|');
+    const card=id=>document.querySelector('.ewfilm[data-id="'+id+'"]'); o.r2=card('animals-film2').textContent.includes('✓'); o.r3=card('animals-film3').textContent.includes('✓');
     goHome(); await w(200); return o; })()`);
   const J = JSON.stringify(r);
   assert(r.topics === 3 && r.per === '3,3,3', 'mỗi chủ đề mầm non 3 phim ' + J);
@@ -8249,7 +8283,7 @@ test('english-film-mn: PHIM2 – phim mầm non: mỗi chủ đề 3 phim (Gặp
   eq(r.bad, 0, 'không âm báo sai');
   assert(r.seen2 >= 1 && r.v2 === 1 && r.seenTopic >= 1 && r.v1 === 0 && r.seen3 === 0, 'sổ xem ghi theo từng phim (chủ đề vẫn có dấu đã xem) ' + J);
   assert(r.cards >= 9 && /Cáo và các bạn|Fox and Friends/.test(r.shelf) && !/cao-mn/.test(r.shelf), 'kệ hiện đủ 9 phim, tên bộ dễ đọc ' + J);
-  assert(r.r2 && !r.r3, '🔁 chỉ trên phim đã xem ' + J);
+  assert(r.r2 && !r.r3, '✓ chỉ trên phim đã xem ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 test('english-film-g1: PHIM3 – lớp 1: 12 chủ đề × 2 phim (phim 2 "Chuyện nhà Nam", bộ nha-nam, ep 1–12, có một nhịp choose), mọi phim qua en_film_check, ≤ 12 emoji; chạy hết phim 2 của 3 chủ đề: phụ đề bật, từ đích tô sáng, có ➡️ phim tiếp; kệ "Chuyện nhà Nam"', async () => {
@@ -8271,9 +8305,9 @@ test('english-film-g1: PHIM3 – lớp 1: 12 chủ đề × 2 phim (phim 2 "Chuy
       const t0=Date.now(); while(!host.querySelector('.escn-end') && Date.now()-t0<90000){ if(!wrap.classList.contains('nocap') && host.querySelector('.escn-w')) cap=true; if(host.querySelector('.escn-w.key')) key=true; await w(30); }
       o.ends.push(!!host.querySelector('.escn-end')); o.cap.push(cap); o.key.push(key); o.next.push(!!host.querySelector('.escn-next')); stop(); }
     host.remove(); o.bad=bad; sfx.bad=sb;
-    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
-    document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelectorAll('.ewfilm').length>=24);
-    o.cards=document.querySelectorAll('.ewfilm').length; o.shelf=[...document.querySelectorAll('.ewshelf h3')].map(h=>h.textContent).join('|');
+    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewback').click(); await w(300);
+    document.querySelector('.ewdoor[data-go="cinema"]').click(); await until(()=>document.querySelector('.ewser[data-series="nha-nam"]')); document.querySelector('.ewser[data-series="nha-nam"]').click(); await w(200);
+    o.cards=document.querySelectorAll('.ewgridbox .ewfilm').length; o.shelf=[...document.querySelectorAll('.ewser b')].map(h=>h.textContent).join('|');
     goHome(); await w(200); return o; })()`);
   const J = JSON.stringify(r);
   assert(r.topics === 12 && r.two, '12 chủ đề lớp 1, mỗi chủ đề 2 phim ' + J);
@@ -8282,8 +8316,51 @@ test('english-film-g1: PHIM3 – lớp 1: 12 chủ đề × 2 phim (phim 2 "Chuy
   assert(r.ends.every(Boolean) && r.cap.every(Boolean) && r.key.every(Boolean), 'chạy hết, phụ đề bật, từ đích tô sáng ' + J);
   assert(r.next[0] && r.next[1], '➡️ phim tiếp trong bộ ' + J);
   eq(r.bad, 0, 'không âm báo sai');
-  assert(r.cards >= 24 && /Chuyện nhà Nam|Nam's Family/.test(r.shelf), 'kệ có bộ Chuyện nhà Nam ' + J);
+  assert(r.cards === 12 && /Chuyện nhà Nam|Nam's Family/.test(r.shelf), 'kệ có bộ Chuyện nhà Nam, chọn bộ thì hiện 12 phim ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ to), dải chọn bộ, lưới cuộn dọc theo chủ đề (iPad 3 cột, điện thoại 2 cột), không cuộn ngang; bìa riêng 9 phim mầm non khác nhau (≤ 85% giống); dấu Mới/✓/viền thở; màn Nghe có hàng Phim của chủ đề, không còn cửa Hoạt cảnh; nút 🍿 ở màn chọn chủ đề', async () => {
+  for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneSE']) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+      window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
+      store.set('enScn', {animals:[EnSeen.day()]}); store.set('enwTopic','animals'); openGame('enworld'); await w(400);
+      document.querySelector('.ewdoor[data-door="listen"]').click(); await until(()=>document.querySelectorAll('.ewtfilms .ewfilm').length>=3);
+      o.tf=[...document.querySelectorAll('.ewtfilms .ewfilm')].map(b=>b.dataset.id).join(','); o.sceneDoor=!!document.querySelector('.ewd-scene, .ewdoor[data-go="scene"], .ewdoor[data-go="cinema"]');
+      document.querySelector('.ewtfilms .ewfilm[data-id="animals-film2"]').click(); await until(()=>document.querySelector('.escn-key')); o.pre=document.querySelector('.ewtitle').textContent;
+      document.querySelector('.ewback').click(); await w(300); document.querySelector('.ewback').click(); await w(300); document.querySelector('.ewback').click(); await w(300);
+      o.cineBtn=!!document.querySelector('.ewextra .ewdoor[data-go="cinema"]'); document.querySelector('.ewdoor[data-go="cinema"]').click();
+      await until(()=>document.querySelector('.ewgridbox .ewfilm')); await until(()=>[...document.querySelectorAll('.ewcov img')].every(i=>i.classList.contains('on')), 20000);
+      o.week=document.querySelectorAll('.ewweek').length; const wk=document.querySelector('.ewweek'); o.wkId=wk && wk.dataset.id; o.wkDup=document.querySelectorAll('.ewweek .ewfilm').length; o.wkMark=!!document.querySelector('.ewgridbox .ewfilm[data-id="'+o.wkId+'"] .ewwk');
+      o.sers=[...document.querySelectorAll('.ewser')].map(b=>b.dataset.series+':'+b.getAttribute('aria-pressed')).join(',');
+      const scr=[...document.querySelectorAll('.ewcinema *')].filter(e=>e.scrollWidth>e.clientWidth+2 && !e.closest('.ewsers.many') && getComputedStyle(e).overflowX!=='visible'); o.hscroll=scr.map(e=>e.className).slice(0, 3).join('|');
+      o.wide=document.querySelector('.ew').scrollWidth>innerWidth+1 || document.documentElement.scrollWidth>innerWidth+1;
+      const row=document.querySelector('.ewgridbox .ewgrid'), cs=[...row.querySelectorAll('.ewfilm')].map(c=>c.getBoundingClientRect()); o.cols=new Set(cs.map(c=>Math.round(c.top))).size ? cs.filter(c=>Math.round(c.top)===Math.round(cs[0].top)).length : 0; o.inside=cs.every(c=>c.left>=-1 && c.right<=innerWidth+1);
+      o.groups=[...document.querySelectorAll('.ewgh')].length;
+      /* chọn bộ mầm non: 9 phim, bìa khác nhau */
+      document.querySelector('.ewser[data-series="cao-mn"]').click(); await w(200); await until(()=>[...document.querySelectorAll('.ewgridbox .ewcov img')].every(i=>i.classList.contains('on')), 20000);
+      const cards=[...document.querySelectorAll('.ewgridbox .ewfilm')]; o.mn=cards.length; o.mnGroups=document.querySelectorAll('.ewgh').length;
+      o.newTag=cards.filter(c=>c.querySelector('.ewnewtag')).length; o.ok=cards.filter(c=>c.querySelector('.ewok')).map(c=>c.dataset.id).join(','); o.cls=(document.querySelector('.ewfilm.ewnext')||{}).className; o.rm=matchMedia('(prefers-reduced-motion: reduce)').matches; o.next=cards.filter(c=>c.classList.contains('ewnext')).map(c=>c.dataset.id).join(',');
+      o.anim=getComputedStyle(document.querySelector('.ewfilm.ewnext')).animationName; o.wkMark=!!document.querySelector('.ewgridbox .ewfilm[data-id="'+o.wkId+'"] .ewwk');
+      const px=async src=>{ const im=new Image(); im.src=src; await im.decode(); const c=document.createElement('canvas'); c.width=80; c.height=50; const x=c.getContext('2d'); x.drawImage(im, 0, 0, 80, 50); return x.getImageData(0, 0, 80, 50).data; };
+      const P=[]; for(const c of cards) P.push(await px(c.querySelector('img').src)); let mx=0, pair='';
+      for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ let s=0; for(let k=0;k<P[i].length;k+=4) if(Math.abs(P[i][k]-P[j][k])+Math.abs(P[i][k+1]-P[j][k+1])+Math.abs(P[i][k+2]-P[j][k+2])<30) s++; const f=s/(P[i].length/4); if(f>mx){ mx=f; pair=cards[i].dataset.id+'~'+cards[j].dataset.id; } }
+      o.sim=+mx.toFixed(3); o.pair=pair; o.cache=EnScene.covers.size<=EnScene.COVER_MAX;
+      return o; })()`);
+    const J = vp + ' ' + JSON.stringify(r);
+    eq(r.tf, 'animals-scene,animals-film2,animals-film3', 'màn Nghe: hàng Phim của chủ đề đủ 3 phim ' + J); assert(!r.sceneDoor, 'không còn cửa Hoạt cảnh / Rạp phim ở màn Nghe ' + J);
+    assert(/Where Is My Cat/.test(r.pre), 'chạm thẻ mở xem trước đúng phim ' + J);
+    assert(r.cineBtn, 'nút 🍿 Rạp phim ở màn chọn chủ đề ' + J);
+    assert(r.week === 1 && r.wkDup === 0 && r.wkMark, 'Phim của tuần chỉ một thẻ to, trong lưới chỉ có dấu 📅 ' + J);
+    assert(/cao-g1:true/.test(r.sers) && /cao-mn:false/.test(r.sers) && /nha-nam/.test(r.sers), 'dải chọn bộ, mặc định bộ của lớp 1 ' + J);
+    assert(!r.hscroll && !r.wide && r.inside, 'không cuộn ngang, thẻ nằm trọn chiều ngang ' + J);
+    eq(r.cols, vp === 'ipad' ? 3 : vp === 'ipadPortrait' ? 3 : 2, 'số cột ' + J);
+    assert(r.mn === 9 && r.mnGroups === 3, 'bộ mầm non: 9 phim chia 3 chủ đề ' + J);
+    assert(r.newTag === 8 && r.ok === 'animals-scene' && r.next === 'animals-film2' && (r.rm ? r.anim === 'none' : /ewbreath/.test(r.anim)), 'dấu Mới / ✓ / viền thở cho phim nên xem tiếp ' + J);
+    assert(r.sim <= 0.85, 'bìa 9 phim mầm non đôi một khác nhau ' + J); assert(r.cache, 'giữ tối đa 60 bìa');
+    eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+    await ev(`document.querySelector('.ewser[data-series="cao-g1"]').click()`); await sleep(1200); await shot('ew1-cinema-' + vp);
+  }
 });
 test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; từ nhóm B bị giữ khỏi Gặp từ, Ôn vui, Trò Tiếng Anh khi đang đo (giả lập 21 ngày); mỗi từ hỏi 2 lần ở 2 vị trí; Chỉ tranh không đúng sai; câu đọc kết quả; chép không tên; bỏ dở không lưu', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
@@ -8580,7 +8657,7 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
   const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(100); return !!f(); };
     const T0=EnScene.T, SR=window.speakRaw; EnScene.T={wait:[300, 200], ask:[2000, 4000], do:200, sing:100, choose:300}; window.speakRaw=()=>new Promise(r=>setTimeout(r,60));
     store.set('enwTopic', 'g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(300);
-    o.door=!!document.querySelector('.ewdoor[data-go="scene"]'); document.querySelector('.ewdoor[data-go="scene"]').click(); await until(()=>document.querySelector('.escn-key'));
+    await until(()=>document.querySelector('.ewtfilms .ewfilm')); o.door=document.querySelectorAll('.ewtfilms .ewfilm').length>=2; document.querySelector('.ewtfilms .ewfilm').click(); await until(()=>document.querySelector('.escn-key'));
     o.keys=document.querySelectorAll('.escn-key').length; o.tips=/Hỏi con/.test(document.querySelector('.ew').textContent);
     document.querySelector('.escn-go').click(); await until(()=>document.querySelector('.escn-w')); o.sub=document.querySelectorAll('.escn-w').length; o.canvas=!!document.querySelector('.escn-stage canvas');
     const W=document.querySelector('.escn-w'); W.click(); await w(150); o.tip=!!document.querySelector('.escn-tip');
@@ -8602,7 +8679,7 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
     for(let i=0;i<5;i++){ o.lv.push(document.querySelector('.ewoops').dataset.level); document.querySelector('.ewpair[data-ok="1"]').click(); await w(2100); } goHome(); return o; })()`);
   assert(pr.lv[0] === 'easy' && pr.lv.includes('hard'), 'bắt đầu cặp dễ, đúng liền thì thêm cặp khó ' + pr.lv);
   for (const vp of ['phone', 'phoneLand']) { await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` });
-    const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic','g1-park'); openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(200); document.querySelector('.ewdoor[data-go="scene"]').click(); await w(900);
+    const f = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); store.set('enwTopic','g1-park'); openGame('enworld'); await w(400); document.querySelector('.ewdoor[data-door="listen"]').click(); await w(200); await w(600); document.querySelector('.ewtfilms .ewfilm').click(); await w(900);
       document.querySelector('.escn-go').click(); await w(800); const r=document.querySelector('.escn-stage').getBoundingClientRect(); return {w:r.width>100, over:r.right>innerWidth+1, wide:document.querySelector('.ew').scrollWidth>innerWidth+1}; })()`);
     assert(f.w && !f.over && !f.wide, vp + ': hoạt cảnh vừa khung ' + JSON.stringify(f)); await shot('english-scene-' + vp); }
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
@@ -8638,7 +8715,7 @@ test('english-g1-term2: bản 185 – lớp 1 học kỳ 2: 12 chủ đề có t
     document.querySelector('.ewpair[data-ok="1"]').click(); await w(1900); o.pairDot=document.querySelectorAll('.ewdots i.on').length;
     goHome(); await w(200); settings.enBook=null; return o; })()`);
   eq(d.first, 'g1-toys', 'chọn Global Success Unit 14 → Hộp đồ chơi lên đầu'); assert(d.school, 'có dấu 🏫');
-  eq(d.extra, 'letters,fun', 'học kỳ 2 có chữ cái, đủ từ thì có Ôn vui'); assert(d.walkers >= 1, 'chủ đề quen rồi có bạn nhỏ đi lại');
+  eq(d.extra, 'cinema,letters,fun', 'học kỳ 2 có chữ cái, đủ từ thì có Ôn vui (🍿 Rạp phim đứng đầu từ EW1)'); assert(d.walkers >= 1, 'chủ đề quen rồi có bạn nhỏ đi lại');
   eq(d.nl, 13, '13 chữ'); assert(!d.viet, 'màn chữ tiếng Anh không có chữ tiếng Việt'); eq(d.lbig, 'b', 'trang chữ b');
   eq(d.opts, 3, 'nghe âm đầu: 3 tranh'); eq(d.dot, 2, 'đúng thì sang lượt sau'); eq(d.bad, 0, 'sai không âm báo sai'); assert(d.trace, 'tô chữ có khung vẽ');
   assert(d.fun === 3 && d.funDot === 2, 'Ôn vui chạy ' + JSON.stringify(d)); assert(/pairs/.test(d.play) && d.pairs === 2 && d.pairDot === 2, 'cặp âm một / nhiều ' + JSON.stringify(d));
@@ -8697,7 +8774,7 @@ test('english-g1: bản 182 – tiếng Anh lớp 1 học kỳ 1: 5 chủ đề 
     o.only=[...new Set(Array.from({length:40}, ()=>T(pick(ENG[1])().topic)))]; return o; })()`);
   eq(d.ids.slice(0, 5).join(','), 'g1-hello,g1-school,g1-colours,g1-family,g1-numbers', 'chủ đề lớp 1 trước'); eq(d.rev, 3, 'ba chủ đề mầm non để ôn');
   assert(d.quiet, 'học kỳ 1: chữ tiếng Anh nhỏ (en-quiet)'); assert(!d.unit && !d.unit2, 'màn của bé không có tên/số Unit sách');
-  eq(d.listen, 'scene,cinema,story,chant,rhyme', 'chủ đề Đếm có đồng dao Buckle My Shoe; cửa 🍿 Rạp phim (PHIM0)'); assert(/fetch/.test(d.play2) && !/fetch/.test(d.play), 'Nghe và đưa chỉ ở chủ đề có cảnh');
+  eq(d.listen, 'story,chant,rhyme', 'chủ đề Đếm có đồng dao Buckle My Shoe'); assert(/fetch/.test(d.play2) && !/fetch/.test(d.play), 'Nghe và đưa chỉ ở chủ đề có cảnh');
   eq(d.focus, 'g1-school', 'Trò Tiếng Anh mở cho đúng chủ đề'); assert(d.only.every(t => /Cặp sách|Mẫu câu|Lời cô giáo|Ôn lại/.test(t)), 'chỉ hỏi chủ đề đang mở ' + d.only.join(','));
   await shot('english-g1-world');
   // Nghe và đưa theo chủ đề: mở thẳng cảnh soạn cặp, bạn nhờ đồ của chủ đề

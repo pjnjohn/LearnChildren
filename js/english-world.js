@@ -429,6 +429,7 @@ function startEnWorld(stage){
       b.dataset.id=t.id; b.style.setProperty('--tc', t.c); b.onclick=()=>{ sfx.boing(); topic=t; store.set('enwTopic', t.id); doors(); }; g.appendChild(b); });
     /* lối phụ: 🔤 chữ cái (lớp 1 học kỳ 2 trở lên), 🔁 Ôn vui (vài ngày một lần, khi đã gặp đủ từ) */
     const extra=el('div','ewextra');
+    if(typeof EnScene==='object'){ const bk=el('button','ewdoor ewd-cinema', `<span class="ewdi">🍿</span><b>${tr('Rạp phim','Cinema')}</b><small>${tr('Mọi phim của bé','All your films')}</small>`); bk.dataset.go='cinema'; bk.onclick=()=>{ sfx.boing(); cinema(); }; extra.appendChild(bk); }
     if(LV>1 || (LV===1 && enTerm()===2)){ const bl=el('button','ewdoor ewd-letters', `<span class="ewdi">🔤</span><b>${tr('Chữ cái tiếng Anh','English letters')}</b><small>🌍 b · m · h · t…</small>`); bl.dataset.go='letters'; bl.onclick=()=>{ sfx.boing(); letters(); }; extra.appendChild(bl); }
     if(EnFun.due()){ const br=el('button','ewdoor ewd-fun', `<span class="ewdi">🔁</span><b>${tr('Ôn vui với cáo','Fun review')}</b><small>${tr('Mấy từ lâu rồi chưa gặp','Words we haven\'t met lately')}</small>`); br.dataset.go='fun'; br.onclick=()=>{ sfx.boing(); fun(); }; extra.appendChild(br); }
     root.appendChild(g); if(extra.children.length) root.appendChild(extra);
@@ -515,9 +516,9 @@ function startEnWorld(stage){
     clear(); const t=topic;
     root.append(head('🎧 '+tr('Nghe','Listen'), doors), pal('Bé nghe truyện hay hát chant cùng mình?','A story or a chant?', true));
     const g=el('div','ewdoors ewtwo');
-    /* bản 186: 🎬 hoạt cảnh có phụ đề – kịch bản nạp khi bé mở (js/en-scenes/), xem lại nhiều ngày */
-    if(typeof EnScene==='object'){ const n=EnScene.seen(t.id), bv=el('button','ewdoor ewd-scene', `<span class="ewdi">🎬</span><b>${tr('Hoạt cảnh','Scene')}</b><small>${n ? '🔁' : ''}</small>`); bv.dataset.go='scene'; bv.onclick=()=>{ sfx.boing(); scene(); }; g.appendChild(bv); g.classList.remove('ewtwo');
-      const bk=el('button','ewdoor ewd-cinema', `<span class="ewdi">🍿</span><b>${tr('Rạp phim','Cinema')}</b><small>${tr('Mọi phim của bé','All your films')}</small>`); bk.dataset.go='cinema'; bk.onclick=()=>{ sfx.boing(); cinema(); }; g.appendChild(bk); }
+    /* EW1: 🎬 Phim của chủ đề – thẻ bìa như Rạp phim (thay hai cửa Hoạt cảnh / Rạp phim) */
+    if(typeof EnScene==='object'){ const sec=el('div','ewtfilms'), my=gen; sec.appendChild(el('h3', null, '🎬 '+tr('Phim của chủ đề','Topic films'))); const row=el('div','ewgrid'); sec.appendChild(row); root.appendChild(sec);
+      EnScene.forTopic(t).then(()=>{ if(my!==gen) return; const L=topicFilms(t); if(!L.length){ sec.remove(); return; } L.forEach(x=>row.appendChild(filmCard(x, {back:listen}))); }); }
     const bs=el('button','ewdoor ewd-story', `<span class="ewdi">📖</span><b>${t.story.en}</b><small>${LANG==='vi' ? t.story.vi : ''}</small>`); bs.dataset.go='story'; bs.onclick=()=>{ sfx.boing(); story(); };
     g.appendChild(bs);
     if(t.chant){ const bc=el('button','ewdoor ewd-chant', `<span class="ewdi">🎵</span><b>${t.chant.en}</b><small>${LANG==='vi' ? t.chant.vi : ''}</small>`); bc.dataset.go='chant'; bc.onclick=()=>{ sfx.boing(); chant(); }; g.appendChild(bc); }
@@ -538,29 +539,49 @@ function startEnWorld(stage){
     if(w && Date.now()-w.at<5*86400e3){ const f=F.find(x=>x.id===w.id); if(f) return f; }
     if(cur){ store.set('enFilmWeek', {id:cur.id, at:Date.now()}); return cur; } return null; }
   function filmTitle(x){ const t=EN_TOPICS.find(y=>y.id===x.topic); return x.title ? enSp(x.title) : (t ? enSp(t.en) : x.id); }
+  function topicFilms(t){ const seen=new Set(), first=EnScene.of(t.id); return EnScene.all().filter(x=>x && x.topic===t.id && x.id && !seen.has(x.id) && seen.add(x.id)).sort((a, b)=>(b===first)-(a===first) || (a.ep || 0)-(b.ep || 0)); }
+  function seriesName(k){ const n=/^lv(\d+)$/.exec(k), sn=(window.EN_SERIES || {})[k]; return n ? (n[1]==='0' ? tr('Mầm non','Preschool') : tr('Lớp '+n[1],'Grade '+n[1])) : Array.isArray(sn) ? tr(sn[0], sn[1]) : (sn || k); }
+  /* phim nên xem tiếp: phim đầu tiên chưa xem của bộ (theo ep) */
+  function nextUp(F, k){ return F.filter(f=>seriesOf(f)===k).sort((a, b)=>(a.ep || 0)-(b.ep || 0)).find(f=>!EnScene.seen(EnScene.key(f))) || null; }
+  /* EW1: thẻ phim – bìa vẽ sau (mỗi lần một bìa), dấu Mới / ✓ / 📅, viền thở cho phim nên xem tiếp */
+  function filmCard(x, o={}){ const seen=EnScene.seen(EnScene.key(x))>0, t=EN_TOPICS.find(y=>y.id===x.topic);
+    const b=el('button','ewfilm'+(seen ? ' ewseen' : ' ewnew')+(o.next ? ' ewnext' : ''), `<span class="ewcov"><img alt="">${o.week || seen ? `<span class="ewmarks">${o.week ? '<i class="ewwk">📅</i>' : ''}${seen ? '<i class="ewok">✓</i>' : ''}</span>` : ''}${seen ? '' : `<i class="ewnewtag">${tr('Mới','New')}</i>`}</span><b>${filmTitle(x)}</b>`);
+    b.dataset.id=x.id; if(t) b.style.setProperty('--tc', t.c); EnScene.coverLater(b.querySelector('img'), x); b.onclick=()=>{ sfx.boing(); playFilm(x, o.back || cinema); }; return b; }
+  let cineSer='';
   function cinema(){
-    clear(); const my=gen; root.append(head('🍿 '+tr('Rạp phim','Cinema'), topic ? listen : topics)); const box=el('div','ewcinema'); root.appendChild(box);
+    clear(); const my=gen; root.append(head('🍿 '+tr('Rạp phim','Cinema'), topics)); const box=el('div','ewcinema'); root.appendChild(box);
     const files=LV===0 ? ['mn'] : LV===1 ? ['mn', 'g1'] : ['g'+(LV-1), 'g'+LV];
     Promise.all(files.map(f=>EnScene.load(f))).then(()=>{ if(my!==gen) return; const F=films(); box.innerHTML='';
       if(!F.length){ box.appendChild(pal('Rạp phim chưa có phim cho bé, mình nghe truyện nhé!','No films yet – try a story!', true)); return; }
-      const card=x=>{ const b=el('button','ewfilm', `<img alt="" src="${EnScene.cover(x)}"><b>${filmTitle(x)}</b><small>${EnScene.seen(EnScene.key(x)) ? '🔁' : ''}</small>`); b.dataset.id=x.id; b.onclick=()=>{ sfx.boing(); playFilm(x); }; return b; };
       const wk=weekFilm(F);
-      if(wk){ const r=el('div','ewshelf ewweek'); r.appendChild(el('h3', null, '📅 '+tr('Phim của tuần','Film of the week'))); const row=el('div','ewfilms'); row.appendChild(card(wk)); r.appendChild(row); box.appendChild(r); }
+      /* 1. băng Phim của tuần: một thẻ ngang to, không lặp thành thẻ thứ hai */
+      if(wk){ const b=el('button','ewweek', `<span class="ewcov"><img alt=""></span><span class="ewwt"><small>📅 ${tr('Phim của tuần','Film of the week')}</small><b>${filmTitle(wk)}</b><small>${seriesName(seriesOf(wk))}${wk.ep ? ' · '+tr('Tập '+wk.ep, 'Episode '+wk.ep) : ''}</small></span><span class="ewplay">▶</span>`);
+        b.dataset.id=wk.id; const t=EN_TOPICS.find(y=>y.id===wk.topic); if(t) b.style.setProperty('--tc', t.c); EnScene.coverLater(b.querySelector('img'), wk); b.onclick=()=>{ sfx.boing(); playFilm(wk, cinema); }; box.appendChild(b); }
+      /* 2. dải chọn bộ: mặc định bộ của cấp bé đang học */
       const groups={}; F.forEach(x=>{ (groups[seriesOf(x)]=groups[seriesOf(x)] || []).push(x); });
-      Object.entries(groups).forEach(([k, L])=>{ const n=/^lv(\d+)$/.exec(k), sn=(window.EN_SERIES || {})[k], name=n ? (n[1]==='0' ? tr('Mầm non','Preschool') : tr('Lớp '+n[1],'Grade '+n[1])) : Array.isArray(sn) ? tr(sn[0], sn[1]) : (sn || k);
-        const r=el('div','ewshelf'); r.appendChild(el('h3', null, '🎬 '+name)); const row=el('div','ewfilms'); L.sort((a, b)=>(a.ep || 0)-(b.ep || 0)).forEach(x=>row.appendChild(card(x))); r.appendChild(row); box.appendChild(r); }); });
+      const lvOf=k=>{ const l=EnScene.lvlOf(groups[k][0]); return l==='mn' ? 0 : +l; }, keys=Object.keys(groups).sort((a, b)=>lvOf(b)-lvOf(a));
+      if(!groups[cineSer]) cineSer=keys.find(k=>lvOf(k)===LV) || keys[0];
+      const strip=el('div','ewsers'+(keys.length>4 ? ' many' : '')), grid=el('div','ewgridbox');
+      const show=()=>{ grid.innerHTML=''; strip.querySelectorAll('.ewser').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.series===cineSer)));
+        const L=groups[cineSer].slice().sort((a, b)=>(a.ep || 0)-(b.ep || 0)), nx=nextUp(F, cineSer), byT=[];
+        L.forEach(x=>{ let g=byT.find(y=>y.id===x.topic); if(!g) byT.push(g={id:x.topic, L:[]}); g.L.push(x); });
+        /* một lưới liền; tiêu đề chủ đề chỉ khi bộ có chủ đề nhiều phim (bộ một phim mỗi chủ đề: viền thẻ theo màu chủ đề là đủ) */
+        const multi=byT.some(g=>g.L.length>1), row=el('div','ewgrid'); grid.appendChild(row);
+        byT.forEach(g=>{ const t=EN_TOPICS.find(y=>y.id===g.id); if(multi) row.appendChild(el('h3','ewgh', t ? `<span>${t.ic}</span> ${enSp(t.en)}` : g.id));
+          g.L.forEach(x=>row.appendChild(filmCard(x, {week:x===wk, next:x===nx}))); }); };
+      keys.forEach(k=>{ const f=groups[k].slice().sort((a, b)=>(a.ep || 0)-(b.ep || 0))[0], c=(EnScene.scenesOf(f)[0].cast || ['fox'])[0];
+        const b=el('button','ewser', `<span>${EnScene.CAST[c] || '🦊'}</span><b>${seriesName(k)}</b>`); b.dataset.series=k; b.onclick=()=>{ if(cineSer===k) return; sfx.tap(); cineSer=k; show(); }; strip.appendChild(b); });
+      if(keys.length>4){ const wrap=el('div','ewserwrap'), l=el('button','ewsarr','‹'), r=el('button','ewsarr','›'); l.onclick=()=>strip.scrollBy({left:-240, behavior:'smooth'}); r.onclick=()=>strip.scrollBy({left:240, behavior:'smooth'}); wrap.append(l, strip, r); box.appendChild(wrap); }
+      else box.appendChild(strip);
+      box.appendChild(grid); show(); });
   }
-  function playFilm(x){
-    clear(); const my=gen; root.append(head('🎬 '+filmTitle(x), cinema)); const box=el('div','escn-box'+(EnScene.lvlOf(x)==='mn' ? ' escn-mn' : '')); root.appendChild(box);
+  function playFilm(x, back=cinema){
+    clear(); const my=gen; root.append(head('🎬 '+filmTitle(x), back)); const box=el('div','escn-box'+(EnScene.lvlOf(x)==='mn' ? ' escn-mn' : '')); root.appendChild(box);
     if(EnScene.dayFull()){ box.appendChild(pal('Hôm nay mình xem đủ phim rồi. Mai mình xem tiếp nhé!','That\'s enough films for today. More tomorrow!', true)); return; }
-    EnScene.preview(box, x, ()=>{ if(my!==gen) return; const stop=EnScene.play(box, x, {back:cinema, next:()=>nextFilm(x), playNext:f=>playFilm(f)}); chantStop=stop; });
+    EnScene.preview(box, x, ()=>{ if(my!==gen) return; const stop=EnScene.play(box, x, {back, next:()=>nextFilm(x), playNext:f=>playFilm(f, back)}); chantStop=stop; });
   }
-  function scene(){
-    clear(); const t=topic, my=gen; root.append(head('🎬 '+tr(t.vi, t.en), listen)); const box=el('div','escn-box'+(t.lvl==='mn' ? ' escn-mn' : '')); root.appendChild(box);
-    box.appendChild(pal('Mình xem trước 3 từ nhé! Bé chạm để nghe.','Three words first! Tap to listen.', true));
-    EnScene.forTopic(t).then(sc=>{ if(my!==gen) return; if(!sc){ box.innerHTML=''; box.appendChild(pal('Hoạt cảnh này chưa có, bé nghe truyện nhé!','No scene yet – try the story!', true)); return; }
-      EnScene.preview(box, sc, ()=>{ if(my!==gen) return; const stop=EnScene.play(box, sc, {back:listen}); chantStop=stop; }); });
-  }
+  /* lối gọi cũ: mở phim 1 của chủ đề */
+  function scene(){ const t=topic; EnScene.forTopic(t).then(sc=>{ if(sc) playFilm(sc, listen); }); }
   function story(){
     clear(); const box=el('div','ewstory'); root.appendChild(box);
     const stop=startStories(box, {story:enwStory(topic), back:()=>{ chantStop=null; if(stop) stop(); listen(); }, noQuiz:true}); chantStop=stop;
