@@ -35,6 +35,13 @@ const EnFig = {
     baby:  {hr:.25, hy:-.68, by:-.33, bx:.17, bry:.15, sy:-.42, sx:.13, py:-.2, px:.075, at:.075, lt:.09, al:.2},
     bird:  {hr:.18, hy:-.72, by:-.38, bx:.2, bry:.21, sy:-.47, sx:.17, py:-.18, px:.06, at:.1, lt:.03, al:.2} },
   has(n){ return !!this.DEF[n]; },
+  /* EW5: ảnh nhỏ một nhân vật (mặt + vai), vẽ một lần rồi giữ – cho bong bóng lời, thẻ từ */
+  icons:{},
+  icon(n, px=128, pose='idle', full=false){ const k=n+px+pose+full; if(this.icons[k]) return this.icons[k]; let u='';
+    try{ const c=document.createElement('canvas'); c.width=px; c.height=px; const x=c.getContext('2d'), D=this.DEF[n], R=this.RIG[D.k], h=px*0.5/(R.hr*1.25+0.02)/1.0;
+      if(full) this.draw(x, n, {x:px*0.5, y:px*0.97, h:px*(D.ear==='long' ? 0.72 : 0.84), facing:1, pose, t:0.4, st:{bn:99}});   // cả người (thẻ từ)
+      else this.draw(x, n, {x:px/2, y:px*0.5-(R.hy*h), h:h*0.9, facing:1, pose, t:0.4, st:{bn:99}}); u=c.toDataURL('image/png'); c.width=0; }catch(e){}
+    return this.icons[k]=u; },
   names(){ return Object.keys(this.DEF); },
   stats:{draws:0, mouthMax:{}, blinks:0},
   /* tư thế → vị trí hai bàn tay, hai bàn chân, độ nhún, nghiêng đầu, mắt */

@@ -88,9 +88,9 @@ const EnProbe = {
 function startEnProbe(stage){
   const R0=EnProbe.run; stage.innerHTML='';
   const root=el('div','ew enprobe'); stage.appendChild(root);
-  if(!R0){ root.appendChild(el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span>${tr('Bố mẹ mở trò này ở khu bố mẹ nhé!','Open this from the parents\' area.')}</span>`)); return null; }
+  if(!R0){ root.appendChild(el('div','ewbub ewfox', `${typeof enwFox==="function" ? enwFox() : "🦊"}<span>${tr('Bố mẹ mở trò này ở khu bố mẹ nhé!','Open this from the parents\' area.')}</span>`)); return null; }
   const words=R0.A.concat(R0.B), L=EnProbe.plan(words), R={}; let i=0, alive=true, busy=false;
-  const bub=el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span>${tr('Con nghe rồi chạm vào tranh nhé!','Listen, then tap the picture!')}</span>`);
+  const bub=el('div','ewbub ewfox', `${typeof enwFox==="function" ? enwFox() : "🦊"}<span>${tr('Con nghe rồi chạm vào tranh nhé!','Listen, then tap the picture!')}</span>`);
   const dots=el('div','ewdots enpdots'), hear=el('button','btn enphear','🔊'), grid=el('div','enpgrid');
   hear.setAttribute('aria-label', tr('Nghe lại','Listen again')); hear.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(L[i].w, 'en'); };
   for(let k=0; k<L.length; k+=4) dots.appendChild(el('i'));

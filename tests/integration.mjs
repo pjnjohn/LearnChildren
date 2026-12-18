@@ -8329,7 +8329,7 @@ test('ew1-cinema: EW1 – Rạp phim: băng Phim của tuần (chỉ một thẻ
       o.tf=[...document.querySelectorAll('.ewtfilms .ewfilm')].map(b=>b.dataset.id).join(','); o.sceneDoor=!!document.querySelector('.ewd-scene, .ewdoor[data-go="scene"], .ewdoor[data-go="cinema"]');
       document.querySelector('.ewtfilms .ewfilm[data-id="animals-film2"]').click(); await until(()=>document.querySelector('.escn-key')); o.pre=document.querySelector('.ewtitle').textContent;
       document.querySelector('.ewback').click(); await w(300); document.querySelector('.ewback').click(); await w(300); document.querySelector('.ewback').click(); await w(300);
-      o.cineBtn=!!document.querySelector('.ewextra .ewdoor[data-go="cinema"]'); document.querySelector('.ewdoor[data-go="cinema"]').click();
+      o.cineBtn=!!document.querySelector('.eiplace.ewdoor[data-go="cinema"]'); document.querySelector('.ewdoor[data-go="cinema"]').click();
       await until(()=>document.querySelector('.ewgridbox .ewfilm')); await until(()=>[...document.querySelectorAll('.ewcov img')].every(i=>i.classList.contains('on')), 20000);
       o.week=document.querySelectorAll('.ewweek').length; const wk=document.querySelector('.ewweek'); o.wkId=wk && wk.dataset.id; o.wkDup=document.querySelectorAll('.ewweek .ewfilm').length; o.wkMark=!!document.querySelector('.ewgridbox .ewfilm[data-id="'+o.wkId+'"] .ewwk');
       o.sers=[...document.querySelectorAll('.ewser')].map(b=>b.dataset.series+':'+b.getAttribute('aria-pressed')).join(',');
@@ -8420,9 +8420,52 @@ test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× 
     const by={}; __lt.forEach(([p, s, d])=>{ const x=by[p]||(by[p]={n:0, max:0, sum:0}); x.n++; x.sum+=d; x.max=Math.max(x.max, d); });
     return {by, big:__lt.filter(x=>x[2]>=300), anims:A}; })()`);
   console.log('   animation đang chạy mỗi màn:', JSON.stringify(r.anims));
+  console.log('   đoạn chặn mỗi màn (ms):', JSON.stringify(r.by));
   await send('Emulation.setCPUThrottlingRate', { rate: 1 }); await send('Emulation.setEmulatedMedia', { features: [] });
   eq(r.big.map(x => x.join(':')).join(' | '), '', 'không có đoạn chặn giao diện ≥ 300 ms (CPU chậm 6×) ' + JSON.stringify(r.by));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('ew5-island: EW5 – đảo tiếng Anh: mọi chủ đề của bé có một nơi, không đè nhau, vùng chạm ≥ 56 px; chạm vào đúng chủ đề; có Rạp phim; điện thoại dọc cuộn dọc vừa chiều ngang; màn chủ đề là cảnh có 3 vật cửa, từ là nhân vật chạm được', async () => {
+  const out = {};
+  for (const [vp, lv, term] of [['ipad', 'mn', 1], ['ipad', 1, 1], ['phone', 1, 2], ['ipadPortrait', 1, 2]]) {
+    await viewport(vp); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:${JSON.stringify(lv)}, enTerm:${term}})); localStorage.setItem('enwTopic', '')` }); pageErrors = [];
+    const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.speakRaw=t=>{ o.said=(o.said||'')+t+'|'; return Promise.resolve(); }; window.say=()=>Promise.resolve();
+      openGame('enworld'); await w(900);
+      const P=[...document.querySelectorAll('.eiplace')], T=P.filter(b=>b.dataset.id), R=P.map(b=>b.getBoundingClientRect());
+      o.ids=T.map(b=>b.dataset.id); o.rev=T.filter(b=>b.classList.contains('eirev')).map(b=>b.dataset.id);
+      o.minHit=Math.round(Math.min(...R.map(r=>Math.min(r.width, r.height)))); o.minW=Math.round(Math.min(...R.map(r=>r.width)));
+      let ov=0; for(let i=0;i<R.length;i++) for(let j=i+1;j<R.length;j++){ const a=R[i], b=R[j], x=Math.max(0, Math.min(a.right, b.right)-Math.max(a.left, b.left)), y=Math.max(0, Math.min(a.bottom, b.bottom)-Math.max(a.top, b.top)); if(x*y>a.width*a.height*0.02) ov++; }
+      o.overlap=ov; o.cinema=!!document.querySelector('.eiplace.ewd-cinema'); o.who=!!document.querySelector('.eiwho .eikid') && !!document.querySelector('.eiwho .ewfoximg');
+      const ew=document.querySelector('.ew'); o.hscroll=document.querySelector('.eiscene').scrollWidth>document.querySelector('.eiscene').clientWidth+2 || ew.scrollWidth>ew.clientWidth+2; o.vscroll=ew.scrollHeight>ew.clientHeight+2;
+      return o; })()`);
+    await shot(`ew5-island-${vp}-${lv}`);
+    const r2 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.speakRaw=t=>{ o.said=(o.said||'')+t+'|'; return Promise.resolve(); };
+      const b=[...document.querySelectorAll('.eiplace.ewtopic')].pop(); const id=b.dataset.id; b.scrollIntoView({block:'center'}); await w(200); const t0=performance.now(); b.click();
+      for(let i=0;i<40 && !document.querySelector('.eiroom');i++) await w(50); o.open=Math.round(performance.now()-t0); o.topic=store.get('enwTopic','')===id;
+      o.objs=[...document.querySelectorAll('.eiroom .eiobj')].map(x=>x.dataset.door).join(','); const wd=document.querySelector('.eiroom .eiword'); o.words=document.querySelectorAll('.eiroom .eiword').length;
+      wd.click(); await w(60); o.hop=wd.classList.contains('eihop'); o.saidWord=(o.said||'').includes(wd.dataset.w); o.bg=document.querySelector('.eiroombg').width>0;
+      return o; })()`);
+    if (vp === 'ipad' && lv === 1) await shot('ew5-room-ipad');
+    if (vp === 'phone') await shot('ew5-room-phone');
+    const r3 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); goHome(); await w(150); openGame('enworld'); await w(300); const bk=document.querySelector('.ewback'); if(bk){ bk.click(); await w(600); }
+      const c=document.querySelector('.eiplace.ewd-cinema'); c.click(); for(let i=0;i<40 && !document.querySelector('.ewgridbox');i++) await w(50); return !!document.querySelector('.ewgridbox'); })()`);
+    out[vp + '-' + lv] = Object.assign(r, r2, { cinemaOpen: r3 });
+    eq(pageErrors.length, 0, vp + ' lỗi JS: ' + pageErrors[0]);
+    await ev(`goHome()`);
+  }
+  const J = JSON.stringify(out); console.log('   EW5:', J);
+  eq(out['ipad-mn'].ids.sort().join(','), 'animals,body,colors', 'mầm non: 3 chủ đề, mỗi chủ đề một nơi');
+  eq(out['ipad-1'].ids.length, 8, 'lớp 1 HK1: 5 chủ đề lớp 1 + 3 chủ đề ôn'); eq(out['ipad-1'].rev.sort().join(','), 'animals,body,colors', 'chủ đề ôn ở nửa sau, nhạt hơn');
+  eq(out['phone-1'].ids.length, 15, 'lớp 1 HK2: 12 + 3 ôn');
+  for (const [k, o] of Object.entries(out)) {
+    assert(new Set(o.ids).size === o.ids.length, k + ': mỗi chủ đề một nơi ' + J);
+    eq(o.overlap, 0, k + ': các nơi không đè nhau'); assert(o.minHit >= 56, k + ': vùng chạm ≥ 56 px ' + o.minHit);
+    assert(o.cinema && o.cinemaOpen, k + ': có Rạp phim, chạm vào mở rạp'); assert(o.who, k + ': bé và cáo đứng trên đảo');
+    assert(!o.hscroll, k + ': vừa chiều ngang ' + J);
+    assert(o.topic && o.open < 1500, k + ': chạm nơi → vào đúng chủ đề trong ≤ 1,5 giây ' + o.open);
+    eq(o.objs, 'listen,play,talk', k + ': 3 vật cửa trong cảnh'); assert(o.words >= 3 && o.hop && o.saidWord && o.bg, k + ': từ là vật chạm được, nhún và đọc ' + J);
+  }
+  assert(out['phone-1'].vscroll && out['phone-1'].minW >= 120, 'điện thoại dọc: cuộn dọc, nơi đủ to ' + J);
 });
 test('ew-theme: Thế giới tiếng Anh ở chế độ sáng, tối và tự động (máy tối): chữ đủ tương phản, nút không tràn chữ (Hát cùng nhau không bị bóp tròn), Rạp phim đọc được, "Bạn cáo nói nhầm" hiện tranh ngay, màn Nói không có lời cho bố mẹ', async () => {
   const fails = [], info = {};
@@ -8926,7 +8969,7 @@ test('english-g1-term2: bản 185 – lớp 1 học kỳ 2: 12 chủ đề có t
   const d = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); const o={};
     settings.enBook={b:'gs', u:14}; const D=EnSeen.day(); const seen={}; ['ball','bike','car','doll','kite','teddy bear','cat','dog'].forEach(x=>seen[x]={n:12, d:5, last:D, f:[3,4], fd:0, fl:''}); store.set('enSeen', seen); store.set('enFun', ''); store.set('enwTopic', '');
     openGame('enworld'); await w(500); const ids=[...document.querySelectorAll('.ewtopic')].map(b=>b.dataset.id); o.first=ids[0]; o.school=!!document.querySelector('.ewtopic[data-id="'+ids[0]+'"] .ewschool');
-    o.extra=[...document.querySelectorAll('.ewextra .ewdoor')].map(b=>b.dataset.go).join(','); o.walkers=document.querySelectorAll('.ewworld .ewwalker').length;
+    o.extra=[...document.querySelectorAll('.eiplace.ewdoor')].map(b=>b.dataset.go).join(','); o.walkers=document.querySelectorAll('.ewworld .ewwalker').length;
     document.querySelector('.ewdoor[data-go="letters"]').click(); await w(300); o.nl=document.querySelectorAll('.ewletter').length; o.viet=/[ăâđêôơư]/i.test(document.querySelector('.ewletters').textContent);
     document.querySelector('.ewletter[data-ch="b"]').click(); await w(300); o.lbig=(document.querySelector('.ewlbig b')||{}).textContent;
     document.querySelector('.ewdoor[data-go="find"]').click(); await w(300); const ok=document.querySelector('.ewpicopt[data-ok="1"]'); o.opts=document.querySelectorAll('.ewpicopt').length; ok.click(); await w(1600); o.dot=document.querySelectorAll('.ewdots i.on').length;

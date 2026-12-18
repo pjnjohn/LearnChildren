@@ -333,6 +333,12 @@ const studioOk = () => !!(settings.enabled && settings.enabled.studio===true) &&
 /* chế độ tối: pha màu chủ đề với nền tối (30% màu chủ đề) – thẻ dịu mà emoji vẫn sáng */
 const enwDark = c => { const m=/^#?([0-9a-f]{6})$/i.exec(String(c||'')); if(!m) return '#2d2c48'; const n=parseInt(m[1], 16), b=[0x1b, 0x1a, 0x31];
   return '#'+[n>>16, (n>>8)&255, n&255].map((v, i)=>Math.round(v*0.3+b[i]*0.7).toString(16).padStart(2, '0')).join(''); };
+/* EW5: mặt cáo vẽ bằng EnFig (thay emoji 🦊 trong bong bóng lời) */
+const enwFox = () => { const k='fox'+128+'idle'+false, u=typeof EnFig==='object' && EnFig.icons[k];
+  if(u) return `<span class="ewbuddy"><img class="ewfoximg" src="${u}" alt="🦊"></span>`;
+  if(typeof EnFig==='object' && !enwFox.q){ enwFox.q=1; (window.requestIdleCallback || (f=>setTimeout(f, 200)))(()=>{ const v=EnFig.icon('fox', 128);   // vẽ lúc máy rảnh – không chặn lúc mở màn
+    document.querySelectorAll('.ewbuddy[data-fox]').forEach(b=>{ b.removeAttribute('data-fox'); b.innerHTML=`<img class="ewfoximg" src="${v}" alt="🦊">`; }); }); }
+  return '<span class="ewbuddy" data-fox>🦊</span>'; };
 const enwPic = (w, cls) => w[0][0]==='#' ? `<span class="${cls||'ewpic'} ewsw" style="background:${w[0]}"></span>` : `<span class="${cls||'ewpic'}">${w[0]}</span>`;
 /* EN-FIX: câu cáo nói về một từ – màu: "It's red!"; động từ: "I can run!" (không "This is run!"); còn lại This is / These are */
 const ENW_VERBS = new Set('run jump swim sing dance walk fly clap stomp hop skip climb kick throw catch ride draw read write cook sleep eat drink'.split(' '));
@@ -414,30 +420,65 @@ function startEnWorld(stage){
   const quiet=LV===1 && enTerm()===1;   // chỉ lớp 1 học kỳ 1: nghe – nói là chính, chữ tiếng Anh nhỏ (en-quiet); bố mẹ tắt hẳn được
   root.classList.toggle('en-quiet', quiet); root.classList.toggle('en-hide', settings.enShowText===false);
   const head=(txt, back)=>{ const h=el('div','ewhead'); if(back){ const b=el('button','ewback','⬅️'); b.setAttribute('aria-label', tr('Quay lại','Back')); b.onclick=()=>{ sfx.tap(); back(); }; h.appendChild(b); } h.appendChild(el('div','ewtitle', txt)); return h; };
-  const pal=(vi, en, speak=true, enLine)=>{ const p=el('div','ewpal'), bub=el('div','ewbub', tr(vi, en)+(enLine ? `<b class="ewen">${enLine}</b>` : '')); p.append(el('span','ewbuddy','🦊'), bub);
+  const pal=(vi, en, speak=true, enLine)=>{ const p=el('div','ewpal'), bub=el('div','ewbub', tr(vi, en)+(enLine ? `<b class="ewen">${enLine}</b>` : '')); p.insertAdjacentHTML('beforeend', enwFox()); p.appendChild(bub);
     if(speak && !Grown.on()) say(enLine ? [tr(vi, en), {lang:'en', text:enLine}] : tr(vi, en)); return p; };
   const clear=()=>{ gen++; if(chantStop){ chantStop(); chantStop=null; } stopSpeech(); root.innerHTML=''; };
 
   /* 1. chọn chủ đề – bạn đồng hành dẫn vào */
   function topics(){
     clear(); root.append(head('🌍 '+tr('Thế giới tiếng Anh','English world')), pal('Hello! Mình là cáo. Bé chọn một chủ đề để mình cùng khám phá nhé!','Hello! I\'m Fox. Pick a topic to explore together!', true));
-    const g=el('div','ewtopics');
     const L=EN_TOPICS.filter(lvOk), rev=L.filter(t=>!own(t)).sort((a, b)=>tl(b)-tl(a));   // ôn: lớp gần nhất trước
     const bk=settings.enBook, atSchool=t=>!!(bk && bk.u && t.ref && (t.ref[bk.b]||[]).indexOf(+bk.u)>=0);   // bản 185: bố mẹ chọn Unit đang học ở trường → chủ đề đó lên đầu, không khoá chủ đề khác
     const mine=L.filter(own).sort((a, b)=>atSchool(b)-atSchool(a));
-    if(LV>=2 && !mine.length) g.appendChild(el('div','ewsep ewsoon', '🌱 '+tr(`Chủ đề lớp ${LV} đang được làm – mình ôn cùng cáo nhé`,`Grade ${LV} topics are coming – let's review with Fox`)));   // bản 187 (J0/N0)
-    mine.concat(rev).forEach((t, i)=>{ if(rev.length && i===mine.length) g.appendChild(el('div','ewsep', '🔁 '+tr('Ôn lại','Warm-up')));
-      const b=el('button','ewtopic'+(!own(t) ? ' ewrev' : ''), `<span class="ewti">${t.ic}</span><b class="ewen">${enSp(t.en)}</b><small>${LANG==='vi' ? t.vi : ''}</small>`);
-      if(atSchool(t)) b.appendChild(el('span','ewschool','🏫'));
-      b.dataset.id=t.id; b.style.setProperty('--tc', t.c); b.style.setProperty('--tcd', enwDark(t.c)); b.onclick=()=>{ sfx.boing(); topic=t; store.set('enwTopic', t.id); doors(); }; g.appendChild(b); });
-    /* lối phụ: 🔤 chữ cái (lớp 1 học kỳ 2 trở lên), 🔁 Ôn vui (vài ngày một lần, khi đã gặp đủ từ) */
-    const extra=el('div','ewextra');
-    if(typeof EnScene==='object'){ const bk=el('button','ewdoor ewd-cinema', `<span class="ewdi">🍿</span><b>${tr('Rạp phim','Cinema')}</b><small>${tr('Mọi phim của bé','All your films')}</small>`); bk.dataset.go='cinema'; bk.onclick=()=>{ sfx.boing(); cinema(); }; extra.appendChild(bk); }
-    if(LV>1 || (LV===1 && enTerm()===2)){ const bl=el('button','ewdoor ewd-letters', `<span class="ewdi">🔤</span><b>${tr('Chữ cái tiếng Anh','English letters')}</b><small>🌍 b · m · h · t…</small>`); bl.dataset.go='letters'; bl.onclick=()=>{ sfx.boing(); letters(); }; extra.appendChild(bl); }
-    if(EnFun.due()){ const br=el('button','ewdoor ewd-fun', `<span class="ewdi">🔁</span><b>${tr('Ôn vui với cáo','Fun review')}</b><small>${tr('Mấy từ lâu rồi chưa gặp','Words we haven\'t met lately')}</small>`); br.dataset.go='fun'; br.onclick=()=>{ sfx.boing(); fun(); }; extra.appendChild(br); }
-    root.appendChild(g); if(extra.children.length) root.appendChild(extra);
-    /* thế giới lớn dần: mỗi chủ đề "quen rồi" thêm một bạn nhỏ đi lại trong cảnh (vẽ bằng code, không popup) */
-    const K=EN_TOPICS.filter(t=>enwKnown(t)); if(K.length){ const sc=el('div','ewworld'); K.forEach((t, i)=>{ const x=el('span','ewwalker', t.ic); x.style.animationDelay=(-i*1.7)+'s'; x.style.left=(6+i*84/Math.max(1, K.length))+'%'; sc.appendChild(x); }); root.appendChild(sc); }
+    if(LV>=2 && !mine.length) root.appendChild(el('div','ewsep ewsoon', '🌱 '+tr(`Chủ đề lớp ${LV} đang được làm – mình ôn cùng cáo nhé`,`Grade ${LV} topics are coming – let's review with Fox`)));   // bản 187 (J0/N0)
+    /* lối phụ thành nơi trên đảo: 🍿 rạp phim, 🔤 chữ cái (lớp 1 học kỳ 2 trở lên), 🔁 Ôn vui (vài ngày một lần) */
+    const extra=[];
+    if(typeof EnScene==='object') extra.push({go:'cinema', art:'cinema', ic:'🍿', vi:'Rạp phim', en:'Cinema', fn:cinema, cls:'ewdoor ewd-cinema'});
+    if(LV>1 || (LV===1 && enTerm()===2)) extra.push({go:'letters', art:'letters', ic:'🔤', vi:'Chữ cái tiếng Anh', en:'English letters', fn:letters, cls:'ewdoor ewd-letters'});
+    if(EnFun.due()) extra.push({go:'fun', art:'sign', ic:'🔁', vi:'Ôn vui với cáo', en:'Fun review', fn:fun, cls:'ewdoor ewd-fun'});
+    root.appendChild(island(mine, rev, extra, atSchool));
+  }
+  /* ---------- 🏝️ EW5: ĐẢO TIẾNG ANH – mỗi chủ đề một nơi (tranh img/en/), chủ đề để ôn ở nửa đảo phía sau, nhạt hơn.
+     Bé và cáo đứng ở bến; chạm một nơi thì cả hai đi tới (≤ 1 giây) rồi mới mở. Điện thoại: 2 nơi mỗi hàng, cuộn dọc. */
+  const PLACE={animals:'farm', 'g1-animals':'farm', colors:'rainbow', 'g1-colours':'rainbow', body:'playground', 'g1-face':'playground', 'g1-family':'house', 'g1-home':'cottage',
+    'g1-toys':'toyshop', 'g1-food':'bakery', 'g1-hello':'pier', 'g1-school':'school', 'g1-numbers':'castle', 'g1-move':'field', 'g1-park':'park'};
+  const BGOF={farm:'farm', rainbow:'garden', playground:'park', house:'home', cottage:'home', toyshop:'shop', bakery:'kitchen', pier:'beach', school:'class', castle:'room', field:'park', park:'park', sign:'park'};
+  const calm=()=>!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function island(mine, rev, extra, atSchool){
+    const scene=el('div','eiscene'), D='img/en/';
+    const bg=el('img','eibg'); bg.decoding='async'; bg.src=D+'island.svg'; bg.alt=''; bg.draggable=false; scene.appendChild(bg);
+    const items=[...mine.map(t=>({t})), ...rev.map(t=>({t, rev:true})), ...extra.map(x=>({x}))];   // thứ tự đọc: chủ đề của bé trước; vị trí trên đảo do layout() xếp (ôn ở nửa sau)
+    const P=items.map(it=>{ const t=it.t, x=it.x, art=t ? PLACE[t.id] || 'sign' : x.art;
+      const b=el('button', 'eiplace '+(t ? 'ewtopic' : x.cls)+(it.rev ? ' ewrev eirev' : ''));
+      b.innerHTML=`<img class="eiart" src="${D+art}.svg" alt="" draggable="false" decoding="async">${art==='sign' ? `<span class="eisign">${t ? t.ic : x.ic}</span>` : ''}`
+        +`<span class="eilabel">${t ? `<b class="ewen">${enSp(t.en)}</b>${LANG==='vi' ? `<small>${t.vi}</small>` : ''}` : `<b>${x.ic} ${tr(x.vi, x.en)}</b>`}</span>`;
+      if(t){ b.dataset.id=t.id; b.style.setProperty('--tc', t.c); if(atSchool(t)) b.appendChild(el('span','ewschool','🏫')); }
+      else b.dataset.go=x.go;
+      b.setAttribute('aria-label', t ? t.en+' – '+t.vi : tr(x.vi, x.en));
+      b.onclick=()=>{ if(scene.dataset.busy) return; sfx.boing(); walkTo(it, ()=>{ if(t){ topic=t; store.set('enwTopic', t.id); doors(); } else x.fn(); }); };
+      return {b, it}; });
+    /* thêm các nơi theo đợt (6 nơi mỗi khung hình): trình duyệt tính kiểu từng phần, không chặn màn lâu trên máy chậm */
+    const add=i=>{ if(!scene.isConnected && i) return; P.slice(i, i+6).forEach(p=>scene.insertBefore(p.b, who)); if(i+6<P.length) requestAnimationFrame(()=>add(i+6)); };
+    /* bé và cáo ở bến */
+    const k=typeof kidCur==='function' && kidCur(), who=el('div','eiwho', `<span class="eikid">${(k && k.av) || '🧒'}</span>${enwFox()}`); scene.appendChild(who);
+    /* thế giới lớn dần: bạn nhỏ đi lại trên đường của đảo (TA2) */
+    const K=EN_TOPICS.filter(t=>enwKnown(t)); let walk=null; if(K.length){ walk=el('div','ewworld eiwalk'); K.forEach((t, i)=>{ const w=el('span','ewwalker', t.ic); w.style.animationDelay=(-i*1.7)+'s'; w.style.left=(6+i*84/Math.max(1, K.length))+'%'; walk.appendChild(w); }); scene.appendChild(walk); }
+    let lay=null;
+    const layout=(w0)=>{ const w=w0 || scene.clientWidth || root.clientWidth || 800, n=w<520 ? 2 : w<820 ? 3 : w<1150 ? 4 : 5, CW=300, CH=285, top=40, gap=36;
+      const rv=P.filter(p=>p.it.rev), fr=P.filter(p=>!p.it.rev), rows=[]; for(let i=0;i<rv.length;i+=n) rows.push(rv.slice(i, i+n)); const r0=rows.length; for(let i=0;i<fr.length;i+=n) rows.push(fr.slice(i, i+n));
+      const W=n*CW+60, H=top+rows.length*CH+(r0 && rows.length>r0 ? gap : 0)+200, pc=(v, of)=>(v/of*100).toFixed(3)+'%';
+      rows.forEach((r, j)=>{ const y=top+j*CH+(r0 && j>=r0 ? gap : 0), x0=(W-r.length*CW)/2;
+        r.forEach((p, i)=>{ const x=x0+i*CW+20; p.pos={x:x+130, y:y+240}; Object.assign(p.b.style, {left:pc(x, W), top:pc(y, H), width:pc(260, W), height:pc(CH-10, H)}); }); });
+      scene.style.aspectRatio=W+' / '+H; scene.style.setProperty('--s', (w/W).toFixed(4));
+      lay={W, H, dock:{x:W/2, y:H-70}}; if(walk) Object.assign(walk.style, {top:pc(H-200, H), height:pc(90, H)});
+      if(!scene.dataset.busy) place(lay.dock); };
+    const place=pt=>{ who.style.left=(pt.x/lay.W*100).toFixed(3)+'%'; who.style.top=(pt.y/lay.H*100).toFixed(3)+'%'; };
+    const walkTo=(it, fn)=>{ const p=P.find(q=>q.it===it); if(!lay || !p || calm()){ fn(); return; } scene.dataset.busy='1'; who.classList.add('walk'); place(p.pos);
+      setTimeout(()=>{ delete scene.dataset.busy; who.classList.remove('walk'); if(root.isConnected) fn(); }, 950); };
+    /* xếp chỗ trước khi gắn vào trang: bề ngang lấy từ khung .ew đã có (trừ lề) – không bắt trình duyệt tính lại cả trang */
+    { const cs=getComputedStyle(root); layout(root.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)); }
+    add(0); if(window.ResizeObserver){ let lw=0; const ro=new ResizeObserver(()=>{ if(!scene.isConnected){ ro.disconnect(); return; } if(Math.abs(scene.clientWidth-lw)>2){ lw=scene.clientWidth; layout(); } }); ro.observe(scene); }
+    return scene;
   }
   /* 🔤 chữ cái: khung màu chàm riêng có nhãn 🌍 – không bao giờ cùng màn với chữ tiếng Việt */
   function letters(){
@@ -506,13 +547,21 @@ function startEnWorld(stage){
   }
   /* 2. ba cửa của chủ đề */
   function doors(){
-    clear(); const t=topic;
+    clear(); const t=topic, art=PLACE[t.id] || 'sign';
     root.append(head(`${t.ic} ${enSp(t.en)}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${enSp(t.en)}! Listen, play or talk?`, true, enSp(t.en)));
-    const D=[['listen','🎧','Nghe','Listen', listen],['play','🎮','Chơi','Play', play],['talk','🎤','Nói','Talk', talk]], g=el('div','ewdoors');
-    D.forEach(([id, ic, vi, en, fn])=>{ const b=el('button','ewdoor ewd-'+id, `<span class="ewdi">${ic}</span><b>${tr(vi, en)}</b><small>${LANG==='vi' ? en : ''}</small>`);
+    /* EW5: nơi đó phóng to – nền vẽ bằng bộ máy nền EW4; 3 cửa là 3 vật trong cảnh; từ của chủ đề là nhân vật, đồ vật trong cảnh */
+    const sc=el('div','eiroom'), cv=document.createElement('canvas'); cv.className='eiroombg'; sc.appendChild(cv);
+    const paint=()=>{ const r=sc.getBoundingClientRect(); if(!r.width || typeof EnScene!=='object') return; const d=Math.min(2, devicePixelRatio || 1); cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d);
+      const x=cv.getContext('2d'); x.scale(d, d); EnScene.paintCover(x, r.width, r.height, BGOF[art] || 'park'); };
+    const D=[['listen','📻','Nghe','Listen', listen],['play','🧸','Chơi','Play', play],['talk','🎤','Nói','Talk', talk]], g=el('div','ewdoors eiobjs');
+    D.forEach(([id, ic, vi, en, fn])=>{ const b=el('button','ewdoor eiobj ewd-'+id, `<span class="ewdi">${ic}</span><b>${tr(vi, en)}</b><small>${LANG==='vi' ? en : ''}</small>`);
       b.dataset.door=id; b.onclick=()=>{ sfx.boing(); fn(); }; g.appendChild(b); });
-    const strip=el('div','ewwords'); t.words.forEach(w=>{ const b=el('button','ewword', enwPic(w)+`<b class="ewen">${w[1]}</b>`); b.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(w[1], 'en'); EnSeen.add(w[1]); }; strip.appendChild(b); });
-    root.append(g, strip);
+    const strip=el('div','ewwords eiwords');
+    t.words.forEach(w=>{ const fg=typeof EnFig==='object' && EnFig.has(w[1]) ? EnFig.icon(w[1], 160, 'idle', true) : '';
+      const b=el('button','ewword eiword', (fg ? `<img class="eifig" src="${fg}" alt="">` : enwPic(w))+`<b class="ewen">${w[1]}</b>`); b.dataset.w=w[1];
+      b.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(w[1], 'en'); EnSeen.add(w[1]); animateOnce(b, 'eihop'); }; strip.appendChild(b); });
+    sc.append(g, strip); root.appendChild(sc);
+    requestAnimationFrame(paint); if(window.ResizeObserver){ let lw=0; const ro=new ResizeObserver(()=>{ if(!sc.isConnected){ ro.disconnect(); return; } const w=sc.clientWidth+'x'+sc.clientHeight; if(w!==lw){ lw=w; paint(); } }); ro.observe(sc); }
   }
   /* 🎧 Nghe: truyện hoặc chant */
   function listen(){
@@ -652,9 +701,9 @@ function startEnWorld(stage){
     root.append(head('🌟 '+tr('Gặp từ','Meet words'), play));
     const area=el('div','ewmeet'), dots=el('div','ewdots'); root.append(dots, area);
     W.forEach(()=>dots.appendChild(el('i'))); const dot=i=>[...dots.children].forEach((d, j)=>d.classList.toggle('on', j<=i));
-    const fox=(vi, en, enLine)=>{ const b=area.querySelector('.ewfox'); if(b){ b.innerHTML=`<span class="ewbuddy">🦊</span><span>${tr(vi, en)}${enLine ? ` <b class="ewen">${enLine}</b>` : ''}</span>`; animateOnce(b, 'mg-pop'); }
+    const fox=(vi, en, enLine)=>{ const b=area.querySelector('.ewfox'); if(b){ b.innerHTML=`${enwFox()}<span>${tr(vi, en)}${enLine ? ` <b class="ewen">${enLine}</b>` : ''}</span>`; animateOnce(b, 'mg-pop'); }
       return say(enLine ? [tr(vi, en), {lang:'en', text:enLine}] : tr(vi, en)); };
-    const pic=w=>{ area.innerHTML=''; const b=el('div','ewbub ewfox','<span class="ewbuddy">🦊</span><span></span>'), p=el('button','ewbig', enwPic(w, 'ewbigpic')+`<b class="ewbigw">${w[1]}</b>`);
+    const pic=w=>{ area.innerHTML=''; const b=el('div','ewbub ewfox','${enwFox()}<span></span>'), p=el('button','ewbig', enwPic(w, 'ewbigpic')+`<b class="ewbigw">${w[1]}</b>`);
       p.onclick=()=>{ sfx.tap(); stopSpeech(); speakRaw(w[1], 'en'); EnSeen.add(w[1]); animateOnce(p, 'pulse1'); }; area.append(b, p); return p; };
     (async()=>{
       for(let i=0;i<W.length;i++){ const w=W[i]; if(!ok()) return; dot(i);
@@ -695,7 +744,7 @@ function startEnWorld(stage){
     let last=null, n=0, intro=null;
     const pickWord=()=>EnSeen.order(t.words.filter(w=>w!==last))[0];   // ưu tiên từ gặp ít ngày
     const round=()=>{ if(my!==gen) return;
-      if(++n>5){ area.innerHTML=''; area.dataset.done='1'; area.appendChild(el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span>${tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')}</span>`));   // bản 189: 5 lượt rồi dừng yên tĩnh
+      if(++n>5){ area.innerHTML=''; area.dataset.done='1'; area.appendChild(el('div','ewbub ewfox', `${enwFox()}<span>${tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')}</span>`));   // bản 189: 5 lượt rồi dừng yên tĩnh
         /* TA1: kết thúc yên tĩnh – không tự chuyển trang, bé chọn 1 trong 3 */
         const end=el('div','ewdoors ewend'); [['🔁', tr('Chơi lại','Play again'), oops], ['🌟', tr('Gặp từ','Meet words'), meet], ['🎮', tr('Trò khác','Other games'), play]].forEach(([ic, lb, go])=>{ const b=el('button','ewdoor', `<span class="ewdi">${ic}</span><b>${lb}</b>`); b.onclick=()=>{ sfx.boing(); go(); }; end.appendChild(b); }); area.appendChild(end);
         say(tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')); return; }
@@ -704,10 +753,10 @@ function startEnWorld(stage){
       const silly=Math.random()<0.7, other=pick(t.words.filter(x=>x!==w)), said=silly ? other : w;
       area.innerHTML=''; area.dataset.word=w[1]; area.dataset.said=said[1];
       const pic=el('div','ewbig', enwPic(w, 'ewbigpic'));
-      const bub=el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span><b class="ewen">${enwSay(said)}</b></span>`);
+      const bub=el('div','ewbub ewfox', `${enwFox()}<span><b class="ewen">${enwSay(said)}</b></span>`);
       const row=el('div','ewyn'), yes=el('button','btn ewyes','👍 '+tr('Đúng rồi!','Yes!')), no=el('button','btn ewno','🙅 '+tr('Không phải!','No!'));
       row.append(yes, no); area.append(bub, pic, row);
-      const foxSays=(vi, en, enLine)=>{ bub.innerHTML=`<span class="ewbuddy">🦊</span><span>${tr(vi, en)}${enLine ? ` <b class="ewen">${enLine}</b>` : ''}</span>`; animateOnce(bub, 'mg-pop'); return say(enLine ? [tr(vi, en), {lang:'en', text:enLine}] : tr(vi, en)); };
+      const foxSays=(vi, en, enLine)=>{ bub.innerHTML=`${enwFox()}<span>${tr(vi, en)}${enLine ? ` <b class="ewen">${enLine}</b>` : ''}</span>`; animateOnce(bub, 'mg-pop'); return say(enLine ? [tr(vi, en), {lang:'en', text:enLine}] : tr(vi, en)); };
       (intro || Promise.resolve()).then(()=>{ intro=null; if(my===gen && area.dataset.word===w[1] && !row.dataset.used) speakRaw(enwSay(said), 'en'); });
       const next=()=>setTimeout(()=>{ if(my===gen) round(); }, 1800);
       yes.onclick=()=>{ sfx.tap(); row.dataset.used='1';
@@ -745,12 +794,12 @@ function startEnWorld(stage){
     (async()=>{
       for(let i=0;i<W.length;i++){ if(!ok()) return; const w=W[i];
         area.querySelectorAll('.ewbig,.ewbub').forEach(x=>x.remove());
-        const bub=el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span><b class="ewen">${enwSay(w)}</b></span>`), pic=el('div','ewbig', enwPic(w, 'ewbigpic'));
+        const bub=el('div','ewbub ewfox', `${enwFox()}<span><b class="ewen">${enwSay(w)}</b></span>`), pic=el('div','ewbig', enwPic(w, 'ewbigpic'));
         area.prepend(bub, pic); area.dataset.word=w[1];
         await speakRaw(enwSay(w), 'en'); if(!ok()) return;
-        bub.innerHTML=`<span class="ewbuddy">🦊</span><span>${tr('Bé nói theo nhé!','Your turn!')}</span>`; await say(tr('Bé nói theo nhé!','Your turn!')); if(!ok()) return;
+        bub.innerHTML=`${enwFox()}<span>${tr('Bé nói theo nhé!','Your turn!')}</span>`; await say(tr('Bé nói theo nhé!','Your turn!')); if(!ok()) return;
         await wait(2600); if(!ok()) return;
-        bub.innerHTML=`<span class="ewbuddy">🦊</span><span><b class="ewen">${enwSay(w)}</b></span>`; await speakRaw(enwSay(w), 'en'); EnSeen.add(w[1]); if(!ok()) return; await wait(700); }
+        bub.innerHTML=`${enwFox()}<span><b class="ewen">${enwSay(w)}</b></span>`; await speakRaw(enwSay(w), 'en'); EnSeen.add(w[1]); if(!ok()) return; await wait(700); }
       if(!ok()) return; area.dataset.done='1'; if(typeof markToday==='function') markToday('enworld');
       await say(tr('Bé nói hay lắm! Mình nghỉ chút nhé.','Lovely speaking! Let\'s take a little break.')); await wait(1500); if(ok()) play();
     })();

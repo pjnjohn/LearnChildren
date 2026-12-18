@@ -694,3 +694,29 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - "Bạn cáo nói nhầm" có tranh ngay cả khi câu mở đầu dài 6 giây;
   - màn Nói không có lời cho bố mẹ.
   - Ảnh: `tests/out/ew-theme-<chế độ>-<màn>.png`.
+
+## 62. 🏝️ Đảo tiếng Anh (bản 212, EW5)
+- Màn chọn chủ đề của Thế giới tiếng Anh là một hòn đảo. Nền là `img/en/island.svg`, kéo giãn theo cảnh. Mỗi chủ đề là một nơi, tranh 400×320 nền trong suốt trong `img/en/` (bảng tên file ở `img/en/README.md`).
+  - Chủ đề chưa có tranh riêng thì dùng bảng gỗ `sign.svg`, có biểu tượng chủ đề trên bảng.
+  - Rạp phim 🍿, Chữ cái 🔤 và Ôn vui 🔁 cũng là các nơi trên đảo.
+- Xếp chỗ (`island()` trong `english-world.js`):
+  - Số nơi mỗi hàng theo bề ngang: 2 nơi khi dưới 520 px, 3 khi dưới 820 px, 4 khi dưới 1150 px, còn lại 5.
+  - Chủ đề để ôn ở các hàng trên (nửa đảo phía sau), tranh nhạt hơn. Chủ đề của lớp bé và các lối phụ ở các hàng dưới.
+  - Cảnh giãn hết bề ngang và cuộn dọc khi dài.
+- Xếp chỗ được tính trước khi gắn vào trang (bề ngang lấy từ khung `.ew`), và các nơi được thêm theo đợt 6 nơi mỗi khung hình.
+  - Trước khi sửa, đọc `clientWidth` ngay lúc gắn bắt trình duyệt tính lại cả trang: đoạn chặn 426 ms ở CPU chậm 6 lần. Sau khi sửa còn 153 ms.
+  - Ảnh SVG giải mã không đồng bộ (`decoding=async`).
+- Thứ tự trong mã trang: chủ đề của lớp bé trước, rồi chủ đề ôn, rồi lối phụ.
+- Bé (avatar) và cáo đứng ở bến cuối đảo. Chạm một nơi thì cả hai đi tới đó trong 0,9 giây rồi mới mở; máy bật giảm chuyển động thì mở ngay. Các bạn nhỏ đi lại (chủ đề "quen rồi") đi trên đường của đảo.
+- Màn chủ đề là một cảnh:
+  - Nền vẽ bằng bộ máy nền EW4, theo nơi: nông trại → farm, cầu vồng → garden, nhà → home, quầy bánh → kitchen, bến → beach, trường → class…
+  - 3 cửa là 3 vật trong cảnh: 📻 Nghe, 🧸 Chơi, 🎤 Nói, mỗi vật có nhãn chữ to.
+  - Từ của chủ đề là các thẻ trong cảnh. Từ nào có nhân vật rối giấy (cat, dog, duck, frog…) thì vẽ cả người. Chạm vào thì thẻ nhún và cáo đọc từ.
+- Mặt cáo trong bong bóng lời vẽ bằng EnFig (`enwFox()`, `EnFig.icon`). Lần đầu hiện 🦊, rồi vẽ lúc máy rảnh và thay vào.
+- Phụ đề phim cho mầm non và lớp 1 học kỳ 1 to hơn (20–24 px), chữ chưa đọc đậm .82. Dải tranh từ dưới phim xuống dòng khi nhiều từ (sửa lỗi tràn ngang trên điện thoại từ bản 211).
+- Test `ew5-island`:
+  - mầm non, lớp 1 học kỳ 1 và học kỳ 2, trên iPad, iPad dọc và điện thoại;
+  - mỗi chủ đề một nơi, không đè nhau, vùng chạm từ 56 px trở lên;
+  - chạm vào đúng chủ đề, có Rạp phim, vừa chiều ngang, điện thoại cuộn dọc;
+  - cảnh chủ đề có 3 vật cửa, chạm từ thì thẻ nhún và cáo đọc.
+- `perf-probe` in số đo đoạn chặn của từng màn.
