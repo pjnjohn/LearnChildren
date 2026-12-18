@@ -43,7 +43,7 @@ const SCI_MN = [
     ['Quả nào mọc trên cây?|Which fruit grows on a tree?','🍎',['🥕','🥔','🍄']],
     ['Bé tưới cây bằng gì?|What do you water plants with?','🚿',['🔨','✂️','📱']],
     ['Hạt gieo xuống đất sẽ mọc thành gì?|What grows from a seed?','🌱',['🐣','🦋','🍄']],
-    ['Hoa nào màu vàng, luôn quay về phía Mặt Trời?|Which yellow flower turns to face the sun?','🌻',['🌹','🌷','🌸']],
+    ['Hoa nào màu vàng, khi còn non thì quay theo Mặt Trời?|Which yellow flower turns to follow the sun while it is young?','🌻',['🌹','🌷','🌸']],
     ['Cây gì có gai, sống được ở nơi khô nóng?|Which spiky plant lives in hot, dry places?','🌵',['🌴','🌳','🌾']],
     ['Lá cây thường có màu gì?|What colour are leaves usually?','💚',['💜','🖤','💙']],
     ['Cây cần gì để lớn?|What do plants need to grow?','💧',['🍬','🧸','📱']]])
@@ -63,9 +63,9 @@ const SCI = {
     ['Bộ phận nào giúp em nhìn?|Which part helps you see?','Mắt|Eyes',['Tai|Ears','Mũi|Nose','Lưỡi|Tongue']],
       ['Bộ phận nào giúp em nghe?|Which part helps you hear?','Tai|Ears',['Mắt|Eyes','Tay|Hands','Chân|Legs']],['Bộ phận nào giúp em đi lại?|Which part helps you walk?','Chân|Legs',['Tai|Ears','Mắt|Eyes','Mũi|Nose']]]),
     bank('An toàn giao thông|Road safety', [
-    ['Đèn vàng nghĩa là gì?|What does the yellow light mean?','Đi chậm lại, chuẩn bị dừng|Slow down and get ready to stop',['Đi thật nhanh|Go fast','Quay đầu xe|Turn around','Bấm còi thật to|Honk loudly']],
+    ['Đèn vàng nghĩa là gì?|What does the yellow light mean?','Dừng lại trước vạch|Stop before the line',['Đi thật nhanh|Go fast','Quay đầu xe|Turn around','Bấm còi thật to|Honk loudly']],
     ['Ngồi trên ô tô, em cần làm gì?|In a car, what should you do?','Thắt dây an toàn|Wear a seat belt',['Thò đầu ra cửa sổ|Put your head out of the window','Đứng lên ghế|Stand on the seat','Mở cửa khi xe đang chạy|Open the door while moving']],
-    ['Trước khi qua đường, em làm gì đầu tiên?|Before crossing the road, what do you do first?','Nhìn trái, nhìn phải|Look left and right',['Chạy thật nhanh|Run fast','Nhắm mắt lại|Close your eyes','Vừa đi vừa xem điện thoại|Look at a phone']],
+    ['Khi qua đường, em cần làm gì?|When you cross the road, what must you do?','Nắm tay người lớn|Hold a grown-up\'s hand',['Chạy thật nhanh|Run fast','Nhắm mắt lại|Close your eyes','Vừa đi vừa xem điện thoại|Look at a phone']],
     ['Em chơi đùa ở đâu thì an toàn?|Where is it safe to play?','Sân chơi, công viên|At the playground or park',['Lòng đường|On the road','Đường tàu hoả|On the railway','Bãi đỗ xe|In the car park']],
     ['Đèn dành cho người đi bộ hình người màu xanh nghĩa là gì?|The green walking-person light means…','Được sang đường|You may cross',['Phải đứng lại|You must stop','Chạy thật nhanh|Run fast','Đường đang sửa|The road is closed']],
     ['Đèn giao thông màu nào nghĩa là phải dừng lại?|Which traffic light means stop?','🔴',['💚','💛','🔵']],
@@ -162,7 +162,7 @@ const SCI_MN_X = [
     ['Con gì thích ăn chuối và leo cây giỏi?|Which animal loves bananas and climbs trees well?','🐒',['🐄','🐟','🐢']],
     ['Con gì giăng tơ để bắt muỗi?|Which animal spins a web to catch insects?','🕷️',['🐝','🐌','🐟']],
     ['Con gì có bộ lông vằn đen trắng?|Which animal has black and white stripes?','🦓',['🐴','🐄','🐷']],
-    ['Con gì sống ở xứ lạnh và đi lạch bạch?|Which animal lives in the cold and waddles?','🐧',['🦁','🐒','🐫']],
+    ['Con gì sống ở vùng băng giá phía nam và đi lạch bạch?|Which animal lives on the icy far south and waddles?','🐧',['🦁','🐒','🐫']],
     ['Con gì cõng nhà trên lưng, bò rất chậm?|Which animal carries its house on its back and crawls slowly?','🐌',['🐝','🐰','🐦']]]),
   bank('Lớn lên thành gì?|What do they grow into?', [
     ['Con gà con lớn lên thành con gì?|A chick grows into…','🐔',['🦆','🐦','🦃']],
@@ -183,7 +183,7 @@ const SCI_MN_X = [
     ['Quả gì màu đỏ, có những hạt nhỏ li ti bên ngoài?|Which red fruit has tiny seeds on the outside?','🍓',['🍌','🍇','🍐']],
     ['Quả gì mọc thành chùm, tím tím?|Which purple fruit grows in bunches?','🍇',['🍌','🍉','🍋']],
     ['Quả gì rất chua, màu vàng?|Which yellow fruit is very sour?','🍋',['🍌','🍉','🍓']],
-    ['Hoa gì to, màu vàng, luôn quay về phía Mặt Trời?|Which big yellow flower turns to face the Sun?','🌻',['🌹','🌷','🌸']],
+    ['Hoa gì to, màu vàng, khi còn non thì quay theo Mặt Trời?|Which big yellow flower follows the Sun while it is young?','🌻',['🌹','🌷','🌸']],
     ['Quả gì có nước ngọt mát bên trong, mọc trên cây cao?|Which fruit has sweet water inside and grows on tall palms?','🥥',['🍓','🍇','🍋']],
     ['Bắp gì có nhiều hạt vàng xếp thành hàng?|Which vegetable has rows of yellow kernels?','🌽',['🥕','🥦','🍆']]]),
   bank('Bầu trời và thời tiết|Sky and weather', [
@@ -198,7 +198,7 @@ const SCI_MN_X = [
     ['Ổ điện có nguy hiểm không, bé có được chọc tay vào không?|Is it safe to put your fingers in a socket?','🚫',['👍','✅','👌']],
     ['Bé thấy hộp thuốc lạ, bé làm gì?|You find a box of medicine. What do you do?','🙋',['👅','🍬','🎒']],
     ['Bé chỉ được tắm, bơi ở hồ khi có ai bên cạnh?|You can only swim when who is with you?','👨',['🐱','🧸','🐶']],
-    ['Bé bị lạc mẹ ở siêu thị, bé tìm ai giúp?|You are lost in a shop. Who do you ask for help?','👮',['🐕','🤡','🦹']],
+    ['Bé bị lạc mẹ ở siêu thị, bé đứng yên rồi nhờ ai giúp?|You are lost in a shop. Stay still – who do you ask for help?','🧑‍💼 Cô chú nhân viên cửa hàng|🧑‍💼 A shop worker',['🐕 Chú chó|🐕 A dog','🚪 Tự ra cổng tìm mẹ|🚪 Go out to look alone','🍬 Người lạ cho kẹo|🍬 A stranger with sweets']],
     
     ['Cái gì rất nóng, bé không được chạm vào?|What is very hot and must not be touched?','🔥',['🧸','🎈','📚']],
     ['Vật gì sắc nhọn, bé không được cầm chơi?|Which sharp thing must you never play with?','🔪',['🧸','⚽','🖍️']],
@@ -721,7 +721,7 @@ const SCI_MN_SOC = [
     ['Đồ dùng nào giữ thức ăn lạnh, không bị hỏng?|What keeps food cold and fresh?','❄️ Tủ lạnh|❄️ Fridge',['📺 Ti vi|📺 TV','🧹 Cái chổi|🧹 Broom','🛏️ Cái giường|🛏️ Bed']],
     ['Đồ dùng nào cho bé biết mấy giờ?|What tells you the time?','⏰ Đồng hồ|⏰ Clock',['🧸 Gấu bông|🧸 Teddy bear','🍽️ Cái đĩa|🍽️ Plate','🧺 Cái giỏ|🧺 Basket']],
     ['Bé dùng gì để ăn cơm?|What do you use to eat rice?','🥢 Đũa và bát|🥢 Chopsticks and a bowl',['✂️ Cái kéo|✂️ Scissors','🧹 Cái chổi|🧹 Broom','🔨 Cái búa|🔨 Hammer']],
-    ['Đồ dùng nào chạy bằng điện, bé không được tự nghịch?|Which electric thing must you never play with alone?','🔌 Ổ cắm điện|🔌 Power socket',['🧸 Gấu bông|🧸 Teddy bear','📚 Quyển sách|📚 Book','🧺 Cái giỏ|🧺 Basket']],
+    ['Chỗ nào có điện, bé không được tự nghịch?|Which place has electricity that you must never play with?','🔌 Ổ cắm điện|🔌 Power socket',['🧸 Gấu bông|🧸 Teddy bear','📚 Quyển sách|📚 Book','🧺 Cái giỏ|🧺 Basket']],
     ['Đồ dùng nào làm bằng thủy tinh, dễ vỡ?|Which thing is made of glass and breaks easily?','🥛 Cái cốc thủy tinh|🥛 Glass cup',['🧸 Gấu bông|🧸 Teddy bear','👕 Cái áo|👕 T-shirt','📚 Quyển sách|📚 Book']],
     ['Bé đánh răng xong cất bàn chải ở đâu?|After brushing your teeth, where do you keep the toothbrush?','🚿 Trong nhà tắm|🚿 In the bathroom',['🛏️ Trên giường|🛏️ On the bed','🍳 Trong nồi|🍳 In the pot','👟 Trong giày|👟 In a shoe']],
     ['Trời nóng, nhà dùng gì cho mát?|When it is hot, what do we use to cool down?','🌀 Quạt điện|🌀 Electric fan',['🔥 Bếp lửa|🔥 Stove fire','🧥 Áo khoác|🧥 Coat','🧣 Khăn len|🧣 Scarf']]])];
@@ -819,7 +819,7 @@ const elName = e => e[2] ? T(e[1]+'|'+e[2]) : T(e[1]);
 const symQ = () => { const e=pick(ELEM), rev=Math.random()<0.5, others=shuffle(ELEM.filter(x=>x!==e)).slice(0,3);
   return rev ? {topic:T('Kí hiệu hoá học|Chemical symbols'), q:`${T('Kí hiệu của nguyên tố|Symbol of')} <b>${elName(e)}</b>?`, a:e[0], opts:[e[0],...others.map(x=>x[0])]}
              : {topic:T('Kí hiệu hoá học|Chemical symbols'), q:`<b>${e[0]}</b> ${T('là nguyên tố nào?|is which element?')}`, a:elName(e), opts:[elName(e),...others.map(elName)]}; };
-const zQ = () => { const e=pick(ELEM.slice(0,13)); return {topic:T('Số hiệu nguyên tử|Atomic number'), q:`${T('Số proton trong hạt nhân nguyên tử|Number of protons in an atom of')} <b>${e[0]}</b>?`, a:String(e[3]), opts:[...new Set([e[3],e[3]+1,e[3]-1,e[4],e[3]+2,e[3]+3].map(String))].slice(0,4)}; };   // bỏ lựa chọn trùng (vd H: số khối cũng là 1)
+const zQ = () => { const e=pick(ELEM.slice(0,13)); return {topic:T('Số hiệu nguyên tử|Atomic number'), q:`${T('Số proton trong hạt nhân nguyên tử|Number of protons in an atom of')} <b>${e[0]}</b>?`, a:String(e[3]), opts:[...new Set([e[3],e[3]+1,e[3]-1,e[4],e[3]+2,e[3]+3].map(x=>LANG==='vi' ? String(x).replace('.',',') : String(x)))].slice(0,4)}; };   // LINT: 35,5 (dấu phẩy thập phân)   // bỏ lựa chọn trùng (vd H: số khối cũng là 1)
 const MASS = Object.fromEntries(ELEM.map(e=>[e[0],e[4]]));
 const sub = f => f.replace(/(\d+)/g,'<sub>$1</sub>');
 function molar(f){ let m=0; for(const [,el,n] of f.matchAll(/([A-Z][a-z]?)(\d*)/g)) m+=MASS[el]*(n?+n:1); return Math.round(m*10)/10; }
@@ -914,7 +914,7 @@ const sMatch = (topic, ask, pairs, n=4) => fMatch(T(topic), T(ask), pairs.map(p=
 const LAB_FLOAT = [['🦆','con vịt nhựa|rubber duck',true],['🔨','cái búa|hammer',false],['🍎','quả táo|apple',true],['🔑','chìa khoá|key',false],['⚽','quả bóng|ball',true],
   ['🥄','cái thìa|spoon',false],['🍃','chiếc lá|leaf',true],['💍','chiếc nhẫn|ring',false],['🧽','miếng bọt biển|sponge',true],['🔩','con ốc vít|screw',false]];
 const LAB_MIX = [['red','yellow','orange'],['blue','yellow','green'],['red','blue','purple'],['red','white','pink']];
-const LAB_IRON = [['📎','cái kẹp giấy|paper clip'],['🔑','chìa khoá|key'],['🔩','con ốc vít|screw'],['✂️','cái kéo|scissors'],['🔧','cái cờ lê|wrench']];
+const LAB_IRON = [['📎','cái kẹp giấy|paper clip'],['📌','cái đinh ghim|drawing pin'],['🔩','con ốc vít|screw'],['✂️','cái kéo|scissors'],['🔧','cái cờ lê|wrench']];
 const LAB_NOT = [['🧸','gấu bông|teddy bear'],['🍎','quả táo|apple'],['✏️','bút chì|pencil'],['🎈','quả bóng bay|balloon'],['🧦','chiếc tất|sock'],['🧣','khăn len|scarf']];
 const labFloat = () => { const [item, nm, floats]=pick(LAB_FLOAT), name=T(nm);
   return {fmt:'lab', kind:'float', topic:T('Thí nghiệm: Nổi hay chìm?|Experiment: Float or sink?'), key:'lab:float:'+item, item, name, floats,

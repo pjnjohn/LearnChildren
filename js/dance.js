@@ -53,7 +53,7 @@ function startDance(stage){
       board.classList.remove('flash'); void board.offsetWidth; board.classList.add('flash');
       const p=el('div','dc-pop', DMOVES.find(m=>m.id===id).ic); dancer.appendChild(p); setTimeout(()=>p.remove(), 700); };
     const lit=(id, on)=>btns.forEach(b=>b.classList.toggle('lit', on && b.dataset.id===id));
-    const star=()=>{ stars++; info.textContent='⭐ '+stars; animateOnce(info, 'mg-pop'); };
+    const star=()=>{ stars++; };   // LINT (sao phương án B): đếm ngầm, không hiện
     const songBar=()=>{ if(!songs.length) return; const p=el('button','dc-sb','◀'), n=el('button','dc-sb','▶'), t=el('span','dc-st');
       const show=()=>{ const s=songs[si]; t.textContent=`${s.ic||'🎵'} ${tr(s.vi, s.en)}`; };
       p.onclick=()=>{ si=(si-1+songs.length)%songs.length; Mini.set('danceSong', si); show(); sfx.tap(); playSong(); };
@@ -67,7 +67,7 @@ function startDance(stage){
     /* 👀 bắt chước */
     if(mode==='copy'){
       let len = lv===0 ? 2 : 3, seq=[], pos=0, busy=true;
-      info.textContent='⭐ 0';
+      info.textContent='';
       const newSeq=()=>{ seq=[]; for(let i=0;i<len;i++){ let m; do{ m=pick(moves).id; } while(seq.length && m===seq[seq.length-1]); seq.push(m); } };
       const demo=()=>{ busy=true; pos=0; btns.forEach(b=>b.disabled=true); cue.textContent='👀'; cue.className='dc-cue on';
         say(tr('Bé xem bạn nhảy nhé!','Watch me dance!')).then(()=>{ if(!alive()) return;
@@ -77,13 +77,13 @@ function startDance(stage){
         if(id===seq[pos]){ pos++; cue.textContent='✔️'.repeat(pos);
           if(pos===seq.length){ busy=true; star(); sfx.good(); confetti(); say(praise()); if(len<6) len++; newSeq(); T(demo, 1800); } }
         else { busy=true; sfx.tap(); say(tr('Mình xem lại lần nữa nhé!','Let\'s watch it once more!')); T(demo, 1600); } });
-      stage.__dance={mode, seq:()=>seq, busy:()=>busy};
+      stage.__dance={mode, seq:()=>seq, busy:()=>busy, stars:()=>stars};
       newSeq(); T(demo, 500);
     }
 
     /* 🎵 theo nhạc */
     if(mode==='beat'){
-      songBar(); info.textContent='⭐ 0';
+      songBar(); info.textContent='';
       let want=null, last=null, hitOk=false, cueIv=null;
       onBeat=s=>{ clearInterval(cueIv);
         const spb=60/s.bpm, meter=s.meter||4, minS = lv===0 ? 2.4 : 1.7; let k=meter; while(k*spb<minS) k+=meter;
@@ -94,7 +94,7 @@ function startDance(stage){
           lit(m, true); };
         T(next, 900); cueIv=setInterval(next, every); timers.push(cueIv); };
       btns.forEach(b=>b.onclick=()=>{ const id=b.dataset.id; doMove(id); if(want && id===want && !hitOk){ hitOk=true; star(); lit(id,false); cue.classList.add('ok'); burstAt(dancer, 6, ['⭐','✨']); } });
-      stage.__dance={mode, want:()=>hitOk ? null : want};
+      stage.__dance={mode, want:()=>hitOk ? null : want, stars:()=>stars};
       say(tr('Nghe nhạc, bấm đúng động tác nhé!','Tap the move on the beat!')).then(()=>{ if(alive()) playSong(); });
     }
 

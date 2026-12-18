@@ -11,7 +11,7 @@
 const RS_SCENES = [
   {id:'sea', ic:'🌊', vi:'Biển xanh', en:'Blue sea', bg:'rs-sea', boat:'🚤', pets:['🐶','🐱','🐰','🐻','🐼','🐨','🐯','🦊','🐷']},
   {id:'river', ic:'🏞️', vi:'Dòng sông', en:'River', bg:'rs-river', boat:'🛶', pets:['🐔','🐤','🦆','🐸','🐢','🐭','🐹','🐮','🐐']},
-  {id:'ice', ic:'❄️', vi:'Hồ băng', en:'Icy lake', bg:'rs-ice', boat:'⛵', pets:['🐧','🐻','🦊','🐰','🦌','🐺','🐱','🐶','🦉']},
+  {id:'ice', ic:'❄️', vi:'Hồ băng', en:'Icy lake', bg:'rs-ice', boat:'⛵', pets:['🦢','🐻','🦊','🐰','🦌','🐺','🐱','🐶','🦉']},
   {id:'swamp', ic:'🌿', vi:'Đầm lầy', en:'Swamp', bg:'rs-swamp', boat:'🛶', pets:['🐸','🐢','🦆','🐊','🦎','🐌','🐞','🦋','🐝']},
   {id:'island', ic:'🏝️', vi:'Đảo nhỏ', en:'Little island', bg:'rs-island', boat:'🛥️', pets:['🐒','🦜','🦀','🐙','🐬','🦢','🐘','🦒','🦓']}
 ];

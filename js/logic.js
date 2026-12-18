@@ -89,7 +89,7 @@ function startLogic(stage){
     const s = lgStars(moves, lv.best); last={stars:s, moves, best:lv.best};
     if(mode!=='round') return winSolo(s);
     total+=s;
-    const d=dots.children[idx]; d.classList.remove('now'); d.classList.add('done'); d.textContent='⭐'.repeat(s);
+    const d=dots.children[idx]; d.classList.remove('now'); d.classList.add('done'); d.textContent='✓';   // LINT (sao phương án B): xong là xong, không chấm sao
     ball.classList.add('win'); sfx.win(); burstAt(ball, 16); track(true, null);
     say(s===3 ? tr(`${praise()} Ít bước nhất luôn!`, `${praise()} The fewest moves!`) : tr(`${praise()} Bé đi ${moves} bước, ít nhất là ${lv.best} bước.`, `${praise()} You used ${moves} moves. The best is ${lv.best}.`));
     later(()=>{ if(dead) return; idx++; if(idx>=ROUND) end(); else load(); }, 1500);
@@ -136,7 +136,7 @@ function startLogic(stage){
     rb.onclick=()=>{ sfx.tap(); startRound(); };
     head.append(el('span','lg-ovt','🗺️ '+tr('Bản đồ sân băng','Ice map')), rb, x);
     for(let n=1;n<=LG_MAP_N;n++){ const pb=+D.best[n]||0, open=n===1 || !!D.best[n-1], L=pb ? lgUnpack(D.lv[n]) : null;
-      const b=el('button','lg-node'+(pb?' done':open?' next':' lock'), open ? `<b>${n}</b><small>${pb ? '⭐'.repeat(L ? lgStars(pb, L.best) : 1) : '▶️'}</small>`+(pb && recordsOn() ? `<em>👣 ${pb}</em>` : '') : `<b>${n}</b><small>🔒</small>`);
+      const b=el('button','lg-node'+(pb?' done':open?' next':' lock'), open ? `<b>${n}</b><small>${pb ? '✓' : '▶️'}</small>`+(pb && recordsOn() ? `<em>👣 ${pb}</em>` : '') : `<b>${n}</b><small>🔒</small>`);
       b.dataset.n=n; b.setAttribute('aria-label', tr(`Màn ${n}`, `Level ${n}`)+(pb ? tr(`, kỷ lục ${pb} bước`, `, best ${pb} moves`) : ''));
       if(open) b.onclick=()=>{ sfx.boing(); playMap(n); }; else b.onclick=()=>{ sfx.tap(); animateOnce(b,'no'); say(tr('Bé qua màn trước đã nhé!','Finish the level before first!')); };
       nodes.appendChild(b); }

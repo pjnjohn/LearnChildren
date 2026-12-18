@@ -2965,7 +2965,7 @@ test('content-math-5: Toán lớp 5 đủ mạch chương trình (số thập ph
         const o=q.opts.map(String), all=q.q.replace(/<[^>]+>/g,' ')+' '+q.a+' '+o.join(' ');
         if(!o.includes(String(q.a)) || new Set(o).size!==o.length || o.length<3) bad.push(lang+': '+plain(q.q)+' → '+q.a+' / '+o.join(' ; '));
         if(/\\|/.test(all) || /undefined|NaN|null|Infinity/.test(all)) bad.push(lang+' hỏng chữ: '+plain(q.q)+' / '+o.join(' ; '));
-        if(/\\d[.,]\\d{4,}/.test(all)) bad.push(lang+' số quá dài: '+plain(q.q)+' / '+o.join(' ; '));
+        if(!/nhẩm|Mental/.test(t) && /\\d[.,]\\d{4,}/.test(all)) bad.push(lang+' số quá dài: '+plain(q.q)+' / '+o.join(' ; '));
         if(lang==='vi' && /\\d\\.\\d/.test(all)) bad.push('vi dùng dấu chấm thập phân: '+plain(q.q)+' / '+o.join(' ; '));
         if(/(^|[^\\d])-\\d/.test(o.join(' '))) bad.push(lang+' số âm: '+plain(q.q)+' / '+o.join(' ; ')); } }
     LANG='vi'; const out={}; for(const k in per) out[k]=per[k].size;
@@ -6184,12 +6184,12 @@ test('mini-dance: bắt chước đúng chuỗi được sao, theo nhạc bấm 
   await ev(`Mini.set('danceMode','copy'); openGame('dance')`); await sleep(400);
   await waitFor(`document.getElementById('stage').__dance && !document.getElementById('stage').__dance.busy()`, 12000);
   await ev(`(async()=>{ for(const id of document.getElementById('stage').__dance.seq()){ document.querySelector('#stage .dc-move[data-id="'+id+'"]').click(); await mwait(150); } })()`); await sleep(400);
-  eq(await ev(`document.querySelector('#stage .dc-info').textContent`), '⭐ 1', 'Bắt chước đúng phải được 1 sao');
+  eq(await ev(`document.getElementById('stage').__dance.stars()`), 1, 'Bắt chước đúng được 1 sao (đếm ngầm)'); assert(!/⭐/.test(await ev(`document.querySelector('#stage .dc-info').textContent`)), 'LINT: sao không hiện');
   const fit = await ev(MG_FIT); eq(fit.length, 0, `ra ngoài màn hình ${fit.join(' | ')}`);
   await ev(`document.querySelector('#stage .dc-modes .msz[data-m="beat"]').click()`);
   await waitFor(`document.getElementById('stage').__dance.want && document.getElementById('stage').__dance.want()`, 12000);
   await ev(`document.querySelector('#stage .dc-move[data-id="'+document.getElementById('stage').__dance.want()+'"]').click()`); await sleep(200);
-  eq(await ev(`document.querySelector('#stage .dc-info').textContent`), '⭐ 1', 'Bấm trúng nhịp phải được sao');
+  eq(await ev(`document.getElementById('stage').__dance.stars()`), 1, 'Bấm trúng nhịp được sao (đếm ngầm, không hiện)');
   assert(await ev(`!!Player.timer`), 'Theo nhạc phải có nhạc');
   await ev(`document.querySelector('#stage .dc-modes .msz[data-m="free"]').click()`); await sleep(600);
   await ev(`document.querySelectorAll('#stage .dc-move').forEach(b=>b.click())`); await sleep(300);
@@ -6766,7 +6766,7 @@ test('logic-map: Trượt về đích có bản đồ 36 màn (màn sau mở khi
     eq(await ev(`${L}.mapN()`), 2, vp + ': sang màn 2'); assert(await ev(`document.querySelector('#stage .lg-info .lg-pb')===null`), vp + ': màn chưa chơi chưa có kỷ lục');
     await ev(`document.querySelector('#stage .lg-mapb').click()`); await sleep(300);
     const m1 = await ev(`(()=>{ const N=[...document.querySelectorAll('#stage .lg-map .lg-node')]; return {done:N.filter(b=>b.classList.contains('done')).map(b=>b.dataset.n).join(), next:N.filter(b=>b.classList.contains('next')).map(b=>b.dataset.n).join(), t:N[0].textContent}; })()`);
-    eq(m1.done, '1', vp + ': màn 1 đã xong'); eq(m1.next, '2', vp + ': màn 2 mở'); assert(m1.t.includes('👣 ' + r2.best) && m1.t.includes('⭐⭐⭐'), vp + ': ô màn 1 ghi kỷ lục và sao: ' + m1.t);
+    eq(m1.done, '1', vp + ': màn 1 đã xong'); eq(m1.next, '2', vp + ': màn 2 mở'); assert(m1.t.includes('👣 ' + r2.best) && m1.t.includes('✓') && !m1.t.includes('⭐'), vp + ': ô màn 1 ghi kỷ lục và dấu ✓ (LINT: không chấm sao): ' + m1.t);
     await ev(`document.querySelector('#stage .lg-node[data-n="1"]').click()`); await sleep(500);
     eq(await ev(`JSON.stringify(lgPack(${L}.level()))`), s1.lv, vp + ': vào lại màn 1 vẫn đúng màn cũ');
     assert(await ev(`document.querySelector('#stage .lg-info .lg-pb').textContent.includes(String(lgMapData().best[1]))`), vp + ': đang chơi thấy kỷ lục của bé');
@@ -7208,7 +7208,7 @@ test('reflex: nghe từ rồi chạm bóng / vuốt cắt đúng món, nhầm kh
       const a = await ev(`(async()=>{ const R=$('#stage').__reflex, f=document.querySelector('#stage .rx-field'); const o=document.querySelector('#stage .rx-obj'); const y0=o ? o.getBoundingClientRect().top : null; await mwait(350);
         return {field:!!f, ask:(document.querySelector('#stage .rx-ask')||{}).textContent||'', bar:!!document.querySelector('#stage .rx-time i'), objs:R.objs(), moved:o && o.isConnected ? Math.abs(o.getBoundingClientRect().top-y0) : 99, scroll:document.documentElement.scrollWidth<=innerWidth+1, want:R.want()}; })()`);
       await sleep(1500); await shot('reflex-' + g + '-' + vp);
-      assert(a.field && a.bar && a.ask.length > 4, vp + ' ' + g + ': có sân chơi, thanh thời gian, câu yêu cầu: ' + a.ask);
+      assert(a.field && !a.bar && a.ask.length > 4, vp + ' ' + g + ': có sân chơi, không thanh thời gian (LINT), câu yêu cầu: ' + a.ask);
       assert(a.objs >= 1 && a.moved > 3, vp + ' ' + g + ': hình đang bay (' + a.objs + ' hình, dịch ' + a.moved + 'px)'); assert(a.scroll, vp + ' ' + g + ': không tràn ngang');
       // nhầm không bị trừ; đúng 3 lần thì đổi từ
       const b = await ev(`(async()=>{ const R=$('#stage').__reflex; await R.hit(false); const m=R.score(); const w0=R.want(); for(let i=0;i<3;i++) await R.hit(true); return {m, s:R.score(), changed:R.want()!==w0, half:${g === 'chef'} ? document.querySelectorAll('#stage .rx-half').length : 1}; })()`);
@@ -7243,7 +7243,7 @@ test('reflex-mn: mầm non chơi thong thả – không đồng hồ, hình bay 
     eq(a.timed, false, g + ': mầm non không tính giờ'); eq(a.bar, false, g + ': không có thanh thời gian'); eq(a.goal, 8, g + ': có 8 chấm tiến độ');
     await ev(`settings.level=1`); await ev(`openGame('${g}')`); await sleep(2600);
     const b = await ev(`({timed:$('#stage').__reflex.timed(), speed:$('#stage').__reflex.speed()})`);
-    eq(b.timed, true, g + ': lớp 1 vẫn tính giờ'); assert(a.speed <= b.speed * 0.72, g + ': mầm non bay chậm hơn rõ (' + a.speed.toFixed(2) + ' so với ' + b.speed.toFixed(2) + ')');
+    eq(b.timed, false, g + ': LINT – lớp 1 cũng không tính giờ'); assert(a.speed <= b.speed * 0.72, g + ': mầm non bay chậm hơn rõ (' + a.speed.toFixed(2) + ' so với ' + b.speed.toFixed(2) + ')');
     await ev(`settings.level='mn'`); await ev(`openGame('${g}')`); await sleep(2600);
     // nhầm 4 lần, đúng 7 lần: chưa xong; đúng lần thứ 8: xong ván, vẫn được ít nhất 2 sao
     await ev(`(async()=>{ const R=$('#stage').__reflex; for(let i=0;i<4;i++){ await R.hit(false); await mwait(750); } for(let i=0;i<7;i++) await R.hit(true); })()`);
@@ -8514,6 +8514,13 @@ test('mn-v0: bản 191 (MN0) – mầm non: chọn sai không âm báo sai (mọ
     goHome(); return {ok, tried}; })()`);
   assert(e.tried > 0 && e.ok === e.tried, 'bài cảm xúc nhận mọi lựa chọn ' + JSON.stringify(e));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('content-lint: bản LINT – test chung nội dung (node tests/content-lint.mjs): bảng dữ liệu, đáp án trong phương án, hai đáp án đúng, định dạng toán, lộ đáp án, êm, chữ "bé", danh sách đen, kiến thức cũ, câu lọt lớp – không tệ hơn chuẩn tests/data/lint-baseline.json', async () => {
+  const { execFileSync } = await import('node:child_process');
+  let out = '';
+  try { out = execFileSync(process.execPath, [path.join(ROOT, 'tests/content-lint.mjs')], { encoding: 'utf8', timeout: 300000 }); }
+  catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); assert(false, 'content-lint hỏng:\n' + out.split('\n').slice(0, 30).join('\n')); }
+  assert(/✅ sạch/.test(out), 'content-lint: ' + out.slice(0, 400));
 });
 test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cảnh nạp khi mở, xem trước 3 từ, phụ đề sáng theo lời, chạm chữ nghe nghĩa, điểm dừng chờ bé, không âm báo sai, xem lại), giọng AI Anh-Anh giữ cả hai giọng, không tệp âm thanh câu chữ, Một hay nhiều? đổi cặp dễ/khó', async () => {
   const fsm = await import('node:fs'); const rd = f => fsm.readFileSync(path.join(ROOT, f), 'utf8');

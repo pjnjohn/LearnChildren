@@ -491,7 +491,12 @@ const startLife = (()=>{
     ['🎓',0,'Bỏ học giữa chừng chỉ vì thấy bạn bè đi làm có tiền sớm.','Drop out just because friends are already earning money.','Quyết định vội vàng dễ làm em mất cơ hội học tập và nghề nghiệp lâu dài.','A hasty decision can cost you long-term study and career chances.',12],
   ];
   // việc có đánh dấu lớp (phần tử 7) chỉ hỏi bé từ lớp đó
-  const dosFor = lv => DOS.filter(d => !(d[6] > lv));
+  // LINT: lớp ≥ 4 không lấy thẻ gọi "bé"; lớp ≥ 6 thẻ của lớp < lv−2 chỉ tối đa 1/3 bộ (trước đây lớp 9 có 168/228 thẻ lớp dưới)
+  const kidWord = t => /(?<![A-Za-zÀ-ỹ])[Bb]é(?![A-Za-zÀ-ỹ])/.test(String(t).replace(/(em|cậu|cô|số|nhỏ|từ) bé|bé (hơn|nhất|xíu|tí|bỏng|con|lại|đi)/gi,''));
+  const dosFor = lv => { let d=DOS.filter(x => !(x[6] > lv));
+    if(lv>=4) d=d.filter(x => !kidWord(x[2]) && !kidWord(x[4]));
+    if(lv>=6){ const cur=d.filter(x => (x[6]||0) >= lv-2), low=d.filter(x => (x[6]||0) < lv-2); d=cur.concat(shuffle(low).slice(0, Math.max(Math.floor(cur.length/2), 12-cur.length))); }
+    return d; };
   window.LIFE_DOS_FOR = dosFor;
 
   function lifeDoDont(area){
@@ -515,12 +520,12 @@ const startLife = (()=>{
   const RED=[lifeDot('#e53935'),'Đèn đỏ','Red light'], GREEN=[lifeDot('#43a047'),'Đèn xanh','Green light'], YELLOW=[lifeDot('#fdd835'),'Đèn vàng','Yellow light'];
   // opts[0] là đáp án đúng; old:true = chỉ hỏi bé từ lớp 1
   const SAFE = [
-    {e:'🚦', vi:'Đèn nào bảo mình dừng lại?', en:'Which light means stop?', opts:[RED,GREEN,YELLOW],
+    {e:'🚦', vi:'Đèn nào bảo mình dừng hẳn và đứng chờ?', en:'Which light means stop and wait?', opts:[RED,GREEN,YELLOW],
       why:['Đèn đỏ thì dừng lại.','Red means stop.']},
     {e:'🚦', vi:'Đèn nào bảo mình được đi?', en:'Which light means go?', opts:[GREEN,RED,YELLOW],
       why:['Đèn xanh thì được đi.','Green means go.']},
-    {e:'🚦', vi:'Đèn nào bảo mình đi chậm lại?', en:'Which light means slow down?', opts:[YELLOW,RED,GREEN],
-      why:['Đèn vàng thì đi chậm lại và chuẩn bị dừng.','Yellow means slow down and get ready to stop.']},
+    {e:'🚦', vi:'Đèn nào bảo mình dừng lại trước vạch, trừ khi xe đã qua vạch?', en:'Which light means stop at the line unless you are already past it?', opts:[YELLOW,RED,GREEN],
+      why:['Đèn vàng: dừng trước vạch dừng. Xe đã đi quá vạch thì đi tiếp. Đèn vàng nhấp nháy mới là đi chậm, chú ý.','Yellow: stop at the stop line. If you are already past it, carry on. Only a flashing yellow means go slowly and take care.']},
     {e:'🛵', vi:'Ngồi xe máy, bé phải đội gì?', en:'On a motorbike, what do you wear?', opts:[['⛑️','Mũ bảo hiểm','A helmet'],['👑','Vương miện','A crown'],['🎩','Mũ ảo thuật','A magic hat']],
       why:['Mũ bảo hiểm bảo vệ cái đầu của bé.','A helmet keeps your head safe.']},
     {e:'🔌', vi:'Thấy ổ điện, bé làm gì?', en:'You see a power outlet. What do you do?', opts:[['🙅','Không chạm vào','Do not touch it'],['👆','Chạm thử xem','Touch it']],

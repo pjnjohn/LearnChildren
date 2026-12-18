@@ -13,16 +13,15 @@ const dec=x=>{ const s=String(Math.round(x*1000)/1000).replace('-','−'); retur
 const decK = (x, f, how) => { const k=Math.round(x*1000), d=1000/f; return Math[how||'round'](k/d)*d/1000; };
 // V0a: viết số k/10^p chính xác (không qua số thực), bỏ số 0 thừa
 const decP = (k, p) => { const neg=k<0; let s=String(Math.abs(k)); while(s.length<=p) s='0'+s; let t=p ? s.slice(0,-p)+'.'+s.slice(-p) : s; if(p) t=t.replace(/0+$/,'').replace(/\.$/,''); t=(neg?'−':'')+t; return LANG==='vi' ? t.replace('.',',') : t; };
-const sgn=n=>n<0?`(${n})`:String(n);
+const sgn=n=>n<0?`(−${-n})`:String(n);   // LINT: dấu trừ thật trong ngoặc
 /* tạo phương án nhiễu quanh đáp án số */
 function numOpts(a, spread=3, fmt=String, allowNeg=false){
-  const set=new Set([a]); let guard=0;
-  while(set.size<4 && guard++<200){
-    let v=a+pick([-1,1])*randInt(1,Math.max(3,spread));
-    if(!Number.isInteger(a)) v=Math.round((a+pick([-1,1])*randInt(1,Math.max(1,spread))*(a<10?0.1:1))*100)/100;
-    if(!allowNeg && v<0) continue;
-    set.add(v);
-  }
+  // LINT: đáp án đứng ở vị trí (nhỏ nhất, thứ 2, thứ 3, lớn nhất) với xác suất ngang nhau – không còn "chọn số ở giữa là đúng"
+  const int=Number.isInteger(a), step=int ? 1 : (a<10 ? 0.1 : 1), K=int ? Math.max(3,spread) : Math.max(3,spread);
+  const mk=k=>int ? a+k : Math.round((a+k*step)*100)/100, ok=v=>(allowNeg || v>=0) && v!==a;
+  const lo=shuffle(Array.from({length:K},(_,i)=>mk(-(i+1))).filter(ok)), hi=shuffle(Array.from({length:K},(_,i)=>mk(i+1)).filter(ok));
+  let r=randInt(0,3); if(r>lo.length) r=lo.length; if(3-r>hi.length) r=3-hi.length;
+  const set=new Set([a, ...lo.slice(0,r), ...hi.slice(0,3-r)]);
   return {a:fmt(a), opts:[...set].map(fmt)};
 }
 /* bản V0: phương án nhiễu theo lỗi bé hay mắc – lệch 1, lệch 1 chục, đảo chữ số, lẫn cộng với trừ; không số âm, không quá 100 */
@@ -452,7 +451,15 @@ function numEn5(n){
   return !r ? head : head+(r<100?' and ':' ')+numEn3(r);
 }
 const G3 = (topic, q, ans, say, extra={}) => Object.assign({topic, q, a:ans.a, opts:ans.opts, say:sayN(plain(say||q))}, extra);
-const opt = (a, wrongs) => ({a:String(a), opts:[...new Set([String(a), ...wrongs.map(String)])]});
+/* LINT: giá trị của phương án thuần số / phân số / hỗn số ("0,5", "1/2", "2 1/2", "−3"); chữ hay có đơn vị → null */
+const optVal = x => { const t=String(x).replace(/−/g,'-').trim(); let m;
+  if((m=t.match(/^(-?)(\d+) (\d+)\/(\d+)$/))) return (m[1]?-1:1)*(+m[2]+ +m[3]/ +m[4]);
+  if((m=t.match(/^(-?\d+)\/(\d+)$/))) return +m[2] ? +m[1]/ +m[2] : null;
+  if(/^-?\d+([,.]\d+)?$/.test(t) && !/^-?\d{1,3}[.,]\d{3}$/.test(t)) return +t.replace(',','.'); return null; };
+// LINT: không để hai phương án cùng giá trị (3/3 và 7/7, 1/2 và 6/12), không để phương án nhiễu bằng giá trị đáp án
+const opt = (a, wrongs) => { const A=String(a), va=optVal(A), seen=va==null ? [] : [va], out=[A];
+  for(const w of wrongs.map(String)){ if(out.includes(w)) continue; const v=optVal(w); if(v!=null && seen.some(x=>Math.abs(x-v)<1e-9)) continue; if(v!=null) seen.push(v); out.push(w); }
+  return {a:A, opts:out}; };
 const uniq = a => [...new Set(a)];
 /* số đến 100 000 */
 const g3Read = () => { const big=Math.random()<0.5, n=big?randInt(10001,99999):randInt(1001,9999), W=LANG==='en'?numEn5:numVi5;
@@ -814,7 +821,7 @@ const g4Count = () => { const h=randInt(3,9), n=10, tp=top4('Kiểm đếm số 
   if(k===0) return G4(tp, T2(`Tung đồng xu ${n} lần, được ${h} lần mặt sấp. Có bao nhiêu lần mặt ngửa?`,`A coin is tossed ${n} times and lands heads ${h} times. How many tails?`), numOpts(n-h, 2));
   const r=randInt(2,6), b=randInt(2,6), y=randInt(1,4), tot=r+b+y; return G4(tp, T2(`Bốc bóng trong hộp ${tot} lần, ghi lại: 🔴 ${r} lần, 🔵 ${b} lần, ⚫ ${y} lần. Màu nào được bốc nhiều lần nhất?`,`Balls drawn ${tot} times: 🔴 ${r}, 🔵 ${b}, ⚫ ${y}. Which colour came up most?`),
     r===b||r===y||b===y ? null : {a:[['🔴',r],['🔵',b],['⚫',y]].sort((p,q)=>q[1]-p[1])[0][0], opts:['🔴','🔵','⚫']}); };
-const safe4 = f => () => { for(let i=0;i<200;i++){ const q=f(); if(q && q.a!=null && q.opts && q.opts.length>=2 && q.opts.map(String).includes(String(q.a))) return q; } return f(); };
+const safe4 = f => { const w=() => { for(let i=0;i<200;i++){ const q=f(); if(q && q.a!=null && q.opts && q.opts.length>=2 && q.opts.map(String).includes(String(q.a))) return q; } return f(); }; w.inner=f; return w; };   // LINT: giữ hàm gốc để test chỉ đúng chỗ
 const MATH4 = [g4Read, g4Read, g4Place, g4Cmp, g4Round, g4Even, g4AddSub, g4Props, g4Mul, g4Mul, g4Div, g4Div, g4Letter, g4Avg, g4SumDiff, g4SumDiff, g4Word, g4Word,
   g4Frac, g4Frac, g4FracOp, g4FracOp, G4_GEO, G4_GEO, G4_SHAPE, g4Mass, g4Area, g4Time, g4Chart, g4Count].map(safe4);
 /* TOÁN LỚP 5 (CT 2018, TT 101/2026): số thập phân (đọc, hàng, so sánh, làm tròn), phân số thập phân – hỗn số, cộng trừ nhân chia số thập phân,
@@ -864,7 +871,7 @@ const g5Div = () => { const tp=T2('Chia số thập phân','Dividing decimals'),
 const g5Mental = () => { const a=randInt(101,9999)/100, [f,s]=pick([[10,'× 10'],[100,'× 100'],[1000,'× 1000'],[0.1,'× 0,1'],[0.01,'× 0,01'],[0.1,': 10'],[0.01,': 100'],[10,': 0,1'],[100,': 0,01']]);
   // V0a: tính trên số nguyên (a = k/100) – không làm tròn mất chữ số (12,34 : 100 = 0,1234), đáp án viết chính xác
   const ss=LANG==='vi'?s:s.replace(',','.'), k=Math.round(a*100), e=Math.round(Math.log10(f)), P=e2=>e2>=2 ? decP(k*10**(e2-2),0) : decP(k,2-e2);
-  const ans=P(e), ws=uniq([P(e+1), P(e-1), P(e+2), P(e-2)]).filter(x=>x!==ans).slice(0,3);
+  const r=randInt(0,3), ans=P(e), ws=uniq([...[e-1,e-2,e-3].slice(0,r), ...[e+1,e+2,e+3].slice(0,3-r)].map(P)).filter(x=>x!==ans).slice(0,3);   // LINT: đáp án ở mọi vị trí
   return G4(T2('Nhân, chia nhẩm với 10; 100; 0,1; 0,01','Mental ×/÷ by 10, 100, 0.1, 0.01'), `${dec(a)} ${ss} = ?`, opt(ans, ws)); };
 const g5Ratio = () => { const tp=T2('Tỉ số, tỉ số phần trăm','Ratios and percentages'), k=rnd(4);
   if(k===0){ const b=pick([20,25,40,50]), a=randInt(1,b-1), boys=a, all=b; return G4(tp, T2(`Lớp có ${all} học sinh, trong đó ${boys} bạn nữ. Tỉ số phần trăm của số bạn nữ và số học sinh cả lớp là:`,`A class of ${all} has ${boys} girls. What percentage of the class are girls?`), opt(dec(r3(a*100/b))+'%', [dec(r3(a*100/b/10))+'%', `${a}%`, `${b-a}%`, dec(r3((b-a)*100/b))+'%'])); }
@@ -1961,6 +1968,23 @@ const MATH_TASKS = {
         tr('Bé kéo số thích hợp vào ô trống nhé!','Drag the right number into the box!')); }
   ]
 };
+
+/* LINT: chuẩn hoá cách viết toán cho mọi câu sinh ra (chỉ phần chữ, không đụng thẻ HTML; đáp án và phương án qua cùng một phép nên vẫn khớp):
+   dấu trừ thật "−" thay gạch nối, bỏ hệ số 1 ("1x" → "x"), bỏ "+ 0" và "0 +", bỏ số mũ 1 ("x¹" → "x"). */
+function mathFmt(t){
+  if(typeof t!=='string') return t;
+  return t.split(/(<[^>]*>)/).map((p,i)=>i%2 ? p : p
+    .replace(/(^|[\s(\[{=,;:+×÷·*\/^<>≤≥|])-(?=[\d.,a-zA-Zπ√(∞])/g,'$1−')
+    .replace(/(\S) - (?=[\d(a-zA-Zπ√])/g,'$1 − ')
+    .replace(/(^|[^\d.,\wÀ-ỹ])1([xyzt])(?![\wÀ-ỹ])/g,'$1$2')
+    .replace(/([xyzt])¹(?![⁰¹²³⁴⁵⁶⁷⁸⁹])/g,'$1')
+    .replace(/ [+−] 0[xyzt][²³]?(?![\wÀ-ỹ⁰¹²³⁴⁵⁶⁷⁸⁹])/g,'')
+    .replace(/([a-z²³)]) [+−] 0(?![\d,.\/])/g,'$1')
+    .replace(/(^|[=(;] ?)0 \+ (?=[^=]*[a-z])/g,'$1')
+  ).join('');
+}
+function mathFmtQ(q){ if(!q || q.fmt) return q; for(const k of ['q','a','ex','why']) if(typeof q[k]==='string') q[k]=mathFmt(q[k]); if(Array.isArray(q.opts)) q.opts=q.opts.map(x=>typeof x==='string' ? mathFmt(x) : x); if(Array.isArray(q.alts)) q.alts=q.alts.map(x=>typeof x==='string' ? mathFmt(x) : x); return q; }
+Object.keys(MATH).forEach(g=>{ if(Array.isArray(MATH[g])) MATH[g]=MATH[g].map(f=>{ if(typeof f!=='function') return f; const w=(...a)=>mathFmtQ(f(...a)); w.inner=f.inner||f; return w; }); });
 
 /* bản V0: chọn chưa đúng thì gợi ý cách nghĩ theo loại câu (không âm báo sai) */
 function mathHint(q, g){ const t=String(q.topic||'');

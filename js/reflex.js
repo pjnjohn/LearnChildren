@@ -20,7 +20,7 @@ function startReflex(stage, kind){
   function build(){
     stop(); stage.innerHTML='';
     // mầm non: chơi thong thả – không đồng hồ, hình bay chậm, đủ GOAL lần đúng là xong (trẻ dưới 5 tuổi khó phản xạ nhanh)
-    const mn=levelNum()===0, TIMED=!mn, DUR=45*1000, GOAL=mn?8:12, MAXO=mn?3:6, EVERY = kind==='tap' ? (mn?1700:820) : (mn?1600:760);
+    const mn=levelNum()===0, TIMED=false, DUR=45*1000,   /* LINT: không đồng hồ đếm ngược – chơi tới khi đủ số lần đúng (chủ dự án có thể chốt lại) */ GOAL=mn?8:12, MAXO=mn?3:6, EVERY = kind==='tap' ? (mn?1700:820) : (mn?1600:760);
     const RISE = mn ? 9.5 : 4.6, GRAV = mn ? 0.4 : 1.05;   // 🎈 số giây bay hết sân · 👨‍🍳 trọng lực (phần chiều cao sân / giây²)
     const cat=pick(K.cats().filter(c=>c!==lastCat)); lastCat=cat;
     const pool=shuffle(cat.items.slice()).slice(0, mn?5:7);
