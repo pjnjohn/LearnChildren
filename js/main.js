@@ -72,7 +72,7 @@ function renderHome(){
     const C=MAP.CORNER, head=el('div','dhead'), back=el('button','door-back iconbtn','⬅️'), h=el('h2','htitle dtitle',`${C.ic} ${tr(C.vi,C.en)}`);
     head.style.setProperty('--hc', deepBg('#e07a8f')); back.onclick=()=>{ sfx.whoosh(); currentDoor=null; renderHome(); }; h.onclick=()=>say(tr(C.vi,C.en));
     head.append(back,h); box.appendChild(head);
-    const cn=typeof HomeRoom==='object' ? HomeRoom.render() : Corner.render(); box.appendChild(cn);   // bản 218 (NB1): căn phòng toàn màn hình
+    const cn=typeof HomeRoom==='object' ? HomeRoom.render(head) : Corner.render(); box.appendChild(cn);   // bản 218 (NB1): căn phòng toàn màn hình
     renderVoiceNotice(); showStars(); return;
   }
   if(currentDoor){
@@ -123,9 +123,8 @@ function renderHome(){
       m.onclick=()=>{ if(Path.busy) return; sfx.tap(); Path.setMode(id); say(tr(vi,en)); renderHome(); }; md.appendChild(m); });
     row.append(b, md); box.appendChild(row);
   }
-  // 🏠 Góc của bé: bày tranh, công chúa, căn phòng bé tự làm + lời nhờ nhỏ của gấu (xem corner.js)
-  { const cn=Corner.render(); box.classList.toggle('hascorner', !!cn); if(cn){ box.appendChild(cn);
-    if(typeof HomeRoom==='object'){ const go=el('button','cn-room', `<span>🏠</span><small>${tr('Vào nhà','My house')}</small>`); go.setAttribute('aria-label', tr('Vào nhà của bé','Go to my house')); go.onclick=()=>{ sfx.boing(); currentDoor='corner'; renderHome(); }; cn.appendChild(go); } } }
+  // 🏠 bản 219 (NB2): dải Góc của bé bỏ – Nhà của bé là một ô cửa cỡ thường trong lưới (xem HomeRoom.door)
+  box.classList.remove('hascorner');
   // 🎯 nhiệm vụ hôm nay: 3 trò (mỗi khu 1 trò), xong cả 3 thì mở được rương vàng. Không hiện chuỗi ngày (bản 79): bé vắng không mất gì
   const picks=Quest.active().filter(id=>GAMES[id]);
   if(picks.length){
@@ -149,6 +148,7 @@ function renderHome(){
     d.onclick=()=>{ sfx.boing(); openDoor(D.id); };
     doors.appendChild(d);
   });
+  if(typeof HomeRoom==='object' && ['color','princess','design'].some(id=>Corner.has(id))){ const hd=HomeRoom.door(); hd.style.animationDelay=(n++*0.05)+'s'; doors.appendChild(hd); }
   box.appendChild(doors);
   renderVoiceNotice();
   showStars();

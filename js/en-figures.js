@@ -62,6 +62,7 @@ const EnFig = {
         o.L=[-sx-.04+s*a, sy+al*.85]; o.Rr=[sx+.04-s*a, sy+al*.85]; o.lf=[-R.px-s*a, -Math.max(0, s)*.05]; o.rf=[R.px+s*a, -Math.max(0, -s)*.05]; o.dy=-Math.abs(s)*.02; break; }
       case 'dance': { const s=Math.sin(t*5); o.L=[-sx-.1, sy-(s>0 ? .2 : -.02)]; o.Rr=[sx+.1, sy-(s>0 ? -.02 : .2)]; o.tilt=s*.1; o.dy=-Math.abs(s)*.04; break; }
       case 'clap': { const c=Math.abs(Math.sin(t*7)); o.L=[-.03-c*.07, sy+.04]; o.Rr=[.03+c*.07, sy+.04]; break; }
+      case 'sit': o.L=[-sx+.03, sy+al*.62]; o.Rr=[sx-.03, sy+al*.62]; o.lf=[-R.px-.07, 0]; o.rf=[R.px+.07, 0]; break;   // bản 219: ngồi thả chân (Nhà của bé)
       case 'sleep': o.tilt=.25; o.eyes='closed'; break;
       case 'listen': o.Rr=[hr*1.05, hy+.01]; o.tilt=-.14; break;
       case 'think': o.Rr=[.05, hy+hr*1.1]; o.eyes='up'; o.tilt=.06; break;

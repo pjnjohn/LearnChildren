@@ -895,3 +895,31 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - tranh mới vào khung 1, kéo đổi chỗ được lưu, xem lớn không dùng .pop;
   - rời phòng không còn URL và canvas;
   - chạy trên iPad sáng/tối và điện thoại một cột.
+
+## 69. Nhà của bé – chạm là phản ứng, hộp 🎁 trang trí (bản 219, NB2)
+- Món chạm được trong phòng: đèn, rèm (2 bên), gối, chậu cây ở góc phòng, đồng hồ treo tường, cửa sổ, bể cá, giá sách, giường, thảm.
+  - Mỗi món có một phản ứng ngắn ≤ 600 ms bằng transform: lắc, rèm đung đưa, gối bẹp, loé sáng, hạt lấp lánh. Đèn bật / tắt quầng sáng.
+  - Chạm món nào cũng đọc tên tiếng Việt rồi tiếng Anh. aria-label có dạng "Việt – Anh /IPA/".
+  - Đồng hồ hiện giờ thật (kim cập nhật mỗi phút, không vòng lặp khung hình). Chạm đồng hồ thì đọc giờ, Việt rồi Anh.
+- Cửa sổ theo giờ thật: 5–11 giờ buổi sáng, 11–17 giờ buổi chiều, 17–19 giờ hoàng hôn, còn lại là đêm (trăng, sao). Chế độ tối luôn là đêm.
+- Gấu rối giấy ngồi trong giường (tư thế mới `sit` của EnFig), có chăn đắp ngang chân.
+  - Trong phòng, gấu này là bạn đồng hành: `Mascot.alt` đưa lời nói vào bong bóng của gấu phòng; class `body.inroom` ẩn gấu góc màn và món góc theo mùa.
+- Đồ theo dịp ngay trong phòng: mùa đông có cây thông nhỏ cạnh giá sách, Tết có bình mai, Trung thu có đèn ông sao ở cửa sổ.
+- 🎁 Hộp trang trí (nút ở thanh tiêu đề phòng, mở ngay trong phòng, không hộp thoại) gồm 5 chỗ: giấy dán tường, thảm, đèn, góc phòng, rèm.
+  - Mỗi chỗ có 3–4 mẫu. Chạm mẫu là đổi ngay và vẽ lại; lựa chọn lưu ở `corner`.deco.
+- Mẫu mới chỉ mở từ việc bé đã làm (`ROOM_UNLOCK`). Mỗi mục là một hàm đọc dữ liệu sẵn có:
+  - ≥ 10 sticker → giấy dán tường sticker;
+  - chủ đề Colors (≥ nửa số từ đã nghe 3 lần) → thảm cầu vồng;
+  - đã nghe truyện tiếng Anh giờ đi ngủ, hoặc ≥ 3 truyện → đèn mặt trăng;
+  - Vườn đã gieo hạt → chậu hoa;
+  - ≥ 3 tranh → giá vẽ;
+  - ≥ 3 phim tiếng Anh đã xem → rèm rạp phim.
+  - Mẫu chưa mở hiện mờ; chạm vào thì gấu nói bé làm gì để có.
+  - Có mẫu mới: chấm nhỏ trên 🎁, mở hộp là tắt (`corner`.decoSeen). Không popup, không âm thanh khen.
+- Màn cửa: bỏ dải Góc của bé. Nhà của bé thành một ô cửa cỡ thường (6 ô, xếp 3 × 2 trên iPad).
+  - Hình của ô là tranh bé tô mới nhất (nạp sau, URL thu hồi khi rời màn).
+  - Ô ẩn nếu bố mẹ tắt hết trò sáng tạo.
+- Test:
+  - `home-room-deco` (mới): phản ứng và đọc Việt / Anh từng món, trời theo giờ, đổi thảm lưu và vẽ lại, mẫu khoá không đổi được, 3 tranh mở giá vẽ, chấm mới tắt khi mở hộp, không .pop, cây thông mùa đông;
+  - `corner` viết lại cho ô cửa và căn phòng;
+  - `home-doors`, `home-map`, `home-compact`, `home-fix` đếm 5 cửa không tính ô Nhà của bé.

@@ -1849,3 +1849,48 @@ img,video,canvas,svg,a{-webkit-user-drag:none;user-drag:none;-webkit-touch-callo
 .cn-room{flex:none;margin-left:auto;min-width:72px;min-height:72px;border-radius:18px;background:#f7b6c8;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1;color:#4a2d3a;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .cn-room small{font-size:14px;font-weight:700;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.hr-ask{animation:none;box-shadow:0 0 0 6px #ffd36e}}
+/* bản 219 (NB2): món chạm được trong phòng + 🎁 hộp trang trí + bong bóng gấu phòng */
+body.inroom #mascot, body.inroom #seasonDeco .sditem{display:none !important}
+.hr-obj svg{width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+.hr-cur svg{filter:drop-shadow(0 3px 2px rgba(60,40,30,.12))}
+.hr-glow{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,150,.55),rgba(255,226,150,0));opacity:0;transition:opacity .4s}
+.hroom.hr-lampon .hr-glow{opacity:1}
+.hr-wig{animation:hrWig .5s ease}
+@keyframes hrWig{25%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+.hr-sway{animation:hrSway .55s ease;transform-origin:50% 0}
+@keyframes hrSway{30%{transform:skewX(6deg)}65%{transform:skewX(-4deg)}}
+.hr-squish{animation:hrSquish .45s ease}
+@keyframes hrSquish{40%{transform:scale(1.12,.8)}70%{transform:scale(.95,1.06)}}
+.hr-pulse{animation:hrPulse .5s ease}
+@keyframes hrPulse{40%{box-shadow:inset 0 0 0 999px rgba(255,255,255,.22)}}
+.hr-win,.hr-tank,.hr-books,.hr-rug,.hr-bed{border-radius:12px}
+.hr-bub{position:absolute;z-index:4;max-width:min(46%,420px);background:#fff;color:#3a2f3a;border-radius:18px;padding:10px 16px;font-size:clamp(15px,1.9vw,22px);font-weight:700;line-height:1.3;
+  box-shadow:0 4px 14px rgba(60,40,30,.18);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.hr-bub.on{opacity:1;transform:none}
+.hr-bub::after{content:'';position:absolute;left:28%;bottom:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.hr-gift{margin-left:auto;position:relative;min-height:56px;padding:6px 18px;border-radius:18px;border:0;background:#fff3c4;color:#5a3f1a;font-size:24px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.hr-gift span{font-size:18px}
+[data-mode=dark] .hr-gift{background:#5a4a2a;color:#fff3c4}
+.hr-dot{position:absolute;top:6px;right:6px;width:14px;height:14px;border-radius:50%;background:#ff7a8a;box-shadow:0 0 0 3px #fff}
+.hr-dot[hidden]{display:none}
+.hr-deco{position:absolute;left:3%;right:3%;bottom:3%;z-index:7;background:rgba(255,250,242,.97);border-radius:22px;padding:12px 76px 12px 12px;box-shadow:0 8px 26px rgba(60,40,30,.25);display:flex;flex-direction:column;gap:10px}
+[data-mode=dark] .hr-deco{background:rgba(44,41,70,.97);color:#f3ecff}
+.hr-tabs,.hr-opts{display:flex;gap:10px;overflow-x:auto}
+.hr-tab{flex:none;min-width:72px;min-height:64px;border-radius:16px;border:0;background:rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;color:inherit;cursor:pointer;padding:4px 10px}
+.hr-tab small{font-size:13px;font-weight:700}
+.hr-tab.on{background:#ffd36e;color:#4a3410}
+.hr-opt{flex:none;width:clamp(92px,13vw,130px);min-height:110px;border-radius:18px;border:4px solid transparent;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#4a3a34;cursor:pointer;padding:6px}
+[data-mode=dark] .hr-opt{background:#3a3660;color:#f3ecff}
+.hr-opt.on{border-color:#5aa17a}
+.hr-opt.locked{opacity:.5}
+.hr-opt small{font-size:13px;font-weight:700;text-align:center}
+.hr-sw{width:72px;height:64px;border-radius:12px;display:grid;place-items:center;font-size:18px;overflow:hidden}
+.hr-sw svg{width:100%;height:100%}
+.hr-close{position:absolute;right:10px;top:50%;translate:0 -50%;min-width:56px;min-height:64px;font-size:26px}
+.door .dic.dthumb{width:clamp(56px,9vh,96px);height:clamp(56px,9vh,96px);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.8);display:block}
+.door .dic.dthumb img{width:100%;height:100%;object-fit:cover;display:block}
+@media (prefers-reduced-motion:reduce){.hr-wig,.hr-sway,.hr-squish{animation-duration:.01s}}
+.hr-quilt{position:absolute;pointer-events:none;z-index:1}
+.hr-quilt svg{width:100%;height:100%;display:block}
+.hr-bear{z-index:1}
+@media (max-width:560px){.hr-gift span{display:none}.hr-gift{padding:6px 12px}}
