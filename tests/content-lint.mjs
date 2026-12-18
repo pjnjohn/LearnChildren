@@ -33,7 +33,7 @@ const FMT = {
   dbl: /\S {2,}\S/,
 };
 const BE = /(?<!\p{L})[Bb]é(?!\p{L})/u, BE_OK = /(em|cậu|cô|số|nhỏ|từ|đáy|cạnh|góc|phân số|giá trị) bé|bé (hơn|nhất|xíu|tí|bỏng|con|lại|đi)/i;
-const keyOf = (gen, topic) => gen.name || 'fn' + crypto.createHash('md5').update(String(gen)).digest('hex').slice(0, 8) + (topic ? ':' + plain(topic).slice(0, 30) : '');
+const keyOf = (gen, topic) => gen.name || 'fn' + crypto.createHash('md5').update(String(gen).replace(/\r\n/g, '\n')).digest('hex').slice(0, 8) + (topic ? ':' + plain(topic).slice(0, 30) : '');
 
 if (!isMainThread) {
   /* ---------- luồng phụ: lấy mẫu một môn ---------- */

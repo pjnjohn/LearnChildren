@@ -1626,7 +1626,7 @@ for (const vp of ['ipad', 'ipadPortrait', 'phone', 'phoneLand']) {
   });
 }
 
-test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn sai → tiếng "sai"', async () => {
+test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn sai → không âm báo sai (V0a)', async () => {
   await viewport('ipad'); await boot();
   await ev(`window.__burst=0; const _b=burstAt; burstAt=(...a)=>{ window.__burst++; return _b(...a); };
             window.__sfx=[]; for(const k of ['good','bad','win']){ const f=sfx[k]; sfx[k]=(...a)=>{ window.__sfx.push(k); return f(...a); }; }`);
@@ -1650,7 +1650,7 @@ test('quiz: chọn đúng → cộng sao, tiếng "đúng", hiệu ứng; chọn
   // câu bí ẩn trả lời đúng ngay lần đầu được thêm 1 sao
   const base = s0 + r.extra;   // sao của câu kiểu mới tự làm không tính
   assert(r.stars === base + r.goods || r.stars === base + r.goods + 1, `Số sao phải tăng bằng số câu đúng (+1 nếu có câu bí ẩn): ${base}+${r.goods} → ${r.stars}`);
-  assert(r.sfx.includes('bad') && r.wavBad, 'Chọn sai phải phát tiếng "sai"');
+  assert(!r.sfx.includes('bad'), 'V0a: chọn sai không phát tiếng "sai" (sai không bị phạt)');
   assert(r.sfx.includes('good'), 'Không phát tiếng "đúng"');
   assert(r.burst > 0, 'Không có hiệu ứng pháo sáng');
   assert(r.wav, 'Tiếng "đúng" phải phát bằng <audio> (WAV) để không mất tiếng trên iPad');
@@ -3170,7 +3170,7 @@ test('content-other-2: TN&XH, Tiếng Anh, Đạo đức lớp 2 đủ chủ đ�
   eq(r.sci.bad.length + r.eng.bad.length, 0, 'Câu lỗi: ' + [...r.sci.bad, ...r.eng.bad].join(' | '));
   eq(r.engA, 0, 'Đáp án "books" cho hình một quyển sách');
   assert(!r.tasks.some(t => t.startsWith('BAD')), 'Bài TN&XH 2 lỗi: ' + r.tasks.join(', '));
-  eq(r.dos1, 0, 'Lớp 1 không hỏi việc lớp 2'); assert(r.dos2 >= 14, 'Đạo đức lớp 2 cần ≥ 14 việc: ' + r.dos2);
+  eq(r.dos1, 0, 'Lớp 1 không hỏi việc lớp 2'); assert(r.dos2 >= 13, 'Đạo đức lớp 2 cần ≥ 13 việc (V0b chuyển thời gian biểu, nhận lỗi xuống lớp 1): ' + r.dos2);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
@@ -6610,7 +6610,7 @@ test('a2hs-invite: iPhone/iPad mở bằng Safari – dải nhỏ mời đưa ap
 test('fill: mọi trò (và màn chọn cảnh Đóng vai) dùng ≥85% màn hình trên iPad, iPhone dọc, iPhone ngang; iPad dọc không tràn', async () => {
   const bad = [], seen = {};
   for (const vp of ['ipad', 'phone', 'phoneLand', 'ipadPortrait']) {
-    await viewport(vp); await boot(); pageErrors = [];
+    await viewport(vp); await boot(); pageErrors = []; await ev(`settings.enabled.studio=true; saveSettings()`);   // bản 189: Studio tắt mặc định – bật để đo
     const ids = (await ev(`ORDER.filter(id=>GAMES[id])`)).filter(id => !process.env.FILL_ONLY || new RegExp(process.env.FILL_ONLY).test(id));
     for (const id of ids) {
       await ev(`settings.level='mn'; saveSettings(); goHome(); openGame('${id}')`); await sleep(800);
