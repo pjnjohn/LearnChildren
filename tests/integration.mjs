@@ -8188,7 +8188,7 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
     o.nextBtn=!!host.querySelector('.escn-next'); await w(1200); o.autoNext=nextCalled; o.stillEnd=!!host.querySelector('.escn-end');
     stop(); o.scaleOut=AIVoiceEn.filmScale; o.cvW=cv.width;
     // 5. phụ đề, câu Việt theo tuổi
-    o.capMn=EnScene.capOn({lvl:'mn'}); o.capG1=EnScene.capOn({lvl:1}); o.vi5=EnScene.viOn({lvl:5}); o.vi8=EnScene.viOn({lvl:8});
+    o.tog=[EnScene.togetherMs('mn'), EnScene.togetherMs(3), EnScene.togetherMs(4)].join(','); o.capMn=EnScene.capOn({lvl:'mn'}); o.capG1=EnScene.capOn({lvl:1}); o.vi5=EnScene.viOn({lvl:5}); o.vi8=EnScene.viOn({lvl:8});
     // 8. mầm non: phim thứ 3 xong thì cáo gợi ý nghỉ, nút vẫn dùng được
     await EnScene.load('mn'); EnScene.runs=2; stop=EnScene.play(host, EnScene.of('animals'), {}); o.mnNocap=host.querySelector('.escn').classList.contains('nocap');
     await until(()=>host.querySelector('.escn-end'), 30000); o.rest=host.querySelector('.escn').dataset.rest==='1' && !!host.querySelector('.escn-rest'); const ag=host.querySelector('.escn-again'); o.againOk=!!ag && !ag.disabled; stop();
@@ -8206,6 +8206,7 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
   assert(r.doing && r.narr && r.chose && r.sang, 'do, narr, choose, sing đều chạy ' + J);
   assert(r.capMn === false && r.capG1 === true && r.vi5 === true && r.vi8 === false && r.cap && !r.viG1 && r.mnNocap, '5. phụ đề/câu Việt mặc định theo tuổi ' + J);
   eq(r.bad, 0, '6. không âm báo sai');
+  eq(r.tog, '200,200,2200', 'together: mầm non – lớp 3 chờ bằng lần chờ thứ hai của wait (4 giây), lớp 4+ 2,2 giây');
   assert(r.nextBtn && r.autoNext === 0 && r.stillEnd, '7. hết phim không tự phát phim tiếp (có nút ➡️) ' + J);
   assert(r.rest && r.againOk, '8. mầm non phim thứ 3: cáo gợi ý nghỉ, vẫn bấm xem tiếp được ' + J);
   assert(r.scale0 == null && r.scaleIn === 1.2 && r.scaleOut == null, '9. tốc độ theo cấp phim, trả lại khi thoát ' + J);
@@ -8213,6 +8214,29 @@ test('english-film-v2: PHIM0 – kịch bản cũ vẫn chạy; phim nhiều c�
   assert(r.week === 'toys-scene' || r.week, '🍿 Phim của tuần đứng đầu ' + J); assert(r.cards >= 2 && r.cover, '🍿 kệ phim có ảnh bìa ' + J);
   assert(r.full, 'bố mẹ giới hạn số phim mỗi ngày: đủ thì không mở phim ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 3 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const mk = (edit) => { const beats = [];
+    for (const k of ['cat', 'dog', 'duck', 'fish']) beats.push(
+      { who: 'fox', say: `I see a ${k}.`, act: `show:${k}` }, { who: 'bear', say: `A ${k}! A ${k}!`, act: `hold:${k}` }, { who: 'fox', wait: `A ${k}!` },
+      { who: 'fox', ask: `Where is the ${k}?`, tap: k, yes: `Yes! The ${k}!` }, { who: 'bear', say: `I love the ${k}.`, act: `hug:${k}` }, { who: 'fox', say: `Look at the ${k}!` });
+    beats.push({ sing: ['Cat, dog, duck, fish!'], move: 'clap' });
+    const film = { id: 'test-film', topic: 'animals', kind: 'film', lvl: 'mn', keys: ['cat', 'dog', 'duck', 'fish'], scenes: [{ bg: 'farm', cast: ['fox', 'bear'], beats }], tips: ['Hỏi con: con thấy con gì?'] };
+    if (edit) edit(film); return film; };
+  const run = (film, name) => { const p = path.join(ROOT, 'tests/out', name + '.js'); fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, 'window.EN_SCENES = window.EN_SCENES || {}; window.EN_SCENES.t = ' + JSON.stringify(film) + ';');
+    let o = ''; try { o = execFileSync(process.execPath, [path.join(ROOT, 'tools/en_film_check.mjs'), '--json', '--file', p], { encoding: 'utf8' }); } catch (e) { o = e.stdout || String(e); }
+    return JSON.parse(o); };
+  const ok = run(mk(), 'film-ok');
+  eq(ok.errors.map(x => x.rule + ': ' + x.issue).join(' | '), '', 'phim mẫu đạt chuẩn mầm non');
+  const lack = run(mk(f => { f.scenes[0].beats = f.scenes[0].beats.filter(b => !(b.say === 'I love the fish.' || b.say === 'Look at the fish!')); }), 'film-lack');
+  assert(lack.errors.some(x => x.rule === 'hear' && /"fish"/.test(x.issue)), 'thiếu số lần lặp: báo luật hear ' + JSON.stringify(lack.errors));
+  const long = run(mk(f => { f.scenes[0].beats.unshift({ who: 'fox', say: 'I see a cat and a dog and a duck.' }); }), 'film-long');
+  assert(long.errors.some(x => x.rule === 'len'), 'câu dài: báo luật len ' + JSON.stringify(long.errors));
+  const over = run(mk(f => { f.scenes[0].beats.unshift({ who: 'fox', say: 'A giraffe!' }); }), 'film-over');
+  assert(over.errors.some(x => x.rule === 'cover' && /giraffe/.test(x.issue)), 'từ vượt cấp: báo luật cover ' + JSON.stringify(over.errors));
+  assert(!lack.errors.some(x => x.rule !== 'hear') && !long.errors.some(x => x.rule !== 'len') && !over.errors.some(x => x.rule !== 'cover'), 'mỗi kịch bản hỏng chỉ báo đúng luật của nó');
 });
 test('studio-no-placeholder: bản SV – 20 món đồ vẽ bằng code (không còn bong bóng emoji), kính có tròng trong để lộ mắt, tai là hai tai rời; ô ✨ và rô-bốt vẽ bằng code; ảnh chụp mọi món', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {

@@ -548,3 +548,16 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - Mầm non xem 3 phim liền thì cáo ngáp, gợi ý đi chơi, không khoá.
 - **Trang bố mẹ**: phụ đề tiếng Anh, câu tiếng Việt (tự động / bật / tắt), số phim tối đa mỗi ngày, phim đã xem (`enFilmViews`).
 - Test `english-film-v2`. **Còn lại của PHIM0**: viết lại 15 cảnh cũ cho đạt chuẩn mới (thêm `wait`/`do`, lặp từ đích) – nội dung bé nghe, chờ chủ dự án duyệt.
+
+## 50. 🔎 PHIM1 – Công cụ kiểm phim `tools/en_film_check.mjs` (bản 200)
+- Chạy: `node tools/en_film_check.mjs [--json] [--file a.js …]`. Mặc định đọc mọi tệp `js/en-scenes/*.js`. Có lỗi thì mã thoát 1. Đầu ra là bảng, mỗi phim một dòng.
+- Kiểm theo bảng "Luật theo giai đoạn" (mầm non, lớp 1–3, 4–5, 6–9, 10–12):
+  - số từ đích;
+  - số lần nghe mỗi từ đích, gộp số nhiều; phim bộ lớp 4–9 cộng dồn theo `series` ≥ 7;
+  - số lần hình lên màn (mầm non, lớp 1–3);
+  - độ phủ từ đã biết: mầm non – lớp 3 như `en_check`, lớp 4+ theo CEFR-J A1/A2/B1, không tính từ đích;
+  - số điểm dừng, câu dài nhất, thời lượng ước tính, dung lượng;
+  - act/cast/bg có trong bộ máy; từ của nhịp `do` có cử chỉ; `tips` 1–3 câu.
+- Hiện 15 cảnh cũ **chưa đạt** chuẩn mới (từ đích nghe 1–5 lần, 2–3 điểm dừng, khoảng 1 phút). Sẽ viết lại ở bước kế tiếp, chờ chủ dự án duyệt.
+- Nhịp `together`: mầm non – lớp 3 chờ 4 giây (bằng lần chờ thứ hai của `wait`), lớp 4+ giữ 2,2 giây.
+- Test `en-film-check`: phim mẫu sạch; 3 kịch bản hỏng báo đúng luật (hear, len, cover).

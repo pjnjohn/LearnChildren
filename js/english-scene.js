@@ -20,6 +20,8 @@ const EnScene = {
   BUBBLE:{sad:'💧', surprised:'❗', sleepy:'💤', think:'💭'},
   /* thời gian chờ bé (ms) – test thu nhỏ được */
   T:{wait:[7000, 4000], ask:[10000, 20000], do:6000, sing:3000, choose:20000},
+  /* nhịp together: bé nhỏ (mầm non – lớp 3) cần chờ lâu hơn (bằng lần chờ thứ hai của wait); lớp 4+ giữ 2,2 giây */
+  togetherMs(lvl){ return (lvl==='mn' ? 0 : +lvl)<=3 ? this.T.wait[1] : 2200; },
   runs:0,   // số phim xem hết trong buổi này (mầm non: 3 phim liền thì cáo gợi ý đi chơi)
   loaded:{},
   file(t){ return t.lvl==='mn' ? 'mn' : 'g'+t.lvl; },
@@ -190,7 +192,7 @@ const EnScene = {
     const sayIt=async(text, who)=>{ for(;;){ tapped=false; setSub(text, who); await speakLine(text); if(stopped) return; if(tapped){ while(glossP) await glossP; if(stopped) return; continue; } break; } said(text); };
     const line=async b=>{ speaker=actor(b.who); apply(speaker, b.act); vi.textContent=b.vi || ''; askBox.innerHTML='';
       await sayIt(b.say, b.who); if(stopped) return;
-      if(b.together){ chip.textContent='🎤 '+tr('Nói cùng mình nhé!','Say it with me!'); chip.hidden=false; await wait(500); if(stopped) return; await speakLine(b.say); await kidWait(2200); chip.hidden=true; }
+      if(b.together){ chip.textContent='🎤 '+tr('Nói cùng mình nhé!','Say it with me!'); chip.hidden=false; await wait(500); if(stopped) return; await speakLine(b.say); await kidWait(self.togetherMs(lvl)); chip.hidden=true; }
       speaker=null; await wait(450); };
     /* 📖 lời người kể */
     const narr=async b=>{ speaker=null; vi.textContent=b.vi || ''; askBox.innerHTML=''; await sayIt(b.narr, 'narr'); if(stopped) return; await wait(450); };
