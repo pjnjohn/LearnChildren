@@ -2625,7 +2625,8 @@ function startEnglish(stage){
     sayRight: (q,g) => { const r=q.replies && q.picked!=null && q.replies[q.picked]; if(r) return [{lang:'en', text:r}];   // F0: câu có nhiều đáp án hợp lệ – cáo đáp theo lựa chọn của bé
       return enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''; },
     gentle: g => (g==='mn' || +g<=5) ? true : 'teen',   // bản 181–188: mọi lớp sai không âm báo sai, không mặt buồn; mầm non – lớp 5 bạn đồng hành tự nhận nhầm, lớp 6–12 nhắc nhẹ kèm gợi ý
-    promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
+    promptExtra: enPromptHelp, rightExtra: enAnswerHelp,
+    skip: q => typeof EnProbe==='object' && EnProbe.inQ(q)});   // 🔬 DO1: câu có từ đang giữ để đo thì sinh câu khác
   return ()=>{ window.EN_FOCUS=null; window.BACK_TO=null; gm.classList.remove('fromworld'); if(typeof off==='function') off(); };   // bản 182: 🌍 mở cho một chủ đề lớp 1 → chỉ chủ đề đó, rời trò thì bỏ
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};

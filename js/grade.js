@@ -74,7 +74,7 @@ function gradeGame(stage, o){
     let tries=0;
     /* bản 97: ÔN LỚP DƯỚI (truy hồi xen kẽ) – từ lớp 2, khoảng 1/6 số câu lấy từ lớp ngay dưới, có nhãn 🔁; không áp dụng khi luyện một chủ đề */
     const prevG = (!only && typeof grade==='number' && grade>=2 && o.bank[grade-1] && settings.mixPrev!==false) ? grade-1 : null;
-    const make=()=>{ let q; do{ const fromPrev = prevG && Math.random()<1/6; q=(fromPrev ? pick(o.bank[prevG]) : pick(gens))(); if(fromPrev) q.prev=prevG; q.topic=T(q.topic); q.a=String(q.a).normalize('NFC'); q.opts=[...new Set(q.opts.map(x=>String(x).normalize('NFC')))];   /* chuẩn hoá dấu: hai chuỗi nhìn giống nhau luôn là một lựa chọn */ }while(q.opts.length<2 && ++tries<30); return q; };
+    const make=()=>{ let q, k=0; do{ const fromPrev = prevG && Math.random()<1/6; q=(fromPrev ? pick(o.bank[prevG]) : pick(gens))(); if(fromPrev) q.prev=prevG; q.topic=T(q.topic); q.a=String(q.a).normalize('NFC'); q.opts=[...new Set(q.opts.map(x=>String(x).normalize('NFC')))];   /* chuẩn hoá dấu: hai chuỗi nhìn giống nhau luôn là một lựa chọn */ }while((q.opts.length<2 && ++tries<30) || (o.skip && o.skip(q) && ++k<30)); return q; };
     area.__make=make;   // móc test
     quiz(area, {
       choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks, world: o.world || null,

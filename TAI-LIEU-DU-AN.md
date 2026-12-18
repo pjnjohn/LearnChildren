@@ -547,7 +547,7 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - Hết phim: 🔁 / ✅ / ➡️ Phim tiếp (chỉ khi bé bấm).
   - Mầm non xem 3 phim liền thì cáo ngáp, gợi ý đi chơi, không khoá.
 - **Trang bố mẹ**: phụ đề tiếng Anh, câu tiếng Việt (tự động / bật / tắt), số phim tối đa mỗi ngày, phim đã xem (`enFilmViews`).
-- Test `english-film-v2`. **Còn lại của PHIM0**: viết lại 15 cảnh cũ cho đạt chuẩn mới (thêm `wait`/`do`, lặp từ đích) – nội dung bé nghe, chờ chủ dự án duyệt.
+- Test `english-film-v2`. 15 cảnh cũ đã viết lại theo chuẩn mới ở bản 201 (mục 51).
 
 ## 50. 🔎 PHIM1 – Công cụ kiểm phim `tools/en_film_check.mjs` (bản 200)
 - Chạy: `node tools/en_film_check.mjs [--json] [--file a.js …]`. Mặc định đọc mọi tệp `js/en-scenes/*.js`. Có lỗi thì mã thoát 1. Đầu ra là bảng, mỗi phim một dòng.
@@ -558,6 +558,26 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - độ phủ từ đã biết: mầm non – lớp 3 như `en_check`, lớp 4+ theo CEFR-J A1/A2/B1, không tính từ đích;
   - số điểm dừng, câu dài nhất, thời lượng ước tính, dung lượng;
   - act/cast/bg có trong bộ máy; từ của nhịp `do` có cử chỉ; `tips` 1–3 câu.
-- Hiện 15 cảnh cũ **chưa đạt** chuẩn mới (từ đích nghe 1–5 lần, 2–3 điểm dừng, khoảng 1 phút). Sẽ viết lại ở bước kế tiếp, chờ chủ dự án duyệt.
+- 15 cảnh cũ đã viết lại và đạt chuẩn ở bản 201 (mục 51).
 - Nhịp `together`: mầm non – lớp 3 chờ 4 giây (bằng lần chờ thứ hai của `wait`), lớp 4+ giữ 2,2 giây.
 - Test `en-film-check`: phim mẫu sạch; 3 kịch bản hỏng báo đúng luật (hear, len, cover).
+
+## 51. 🎬 PHIM0 nội dung – 15 phim cũ viết lại (bản 201)
+- 3 phim mầm non (4 từ) và 12 phim lớp 1 (5 từ): mỗi từ nghe 8–12 lần, hình ≥ 3 lần, 8 điểm dừng, 3 cảnh, hát ôn cuối, khoảng 4 phút. Giữ `id` cũ (sổ `enScn` không mất).
+- `en_film_check` thêm luật vai: `speaker-self` (nhân vật tự gọi tên mình, nói "I'm <tên khác>"), `cast-ref` (gọi tên người không có trong cảnh), `kin-owner` ("my mother/father…" chỉ Nam, Mai nói); lớp 1–3: mẫu câu chủ đề (`story.rep`) lặp ≥ 3 lần.
+
+## 52. 🍿 PHIM2 phần 1 – phim mầm non (bản 202)
+- 3 chủ đề mầm non đang có, mỗi chủ đề 3 phim: phim 1 "Gặp bạn" (khoá = id chủ đề), phim 2 "Chuyện nhỏ" (`<chủ đề>-film2`), phim 3 "Hát cùng cáo" (`<chủ đề>-film3`, dạy các từ còn lại của chủ đề). Bộ `cao-mn`, ep 1–9.
+- 15 phim còn lại (5 chủ đề Family, Toys, Food, Feelings, Shapes) làm cùng TA2, khi các chủ đề đó có trong `EN_TOPICS`.
+- `EnScene.key(sc)`: phim 1 ghi sổ theo id chủ đề, phim khác theo id riêng; 🔁 và lời mời "nói cùng cáo" theo từng phim. Tên bộ trên kệ: `window.EN_SERIES` (`['Cáo và các bạn','Fox and Friends']`).
+- Nguồn kịch bản: các tệp `js/en-scenes/*.js` là dữ liệu (sửa trực tiếp được); chạy `en_film_check` sau mỗi lần sửa.
+- Test `english-film-mn`.
+
+## 53. 🔬 DO1 – Đo hai nhóm từ (bản 203)
+- Khu bố mẹ, tab tiến bộ: "🔬 Tiếng Anh: app có giúp con học từ không?". Chỉ bố mẹ mở, không nhắc.
+- `js/en-probe.js` – `EnProbe.pick()`: nhóm A (6 từ, mầm non 4) bé chưa gặp, có trong nội dung 3 chủ đề tới (`upcoming`: chủ đề đang học + 2 chủ đề kế của cấp); nhóm B cùng cấp/cấp kế, cùng số âm tiết, không có trong nội dung đó và chủ đề ôn của chúng. Không lấy ô màu.
+- Trò "👆 Chỉ tranh" (`GAMES.enprobe`, không có trên màn chính): nghe từ, 4 tranh; mỗi từ 2 lần ở 2 vị trí; chạm gì cũng "pop" + "Cảm ơn con!". Bỏ dở không lưu.
+- `store.enProbe` (theo từng bé) = `{start, lvl, A, B, t0, t3, end}`. Từ ngày 21 khu bố mẹ hiện "Đến lúc đo lần 2".
+- Khi đang đo, `EnProbe.hold(w)` giữ từ nhóm B khỏi Gặp từ, Bạn cáo nói nhầm, Ôn vui, Một hay nhiều, Nghe và đưa (`enwPool`) và Trò Tiếng Anh (`gradeGame` tuỳ chọn `skip` → `EnProbe.inQ`). Đo xong, từ nhóm B được dạy trước trong 21 ngày (`EnProbe.prio`).
+- Kết quả dạng chữ, câu đọc định sẵn, "📋 Chép kết quả" (một dòng JSON chỉ có số), "🔁 Đo đợt mới".
+- Test `do1-probe`.

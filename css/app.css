@@ -1618,3 +1618,12 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .ewfilm{flex:0 0 auto;width:clamp(150px,24vw,210px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:0;border-radius:20px;background:var(--ew-card);color:var(--ew-text);box-shadow:0 3px 10px rgba(0,0,0,.1);cursor:pointer}
 .ewfilm img{width:100%;aspect-ratio:16/10;border-radius:14px;object-fit:cover}.ewfilm b{font-size:17px;text-align:center}
 .escn.nocap .escn-sub{display:none}.escn-k{cursor:pointer}.escn-opt.hint{animation:ewbeat .9s ease-in-out infinite alternate}.escn-rest{font-weight:700}
+/* 🔬 DO1 – Chỉ tranh (bản 203): 4 tranh to, không màu đúng sai */
+.enprobe{align-items:center}
+.enprobe .ewbub{align-self:stretch}
+.enphear{font-size:34px;min-width:72px;min-height:64px;border-radius:20px}
+.enpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,20px);width:min(92vw,560px,54vh)}
+.enpopt{aspect-ratio:1;border:0;border-radius:24px;background:var(--ew-card);box-shadow:0 2px 10px rgba(80,90,160,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.enpopt .enppic{font-size:clamp(56px,13vmin,120px);line-height:1}
+.enpend{font-size:20px}
+.penprobe{margin:4px 0}.penverdict{font-weight:600}

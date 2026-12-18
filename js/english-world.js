@@ -389,10 +389,14 @@ const enGest = g => !g ? null : Array.isArray(g) ? g : (typeof DANCE_MOVES==='ob
 /* bản 185: chủ đề "quen rồi" = phần lớn từ (≥ 60%) đã quen trong sổ từ → thêm một bạn nhỏ đi lại trong khu Thế giới */
 const enwKnown = t => { const n=t.words.filter(w=>EnSeen.known(w[1])).length; return n>0 && n>=Math.ceil(t.words.length*0.6); };
 /* 🔁 Ôn vui: cách ≥ 3 ngày, khi bé đã gặp ≥ 6 từ có tranh; lấy từ ít ngày gặp nhất rồi tỉ lệ đúng lần đầu thấp (EnSeen.order) */
+/* 🔬 DO1: từ đang giữ để đo (nhóm B) không vào trò; đo xong thì từ nhóm B được dạy trước */
+const enwPool = L => { if(typeof EnProbe!=='object') return L; const f=L.filter(w=>!EnProbe.hold(w[1])), g=f.length>=2 ? f : L;
+  return g.filter(w=>EnProbe.prio(w[1])).concat(g.filter(w=>!EnProbe.prio(w[1]))); };
+const enwFirst = L => { const P=typeof EnProbe==='object' ? L.filter(w=>EnProbe.prio(w[1])) : []; return P.concat(EnSeen.order(L.filter(w=>!P.includes(w)))); };
 const EnFun = {
-  all(){ const seen=new Set(); const out=[]; EN_TOPICS.forEach(t=>t.words.forEach(w=>{ if(!seen.has(w[1]) && EnSeen.n(w[1])>0){ seen.add(w[1]); out.push(w); } })); return out; },
+  all(){ const seen=new Set(); const out=[]; EN_TOPICS.forEach(t=>t.words.forEach(w=>{ if(!seen.has(w[1]) && (EnSeen.n(w[1])>0 || (typeof EnProbe==='object' && EnProbe.prio(w[1]) && w[0][0]!=='#')) && !(typeof EnProbe==='object' && EnProbe.hold(w[1]))){ seen.add(w[1]); out.push(w); } })); return out; },
   due(){ if(this.all().length<6) return false; const last=store.get('enFun', ''); if(!last) return true; return (Date.now()-new Date(last).getTime())/864e5 >= 3; },
-  words(){ return EnSeen.order(this.all()).slice(0, 5); },
+  words(){ return enwFirst(this.all()).slice(0, 5); },
   done(){ store.set('enFun', EnSeen.day()); }
 };
 
@@ -471,7 +475,7 @@ function startEnWorld(stage){
   function pairs(){
     clear(); const t=topic, my=gen, ok=()=>my===gen && root.isConnected, dots=el('div','ewdots', '<i></i><i></i><i></i><i></i><i></i><i></i>'), box=el('div','ewoops');
     root.append(head('🐱🐱 '+tr('Một hay nhiều?','One or many?'), play), dots, box); let k=0, streak=0, miss=0, hard=false;
-    const P=[]; EN_TOPICS.filter(x=>x.minimal && (x===t || lvOk(x))).forEach(x=>x.minimal.forEach(m=>{ if(!P.some(q=>q[1]===m[1])) P.push(m); }));
+    const P=[]; EN_TOPICS.filter(x=>x.minimal && (x===t || lvOk(x))).forEach(x=>x.minimal.forEach(m=>{ if(!P.some(q=>q[1]===m[1]) && !(typeof EnProbe==='object' && EnProbe.hold(m[1]))) P.push(m); }));
     const isZ=m=>!/[ptkf]s$/.test(m[2]), easy=P.filter(m=>!isZ(m)), hardP=P.filter(isZ);
     const both=(one, many)=>{ stopSpeech(); const A=typeof AIVoiceEn!=='undefined' && AIVoiceEn.ready; return A ? (async()=>{ await speakRaw(one+'…', 'en'); const c=await AIVoiceEn.synth(many+'!', true); await AIVoiceEn.play(c, speakGen); })().catch(()=>speakRaw(`${one}… ${many}!`, 'en')) : speakRaw(`${one}… ${many}!`, 'en'); };
     const round=()=>{ if(!ok()) return; if(k>=6){ box.innerHTML=''; box.append(pal('Bé nghe âm cuối giỏi lắm!','Great listening to the ending!', true)); later(()=>{ if(ok()) play(); }, 2500); return; }
@@ -533,7 +537,7 @@ function startEnWorld(stage){
   function weekFilm(F){ const w=store.get('enFilmWeek', null), cur=topic && F.find(f=>f.topic===topic.id);
     if(w && Date.now()-w.at<5*86400e3){ const f=F.find(x=>x.id===w.id); if(f) return f; }
     if(cur){ store.set('enFilmWeek', {id:cur.id, at:Date.now()}); return cur; } return null; }
-  function filmTitle(x){ const t=EN_TOPICS.find(y=>y.id===x.topic); return x.title || (t ? enSp(t.en) : x.id); }
+  function filmTitle(x){ const t=EN_TOPICS.find(y=>y.id===x.topic); return x.title ? enSp(x.title) : (t ? enSp(t.en) : x.id); }
   function cinema(){
     clear(); const my=gen; root.append(head('🍿 '+tr('Rạp phim','Cinema'), topic ? listen : topics)); const box=el('div','ewcinema'); root.appendChild(box);
     const files=LV===0 ? ['mn'] : LV===1 ? ['mn', 'g1'] : ['g'+(LV-1), 'g'+LV];
@@ -606,13 +610,13 @@ function startEnWorld(stage){
     if(t.minimal && (LV>1 || (LV===1 && enTerm()===2))){ const m0=t.minimal[0], bp=el('button','ewdoor ewd-pairs', `<span class="ewdi">${m0[0]}${m0[0]}</span><b>${tr('Một hay nhiều?','One or many?')}</b><small>${m0[1]} · ${m0[2]}</small>`); bp.dataset.go='pairs'; bp.onclick=()=>{ sfx.boing(); pairs(); }; g.appendChild(bp); }
     const FS=t.fetch && typeof FE_SCENES!=='undefined' && FE_SCENES.find(x=>x.id===t.fetch);   // bản 182: Nghe và đưa chỉ với đồ của chủ đề
     if(FS){ const b3=el('button','ewdoor ewd-fetch', `<span class="ewdi">${FS.ic}</span><b>${tr('Nghe và đưa','Listen and bring')}</b><small>${tr(FS.vi, FS.en)}</small>`); b3.dataset.go='fetch';
-      b3.onclick=()=>{ sfx.boing(); window.FE_FOCUS={scene:FS.id, words:t.words.map(w=>w[1])}; openGame('fetch'); }; g.appendChild(b3); }
+      b3.onclick=()=>{ sfx.boing(); window.FE_FOCUS={scene:FS.id, words:enwPool(t.words).map(w=>w[1])}; openGame('fetch'); }; g.appendChild(b3); }
     root.appendChild(g);
   }
   /* 🌟 Vòng gặp từ năm bước (dùng chung mọi chủ đề): (1) tranh to + tiếng → (2) cử chỉ cố định, cáo làm mẫu → (3) nói cùng (thang nói: chạm → nói cùng → nói sau)
      → (4) cáo nói đúng trước rồi mới nói nhầm, bé sửa → (5) phút cuối: "Cáo quên tên con này rồi", chờ rồi cáo nói. 3 từ ít ngày gặp nhất (mầm non 2–3 từ mới). Không âm báo sai */
   function meet(){
-    clear(); const t=topic, my=gen, W=EnSeen.order(t.words).slice(0, 3), ok=()=>my===gen && root.isConnected;
+    clear(); const t=Object.assign({}, topic, {words:enwPool(topic.words)}), my=gen, W=enwFirst(t.words).slice(0, 3), ok=()=>my===gen && root.isConnected;
     const wait=ms=>new Promise(r=>setTimeout(r, ms));
     root.append(head('🌟 '+tr('Gặp từ','Meet words'), play));
     const area=el('div','ewmeet'), dots=el('div','ewdots'); root.append(dots, area);
@@ -654,7 +658,7 @@ function startEnWorld(stage){
   }
   /* 🙊 Bạn cáo nói nhầm: cáo gọi tên một hình (thường là sai), bé chạm "Không phải!" rồi chỉ từ đúng – cáo cảm ơn. Không phạt, không lượt */
   function oops(){
-    clear(); const t=topic, my=gen;
+    clear(); const t=Object.assign({}, topic, {words:enwPool(topic.words)}), my=gen;
     root.append(head('🦊 '+tr('Bạn cáo nói nhầm','Silly Fox'), play));
     const dots=el('div','ewdots', '<i></i><i></i><i></i><i></i><i></i>'), area=el('div','ewoops'); root.append(dots, area);   // TA1: chấm tiến độ 5 lượt
     let last=null, n=0;

@@ -404,6 +404,25 @@ function renderParent(){
         d2.addEventListener('toggle', ()=>{ if(!d2.open || d2.dataset.sc || typeof EnScene!=='object') return; d2.dataset.sc='1'; EnScene.load('g1').then(()=>C.forEach(t=>{ const sc=EnScene.of(t.id), c=d2.querySelector('.en10[data-id="'+t.id+'"]'); if(sc && c && sc.tips) c.appendChild(el('p','psmall en10sc', '🎬 '+sc.tips.join(' · '))); })); });
         se.appendChild(d2); } } }
 
+  /* 🔬 DO1 (bản 203): đo hai nhóm từ – chỉ bố mẹ mở, không nhắc; kết quả dạng chữ, không phần trăm */
+  if(typeof EnProbe==='object'){ const sp=sec('🔬 '+tr('Tiếng Anh: app có giúp con học từ không?','English: is the app helping?'),'prog'); sp.id='pEnProbe';
+    const p=EnProbe.get(), go=(lb)=>{ const b=el('button','pbtn', lb); b.onclick=async()=>{ sfx.tap(); b.disabled=true; const ok=await EnProbe.begin(); b.disabled=false;
+      if(!ok){ b.after(el('p','phint', tr('Con đã gặp gần hết từ của cấp này, chưa đủ từ mới để đo. Bố mẹ đo khi con lên cấp mới nhé.','Not enough new words to measure at this level yet.'))); return; }
+      closeParent(); openGame('enprobe'); }; return b; };
+    sp.appendChild(el('p', null, tr('So hai nhóm từ con chưa biết: nhóm con sẽ gặp trong app 3 tuần tới, và nhóm app tạm giữ lại. Con chơi "Chỉ tranh" khoảng 3 phút bây giờ và sau 3 tuần. Con không thấy đúng sai hay điểm.',
+      'Compare two groups of new words: words your child will meet in the app over the next 3 weeks, and words the app holds back. Your child plays "Point to it" for about 3 minutes now and again in 3 weeks. No right/wrong or scores are shown.')));
+    if(!p || !p.t0) sp.appendChild(go('▶️ '+tr('Bắt đầu đo','Start')));
+    else { EnProbe.lines(p).forEach(t=>sp.appendChild(el('p','penprobe', t)));
+      if(!p.t3){ const d=new Date(p.start+'T00:00:00'); d.setDate(d.getDate()+EnProbe.DAYS);
+        if(EnProbe.due()) { sp.appendChild(el('p','penprobe', '📅 '+tr('Đến lúc đo lần 2.','Time for the second check.'))); sp.appendChild(go('▶️ '+tr('Đo lần 2','Second check'))); }
+        else sp.appendChild(el('p','phint', tr('Đo lần 2 từ ngày ','Second check from ')+d.toLocaleDateString(LANG==='en' ? 'en-GB' : 'vi-VN')+'.')); }
+      else { sp.appendChild(el('p','penprobe penverdict', '💡 '+EnProbe.verdict(p)));
+        const row2=el('div','fbrow'), cp=el('button','pbtn','📋 '+tr('Chép kết quả','Copy result')), txt=EnProbe.copyText(p);
+        cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); cp.textContent='✅ '+tr('Đã chép','Copied'); }catch(e){ prompt(tr('Chép dòng này:','Copy this:'), txt); } };
+        const again=el('button','pbtn','🔁 '+tr('Đo đợt mới','New round')); again.onclick=()=>{ sfx.tap(); EnProbe.reset(); renderParent(); };
+        row2.append(cp, again); sp.appendChild(row2);
+        sp.appendChild(el('p','phint', tr('Muốn giúp người làm app? Dán dòng vừa chép vào mục "Góp ý" (Google Form). Dòng này chỉ có số, không có tên con.','Want to help? Paste the copied line into the Feedback form. It only has numbers, no names.'))); } } }
+
   /* ảnh & giọng */
   const sm=sec('📷 '+tr('Ảnh thật & giọng thu của bố mẹ','Your own photos & voice'),'media');
   sm.append(el('p',null,tr('Chụp ảnh đồ vật thật trong nhà (con mèo, quả táo…) và thu giọng bố mẹ đọc tên. Game sẽ dùng ảnh và giọng này thay cho hình vẽ và giọng máy. Mọi thứ chỉ lưu trên máy này, chơi offline được.',

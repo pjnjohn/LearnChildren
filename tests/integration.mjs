@@ -7789,7 +7789,7 @@ test('english-world: bản 181 – 🌍 Thế giới tiếng Anh trên bản đ�
     document.querySelector('.sglb').click(); await w(100); o.glossShown=!document.querySelector('.ewstory .sgloss').hidden; o.cat=EnSeen.n('cat');
     stopSpeech(); document.querySelector('.ewstory .sbar .pbtn:nth-child(4)').click(); await w(500); o.tip=(document.querySelector('.ewstory .sparent')||{}).textContent||'';
     return o; })()`);
-  eq(d.topics, 3, 'chọn chủ đề'); eq(d.doors, 'listen,play,talk', 'ba cửa'); eq(d.listen, 'scene,story,chant', 'cửa Nghe: truyện, chant');
+  eq(d.topics, 3, 'chọn chủ đề'); eq(d.doors, 'listen,play,talk', 'ba cửa'); eq(d.listen, 'scene,cinema,story,chant', 'cửa Nghe: hoạt cảnh, 🍿 Rạp phim (bản 199), truyện, chant');
   assert(d.words >= 3 && d.glossHidden && d.glBtn && d.glossShown, 'truyện chữ sáng từng chữ, nghĩa tiếng Việt chạm mới hiện ' + JSON.stringify(d));
   assert(d.cat >= 1, 'sổ từ cộng khi đọc truyện'); assert(/Hỏi con|cố tình/.test(d.tip), 'câu gợi cho bố mẹ giữa truyện ' + d.tip);
   await shot('english-world-story');
@@ -8250,6 +8250,67 @@ test('english-film-mn: PHIM2 – phim mầm non: mỗi chủ đề 3 phim (Gặp
   assert(r.seen2 >= 1 && r.v2 === 1 && r.seenTopic >= 1 && r.v1 === 0 && r.seen3 === 0, 'sổ xem ghi theo từng phim (chủ đề vẫn có dấu đã xem) ' + J);
   assert(r.cards >= 9 && /Cáo và các bạn|Fox and Friends/.test(r.shelf) && !/cao-mn/.test(r.shelf), 'kệ hiện đủ 9 phim, tên bộ dễ đọc ' + J);
   assert(r.r2 && !r.r3, '🔁 chỉ trên phim đã xem ' + J);
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
+test('do1-probe: DO1 – đo hai nhóm từ: A/B không trùng, chưa gặp; từ nhóm B bị giữ khỏi Gặp từ, Ôn vui, Trò Tiếng Anh khi đang đo (giả lập 21 ngày); mỗi từ hỏi 2 lần ở 2 vị trí; Chỉ tranh không đúng sai; câu đọc kết quả; chép không tên; bỏ dở không lưu', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=20000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve(); let bad=0; const sb=sfx.bad; sfx.bad=()=>bad++;
+    store.set('enwTopic', 'g1-school'); EnSeen.add(['bag', 'book', 'cat', 'dog']);
+    // 1. chọn từ
+    const s=await EnProbe.pick(); o.nA=s.A.length; o.nB=s.B.length; o.overlap=s.A.filter(x=>s.B.includes(x)).length; o.seenIn=s.A.concat(s.B).filter(x=>EnSeen.n(x)>0).length;
+    const U=EnProbe.upcoming(), soon=U.map(t=>EnProbe.text(t)).join(' '); o.bSoon=s.B.filter(x=>EnProbe.has(soon, x)).join(',');
+    o.syl=s.A.map((a, i)=>s.B[i] ? EnProbe.syl(a)===EnProbe.syl(s.B[i]) : true).filter(Boolean).length;
+    // 3. kế hoạch hỏi: mỗi từ 2 lần, 2 vị trí khác nhau, không liền nhau
+    const P=EnProbe.plan(s.A.concat(s.B)), byW={}; P.forEach(x=>(byW[x.w]=byW[x.w] || []).push(x.pos));
+    o.n=P.length; o.twice=Object.values(byW).every(a=>a.length===2 && a[0]!==a[1]); o.adj=P.some((x, i)=>i && P[i-1].w===x.w);
+    // 7. bỏ dở không lưu
+    await EnProbe.begin(); openGame('enprobe'); await until(()=>document.querySelectorAll('.enpopt').length===4);
+    for(let k=0;k<3;k++){ document.querySelector('.enpopt').click(); await w(800); } goHome(); await w(200); o.aborted=EnProbe.get();
+    // 4. chơi hết: chạm đúng ở lần 1 của nhóm A, sai ở nhóm B – không màu đúng sai, không âm báo sai
+    await EnProbe.begin(); const run=EnProbe.run; openGame('enprobe'); await until(()=>document.querySelectorAll('.enpopt').length===4);
+    let cls=new Set(), steps=0; while(!document.querySelector('.enprobe[data-done="1"]') && steps<40){ const opts=[...document.querySelectorAll('.enpopt')]; if(opts.length<4){ await w(100); continue; }
+      const t=opts.find(b=>b.dataset.t==='1'), f=opts.find(b=>b.dataset.t!=='1'); (steps%2 ? f : t).click(); steps++; opts.forEach(b=>b.classList.forEach(c=>cls.add(c))); await w(760); }
+    o.steps=steps; o.cls=[...cls].filter(c=>!['enpopt','pulse1'].includes(c)).join(','); o.done=!!document.querySelector('.enprobe[data-done="1"]');
+    const p=EnProbe.get(); o.saved=!!(p && p.t0 && !p.t3 && p.A.join()===run.A.join()); o.t0=p && Object.values(p.t0).every(a=>a.length===2);
+    goHome(); await w(200);
+    // 2. đang đo: nhóm B bị giữ (giả lập 21 ngày)
+    const B=p.B, real=EnProbe.now; EnProbe.now=()=>real.call(EnProbe)+21*864e5; o.due=EnProbe.due(); o.hold=B.every(x=>EnProbe.hold(x)) && !p.A.some(x=>EnProbe.hold(x));
+    EnSeen.add(B); o.fun=EnFun.all().some(x=>B.includes(x[1])); o.funW=EnFun.words().some(x=>B.includes(x[1]));
+    const tB=EN_TOPICS.find(t=>t.words.some(x=>x[1]===B[0])); o.pool=enwPool(tB.words).some(x=>B.includes(x[1]));
+    let caught=0, n=0; for(let k=0;k<400;k++){ const q=pick(ENG[1])(); if(!q) continue; n++; const txt=JSON.stringify(q).toLowerCase(); if(B.some(x=>new RegExp('\\\\b'+x+'\\\\b').test(txt)) && !EnProbe.inQ(q)) caught++; } o.leak=caught;
+    // Gặp từ của chủ đề có từ B: không hiện từ B
+    store.set('enwTopic', tB.id); openGame('enworld'); await w(500); const pd=document.querySelector('.ewdoor[data-door="play"]'); if(pd){ pd.click(); await w(300); }
+    const md=document.querySelector('.ewdoor[data-go="meet"]'); let meetB=false; if(md){ md.click(); for(let k=0;k<20;k++){ const b=document.querySelector('.ewbigw'); if(b && B.includes(b.textContent)) meetB=true; await w(100); } } o.meetB=meetB; o.meetOpened=!!md; goHome(); await w(200);
+    // khu bố mẹ: đến lúc đo lần 2
+    openParent(); await w(300); o.parentDue=/Đến lúc đo lần 2/.test((document.getElementById('pEnProbe')||{}).textContent||''); closeParent();
+    // đo lần 2 → gỡ cờ giữ, ưu tiên dạy
+    await EnProbe.begin(); o.phase=EnProbe.run.phase; const R={}; p.A.forEach(x=>R[x]=[1, 1]); B.forEach(x=>R[x]=[0, 0]); EnProbe.now=real; EnProbe.save(R);
+    o.unhold=!B.some(x=>EnProbe.hold(x)); o.prio=B.every(x=>EnProbe.prio(x));
+    // 5. câu đọc kết quả
+    const V=(a0, a3, b0, b3)=>{ const A=['a','b','c','d','e','f'], Bw=['g','h','i','j','k','l'], m=(L, k)=>Object.fromEntries(L.map((x, i)=>[x, i<k ? [1, 1] : [1, 0]]));
+      return EnProbe.verdict({A, B:Bw, t0:Object.assign(m(A, a0), m(Bw, b0)), t3:Object.assign(m(A, a3), m(Bw, b3))}); };
+    o.v1=V(1, 5, 0, 1); o.v2=V(1, 2, 0, 1); o.v3=V(1, 2, 0, 4);
+    // 6. chép: không tên, không âm thanh
+    store.set('profiles', [{id:'p0', name:'Bin', av:'🧒'}]); const cp=EnProbe.copyText(EnProbe.get()); o.copy=cp; o.copyOk=!/Bin|audio|rec|blob|data:/i.test(cp) && ['lvl','nA','nB','a0','a3','b0','b3'].every(k=>k in JSON.parse(cp));
+    openParent(); await w(300); o.parentRes=(document.getElementById('pEnProbe')||{}).textContent||''; closeParent();
+    o.bad=bad; sfx.bad=sb; return o; })()`);
+  const J = JSON.stringify(r);
+  assert(r.nA === 6 && r.nB === 6 && r.overlap === 0 && r.seenIn === 0, '1. A, B mỗi nhóm 6 từ, không trùng, chưa gặp ' + J);
+  eq(r.bSoon, '', '1. từ nhóm B không có trong nội dung 3 chủ đề tới');
+  assert(r.syl >= 5, 'nhóm B cùng số âm tiết với A (gần hết) ' + J);
+  assert(r.n === 24 && r.twice && !r.adj, '3. 24 lượt, mỗi từ 2 lần ở 2 vị trí khác nhau, không liền nhau ' + J);
+  eq(r.aborted, null, '7. bỏ dở không lưu');
+  assert(r.done && r.saved && r.t0 && r.steps === 24, '4. chơi hết 24 lượt, lưu t0 ' + J);
+  eq(r.cls, '', '4. không màu đúng sai trên tranh'); eq(r.bad, 0, '4. không gọi sfx.bad');
+  assert(r.due && r.hold && !r.fun && !r.funW && !r.pool && r.leak === 0, '2. đang đo: nhóm B bị giữ khỏi Ôn vui, Gặp từ, Trò Tiếng Anh ' + J);
+  assert(!r.meetOpened || !r.meetB, '2. Gặp từ không hiện từ nhóm B ' + J);
+  assert(r.parentDue, 'khu bố mẹ: Đến lúc đo lần 2 (ngày 21) ' + J);
+  assert(r.phase === 't3' && r.unhold && r.prio, 'đo xong: gỡ cờ giữ, nhóm B được ưu tiên dạy ' + J);
+  assert(/App có vẻ giúp/.test(r.v1) && /Chưa thấy rõ/.test(r.v2) && /ngoài app/.test(r.v3), '5. câu đọc kết quả đúng 3 trường hợp ' + J);
+  assert(r.copyOk, '6. chép kết quả không có tên bé, không có âm thanh ' + J);
+  assert(/tuần 0 biết/.test(r.parentRes) && /tuần 3 biết/.test(r.parentRes) && !/%/.test(r.parentRes), 'khu bố mẹ: kết quả dạng chữ, không phần trăm ' + J);
+  for (const vp of ['ipad', 'phone']) { await viewport(vp); await ev(`(async()=>{ EnProbe.run={phase:'t0', A:['bag','book','pen'], B:['kite','doll','car']}; openGame('enprobe'); await new Promise(r=>setTimeout(r,600)); })()`); await shot('do1-probe-' + vp); await ev(`goHome()`); }
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 test('en-film-check: PHIM1 – công cụ kiểm phim theo luật giai đoạn: phim mẫu đạt chuẩn thì sạch; 6 kịch bản hỏng báo đúng luật (thiếu lặp, câu dài, từ vượt cấp; bản 201: tự gọi tên, gọi người vắng, người lớn nói my mother)', async () => {
