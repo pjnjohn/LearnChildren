@@ -18,12 +18,17 @@ Bản "đọc chậm khi học" (đã gửi, làm trước) → NB2 → **GC1** 
   - "đừng đi", "bỏ cuộc", "cô đơn", "chỉ hôm nay", "mau lên", đếm ngược.
 - Không nhắc "còn 2 phút". "Suất chiếu tối nay": bé tự xếp 2–3 tập, hết suất thì về màn kết.
 - Hàng "🔁 Bé hay xem" ở đầu Rạp phim. Kệ phim mới xếp theo lộ trình học: tập kế tiếp nằm ô đầu, và vị trí cố định trong tuần (theo stable-game-order).
-- Tương tác thật:
-  - mỗi 30–60 giây có một lần hỏi;
-  - bé phải chạm ĐÚNG vật được nhắc tên thì phim mới chạy tiếp;
-  - nghỉ 2–3 giây sau mỗi câu hỏi hoặc từ đích;
-  - sau 6 giây bé chưa chạm thì nhân vật tự chỉ vào vật đúng và phim chạy tiếp, không báo sai.
-  - Bổ sung luật này vào `tools/en_film_check.mjs`: khoảng cách giữa hai nhịp ask/choose ≤ 60 giây.
+- Tương tác thật nhưng ÍT dừng (chủ dự án 2026-12-18: "hạn chế dừng liên tục"):
+  - Mỗi tập tối đa 2 lần hỏi (tập ≤ 4 phút), 3 lần (tập dài hơn). Hai lần hỏi cách nhau ≥ 60 giây. Không hỏi trong 30 giây đầu và 20 giây cuối.
+  - Chỉ hỏi ở chỗ ngắt cảnh tự nhiên, không cắt ngang câu thoại.
+  - Lúc hỏi, phim không đứng hình: nhân vật quay ra hỏi, cảnh vẫn chuyển động nhẹ. Bé chạm đúng vật thì phim chạy tiếp ngay.
+  - Chờ tối đa 5 giây. Bé chưa chạm thì nhân vật tự chỉ vào vật đúng, đọc tên, rồi phim chạy tiếp. Không báo sai. Mỗi lần hỏi làm phim chậm lại tối đa khoảng 7 giây, cả tập ≤ 20 giây.
+  - Bé bỏ qua 2 lần hỏi liền nhau thì các lần hỏi còn lại của tập đó tự tắt (bé đang muốn xem).
+  - Xem lại tập đã xem: chỉ hỏi 1 lần, chờ 3 giây.
+  - Trang bố mẹ có "Phim dừng hỏi bé": Thường (mặc định) / Ít (1 lần mỗi tập) / Không dừng. Ở mức "Không dừng", nhân vật vẫn hỏi rồi tự trả lời sau 1,5 giây, bé vẫn nghe từ. Lưu theo bé.
+  - Giờ đi ngủ và Rạp phim chế độ tối: luôn "Không dừng".
+  - Luật trong `tools/en_film_check.mjs`: số lần hỏi ≤ 2/3, cách nhau ≥ 60 giây, tránh 30 giây đầu và 20 giây cuối.
+  - Test film-ask: đếm số lần dừng; bỏ qua 2 lần thì tắt; mức "Không dừng" không chờ.
 - Từ mới mỗi tập:
   - 3–5 từ (3–6 tuổi), 5–8 từ (7–10 tuổi);
   - mỗi từ được nói 5–6 lần, kèm tranh;
