@@ -8424,6 +8424,50 @@ test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× 
   eq(r.big.map(x => x.join(':')).join(' | '), '', 'không có đoạn chặn giao diện ≥ 300 ms (CPU chậm 6×) ' + JSON.stringify(r.by));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('ew3-figures: EW3 – nhân vật rối giấy vẽ bằng code: 16 nhân vật × mọi tư thế vẽ được; miệng mở khi nói (> 0,3 mỗi chữ), khép khi im (< 0,1); nháy mắt trong 8 giây; phim mầm non chạy hết không còn emoji nhân vật; đo khung hình/giây với 4 nhân vật', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    /* 1. bảng mẫu: 16 nhân vật × 21 tư thế */
+    const N=EnFig.names(), P=['idle','wave','hold','show','point','hug','eat','jump','run','walk','dance','clap','sleep','listen','think','give','happy','fly','touch:head','touch:nose','touch:feet'];
+    o.n=N.length; let err='';
+    const cv=document.createElement('canvas'); cv.width=1600; cv.height=900; cv.style.cssText='position:fixed;left:0;top:0;width:1066px;height:600px;z-index:999;background:#fdf6ec'; document.body.appendChild(cv); const x=cv.getContext('2d');
+    for(const p of P) for(const n of N){ try{ const [pose, arg]=p.split(':'); EnFig.draw(x, n, {x:100, y:200, h:150, facing:1, pose, arg, t:1.3, mouth:0.5, mood:'', st:{}}); }catch(e){ err=err || n+'/'+p+': '+e.message; } }
+    o.err=err; x.clearRect(0, 0, 1600, 900); x.fillStyle='#fdf6ec'; x.fillRect(0, 0, 1600, 900);
+    const moods=['', 'happy', 'sad', 'surprised', 'sleepy', ''], pz=['idle','wave','hold','show','hug','dance','sleep','listen'];
+    N.forEach((n, i)=>EnFig.draw(x, n, {x:90+(i%8)*195, y:400+Math.floor(i/8)*430, h:330, facing:i%2 ? -1 : 1, pose:pz[i%8], t:1.1+i*0.2, mouth:i%3 ? 0 : 0.7, mood:moods[i%6], st:{bn:99}}));
+    cv.id='ew3gal'; return o; })()`);
+  await shot('ew3-gallery');
+  const r2 = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };
+    /* 2. miệng & nháy mắt trong một phim, giọng giả lập bắn onword mỗi chữ */
+    document.getElementById('ew3gal').remove(); window.say=()=>Promise.resolve(); EnScene.T={wait:[60, 40], ask:[60, 120], do:40, sing:20, choose:60};
+    const samples=[], wmax=[]; let talkOn=false, wi=-1; const od=EnFig.draw.bind(EnFig); EnFig.draw=(c, n, s)=>{ if(s.st && s.h>60){ samples.push([talkOn, s.mouth || 0]); if(talkOn && wi>=0) wmax[wi]=Math.max(wmax[wi] || 0, s.mouth || 0); } return od(c, n, s); };
+    window.speakRaw=async t=>{ talkOn=true; const ws=String(t).split(/\\s+/); for(let i=0;i<ws.length;i++){ wi=wmax.length; wmax[wi]=0; if(speakRaw.onword) speakRaw.onword({name:'word', charIndex:0}); await w(260); } wi=-1; await w(250); talkOn=false; };
+    const emojiCast=new Set(Object.values(EnScene.CAST)); let castEmoji=0; const ft=CanvasRenderingContext2D.prototype.fillText;
+    const ce={}; CanvasRenderingContext2D.prototype.fillText=function(s, ...a){ if(emojiCast.has(String(s))){ castEmoji++; ce[s]=(ce[s] || 0)+1; } return ft.call(this, s, ...a); };
+    await EnScene.load('mn'); const f=EnScene.all().find(x=>x.id==='animals-film2'); const host=el('div'); host.style.cssText='position:fixed;inset:0;background:#fff;z-index:99'; document.body.appendChild(host);
+    const b0=EnFig.stats.blinks; const stop=EnScene.play(host, f, {}); await w(400); host.querySelector('.escn-go') && host.querySelector('.escn-go').click();
+    await w(8000); o.blinks=EnFig.stats.blinks-b0;
+    o.end=await until(()=>host.querySelector('.escn-end'), 240000); stop(); host.remove(); CanvasRenderingContext2D.prototype.fillText=ft; EnFig.draw=od;
+    const talk=samples.filter(s=>s[0]), quiet=samples.filter(s=>!s[0]);
+    o.talkN=wmax.length; o.talkOpen=wmax.filter(m=>m>0.3).length; o.quietMax=Math.max(0, ...quiet.slice(-200).map(s=>s[1]));
+    o.quietOpen=quiet.filter(s=>s[1]>=0.1).length/Math.max(1, quiet.length); o.castEmoji=castEmoji; o.ce=ce; o.props=f.props || null; o.keys=f.keys;
+    /* 3. khung hình/giây với 4 nhân vật */
+    const c2=document.createElement('canvas'); c2.width=1200; c2.height=675; document.body.appendChild(c2); const y=c2.getContext('2d'); const st=[{}, {}, {}, {}], four=['fox','bear','nam','mai'];
+    let fr=0; const t0=performance.now(); await new Promise(res=>{ const loop=()=>{ const t=(performance.now()-t0)/1000; EnScene.paintCover(y, 1200, 675, 'room');
+      four.forEach((n, i)=>EnFig.draw(y, n, {x:200+i*260, y:600, h:380, facing:i<2 ? 1 : -1, pose:['dance','wave','run','clap'][i], t, mouth:Math.abs(Math.sin(t*9)), st:st[i]})); fr++;
+      if(t<3) requestAnimationFrame(loop); else res(); }; requestAnimationFrame(loop); });
+    o.fps=Math.round(fr/((performance.now()-t0)/1000)); c2.remove();
+    return o; })()`);
+  Object.assign(r, r2); const J = JSON.stringify(r); console.log('   EW3:', J);
+  eq(r.n, 16, 'đủ 16 nhân vật'); eq(r.err, '', 'mọi nhân vật vẽ được ở mọi tư thế');
+  assert(r.end, 'phim mầm non chạy hết ' + J);
+  assert(r.talkN > 20 && r.talkOpen === r.talkN, 'nói thì miệng mở > 0,3 ở mỗi chữ ' + J);
+  assert(r.quietOpen < 0.08, 'im thì miệng khép (< 0,1) ' + J);
+  assert(r.blinks >= 1, 'nháy mắt trong 8 giây ' + J);
+  eq(r.castEmoji, 0, 'không còn emoji nhân vật nào được vẽ trong phim');
+  if (r.fps < 50) console.log('   ⚠️ FPS 4 nhân vật:', r.fps, '(máy test chậm – chỉ ghi, chưa chặn)');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('freeze-voice: bản 208 – nhật ký đơ (đứng ≥ 1,5 giây, giọng AI quá giờ) ở trang bố mẹ có nút Chép; chờ một câu giọng AI theo độ dài (≤ 8 giây); đã lỗi trong buổi thì đọc giọng máy ngay; rời khu tiếng Anh 2 phút thì tắt luồng giọng Anh; không nạp hai mô hình cùng lúc', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('settings')||'{}'), {voicePack:'ai'})));` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; FreezeLog.clear();

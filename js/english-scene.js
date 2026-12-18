@@ -97,7 +97,7 @@ const EnScene = {
       const ball=(col, cx, cy, r, i)=>{ if(i%2){ x.fillStyle='#66bb6a'; x.fillRect(cx-2, cy-r*1.1, 4, r*1.3); x.fillStyle=col; for(let k=0;k<5;k++){ x.beginPath(); x.arc(cx+Math.cos(k*1.256)*r*0.45, cy-r*1.4+Math.sin(k*1.256)*r*0.45, r*0.42, 0, 7); x.fill(); } x.fillStyle='#ffe082'; x.beginPath(); x.arc(cx, cy-r*1.4, r*0.25, 0, 7); x.fill(); }
         else { x.strokeStyle='#8d8d8d'; x.lineWidth=1.5; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, cy-r*1.2); x.stroke(); x.fillStyle=col; x.beginPath(); x.ellipse(cx, cy-r*1.9, r*0.62, r*0.75, 0, 0, 7); x.fill(); x.fillStyle='rgba(255,255,255,.45)'; x.beginPath(); x.ellipse(cx-r*0.2, cy-r*2.1, r*0.14, r*0.22, -0.4, 0, 7); x.fill(); } };
       const cast=(S0.cast || ['fox']).slice(0, 2), ep=+sc.ep || 0, flip=ep%2===0;
-      const pos=cast.length>1 ? [0.24, 0.5] : [0.3]; cast.forEach((k, i)=>emo(this.CAST[k] || '🙂', W*(flip ? 1-pos[i] : pos[i]), H*0.95, H*0.46));
+      const pos=cast.length>1 ? [0.24, 0.5] : [0.3]; cast.forEach((k, i)=>{ const cx=W*(flip ? 1-pos[i] : pos[i]); if(typeof EnFig==='object' && EnFig.has(k)) EnFig.draw(x, k, {x:cx, y:H*0.95, h:H*0.72, facing:cx<W/2 ? 1 : -1, pose:i ? 'wave' : 'idle', t:0.3, st:{bn:9}}); else emo(this.CAST[k] || '🙂', cx, H*0.95, H*0.46); });
       const keys=(sc.keys || []).slice(Math.max(0, ep-1)%Math.max(1, (sc.keys || []).length)).concat(sc.keys || []).filter((k, i, a)=>a.indexOf(k)===i).slice(0, 3);
       keys.forEach((k, i)=>{ const p=this.pic(sc, k), cx=W*(flip ? 0.1+i*0.13 : 0.66+i*0.13), cy=H*(0.9-(i%2)*0.12); if(p[0]==='#') ball(p, cx, cy, H*0.13, i); else emo(p, cx, cy, H*0.26); });
       if(ep){ x.fillStyle='rgba(255,255,255,.92)'; x.beginPath(); x.arc(24, 24, 17, 0, 7); x.fill(); x.fillStyle='#4a4560'; x.font='bold 18px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(String(ep), 24, 25); }
@@ -137,31 +137,49 @@ const EnScene = {
     fit(); const ro=typeof ResizeObserver!=='undefined' ? new ResizeObserver(fit) : null; if(ro) ro.observe(stageEl);
     const T=()=>performance.now()/1000;
     /* các cảnh */
-    const S=this.scenesOf(sc); let si=0, cur=S[0], actors=[], center=null, speaker=null, fade=null, kidWaiting=false;
+    const S=this.scenesOf(sc); let si=0, cur=S[0], actors=[], center=null, speaker=null, fade=null, kidWaiting=false, talking=false;
     const mkActors=s=>{ const cast=s.cast || ['fox'], n=cast.length;
-      return cast.map((k, i)=>{ const first=(s.beats || []).find(b=>b.who===k && b.act); return {k, emo:this.CAST[k] || '🙂', x:(i+1)/(n+1), act:'', t0:0, prop:null, pmode:'', fx:'', feel:'', ear:false, loop:'', hidden:!!(first && String(first.act).startsWith('enter')), anim:null}; }); };
+      return cast.map((k, i)=>{ const first=(s.beats || []).find(b=>b.who===k && b.act); return {k, emo:this.CAST[k] || '🙂', x:(i+1)/(n+1), act:'', t0:0, prop:null, pmode:'', fx:'', feel:'', ear:false, loop:'', hidden:!!(first && String(first.act).startsWith('enter')), anim:null, fig:typeof EnFig==='object' && EnFig.has(k), st:{}, arg:'', mw:-9, pfig:''}; }); };
     const setScene=i=>{ si=i; cur=S[i]; actors=mkActors(cur); center=null; speaker=null; wrap.dataset.scene=String(i); wrap.dataset.bg=cur.bg || 'room'; dirty=true; };
     setScene(0);
     const actor=k=>actors.find(a=>a.k===k) || actors[0];
     const apply=(a, act)=>{ if(!a || !act) return; const [name, arg]=String(act).split(':'); dirty=true;
       if(name==='feel'){ a.feel=arg || ''; return; }
-      a.act=name; a.t0=T(); if(name==='happy') a.feel='';
-      const P=arg ? this.pic(sc, arg) : null;
+      a.act=name; a.arg=arg || ''; a.t0=T(); if(name==='happy') a.feel='';
+      const P=arg ? this.pic(sc, arg) : null, pf=arg && typeof EnFig==='object' && EnFig.has(arg) && !(sc.props && sc.props[arg]) ? arg : '';   // EW3: ôm/cầm một con vật có bản vẽ → vẽ con vật nhỏ trong tay
       if(name==='enter'){ a.hidden=false; a.anim={type:'enter', t0:T()}; }
       else if(name==='exit'){ a.anim={type:'exit', t0:T()}; setTimeout(()=>{ if(a.anim && a.anim.type==='exit'){ a.hidden=true; a.anim=null; dirty=true; } }, 1000); }
-      else if(name==='hold' || name==='fly' || name==='hug' || name==='eat') { a.prop=P; a.pmode=name; }
-      else if(name==='give'){ const b=actors.find(x=>x!==a && !x.hidden); if(b){ b.prop=P || a.prop; b.pmode='hold'; a.prop=null; } }
-      else if(name==='show') center={p:P, t0:T()};
+      else if(name==='hold' || name==='fly' || name==='hug' || name==='eat') { a.prop=P; a.pmode=name; a.pfig=pf; }
+      else if(name==='give'){ const b=actors.find(x=>x!==a && !x.hidden); if(b){ b.prop=P || a.prop; b.pfig=P ? pf : a.pfig; b.pmode='hold'; a.prop=null; } }
+      else if(name==='show') center={p:P, t0:T(), fig:pf, st:{}};
       else if(name==='hide'){ if(center && (!P || center.p===P)) center=null; actors.forEach(x=>{ if(!P || x.prop===P) x.prop=null; }); }
       else if(name==='point' || name==='touch') a.fx=name==='point' ? '👉' : '👆'; };
     const drawEmo=(e, x, y, size, rot=0, alpha=1)=>{ ctx.save(); ctx.globalAlpha=alpha; ctx.translate(x, y); ctx.rotate(rot); if(e[0]==='#'){ ctx.fillStyle=e; ctx.beginPath(); ctx.arc(0, -size*0.4, size*0.38, 0, 7); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.15)'; ctx.stroke(); }
       else { ctx.font=`${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(e, 0, 0); } ctx.restore(); };
+    /* EW3: vẽ nhân vật rối giấy – tư thế theo động tác, miệng theo tiếng, đồ vật nằm ở bàn tay */
+    const POSE={hold:'hold', fly:'fly', hug:'hug', wave:'wave', run:'run', jump:'jump', point:'point', show:'show', happy:'happy', eat:'eat', dance:'dance', sleep:'sleep', touch:'touch', give:'give', enter:'walk', exit:'walk', clap:'clap', walk:'walk', listen:'listen', think:'think'};
+    const figDraw=(a, x, y, s, al, on, act, t, dt2)=>{ const h=Math.min(H*0.62, s*1.75), held=a.prop && (a.pmode==='hold' || a.pmode==='hug' || a.pmode==='eat');
+      let pose=a.ear ? 'listen' : a.act==='sleep' ? 'sleep' : a.anim ? 'walk' : on ? POSE[act] || 'idle' : held ? (a.pmode==='hug' ? 'hug' : 'hold') : 'idle';
+      if(pose==='eat' && dt2>1.8) pose='idle';
+      const talk=a===speaker && talking, wk=t-a.mw, mouth=!talk ? 0 : wk<0.18 ? 0.85 : wk<0.3 ? 0.85*(1-(wk-0.18)/0.12) : Math.abs(Math.sin(t*11))*0.6;
+      const mood=a.act==='sleep' ? 'sleepy' : on && a.act==='happy' ? 'happy' : a.feel==='sad' || a.feel==='surprised' || a.feel==='sleepy' ? a.feel : a.feel==='happy' ? 'happy' : '';
+      const facing=a.x<0.5 ? 1 : -1;
+      const R=EnFig.draw(ctx, a.k, {x, y, h, facing, pose, arg:a.arg, t, mouth, mood, st:a.st, alpha:al}); a.mouth=mouth;
+      if(a.prop && R){ const ps=s*0.42;
+        const at=a.pmode==='fly' ? [x+s*0.15*facing, R.top-ps*0.2+Math.sin(t*2)*H*0.02] : a.pmode==='hug' && R.prop ? [R.prop[0], R.prop[1]+ps*0.45] : [R.hand[0], R.hand[1]+ps*0.45];
+        if(a.pmode==='eat'){ const kk=Math.max(0, 1-dt2/1.8); if(kk<=0) a.prop=null; else if(a.pfig) EnFig.draw(ctx, a.pfig, {x:at[0], y:at[1]+ps*0.1, h:h*0.45*kk, facing, pose:'idle', t, st:a.pst || (a.pst={})}); else drawEmo(a.prop, at[0], at[1], ps*kk); }
+        else if(a.pfig) EnFig.draw(ctx, a.pfig, {x:at[0], y:at[1]+ps*0.3, h:h*0.45, facing, pose:'idle', t, st:a.pst || (a.pst={})});
+        else drawEmo(a.prop, at[0], at[1], ps, a.pmode==='fly' ? Math.sin(t*2)*0.2 : 0); }
+      if(on && act==='happy') for(let i=0;i<3;i++) drawEmo('✨', x+Math.cos(dt2*3+i*2)*s*0.6, R.top+s*0.3+Math.sin(dt2*3+i*2)*s*0.4, s*0.22);
+      if(a.act==='sleep') drawEmo('💤', x+s*0.45*facing, R.top+s*0.1-((t*20)%20), s*0.3);
+      if(a.feel && self.BUBBLE[a.feel] && a.feel!=='happy') drawEmo(self.BUBBLE[a.feel], x+s*0.5*facing, R.top+Math.sin(t*2)*3, s*0.28); };
     /* máy quay: phóng nhẹ (≤ 1,12) vào người đang nói, chuyển mượt khoảng 0,8 giây */
     const cam={z:1, x:0.5, y:0.6}; let lastT=T(), lastDraw=0;
     const busy=t=>!!(speaker || fade || center && t-center.t0<0.5 || actors.some(a=>!a.hidden && (t-a.t0<1.8 || a.anim || a.loop || a.act==='sleep' || a.ear)) || Math.abs(cam.z-(speaker ? 1.12 : 1))>0.002);
     const draw=()=>{ if(stopped) return; if(!box.isConnected){ stop(); return; } raf=requestAnimationFrame(draw); if(document.hidden) return;
       const t=T(), dt=Math.min(0.1, t-lastT); lastT=t;
-      const b=busy(t); if(!b && !dirty) return;                       // cảnh đứng yên: không vẽ lại
+      const fig=actors.some(a=>a.fig && !a.hidden), b=busy(t);
+      if(!b && !dirty && !(fig && t-lastDraw>=1/15)) return;          // cảnh đứng yên: không vẽ lại (có nhân vật rối giấy thì 15 khung hình/giây để thở, nháy mắt)
       if(kidWaiting && !speaker && !fade && t-lastDraw<1/15 && !dirty) return;   // đang chờ bé: 15 khung hình/giây
       dirty=false; lastDraw=t;
       const tz=speaker ? 1.12 : 1, tx=speaker ? speaker.x : 0.5, k=1-Math.exp(-dt/0.22); cam.z+=(tz-cam.z)*k; cam.x+=(tx-cam.x)*k; cam.y+=((speaker ? 0.62 : 0.5)-cam.y)*k;
@@ -173,6 +191,7 @@ const EnScene = {
         if(a===speaker && !a.ear) y-=Math.abs(Math.sin(t*Math.PI*2))*H*0.03; else if(speaker) s*=1+Math.sin(t*2+a.x*5)*0.012;
         if(on){ const d3=a.loop ? t : dt2; if(act==='jump' || act==='dance') y-=Math.abs(Math.sin(d3*6))*H*0.12; if(act==='run') x+=Math.sin(d3*5)*W*0.08; if(act==='wave' || act==='dance') rot=Math.sin(d3*10)*0.18; if(act==='hug' || act==='happy') s*=1+Math.sin(d3*8)*0.05; }
         if(a.act==='sleep') rot=0.25; if(a.ear) rot=-0.14;
+        if(a.fig){ figDraw(a, x, y, s, al, on, act, t, dt2); return; }
         const face=(self.FACES[a.k] || {})[on && a.act==='happy' ? 'happy' : a.feel] || a.emo;
         drawEmo(face, x, y, s, rot, al);
         if(a.prop){ const ps=s*0.5; if(a.pmode==='fly') drawEmo(a.prop, x+s*0.2, y-s*1.15+Math.sin(t*2)*H*0.03, ps, Math.sin(t*2)*0.2);
@@ -185,7 +204,7 @@ const EnScene = {
         if(a.feel && self.BUBBLE[a.feel]) drawEmo(self.BUBBLE[a.feel], x+s*0.42, y-s*0.95+Math.sin(t*2)*3, s*0.3);
         if(a.ear) drawEmo('🤚', x-s*0.5, y-s*0.62, s*0.3, -0.3);
         if(on && a.fx) drawEmo(a.fx, x+s*0.5, y-s*(a.fx==='👆' ? 0.75 : 0.35), s*0.32); });
-      if(center){ const kk=Math.min(1, (t-center.t0)*3); drawEmo(center.p, W*0.5, H*0.5+Math.sin(t*2)*4, Math.min(H*0.28, W*0.2)*kk); }
+      if(center){ const kk=Math.min(1, (t-center.t0)*3); if(center.fig) EnFig.draw(ctx, center.fig, {x:W*0.5, y:H*0.62+Math.sin(t*2)*4, h:Math.min(H*0.42, W*0.3)*kk, facing:1, pose:'wave', t, st:center.st}); else drawEmo(center.p, W*0.5, H*0.5+Math.sin(t*2)*4, Math.min(H*0.28, W*0.2)*kk); }
       ctx.restore();
       if(fade){ const p=Math.min(1, (t-fade.t0)/0.3), a=fade.out ? p : 1-p; ctx.fillStyle=`rgba(58,51,70,${(a*0.85).toFixed(3)})`; ctx.fillRect(0, 0, W, H); } };   // mờ dần, không nháy sáng
     raf=requestAnimationFrame(draw);
@@ -197,8 +216,8 @@ const EnScene = {
         sp.onclick=()=>gloss(c, sp); sub.appendChild(sp); sub.append(' '); }
       keys.querySelectorAll('.escn-k').forEach(k=>k.classList.toggle('lit', toks(text).join(' ').includes(k.dataset.k))); return L; };
     const lightAt=ci=>{ const ws=[...sub.querySelectorAll('.escn-w')]; let c=null; ws.forEach(w=>{ if(+w.dataset.i<=ci) c=w; }); ws.forEach(w=>w.classList.toggle('now', w===c)); };
-    const speakLine=async text=>{ const L=enSp(text); speakRaw.onword=(e)=>{ if(e.name && e.name!=='word') return; lightAt(e.charIndex); };
-      try{ await speakRaw(L, 'en'); } finally{ speakRaw.onword=null; sub.querySelectorAll('.escn-w.now').forEach(w=>w.classList.remove('now')); } };
+    const speakLine=async text=>{ const L=enSp(text); speakRaw.onword=(e)=>{ if(e.name && e.name!=='word') return; lightAt(e.charIndex); if(speaker) speaker.mw=T(); };
+      talking=true; dirty=true; try{ await speakRaw(L, 'en'); } finally{ talking=false; dirty=true; speakRaw.onword=null; sub.querySelectorAll('.escn-w.now').forEach(w=>w.classList.remove('now')); } };
     const wait=ms=>new Promise(r=>setTimeout(r, ms));
     /* chờ bé: chỉ đếm khi màn hình đang hiện và không đang giải nghĩa; xong sớm khi done() đúng */
     const kidWait=async(ms, done=()=>false)=>{ let left=ms; while(left>0){ if(stopped) return false; if(done()) return true; await wait(100); if(!document.hidden && !glossP) left-=100; } return !!done(); };

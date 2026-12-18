@@ -635,3 +635,26 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - rời khu tiếng Anh 2 phút thì tắt luồng giọng Anh để trả bộ nhớ (`AIVoiceEn.later/release`).
 - Phim trên máy dọc: khung tối đa vuông. Nền vẽ kiểu cover, giữ 16:9 và canh đáy, không còn méo (`EnScene.paintCover`).
 - Test `freeze-voice`. Test `perf-probe` đếm thêm số animation đang chạy ở mỗi màn: màn chính 10, các màn tiếng Anh 0–1.
+
+## 59. 🧸 Nhân vật rối giấy trong phim tiếng Anh (bản 209, EW3)
+- `js/en-figures.js` (EnFig) vẽ 16 nhân vật bằng code, không dùng tệp ảnh:
+  - con vật: cáo, gấu, thỏ, mèo, chó, khỉ, ếch, vịt, chim;
+  - nhà Nam: Nam, Mai, mẹ, bố, em bé, bà, ông.
+- Mỗi nhân vật là một bộ khớp 2D: đầu, thân, hai tay, hai chân, cùng tai, đuôi, tóc, kính tuỳ nhân vật. Viền nâu sẫm, màu pastel, má hồng.
+- Tư thế theo động tác của phim: idle (thở), wave, hold, show, point, hug, eat, jump, run, walk, dance, clap, sleep, listen, think, give, happy, fly, touch:<bộ phận>.
+  - Tâm trạng: happy, sad, surprised, sleepy.
+  - Đổi tư thế mượt khoảng 0,3 giây.
+  - Nháy mắt ngẫu nhiên 3–6 giây một lần.
+  - Miệng mở theo từng chữ (`speakRaw.onword`), khép khi im.
+- Trong phim (`english-scene.js`):
+  - Nhân vật có trong EnFig thì vẽ rối giấy; chưa có thì vẽ emoji như cũ. Kịch bản phim không phải sửa.
+  - Đồ vật nằm ở bàn tay. Nếu đồ vật là một con vật có bản vẽ (mèo, chó, vịt…) thì vẽ con vật nhỏ trong tay; `show:cat` cũng vẽ con vật ở giữa màn.
+  - Có nhân vật rối giấy thì vẽ lại 15 khung hình/giây lúc cảnh đứng yên, để nhân vật thở và nháy mắt.
+  - Ảnh bìa phim cũng dùng nhân vật rối giấy.
+- Điện thoại dọc: phụ đề 28 px, dải tranh từ 46 px.
+- Test `ew3-figures`:
+  - bảng 16 nhân vật × 21 tư thế (ảnh `tests/out/ew3-gallery.png`);
+  - miệng > 0,3 ở mỗi chữ, bằng 0 khi im;
+  - nháy mắt trong 8 giây;
+  - phim mầm non chạy hết, không còn emoji nhân vật;
+  - 4 nhân vật đạt 60 khung hình/giây trên máy test.

@@ -1586,7 +1586,8 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .escn{display:flex;flex-direction:column;gap:6px;position:relative;flex:1;min-height:0}
 /* EW2: khung phim giãn hết chỗ còn lại; ô hỏi, nhãn chờ nằm trên khung (không đẩy khung co lại) */
 .escn>.escn-sub,.escn>.escn-keys,.escn>.escn-vi{flex:0 0 auto}
-@media (orientation:portrait){.escn .escn-stage{flex:0 1 auto;aspect-ratio:1/1;max-height:100%}}   /* bản 208: máy dọc – khung tối đa vuông */
+@media (orientation:portrait){.escn .escn-stage{flex:0 1 auto;aspect-ratio:1/1;max-height:100%}}
+@media (orientation:portrait) and (max-width:560px){.escn>.escn-sub{font-size:28px;line-height:1.3}.escn>.escn-keys .escn-k{font-size:46px}.escn>.escn-keys .escn-k .ewsw{width:46px;height:46px}}   /* EW3: máy dọc còn chỗ – phụ đề, dải tranh từ to hơn */   /* bản 208: máy dọc – khung tối đa vuông */
 /* từ đích trong phụ đề: lớp .key trùng tên phím đàn piano – đặt lại để chữ không thành phím đàn (thanh xám, chữ nhỏ, xuống dòng) */
 .escn-sub .escn-w.key{display:inline;flex:none;border-radius:8px;box-shadow:none;padding:0 2px;font-size:inherit;font-weight:inherit;text-shadow:none;position:static;transition:background .15s}
 .escn-sub .escn-w.key:not(.now){color:var(--ew-ind-t)}
