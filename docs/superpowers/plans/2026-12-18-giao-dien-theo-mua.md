@@ -51,6 +51,13 @@ Vẫn theo nguyên tắc: chỉ đổi màu và đồ trang trí, không popup, 
 - Season.of() trả thêm 'kids', 'school', 'xmas', 'bday'. Mỗi dịp có garland và vật góc riêng (SVG nhỏ). Món góc mùa trong phòng hiện theo dịp.
 - Test look-season bổ sung: ngày giả 1/6, 5/9, 24/12, sinh nhật; kiểm thứ tự ưu tiên khi trùng ngày (ví dụ sinh nhật trùng Tết); seasonDeco=false thì không có gì.
 
+## Lưu theo từng bé (chủ dự án 2026-12-18: "setup được theo từng bé")
+- Hiện settings.theme, settings.seasonDeco nằm trong `settings` chung của máy. GD2 chuyển sang khoá riêng từng bé (thêm vào KID_KEYS): 'look' (diện mạo bé chọn), 'seasonDeco' (bật/tắt trang trí theo mùa), 'bday' (ngày/tháng sinh), và sáng/tối nếu bố mẹ đặt riêng.
+- Lần đầu: đọc giá trị chung cũ làm mặc định cho mọi bé, không mất cài đặt cũ.
+- Đổi bé (profile) thì applyTheme() và Season.apply() chạy lại ngay, không cần tải lại trang.
+- Trang bố mẹ ghi rõ "(lưu riêng từng bé)" cạnh các mục này, như readPct, readTwice, filmAsk.
+- Test: bé A chọn diện mạo X và tắt trang trí, bé B giữ mặc định; đổi qua lại thì đúng của từng bé; sinh nhật bé A không hiện bánh kem ở bé B.
+
 ## GD3 – Kiểm thử
 - `look-theme`: 6 dịp mùa + 4 giao diện × sáng/tối, mỗi tổ hợp chụp màn chính, bản đồ, một cửa, đảo tiếng Anh. Tương phản chữ ≥ 4,5 (chữ to ≥ 3). Vị trí các ô trò giống hệt nhau giữa mọi giao diện (so toạ độ getBoundingClientRect).
 - Giả ngày (Date override) để kiểm đúng dịp: 20/1/2028 → Tết; ngày rằm tháng 8 → Trung thu.
