@@ -112,7 +112,8 @@ const EnScene = {
         for(let i=0;i<8;i++) rr(0.02+i*0.075, 0.6, 0.012, 0.12, 0.004, '#fffaf2'); rr(0.02, 0.62, 0.55, 0.015, 0.004, '#fffaf2'); rr(0.02, 0.67, 0.55, 0.015, 0.004, '#fffaf2');
         circ(0.62, 0.7, 0.05, '#f0cf7a'); x.strokeStyle='rgba(180,140,60,.4)'; x.lineWidth=2; x.beginPath(); x.arc(W*0.62, H*0.7, H*0.03, 0, 7); x.stroke(); },
       garden(){ if(F){ sky('#d6f0ff', '#f3fbff'); sun(); hills(0.64, 0.05, '#cfe8bf', 3, 1.2); return; }
-        ground('#9ed48a'); for(let i=0;i<7;i++) bush(0.04+i*0.15, 0.66, 0.9, i%2 ? '#8cc97b' : '#7fbf6e'); rr(0.4, 0.72, 0.2, 0.04, 0.02, 'rgba(160,120,80,.18)'); },
+        ground('#9ed48a'); for(let i=0;i<7;i++) bush(0.04+i*0.15, 0.66, 0.9, i%2 ? '#8cc97b' : '#7fbf6e'); rr(0.4, 0.72, 0.2, 0.04, 0.02, 'rgba(160,120,80,.18)');
+        tree(0.92, 0.7, 1.1); rr(0.02, 0.9, 0.26, 0.07, 0.03, '#c99a72'); rr(0.025, 0.88, 0.25, 0.03, 0.015, '#a5d98f'); const fb=['#f6a7c1', '#f6d27a', '#d3b2ea', '#f6a98a', '#f6a7c1']; fb.forEach((c, i)=>{ circ(0.05+i*0.05, 0.875, 0.022, c); circ(0.05+i*0.05, 0.875, 0.008, '#fff3c2'); }); },   // luống hoa, cây ở mép
       river(){ if(F){ sky('#bfe6ff', '#eef9ff'); sun(0.2, 0.15); hills(0.55, 0.08, '#d3ecc6', 2, 2.5); hills(0.6, 0.04, '#c2e4b1', 3, 0.8); return; }
         ground('#a5d98f', 0.62, 0.01); x.fillStyle='#8fd0ea'; x.beginPath(); x.moveTo(0, H*0.66); x.bezierCurveTo(W*0.3, H*0.62, W*0.6, H*0.72, W, H*0.67); x.lineTo(W, H*0.79); x.bezierCurveTo(W*0.6, H*0.84, W*0.3, H*0.73, 0, H*0.77); x.fill();
         x.strokeStyle='#c9ecf6'; x.lineWidth=H*0.008; x.beginPath(); x.moveTo(0, H*0.66); x.bezierCurveTo(W*0.3, H*0.62, W*0.6, H*0.72, W, H*0.67); x.stroke();

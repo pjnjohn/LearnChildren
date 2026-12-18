@@ -8424,6 +8424,44 @@ test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× 
   eq(r.big.map(x => x.join(':')).join(' | '), '', 'không có đoạn chặn giao diện ≥ 300 ms (CPU chậm 6×) ' + JSON.stringify(r.by));
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('ew-theme: Thế giới tiếng Anh ở chế độ sáng, tối và tự động (máy tối): chữ đủ tương phản, nút không tràn chữ (Hát cùng nhau không bị bóp tròn), Rạp phim đọc được, "Bạn cáo nói nhầm" hiện tranh ngay, màn Nói không có lời cho bố mẹ', async () => {
+  const fails = [], info = {};
+  const OVER = `[...document.querySelectorAll('#stage button, #stage .btn')].filter(b=>{ const r=b.getBoundingClientRect(); return r.width>2 && r.height>2 && r.bottom>0 && r.top<innerHeight && b.scrollWidth>b.clientWidth+2 && !b.closest('.ewsers'); }).map(b=>(b.className||'')+' "'+b.textContent.trim().slice(0,20)+'" '+b.scrollWidth+'>'+b.clientWidth)`;
+  for (const th of ['light', 'dark', 'auto']) {
+    await viewport('ipad');
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: th === 'auto' ? 'dark' : 'light' }] });
+    await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, theme:'${th}'})); localStorage.setItem('enwTopic', 'g1-animals')` }); pageErrors = [];
+    await ev(`(()=>{ window.speakRaw=()=>new Promise(r=>setTimeout(r, 300)); window.say=()=>new Promise(r=>setTimeout(r, 6000)); })()`);   // câu mở đầu dài 6 giây
+    const mode = await ev(`document.documentElement.dataset.mode`); if (th !== 'light' && mode !== 'dark') fails.push(th + ': không vào chế độ tối');
+    const check = async (name, wait = 600, pic = false) => { await sleep(wait); const r = await ev(CONTRAST_JS), o = await ev(OVER);
+      r.low.forEach(x => fails.push(`${th}/${name}: chữ mờ ${x}`)); o.forEach(x => fails.push(`${th}/${name}: chữ tràn ${x}`));
+      if (pic) await shot(`ew-theme-${th}-${name}`); };
+    const go = async (...sels) => { await ev(`(async()=>{ goHome(); await new Promise(r=>setTimeout(r,150)); openGame('enworld'); await new Promise(r=>setTimeout(r,400)); })()`);
+      for (const q of sels) { await ev(`(async()=>{ for(let i=0;i<40 && !document.querySelector(${JSON.stringify(q)});i++) await new Promise(r=>setTimeout(r,100)); const b=document.querySelector(${JSON.stringify(q)}); if(b) b.click(); else if(!(${JSON.stringify(q)}==='.ewback' && document.querySelector('.ewtopic'))) throw new Error('không thấy ${q.replace(/'/g, '')}'); })()`); await sleep(400); } };
+    await go('.ewback'); await check('topics', 500, true);
+    await go('.ewback', '.ewtopic'); await check('doors', 500, true);
+    await go('.ewd-listen'); await check('listen');
+    await go('.ewd-listen', '.ewd-chant'); await check('chant', 500, true);
+    info[th + '-chant'] = await ev(`(()=>{ const b=document.querySelector('#stage .btn.ewplay'); if(!b) return 'không có nút'; const r=b.getBoundingClientRect(); return Math.round(r.width)+'x'+Math.round(r.height); })()`);
+    await go('.ewback', '.ewd-cinema'); await check('cinema', 1200, true);
+    await go('.ewd-play', '.ewd-meet'); await check('meet');
+    await go('.ewd-play', '.ewd-oops'); await sleep(200);
+    info[th + '-oops'] = await ev(`!!document.querySelector('.ewoops .ewbig') && !!document.querySelector('.ewoops .ewyes')`); await check('oops', 100);
+    await go('.ewd-talk'); await check('talk');
+    info[th + '-talkParent'] = await ev(`/Bố mẹ|parent/i.test(document.querySelector('#stage').textContent)`);
+    await go('.ewback', '.ewd-cinema', '.ewgridbox .ewfilm'); await check('preview', 800, true);
+    await ev(`document.querySelector('.escn-go').click()`); await check('film', 2500, true);
+    await ev(`goHome()`); if (pageErrors.length) fails.push(th + ': lỗi JS ' + pageErrors[0]);
+  }
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  console.log('   ew-theme:', JSON.stringify(info));
+  for (const th of ['light', 'dark', 'auto']) {
+    assert(/^\d+x\d+$/.test(info[th + '-chant']) && +info[th + '-chant'].split('x')[0] > 150, th + ': nút Hát cùng nhau đủ rộng (không bị bóp tròn) ' + info[th + '-chant']);
+    assert(info[th + '-oops'], th + ': Bạn cáo nói nhầm hiện tranh và nút ngay, không chờ câu mở đầu');
+    assert(!info[th + '-talkParent'], th + ': màn Nói của bé không có lời cho bố mẹ');
+  }
+  eq(fails.join('\n'), '', 'chữ rõ, không tràn ở mọi màn');
+});
 test('ew4-bgs: EW4 – nền tranh pastel nhiều lớp: 13 nền vẽ được ở 3 cỡ; mỗi nền ≤ 2 vật động; khung hình thường không vẽ lại lớp tĩnh; nền đêm dịu (không trắng chói); cáo khác mèo, con vật show đứng trên đất, chỉ một con trên màn', async () => {
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:'mn'}))` }); pageErrors = [];
   const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; const until=async(f, ms=30000)=>{ const t0=Date.now(); while(!f() && Date.now()-t0<ms) await w(40); return !!f(); };

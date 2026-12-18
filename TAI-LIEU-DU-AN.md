@@ -673,3 +673,24 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
   - Ảnh bìa vẽ con vật bằng rối giấy. Bìa lưu dạng JPEG, giữ tối đa 24 bìa.
   - Emoji trên canvas không còn bị mờ theo màu bóng.
 - Test `ew4-bgs`: 13 nền × 3 cỡ; mỗi nền ≤ 2 vật động; khung hình thường không vẽ lại lớp tĩnh; nền đêm không trắng chói; trên màn chỉ một con mèo. Ảnh `tests/out/ew4-bgs.png`.
+
+## 61. 🌗 Sửa màu sáng/tối trong Thế giới tiếng Anh (bản 211)
+- Màu nền gán cứng trong khối `.ew*` nay đổi thành biến có cặp màu sáng/tối:
+  - `--ew-cine` (nút 🍿 Rạp phim, bộ phim đang chọn), `--ew-cine-b` và `--ew-cine-t` (nút ▶ của Phim của tuần);
+  - `--ew-new` và `--ew-new-t` (nhãn Mới);
+  - `--ew-mark` và `--ew-ok-t` (dấu ✓ trên bìa);
+  - `--ew-key-o` (độ đậm của tranh từ chưa sáng: .45 khi sáng, .72 khi tối);
+  - `--ew-scn-f` (khung phim, bìa, xem trước dịu lại lúc tối).
+- Nút ▶ của Phim của tuần đổi lớp thành `.ewweekplay`. Lớp cũ `.ewplay` trùng với nút "▶️ Hát cùng nhau", làm nút này bị bóp thành hình tròn nhỏ.
+- Thẻ chủ đề lúc tối không còn `filter` (trước đây làm emoji xỉn). Nền thẻ dùng `--tcd`, do `enwDark()` pha 30% màu chủ đề với #1b1a31. Chữ trên thẻ dùng màu sáng.
+- Dải tranh từ dưới khung phim: mỗi tranh nằm trên một viên nền `--ew-card`.
+- "Bạn cáo nói nhầm" vẽ tranh và nút ngay. Câu mở đầu đọc song song; cáo nói từ đầu tiên sau khi câu mở đầu xong (bé chưa bấm).
+- Màn 🎤 Nói (không camera) bỏ dòng nhắn bố mẹ bật Studio. Công tắc nằm ở trang bố mẹ.
+- Nền vườn có thêm cây và luống hoa ở mép.
+- Test `ew-theme` đi qua 11 màn ở 3 chế độ (sáng, tối, tự động khi máy tối) và kiểm:
+  - tương phản chữ (CONTRAST_JS);
+  - không nút nào tràn chữ;
+  - nút Hát cùng nhau đủ rộng;
+  - "Bạn cáo nói nhầm" có tranh ngay cả khi câu mở đầu dài 6 giây;
+  - màn Nói không có lời cho bố mẹ.
+  - Ảnh: `tests/out/ew-theme-<chế độ>-<màn>.png`.
