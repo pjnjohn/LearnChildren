@@ -803,3 +803,24 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
     - kéo ô 3 lên ô 1; chạm rồi chạm;
     - ✓ Xong lưu, về nhà vẫn đúng; ↩️ Như cũ về mặc định.
   - `anti-freeze213` thêm kiểm: thẻ phóng to không che ô vừa chạm.
+
+## 65. 🍂 Giao diện theo mùa (bản 215, GD1)
+- `js/season.js` (`Season`) chọn dịp theo ngày:
+  - Tết: từ 14 ngày trước đến 7 ngày sau mùng 1.
+  - Trung thu: từ 10 ngày trước đến 2 ngày sau rằm tháng 8.
+  - Xuân: tháng 2–4. Hè: tháng 5–8. Thu: tháng 9–11.
+  - Đông / Giáng sinh: tháng 12, tháng 1, và tháng 2 trước Tết.
+  - Ngày Tết và Trung thu lấy từ bảng dương lịch 2026–2035 (`Season.TET`, `Season.MID`). Sau 2035 cần thêm năm vào bảng.
+- `document.documentElement.dataset.season` đổi `--bg1/2/3`; mỗi dịp có cặp sáng / tối. **Không đổi vị trí ô trò, nút, cửa.**
+- Đồ trang trí chỉ ở màn chính (`#seasonDeco` trong `#home`):
+  - Dải hình nhỏ ở mép dưới: mờ, không nhận chạm.
+  - Một món tròn 58 px ở góc dưới phải: cây thông, cành mai, bướm, vỏ sò, đèn ông sao hoặc chiếc lá. Chạm thì nhún và đọc tên Việt rồi Anh.
+  - Tối đa 1 lớp động chậm: tuyết thưa (đông), một chiếc lá rơi (thu), đèn lồng đung đưa (Trung thu). Tắt khi máy bật giảm chuyển động.
+  - Không popup báo mùa mới. App mở qua đêm thì mỗi giờ kiểm lại dịp một lần, đổi lặng lẽ.
+- Trang bố mẹ, mục Cài đặt chung có "🍂 Trang trí theo mùa": Bật / Tắt (tối giản). Tắt thì vẫn giữ màu nền theo mùa.
+- Thử ngày khác: `Season.at = new Date(2028, 0, 20); Season.apply()`.
+- Test `look-season`:
+  - 13 ngày mẫu ra đúng dịp, gồm mép Tết, Trung thu và tháng 2 trước / sau Tết;
+  - 6 dịp × sáng / tối: món góc nằm trong màn và không che nút, vị trí mọi ô trò y hệt nhau, chữ đủ tương phản;
+  - chạm món góc đọc Việt + Anh; ≤ 1 lớp động; bố mẹ tắt được.
+- `home-stable-order`: chờ hết hiệu ứng hiện ô rồi kiểm mọi ô trong cửa cùng cỡ.

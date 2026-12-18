@@ -8454,6 +8454,10 @@ test('home-stable-order: bản 214 – trò trong cửa đứng yên chỗ (trò
       if(order()!==o0) out.same=false; const L=document.querySelector('#tiles .dgrid .lastplayed'); out.last.push([L&&L.dataset.gid===g, !!(L&&L.querySelector('.lastlbl'))].join('/')); }
     out.n=document.querySelectorAll('#tiles .dgrid .lastplayed').length; return out; })()`);
   eq([r.same, r.last.join(' '), r.n].join('|'), 'true|true/true true/true true/true|1', 'thứ tự ô y hệt sau mỗi lần về nhà, trò vừa chơi có viền và ▶ Chơi tiếp ' + JSON.stringify(r));
+  await sleep(900);   // chờ hết hiệu ứng hiện ô (animationDelay n × 0,04 giây) rồi mới đo và chụp
+  const sz = await ev(`(()=>{ const R=[...document.querySelectorAll('#tiles .dgrid [data-gid]')].map(n=>n.getBoundingClientRect()); const w=R.map(r=>Math.round(r.width)), h=R.map(r=>Math.round(r.height));
+    return {w:Math.max(...w)-Math.min(...w), h:Math.max(...h)-Math.min(...h)}; })()`);
+  assert(sz.w <= 2 && sz.h <= 2, 'mọi ô trong cửa cùng cỡ (kể cả ô ▶ Chơi tiếp) ' + JSON.stringify(sz));
   await shot('home-stable-order');
   const wk = await ev(`(()=>{ settings.trimDoors=true; saveSettings(); window.doorCap=()=>3; const D='${r.D}';
     const s0=doorSplit(D).shown.join(), hid=doorSplit(D).rest[0]; const k=todayKey(); stats.open=stats.open||{}; (stats.open[k]=stats.open[k]||{})[hid]=99;
@@ -8533,6 +8537,37 @@ test('gate-phone: bản 214 – hộp hỏi phép cộng của bố mẹ gọn t
     }
     if (vp === 'phone') { await ev(`parentGate(()=>{})`); await sleep(400); await shot('gate-phone'); await ev(`document.querySelectorAll('.pop').forEach(p=>p.remove())`); }
   }
+});
+
+test('look-season: bản 215 (GD1) – giao diện theo mùa: đúng dịp theo ngày (Tết, Trung thu theo bảng âm lịch), màu nền có cặp tối và đủ tương phản, trang trí ở mép không che nút, chạm món góc đọc Việt + Anh, vị trí ô trò y hệt giữa các mùa, ≤ 1 vật động', async () => {
+  await viewport('ipad'); await boot(); pageErrors = [];
+  const days = await ev(`[['2026-12-18','winter'],['2027-01-20','winter'],['2027-01-25','tet'],['2027-02-13','tet'],['2027-02-20','spring'],['2028-01-20','tet'],['2026-03-10','spring'],['2026-07-01','summer'],['2026-09-20','mid'],['2026-09-27','mid'],['2026-09-28','autumn'],['2026-10-20','autumn'],['2028-02-05','spring']]
+    .map(([d,w])=>{ const [y,m,dd]=d.split('-').map(Number); const got=Season.of(new Date(y,m-1,dd,9)); return got===w ? '' : d+':'+got+'≠'+w; }).filter(Boolean).join(' ')`);
+  eq(days, '', 'đúng dịp theo ngày');
+  let base = null;
+  for (const [d, s] of [['2026-12-18', 'winter'], ['2027-01-30', 'tet'], ['2026-04-10', 'spring'], ['2026-07-01', 'summer'], ['2026-09-24', 'mid'], ['2026-10-20', 'autumn']]) {
+    for (const mode of ['light', 'dark']) {
+      const r = await ev(`(async()=>{ const [y,m,dd]='${d}'.split('-').map(Number); Season.at=new Date(y,m-1,dd,9); settings.theme='${mode}'; applyTheme(); Season.apply(); currentDoor=null; goHome(); await new Promise(r=>setTimeout(r,1200));
+        const o={season:document.documentElement.dataset.season}; const it=document.querySelector('#seasonDeco .sditem'), R=it&&it.getBoundingClientRect();
+        o.item=!!it; o.over=R ? [...document.querySelectorAll('#home button, #home .map-hit')].filter(b=>b!==it && !it.contains(b)).filter(b=>{ const q=b.getBoundingClientRect(); return q.width && q.left<R.right-2 && q.right>R.left+2 && q.top<R.bottom-2 && q.bottom>R.top+2; }).map(b=>b.className).join(',') : '';
+        o.inView=R ? R.right<=innerWidth && R.bottom<=innerHeight : false;
+        o.pos=[...document.querySelectorAll('#home .door, #home .map-hit, #home .tile')].map(n=>{ const q=n.getBoundingClientRect(); return Math.round(q.left)+','+Math.round(q.top)+','+Math.round(q.width); }).join(';');
+        o.anim=document.getAnimations().filter(a=>a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#seasonDeco') && a.playState==='running').length;
+        return o; })()`);
+      eq([r.season, r.item, r.over, r.inView].join(), s + ',true,,true', `${d} ${mode}: dịp, món góc trong màn, không che nút ` + JSON.stringify(r));
+      if (base === null) base = r.pos; else eq(r.pos, base, `${s} ${mode}: vị trí ô trò y hệt mùa đông sáng`);
+      const c = await ev(CONTRAST_JS); assert(!c.low.length, `${s} ${mode}: chữ đủ tương phản ` + JSON.stringify(c.low.slice(0, 4)));
+      if (mode === 'light' || s === 'winter') await shot(`look-season-${s}-${mode}`);
+    }
+  }
+  // chạm món góc: đọc tên Việt rồi Anh
+  const sp = await ev(`(async()=>{ window.__sp=[]; const o=window.say; window.say=x=>{ window.__sp.push(JSON.stringify(x)); return Promise.resolve(); }; document.querySelector('#seasonDeco .sditem').click(); window.say=o; return window.__sp.join(); })()`);
+  assert(/Đèn ông sao|Chiếc lá|Cây thông|Hoa mai|Con bướm|Vỏ sò/.test(sp) && /"lang":"en"/.test(sp), 'chạm món góc đọc Việt + Anh: ' + sp);
+  // vật động ≤ 1 lớp và tắt khi giảm chuyển động (máy test bật giảm chuyển động)
+  eq(await ev(`document.querySelectorAll('#seasonDeco .sdmove').length<=1 && getComputedStyle(document.querySelector('#seasonDeco .sdmove')||document.body).display!=='block' ? 'ok' : 'x'`), 'ok', 'tối đa 1 lớp động, tắt khi giảm chuyển động');
+  // bố mẹ tắt trang trí
+  eq(await ev(`(()=>{ settings.seasonDeco=false; Season.deco(); const n=!!document.getElementById('seasonDeco'); delete settings.seasonDeco; Season.at=null; settings.theme='light'; applyTheme(); Season.apply(); return n; })()`), false, 'bố mẹ tắt thì không có trang trí');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
 
 test('perf-probe: đo đoạn chặn giao diện (long task) khi CPU chậm 6× – mở app, màn chính đứng yên, Thế giới tiếng Anh, Rạp phim, xem phim, về nhà', async () => {

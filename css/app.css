@@ -1748,3 +1748,35 @@ img,video,canvas,svg,a{-webkit-user-drag:none;user-drag:none;-webkit-touch-callo
   .card.gate .gnote{font-size:13px;margin-top:10px}
 }
 @media (max-height:500px){ .card.gate .choices{grid-template-columns:repeat(4,64px)}.card.gate .choices .choice{width:64px;min-width:64px;height:64px;font-size:30px} }
+/* ===== bản 215 (GD1): giao diện theo mùa – chỉ màu nền và đồ trang trí ở mép, không đổi vị trí ô ===== */
+:root[data-season=winter]:not([data-mode=dark]){--bg1:#f5f9ff;--bg2:#eaf1fb;--bg3:#fdfbf4}
+:root[data-season=tet]:not([data-mode=dark]){--bg1:#fff5e4;--bg2:#ffe5e5;--bg3:#fff8d8}
+:root[data-season=spring]:not([data-mode=dark]){--bg1:#f5fbe9;--bg2:#ffe9f1;--bg3:#eaf6ff}
+:root[data-season=summer]:not([data-mode=dark]){--bg1:#eaf7ff;--bg2:#fff6dc;--bg3:#e4f6f2}
+:root[data-season=mid]:not([data-mode=dark]){--bg1:#fff2e2;--bg2:#f0e8ff;--bg3:#fff7e8}
+:root[data-season=autumn]:not([data-mode=dark]){--bg1:#fff4e4;--bg2:#f9e8da;--bg3:#fdf6ea}
+:root[data-season=winter][data-mode=dark]{--bg1:#181e36;--bg2:#1d2740;--bg3:#122538}
+:root[data-season=tet][data-mode=dark]{--bg1:#241a2c;--bg2:#2e1d2c;--bg3:#1b1a31}
+:root[data-season=spring][data-mode=dark]{--bg1:#1a2232;--bg2:#2a1d3c;--bg3:#14262c}
+:root[data-season=summer][data-mode=dark]{--bg1:#14223a;--bg2:#1b1a31;--bg3:#122e38}
+:root[data-season=mid][data-mode=dark]{--bg1:#201a36;--bg2:#2b1d3c;--bg3:#1a1a31}
+:root[data-season=autumn][data-mode=dark]{--bg1:#231e22;--bg2:#2a1d30;--bg3:#1b1a31}
+.sdeco{position:fixed;inset:auto 0 0 0;height:0;z-index:3;pointer-events:none}
+#home[hidden] .sdeco{display:none}
+.sdedge{position:fixed;left:0;right:0;bottom:0;height:24px;background-repeat:repeat-x;background-size:56px 24px;opacity:.5;pointer-events:none}
+[data-mode=dark] .sdedge{opacity:.35}
+.sditem{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:58px;height:58px;padding:4px;border-radius:50%;
+  background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:0 3px 10px rgba(40,30,80,.12);pointer-events:auto}
+.sditem svg{width:100%;height:100%;display:block}
+.sdhop{animation:sdhop .5s}@keyframes sdhop{40%{transform:translateY(-8px) rotate(-6deg)}}
+.sdmove{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.sd-snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#cfe6fb;opacity:.7;animation:sdsnow 14s linear infinite}
+[data-mode=dark] .sd-snow i{background:#9fb9d8;opacity:.45}
+.sd-snow i:nth-child(1){left:8%;animation-delay:-2s}.sd-snow i:nth-child(2){left:24%;animation-delay:-9s;width:5px;height:5px}.sd-snow i:nth-child(3){left:43%;animation-delay:-5s}
+.sd-snow i:nth-child(4){left:61%;animation-delay:-12s;width:5px;height:5px}.sd-snow i:nth-child(5){left:78%;animation-delay:-7s}.sd-snow i:nth-child(6){left:93%;animation-delay:-1s;width:5px;height:5px}
+@keyframes sdsnow{to{transform:translate(18px,104vh)}}
+.sd-leaf i{position:absolute;top:-20px;left:70%;width:16px;height:11px;border-radius:0 70% 0 70%;background:#f2a65a;opacity:.7;animation:sdleaf 22s linear infinite}
+@keyframes sdleaf{50%{transform:translate(-60px,52vh) rotate(160deg)}to{transform:translate(20px,104vh) rotate(340deg)}}
+.sdeco[data-s=mid] .sditem svg{transform-origin:50% 0;animation:sdsway 4s ease-in-out infinite}
+@keyframes sdsway{50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){ .sdmove{display:none}.sdeco .sditem svg{animation:none} }
