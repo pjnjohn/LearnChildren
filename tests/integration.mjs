@@ -8341,6 +8341,49 @@ test('english-studio-gate: bản 189 – bố mẹ chưa bật 🎬 Studio thì 
   assert(r.done && r.rounds <= 6, 'Bạn cáo nói nhầm dừng sau 5 lượt ' + J);
   eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
 });
+test('enworld-ta1: TA1 – Nói nhầm có chấm tiến độ, dừng sau 5 lượt yên tĩnh (không tự chuyển trang); Trò Tiếng Anh mở từ thế giới không ⭐/🎁/chọn lớp, cáo dẫn đường, 🏠 về thế giới; mỗi buổi một giọng; hỏi bố mẹ trước khi tải giọng AI; lớp 4 không ôn mầm non, không đọc chậm; truyện ngủ xét học kỳ', async () => {
+  await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
+  const r = await ev(`(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)), o={}; window.speakRaw=()=>Promise.resolve(); window.say=()=>Promise.resolve();
+    store.set('enwTopic','g1-toys'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    o.oopsIc=document.querySelector('.ewd-oops .ewdi').textContent; document.querySelector('.ewd-oops').click(); await w(300);
+    o.dots=document.querySelectorAll('.ewdots i').length; const area=()=>document.querySelector('.ewoops');
+    for(let i=0;i<8 && area() && !area().dataset.done;i++){ const said=area().dataset.said, word=area().dataset.word;
+      if(said===word) document.querySelector('.ewyes').click(); else { document.querySelector('.ewno').click(); await w(100); const b=[...document.querySelectorAll('.ewopt')].find(x=>x.dataset.w===word); b && b.click(); }
+      await w(1950); }
+    o.on=document.querySelectorAll('.ewdots i.on').length; await w(2600); o.stay=!!(area() && area().dataset.done) && currentGame==='enworld'; o.endBtns=document.querySelectorAll('.ewend .ewdoor').length;
+    // trò Tiếng Anh mở từ thế giới
+    goHome(); await w(200); store.set('enwTopic','g1-school'); openGame('enworld'); await w(500); document.querySelector('.ewdoor[data-door="play"]').click(); await w(300);
+    document.querySelector('.ewd-eng').click(); await w(800); o.game=currentGame; const gm=document.getElementById('game');
+    o.fw=gm.classList.contains('fromworld'); o.star=getComputedStyle(gm.querySelector('.starbox')).display; const sel=gm.querySelector('.gradesel'); o.sel=sel ? getComputedStyle(sel.closest('.tabs')).display : 'none';
+    o.runner=(gm.querySelector('.runner')||{}).textContent; o.goal=(gm.querySelector('.goal')||{}).textContent;
+    document.getElementById('back').click(); await w(600); o.back=currentGame; o.fw2=gm.classList.contains('fromworld');
+    goHome(); await w(200); openGame('english'); await w(500); o.plainFw=gm.classList.contains('fromworld'); o.plainStar=getComputedStyle(gm.querySelector('.starbox')).display; document.getElementById('back').click(); await w(300); o.plainBack=currentGame;
+    // mỗi buổi một giọng
+    const R=AIVoiceEn.ready, P=AIVoiceEn.prepare; AIVoiceEn.prepare=()=>{}; AIVoiceEn.ready=false; openGame('english'); await w(200); AIVoiceEn.ready=true; o.sess1=AIVoiceEn.say('Hello.', {})===null;
+    goHome(); await w(200); AIVoiceEn.ready=true; openGame('english'); await w(200); o.sess2=AIVoiceEn.sessAI; stopSpeech(); AIVoiceEn.ready=R; AIVoiceEn.prepare=P; goHome(); await w(200);
+    // hỏi bố mẹ trước khi tải
+    window.BHV_AIEN=1; delete settings.enAIDl; const calls=[], C=AIVoiceEn.call; AIVoiceEn.call=(op,a)=>{ calls.push(op); return Promise.resolve(op==='stored' ? false : true); };
+    AIVoiceEn.stored=false; AIVoiceEn.loading=false; AIVoiceEn.ready=false; AIVoiceEn.need=false; await AIVoiceEn.prepare(); o.noAskDl=!calls.includes('download');
+    openGame('enworld'); await w(500); o.ask=!!document.querySelector('.ewask'); const no=document.querySelector('.ewask .pbtn:last-child'); no && no.click(); o.dl=settings.enAIDl; o.askGone=!document.querySelector('.ewask');
+    AIVoiceEn.call=C; window.BHV_AIEN=false; delete settings.enAIDl; goHome(); await w(200);
+    // lớp 4: không ôn mầm non, không đọc chậm mặc định
+    settings.level=4; delete settings.enSlow; openGame('enworld'); await w(500); o.mn4=[...document.querySelectorAll('.ewtopic')].filter(b=>/^mn/.test(b.dataset.id)).length; o.slow4=AIVoiceEn.slow(); goHome(); await w(200);
+    settings.level=1; openGame('enworld'); await w(300); o.slow1=AIVoiceEn.slow(); goHome(); await w(200);
+    // truyện ngủ: lớp 1 học kỳ 1 không lấy chủ đề học kỳ 2
+    settings.enTerm=1; const bad=[]; for(let i=0;i<30;i++){ store.set('enBed', null); store.set('enwTopic', EN_TOPICS[i % EN_TOPICS.length].id); const t=EnBed.pick(); if(t && +t.lvl===1 && t.term===2) bad.push(t.id); } o.bedBad=bad.join(','); settings.enTerm=2;
+    return o; })()`);
+  const J = JSON.stringify(r);
+  assert(r.oopsIc === '🦊' && r.dots === 5 && r.on === 5, 'Nói nhầm: cáo, 5 chấm tiến độ ' + J);
+  assert(r.stay && r.endBtns === 3, 'Nói nhầm kết thúc yên tĩnh, bé chọn 1 trong 3, không tự chuyển trang ' + J);
+  assert(r.game === 'english' && r.fw && r.star === 'none' && r.sel === 'none' && r.runner === '🦊' && r.goal === '🏡', 'từ thế giới: không ⭐, không 🎁, không chọn lớp, cáo dẫn đường ' + J);
+  assert(r.back === 'enworld' && !r.fw2, '🏠 về Thế giới tiếng Anh ' + J);
+  assert(!r.plainFw && r.plainBack === null, 'mở thẳng trò Tiếng Anh thì như cũ ' + J);
+  assert(r.sess1 && r.sess2 === true, 'giọng AI sẵn sàng giữa buổi: buổi đó vẫn giọng máy; buổi sau mới giọng AI ' + J);
+  assert(r.noAskDl && r.ask && r.dl === 'no' && r.askGone, 'chưa hỏi bố mẹ thì không tải giọng AI; thẻ hỏi chọn được giọng máy ' + J);
+  assert(r.mn4 === 0 && r.slow4 === false && r.slow1 === true, 'lớp 4 không ôn mầm non, không đọc chậm; lớp 1 vẫn chậm ' + J);
+  eq(r.bedBad, '', 'truyện ngủ học kỳ 1 không lấy chủ đề học kỳ 2');
+  eq(pageErrors.length, 0, 'Lỗi JS: ' + pageErrors[0]);
+});
 test('studio-no-placeholder: bản SV – 20 món đồ vẽ bằng code (không còn bong bóng emoji), kính có tròng trong để lộ mắt, tai là hai tai rời; ô ✨ và rô-bốt vẽ bằng code; ảnh chụp mọi món', async () => {
   for (const vp of ['ipad', 'ipadPortrait', 'phone']) {
     await viewport(vp); await boot(); pageErrors = [];
@@ -8530,12 +8573,12 @@ test('english-scenes: bản 186 – 🎬 hoạt cảnh có phụ đề (15 cản
   assert(/en_GB-cori-medium/.test(rd('js/aivoice-worker.js')) && /en_GB-cori-medium/.test(rd('licenses/README.md')), 'giọng Anh-Anh có trong worker và mục giấy phép');
   assert(!/en-scenes/.test(rd('sw.js').split('FILES')[1].split(']')[0]) && !/en-scenes/.test(rd('index.html')), 'kịch bản không nạp lúc khởi động');
   await viewport('ipad'); await boot({ setup: `localStorage.setItem('settings', JSON.stringify({level:1, enTerm:2}))` }); pageErrors = [];
-  const v = await ev(`(async()=>{ const o={boot:typeof window.EN_SCENES}; o.us=AIVoiceEn.ID; settings.enAccent='uk'; o.uk=AIVoiceEn.ID; window.BHV_AIEN=true; o.wanted=AIVoiceEn.wanted();
+  const v = await ev(`(async()=>{ const o={boot:typeof window.EN_SCENES}; o.us=AIVoiceEn.ID; settings.enAccent='uk'; o.uk=AIVoiceEn.ID; window.BHV_AIEN=true; settings.enAIDl='yes'; o.wanted=AIVoiceEn.wanted();
     const calls=[], C=AIVoiceEn.call; AIVoiceEn.call=(op, a)=>{ calls.push(op+':'+(a&&a.v||'')); return Promise.resolve(op==='stored' ? a.v==='en_US-kristin-medium' : true); };
     const E=navigator.storage.estimate; navigator.storage.estimate=()=>Promise.resolve({quota:200e6, usage:150e6});
     o.room=await AIVoiceEn.roomFor('en_GB-cori-medium'); AIVoiceEn.ready=false; AIVoiceEn.loading=false; AIVoiceEn.need=false; await AIVoiceEn.prepare(); o.err=AIVoiceEn.err; o.noDl=!calls.some(c=>c.startsWith('download'));
     navigator.storage.estimate=()=>Promise.resolve({quota:2e9, usage:150e6}); o.room2=await AIVoiceEn.roomFor('en_GB-cori-medium');
-    calls.length=0; await AIVoiceEn.removeVoice('en_US-kristin-medium'); o.rm=calls.join(','); navigator.storage.estimate=E; AIVoiceEn.call=C; AIVoiceEn.err=''; AIVoiceEn.ready=false; window.BHV_AIEN=false; settings.enAccent='us'; return o; })()`);
+    calls.length=0; await AIVoiceEn.removeVoice('en_US-kristin-medium'); o.rm=calls.join(','); navigator.storage.estimate=E; AIVoiceEn.call=C; AIVoiceEn.err=''; AIVoiceEn.ready=false; window.BHV_AIEN=false; delete settings.enAIDl; settings.enAccent='us'; return o; })()`);
   eq(v.boot, 'undefined', 'kịch bản chưa nạp lúc khởi động');
   assert(v.us === 'en_US-kristin-medium' && v.uk === 'en_GB-cori-medium' && v.wanted, 'Anh-Anh dùng giọng AI cori ' + JSON.stringify(v));
   assert(v.room === false && v.err === 'space' && v.noDl && v.room2 === true, 'thiếu chỗ thì không tải giọng thứ hai, không tự xoá ' + JSON.stringify(v));

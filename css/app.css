@@ -1607,3 +1607,7 @@ img.ph{width:1.15em;height:1.15em;object-fit:cover;border-radius:18%;vertical-al
 .starbox{display:none!important}
 /* LINT (sao phương án B): không hiện hàng 1–3 sao cuối ván */
 .lg-star,.rx-stars,.gb-stars{display:none!important}
+/* TA1: trò Tiếng Anh mở từ Thế giới tiếng Anh – không chọn lớp, không sao, không rương */
+.fromworld .starbox,.fromworld .tabs{display:none!important}
+.ewend{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px}
+.ewask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;background:#fff8ec;border-radius:16px;padding:8px 12px;margin:6px auto;font-size:15px;box-shadow:0 2px 8px #0001}

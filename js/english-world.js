@@ -340,10 +340,13 @@ const enwSay = w => /[.!?]$/.test(w[2]) ? w[2] : String(w[0])[0]==='#' ? `It's $
 const EnSeen = {
   KNOWN:10, MAX:2500, KB:150,   // bản 187: tới lớp 12 cần ~2500 từ; trần 150 KB
   day(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); },
-  all(){ const o=store.get('enSeen', {}); return o && typeof o==='object' ? o : {}; },
+  /* TA1: đọc một lần rồi giữ – chuỗi trong máy không đổi thì không phân tích JSON lại (mỗi màn gọi get() hàng trăm lần) */
+  all(){ let raw=null; try{ raw=localStorage.getItem(store._k('enSeen')); }catch(e){}
+    if(raw!==null && raw===this._raw && this._o) return this._o;
+    let o={}; try{ o=raw==null ? {} : JSON.parse(raw); }catch(e){} if(!o || typeof o!=='object') o={}; this._raw=raw; this._o=o; return o; },
   save(o){ let ks=Object.keys(o); const old=()=>ks.sort((a, b)=>String(o[a].last).localeCompare(String(o[b].last)));
     if(ks.length>this.MAX) old().slice(0, ks.length-this.MAX).forEach(k=>delete o[k]);
-    try{ ks=Object.keys(o); while(ks.length>50 && JSON.stringify(o).length>this.KB*1024){ old().slice(0, Math.ceil(ks.length/10)).forEach(k=>delete o[k]); ks=Object.keys(o); } store.set('enSeen', o); }catch(e){}   // đầy bộ nhớ: bỏ qua, không chặn trò
+    try{ ks=Object.keys(o); while(ks.length>50 && JSON.stringify(o).length>this.KB*1024){ old().slice(0, Math.ceil(ks.length/10)).forEach(k=>delete o[k]); ks=Object.keys(o); } store.set('enSeen', o); this._o=null; }catch(e){}   // đầy bộ nhớ: bỏ qua, không chặn trò
   },
   rec(o, w){ w=String(w||'').toLowerCase(); if(!w) return null; let r=o[w]; if(typeof r==='number') r={n:r, d:1, last:''}; if(!r) r={n:0, d:0, last:''}; o[w]=r; return r; },
   add(ws){ const o=this.all(), t=this.day(); [].concat(ws).forEach(w=>{ const r=this.rec(o, w); if(!r) return; r.n++; if(r.last!==t){ r.d++; r.last=t; } }); this.save(o); },
@@ -364,7 +367,8 @@ const EnSeen = {
 const EnBed = {
   NIGHTS:4,
   on(){ return settings.bedEn!==false && EN_TOPICS.length>0; },
-  pick(){ const st=store.get('enBed', null) || {}, ok=t=>t.lvl==='mn' || levelNum()>=+t.lvl, T=EN_TOPICS.filter(ok); if(!T.length) return null;
+  /* TA1: xét học kỳ – lớp 1 học kỳ 1 chưa nghe truyện của chủ đề học kỳ 2 (t.term===2) */
+  pick(){ const st=store.get('enBed', null) || {}, lv=levelNum(), tm=typeof enTerm==='function' ? enTerm() : 2, ok=t=>(t.lvl==='mn' || lv>=+t.lvl) && !(+t.lvl===lv && t.term===2 && tm===1), T=EN_TOPICS.filter(ok); if(!T.length) return null;
     let t=T.find(x=>x.id===st.id);
     if(!t || (st.days||[]).length>=this.NIGHTS && !(st.days||[]).includes(EnSeen.day())){ const cur=store.get('enwTopic', ''), i=t ? T.indexOf(t) : -1;
       t=!t && T.find(x=>x.id===cur) || T[(i+1) % T.length]; store.set('enBed', {id:t.id, days:[]}); }
@@ -399,7 +403,7 @@ function startEnWorld(stage){
   /* bản 182: mầm non chỉ thấy chủ đề mầm non; lớp 1+ thấy chủ đề lớp 1 đã tới học kỳ (settings.enTerm), rồi chủ đề mầm non để ôn */
   /* bản 183: theo đúng lớp – chủ đề của lớp bé (lớp 1 thì theo học kỳ) đứng trước, chủ đề các lớp dưới để ôn; không hiện chủ đề lớp trên */
   const LV=levelNum(), tl=t=>t.lvl==='mn' ? 0 : +t.lvl, own=t=>tl(t)===LV, g1=LV>=1;
-  const lvOk=t=>own(t) ? (LV!==1 || (t.term||1)<=enTerm()) : tl(t)<LV;
+  const lvOk=t=>own(t) ? (LV!==1 || (t.term||1)<=enTerm()) : tl(t)<LV && !(LV>=4 && tl(t)===0);   // TA1: lớp 4+ không hiện chủ đề mầm non để ôn
   const quiet=LV===1 && enTerm()===1;   // chỉ lớp 1 học kỳ 1: nghe – nói là chính, chữ tiếng Anh nhỏ (en-quiet); bố mẹ tắt hẳn được
   root.classList.toggle('en-quiet', quiet); root.classList.toggle('en-hide', settings.enShowText===false);
   const head=(txt, back)=>{ const h=el('div','ewhead'); if(back){ const b=el('button','ewback','⬅️'); b.setAttribute('aria-label', tr('Quay lại','Back')); b.onclick=()=>{ sfx.tap(); back(); }; h.appendChild(b); } h.appendChild(el('div','ewtitle', txt)); return h; };
@@ -408,8 +412,16 @@ function startEnWorld(stage){
   const clear=()=>{ gen++; if(chantStop){ chantStop(); chantStop=null; } stopSpeech(); root.innerHTML=''; };
 
   /* 1. chọn chủ đề – bạn đồng hành dẫn vào */
+    /* TA1: hỏi bố mẹ trước khi tải giọng AI (~83 MB). Thẻ nhỏ chỉ người lớn đọc (không đọc to), không chặn bé chơi; chưa chọn thì dùng giọng máy */
+  function askDl(){
+    if(typeof AIVoiceEn==='object' && AIVoiceEn.wanted() && settings.enAIDl===undefined && !AIVoiceEn.stored){
+      const c=el('div','ewask', `<span>👨‍👩‍👧 ${tr('Dành cho bố mẹ: tải giọng đọc tiếng Anh hay hơn?','For parents: download a nicer English voice?')}</span>`), y=el('button','pbtn','⬇️ '+tr('Tải giọng đọc hay (83 MB, nên dùng Wi‑Fi)','Download (83 MB, use Wi‑Fi)')), n=el('button','pbtn', tr('Dùng giọng có sẵn của máy','Use the device voice'));
+      y.onclick=()=>{ sfx.tap(); settings.enAIDl='yes'; saveSettings(); c.remove(); AIVoiceEn.prepare(); };
+      n.onclick=()=>{ sfx.tap(); settings.enAIDl='no'; saveSettings(); c.remove(); };
+      c.append(y, n); root.appendChild(c); } }
   function topics(){
     clear(); root.append(head('🌍 '+tr('Thế giới tiếng Anh','English world')), pal('Hello! Mình là cáo. Bé chọn một chủ đề để mình cùng khám phá nhé!','Hello! I\'m Fox. Pick a topic to explore together!', true));
+    askDl();
     const g=el('div','ewtopics');
     const L=EN_TOPICS.filter(lvOk), rev=L.filter(t=>!own(t)).sort((a, b)=>tl(b)-tl(a));   // ôn: lớp gần nhất trước
     const bk=settings.enBook, atSchool=t=>!!(bk && bk.u && t.ref && (t.ref[bk.b]||[]).indexOf(+bk.u)>=0);   // bản 185: bố mẹ chọn Unit đang học ở trường → chủ đề đó lên đầu, không khoá chủ đề khác
@@ -495,7 +507,7 @@ function startEnWorld(stage){
   /* 2. ba cửa của chủ đề */
   function doors(){
     clear(); const t=topic;
-    root.append(head(`${t.ic} ${enSp(t.en)}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${enSp(t.en)}! Listen, play or talk?`, true, enSp(t.en)));
+    askDl(); root.append(head(`${t.ic} ${enSp(t.en)}${LANG==='vi' ? ' · '+t.vi : ''}`, topics), pal(`${t.vi}! Bé muốn nghe, chơi hay nói?`, `${enSp(t.en)}! Listen, play or talk?`, true, enSp(t.en)));
     const D=[['listen','🎧','Nghe','Listen', listen],['play','🎮','Chơi','Play', play],['talk','🎤','Nói','Talk', talk]], g=el('div','ewdoors');
     D.forEach(([id, ic, vi, en, fn])=>{ const b=el('button','ewdoor ewd-'+id, `<span class="ewdi">${ic}</span><b>${tr(vi, en)}</b><small>${LANG==='vi' ? en : ''}</small>`);
       b.dataset.door=id; b.onclick=()=>{ sfx.boing(); fn(); }; g.appendChild(b); });
@@ -568,8 +580,8 @@ function startEnWorld(stage){
     root.append(head('🎮 '+tr('Chơi','Play'), doors), pal('Bé chọn trò nhé!','Pick a game!', true));
     const g=el('div','ewdoors');
     const b0=el('button','ewdoor ewd-meet', `<span class="ewdi">🌟</span><b>${tr('Gặp từ','Meet words')}</b><small>${tr('Nhìn, làm, nói cùng cáo','Look, move, say with Fox')}</small>`); b0.dataset.go='meet'; b0.onclick=()=>{ sfx.boing(); meet(); }; g.appendChild(b0);
-    const b1=el('button','ewdoor ewd-oops', `<span class="ewdi">🙊</span><b>${tr('Bạn cáo nói nhầm','Silly Fox')}</b><small>${tr('Bé dạy lại bạn cáo','Teach Fox the words')}</small>`); b1.dataset.go='oops'; b1.onclick=()=>{ sfx.boing(); oops(); };
-    const b2=el('button','ewdoor ewd-eng', `<span class="ewdi">🌍</span><b>${tr('Trò Tiếng Anh','English games')}</b><small>${tr('Nghe và chọn hình','Listen and pick')}</small>`); b2.dataset.go='english'; b2.onclick=()=>{ sfx.boing(); window.EN_FOCUS=t.id; openGame('english'); };
+    const b1=el('button','ewdoor ewd-oops', `<span class="ewdi">🦊</span><b>${tr('Bạn cáo nói nhầm','Silly Fox')}</b><small>${tr('Bé dạy lại bạn cáo','Teach Fox the words')}</small>`); b1.dataset.go='oops'; b1.onclick=()=>{ sfx.boing(); oops(); };
+    const b2=el('button','ewdoor ewd-eng', `<span class="ewdi">🌍</span><b>${tr('Trò Tiếng Anh','English games')}</b><small>${tr('Nghe và chọn hình','Listen and pick')}</small>`); b2.dataset.go='english'; b2.onclick=()=>{ sfx.boing(); window.EN_FOCUS=t.id; window.EN_FROM_WORLD=t.id; openGame('english'); };   // TA1: trò mở trong thế giới
     g.append(b1, b2);
     if(t.minimal && (LV>1 || (LV===1 && enTerm()===2))){ const m0=t.minimal[0], bp=el('button','ewdoor ewd-pairs', `<span class="ewdi">${m0[0]}${m0[0]}</span><b>${tr('Một hay nhiều?','One or many?')}</b><small>${m0[1]} · ${m0[2]}</small>`); bp.dataset.go='pairs'; bp.onclick=()=>{ sfx.boing(); pairs(); }; g.appendChild(bp); }
     const FS=t.fetch && typeof FE_SCENES!=='undefined' && FE_SCENES.find(x=>x.id===t.fetch);   // bản 182: Nghe và đưa chỉ với đồ của chủ đề
@@ -623,13 +635,16 @@ function startEnWorld(stage){
   /* 🙊 Bạn cáo nói nhầm: cáo gọi tên một hình (thường là sai), bé chạm "Không phải!" rồi chỉ từ đúng – cáo cảm ơn. Không phạt, không lượt */
   function oops(){
     clear(); const t=topic, my=gen;
-    root.append(head('🙊 '+tr('Bạn cáo nói nhầm','Silly Fox'), play));
-    const area=el('div','ewoops'); root.appendChild(area);
+    root.append(head('🦊 '+tr('Bạn cáo nói nhầm','Silly Fox'), play));
+    const dots=el('div','ewdots', '<i></i><i></i><i></i><i></i><i></i>'), area=el('div','ewoops'); root.append(dots, area);   // TA1: chấm tiến độ 5 lượt
     let last=null, n=0;
     const pickWord=()=>EnSeen.order(t.words.filter(w=>w!==last))[0];   // ưu tiên từ gặp ít ngày
     const round=()=>{ if(my!==gen) return;
       if(++n>5){ area.innerHTML=''; area.dataset.done='1'; area.appendChild(el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span>${tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')}</span>`));   // bản 189: 5 lượt rồi dừng yên tĩnh
-        say(tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')).then(()=>setTimeout(()=>{ if(my===gen) play(); }, 1500)); return; }
+        /* TA1: kết thúc yên tĩnh – không tự chuyển trang, bé chọn 1 trong 3 */
+        const end=el('div','ewdoors ewend'); [['🔁', tr('Chơi lại','Play again'), oops], ['🌟', tr('Gặp từ','Meet words'), meet], ['🎮', tr('Trò khác','Other games'), play]].forEach(([ic, lb, go])=>{ const b=el('button','ewdoor', `<span class="ewdi">${ic}</span><b>${lb}</b>`); b.onclick=()=>{ sfx.boing(); go(); }; end.appendChild(b); }); area.appendChild(end);
+        say(tr('Cảm ơn bé đã dạy mình! Mình nhớ rồi.','Thanks for teaching me! I remember now.')); return; }
+      dots.children[n-1].classList.add('on');
       const w=pickWord(); last=w; EnSeen.add(w[1]);
       const silly=Math.random()<0.7, other=pick(t.words.filter(x=>x!==w)), said=silly ? other : w;
       area.innerHTML=''; area.dataset.word=w[1]; area.dataset.said=said[1];

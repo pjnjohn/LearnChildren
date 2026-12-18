@@ -40,7 +40,7 @@ function saveSettings(){ store.set('settings', settings);
 let LANG = settings.lang==='en' ? 'en' : 'vi';
 /* bản 188: promise bị từ chối cũng ghi vào sổ lỗi trên máy (ErrLog ở telemetry.js) để 🔍 Kiểm tra Studio hiện ra */
 window.addEventListener('unhandledrejection', e=>{ try{ const r=e.reason; ErrLog.add({msg:(r && r.name ? r.name+': ' : '')+((r && r.message) || r), where:'promise'}); }catch(x){} });
-const APP_VERSION = '2026-12-18 · 194';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
+const APP_VERSION = '2026-12-18 · 195';   // hiện ở trang bố mẹ để biết máy đã nhận bản mới chưa
 const STUDIO_CACHE_NAME = 'be-hoc-vui-studio-1';   // bộ nhớ riêng của Studio, phải trùng STUDIO_CACHE trong sw.js (test mini-studio-3d kiểm)
 const tr = (vi, en) => LANG==='en' ? en : vi;
 /* bản 89: bố mẹ tắt được phần thi đua với chính mình (kỷ lục, số bước ít nhất). Vẫn lưu số liệu, chỉ không hiện / không nói */
@@ -775,7 +775,7 @@ function quiz(area, o){
   /* con đường tiến độ: mỗi câu xong linh vật tiến một bước, cuối đường là rương */
   const trail=el('div','trail'), steps=[];
   for(let i=0;i<RL;i++) steps.push(trail.appendChild(el('span','step')));
-  const runner=trail.appendChild(el('span','runner','🐻')); trail.appendChild(el('span','goal','🎁'));
+  const runner=trail.appendChild(el('span','runner', o.world ? '🦊' : '🐻')); trail.appendChild(el('span','goal', o.world ? '🏡' : '🎁'));   // TA1: mở từ Thế giới tiếng Anh – cáo dẫn đường, không rương
   /* câu bí ẩn: mỗi lượt 1 câu (không phải câu đầu, không phải câu cuối) */
   const pickMys=()=>RL>=3 ? randInt(1, RL-2) : -1;
   let mysAt=pickMys(), qid=0, lastTouch=Date.now();
@@ -789,7 +789,9 @@ function quiz(area, o){
   function endRound(){
     // sao có thông tin: nói rõ bé làm được gì, không chỉ "hết lượt rồi"
     const info = tr(`Xong ${RL} câu – nghỉ tay rồi chơi tiếp nhé!`, `${RL} done – take a breath, then play on!`);   // bản 187: bỏ câu đếm đúng (không áp lực điểm)
-    Reward.showChest(area, {info, again(){ done=0; first=0; mysAt=pickMys(); drawTrail(); round(); }, home: goHome});
+    const again=()=>{ done=0; first=0; mysAt=pickMys(); drawTrail(); round(); };
+    if(o.world){ o.world(area, again); return; }   // TA1: kết thúc yên tĩnh trong thế giới, không rương
+    Reward.showChest(area, {info, again, home: goHome});
   }
   /* kiểu câu trong lượt: 'choice' (4 nút) hoặc các hàm sinh bài o.tasks[i] (js/formats.js) */
   const tasks=o.tasks||[], keyOf=t=>isTask(t)?t.key:o.key(t), fmtOf=t=>isTask(t)?t.fmt:'choice';

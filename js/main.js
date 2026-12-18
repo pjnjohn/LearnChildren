@@ -278,7 +278,7 @@ const QuickPanel = {
 };
 
 /* ---------- khởi động ---------- */
-$('#back').onclick=goHome;
+$('#back').onclick=()=>{ const b=window.BACK_TO; window.BACK_TO=null; goHome(); if(b) openGame(b); };   // TA1: trò mở từ Thế giới tiếng Anh → 🏠 về lại thế giới
 function toggleLang(){ sfx.tap(); setLang(LANG==='vi'?'en':'vi'); }
 $('#langBtn').onclick=toggleLang;
 function toggleMusic(){ settings.bgm=!settings.bgm; saveSettings(); unlockAudio(); if(settings.bgm) Music.start(); else Music.sync(); renderHome(); }

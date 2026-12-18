@@ -266,16 +266,18 @@ function renderParent(){
   { /* 🇺🇸🇬🇧 bản 180: giọng tiếng Anh – bố mẹ chọn Anh-Mỹ / Anh-Anh (IPA đổi theo); Anh-Mỹ đọc bằng giọng AI chạy trong máy (Piper, tải ngầm một lần) */
     const st=el('span','enpackst'); st.id='enVoiceStatus';
     const show=s=>{ if(!s) s=AIVoiceEn.status(); st.textContent = s.err==='space' ? tr('⚠️ Máy hết chỗ cho giọng thứ hai (~65 MB) – đang đọc giọng máy. Có thể xoá bớt một giọng bên dưới.','⚠️ Not enough space for a second voice (~65 MB) – using the device voice.')
-      : settings.enAI===false ? tr('Đang dùng giọng của máy','Using the device voice')
-      : s.ready ? tr('✅ Giọng AI tiếng Anh đã sẵn sàng','✅ English AI voice ready') : s.stored ? tr('✅ Đã tải (~65 MB) – nạp khi bé vào trò tiếng Anh','✅ Downloaded (~65 MB) – loads when an English game opens')
-      : s.loading && s.pct ? tr(`⬇️ Đang tải ngầm ${s.pct}% (~65 MB, một lần)`,`⬇️ Downloading ${s.pct}% (~65 MB, once)`) : s.err ? '⚠️ '+tr('Giọng AI lỗi, đang đọc giọng máy','AI voice error, using device voice')
+      : settings.enAI===false || (!s.stored && settings.enAIDl==='no') ? tr('Đang dùng giọng của máy','Using the device voice')
+      : !s.stored && settings.enAIDl!=='yes' ? tr('⏸ Chưa tải – bật công tắc bên dưới để tải giọng AI (~83 MB, nên dùng Wi‑Fi)','⏸ Not downloaded – switch on below to download (~83 MB, Wi‑Fi recommended)')
+      : s.ready ? tr('✅ Giọng AI tiếng Anh đã sẵn sàng','✅ English AI voice ready') : s.stored && !s.loading ? tr('✅ Đã tải (~65 MB) – nạp khi bé vào trò tiếng Anh','✅ Downloaded (~65 MB) – loads when an English game opens')
+      : s.loading && s.pct ? tr(`⬇️ Đang tải ngầm ${s.pct}% (~65 MB, một lần)`,`⬇️ Downloading ${s.pct}% (~65 MB, once)`)
+      : s.loading ? tr('⏳ Đang chuẩn bị giọng…','⏳ Preparing the voice…')   // TA1: chỉ báo nhỏ khi đang nạp giọng : s.err ? '⚠️ '+tr('Giọng AI lỗi, đang đọc giọng máy','AI voice error, using device voice')
       : tr('⏳ Sẽ tải ngầm khi về màn hình chính (~65 MB, một lần)','⏳ Will download on the home screen (~65 MB, once)'); };
     const EnAcc=()=>settings.enAccent==='uk' ? 'uk' : 'us';
     const hear=el('button','pbtn','▶ '+tr('Nghe thử','Test')); hear.onclick=()=>{ unlockAudio(); stopSpeech(); speakRaw('Hello! I see a cat. The cat is orange.', 'en'); };
     const sel=selectEl([['us','🇺🇸 '+tr('Anh-Mỹ','American')],['uk','🇬🇧 '+tr('Anh-Anh','British')]], EnAcc(), v=>{ settings.enAccent=v; saveSettings(); AIVoiceEn.switchAccent(); show(); listV(); });
     sel.id='enAccent'; const w=el('span'); w.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:6px'; w.append(sel, hear, st);
     sa.append(row(tr('Giọng tiếng Anh <small>(phiên âm IPA đổi theo giọng)</small>','English accent <small>(IPA follows the accent)</small>'), w));
-    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false, on=>{ settings.enAI=on; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
+    sa.append(row(tr('Giọng AI tiếng Anh <small>(Piper, chạy ngay trong máy, offline; đọc mọi câu – tắt thì dùng giọng của máy)</small>','English AI voice <small>(Piper, on-device, offline; off = device voice)</small>'), switchEl(settings.enAI!==false && settings.enAIDl!=='no', on=>{ settings.enAI=on; settings.enAIDl=on ? 'yes' : 'no'; saveSettings(); if(on) AIVoiceEn.prepare(); show(); })));
     /* bản 186: hai giọng AI tiếng Anh nằm cùng trên máy; mỗi giọng một nút xoá riêng, không tự xoá giọng nào */
     const vl=el('div','envoices'); vl.id='enVoices';
     const listV=async()=>{ vl.innerHTML=''; for(const [k, v] of Object.entries(AIVoiceEn.VOICES)){ const has=await AIVoiceEn.storedOf(v); if(!has) continue;
@@ -285,7 +287,7 @@ function renderParent(){
     AIVoiceEn.onchange=s=>{ show(s); if(s && s.stored && !vl.querySelector('[data-v="'+AIVoiceEn.ID+'"]')) listV(); }; show();
     sa.append(row(tr('🎬 Hoạt cảnh: hiện thêm phụ đề tiếng Việt <small>(mặc định tắt – phụ đề tiếng Anh giúp bé học từ tốt hơn)</small>','🎬 Scenes: add Vietnamese subtitles <small>(off by default)</small>'), switchEl(!!settings.enSubVi, on=>{ settings.enSubVi=on; saveSettings(); })));
     sa.append(row(tr('➕ Tiếng Anh lớp 7–12: thêm phần Mở rộng <small>(cấu trúc ngoài sách của lớp, mặc định tắt)</small>','➕ English grades 7–12: add the Extension lane <small>(off-book structures, off by default)</small>'), switchEl(settings.enExtra===true, on=>{ settings.enExtra=on; saveSettings(); })));   // bản 187
-    sa.append(row(tr('🌍 Thế giới tiếng Anh đọc chậm, rõ <small>(chậm hơn khoảng 30%, nghỉ giữa câu)</small>','🌍 English world: slow, clear voice <small>(about 30% slower, pauses between sentences)</small>'), switchEl(settings.enSlow!==false, on=>{ settings.enSlow=on; saveSettings(); })));
+    sa.append(row(tr('🌍 Thế giới tiếng Anh đọc chậm, rõ <small>(chậm hơn khoảng 30%, nghỉ giữa câu)</small>','🌍 English world: slow, clear voice <small>(about 30% slower, pauses between sentences)</small>'), switchEl(settings.enSlow===true || (settings.enSlow!==false && levelNum()<4), on=>{ settings.enSlow=on; saveSettings(); })));
     sa.append(row(tr('Tự đọc câu hỏi tiếng Anh <small>(mầm non – lớp 5; lớp 6+ tự chạm 🔊 để nghe)</small>','Read English questions aloud <small>(preschool – grade 5; grade 6+ tap 🔊)</small>'), switchEl(settings.enAutoRead!==false, on=>{ settings.enAutoRead=on; saveSettings(); }))); }
   if(!vv) { const h=el('button','pbtn','❓ '+tr('Cách cài giọng','How to install')); h.onclick=showVoiceHelp; sa.append(row('', h)); }
   else if(LANG==='vi' && !Voices.isGood(vv)) {

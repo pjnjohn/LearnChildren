@@ -118,7 +118,7 @@ const EnScene = {
           else { first=false; sfx.tap(); btn.classList.add('dim'); const again=`That's ${self.phrase(k)}! ${b.ask}`; setSub(again, b.who || 'fox'); await speakLine(again); } };
         o.appendChild(btn); });
       askBox.appendChild(o); speakLine(b.ask); });
-    const stop=()=>{ if(stopped) return; stopped=true; cancelAnimationFrame(raf); if(ro) ro.disconnect(); speakRaw.onword=null; stopSpeech(); };
+    const stop=()=>{ if(stopped) return; stopped=true; cancelAnimationFrame(raf); if(ro) ro.disconnect(); speakRaw.onword=null; stopSpeech(); cv.width=0; cv.height=0; };   // TA1: trả bộ nhớ khung vẽ (iPad)
     (async()=>{ await wait(300);
       for(const b of sc.beats){ if(stopped) return; if(b.ask) await ask(b); else await line(b); }
       if(stopped) return; this.mark(sc.topic); sub.innerHTML=''; askBox.innerHTML='';

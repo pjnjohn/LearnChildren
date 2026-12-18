@@ -203,7 +203,7 @@ function startStories(stage, opt={}){
     if(cur.enTopic && typeof EnSeen==='object'){ const T=EN_TOPICS.find(x=>x.id===cur.enTopic); if(T) EnSeen.add(EnSeen.inText(T, p.en)); }
     num.textContent=(pg+1)+' / '+cur.pages.length;
     if(KidRec.rec) KidRec.stop();
-    { const own=cur.grp==='fun' || cur.grp==='rhyme' || cur.grp==='enrhyme'; bRec.hidden=!own || !Media.db; bHear.hidden=!own || !KidRec.url(cur.id, pg); }
+    /* TA1: truyện Thế giới tiếng Anh (enworld) cũng cho bé thu giọng mình đọc theo */ { const own=cur.grp==='fun' || cur.grp==='rhyme' || cur.grp==='enrhyme' || cur.grp==='enworld'; bRec.hidden=!own || !Media.db; bHear.hidden=!own || !KidRec.url(cur.id, pg); }
     animateOnce(scene,'pulse1');
     read();
   }

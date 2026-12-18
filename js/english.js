@@ -2614,12 +2614,18 @@ function enAnswerHelp(box, q){
   const d=el('div','enans', `<b>${a}</b>${ipa?` <i>${ipa}</i>`:''}${one?` – ${gl[0][2]}`:''}${!one && gl.length?`<div class="engloss">${enGlossHtml(gl)}</div>`:''}`); d.insertBefore(enHear(a), d.firstChild); box.append(d);
 }
 function startEnglish(stage){
-  const off=gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12],
+  /* TA1: mở từ 🌍 Thế giới tiếng Anh (window.EN_FROM_WORLD) – bé vẫn ở trong thế giới: ẩn chọn lớp, ⭐, 🎁; cáo thay gấu; 🏠 về Thế giới tiếng Anh */
+  const fromWorld=!!window.EN_FROM_WORLD; window.EN_FROM_WORLD=null; const gm=document.getElementById('game');
+  if(fromWorld){ gm.classList.add('fromworld'); window.BACK_TO='enworld'; if(typeof Mascot!=='undefined') Mascot.show(false); }
+  const world=fromWorld ? (area, again)=>{ area.innerHTML=''; const b=el('div','ewbub ewfox', `<span class="ewbuddy">🦊</span><span>${tr('Mình chơi xong lượt này rồi!','We finished this round!')}</span>`), row=el('div','ewdoors ewend');
+      [['🔁', tr('Chơi tiếp','Play on'), ()=>{ area.innerHTML=''; again(); }], ['🌍', tr('Về Thế giới tiếng Anh','Back to English World'), ()=>{ window.BACK_TO=null; goHome(); openGame('enworld'); }]].forEach(([ic, lb, go])=>{ const x=el('button','ewdoor', `<span class="ewdi">${ic}</span><b>${lb}</b>`); x.onclick=()=>{ sfx.boing(); go(); }; row.appendChild(x); });
+      area.append(b, row); say(tr('Mình chơi xong lượt này rồi!','We finished this round!')); } : null;
+  const off=gradeGame(stage, {bank:ENG, tasks:ENG_TASKS, grades:['mn',1,2,3,4,5,6,7,8,9,10,11,12], world,
     say: (q,g) => { if(!enAuto(g)) return ''; const p=[q.sayVi, q.sayEn && {lang:'en', text:q.sayEn}].filter(Boolean); return p.length ? p : ''; },
     sayRight: (q,g) => { const r=q.replies && q.picked!=null && q.replies[q.picked]; if(r) return [{lang:'en', text:r}];   // F0: câu có nhiều đáp án hợp lệ – cáo đáp theo lựa chọn của bé
       return enAuto(g) ? [{lang:'en', text:plain(q.ansEn||q.a)}] : ''; },
     gentle: g => (g==='mn' || +g<=5) ? true : 'teen',   // bản 181–188: mọi lớp sai không âm báo sai, không mặt buồn; mầm non – lớp 5 bạn đồng hành tự nhận nhầm, lớp 6–12 nhắc nhẹ kèm gợi ý
     promptExtra: enPromptHelp, rightExtra: enAnswerHelp});
-  return ()=>{ window.EN_FOCUS=null; if(typeof off==='function') off(); };   // bản 182: 🌍 mở cho một chủ đề lớp 1 → chỉ chủ đề đó, rời trò thì bỏ
+  return ()=>{ window.EN_FOCUS=null; window.BACK_TO=null; gm.classList.remove('fromworld'); if(typeof off==='function') off(); };   // bản 182: 🌍 mở cho một chủ đề lớp 1 → chỉ chủ đề đó, rời trò thì bỏ
 }
 GAMES.english = {ic:'🌍', vi:'Tiếng Anh', en:'English', bg:'#5c6bc0', start:startEnglish};

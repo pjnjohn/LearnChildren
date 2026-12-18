@@ -500,3 +500,13 @@ Theo các việc ưu tiên Vừa 6, 7, 9, 11 trong `reports/Camera quay clip cho
 - **Lớp 11–12** dùng `WORDFORM_B2`, `GERUND_B2` (câu mới, khó hơn) thay bộ của lớp 8/10.
 - **`content-lint`** mục 13: mẫu câu sai (your a/some, How much is + số nhiều, This is + động từ/màu, động từ trạng thái -ing, ngoại động từ thiếu tân ngữ, con chó làm việc của người), số nhiều sai chính tả (cả phương án nhiễu), tỉ lệ câu lớp g trùng lớp ≤ g−2 (`endup|g`, lớp 11 26,9%, lớp 12 47,8% – chỉ được giảm; xuống < 10% khi làm R0 có ngân hàng riêng cho PASSIVE, COND, RELATIVE, REPORTED, PHRASAL, ADJPREP, CONNECT).
 - Còn lại (28 câu không tự nhiên, IPA lẻ, diều 🔷, emoji nước cam…) đi theo đợt tiếng Anh của từng lớp như kế hoạch.
+
+## 46. 🦊 TA1 – Thế giới tiếng Anh: giữ bé trong thế giới, một giọng mỗi buổi (bản 195)
+- **Bạn cáo nói nhầm**: biểu tượng 🦊 (không còn 🙊), 5 chấm tiến độ `ewdots`; xong 5 lượt cáo cảm ơn rồi **dừng yên tĩnh** với 3 lựa chọn (Chơi lại / Gặp từ / Trò khác), không tự chuyển trang.
+- **Trò Tiếng Anh mở từ thế giới** (`window.EN_FROM_WORLD`): `#game.fromworld` ẩn ⭐ và ô chọn lớp, cáo 🦊 đi đường thay gấu, đích 🏡 thay 🎁; hết lượt không rương (`quiz` nhận `o.world`) mà cáo hỏi "Chơi tiếp / Về Thế giới tiếng Anh"; 🏠 (`window.BACK_TO`) về lại `enworld`. Mở thẳng trò từ bản đồ thì như cũ.
+- **Truyện Thế giới tiếng Anh** bật nút 🎤 thu giọng bé (`KidRec`, `stories.js` điều kiện `own` có `enworld`).
+- **Một giọng mỗi buổi**: mở trò lúc giọng AI tiếng Anh chưa sẵn sàng thì cả buổi đọc giọng máy (`AIVoiceEn.sessAI=false`), về màn chính rồi vào lại mới dùng giọng AI. Trang bố mẹ báo "⏳ Đang chuẩn bị giọng…".
+- **Hỏi bố mẹ trước khi tải giọng AI (~83 MB)**: `settings.enAIDl` (chưa chọn / `yes` / `no`). Chưa chọn thì không tải, đọc giọng máy; thẻ nhỏ "Dành cho bố mẹ" ở màn chủ đề và màn ba cửa (không đọc to, không chặn bé). Công tắc giọng AI ở trang bố mẹ đặt luôn lựa chọn này.
+- **Lớp 4+**: không hiện chủ đề mầm non để ôn; mặc định đọc tốc độ thường (bố mẹ bật lại "đọc chậm" được).
+- **Kỹ thuật**: hoạt cảnh dừng thì `cv.width=0` (trả bộ nhớ khung vẽ); `EnSeen.all()` giữ kết quả phân tích khi dữ liệu không đổi; `EnBed.pick` không lấy chủ đề học kỳ 2 khi đang học kỳ 1.
+- Test `enworld-ta1`. Còn lại của TA1: dừng vẽ lại khi cảnh đứng yên (để chung với PHIM).

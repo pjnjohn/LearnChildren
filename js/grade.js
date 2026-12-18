@@ -77,7 +77,7 @@ function gradeGame(stage, o){
     const make=()=>{ let q; do{ const fromPrev = prevG && Math.random()<1/6; q=(fromPrev ? pick(o.bank[prevG]) : pick(gens))(); if(fromPrev) q.prev=prevG; q.topic=T(q.topic); q.a=String(q.a).normalize('NFC'); q.opts=[...new Set(q.opts.map(x=>String(x).normalize('NFC')))];   /* chuẩn hoá dấu: hai chuỗi nhìn giống nhau luôn là một lựa chọn */ }while(q.opts.length<2 && ++tries<30); return q; };
     area.__make=make;   // móc test
     quiz(area, {
-      choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks,
+      choiceClass:'choice wide', roundLen: roundLen(grade), tasks: tks, world: o.world || null,
       review: currentGame+':'+grade, noDue: !!only, validTarget: q => q && typeof q.q==='string' && q.a!=null && Array.isArray(q.opts) && q.opts.length>=2 && q.opts.map(String).includes(String(q.a)),
       pickTarget: make,
       key: q => plain(q.q), group: q => q.topic, label: q => `${grade==='mn'?tr('Mầm non','Preschool'):tr('Lớp ','Grade ')+(q.prev||grade)} · ${q.topic}: ${plain(q.q).slice(0,60)}`,

@@ -115,7 +115,8 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   async prepare(){ if(!this.wanted() || this.ready || this.loading) return; if(this.need) return AIVoice.prepare.call(this);
     this.loading=true; this.emit();
     try{ let st=false; try{ st=!!(await this.call('stored', {v:this.ID})); }catch(e){}
-      this.stored=st; if(!st && !(await this.roomFor(this.ID))){ this.err='space'; return; }
+      this.stored=st; if(!st && settings.enAIDl!=='yes') return;   // TA1: chưa tải thì phải hỏi bố mẹ trước (~83 MB) – chưa chọn / chọn giọng máy thì không tải
+      if(!st && !(await this.roomFor(this.ID))){ this.err='space'; return; }
       if(!st && this.idle()){ await this.call('download', {v:this.ID}, p=>{ this.prog=p; this.emit(); }); this.stored=true; }
       else if(!st){ clearTimeout(this.t); this.t=setTimeout(()=>this.prepare(), 15000); } }
     catch(e){ this.err=String(e&&e.message||e); } finally{ this.loading=false; this.emit(); } },
@@ -125,14 +126,16 @@ const AIVoiceEn = Object.assign(Object.create(AIVoice), {
   /* bản 182: Piper đọc từ đơn không dấu câu ("duck") bị kéo dài ~2 giây và giật thành nhiều đoạn; thêm dấu chấm thì gọn ~0,5 giây */
   /* bản 183: 🌍 Thế giới tiếng Anh (và Studio mở từ đó) đọc chậm, rõ cho bé: Piper length_scale 1.3 (chậm ~30%), noise thấp hơn cho âm gọn; nghỉ ngắn giữa các câu. Bố mẹ tắt được (settings.enSlow) */
   SLOW:[0.5, 1.3, 0.55],
-  slow(){ return settings.enSlow!==false && (currentGame==='enworld' || (currentGame==='studio' && !!window.EN_WORLD_TOPIC)); },
+  /* TA1: lớp 4+ mặc định đọc tốc độ thường (bố mẹ bật lại được: settings.enSlow=true) */
+  slow(){ const big=typeof levelNum==='function' && levelNum()>=4, on=settings.enSlow===true || (settings.enSlow!==false && !big); return on && (currentGame==='enworld' || (currentGame==='studio' && !!window.EN_WORLD_TOPIC)); },
   synth(text, slow){ const t0=String(text).trim(), t=/[.!?…]$/.test(t0) ? t0 : t0+'.', sl=slow==null ? this.slow() : !!slow, k=(sl ? 's|' : '')+t;
     if(this.cache.has(k)){ const v=this.cache.get(k); this.cache.delete(k); this.cache.set(k, v); return v; }
     const p=this.call('predict', sl ? {text:t, v:this.ID, sc:this.SLOW} : {text:t, v:this.ID}).catch(e=>{ this.cache.delete(k); throw e; });
     this.cache.set(k, p); while(this.cache.size>this.MAXC) this.cache.delete(this.cache.keys().next().value);
     return p; },
   say(text, opt){
-    if(!this.ready){ this.warmUp(); return null; }   // chưa nạp xong: câu này đọc giọng máy, nạp ngầm cho các câu sau
+    if(!this.ready || this.sessAI===false){ this.warmUp(); return null; }   // chưa nạp xong: câu này đọc giọng máy, nạp ngầm cho các câu sau
+    // TA1: mỗi buổi một giọng – mở trò lúc giọng AI chưa sẵn sàng thì cả buổi đọc giọng máy (sessAI=false), buổi sau mới dùng giọng AI
     const t=noEmo(String(text)), ss=splitSent(t); if(!ss.length) return null;
     const g=speakGen; this.used++;
     const sl=this.slow();
@@ -169,7 +172,7 @@ Object.defineProperty(AIVoiceEn, 'ID', {configurable:true, get(){ return this.VO
 }
 // mỗi lần mở trò / về màn hình chính là một lượt mới (main.js nạp sau file này nên bọc lúc trang đã nạp xong)
 window.addEventListener('DOMContentLoaded', ()=>{
-  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch','studio'].includes(a[0])) AIVoiceEn.warmUp(); return f.apply(this, a); }; }
+  for(const n of ['openGame','goHome']){ const f=window[n]; if(typeof f==='function') window[n]=function(...a){ AIVoice.turn++; if(n==='openGame' && ['english','enworld','wordday','fetch','studio'].includes(a[0])){ AIVoiceEn.sessAI=!!AIVoiceEn.ready; AIVoiceEn.warmUp(); } if(n==='goHome') AIVoiceEn.sessAI=null; return f.apply(this, a); }; }
 });
 // mở app: đã chọn giọng AI thì nạp ngay (file đã có trong máy), không đợi bé về màn hình chính
 window.addEventListener('load', ()=>setTimeout(()=>{ AIVoice.prepare(); AIVoiceEn.prepare(); }, 50));
